@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { withRetry } from "../lib/retry.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { looksLikeExtractedName } from "./lib/browserless-extract.js";
 
 const SEC_HEADERS = {
   "User-Agent": "Strale/1.0 admin@strale.io",
@@ -106,20 +107,9 @@ async function extractCompanyName(text: string): Promise<string> {
   return name;
 }
 
-/**
- * The model is told to return only a name, but on an abbreviation or a
- * non-US company it answers in a sentence instead ("I cannot determine a US
- * company name from "INDV" alone..."). Production searched SEC EDGAR for that
- * sentence and failed with "No US company found matching "I cannot ...", which
- * read as a source failure rather than a refusal. Exported for tests.
- */
-export function looksLikeExtractedName(name: string): boolean {
-  if (!name || /^(none|n\/a|unknown|not specified|not applicable)\.?$/iu.test(name)) return false;
-  if (name.split(/\s+/u).length > 10) return false;
-  if (/^(I|I'm|Sorry|Unfortunately|There|This|It|The request)\b/u.test(name) && name.split(/\s+/u).length > 3) return false;
-  if (/\b(cannot|can't|unable to|don'?t know|not a US company|no US company|no company)\b/iu.test(name)) return false;
-  return true;
-}
+// The prose-reply guard is shared with every registry capability's name
+// extraction (2026-11-29); re-exported so existing tests keep their import.
+export { looksLikeExtractedName };
 
 /**
  * Return the caller's original spelling of an extracted company name when it

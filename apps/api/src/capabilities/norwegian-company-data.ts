@@ -1,6 +1,4 @@
-import { createAnthropicClient } from "../lib/anthropic-client.js";
-import { MODELS } from "../lib/models.js";
-import type Anthropic from "@anthropic-ai/sdk";
+import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatNO } from "../lib/vat-derivation.js";
 import {
@@ -13,28 +11,12 @@ import {
   type BrregRollerResponse,
 } from "../lib/brreg-fetch.js";
 import { firstString } from "./lib/input-aliases.js";
-import { messageText } from "../lib/llm-response.js";
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
-
-  const client = createAnthropicClient({ apiKey });
-  const response = await client.messages.create({
-    model: MODELS.capability_default.id,
-    max_tokens: 100,
-    messages: [
-      {
-        role: "user",
-        content: `Extract the Norwegian company name from this request. Return ONLY the company name, nothing else.\n\nRequest: "${naturalLanguage}"`,
-      },
-    ],
-  });
-
-  const name =
-    messageText(response).trim().replace(/^["']|["']$/g, "");
-  if (!name) throw new Error(`Could not identify a company name from: "${naturalLanguage}".`);
-  return name;
+  // Shared helper: asks for NONE when no single company is named and refuses
+  // (unbilled, not counted by the breaker) when the model answers in prose.
+  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  return extractSharedCompanyName(naturalLanguage, "Norwegian");
 }
 
 interface LegalRepresentative {

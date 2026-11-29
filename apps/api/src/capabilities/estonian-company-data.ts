@@ -1,6 +1,4 @@
-import { createAnthropicClient } from "../lib/anthropic-client.js";
-import { MODELS } from "../lib/models.js";
-import type Anthropic from "@anthropic-ai/sdk";
+import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { and, eq, isNull } from "drizzle-orm";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { firstString } from "./lib/input-aliases.js";
@@ -15,7 +13,6 @@ import { STRALE_USER_AGENT, asSourceBlocked, isBlockStatus, siteAccessRefusal } 
 
 // Estonian company data via ariregister.rik.ee — FREE, no auth
 import { classifyNameMatch } from "../lib/company-name-match.js";
-import { messageText } from "../lib/llm-response.js";
 
 const API = "https://ariregister.rik.ee/est/api";
 
@@ -150,17 +147,10 @@ function findRegCode(input: string): string | null {
 }
 
 async function extractCompanyName(text: string): Promise<string> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
-  const client = createAnthropicClient({ apiKey });
-  const r = await client.messages.create({
-    model: MODELS.capability_default.id,
-    max_tokens: 100,
-    messages: [{ role: "user", content: `Extract the Estonian company name from this request. Return ONLY the company name, nothing else.\n\nRequest: "${text}"` }],
-  });
-  const name = messageText(r).trim().replace(/^["']|["']$/g, "");
-  if (!name) throw new Error(`Could not identify a company name from: "${text}".`);
-  return name;
+  // Shared helper: asks for NONE when no single company is named and refuses
+  // (unbilled, not counted by the breaker) when the model answers in prose.
+  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  return extractSharedCompanyName(text, "Estonian");
 }
 
 /**
