@@ -87,10 +87,9 @@ tracks:
     depends_on: []
     owner: session
     next_action: "Owner: orchestrator. Four signals, most urgent first.
-      (1) Serper. Block 0147 (#952, merged) replaced the stale May expiry that made
-      the vendor tower report CRITICAL for a paid-up vendor. Run npm run
-      vendor:status after deploy and record Serper healthy with expiry 2027-05-05
-      as a receipt. (2) The x402 settlement-drop alert: the per-payer
+      (1) Serper: DONE 2026-11-29. npm run vendor:status reads Serper healthy,
+      expiry 2027-05-05 (archive/receipts/2026-11-29-check-vendor-status-serper.json).
+      (2) The x402 settlement-drop alert: the per-payer
       burst cap merged as #950 on 2026-11-07 (squash d5f2411d), after five
       review rounds, with fail-before and after receipts
       (archive/receipts/2026-11-07-test-run-x402-per-payer-cap-*.json and
@@ -103,8 +102,12 @@ tracks:
       queued for Codex: docs/lanes/codex/x402-watch-live-buyer-2-brief.md (a
       warning verdict when the top buyer, holding at least half the baseline,
       still settles at least 20 percent of its own baseline; revised after
-      independent review found the first rule flipped six tests). After it
-      merges and deploys, a fresh clean week is the exit receipt.
+      independent review found the first rule flipped six tests). It merged
+      as #1060 (842ca71a). Observed 2026-11-29: from 2026-11-24 to 2026-11-29 the
+      only settlement alert was a WARNING on 2026-11-27 23:18Z (83 vs about 167
+      a day) that said the top buyer still settles, and no CRITICAL. That buyer
+      settled every UTC day of the week. Exit receipt: take it on or after
+      2026-12-01 over a full clean week since the deploy.
       (3) production-watch: exit part met on 2026-11-11. #1002
       acknowledges #856 (ingest-ee-directors) until 2026-12-11; scheduled run
       42976490573 (08:01 Swedish time, main d3bff941) was green, and

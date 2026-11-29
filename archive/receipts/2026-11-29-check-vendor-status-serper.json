@@ -1,0 +1,53 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "apps/api/scripts/vendor-control-tower-report.ts",
+    "commit": "bf888ce2e763adedf20e4a16b36095595e4df184"
+  },
+  "at": "2026-11-29T16:05:03.389Z",
+  "inputs": {
+    "source": "C:/Users/pette/AppData/Local/Temp/claude/ad86dc778e2afff8/e0ead557-357c-4bcc-b9dd-fda83fd1e494/scratchpad/vendor.json"
+  },
+  "summary": {
+    "ok": true,
+    "source": "cd apps/api && npm run vendor:status (production read-only), 2026-11-29",
+    "serper_healthy": true,
+    "serper_expiry": "2027-05-05",
+    "serper_line": "- Serper: healthy; 48817/50000 query remaining; prepaid; payment-option=card_or_paypal; monitor=internal_counter; expires 2027-05-05T00:00:00.000Z",
+    "overall_status": "Status: ACTION NEEDED"
+  },
+  "topic": "vendor-status-serper",
+  "raw": {
+    "ok": true,
+    "source": "cd apps/api && npm run vendor:status (production read-only), 2026-11-29",
+    "serper_healthy": true,
+    "serper_expiry": "2027-05-05",
+    "serper_line": "- Serper: healthy; 48817/50000 query remaining; prepaid; payment-option=card_or_paypal; monitor=internal_counter; expires 2027-05-05T00:00:00.000Z",
+    "overall_status": "Status: ACTION NEEDED",
+    "report_lines": [
+      "Vendor Control Tower",
+      "Status: ACTION NEEDED",
+      "- Anthropic API: healthy; not balance-limited; pay_as_you_go; payment-option=card_or_invoice; monitor=spend",
+      "    No hard prepaid allowance tracked; platform records per-call cost",
+      "- Browserless Cloud: healthy; not balance-limited; free_allowance; payment-option=none; monitor=api_balance",
+      "    Self-hosted Browserless endpoint: a render succeeded in the last 24 hours, so the container accepts our key. The browserless.io account allowance does not apply.",
+      "- Coinbase CDP x402 facilitator: healthy; not balance-limited; pay_as_you_go; payment-option=card; monitor=spend",
+      "    Settlement spend is monitored by x402 settlement watch",
+      "- Dilisense: healthy; not balance-limited; pay_as_you_go; payment-option=card_supported; monitor=availability",
+      "    Authenticated API call succeeded",
+      "- eSortcode Confirmation of Payee: auth_error; not balance-limited; prepaid; payment-option=top_up; monitor=availability",
+      "    Authenticated API returned HTTP 403",
+      "- OpenRegister: healthy; 315/500 credit remaining; free_allowance; payment-option=none; monitor=api_balance; resets 2026-12-07T00:29:09.927Z",
+      "    315 of 500 credits remain",
+      "- Serper: healthy; 48817/50000 query remaining; prepaid; payment-option=card_or_paypal; monitor=internal_counter; expires 2027-05-05T00:00:00.000Z",
+      "    Conservative platform ledger; vendor exposes no documented balance API",
+      "- WARNING anthropic: spend monitoring is declared but has not reported a reading",
+      "- WARNING cdp: spend monitoring is declared but has not reported a reading",
+      "- CRITICAL esortcode: Authenticated API returned HTTP 403",
+      "- CRITICAL esortcode: uk-cop-check is automatically suspended",
+      "- WARNING cobalt-intelligence: paid/finite provider has no vendor account record",
+      "- WARNING einsearch: paid/finite provider has no vendor account record",
+      "- WARNING sec-api-io: paid/finite provider has no vendor account record"
+    ]
+  }
+}

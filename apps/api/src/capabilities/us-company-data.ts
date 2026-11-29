@@ -3,6 +3,7 @@ import { MODELS } from "../lib/models.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { withRetry } from "../lib/retry.js";
+import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 
 const SEC_HEADERS = {
   "User-Agent": "Strale/1.0 admin@strale.io",
@@ -93,11 +94,31 @@ async function extractCompanyName(text: string): Promise<string> {
   const r = await client.messages.create({
     model: MODELS.capability_default.id,
     max_tokens: 100,
-    messages: [{ role: "user", content: `Extract the US company name from this request. Return ONLY the company name, nothing else.\n\nRequest: "${text}"` }],
+    messages: [{ role: "user", content: `Extract the US company name from this request. Return ONLY the company name, nothing else. If the request names no single company, return exactly NONE.\n\nRequest: "${text}"` }],
   });
   const name = messageText(r).trim().replace(/^["']|["']$/g, "");
-  if (!name) throw new Error(`Could not identify a company name from: "${text}".`);
+  if (!looksLikeExtractedName(name)) {
+    throw new CapabilityRefusalError(
+      `Could not identify a specific US company name in "${text}". Provide the company's legal name, its ticker, or its CIK.`,
+      { fix: "Pass the company's legal name, ticker or 10-digit SEC CIK.", field: "company" },
+    );
+  }
   return name;
+}
+
+/**
+ * The model is told to return only a name, but on an abbreviation or a
+ * non-US company it answers in a sentence instead ("I cannot determine a US
+ * company name from "INDV" alone..."). Production searched SEC EDGAR for that
+ * sentence and failed with "No US company found matching "I cannot ...", which
+ * read as a source failure rather than a refusal. Exported for tests.
+ */
+export function looksLikeExtractedName(name: string): boolean {
+  if (!name || /^(none|n\/a|unknown|not specified|not applicable)\.?$/iu.test(name)) return false;
+  if (name.split(/\s+/u).length > 10) return false;
+  if (/^(I|I'm|Sorry|Unfortunately|There|This|It|The request)\b/u.test(name) && name.split(/\s+/u).length > 3) return false;
+  if (/\b(cannot|can't|unable to|don'?t know|not a US company|no US company|no company)\b/iu.test(name)) return false;
+  return true;
 }
 
 /**
