@@ -108,7 +108,9 @@ budget an injected master could burn; an account-wide daily cap needs a shared c
 (review of #277, 2026-11-06). A PC job starts no session at all (it is a labelled PR the PC desk picks up, `docs/fleet-roster.md` "PC
 desk"), so it costs none of these starts (founder 2026-11-06: short PC sessions had used up the Strale
 orchestrator's starts). The hook writes `[wow-spawn-depth: N]` into each child's first prompt, tags the child
-`wow-task` (the caller cannot choose; PACE_CORE §5 "Close what you open") and reads a session's depth
+`wow-task` (the caller cannot choose; PACE_CORE §5 "Close what you open"), adds, just before the depth tag, the note to tag
+itself `wow-pushed` as its last step (the sweep archives only marked sessions; the hook refuses the tag on another
+session or while the checkout holds unpushed work) and reads a session's depth
 from that tag. It refuses a wow-core session starting a roster master's repository: the founder starts
 masters (founder 2026-11-02). A start without a GitHub `source_url` is refused, except the wow-core
 master's own with no `source_url` at all (a session with no repository has no hooks; probe

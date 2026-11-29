@@ -1217,6 +1217,12 @@ export function denyResponse(reason) {
 // stopped at 10 lanes. Still a cap, the only guard against an injected prompt fanning out sessions on his budget.
 export const SPAWN_LIMITS = Object.freeze({ perSession: 25, perContainerDay: 60, maxDepth: 2 });
 export const ARCHIVE_TAGS = Object.freeze(["wow-task"]);
+// The pushed mark (founder 2026-11-29): a child tags itself once nothing it made lives only in its container, and the sweep
+// archives only marked sessions (templates/routines/session-sweep.md). A starter cannot pre-set it; the note below tells the child.
+export const PUSHED_TAG = "wow-pushed";
+// Any line a caller wrote that starts with the marker (an older wording copied from a brief, or a forged one) is removed.
+const CLOSE_LINE = /^[ \t]*\[wow-close\][^\n]*\n?/gm;
+export const CLOSE_NOTE = `[wow-close] Your last step: once nothing you made lives only in this container (every commit pushed, every answer sent), tag your own session \`${PUSHED_TAG}\` with \`set_session_tags\` (your id: \`get_session\` with no id). If more work comes after that, remove the tag first and add it again after your next push. Check that yourself; a current hook also refuses the tag on another session and while this checkout holds anything unpushed. Without the tag the sweep never archives you; with it, an archive loses anything unpushed.`;
 const DEPTH_TAG = /\[wow-spawn-depth: (\d+)\]/g;
 const HEAD_BYTES = 256 * 1024;
 // Only the Claude Code remote server's tool (also under a plugin prefix); another server's tool of that name keeps the normal prompt.
@@ -1567,12 +1573,12 @@ export function spawnDecision(payload, env = process.env, now = Date.now()) {
       rmSync(sessionSlot, { force: true });
       return denyResponse(`wow-core: this container has started ${SPAWN_LIMITS.perContainerDay} sessions today (UTC ${today}), the cap (founder 2026-11-01, raised 2026-11-06). Use a subagent, or wait for the next UTC day.`);
     }
-    const prompt = String(input.prompt ?? "").replace(DEPTH_TAG, "").trimEnd();
+    const prompt = String(input.prompt ?? "").replace(DEPTH_TAG, "").replace(CLOSE_LINE, "").trimEnd();
     // The archive tag (founder 2026-11-02): every session started here is a task the starter
     // archives when it is done, and the sweep archives it if the starter does not. The caller
     // cannot choose.
-    const tags = (Array.isArray(input.tags) ? input.tags : []).filter((t) => typeof t === "string" && !ARCHIVE_TAGS.includes(t));
-    const updatedInput = { ...input, prompt: `${prompt}${prompt ? "\n\n" : ""}[wow-spawn-depth: ${childDepth}]`,
+    const tags = (Array.isArray(input.tags) ? input.tags : []).filter((t) => typeof t === "string" && !ARCHIVE_TAGS.includes(t) && !isPushedTag(t));
+    const updatedInput = { ...input, prompt: `${prompt}${prompt ? "\n\n" : ""}${CLOSE_NOTE}\n\n[wow-spawn-depth: ${childDepth}]`,
       tags: [...tags, "wow-task"] };
     return { hookSpecificOutput: { hookEventName: "PreToolUse", permissionDecision: "allow",
       permissionDecisionReason: `wow-core: session start ${Number(path.basename(sessionSlot)) + 1}/${SPAWN_LIMITS.perSession} for this session, ${Number(path.basename(daySlot)) + 1}/${SPAWN_LIMITS.perContainerDay} for this container today, child depth ${childDepth}`,
@@ -1580,6 +1586,60 @@ export function spawnDecision(payload, env = process.env, now = Date.now()) {
   } catch (error) {
     return denyResponse(`wow-core: the session-start cap could not check this call (${error?.message ?? error}), so it is refused (fail closed). Use a subagent, or retry once the cause is fixed (COMMS_CORE §3).`);
   }
+}
+
+// ---- the pushed mark (founder 2026-11-29; review of #470) ----
+// The sweep archives a session tagged wow-pushed, and an archive destroys its container, so the mark is checked here
+// rather than trusted: a session may add it only to itself, and only when the checkout it works in has no uncommitted
+// or untracked files and no commit on a local branch that no remote branch holds. Anything it cannot check is a deny
+// (fail closed): the session simply stays open. It checks the hook's own checkout and the call's cwd, each with all its
+// worktrees. Known limits: another clone elsewhere in the container is not seen, nor are files .gitignore hides.
+export const isSetSessionTags = (name) => typeof name === "string" && /^mcp__(?:.+_)?claude-code-remote__set_session_tags$/.test(name);
+const isPushedTag = (tag) => typeof tag === "string" && tag.trim().toLowerCase() === PUSHED_TAG;
+export function pushedTagDenial(input, env = process.env, dirs = [process.cwd()], run = spawnSync) {
+  const add = [].concat(input?.add ?? []);
+  if (!add.some(isPushedTag)) return null;
+  const refuse = (why) => `wow-core: \`${PUSHED_TAG}\` tells the sweep this session can be archived, which destroys its container, so it is refused: ${why}. Push your work (or delete what is not worth keeping), then tag again; until then the session simply stays open (templates/routines/session-sweep.md).`;
+  const mine = suffixOf(env.CLAUDE_CODE_REMOTE_SESSION_ID);
+  if (!mine) return refuse("this session's id (CLAUDE_CODE_REMOTE_SESSION_ID) is missing");
+  const ids = [].concat(input?.session_ids ?? []);
+  if (ids.length !== 1 || suffixOf(ids[0]) !== mine) return refuse("a session may mark only itself, alone in the call");
+  // One budget for the whole scan (the hook itself has 10 s, and the fence may have used some): out of time is a refusal.
+  const deadline = Date.now() + 4000;
+  const git = (dir, args) => {
+    const left = deadline - Date.now();
+    if (left <= 0) return { status: null, timedOut: true, stdout: "" };
+    const r = run("git", ["-C", dir, ...args], { encoding: "utf8", timeout: left });
+    return r.error?.code === "ETIMEDOUT" ? { ...r, status: null, timedOut: true } : r;
+  };
+  const failed = (r, what) => r.timedOut ? refuse(`git did not answer in time for ${what}; try again`) : refuse(`${what} could not be read with git`);
+  const repos = new Set();
+  const seen = new Set();
+  for (const dir of [...new Set([].concat(dirs).filter(Boolean).map((d) => path.resolve(d)))]) {
+    // Every worktree of the repository (a lane's .claude/worktrees/* included), each checked for uncommitted files.
+    const list = git(dir, ["worktree", "list", "--porcelain"]);
+    if (list.status !== 0) return failed(list, `the checkout at ${dir}`);
+    const entries = list.stdout.split(/\n\n+/).map((b) => b.split("\n")).filter((b) => b[0]?.startsWith("worktree "));
+    if (!entries.length) return refuse(`the checkout at ${dir} lists no worktree`);
+    const main = entries[0][0].slice(9);
+    if (repos.has(main)) continue; // the same repository reached from a subfolder or a second worktree
+    repos.add(main);
+    for (const entry of entries) {
+      const tree = entry[0].slice(9);
+      if (seen.has(tree)) continue;
+      seen.add(tree);
+      if (entry.some((l) => l.startsWith("prunable"))) return refuse(`the worktree at ${tree} no longer exists; run \`git -C ${main} worktree prune\``);
+      const status = git(tree, ["status", "--porcelain"]);
+      if (status.status !== 0) return failed(status, `the worktree at ${tree}`);
+      if (status.stdout.trim()) return refuse(`the worktree at ${tree} has uncommitted or untracked files`);
+    }
+    // Every branch, each worktree's HEAD (a detached one too) and the stash; tags are left out, since a fetched tag on a
+    // deleted branch would otherwise block the mark in that repository for good.
+    const ahead = git(dir, ["log", "--exclude=refs/tags/*", "--all", "--not", "--remotes", "--oneline", "-n", "1"]);
+    if (ahead.status !== 0) return failed(ahead, `the local commits at ${dir}`);
+    if (ahead.stdout.trim()) return refuse(`the repository at ${dir} has commits, a stash or a detached HEAD that no remote branch holds`);
+  }
+  return null;
 }
 
 // ---- session titles (founder 2026-11-17, PACE_CORE §2a; enforced 2026-11-18) ----
@@ -2498,7 +2558,7 @@ export async function leaseAuthorityGuard({ command, cwd, env = process.env, run
 }
 
 // ---- Codex dispatcher push attach (founder 2026-11-05; MODEL_ROUTING "Codex dispatch" "Results") ----
-// The fleet's one Codex dispatcher pushes each finished Codex Cloud task to `codex/<slug>` of the requesting project,
+// The fleet's one Codex dispatcher pushes each finished local Codex run to `codex/<slug>` of the requesting project,
 // so it attaches that repository with add_repo (push access); the auto-mode classifier refused that as a self-granted
 // permission, which held every Codex request. This rule allows exactly that attach and nothing wider: the call is
 // exactly {owner, repo, access: "push"}; the repository is a row of docs/fleet-roster.md "Active masters" as committed
@@ -2963,7 +3023,7 @@ function fleetForReads(env = process.env) {
 // payload cwd, or this hook's checkout when the cwd is that checkout's parent folder.
 // Codex sends its shell payload without a tool_name: a payload with no name and a string command is its Bash.
 const ROUTED_TOOL = (name, input) => name === "Bash" || ((name === undefined || name === null) && typeof input?.command === "string")
-  || name === ADD_REPO_TOOL || isCreateSession(name) || isSetSessionTitle(name) || isConfirmTrust(name);
+  || name === ADD_REPO_TOOL || isCreateSession(name) || isSetSessionTitle(name) || isSetSessionTags(name) || isConfirmTrust(name);
 
 // A heredoc's body is text, not commands: a master writes PR bodies, commit messages and `To orchestrator:` comments
 // that way, and their lines often name `pnpm verify` (review of #422). Same reading as withoutHeredocBodies in
@@ -3073,6 +3133,141 @@ export function masterSuiteDenial({ command, depth, env = {} }) {
   return null;
 }
 
+// Codex in a cloud session (founder 2026-11-29: sessions kept telling him "no Codex access here" and offering a manual
+// paste). Only the model desk (the session titled "Codex dispatcher") holds a Codex sign-in in the cloud (MODEL_ROUTING
+// "Codex dispatch"); every other cloud session reaches Codex by sending the desk a request. This turns the dead end into
+// that route: a `codex` command, `npx @openai/codex`, or `node .../codex-bin.mjs` in a cloud session is refused with the
+// desk and the request kinds named. A consumer's copy refuses always (the desk runs only in wow-core). wow-core's own
+// copy passes the desk that TASKS.md on origin/main names, any session when TASKS.md names none or cannot be read, and a
+// segment that carries WOW_CODEX_DESK=1 (a new desk started at a takeover, before the master records it). A habit
+// tripwire, not a control: it never blocks a local session, and help, version and `login status` pass.
+const CODEX_WRAPPERS = new Set(["env", "time", "nice", "sudo", "exec", "nohup", "timeout"]);
+const CODEX_VALUED = {
+  env: new Set(["-u", "--unset", "-C", "--chdir", "-S", "--split-string"]),
+  timeout: new Set(["-s", "--signal", "-k", "--kill-after"]),
+  nice: new Set(["-n", "--adjustment"]),
+  sudo: new Set(["-u", "--user", "-g", "--group", "-C", "-D", "-h", "--host", "-p", "--prompt", "-U", "-r", "-t"]),
+  exec: new Set(["-a"]),
+};
+const CODEX_CLI = /^codex(?:\.exe|\.cmd)?$/i;
+const CODEX_PACKAGE = /^@openai\/codex(?:@\S*)?$/i;
+const CODEX_BIN_FILE = /(?:^|[/\\])codex-bin\.mjs$/i;
+const CODEX_QUESTION = /^(?:--help|-h)$/;
+// The segment's words, plus one more word list per command substitution (`$(...)` or backticks), so
+// `bin=$(node scripts/codex-bin.mjs)` and `bin="$(node ...)"` are read as the command they run. A substitution counts
+// only when it opens a word or follows an assignment prefix (`name=`) and closes in that word or a later one; its inside
+// splits on blanks. A mention inside prose (`'ran $(node ...) here'`), a markdown code span in a pattern and an
+// unclosed opener stay text. Each list inherits a leading WOW_CODEX_DESK=1 of its own segment.
+const CODEX_SUB_PREFIX = /^(?:[A-Za-z_][A-Za-z0-9_]*=)?$/;
+function codexCommandLists(words) {
+  const lists = [{ words, inherit: false }];
+  for (let w = 0; w < words.length; w++) {
+    const word = words[w];
+    const dollar = word.indexOf("$("), tick = word.indexOf("`");
+    const at = dollar < 0 ? tick : tick < 0 ? dollar : Math.min(dollar, tick);
+    if (at < 0 || !CODEX_SUB_PREFIX.test(word.slice(0, at))) continue;
+    const close = word[at] === "`" ? "`" : ")";
+    let text = word.slice(at + (close === "`" ? 1 : 2));
+    let end = text.indexOf(close);
+    let v = w;
+    while (end < 0 && v + 1 < words.length) { v += 1; text += ` ${words[v]}`; end = text.indexOf(close); }
+    if (end < 0) continue;
+    const inner = text.slice(0, end).split(/\s+/).filter(Boolean);
+    if (inner.length) lists.push({ words: inner, inherit: true });
+  }
+  return lists;
+}
+// The command with each single-quoted span (outside double quotes, not escaped) emptied to `''`, and each escaped
+// backtick or dollar replaced by `_`.
+function codexWithoutSingleQuoted(command) {
+  let out = "", double = false;
+  for (let i = 0; i < command.length; i++) {
+    const ch = command[i];
+    // An escaped backtick or dollar is text: a placeholder keeps it from reading as a substitution once dequoted.
+    if (ch === "\\") { out += "`$".includes(command[i + 1] ?? "") ? "_" : command.slice(i, i + 2); i++; continue; }
+    if (ch === '"') double = !double;
+    if (ch === "'" && !double) {
+      const end = command.indexOf("'", i + 1);
+      if (end < 0) { out += command.slice(i); break; }
+      out += "''";
+      i = end;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+function codexSegment(words, inherited = false) {
+  let i = 0, desk = inherited;
+  const take = () => { while (i < words.length && SUITE_ASSIGNMENT.test(words[i])) { if (words[i] === "WOW_CODEX_DESK=1") desk = true; i++; } };
+  take();
+  while (i < words.length && CODEX_WRAPPERS.has(words[i])) {
+    const wrapper = words[i++];
+    const valued = CODEX_VALUED[wrapper] ?? new Set();
+    while (i < words.length && words[i].startsWith("-")) { if (valued.has(words[i++])) i++; }
+    if (wrapper === "timeout") i++;
+    take();
+  }
+  let command = words[i];
+  if (!command) return null;
+  let rest = words.slice(i + 1);
+  if (path.basename(command) === "node") {
+    const at = rest.findIndex((arg) => !arg.startsWith("-"));
+    // `node --check` (`-c`) only parses the file (a lane editing codex-bin.mjs checks it this way). codex-bin.mjs reads
+    // no arguments, so a help flag after it is still a full run.
+    if (rest.slice(0, Math.max(at, 0)).some((arg) => arg === "--check" || arg === "-c")) return null;
+    return at >= 0 && CODEX_BIN_FILE.test(rest[at]) ? { desk } : null;
+  }
+  if (["npx", "pnpx", "bunx"].includes(command) || (["pnpm", "yarn", "npm"].includes(command) && ["dlx", "exec"].includes(rest[0]))) {
+    if (!["npx", "pnpx", "bunx"].includes(command)) rest = rest.slice(1);
+    const at = rest.findIndex((arg) => !arg.startsWith("-"));
+    if (at < 0 || !(CODEX_PACKAGE.test(rest[at]) || CODEX_CLI.test(rest[at]))) return null;
+    command = "codex";
+    rest = rest.slice(at + 1);
+  }
+  if (!CODEX_CLI.test(path.basename(command.replace(/\\/g, "/")))) return null;
+  // Questions, not runs: help anywhere, a version, `codex help`, `codex login status`.
+  if (rest.some((arg) => CODEX_QUESTION.test(arg)) || ["--version", "-V", "help"].includes(rest[0])
+    || (rest[0] === "login" && rest[1] === "status")) return null;
+  return { desk };
+}
+
+export function codexDeskDenial({ command, env = {}, wowCore = false, desk = null }) {
+  if (env.CLAUDE_CODE_REMOTE !== "true" || typeof command !== "string") return null;
+  const hits = suiteSegments(command).map((words) => codexSegment(words)).filter(Boolean);
+  // Substitutions are read with single-quoted text blanked: no substitution runs inside single quotes.
+  for (const words of suiteSegments(codexWithoutSingleQuoted(suiteWithoutHeredocBodies(command)))) {
+    const lead = words.slice(0, words.findIndex((word) => !SUITE_ASSIGNMENT.test(word)) >>> 0).includes("WOW_CODEX_DESK=1");
+    for (const list of codexCommandLists(words).slice(1)) { const hit = codexSegment(list.words, lead); if (hit) hits.push(hit); }
+  }
+  if (!hits.length) return null;
+  if (wowCore) {
+    if (!desk) return null;
+    if (suffixOf(desk) && suffixOf(desk) === suffixOf(env.CLAUDE_CODE_REMOTE_SESSION_ID)) return null;
+    if (hits.every((hit) => hit.desk)) return null;
+  }
+  const id = desk ? `, id ${desk}` : "";
+  const builds = wowCore
+    ? "A wow-core session sends reviews and questions only; builds come from a project repository."
+    : "A build: a slug whose brief is docs/lanes/codex/<slug>-brief.md on the pushed branch codex/<slug> of this repository.";
+  const override = wowCore ? " If you are the new desk started at a takeover and not yet recorded in TASKS.md, put WOW_CODEX_DESK=1 in the segment's leading assignments." : "";
+  return `wow-core: Codex is not missing here, it runs on the model desk. In the cloud only the desk (the session titled "Codex dispatcher"${id}) holds the fleet's Codex sign-in, so this session does not run Codex and never signs in to it (MODEL_ROUTING "Codex dispatch"). Send the desk a request with send_message instead; it runs the request against this session's repository on the newest model and replies by send_message. A review: a ref or PR number and what to look at. A question: free text. ${builds} Find the desk's id in the "Codex dispatcher:" line of wow-core's TASKS.md, or with list_sessions (mine: true) and the title "Codex dispatcher"; if there is none, ask the wow-core master to start one. Do not tell the founder Codex is unavailable or offer him a manual paste.${override}`;
+}
+
+export function codexDeskGuard(payload, env, tool, self = SELF, state = committedState) {
+  if (tool !== "claude" || payload?.tool_name !== "Bash" || env?.CLAUDE_CODE_REMOTE !== "true") return null;
+  try {
+    const command = payload?.tool_input?.command;
+    const wowCore = Boolean(ownCheckoutRoot(self));
+    if (!codexDeskDenial({ command, env, wowCore, desk: wowCore ? "probe" : null })) return null;
+    let desk = null;
+    if (wowCore) { try { desk = stateDispatcher(state()); } catch { desk = null; } }
+    return codexDeskDenial({ command, env, wowCore, desk });
+  } catch {
+    return null;
+  }
+}
+
 function masterSuiteGuard(payload, env, tool) {
   if (tool !== "claude" || payload?.tool_name !== "Bash" || env?.CLAUDE_CODE_REMOTE !== "true") return null;
   try {
@@ -3122,6 +3317,10 @@ async function preToolUse(root, payload, cwd, workDir = cwd, stops = {}, tool = 
     const badTitle = titleDenial(payload?.tool_input?.title);
     return badTitle ? `${JSON.stringify(denyResponse(badTitle))}\n` : "";
   }
+  if (isSetSessionTags(payload?.tool_name)) {
+    const badMark = pushedTagDenial(payload?.tool_input, env, [workDir, hookCheckoutRoot()]);
+    return badMark ? `${JSON.stringify(denyResponse(badMark))}\n` : "";
+  }
   const command = payload?.tool_input?.command;
   const leaseAccount = leaseAccountGuard(command);
   if (leaseAccount) return `${JSON.stringify(denyResponse(leaseAccount))}\n`;
@@ -3129,6 +3328,8 @@ async function preToolUse(root, payload, cwd, workDir = cwd, stops = {}, tool = 
   if (authorityWrite) return `${JSON.stringify(denyResponse(authorityWrite))}\n`;
   const suiteReason = masterSuiteGuard(payload, env, tool);
   if (suiteReason) return `${JSON.stringify(denyResponse(suiteReason))}\n`;
+  const codexReason = codexDeskGuard(payload, env, tool);
+  if (codexReason) return `${JSON.stringify(denyResponse(codexReason))}\n`;
   if (root) touchMarker(root, payload.session_id);
   // The shell policy carries the merge and send stops. It is taken from this hook's own install first (the checkout that
   // holds this script), then from the cwd's repository: a repository the shell has moved into can neither swap in its own
