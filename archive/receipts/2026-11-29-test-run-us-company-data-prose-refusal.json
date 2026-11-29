@@ -1,0 +1,28 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/capabilities/us-company-data.test.ts",
+    "commit": "bf888ce2e763adedf20e4a16b36095595e4df184"
+  },
+  "at": "2026-11-29T16:09:19.247Z",
+  "inputs": {
+    "source": "C:/Users/pette/AppData/Local/Temp/claude/ad86dc778e2afff8/e0ead557-357c-4bcc-b9dd-fda83fd1e494/scratchpad/vt-sum.json"
+  },
+  "summary": {
+    "ok": true,
+    "passed": 52,
+    "failed": 0,
+    "discrimination": "all five new refusal cases (two production prose replies, NONE, N/A, Unfortunately...) fail against origin/main bf888ce2 us-company-data.ts (5 failed, 29 passed) and pass with the fix"
+  },
+  "topic": "us-company-data-prose-refusal",
+  "raw": {
+    "ok": true,
+    "passed": 52,
+    "failed": 0,
+    "files": [
+      "apps/api/src/capabilities/us-company-data.test.ts",
+      "apps/api/src/lib/capability-refusal.test.ts"
+    ],
+    "discrimination": "all five new refusal cases (two production prose replies, NONE, N/A, Unfortunately...) fail against origin/main bf888ce2 us-company-data.ts (5 failed, 29 passed) and pass with the fix"
+  }
+}

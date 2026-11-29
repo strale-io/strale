@@ -45,6 +45,18 @@ threads:
       with a production write grant credits it (inside the weekly spend envelope) and the inbox
       routine replies; recorded in the 2026-11-15 operating record. Not acted on by the 2026-11-15
       run (read-only DB, no send authority).
+    reply_3: >-
+      2026-11-27 17:46 CET (Junk Email), read 2026-11-29. They built a counterparty-check
+      benchmark on 102 companies (UK, Ireland, Latvia, Estonia) on our suggestion; nobody
+      has a score yet. They want to benchmark POST /v1/do on uk-, irish-, latvian- and
+      estonian-company-data and sanctions-check, and re-run tech-stack-detect, and offer
+      USD 5 a month (their maximum per provider), asking how to spend it with us; account
+      wayne@datacircle.dev. This supersedes the EUR 1.15 credit ask. Not answered: the
+      2026-11-29 run has no send authority. Recommended reply (Petter's go): they can pay
+      per call over x402 with no account, as they did for the earlier re-runs, or top up
+      the account; at list prices one pass (102 registry lookups at EUR 0.05 plus 102
+      sanctions checks at EUR 0.20) is about EUR 25.50, over USD 5, so offer a one-off credit for the first scored
+      pass inside the weekly spend envelope.
     reply: 2026-10-27 18:23 CET (inbox). They kept email and phone calls on the Cached lists (no syntax-and-domain category exists) and kept the scores, but added a "What it checks" column naming exactly what our calls test. Company enrichment and tech stack were rerun over x402 (company enrichment Data 33, Performance 14; tech stack Data 56, Performance 66). They asked whether the lists look right and invited us to a provider WhatsApp group. No reply needed to close the thread; the low company-enrichment score is a product follow-up in the 2026-10-28 operating record.
   - id: probe402-refusals
     to: zach@probe402.com

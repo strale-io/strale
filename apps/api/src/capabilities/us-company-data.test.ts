@@ -35,7 +35,8 @@ vi.mock("../lib/sec-ticker-map.js", async (importOriginal) => ({
   resolveByTitle,
 }));
 
-import { fetchSec, normalizeCompanyName, classifyNameMatch } from "./us-company-data.js";
+import { fetchSec, normalizeCompanyName, classifyNameMatch, looksLikeExtractedName } from "./us-company-data.js";
+import { isCapabilityRefusal, isRefusalMessage } from "../lib/capability-refusal.js";
 import { getDirectExecutor } from "./index.js";
 
 function resp(status: number): Response {
@@ -608,5 +609,54 @@ describe("us-company-data — resolution order (the Apple/AAPL bug)", () => {
     const result = await exec()({ company: "Apple" });
     expect(result.output.cik).toBe(APPLE_CIK);
     expect(messagesCreate).toHaveBeenCalledOnce();
+  });
+});
+
+describe("us-company-data — model answers in a sentence instead of a name (2026-11-29)", () => {
+  const exec = () => getDirectExecutor("us-company-data")!;
+
+  beforeEach(() => {
+    resolveByTicker.mockReset();
+    resolveByTitle.mockReset();
+    messagesCreate.mockReset();
+    process.env.ANTHROPIC_API_KEY = "test-key";
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  // Verbatim shapes of the model replies production searched EDGAR for.
+  const PROSE = [
+    'I cannot determine a US company name from "INDV" alone. This appears to be an abbreviation.',
+    "INDIVIOR is a UK company, not a US company. There is no US company name in this request.",
+    "NONE",
+    "N/A",
+    "Unfortunately, the request does not mention a company.",
+  ];
+
+  for (const reply of PROSE) {
+    it(`refuses without searching SEC EDGAR when the model replies: ${reply.slice(0, 40)}`, async () => {
+      resolveByTitle.mockResolvedValue(null);
+      resolveByTicker.mockResolvedValue(null);
+      messagesCreate.mockResolvedValueOnce({ content: [{ type: "text", text: reply }] });
+      const fetchSpy = vi.fn(async () => new Response("{}", { status: 200 }));
+      vi.stubGlobal("fetch", fetchSpy);
+
+      const err = await exec()({ company: "find indv for me" }).catch((e: unknown) => e);
+
+      expect(err).toBeInstanceOf(Error);
+      expect(isCapabilityRefusal(err)).toBe(true);
+      expect(isRefusalMessage((err as Error).message)).toBe(true);
+      expect((err as Error).message).not.toContain("I cannot");
+      expect(fetchSpy.mock.calls.some(([url]) => String(url).includes("efts.sec.gov"))).toBe(false);
+    });
+  }
+
+  it("still accepts ordinary extracted names", () => {
+    for (const name of ["Apple Inc.", "Ford Motor Company", "Bank of America Corp", "International Business Machines", "AT&T Inc.", "Itron Inc", "There Inc", "IT Holdings", "I-Mab", "Thermo Fisher Scientific Inc"]) {
+      expect(looksLikeExtractedName(name)).toBe(true);
+    }
   });
 });
