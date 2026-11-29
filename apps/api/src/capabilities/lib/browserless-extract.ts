@@ -358,7 +358,7 @@ export async function extractCompanyName(
   const name =
     messageText(response).trim().replace(/^["']|["']$/g, "");
 
-  if (!name || name === NO_NAME_SENTINEL || looksLikeRefusal(name)) {
+  if (!looksLikeExtractedName(name)) {
     throw new CapabilityRefusalError(
       `Could not identify a specific ${country} company name in the request. ` +
         `Provide the company's registration number, or a more specific company name.`,
@@ -371,24 +371,53 @@ export async function extractCompanyName(
 const NO_NAME_SENTINEL = "NONE";
 
 /**
- * Does this look like prose rather than a company name?
+ * Does this look like a company name, rather than the model declining?
  *
  * The prompt asks for a bare name, but the model sometimes declines in a
  * sentence instead — "I cannot extract a Canadian company name from this
- * request. 'Bank' is too generic…". Nothing used to catch that, so the refusal
+ * request. 'Bank' is too generic…", or on 2026-11-29 in us-company-data, "I
+ * cannot determine a US company name from "INDV" alone…" and "INDIVIOR is a UK
+ * company, not a US company…". Nothing used to catch that, so the refusal
  * became the search query and surfaced to the caller quoted inside another
  * error: `No Canadian company found matching "I cannot extract a…"`. That reads
- * as a malfunction, leaks that an LLM is in the path, and tells the caller
- * nothing about what to send instead.
+ * as a malfunction, leaks that an LLM is in the path, tells the caller nothing
+ * about what to send instead, and counts as a source failure against the
+ * breaker and the quality floor.
  *
  * The sentinel handles the cooperative case; this is the backstop for when the
  * model ignores it. Deliberately conservative — real names are short and rarely
- * open with these phrases, and a false positive only costs a clear error where
- * the lookup would have failed anyway.
+ * open with these phrases, and a false positive only costs a clear refusal
+ * where the lookup would almost always have failed anyway. There is no word
+ * cap (long French and Czech legal names are real), and an opening like "This"
+ * or "I" counts only together with a closing full stop, so "This Is Global
+ * Limited" and "I Squared Capital Advisors (UK) LLP" pass.
  */
-function looksLikeRefusal(text: string): boolean {
-  if (text.length > 120) return true;
-  return /^(i cannot|i can't|i am unable|i'm unable|sorry|unfortunately|there is no|no specific|the request)/i.test(
-    text,
-  );
+export function looksLikeExtractedName(name: string): boolean {
+  if (!name || name.length > 120) return false;
+  // Curly apostrophes count as straight ones ("I can’t…").
+  const text = name.replace(/[‘’]/gu, "'");
+  if (/^(none|none found|n\/a|unknown|unclear|not specified|not applicable)\.?$/iu.test(text)) return false;
+  if (/^(no|not an?) (?:\p{L}+ )?company(?: (?:found|named|mentioned|identified|specified))?\.?$/iu.test(text)) return false;
+  // Openings no registered name has.
+  if (/^(i cannot|i can't|i am unable|i'm unable|sorry|unfortunately|there is no|no specific|the request|this request|based on|the company name is)\b/iu.test(text)) {
+    return false;
+  }
+  // Refusal wording anywhere in the reply.
+  if (/\b(cannot|can't|unable to|don't know|does not (?:name|mention|contain|identify|specify|refer)|doesn't (?:name|mention|contain|identify|specify|refer)|not an? (?:\p{L}+ )?company)\b/iu.test(text)) {
+    return false;
+  }
+  if (/\bno (?:\p{L}+ )?company (?:found|named|mentioned|identified|specified|name)\b/iu.test(text)) return false;
+  // A sentence: opens like one and ends with a full stop, past three words.
+  // Real names opening "This", "I" or "It" ("This Is Global Limited",
+  // "I Squared Capital Advisors (UK) LLP") rarely end in "."; names that do
+  // end in "." ("Škoda Auto a.s.") do not open like a sentence.
+  if (
+    /^(I|I'm|It|It's|This|There)\s/u.test(text) &&
+    /[a-z]\.$/u.test(text) &&
+    !/\b(?:inc|ltd|co|corp|plc|llc|llp|ab|as|oy|oyj|a\.s|s\.a|s\.r\.o|gmbh|bv|nv)\.$/iu.test(text) &&
+    text.split(/\s+/u).length > 3
+  ) {
+    return false;
+  }
+  return true;
 }

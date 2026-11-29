@@ -1,11 +1,8 @@
-import { createAnthropicClient } from "../lib/anthropic-client.js";
-import { MODELS } from "../lib/models.js";
-import type Anthropic from "@anthropic-ai/sdk";
+import { extractCompanyName as extractSharedCompanyName } from "./lib/browserless-extract.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { assertSingleResultMatch } from "../lib/company-name-match.js";
-import { messageText } from "../lib/llm-response.js";
 
 // CVR API — Danish Central Business Register
 // NOTE: cvrapi.dk free tier has aggressive quota limits that trigger QUOTA_EXCEEDED
@@ -29,29 +26,11 @@ function findCvrNumber(input: string): string | null {
 }
 
 async function extractCompanyName(naturalLanguage: string): Promise<string> {
+  // Shared helper: asks for NONE when no single company is named and refuses
+  // (unbilled, not counted by the breaker) when the model answers in prose.
+  // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
   // cost-class-coherence-exempt: ANTHROPIC_API_KEY (fuzzy-name fallback only)
-  // The primary path is cvrapi.dk (free); this Claude call only fires for
-  // natural-language input that doesn't parse as a CVR number. cost_class
-  // remains free_quota because the common case never bills.
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
-
-  const client = createAnthropicClient({ apiKey });
-  const response = await client.messages.create({
-    model: MODELS.capability_default.id,
-    max_tokens: 100,
-    messages: [
-      {
-        role: "user",
-        content: `Extract the Danish company name from this request. Return ONLY the company name, nothing else.\n\nRequest: "${naturalLanguage}"`,
-      },
-    ],
-  });
-
-  const name =
-    messageText(response).trim().replace(/^["']|["']$/g, "");
-  if (!name) throw new Error(`Could not identify a company name from: "${naturalLanguage}".`);
-  return name;
+  return extractSharedCompanyName(naturalLanguage, "Danish");
 }
 
 async function fetchCompany(

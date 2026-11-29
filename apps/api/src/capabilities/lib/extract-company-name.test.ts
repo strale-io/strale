@@ -94,3 +94,65 @@ describe("extractCompanyName refusal handling", () => {
     );
   });
 });
+
+describe("looksLikeExtractedName (shared with us-company-data since 2026-11-29)", () => {
+  it("refuses the replies production searched for on 2026-11-29", async () => {
+    const { looksLikeExtractedName } = await import("./browserless-extract.js");
+    // Verbatim openings of the four us-company-data failures, and the same
+    // shape for another country.
+    for (const reply of [
+      'I cannot determine a US company name from "INDV" alone. INDV is a ticker symbol',
+      "INDIVIOR is a UK company, not a US company. There is no US company name in this request.",
+      "Equinor is a Norwegian company, not a Danish company.",
+      "There is no specific company named in this request.",
+      "This request does not name a single Finnish company.",
+      "It appears to be a product name rather than a company.",
+      // Found by the independent review of 2026-11-29.
+      "No company found",
+      "No Norwegian company",
+      "Not a company",
+      "The company name is Equinor ASA.",
+      "this request does not name a single Finnish company.",
+      "Based on the request, the company is Equinor",
+      "I can\u2019t tell which company this is.",
+    ]) {
+      expect(looksLikeExtractedName(reply), reply).toBe(false);
+    }
+  });
+
+  it("refuses placeholder replies", async () => {
+    const { looksLikeExtractedName } = await import("./browserless-extract.js");
+    for (const reply of ["", "NONE", "None.", "None found", "N/A", "Unknown", "Unclear", "Not specified", "Not applicable"]) {
+      expect(looksLikeExtractedName(reply), reply).toBe(false);
+    }
+  });
+
+  it("keeps real names, short ones that open like a sentence included", async () => {
+    const { looksLikeExtractedName } = await import("./browserless-extract.js");
+    for (const name of [
+      "Equinor ASA",
+      "Novo Nordisk A/S",
+      "Itron Inc",
+      "There Inc",
+      "IT Holdings",
+      "I-Mab",
+      "Škoda Auto a.s.",
+      "The Manufacturers Life Insurance Company of Canada Holdings Limited",
+      // Real names the first version refused (independent review, 2026-11-29).
+      "This Is Global Limited",
+      "I Squared Capital Advisors (UK) LLP",
+      "I.M. Skaugen Marine Services AS",
+      "I-Mab Biopharma Co Ltd",
+      "It's A Wrap Productions Ltd",
+      "There Will Be Food Ltd",
+      "Caisse Régionale de Crédit Agricole Mutuel de la Touraine et du Poitou",
+      "Společenství vlastníků jednotek pro dům č.p. 1234, 1235 a 1236 v Praze",
+      "No Name Company AB",
+      "I Love Rewards Inc.",
+      "This Is Global Ltd.",
+      "It Takes A Village Inc.",
+    ]) {
+      expect(looksLikeExtractedName(name), name).toBe(true);
+    }
+  });
+});
