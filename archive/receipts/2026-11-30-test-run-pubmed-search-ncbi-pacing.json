@@ -1,0 +1,28 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0c2c4c9fb02b7322104aaaa26462dd400cb69e9c"
+  },
+  "at": "2026-11-30T07:18:31.124Z",
+  "inputs": {
+    "source": "C:/Users/pette/AppData/Local/Temp/claude/ad86dc778e2afff8/dd00f0c7-19cb-4402-83b1-7e79f28f828e/scratchpad/receipt-in.json"
+  },
+  "summary": {
+    "ok": true,
+    "passed": 14,
+    "failed": 0,
+    "discrimination": "all four new pubmed-search pacing/typed-failure tests fail against origin/main 0c2c4c9f pubmed-search.ts (with no-op pacer stubs so imports resolve: 4 failed) and pass with the fix"
+  },
+  "topic": "pubmed-search-ncbi-pacing",
+  "raw": {
+    "ok": true,
+    "passed": 14,
+    "failed": 0,
+    "files": [
+      "apps/api/src/capabilities/pubmed-search.test.ts",
+      "apps/api/src/capabilities/free-public-api-capabilities.test.ts"
+    ],
+    "discrimination": "all four new pubmed-search pacing/typed-failure tests fail against origin/main 0c2c4c9f pubmed-search.ts (with no-op pacer stubs so imports resolve: 4 failed) and pass with the fix"
+  }
+}

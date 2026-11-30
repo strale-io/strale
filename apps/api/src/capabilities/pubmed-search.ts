@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // NCBI E-utilities — PubMed (free, no key; 3 requests/second per IP without
 // one). One search + one summary call per invocation. Verified live
@@ -19,6 +20,58 @@ interface ESummaryDoc {
   error?: string;
 }
 interface ESummary { result?: Record<string, ESummaryDoc | string[]> }
+
+const UPSTREAM = "PubMed (NCBI E-utilities)";
+
+// NCBI allows 3 requests a second per IP without an API key, and each call
+// makes two (search, then summary). A registered buyer's overlapping calls
+// went over that: 13 of its 338 calls in the 14 days to 2026-11-30 failed on
+// HTTP 429, eight of them on the summary step, which surfaced as a bare
+// "PubMed summary returned HTTP 429." counted against the tool.
+//
+// Every E-utilities request now reserves its send slot synchronously (the
+// pattern of the Nominatim throttle in address-validate.ts), at most one per
+// `intervalMs`. A request whose slot is further away than `maxWaitMs` is not
+// sent: it throws UpstreamUnavailableError with ownBudget, which is unbilled
+// and recorded as Strale's own limit, not as a fault of the tool.
+export function createEutilsPacer(
+  intervalMs = 350,
+  maxWaitMs = 1500,
+  now: () => number = () => performance.now(),
+): () => Promise<void> {
+  let nextSlot = -Infinity;
+  return async () => {
+    const t = now();
+    const slot = Math.max(t, nextSlot);
+    const wait = slot - t;
+    if (wait > maxWaitMs) {
+      throw new UpstreamUnavailableError(
+        UPSTREAM,
+        `Strale paces PubMed requests to stay inside NCBI's limit of 3 a second and the queue is full; retry in ${Math.ceil(wait / 1000)} seconds.`,
+        { code: "rate_budget_spent", retryable: false, ownBudget: true },
+      );
+    }
+    nextSlot = slot + intervalMs;
+    if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
+  };
+}
+
+let pace = createEutilsPacer();
+
+/** Tests only: start from an empty queue. */
+export function resetEutilsPacerForTests(): void {
+  pace = createEutilsPacer();
+}
+
+function eutilsFailure(step: string, status: number): UpstreamUnavailableError {
+  return status === 429
+    ? new UpstreamUnavailableError(UPSTREAM, `${step} was rate-limited (HTTP 429); retry shortly.`, { code: "HTTP 429" })
+    : new UpstreamUnavailableError(UPSTREAM, `${step} answered HTTP ${status}.`, {
+        code: `HTTP ${status}`,
+        // A 4xx other than 429 will answer the same on a retry.
+        retryable: status >= 500,
+      });
+}
 
 const DATE_RE = /^\d{4}(\/\d{2}(\/\d{2})?)?$/;
 
@@ -40,9 +93,9 @@ registerCapability("pubmed-search", async (input: CapabilityInput) => {
     search.set("maxdate", maxDate ?? "3000");
   }
   const headers = { "User-Agent": USER_AGENT, Accept: "application/json" };
+  await pace();
   const sRes = await fetch(`${EUTILS}/esearch.fcgi?${search.toString()}`, { headers, signal: AbortSignal.timeout(10_000) });
-  if (sRes.status === 429) throw new Error("PubMed (NCBI E-utilities) is rate-limiting requests right now. Retry shortly.");
-  if (!sRes.ok) throw new Error(`PubMed search returned HTTP ${sRes.status}.`);
+  if (!sRes.ok) throw eutilsFailure("the search step", sRes.status);
   const sData = await readJsonWithLimit<ESearch>(sRes);
   const ids = sData.esearchresult?.idlist ?? [];
   const total = Number(sData.esearchresult?.count ?? ids.length) || 0;
@@ -50,8 +103,9 @@ registerCapability("pubmed-search", async (input: CapabilityInput) => {
   let articles: unknown[] = [];
   if (ids.length > 0) {
     const summary = new URLSearchParams({ db: "pubmed", id: ids.join(","), retmode: "json", tool: TOOL, email: EMAIL });
+    await pace();
     const uRes = await fetch(`${EUTILS}/esummary.fcgi?${summary.toString()}`, { headers, signal: AbortSignal.timeout(10_000) });
-    if (!uRes.ok) throw new Error(`PubMed summary returned HTTP ${uRes.status}.`);
+    if (!uRes.ok) throw eutilsFailure("the summary step", uRes.status);
     const uData = await readJsonWithLimit<ESummary>(uRes);
     const result = uData.result ?? {};
     articles = ids.flatMap((id) => {
