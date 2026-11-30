@@ -4,6 +4,18 @@
 that invoices). Set by Petter 2026-08-15. Compute rides the Claude plan and is
 optimized, not billed here.
 
+## Week of 2026-11-23 → 2026-11-29 (read 2026-11-30)
+
+| line | committed/spent | source of truth | note |
+|---|---|---|---|
+| All external spend, estimated | ~€2.09 | `externalSpend()` via the CEO dashboard, trailing 7 days to 2026-11-30 07:05Z | declared test costs and known fee schedules, not invoices |
+| Vendor overage / new commitments | €0 | vendor tower 2026-11-30 (Serper 48,814/50,000 to 2027-05-05, OpenRegister 315/500, resets 2026-12-07) | no new recurring cost |
+| **Total vs envelope** | **≈ €2.09 / €50** | | comfortable |
+
+Against €126.23 of revenue in the same discrete week, under 2 cents of
+recorded external spend per euro earned; most tools' upstream cost share is
+still unknown to the cost instrument, as last week.
+
 ## Week of 2026-11-16 → 2026-11-22 (read 2026-11-23)
 
 | line | committed/spent | source of truth | note |
