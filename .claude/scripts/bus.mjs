@@ -421,12 +421,35 @@ export function productionChanges(comments, digestSender, now) {
   const since = Number.isFinite(lastDigest) ? lastDigest : now.getTime() - 7 * 86400000;
   return messages.filter((m) => m.body.startsWith('PRODCHANGE ') && Date.parse(m.createdAt) > since)
     .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)).map((m) => {
-      const first = m.body.split('\n', 1)[0].replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
-        .replace(/@/g, '@\u200b');
+      const first = safeFirstLine(m.body);
       const parts = first.match(CHANGE_LINE);
       const text = parts ? `${parts[1]} | ${parts[2]} | undo: ${parts[3]}${parts[4] ? ` | ${parts[4]}` : ''}` : `? | ${first}`;
       return `${iso(m.createdAt).slice(0, 16)}Z | ${[...text].slice(0, 300).join('')} | by ${m.sender} | #${m.id}`;
     });
+}
+// A defect suspends delegated labelling (PACE_CORE §3): the master posts one needs-founder message when it marks the
+// playbook, `SUSPENDED <project> | since <YYYY-MM-DD> | #<n> reverted|fixed forward`, and `RESUMED <project> | <the
+// layer fix>` when it sets `suspended: no`. The digest lists each project whose latest such line is SUSPENDED, at any
+// age, so autonomy shrinking reaches the founder every day until it clears (#369). Only shown: the playbook field and
+// the label guard are what stop a delegated label; senders are self-declared, as for PRODCHANGE.
+const SUSPENSION_LINE = /^(SUSPENDED|RESUMED) ([a-z0-9][a-z0-9-]{0,62})(?: \| (.*))?$/;
+export function openSuspensions(comments, now) {
+  const latest = new Map();
+  const messages = comments.map((comment) => parseMessage(comment)).filter(Boolean)
+    .sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt) || a.id - b.id);
+  for (const m of messages) {
+    const parts = safeFirstLine(m.body).match(SUSPENSION_LINE);
+    if (parts) latest.set(parts[2], { kind: parts[1], reason: parts[3] || '?', m });
+  }
+  const today = Date.parse(`${now.toISOString().slice(0, 10)}T00:00:00Z`);
+  return [...latest].filter(([, v]) => v.kind === 'SUSPENDED').sort(([a], [b]) => a.localeCompare(b)).map(([project, v]) => {
+    const age = Math.max(0, Math.floor((today - Date.parse(`${iso(v.m.createdAt).slice(0, 10)}T00:00:00Z`)) / 86400000));
+    return `${age}d | ${project} | ${[...v.reason].slice(0, 300).join('')} | by ${v.m.sender} | #${v.m.id}`;
+  });
+}
+function safeFirstLine(body) {
+  return body.split('\n', 1)[0].replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/@/g, '@\u200b');
 }
 // The north star's measure (AGENTS.md): how much still reaches the founder that an agent should do.
 // One line per kind, only when asks are open, so an empty digest still reads `DIGEST <day>` alone.
@@ -440,14 +463,15 @@ export function classSummary(rows) {
     ` | gap ${gaps.length}${gaps.length ? ` (${count(gaps.map((row) => row.project))})` : ''} | unclassified ${other}` +
     (gaps.length ? ' (a gap is agent work that reached the founder: each needs its mechanism)' : '')];
 }
-function digestText(rows, now, changes = []) {
+function digestText(rows, now, changes = [], suspensions = []) {
   const day = now.toISOString().slice(0, 10); const today = Date.parse(`${day}T00:00:00Z`);
-  const groups = [['MALFORMED (repost with bus.mjs ask, then bus.mjs done <id>)', []], ['OVERDUE', []], ['DUE WITHIN 7 DAYS', []], ['LATER OR NONE', []],
+  const groups = [['MALFORMED (repost with bus.mjs ask, then bus.mjs done <id>)', []],
+    ['DELEGATED LABELLING SUSPENDED (a defect shipped; the master labels every PR there until the layer fix lands, PACE_CORE §3)', suspensions], ['OVERDUE', []], ['DUE WITHIN 7 DAYS', []], ['LATER OR NONE', []],
     ['PRODUCTION CHANGES SINCE THE LAST DIGEST (reversible, made by masters; say so to have one undone)', changes]];
   for (const row of rows) {
     if (row.state === 'malformed') { groups[0][1].push(`MALFORMED #${row.id} | ${row.project || '?'} | ${row.ask}`); continue; }
     const deadline = row.deadline === 'none' ? null : Date.parse(`${row.deadline}T00:00:00Z`);
-    const group = deadline !== null && deadline < today ? groups[1][1] : deadline !== null && deadline <= today + 7 * 86400000 ? groups[2][1] : groups[3][1];
+    const group = deadline !== null && deadline < today ? groups[2][1] : deadline !== null && deadline <= today + 7 * 86400000 ? groups[3][1] : groups[4][1];
     const createdDay = Date.parse(`${String(row.createdAt).slice(0, 10)}T00:00:00Z`);
     const age = Math.max(0, Math.floor((today - createdDay) / 86400000));
     group.push(`${age}d | ${row.project} | ${row.ask}${removeBy(row)} | rec: ${row.recommendation} | #${row.id}`);
@@ -507,9 +531,10 @@ async function main() {
     console.log(options.json ? JSON.stringify(rows, null, 2) : rows.map(displayAsk).join('\n'));
   } else if (options.command === 'digest') {
     const all = await channelComments(options.channel); const rows = openAsks(all).filter(unresolved);
-    const now = new Date(options.now || Date.now()); const changes = productionChanges(all, options.from, now); const body = digestText(rows, now, changes);
+    const now = new Date(options.now || Date.now()); const changes = productionChanges(all, options.from, now);
+    const suspensions = openSuspensions(all, now); const body = digestText(rows, now, changes, suspensions);
     if (!options.post) console.log(body);
-    else if ((rows.length || changes.length) && !all.some((comment) => {
+    else if ((rows.length || changes.length || suspensions.length) && !all.some((comment) => {
       const message = parseMessage(comment);
       return message?.sender === options.from && message.body.startsWith(`DIGEST ${now.toISOString().slice(0, 10)}`);
     })) {
