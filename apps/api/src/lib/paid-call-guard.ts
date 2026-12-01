@@ -33,8 +33,12 @@
  * contexts (onboard.ts, smoke-test, onboarding pipeline), onboarding
  * calibration (`capability-onboarding.ts`), admin recalibrate
  * (`routes/internal-tests.ts`), fixture verification (`db/seed-tests.ts`)
- * and `db/audit-tests.ts`. Customer calls never enter a scope, so they are
- * unaffected.
+ * and `db/audit-tests.ts`. Free public pages that run capabilities on
+ * Strale's own account wrap them too (`free_public_page`): the Trust Index
+ * (`web3-assurance/trust-index.ts`) ran a paid Dilisense sanctions check for
+ * each of its 25 protocols on every cache refresh, triggered by outside
+ * crawlers, about 1,250 of the 1,445 calls Dilisense billed for November
+ * 2026. Customer calls never enter a scope, so they are unaffected.
  *
  * Not wrapped, deliberately: operator scripts a person runs by hand to
  * exercise live upstreams (`scripts/sweep-paid-fixtures.ts`, which spends on
@@ -52,7 +56,7 @@
 import { AsyncLocalStorage } from "node:async_hooks";
 
 /** Invocation kinds that are Strale's own traffic, never a customer's. */
-export type NonCustomerKind = "internal_test" | "health_probe" | "ci";
+export type NonCustomerKind = "internal_test" | "health_probe" | "ci" | "free_public_page";
 
 const scope = new AsyncLocalStorage<{ kind: NonCustomerKind }>();
 

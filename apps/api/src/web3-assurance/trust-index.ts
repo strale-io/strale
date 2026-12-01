@@ -14,10 +14,18 @@
  *
  * v0.2: scheduled cron refresh + persistence to Postgres + historical
  * trend lines per protocol.
+ *
+ * The page is free and unauthenticated, so a refresh runs on Strale's own
+ * account and must not spend money upstream: it runs inside the paid-call
+ * guard (`free_public_page`). Paid evaluators (the Dilisense sanctions name
+ * search) are refused and the verdict notes the missing evidence. Before
+ * this, every refresh made 25 billable Dilisense calls; crawlers that close
+ * the connection after ~5 s still triggered the full refresh.
  */
 
 import { Hono } from "hono";
 import { compose, computeVerdict } from "./index.js";
+import { runWithoutPaidCalls } from "../lib/paid-call-guard.js";
 import type { AppEnv } from "../types.js";
 import type { ComposeResult } from "./composer.js";
 import type { VerdictResult } from "./verdict.js";
@@ -106,7 +114,11 @@ async function delay(ms: number): Promise<void> {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-async function refresh(): Promise<TrustIndexCache> {
+export async function refresh(): Promise<TrustIndexCache> {
+  return runWithoutPaidCalls("free_public_page", refreshUnguarded);
+}
+
+async function refreshUnguarded(): Promise<TrustIndexCache> {
   const entries: TrustIndexEntry[] = [];
   for (let i = 0; i < TOP_PROTOCOLS.length; i += BATCH_SIZE) {
     const batch = TOP_PROTOCOLS.slice(i, i + BATCH_SIZE);
