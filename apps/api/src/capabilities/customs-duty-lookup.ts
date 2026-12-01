@@ -1,5 +1,8 @@
 import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { asSourceBlocked, isBlockStatus, siteAccessRefusal, SiteAccessRefusedError, SourceBlockedError } from "../lib/site-access.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
@@ -71,6 +74,46 @@ export function a2mResultsUrl(hsCode: string, origin: string, destination: strin
 }
 
 /**
+ * Does Access2Markets send this results URL to its product search page?
+ *
+ * Since late November 2026 it answers a code it cannot resolve directly (one
+ * its nomenclature splits further, or one it does not list) with HTTP 302 to
+ * `/access-to-markets/<lang>/search?…`, and its robots.txt disallows that path
+ * for every agent. Rendering the results URL then followed the redirect into
+ * the robots refusal, and the caller was told the source was unavailable when
+ * the real answer was "use a longer code" (2 of 5 paying calls, 2026-11-28 and
+ * 2026-11-30). One plain request to the permitted results URL, redirects not
+ * followed, tells the two apart without reading the disallowed page.
+ */
+export async function redirectsToSearch(sourceUrl: string): Promise<boolean> {
+  let response: Response;
+  try {
+    response = await safeFetch(sourceUrl, {
+      maxRedirects: 0,
+      returnOnRedirectCap: true,
+      acquisitionMethod: "public_page_read",
+      timeoutMs: 8000,
+    });
+  } catch (err) {
+    // A block, a challenge or a robots refusal on the results URL itself ends
+    // the call (DEC-20261023-A). A transport failure or timeout on the probe
+    // does not: the render below still honours robots on any redirect, which
+    // is the behaviour before this probe existed.
+    if (err instanceof SourceBlockedError || err instanceof SiteAccessRefusedError) throw err;
+    return false;
+  }
+  await discardBody(response, "access2markets results probe");
+  // The site said no to the plain request: stop, never ask again through the render.
+  if (isBlockStatus(response.status)) {
+    throw asSourceBlocked(siteAccessRefusal(sourceUrl, { kind: "http", status: response.status }), sourceUrl);
+  }
+  if (response.status < 300 || response.status >= 400) return false;
+  const location = response.headers.get("location");
+  if (!location) return false;
+  return /\/access-to-markets\/[^/]+\/search$/.test(new URL(location, sourceUrl).pathname);
+}
+
+/**
  * The results section of the page, or null when the page is not a results
  * page (a 400 error page, or the subheading picker a 4-digit code produces).
  */
@@ -123,6 +166,16 @@ registerCapability("customs-duty-lookup", async (input: CapabilityInput) => {
   const queryDestination = destinationDefaulted ? DEFAULT_DESTINATION : requestedDestination;
 
   const sourceUrl = a2mResultsUrl(cleanHsCode, originCountry, queryDestination);
+  if (await redirectsToSearch(sourceUrl)) {
+    // A refusal, not a fault: the tool answered correctly, so it must not open the breaker.
+    throw inputRefusal(
+      `'hs_code' must be the full 8- or 10-digit code the EU tariff uses for the product: Access2Markets has ` +
+        `no direct tariff result for "${hsCode}" from ${originCountry}, because the EU tariff splits it further ` +
+        "or does not list it.",
+      "hs_code",
+      "Use the full 8- or 10-digit EU tariff code for the product.",
+    );
+  }
   // The plain 200 response is a navigation shell: tariff rows and product
   // choices load through JavaScript. Its menu text passes the shared plain
   // fetch heuristic, so require a render (with the normal access checks).
