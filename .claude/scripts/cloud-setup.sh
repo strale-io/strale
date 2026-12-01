@@ -322,6 +322,15 @@ start_postgres() (
     # requested cluster's start (Claude cloud probe 2026-10-07: down 16 on 5432, 17 requested).
     if [[ "$port" == 5432 && "$other/$name" != "$pg_major/main" && "$status" == online* ]]; then root_cmd pg_ctlcluster "$other" "$name" stop || exit; fi
   done < <(pg_lsclusters --no-header)
+  # Already online on 5432 and listening on localhost: leave it running. A stop here ran on every SessionStart (compaction
+  # and subagent resumes included) and cut every open connection: Marona 2026-11-29, fast shutdowns at 18:49:29 and
+  # 19:07:36 UTC, each matching ECONNRESET in three concurrent verify runs.
+  if pg_lsclusters --no-header | awk -v v="$pg_major" '$1==v && $2=="main" && $3==5432 && $4 ~ /^online/ {found=1} END{exit !found}' &&
+      root_cmd pg_conftool -s "$pg_major" main show listen_addresses 2>/dev/null | grep -qxE "'?localhost'?"; then
+    root_cmd runuser -u postgres -- env -u PGHOST -u PGHOSTADDR -u PGPORT -u PGSERVICE -u PGSERVICEFILE -u PGOPTIONS \
+      psql -X -h /var/run/postgresql -p 5432 -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'SELECT 1' && exit
+    # Listed online but not answering (a stale pid after a container restore): restart it below, as before.
+  fi
   root_cmd pg_ctlcluster "$pg_major" main stop || true
   root_cmd pg_conftool "$pg_major" main set port 5432 || exit
   root_cmd pg_conftool "$pg_major" main set listen_addresses localhost || exit

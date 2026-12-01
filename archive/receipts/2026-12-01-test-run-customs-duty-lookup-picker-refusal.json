@@ -1,0 +1,38 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "deee704c9b956d38f90324dbf73a5eb27ba2e817"
+  },
+  "at": "2026-12-01T21:57:21.120Z",
+  "inputs": {
+    "source": "/tmp/claude-0/-home-user-strale/5ff3638d-d7e4-5cfd-9ad2-6cf14d80f42a/scratchpad/receipt.json"
+  },
+  "summary": {
+    "capability": "customs-duty-lookup",
+    "change": "picker answers (code split further) become caller refusals in the house style",
+    "base": "origin/main deee704",
+    "pass_after": "Tests  127 passed (127) across the three files",
+    "typecheck": "npm run typecheck and apps/api tsc --noEmit exit 0",
+    "not_run": "validate-capability.ts needs DATABASE_URL, which this cloud container cannot reach; manifest unchanged"
+  },
+  "topic": "customs-duty-lookup-picker-refusal",
+  "raw": {
+    "capability": "customs-duty-lookup",
+    "change": "picker answers (code split further) become caller refusals in the house style",
+    "base": "origin/main deee704",
+    "files": [
+      "apps/api/src/capabilities/robots-permitted-sources.test.ts",
+      "apps/api/src/lib/capability-refusal.test.ts",
+      "apps/api/src/lib/transaction-failure-taxonomy.test.ts"
+    ],
+    "fail_before": [
+      "× REGRESSION: a picker with codes is a caller refusal on all three health paths",
+      "× REGRESSION: a picker whose codes did not load is a caller refusal on all three health paths",
+      "Tests  2 failed | 31 passed (33)"
+    ],
+    "pass_after": "Tests  127 passed (127) across the three files",
+    "typecheck": "npm run typecheck and apps/api tsc --noEmit exit 0",
+    "not_run": "validate-capability.ts needs DATABASE_URL, which this cloud container cannot reach; manifest unchanged"
+  }
+}
