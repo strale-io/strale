@@ -95,6 +95,7 @@ export async function redirectsToSearch(sourceUrl: string): Promise<boolean> {
       timeoutMs: 8000,
     });
   } catch (err) {
+    // degraded-ok: a block, challenge or robots refusal on the results URL rethrows; only a probe transport failure or timeout falls through to the render, which honours robots on every redirect and throws on its own failures.
     // A block, a challenge or a robots refusal on the results URL itself ends
     // the call (DEC-20261023-A). A transport failure or timeout on the probe
     // does not: the render below still honours robots on any redirect, which
