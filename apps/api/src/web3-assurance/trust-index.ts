@@ -205,7 +205,8 @@ trustIndexRoute.get("/", async (c) => {
       verdict_counts: counts,
       methodology: {
         scope: "Top 25 DeFi protocols on Ethereum mainnet",
-        evaluator_set: "Full Web3 Assurance composer (25 evaluators, outbound mode)",
+        evaluator_set: "Web3 Assurance composer, outbound mode, free evaluators only",
+        not_included: "Sanctions screening (a paid upstream) is not run for this free index; verdicts assume no sanctions match. Run a sanctions check before transacting.",
         sort_order: "Highest-severity verdict first; ties broken by critical-flags count",
         refresh_cadence: "Lazy-cached 6 hours; v0.2 will move to scheduled cron + persistent history",
       },
