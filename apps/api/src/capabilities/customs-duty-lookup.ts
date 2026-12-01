@@ -174,7 +174,7 @@ registerCapability("customs-duty-lookup", async (input: CapabilityInput) => {
         `no direct tariff result for "${hsCode}" from ${originCountry}, because the EU tariff splits it further ` +
         "or does not list it.",
       "hs_code",
-      "Use the full 8- or 10-digit EU tariff code for the product.",
+      "Send 'hs_code' as the full 8- or 10-digit EU tariff code for the product.",
     );
   }
   // The plain 200 response is a navigation shell: tariff rows and product
