@@ -216,6 +216,32 @@ describe("customs-duty-lookup", () => {
     expect(pickerCodes("no picker here")).toBeNull();
   });
 
+  it.each([
+    ["a picker with codes", () => A2M_PICKER],
+    ["a picker whose codes did not load", () => `<h2>Product search</h2><p>For your search criteria, a match was identified with an HS code. Please continue browsing.</p><h2>Quick links</h2>`],
+  ])("REGRESSION: %s is a caller refusal on all three health paths", async (_label, page) => {
+    // 2026-12-01 follow-up: both picker answers were plain Errors, so three
+    // callers sending a split code in a row opened the breaker, and the floor
+    // counted each one against the tool.
+    const { isCapabilityRefusal, isRefusalMessage } = await import("../lib/capability-refusal.js");
+    const { classifyTransactionFailure } = await import("../lib/transaction-failure-taxonomy.js");
+    fetchRenderedHtml.mockResolvedValue(page());
+    const err = await exec()({ hs_code: "610910", origin_country: "VN", destination_country: "DE" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(isRefusalMessage((err as Error).message)).toBe(true);
+    expect(classifyTransactionFailure((err as Error).message)).toBe("caller_input");
+    const { isUserInputError } = await import("../lib/circuit-breaker.js");
+    expect(isUserInputError((err as Error).message)).toBe(true);
+  });
+
+  it("an empty picker for a full 10-digit code stays a tool failure, so a broken render is not hidden", async () => {
+    const { isCapabilityRefusal } = await import("../lib/capability-refusal.js");
+    fetchRenderedHtml.mockResolvedValue(`<h2>Product search</h2><p>For your search criteria, a match was identified with an HS code. Please continue browsing.</p><h2>Quick links</h2>`);
+    const err = await exec()({ hs_code: "6109100010", origin_country: "VN", destination_country: "DE" }).catch((e: unknown) => e);
+    expect(String(err)).toMatch(/listed no codes/);
+    expect(isCapabilityRefusal(err)).toBe(false);
+  });
+
   it("a picker that repeats the caller's 8-digit code lists only the longer ones", async () => {
     fetchRenderedHtml.mockResolvedValue(A2M_PICKER_8);
     const err = await exec()({ hs_code: "87120030", origin_country: "CN", destination_country: "DE" }).catch((e: Error) => e);

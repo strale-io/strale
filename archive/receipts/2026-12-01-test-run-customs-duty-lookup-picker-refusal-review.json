@@ -1,0 +1,33 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "daf0d478a7bf970adc983bfe89a31bf11a39227f"
+  },
+  "at": "2026-12-01T21:59:42.870Z",
+  "inputs": {
+    "source": "/tmp/claude-0/-home-user-strale/5ff3638d-d7e4-5cfd-9ad2-6cf14d80f42a/scratchpad/receipt2.json"
+  },
+  "summary": {
+    "capability": "customs-duty-lookup",
+    "change": "review fixes on the picker-refusal change: an empty picker for a full 10-digit code stays a tool failure; the breaker's isUserInputError is asserted",
+    "base": "origin/main deee704 plus the picker-refusal change (receipt 2026-12-01-test-run-customs-duty-lookup-picker-refusal.json)",
+    "pass_after": "Tests  128 passed (128) across the three files",
+    "typecheck": "apps/api tsc --noEmit exit 0",
+    "review": "independent same-provider review, separate read-only context: GO; MEDIUM and first LOW applied; LOW 25-code cap left (pre-existing behaviour)"
+  },
+  "topic": "customs-duty-lookup-picker-refusal-review",
+  "raw": {
+    "capability": "customs-duty-lookup",
+    "change": "review fixes on the picker-refusal change: an empty picker for a full 10-digit code stays a tool failure; the breaker's isUserInputError is asserted",
+    "base": "origin/main deee704 plus the picker-refusal change (receipt 2026-12-01-test-run-customs-duty-lookup-picker-refusal.json)",
+    "files": [
+      "apps/api/src/capabilities/robots-permitted-sources.test.ts",
+      "apps/api/src/lib/capability-refusal.test.ts",
+      "apps/api/src/lib/transaction-failure-taxonomy.test.ts"
+    ],
+    "pass_after": "Tests  128 passed (128) across the three files",
+    "typecheck": "apps/api tsc --noEmit exit 0",
+    "review": "independent same-provider review, separate read-only context: GO; MEDIUM and first LOW applied; LOW 25-code cap left (pre-existing behaviour)"
+  }
+}

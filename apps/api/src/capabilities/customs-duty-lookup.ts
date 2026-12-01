@@ -185,16 +185,30 @@ registerCapability("customs-duty-lookup", async (input: CapabilityInput) => {
   const section = resultsSection(pageText);
   if (!section) {
     const offered = pickerCodes(pageText, cleanHsCode);
+    // Refusals, not faults: the source answered that the code is too broad, so
+    // neither may count toward the breaker or the quality floor. The house-style
+    // opening ("'hs_code' must be") is what the floor's taxonomy recognises.
     if (offered && offered.length > 0) {
-      throw new Error(
-        `HS code "${hsCode}" is split further in the EU tariff, so it has no single duty. ` +
+      throw inputRefusal(
+        `'hs_code' must be a longer code: "${hsCode}" is split further in the EU tariff, so it has no single duty. ` +
           `Call again with one of these codes: ${offered.slice(0, 25).join(", ")}.`,
+        "hs_code",
+        "Send 'hs_code' as one of the listed longer codes.",
+      );
+    }
+    // A full 10-digit code cannot be split further, so an empty picker for one
+    // means the page did not render or its layout changed: a fault, kept visible.
+    if (offered !== null && cleanHsCode.length === 10) {
+      throw new Error(
+        `Access2Markets showed a product picker for the full code "${hsCode}" but listed no codes. Try again later or check the product on Access2Markets.`,
       );
     }
     if (offered !== null) {
-      throw new Error(
-        `HS code "${hsCode}" is split further in the EU tariff, but the more specific codes did not load. ` +
+      throw inputRefusal(
+        `'hs_code' must be the full product code: "${hsCode}" is split further in the EU tariff, but the more specific codes did not load. ` +
           "Select the full product code in Access2Markets and call again with that code.",
+        "hs_code",
+        "Send 'hs_code' as the full 8- or 10-digit EU tariff code for the product.",
       );
     }
     throw new Error(
