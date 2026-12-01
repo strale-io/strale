@@ -13,9 +13,10 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { fetchRenderedHtml, extractJsonWithLlm } = vi.hoisted(() => ({
+const { fetchRenderedHtml, extractJsonWithLlm, safeFetch } = vi.hoisted(() => ({
   fetchRenderedHtml: vi.fn(),
   extractJsonWithLlm: vi.fn(),
+  safeFetch: vi.fn(),
 }));
 
 vi.mock("./lib/browserless-extract.js", async (importOriginal) => ({
@@ -23,6 +24,10 @@ vi.mock("./lib/browserless-extract.js", async (importOriginal) => ({
   fetchRenderedHtml,
 }));
 vi.mock("./lib/llm-extract.js", () => ({ extractJsonWithLlm }));
+vi.mock("../lib/safe-fetch.js", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  safeFetch,
+}));
 
 import { getDirectExecutor } from "./index.js";
 import { resultsSection, a2mResultsUrl, pickerCodes } from "./customs-duty-lookup.js";
@@ -61,6 +66,9 @@ const A2M_400 = `<html><body><p>Bad Request Something went wrong</p>
 beforeEach(() => {
   fetchRenderedHtml.mockReset();
   extractJsonWithLlm.mockReset();
+  safeFetch.mockReset();
+  // The results-URL probe: by default Access2Markets answers the page itself.
+  safeFetch.mockImplementation(async () => new Response("<html></html>", { status: 200 }));
   extractJsonWithLlm.mockResolvedValue({ duty_rate: "0%", duty_type: "ad_valorem", vat_rate: "25%" });
   process.env.ANTHROPIC_API_KEY = "test-key-not-real";
 });
@@ -80,6 +88,70 @@ describe("customs-duty-lookup", () => {
     expect(r.output.vat_rate).toBeNull();
     expect(r.provenance).toMatchObject({ license: "CC BY 4.0", source_url: url });
     expect(String(r.provenance.attribution)).toMatch(/European Union/);
+  });
+
+  it("REGRESSION: a code Access2Markets sends to its disallowed search page asks for a longer code, without rendering", async () => {
+    // Production 2026-11-28 and 2026-11-30: 630492 (IN to DE) and 850760 (CN to DE)
+    // were answered with HTTP 302 to /access-to-markets/en/search?..., the render
+    // followed it into the robots.txt refusal, and the buyer was told the source
+    // was unavailable.
+    safeFetch.mockImplementation(async () => new Response(null, {
+      status: 302,
+      headers: { location: "https://trade.ec.europa.eu/access-to-markets/en/search?product=850760&origin=CN&destination=DE" },
+    }));
+    fetchRenderedHtml.mockRejectedValue(new Error("trade.ec.europa.eu's robots.txt disallows this path for automated agents."));
+    await expect(exec()({ hs_code: "850760", origin_country: "CN", destination_country: "DE" })).rejects.toThrow(
+      /^'hs_code' must be the full 8- or 10-digit code.*no direct tariff result for "850760".*splits it further or does not list it/,
+    );
+    expect(fetchRenderedHtml).not.toHaveBeenCalled();
+    expect(extractJsonWithLlm).not.toHaveBeenCalled();
+  });
+
+  it("probes only the permitted results URL, without following its redirect", async () => {
+    fetchRenderedHtml.mockResolvedValue(A2M_RESULTS);
+    await exec()({ hs_code: "847130", origin_country: "CN", destination_country: "SE" });
+    expect(safeFetch).toHaveBeenCalledTimes(1);
+    expect(safeFetch).toHaveBeenCalledWith(
+      "https://trade.ec.europa.eu/access-to-markets/en/results?product=847130&origin=CN&destination=SE",
+      expect.objectContaining({ maxRedirects: 0, returnOnRedirectCap: true, acquisitionMethod: "public_page_read" }),
+    );
+    expect(fetchRenderedHtml).toHaveBeenCalledTimes(1);
+  });
+
+  it("the search-page refusal is a caller refusal, so it never opens the breaker", async () => {
+    const { isCapabilityRefusal } = await import("../lib/capability-refusal.js");
+    safeFetch.mockImplementation(async () => new Response(null, {
+      status: 302,
+      headers: { location: "/access-to-markets/en/search?product=630492&origin=IN&destination=DE" },
+    }));
+    const err = await exec()({ hs_code: "630492", origin_country: "IN", destination_country: "DE" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(err)).toBe(true);
+    const { isRefusalMessage } = await import("../lib/capability-refusal.js");
+    expect(isRefusalMessage((err as Error).message)).toBe(true);
+  });
+
+  it("a probe timeout falls through to the render", async () => {
+    safeFetch.mockRejectedValue(Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" }));
+    fetchRenderedHtml.mockResolvedValue(A2M_RESULTS);
+    const r = await exec()({ hs_code: "847130", origin_country: "CN", destination_country: "SE" });
+    expect(r.output.duty_rate).toBe("0%");
+  });
+
+  it("a block status on the probe stops the call without rendering", async () => {
+    safeFetch.mockImplementation(async () => new Response("slow down", { status: 429 }));
+    await expect(exec()({ hs_code: "847130", origin_country: "CN", destination_country: "SE" })).rejects.toThrow();
+    expect(fetchRenderedHtml).not.toHaveBeenCalled();
+    expect(extractJsonWithLlm).not.toHaveBeenCalled();
+  });
+
+  it("a redirect anywhere but the search page still renders the results URL", async () => {
+    safeFetch.mockImplementation(async () => new Response(null, {
+      status: 302,
+      headers: { location: "https://trade.ec.europa.eu/access-to-markets/en/results?product=847130&origin=CN&destination=SE&lang=en" },
+    }));
+    fetchRenderedHtml.mockResolvedValue(A2M_RESULTS);
+    const r = await exec()({ hs_code: "847130", origin_country: "CN", destination_country: "SE" });
+    expect(r.output.duty_rate).toBe("0%");
   });
 
   it("asks for a member state when the caller says EU", async () => {

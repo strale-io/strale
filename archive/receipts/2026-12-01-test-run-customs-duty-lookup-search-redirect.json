@@ -1,0 +1,38 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "fdd1fd42fa04e0183c19c3a8248a775abb7d35f2"
+  },
+  "at": "2026-12-01T07:24:43.380Z",
+  "inputs": {
+    "source": "C:/Users/pette/AppData/Local/Temp/claude/ad86dc778e2afff8/a54c446b-d9e0-4b57-914c-e04b56dddd09/scratchpad/receipt.json"
+  },
+  "summary": {
+    "capability": "customs-duty-lookup",
+    "change": "Access2Markets search-redirect probe",
+    "base": "origin/main fdd1fd42",
+    "pass_after": "Tests  31 passed (31)"
+  },
+  "topic": "customs-duty-lookup-search-redirect",
+  "raw": {
+    "capability": "customs-duty-lookup",
+    "change": "Access2Markets search-redirect probe",
+    "base": "origin/main fdd1fd42",
+    "fail_before": [
+      "× REGRESSION: a code Access2Markets sends to its disallowed search page asks for a longer code, without rendering 4ms",
+      "     × probes only the permitted results URL, without following its redirect 1ms",
+      "     × the search-page refusal is a caller refusal, so it never opens the breaker 2ms",
+      "     × a block status on the probe stops the call without rendering 1ms",
+      "⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯",
+      "      Tests  4 failed | 27 passed (31)"
+    ],
+    "pass_after": "Tests  31 passed (31)",
+    "live_probe": {
+      "850760 CN DE": true,
+      "630492 IN DE": true,
+      "847130 CN SE": false,
+      "8507600010 CN DE": false
+    }
+  }
+}
