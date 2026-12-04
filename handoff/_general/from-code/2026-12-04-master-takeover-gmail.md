@@ -17,6 +17,7 @@ Session: session_01Ms71ZnwFLJoSn5fDyMf6G9, branch claude/serene-davinci-doqkys, 
 - Track: docs/programs/robustness/tracks.yaml T3 next_action updated; new exit window starts at this fix's deploy.
 
 ## Next session
-- Merge this PR through the gate after its independent review; verify /health shows the merge commit (DEC-20260504-C); start the clean-week window from that deploy.
+- DONE: PR 1116 merged 2026-12-04 13:23Z (squash 3f96af12) through auto-merge and the merge queue; api.strale.io /health showed commit 3f96af129618 at 13:25Z (DEC-20260504-C); /health/jobs shows x402-settlement-watch ok. Note: in Strale the ready-to-merge label does nothing; merging is auto-merge (PUT pulls/N/ccr/auto_merge), as the 2026-11-23 handoff said. Bus gap #7094418701 rests on that wrong mechanism.
+- R3 exit receipt on or after 2026-12-11 13:25Z, over the week since the deploy.
 - Carried from the 2026-12-04 daily run: German registry restore on 2026-12-07, customs-duty-lookup, the week close, and the three overdue weekly rows in docs/company/RECURRING.yaml (weekly-review, weekly-free-callers, weekly-listings, last run 2026-11-10).
 - wow-core comms sync on or after 2026-12-08.
