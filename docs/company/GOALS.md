@@ -135,6 +135,22 @@ conversion.
 
 ## What we currently know (update as evidence lands)
 
+- **Read 2026-12-04 — the bulk-work account tried German company lookups and
+  used up the month's free supplier allowance in one sitting.** On 2026-12-02
+  the registered account that runs bulk days asked for 41 German company
+  records (a list of German trades and engineering firms); 28 were answered,
+  9 were correct refusals, and the last 4 met the exhausted OpenRegister
+  allowance. German lookups and the three German bundles are switched off by
+  the vendor tower until the allowance resets on 2026-12-07 (about 01:30
+  Swedish time). The earlier break-even (OpenRegister Pro at €59/month needs
+  ~295 paid lookups a month at €0.20) is not met by one 41-lookup day plus a
+  second account's ~6 lookups a day, and the standing no-fixed-costs rule
+  decides it: nothing bought. Re-open if the account returns to German after
+  the reset and exhausts it again within a week. Week 2026-11-30 at day 5:
+  €79.80 from 10 payers, on pace with the closed week, so the 12-01 x402 dip
+  did not become a trend. Detail:
+  [operating record](../../handoff/_general/from-code/2026-12-04-checkin-morning.md).
+
 - **Read 2026-11-24 — the second buyer repeated a bulk day.** The account that
   spent €63 last week, almost all on two days, spent €20.20 on Monday 2026-11-23
   over about 400 calls, against about €1 on its ordinary days. Two bulk episodes
