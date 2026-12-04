@@ -112,10 +112,13 @@ tracks:
       2026-12-03 22:13Z (40 vs about 231 a day): the top buyer still settled
       40 times, but the 20 percent test divided by its capped 7-day mean,
       which several large jobs inflated. Fix on branch
-      claude/serene-davinci-doqkys: the test uses the lower of that mean and
-      the median of the buyer's 3 newest days; the alert's Everyone else line
-      now excludes the listed top buyers (receipts
-      2026-12-04-test-run-x402-watch-recent-level-before/after.json). Next:
+      claude/serene-davinci-doqkys (PR 1116): the test uses the buyer's
+      typical day, the higher of the medians of its 3 newest and all 7
+      baseline days, never above that mean (revised after independent review:
+      a newest-3 median alone hid a steady decline); the alert's Everyone else
+      line now excludes the listed top buyers (receipts
+      2026-12-04-test-run-x402-watch-recent-level-before/after.json and
+      2026-12-04-test-run-x402-watch-typical-day-before/after.json). Next:
       merge it, verify the deploy, then take the exit receipt over a full
       week with no false page from that deploy.
       (3) production-watch: exit part met on 2026-11-11. #1002

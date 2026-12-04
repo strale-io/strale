@@ -1,0 +1,651 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "90ca98af9c5809365a3ac6edfcd7d59fca39cd11"
+  },
+  "at": "2026-12-04T12:28:20.793Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/790041361031/scratchpad/before2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 48,
+    "numPassedTests": 43,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1796387299277,
+    "success": false
+  },
+  "topic": "x402-watch-typical-day-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 48,
+    "numPassedTests": 43,
+    "numFailedTests": 5,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1796387299277,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume is healthy at or above half the baseline, and silent under the minimum",
+            "status": "passed",
+            "title": "is healthy at or above half the baseline, and silent under the minimum",
+            "duration": 2.4118399999999838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume excludes the top two buyers when one alone does not explain the drop",
+            "status": "passed",
+            "title": "excludes the top two buyers when one alone does not explain the drop",
+            "duration": 0.4865750000000162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume never excludes more than two buyers",
+            "status": "passed",
+            "title": "never excludes more than two buyers",
+            "duration": 0.2053440000000819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume stays critical when the other payers' own baseline is too small to prove the rail works",
+            "status": "passed",
+            "title": "stays critical when the other payers' own baseline is too small to prove the rail works",
+            "duration": 0.16168100000004415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume counts unattributed rows with the others and never as a buyer to exclude",
+            "status": "passed",
+            "title": "counts unattributed rows with the others and never as a buyer to exclude",
+            "duration": 1.0068370000000186,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume treats the first-week shape as reduced while the dominant buyer keeps settling",
+            "status": "passed",
+            "title": "treats the first-week shape as reduced while the dominant buyer keeps settling",
+            "duration": 0.28484800000001087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume keeps the first-week shape broad when the big buyer stops",
+            "status": "passed",
+            "title": "keeps the first-week shape broad when the big buyer stops",
+            "duration": 0.24925100000007205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume uses 20 percent of the dominant buyer baseline as the reduced boundary",
+            "status": "passed",
+            "title": "uses 20 percent of the dominant buyer baseline as the reduced boundary",
+            "duration": 0.19664499999998952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume requires the still-settling buyer to hold at least half the baseline",
+            "status": "passed",
+            "title": "requires the still-settling buyer to hold at least half the baseline",
+            "duration": 0.4774879999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume"
+            ],
+            "fullName": "classifyVolume never lets a tiny second payer qualify as live-buyer rail proof",
+            "status": "passed",
+            "title": "never lets a tiny second payer qualify as live-buyer rail proof",
+            "duration": 0.15771299999994426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing routes a reduced verdict to its warning key without rollback text",
+            "status": "failed",
+            "title": "routes a reduced verdict to its warning key without rollback text",
+            "duration": 20.41796599999998,
+            "failureMessages": [
+              "AssertionError: expected 'Settled x402 transactions in the last…' to contain 'under 20 percent of its own baseline …'\n    at /home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts:109:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing keeps a broad verdict on the critical key",
+            "status": "passed",
+            "title": "keeps a broad verdict on the critical key",
+            "duration": 1.0278630000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) a dominant buyer still settling at its typical day is a reduced warning, not CRITICAL",
+            "status": "failed",
+            "title": "a dominant buyer still settling at its typical day is a reduced warning, not CRITICAL",
+            "duration": 1.7063200000000052,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 148 // Object.is equality\n    at /home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts:139:43\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) uses 20 percent of the lower of baseline and typical day as the boundary",
+            "status": "passed",
+            "title": "uses 20 percent of the lower of baseline and typical day as the boundary",
+            "duration": 0.3378129999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) never raises the bar above the baseline: a ramp's high newest days leave the baseline in charge",
+            "status": "failed",
+            "title": "never raises the bar above the baseline: a ramp's high newest days leave the baseline in charge",
+            "duration": 0.44883900000002086,
+            "failureMessages": [
+              "AssertionError: expected undefined to be close to 107.1, received difference is NaN, but expected 0.05\n    at /home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts:154:43\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) a steady decline pages CRITICAL as soon as the mean did (review finding, 2026-12-04)",
+            "status": "failed",
+            "title": "a steady decline pages CRITICAL as soon as the mean did (review finding, 2026-12-04)",
+            "duration": 0.7420419999999694,
+            "failureMessages": [
+              "AssertionError: expected 'reduced' to be 'broad' // Object.is equality\n    at /home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts:162:64\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) the page names the typical day and leaves the top buyers out of everyone else",
+            "status": "failed",
+            "title": "the page names the typical day and leaves the top buyers out of everyone else",
+            "duration": 5.798168000000032,
+            "failureMessages": [
+              "AssertionError: expected 'Settled x402 transactions in the last…' to contain '~225.4/day before (a typical day ~148…'\n    at /home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts:179:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "live buyer's typical day (incident 2026-12-03)"
+            ],
+            "fullName": "live buyer's typical day (incident 2026-12-03) a broad page's everyone else excludes the listed top buyer",
+            "status": "passed",
+            "title": "a broad page's everyone else excludes the listed top buyer",
+            "duration": 0.6702200000000857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capPayerSpikes"
+            ],
+            "fullName": "capPayerSpikes leaves an ordinary payer alone",
+            "status": "passed",
+            "title": "leaves an ordinary payer alone",
+            "duration": 0.39201200000002245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capPayerSpikes"
+            ],
+            "fullName": "capPayerSpikes leaves a ramp, an outage and a degradation alone: no usual day on one side",
+            "status": "passed",
+            "title": "leaves a ramp, an outage and a degradation alone: no usual day on one side",
+            "duration": 0.34779600000001665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capPayerSpikes"
+            ],
+            "fullName": "capPayerSpikes caps a burst once the payer is seen at its usual level before and after it",
+            "status": "passed",
+            "title": "caps a burst once the payer is seen at its usual level before and after it",
+            "duration": 0.10580199999992601,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capPayerSpikes"
+            ],
+            "fullName": "capPayerSpikes caps a straddle at the oldest edge against the older context days (review round 3)",
+            "status": "passed",
+            "title": "caps a straddle at the oldest edge against the older context days (review round 3)",
+            "duration": 0.1282459999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capPayerSpikes"
+            ],
+            "fullName": "capPayerSpikes has a floor: a capped day is never below SPIKE_CAP_FLOOR, so a payer is never capped away (review round 3)",
+            "status": "passed",
+            "title": "has a floor: a capped day is never below SPIKE_CAP_FLOOR, so a payer is never capped away (review round 3)",
+            "duration": 107.92480599999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "rowsFromBuckets"
+            ],
+            "fullName": "rowsFromBuckets folds (payer, days ago) buckets into rows, with bucket 0 as the last 24h",
+            "status": "passed",
+            "title": "folds (payer, days ago) buckets into rows, with bucket 0 as the last 24h",
+            "duration": 0.4770440000002054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "rowsFromBuckets"
+            ],
+            "fullName": "rowsFromBuckets refuses a malformed bucket instead of losing its count",
+            "status": "passed",
+            "title": "refuses a malformed bucket instead of losing its count",
+            "duration": 1.5295739999999114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "rowsFromBuckets"
+            ],
+            "fullName": "rowsFromBuckets refuses a query row with a missing day_ago or n column instead of reading it as 0 (review round 3)",
+            "status": "passed",
+            "title": "refuses a query row with a missing day_ago or n column instead of reading it as 0 (review round 3)",
+            "duration": 0.6445039999998698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) fired under the old mean baseline",
+            "status": "passed",
+            "title": "fired under the old mean baseline",
+            "duration": 0.3127630000001318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) is healthy now: one burst day does not set the bar for the week",
+            "status": "passed",
+            "title": "is healthy now: one burst day does not set the bar for the week",
+            "duration": 0.24457699999993565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) still pages when the big buyer really stops, burst or not",
+            "status": "passed",
+            "title": "still pages when the big buyer really stops, burst or not",
+            "duration": 0.21182599999997365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) a job spanning three buckets is capped on all three (review round 3)",
+            "status": "passed",
+            "title": "a job spanning three buckets is capped on all three (review round 3)",
+            "duration": 0.22060800000008385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) a burst in the newest baseline days is capped once a usual baseline day follows it, never on the last 24h alone",
+            "status": "passed",
+            "title": "a burst in the newest baseline days is capped once a usual baseline day follows it, never on the last 24h alone",
+            "duration": 0.2582190000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) one buyer's burst never shrinks the steady payers, so a broad drop stays critical (review round 3)",
+            "status": "passed",
+            "title": "one buyer's burst never shrinks the steady payers, so a broad drop stays critical (review round 3)",
+            "duration": 0.20099100000015824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) a buyer seen on one day only keeps the plain mean (nothing shows it came back), and shares stay within 1",
+            "status": "passed",
+            "title": "a buyer seen on one day only keeps the plain mean (nothing shows it came back), and shares stay within 1",
+            "duration": 0.3232140000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, robust baseline (incident 2026-11-03)"
+            ],
+            "fullName": "classifyVolume, robust baseline (incident 2026-11-03) counts distinct payers on the same basis as the baseline: context-only payers are not in the 7 days (review round 3)",
+            "status": "passed",
+            "title": "counts distinct payers on the same basis as the baseline: context-only payers are not in the 7 days (review round 3)",
+            "duration": 0.1739469999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) a quiet weekend day does not page",
+            "status": "passed",
+            "title": "a quiet weekend day does not page",
+            "duration": 0.37914999999998145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) a deep outage keeps paging until its last healthy day ages out, as the mean did (review round 2)",
+            "status": "passed",
+            "title": "a deep outage keeps paging until its last healthy day ages out, as the mean did (review round 2)",
+            "duration": 0.37082699999996294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) a rail breaking right after a ramp pages, as the mean did (review round 2)",
+            "status": "passed",
+            "title": "a rail breaking right after a ramp pages, as the mean did (review round 2)",
+            "duration": 0.23040500000001884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) a slow degradation keeps paging as long as the mean did",
+            "status": "passed",
+            "title": "a slow degradation keeps paging as long as the mean did",
+            "duration": 0.2623479999999745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) a buyer active on three of the seven days still counts, so its stop pages",
+            "status": "passed",
+            "title": "a buyer active on three of the seven days still counts, so its stop pages",
+            "duration": 0.19393799999988914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2)"
+            ],
+            "fullName": "classifyVolume, what the plain mean already got right stays right (review rounds 1 and 2) shares of two excluded buyers never add up to more than the whole",
+            "status": "passed",
+            "title": "shares of two excluded buyers never add up to more than the whole",
+            "duration": 0.19191799999998693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, round-3 shapes keep the plain mean"
+            ],
+            "fullName": "classifyVolume, round-3 shapes keep the plain mean a ramp made by a new buyer, then a drop, keeps the plain mean and pages",
+            "status": "passed",
+            "title": "a ramp made by a new buyer, then a drop, keeps the plain mean and pages",
+            "duration": 0.20001200000001518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, round-3 shapes keep the plain mean"
+            ],
+            "fullName": "classifyVolume, round-3 shapes keep the plain mean a healthy level followed by an outage keeps the plain mean, one payer or many",
+            "status": "passed",
+            "title": "a healthy level followed by an outage keeps the plain mean, one payer or many",
+            "duration": 0.3075800000001436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyVolume, round-3 shapes keep the plain mean"
+            ],
+            "fullName": "classifyVolume, round-3 shapes keep the plain mean an outage where all payers fall together keeps the plain mean",
+            "status": "passed",
+            "title": "an outage where all payers fall together keeps the plain mean",
+            "duration": 0.1578150000000278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review round 4"
+            ],
+            "fullName": "review round 4 the noise gate uses the raw mean: a real stream that stops pages even when its capped baseline is small",
+            "status": "passed",
+            "title": "the noise gate uses the raw mean: a real stream that stops pages even when its capped baseline is small",
+            "duration": 0.25898000000006505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review round 4"
+            ],
+            "fullName": "review round 4 a quiet day inside a ramp is not the payer coming back, so a ramp that breaks pages",
+            "status": "passed",
+            "title": "a quiet day inside a ramp is not the payer coming back, so a ramp that breaks pages",
+            "duration": 0.37610300000005736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review round 4"
+            ],
+            "fullName": "review round 4 a day far below the usual level is not the payer coming back",
+            "status": "passed",
+            "title": "a day far below the usual level is not the payer coming back",
+            "duration": 0.17020700000011857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review round 4"
+            ],
+            "fullName": "review round 4 empty days after a burst are neutral, so an every-other-day buyer's job is still capped",
+            "status": "passed",
+            "title": "empty days after a burst are neutral, so an every-other-day buyer's job is still capped",
+            "duration": 0.12096500000006927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "review round 4"
+            ],
+            "fullName": "review round 4 refuses a query row with no payer column instead of treating every row as unattributed",
+            "status": "passed",
+            "title": "refuses a query row with no payer column instead of treating every row as unattributed",
+            "duration": 0.3147519999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1796387300252,
+        "endTime": 1796387300408.3147,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/x402-settlement-watch.test.ts"
+      }
+    ]
+  }
+}

@@ -24,8 +24,8 @@
  * A dominant buyer that is still settling at least a fifth of its own baseline
  * is also rail proof: that is a reduced customer-volume warning, not a rail
  * failure, even when the smaller buyers are too quiet to prove the rail.
- * "Its own baseline" there is the lower of its baseline and its recent level
- * (see "Live buyer's recent level" below).
+ * "Its own baseline" there is the lower of its baseline and its typical day
+ * (see "Live buyer's typical day" below).
  *
  * Read-only on the DB; no advisory lock needed (duplicate alerts from a
  * multi-replica deploy are annoying, not harmful, and we run 1 replica).
@@ -78,19 +78,27 @@ const MIN_OTHERS_PER_DAY = 3;
 const LIVE_BUYER_MIN_SHARE = 0.5;
 const LIVE_BUYER_MIN_RATIO = 0.2;
 
-// Live buyer's recent level (incident 2026-12-03): the dominant buyer settled
+// Live buyer's typical day (incident 2026-12-03): the dominant buyer settled
 // 40 in 24h against a baseline of ~230/day and paged CRITICAL, although it was
 // still paying. Its week held several large jobs; the spike cap trims only the
 // newest of them (an accepted cost below), so the mean sat far above its
-// recent days (~85 to ~150). The 20 percent test now uses the lower of the
-// buyer's baseline and the median of its RECENT_DAYS newest baseline days
-// (capped). Taking the lower one only relaxes the test where the buyer was
-// already running below its mean in its newest days; where its newest days are
-// above the mean (a ramp), the baseline still decides, so "a rail breaking
-// right after a ramp" stays CRITICAL. The absolute floor (MIN_BASELINE_PER_DAY
-// settled in 24h) and the share floor are unchanged, and this decides only
-// warning versus CRITICAL: whether to page at all is still the total against
-// the baseline.
+// ordinary days (~85 to ~150). The 20 percent test now uses the buyer's
+// typical day: the higher of the median of its RECENT_DAYS newest baseline
+// days and the median of all its baseline days (capped), never above its
+// baseline. So the test relaxes only when both medians sit below the mean,
+// which is a few large days lifting it; otherwise the baseline decides as
+// before.
+// - A ramp (high newest days): the recent median is high, the baseline
+//   decides, and "a rail breaking right after a ramp" stays CRITICAL.
+// - A steady decline (review finding, 2026-12-04): the week's median still
+//   holds the older level, so a buyer sliding by half a day pages CRITICAL as
+//   soon as the mean did. The newest-3 median alone would have followed the
+//   slide down and kept it a warning to the 10-a-day floor.
+// Accepted cost: a buyer that settles only every other day has a typical day
+// near 0, so only the absolute floor (MIN_BASELINE_PER_DAY settled in 24h)
+// keeps it out of the warning. The share floor is unchanged, and this decides
+// only warning versus CRITICAL: whether to page at all is still the total
+// against the baseline.
 const RECENT_DAYS = 3;
 
 // Robust baseline (incident 2026-11-03): the baseline is the daily mean of
@@ -177,6 +185,7 @@ export type PayerRow = { payer: string | null; last24h: number; priorDaily: numb
 const sum = (values: number[]) => values.reduce((a, n) => a + n, 0);
 
 function median(sorted: number[]): number {
+  if (sorted.length === 0) return 0;
   const mid = sorted.length >> 1;
   return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2;
 }
@@ -272,7 +281,7 @@ export type VolumeVerdict =
       distinctPayers24h: number;
       distinctPayers7d: number;
       /** The biggest baseline payers, largest first, with their share of baseline volume. */
-      topBuyers: Array<{ payerHashPrefix: string; baselinePerDay: number; recentPerDay: number; last24h: number; share: number }>;
+      topBuyers: Array<{ payerHashPrefix: string; baselinePerDay: number; typicalPerDay: number; last24h: number; share: number }>;
       /** How many of topBuyers the concentrated verdict excluded (0 when reduced or broad). */
       excluded: number;
       othersLast24h: number;
@@ -289,8 +298,14 @@ export function classifyVolume(rows: PayerRow[]): VolumeVerdict {
     return {
       row,
       baseline,
-      // The live-buyer test's denominator: never above the baseline.
-      recent: Math.min(baseline, median(capped.slice(0, RECENT_DAYS).sort((a, b) => a - b))),
+      // The live-buyer test's denominator (see "Live buyer's typical day").
+      typical: Math.min(
+        baseline,
+        Math.max(
+          median(capped.slice(0, RECENT_DAYS).sort((a, b) => a - b)),
+          median([...capped].sort((a, b) => a - b)),
+        ),
+      ),
       raw: sum(row.priorDaily),
       cappedDays: capped.filter((n, d) => n < row.priorDaily[d]!).length,
     };
@@ -311,7 +326,7 @@ export function classifyVolume(rows: PayerRow[]): VolumeVerdict {
   const topBuyers = top.map((p) => ({
     payerHashPrefix: (p.row.payer as string).slice(0, 8),
     baselinePerDay: round1(p.baseline),
-    recentPerDay: round1(p.recent),
+    typicalPerDay: round1(p.typical),
     last24h: p.row.last24h,
     share: p.baseline / baselinePerDay,
   }));
@@ -335,7 +350,7 @@ export function classifyVolume(rows: PayerRow[]): VolumeVerdict {
   const reduced = excluded === 0 && liveBuyer !== undefined &&
     liveBuyer.baseline >= LIVE_BUYER_MIN_SHARE * baselinePerDay &&
     liveBuyer.baseline >= MIN_BASELINE_PER_DAY &&
-    liveBuyer.row.last24h >= Math.max(MIN_BASELINE_PER_DAY, LIVE_BUYER_MIN_RATIO * liveBuyer.recent);
+    liveBuyer.row.last24h >= Math.max(MIN_BASELINE_PER_DAY, LIVE_BUYER_MIN_RATIO * liveBuyer.typical);
 
   return {
     kind: excluded > 0 ? "concentrated" : reduced ? "reduced" : "broad",
@@ -357,7 +372,7 @@ function describeBuyers(v: Extract<VolumeVerdict, { kind: "concentrated" | "redu
     .map((b, i) =>
       `#${i + 1} payer ${b.payerHashPrefix} (keyed hash): ${Math.round(b.share * 100)}% of baseline, ` +
       `~${b.baselinePerDay}/day before` +
-      (b.recentPerDay < b.baselinePerDay ? ` (~${b.recentPerDay}/day over its last ${RECENT_DAYS} days)` : "") +
+      (b.typicalPerDay < b.baselinePerDay ? ` (a typical day ~${b.typicalPerDay})` : "") +
       `, ${b.last24h} in the last 24h`)
     .join("; ");
   // "Everyone else" means the payers not listed above. A concentrated verdict
@@ -467,7 +482,7 @@ export async function checkX402SettlementVolume(
         describeBuyers(verdict) +
         `The top buyer kept settling, which proves the rail end to end; this is most likely a customer signal. ` +
         `It becomes CRITICAL if that buyer falls under 20 percent of its own baseline ` +
-        `(or of its last ${RECENT_DAYS} days, when lower) or stops, ` +
+        `(or of its typical day, when lower) or stops, ` +
         `or settles fewer than 10 in 24 hours. ` +
         `If a challenge-version change deployed just before the drop, check the x402-payment-payload-version ` +
         `log counter: a wallet running both v1 and v2 clients drops only partly.`,
