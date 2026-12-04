@@ -1,0 +1,30 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9cf3ccbd2b7dd7507a59c6f22faa1b6fdb2b609b"
+  },
+  "at": "2026-12-04T12:20:45.776Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/790041361031/scratchpad/receipt-after.json"
+  },
+  "summary": {
+    "ok": true,
+    "failures_count": 0,
+    "phase": "after",
+    "code": "fixed x402-settlement-watch.ts",
+    "files": "src/jobs/x402-settlement-watch.test.ts, src/jobs/x402-settlement-watch.integration.test.ts (loopback Postgres 16, schema via drizzle-kit push + apply-startup-migrations)",
+    "passed": 53,
+    "failed": 0
+  },
+  "topic": "x402-watch-recent-level-after",
+  "raw": {
+    "ok": true,
+    "phase": "after",
+    "code": "fixed x402-settlement-watch.ts",
+    "files": "src/jobs/x402-settlement-watch.test.ts, src/jobs/x402-settlement-watch.integration.test.ts (loopback Postgres 16, schema via drizzle-kit push + apply-startup-migrations)",
+    "passed": 53,
+    "failed": 0,
+    "failures": []
+  }
+}

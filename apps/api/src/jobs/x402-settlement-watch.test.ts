@@ -106,7 +106,7 @@ describe("alert routing", () => {
     expect(options.body).not.toContain("X402_CHALLENGE_VERSION");
     expect(options.body).toContain("proves the rail end to end");
     expect(options.body).toContain("most likely a customer signal");
-    expect(options.body).toContain("under 20 percent of its own baseline or stops");
+    expect(options.body).toContain("under 20 percent of its own baseline (or of its last 3 days, when lower) or stops");
     expect(options.body).toContain("fewer than 10 in 24 hours");
     expect(options.body).toContain("x402-payment-payload-version");
   });
@@ -119,6 +119,65 @@ describe("alert routing", () => {
     const [key, , options] = alert.mock.calls[0]!;
     expect(key).toBe("x402-settlement-volume-drop");
     expect(options.severity).toBe("critical");
+  });
+});
+
+describe("live buyer's recent level (incident 2026-12-03)", () => {
+  // The dominant buyer's week, newest first, roughly as it was before the
+  // 2026-12-03 22:13Z CRITICAL page: several large jobs, of which the spike cap
+  // trims only the newest (502 -> 444), so its baseline is ~225/day while its
+  // last three days ran at ~85 to ~150. It settled 40 in the 24h window.
+  const week = [147, 148, 84, 371, 502, 85, 299];
+  const incident = (last24h: number) => [daily("big", week, last24h), daily("small", [1, 1, 1, 1, 1, 1, 0], 0)];
+
+  it("a dominant buyer still settling at its recent level is a reduced warning, not CRITICAL", () => {
+    const v = classifyVolume(incident(40));
+    expect(v.kind).toBe("reduced");
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.baselinePerDay).toBeCloseTo(225.4, 1);
+    expect(v.topBuyers[0]!.recentPerDay).toBe(147);
+  });
+
+  it("uses 20 percent of the lower of baseline and recent level as the boundary", () => {
+    // 20% of 147 is 29.4.
+    expect(classifyVolume(incident(29)).kind).toBe("broad");
+    expect(classifyVolume(incident(30)).kind).toBe("reduced");
+    expect(classifyVolume(incident(0)).kind).toBe("broad");
+  });
+
+  it("never raises the bar above the baseline: a ramp's high newest days leave the baseline in charge", () => {
+    // Same history as "a rail breaking right after a ramp pages": recent level 300, baseline ~107.
+    const v = classifyVolume([daily("a", [300, 300, 30, 30, 30, 30, 30], 22)]);
+    expect(v.kind).toBe("reduced"); // 22 >= 20% of ~107, as before this change
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.recentPerDay).toBeCloseTo(v.topBuyers[0]!.baselinePerDay, 1);
+  });
+
+  it("the page names the recent level and leaves the top buyers out of everyone else", async () => {
+    const alert = vi.fn(async () => true);
+    const buckets = [
+      ...incident(40).flatMap((r) => [
+        { payer: r.payer, day_ago: 0, n: r.last24h },
+        ...r.priorDaily.map((n, i) => ({ payer: r.payer, day_ago: i + 1, n })),
+      ]),
+    ];
+    await checkX402SettlementVolume({ db: { execute: vi.fn(async () => buckets) } as never, alert });
+    const [key, , options] = alert.mock.calls[0]!;
+    expect(key).toBe("x402-settlement-volume-drop-reduced");
+    expect(options.body).toContain("~225.4/day before (~147/day over its last 3 days), 40 in the last 24h");
+    expect(options.body).toContain("Everyone else: 0 in the last 24h vs ~0/day baseline (excluding the top 2).");
+  });
+
+  it("a broad page's everyone else excludes the listed top buyer", async () => {
+    const alert = vi.fn(async () => true);
+    const buckets = [
+      { payer: "big", day_ago: 0, n: 0 },
+      ...Array.from({ length: 7 }, (_, i) => ({ payer: "big", day_ago: i + 1, n: 100 })),
+    ];
+    await checkX402SettlementVolume({ db: { execute: vi.fn(async () => buckets) } as never, alert });
+    const [key, , options] = alert.mock.calls[0]!;
+    expect(key).toBe("x402-settlement-volume-drop");
+    expect(options.body).toContain("Everyone else: 0 in the last 24h vs ~0/day baseline (excluding the top buyer).");
   });
 });
 

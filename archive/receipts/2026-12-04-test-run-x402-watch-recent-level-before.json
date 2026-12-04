@@ -1,0 +1,38 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9cf3ccbd2b7dd7507a59c6f22faa1b6fdb2b609b"
+  },
+  "at": "2026-12-04T12:20:45.521Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/790041361031/scratchpad/receipt-before.json"
+  },
+  "summary": {
+    "ok": false,
+    "failures_count": 7,
+    "phase": "before",
+    "code": "origin/main 9cf3ccb apps/api/src/jobs/x402-settlement-watch.ts with the new tests",
+    "files": "src/jobs/x402-settlement-watch.test.ts, src/jobs/x402-settlement-watch.integration.test.ts (loopback Postgres 16, schema via drizzle-kit push + apply-startup-migrations)",
+    "passed": 46,
+    "failed": 7
+  },
+  "topic": "x402-watch-recent-level-before",
+  "raw": {
+    "ok": false,
+    "phase": "before",
+    "code": "origin/main 9cf3ccb apps/api/src/jobs/x402-settlement-watch.ts with the new tests",
+    "files": "src/jobs/x402-settlement-watch.test.ts, src/jobs/x402-settlement-watch.integration.test.ts (loopback Postgres 16, schema via drizzle-kit push + apply-startup-migrations)",
+    "passed": 46,
+    "failed": 7,
+    "failures": [
+      "x402 settlement watch against disposable Postgres one buyer's burst does not shrink the steady payers, so their broad drop stays critical (review round 3)",
+      "alert routing routes a reduced verdict to its warning key without rollback text",
+      "live buyer's recent level (incident 2026-12-03) a dominant buyer still settling at its recent level is a reduced warning, not CRITICAL",
+      "live buyer's recent level (incident 2026-12-03) uses 20 percent of the lower of baseline and recent level as the boundary",
+      "live buyer's recent level (incident 2026-12-03) never raises the bar above the baseline: a ramp's high newest days leave the baseline in charge",
+      "live buyer's recent level (incident 2026-12-03) the page names the recent level and leaves the top buyers out of everyone else",
+      "live buyer's recent level (incident 2026-12-03) a broad page's everyone else excludes the listed top buyer"
+    ]
+  }
+}
