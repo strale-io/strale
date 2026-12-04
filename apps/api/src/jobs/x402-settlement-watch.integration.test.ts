@@ -179,7 +179,9 @@ describeMaybe("x402 settlement watch against disposable Postgres", () => {
     expect(verdict.kind).toBe("broad");
     expect(verdict.cappedPayerDays).toBe(1);
     expect(ledger).toEqual([{ key: "x402-settlement-volume-drop", severity: "critical" }]);
-    expect(sent[0]!.body).toContain("Everyone else: 40 in the last 24h vs ~188.6/day baseline.");
+    // Everyone else leaves out the two listed top buyers (BIG and one steady payer); before
+    // 2026-12-04 this line printed the grand total (40 vs ~188.6) as "everyone else".
+    expect(sent[0]!.body).toContain("Everyone else: 20 in the last 24h vs ~30/day baseline (excluding the top 2).");
   }, 60_000);
 
   it("under the minimum baseline nothing is sent", async () => {

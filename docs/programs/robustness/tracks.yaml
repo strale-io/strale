@@ -106,8 +106,21 @@ tracks:
       as #1060 (842ca71a). Observed 2026-11-29: from 2026-11-24 to 2026-11-29 the
       only settlement alert was a WARNING on 2026-11-27 23:18Z (83 vs about 167
       a day) that said the top buyer still settles, and no CRITICAL. That buyer
-      settled every UTC day of the week. Exit receipt: take it on or after
-      2026-12-01 over a full clean week since the deploy.
+      settled every UTC day of the week. Exit check taken 2026-12-04
+      (archive/receipts/2026-12-04-check-r3-x402-settlement-watch-exit.json):
+      exit NOT met. Eight WARNINGs (correct) and one false CRITICAL on
+      2026-12-03 22:13Z (40 vs about 231 a day): the top buyer still settled
+      40 times, but the 20 percent test divided by its capped 7-day mean,
+      which several large jobs inflated. Fix on branch
+      claude/serene-davinci-doqkys (PR 1116): the test uses the buyer's
+      typical day, the highest of its newest day and the medians of its 3
+      newest, 7 baseline and 14 days, never above that mean (two independent
+      review rounds: a ramp, a steady decline and an older step down each page
+      as before); the alert's Everyone else line now excludes the listed top
+      buyers (receipts 2026-12-04-test-run-x402-watch-recent-level-*,
+      -typical-day-* and -typical-day-r2-*). Next:
+      merge it, verify the deploy, then take the exit receipt over a full
+      week with no false page from that deploy.
       (3) production-watch: exit part met on 2026-11-11. #1002
       acknowledges #856 (ingest-ee-directors) until 2026-12-11; scheduled run
       42976490573 (08:01 Swedish time, main d3bff941) was green, and
@@ -138,6 +151,7 @@ tracks:
         demonstrated by a forced-mismatch receipt."
     evidence:
       - archive/receipts/2026-11-11-check-r3-production-watch-forced-mismatch.json
+      - archive/receipts/2026-12-04-check-r3-x402-settlement-watch-exit.json
   - id: T4
     title: "R4: Listed tools that can only refuse, and dark tools that cannot be promoted"
     status: queued

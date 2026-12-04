@@ -1,0 +1,94 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9cf3ccbd2b7dd7507a59c6f22faa1b6fdb2b609b"
+  },
+  "at": "2026-12-04T12:22:44.871Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/790041361031/scratchpad/r3-exit.json"
+  },
+  "summary": {
+    "ok": false
+  },
+  "topic": "r3-x402-settlement-watch-exit",
+  "raw": {
+    "ok": false,
+    "inputs": {
+      "source": "Strale Alerts emails (noreply@strale.io) in the petter@strale.io inbox, read-only search for settlement-watch subjects; alert bodies for the CRITICAL",
+      "window": "2026-11-14T11:46:57Z (PR #1060 merge, 842ca71a) .. 2026-12-04T10:30Z",
+      "watch_file": "apps/api/src/jobs/x402-settlement-watch.ts"
+    },
+    "summary": {
+      "pages_sent": 9,
+      "warning_pages": 8,
+      "critical_pages": 1,
+      "exit_no_false_page_met": false,
+      "false_page": "2026-12-03T22:13Z CRITICAL: 40 settled in 24h vs ~231/day baseline. One paying wallet in the last 24h; the top buyer held about 99 percent of the baseline and was still settling (40 times), so the rail worked",
+      "root_cause": "the 20 percent live-buyer test divided by the buyer's capped 7-day mean. Its week held several large jobs; the per-payer spike cap trims only the newest, so the mean (~225/day) sat far above its recent days (~85 to ~150). 40 < 0.2 x 225 took the broad (CRITICAL) path although the buyer was live",
+      "second_defect": "the 'Everyone else' line in the alert body printed the totals instead of excluding the listed top buyers",
+      "fix": "branch claude/serene-davinci-doqkys: denominator is min(baseline, median of the buyer's 3 newest capped baseline days); 'Everyone else' excludes all listed top buyers. Fail-before/pass-after receipts 2026-12-04-test-run-x402-watch-recent-level-{before,after}.json",
+      "next_exit_window": "a full week with no false page, starting at the fix's production deploy"
+    },
+    "raw": {
+      "pages": [
+        {
+          "at": "2026-11-20T08:51Z",
+          "severity": "warning",
+          "subject_counts": "112 vs ~267/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-11-21T22:10Z",
+          "severity": "warning",
+          "subject_counts": "106 vs ~253/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-11-24T02:01Z",
+          "severity": "warning",
+          "subject_counts": "123 vs ~247/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-11-27T23:18Z",
+          "severity": "warning",
+          "subject_counts": "83 vs ~167/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-11-30T02:47Z",
+          "severity": "warning",
+          "subject_counts": "87 vs ~260/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-12-01T03:10Z",
+          "severity": "warning",
+          "subject_counts": "88 vs ~241/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-12-03T10:02Z",
+          "severity": "warning",
+          "subject_counts": "86 vs ~226/day",
+          "top_buyer_still_settling": true
+        },
+        {
+          "at": "2026-12-03T22:13Z",
+          "severity": "critical",
+          "subject_counts": "40 vs ~231/day",
+          "top_buyer_still_settling": true,
+          "false": true
+        },
+        {
+          "at": "2026-12-04T10:25Z",
+          "severity": "warning",
+          "subject_counts": "98 vs ~204/day",
+          "top_buyer_still_settling": true
+        }
+      ],
+      "note": "No page between the 2026-11-14 deploy and 2026-11-20. The 8 warnings are correct by design (customer volume down, rail working); the one CRITICAL is false"
+    }
+  }
+}

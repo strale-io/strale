@@ -106,7 +106,7 @@ describe("alert routing", () => {
     expect(options.body).not.toContain("X402_CHALLENGE_VERSION");
     expect(options.body).toContain("proves the rail end to end");
     expect(options.body).toContain("most likely a customer signal");
-    expect(options.body).toContain("under 20 percent of its own baseline or stops");
+    expect(options.body).toContain("under 20 percent of its own baseline (or of its typical day, when lower) or stops");
     expect(options.body).toContain("fewer than 10 in 24 hours");
     expect(options.body).toContain("x402-payment-payload-version");
   });
@@ -119,6 +119,98 @@ describe("alert routing", () => {
     const [key, , options] = alert.mock.calls[0]!;
     expect(key).toBe("x402-settlement-volume-drop");
     expect(options.severity).toBe("critical");
+  });
+});
+
+describe("live buyer's typical day (incident 2026-12-03)", () => {
+  // The dominant buyer's week, newest first, roughly as it was before the
+  // 2026-12-03 22:13Z CRITICAL page: several large jobs, of which the spike cap
+  // trims only the newest (502 -> 444), so its baseline is ~225/day while its
+  // ordinary days ran at ~85 to ~150 (median of the week 148, of the newest
+  // three 147). It settled 40 in the 24h window.
+  const week = [147, 148, 84, 371, 502, 85, 299];
+  const incident = (last24h: number) => [daily("big", week, last24h), daily("small", [1, 1, 1, 1, 1, 1, 0], 0)];
+
+  it("a dominant buyer still settling at its typical day is a reduced warning, not CRITICAL", () => {
+    const v = classifyVolume(incident(40));
+    expect(v.kind).toBe("reduced");
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.baselinePerDay).toBeCloseTo(225.4, 1);
+    expect(v.topBuyers[0]!.typicalPerDay).toBe(148);
+  });
+
+  it("uses 20 percent of the lower of baseline and typical day as the boundary", () => {
+    // 20% of 148 is 29.6.
+    expect(classifyVolume(incident(29)).kind).toBe("broad");
+    expect(classifyVolume(incident(30)).kind).toBe("reduced");
+    expect(classifyVolume(incident(0)).kind).toBe("broad");
+  });
+
+  it("never raises the bar above the baseline: a ramp's high newest days leave the baseline in charge", () => {
+    // Same history as "a rail breaking right after a ramp pages": newest-3 median 300, baseline ~107.
+    const v = classifyVolume([daily("a", [300, 300, 30, 30, 30, 30, 30], 22)]);
+    expect(v.kind).toBe("reduced"); // 22 >= 20% of ~107, as before this change
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.typicalPerDay).toBeCloseTo(v.topBuyers[0]!.baselinePerDay, 1);
+  });
+
+  it("a steady decline pages CRITICAL as soon as the mean did (review finding, 2026-12-04)", () => {
+    // 200 a day, then halving each day. The week's median still holds 200, so
+    // the baseline (~164) decides: 25 < 20% of it. A newest-3 median alone
+    // (100) would have made 25 and then 12 a warning.
+    const slide = (prior: number[], last24h: number) => classifyVolume([daily("a", prior, last24h)]);
+    expect(slide([50, 100, 200, 200, 200, 200, 200], 25).kind).toBe("broad");
+    expect(slide([25, 50, 100, 200, 200, 200, 200], 12).kind).toBe("broad");
+    // The same buyer at 40 is still at 20 percent of its baseline: a warning, as before.
+    expect(slide([50, 100, 200, 200, 200, 200, 200], 40).kind).toBe("reduced");
+  });
+
+  it("a one-day ramp that breaks pages CRITICAL: the newest day keeps the baseline in charge (review round 2)", () => {
+    // 2 percent of yesterday, 20 percent of the old level: the mean (~686) decides.
+    expect(classifyVolume([daily("a", [3000, 300, 300, 300, 300, 300, 300], 61)]).kind).toBe("broad");
+  });
+
+  it("a step down 4+ days old, then a further drop, pages when the context shows the old level (review round 2)", () => {
+    const prior = [50, 50, 50, 50, 200, 200, 200];
+    // The 14-day median holds 200, so the mean (~114) decides: 12 < 20% of it.
+    expect(classifyVolume([daily("a", prior, 12, [200, 200, 200, 200, 200, 200, 200])]).kind).toBe("broad");
+    // Without context behind it the shape matches burst days at the old end (accepted cost).
+    expect(classifyVolume([daily("a", prior, 12)]).kind).toBe("reduced");
+  });
+
+  it("the incident still relaxes when its older days were just as bursty", () => {
+    const context = [120, 95, 410, 150, 88, 330, 140];
+    const v = classifyVolume([daily("big", week, 40, context), daily("small", [1, 1, 1, 1, 1, 1, 0], 0)]);
+    expect(v.kind).toBe("reduced");
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.typicalPerDay).toBe(148);
+  });
+
+  it("the page names the typical day and leaves the top buyers out of everyone else", async () => {
+    const alert = vi.fn(async () => true);
+    const buckets = [
+      ...incident(40).flatMap((r) => [
+        { payer: r.payer, day_ago: 0, n: r.last24h },
+        ...r.priorDaily.map((n, i) => ({ payer: r.payer, day_ago: i + 1, n })),
+      ]),
+    ];
+    await checkX402SettlementVolume({ db: { execute: vi.fn(async () => buckets) } as never, alert });
+    const [key, , options] = alert.mock.calls[0]!;
+    expect(key).toBe("x402-settlement-volume-drop-reduced");
+    expect(options.body).toContain("~225.4/day before (a typical day ~148), 40 in the last 24h");
+    expect(options.body).toContain("Everyone else: 0 in the last 24h vs ~0/day baseline (excluding the top 2).");
+  });
+
+  it("a broad page's everyone else excludes the listed top buyer", async () => {
+    const alert = vi.fn(async () => true);
+    const buckets = [
+      { payer: "big", day_ago: 0, n: 0 },
+      ...Array.from({ length: 7 }, (_, i) => ({ payer: "big", day_ago: i + 1, n: 100 })),
+    ];
+    await checkX402SettlementVolume({ db: { execute: vi.fn(async () => buckets) } as never, alert });
+    const [key, , options] = alert.mock.calls[0]!;
+    expect(key).toBe("x402-settlement-volume-drop");
+    expect(options.body).toContain("Everyone else: 0 in the last 24h vs ~0/day baseline (excluding the top buyer).");
   });
 });
 
