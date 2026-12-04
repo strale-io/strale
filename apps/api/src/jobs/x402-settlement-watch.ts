@@ -98,10 +98,14 @@ const LIVE_BUYER_MIN_RATIO = 0.2;
 // - A step down 4 or more days old, then a further drop (review round 2): the
 //   14-day median holds the level from before the step when the context days
 //   show it, so it pages as the mean did.
-// Accepted cost: a buyer that settles only every other day, or whose large
-// days are all at the old end of the week with no context behind them, has a
-// typical day below its mean, so only the absolute floor (MIN_BASELINE_PER_DAY
-// settled in 24h) keeps such a buyer's sharp drop out of the warning. The
+// Accepted costs: a buyer that settles only every other day, or whose large
+// days are all at the old end of the week with its old level on fewer than
+// half of the 14 days (a new buyer, or a ramp that fell back), has a typical
+// day below its mean, so only the absolute floor (MIN_BASELINE_PER_DAY settled
+// in 24h) keeps such a buyer's sharp drop out of the warning. Ordinary daily
+// noise also puts the typical day a little under the mean (~0.9 of it at
+// moderate noise), which moves the boundary by about 2 percentage points of
+// drop (78 rather than 80 percent): not a rail signal either way. The
 // share floor is unchanged, and this decides only warning versus CRITICAL:
 // whether to page at all is still the total against the baseline.
 const RECENT_DAYS = 3;
