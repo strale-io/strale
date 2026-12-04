@@ -165,6 +165,27 @@ describe("live buyer's typical day (incident 2026-12-03)", () => {
     expect(slide([50, 100, 200, 200, 200, 200, 200], 40).kind).toBe("reduced");
   });
 
+  it("a one-day ramp that breaks pages CRITICAL: the newest day keeps the baseline in charge (review round 2)", () => {
+    // 2 percent of yesterday, 20 percent of the old level: the mean (~686) decides.
+    expect(classifyVolume([daily("a", [3000, 300, 300, 300, 300, 300, 300], 61)]).kind).toBe("broad");
+  });
+
+  it("a step down 4+ days old, then a further drop, pages when the context shows the old level (review round 2)", () => {
+    const prior = [50, 50, 50, 50, 200, 200, 200];
+    // The 14-day median holds 200, so the mean (~114) decides: 12 < 20% of it.
+    expect(classifyVolume([daily("a", prior, 12, [200, 200, 200, 200, 200, 200, 200])]).kind).toBe("broad");
+    // Without context behind it the shape matches burst days at the old end (accepted cost).
+    expect(classifyVolume([daily("a", prior, 12)]).kind).toBe("reduced");
+  });
+
+  it("the incident still relaxes when its older days were just as bursty", () => {
+    const context = [120, 95, 410, 150, 88, 330, 140];
+    const v = classifyVolume([daily("big", week, 40, context), daily("small", [1, 1, 1, 1, 1, 1, 0], 0)]);
+    expect(v.kind).toBe("reduced");
+    if (v.kind !== "reduced") throw new Error("unreachable");
+    expect(v.topBuyers[0]!.typicalPerDay).toBe(148);
+  });
+
   it("the page names the typical day and leaves the top buyers out of everyone else", async () => {
     const alert = vi.fn(async () => true);
     const buckets = [

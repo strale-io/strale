@@ -83,22 +83,27 @@ const LIVE_BUYER_MIN_RATIO = 0.2;
 // still paying. Its week held several large jobs; the spike cap trims only the
 // newest of them (an accepted cost below), so the mean sat far above its
 // ordinary days (~85 to ~150). The 20 percent test now uses the buyer's
-// typical day: the higher of the median of its RECENT_DAYS newest baseline
-// days and the median of all its baseline days (capped), never above its
-// baseline. So the test relaxes only when both medians sit below the mean,
-// which is a few large days lifting it; otherwise the baseline decides as
-// before.
-// - A ramp (high newest days): the recent median is high, the baseline
-//   decides, and "a rail breaking right after a ramp" stays CRITICAL.
-// - A steady decline (review finding, 2026-12-04): the week's median still
-//   holds the older level, so a buyer sliding by half a day pages CRITICAL as
-//   soon as the mean did. The newest-3 median alone would have followed the
-//   slide down and kept it a warning to the 10-a-day floor.
-// Accepted cost: a buyer that settles only every other day has a typical day
-// near 0, so only the absolute floor (MIN_BASELINE_PER_DAY settled in 24h)
-// keeps it out of the warning. The share floor is unchanged, and this decides
-// only warning versus CRITICAL: whether to page at all is still the total
-// against the baseline.
+// typical day: the highest of its newest baseline day, the median of its
+// RECENT_DAYS newest baseline days, the median of its baseline days and the
+// median of its baseline plus CONTEXT_DAYS older days (baseline days capped),
+// never above its baseline. Each term can only push the test back toward the
+// plain mean, so it relaxes only when the newest day, the newest days and
+// both longer medians all sit below the mean: a few large days lifting it.
+// - A ramp, even of one day (review round 2): the newest day is high, the
+//   baseline decides, and "a rail breaking right after a ramp" stays CRITICAL.
+//   capPayerSpikes never discounts the newest day for the same reason.
+// - A steady decline (review round 1): the 7-day median still holds the older
+//   level, so a buyer sliding by half a day pages CRITICAL as soon as the mean
+//   did; the newest-3 median alone would have followed it down.
+// - A step down 4 or more days old, then a further drop (review round 2): the
+//   14-day median holds the level from before the step when the context days
+//   show it, so it pages as the mean did.
+// Accepted cost: a buyer that settles only every other day, or whose large
+// days are all at the old end of the week with no context behind them, has a
+// typical day below its mean, so only the absolute floor (MIN_BASELINE_PER_DAY
+// settled in 24h) keeps such a buyer's sharp drop out of the warning. The
+// share floor is unchanged, and this decides only warning versus CRITICAL:
+// whether to page at all is still the total against the baseline.
 const RECENT_DAYS = 3;
 
 // Robust baseline (incident 2026-11-03): the baseline is the daily mean of
@@ -302,8 +307,10 @@ export function classifyVolume(rows: PayerRow[]): VolumeVerdict {
       typical: Math.min(
         baseline,
         Math.max(
+          capped[0] ?? 0,
           median(capped.slice(0, RECENT_DAYS).sort((a, b) => a - b)),
           median([...capped].sort((a, b) => a - b)),
+          median([...capped, ...(row.contextDaily ?? [])].sort((a, b) => a - b)),
         ),
       ),
       raw: sum(row.priorDaily),
