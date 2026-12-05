@@ -135,6 +135,16 @@ conversion.
 
 ## What we currently know (update as evidence lands)
 
+- **Read 2026-12-05 — a weak Friday, not yet a trend.** Friday 2026-12-04
+  brought €10.69 from 3 payers (daily summary), against €16–24 on each of the
+  three days before; the largest payer's day was about €5.40, roughly half its
+  usual ~€11.70. Week 2026-11-30 at day 6: €85.91 from 10 payers (commercial
+  pack); trailing 7 days €126.06 (CEO dashboard), level with the closed week's
+  €126.23. Monday's dip recovered the next day; one low day is watched, not
+  read. German lookups stay off until the 2026-12-07 reset; OpenRegister's
+  terms on caching could not be read (site refuses automated fetches).
+  Detail: [operating record](../../handoff/_general/from-code/2026-12-05-checkin-morning.md).
+
 - **Read 2026-12-04 — the bulk-work account tried German company lookups and
   used up the month's free supplier allowance in one sitting.** On 2026-12-02
   the registered account that runs bulk days asked for 41 German company
