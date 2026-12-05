@@ -42,7 +42,7 @@ All folders since 12-04 09:00Z (6 items) + Junk newest 10. No replies on `awaiti
 
 ## Stale work
 
-- Open PRs: only draft #730 (waits on DEC-20261024-A items 2/5). B2b hygiene: see below. B3 unchanged. Nothing deleted.
+- Open PRs: only draft #730 (waits on DEC-20261024-A items 2/5). B2b hygiene (trunk): 0 red, 2 yellow (uncommitted handoff = this file while in flight; stale local branches b3-*/b7-fix-work 83–84d and two 33–36d, other sessions' / held, same as 12-04). B3 unchanged. Nothing deleted.
 
 ## Decisions and recurring rows (C/E)
 
