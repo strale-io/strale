@@ -4,12 +4,12 @@
 that invoices). Set by Petter 2026-08-15. Compute rides the Claude plan and is
 optimized, not billed here.
 
-## Week of 2026-11-30 → 2026-12-06 (mid-week read 2026-12-04)
+## Week of 2026-11-30 → 2026-12-06 (mid-week read 2026-12-05)
 
 | line | committed/spent | source of truth | note |
 |---|---|---|---|
-| All external spend, estimated | ~€1.86 | `externalSpend()` via the CEO dashboard, trailing 7 days to 2026-12-04 | declared test costs and known fee schedules, not invoices |
-| Vendor overage / new commitments | €0 | vendor tower 2026-12-04 (Serper 48,698/50,000 to 2027-05-05; OpenRegister 0/500, exhausted 2026-12-02 by one customer's German batch, resets 2026-12-07) | no new recurring cost; OpenRegister Pro not bought (see GOALS 2026-12-04) |
+| All external spend, estimated | ~€1.65 | `externalSpend()` via the CEO dashboard, trailing 7 days to 2026-12-05 | declared test costs and known fee schedules, not invoices |
+| Vendor overage / new commitments | €0 | vendor tower 2026-12-05 (Serper 48,691/50,000 to 2027-05-05; OpenRegister 0/500, exhausted 2026-12-02 by one customer's German batch, resets 2026-12-07) | no new recurring cost; OpenRegister Pro not bought (see GOALS 2026-12-04) |
 
 ## Week of 2026-11-23 → 2026-11-29 (read 2026-11-30)
 
