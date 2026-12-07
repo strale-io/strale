@@ -10,6 +10,11 @@ import { getRegisteredCount } from "./capabilities/index.js";
 const MIN_EXPECTED_EXECUTORS = 200;
 
 async function main() {
+  // 2026-12-07: a stray unhandled rejection killed the process. Install the
+  // guard first so nothing during boot or serving can do that again.
+  const { installProcessGuards } = await import("./lib/process-guards.js");
+  installProcessGuards();
+
   // Register all capability executors before importing app
   // (app.ts previously did this via synchronous side-effect imports)
   await autoRegisterCapabilities();
