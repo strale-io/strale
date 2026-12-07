@@ -21,9 +21,19 @@ let count = 0;
 export function onUnhandledRejection(reason: unknown): void {
   count += 1;
   const err = reason instanceof Error ? reason : new Error(`non-Error rejection: ${String(reason)}`);
+  // A fetch wrapper usually puts the TimeoutError in `cause`, which is the
+  // part that names the source; a non-Error reason keeps its structure (and
+  // gets the logger's key-based redaction) by passing it as a field.
+  const cause = reason instanceof Error ? (reason as Error & { cause?: unknown }).cause : undefined;
   logError("process.unhandled_rejection", err, {
     rejection_count: count,
     reason_name: reason instanceof Error ? reason.name : typeof reason,
+    ...(reason instanceof Error ? {} : { reason }),
+    ...(cause instanceof Error
+      ? { cause: { name: cause.name, message: cause.message, stack: cause.stack } }
+      : cause !== undefined
+        ? { cause }
+        : {}),
   });
 }
 
