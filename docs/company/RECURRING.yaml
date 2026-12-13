@@ -35,8 +35,8 @@ jobs:
     title: Inbox sweep and OUTBOX follow-ups (DAILY-RUN step A2)
     runs_as: due-list
     cadence_days: 1
-    last_run: 2026-12-05
-    evidence: handoff/_general/from-code/2026-12-05-checkin-morning.md (read-only sweep since 2026-12-04 09:00Z all folders, Junk newest 10; no new replies to awaiting rows; nothing sent)
+    last_run: 2026-12-13
+    evidence: handoff/_general/from-code/2026-12-13-inbox-sweep.md (read-only sweep of Inbox since 2026-12-04, 55 messages, and Junk, 11; HMRC 2026-11-18 reply found; nothing sent)
     procedure: docs/operations/accounts-and-email.md
     note: Only the session with the Microsoft 365 connector runs this (DEC-20261027-C). A session without it reports the row as overdue and leaves it.
 

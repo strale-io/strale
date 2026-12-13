@@ -68,10 +68,14 @@ registerCapability("json-repair", async (input: CapabilityInput) => {
   // 10. Fix empty values with trailing content (e.g., ", }" → "}")
   repaired = repaired.replace(/,\s*([}\]])/g, "$1");
 
-  // Try parsing
+  // Try parsing. Integers beyond Number.MAX_SAFE_INTEGER would be rounded by
+  // JSON.parse, so they are quoted first and come back as strings in `parsed`.
+  // The `json` text below is re-indented from the repaired source and keeps
+  // every number exactly as written.
+  const { text: parseable, count: unsafeIntegers } = quoteUnsafeIntegers(repaired);
   let parsed: unknown;
   try {
-    parsed = JSON.parse(repaired);
+    parsed = JSON.parse(parseable);
   } catch {
     // Provide a helpful error with the attempted repair state
     const snippet = repaired.length > 120 ? repaired.slice(0, 120) + "..." : repaired;
@@ -82,9 +86,15 @@ registerCapability("json-repair", async (input: CapabilityInput) => {
     );
   }
 
+  if (unsafeIntegers > 0) {
+    fixes.push(
+      `Kept ${unsafeIntegers} integer(s) larger than 2^53 as strings in parsed, so no digits are lost; json keeps them as numbers`,
+    );
+  }
+
   return {
     output: {
-      json: JSON.stringify(parsed, null, 2),
+      json: formatJson(repaired),
       parsed,
       valid: true,
       fixes_applied: fixes,
@@ -178,4 +188,100 @@ function closeBrackets(s: string): string {
     s += stack.pop();
   }
   return s;
+}
+
+/**
+ * Quotes integer literals outside strings that a JavaScript number cannot
+ * hold exactly (beyond 2^53 - 1), so JSON.parse keeps their digits.
+ */
+export function quoteUnsafeIntegers(s: string): { text: string; count: number } {
+  let out = "";
+  let count = 0;
+  let inString = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inString) {
+      out += c;
+      if (c === "\\") {
+        out += s[i + 1] ?? "";
+        i++;
+      } else if (c === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (c === '"') {
+      inString = true;
+      out += c;
+      continue;
+    }
+    if (c === "-" || (c >= "0" && c <= "9")) {
+      const m = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/.exec(s.slice(i));
+      if (m) {
+        const lit = m[0];
+        const isInteger = /^-?\d+$/.test(lit);
+        if (isInteger && !Number.isSafeInteger(Number(lit))) {
+          out += `"${lit}"`;
+          count++;
+        } else {
+          out += lit;
+        }
+        i += lit.length - 1;
+        continue;
+      }
+    }
+    out += c;
+  }
+  return { text: out, count };
+}
+
+/**
+ * Pretty-prints already-valid JSON text with two-space indentation, copying
+ * strings and numbers verbatim (JSON.stringify(JSON.parse(x)) would round
+ * large integers).
+ */
+export function formatJson(s: string): string {
+  let out = "";
+  let depth = 0;
+  let inString = false;
+  const nl = () => "\n" + "  ".repeat(depth);
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (inString) {
+      out += c;
+      if (c === "\\") {
+        out += s[i + 1] ?? "";
+        i++;
+      } else if (c === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (c === " " || c === "\t" || c === "\n" || c === "\r") continue;
+    if (c === '"') {
+      inString = true;
+      out += c;
+    } else if (c === "{" || c === "[") {
+      let j = i + 1;
+      while (j < s.length && /\s/.test(s[j])) j++;
+      const close = c === "{" ? "}" : "]";
+      if (s[j] === close) {
+        out += c + close;
+        i = j;
+      } else {
+        depth++;
+        out += c + nl();
+      }
+    } else if (c === "}" || c === "]") {
+      depth--;
+      out += nl() + c;
+    } else if (c === ",") {
+      out += "," + nl();
+    } else if (c === ":") {
+      out += ": ";
+    } else {
+      out += c;
+    }
+  }
+  return out;
 }
