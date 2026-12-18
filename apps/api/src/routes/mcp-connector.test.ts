@@ -104,6 +104,28 @@ describe("tool annotations the directory requires", () => {
     expect(names).toHaveLength(8);
     expect(JSON.stringify(tools)).not.toMatch(/x402|USDC/i);
   });
+
+  // Directory compliance: a tool description says what the tool does. It
+  // gives no instructions about model behaviour or other tools and points at
+  // no outside source of instructions. The broad /mcp and the npm package
+  // keep their fuller agent guidance.
+  it("connector descriptions only describe the tool", async () => {
+    const { tools } = await rpcResult(await post("/mcp/connector", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+    const texts: Array<[string, string]> = [];
+    for (const tool of tools) {
+      texts.push([tool.name, tool.description]);
+      for (const [param, schema] of Object.entries<any>(tool.inputSchema?.properties ?? {})) {
+        if (schema?.description) texts.push([`${tool.name}.${param}`, schema.description]);
+      }
+    }
+    expect(texts.length).toBeGreaterThan(8);
+    for (const [where, text] of texts) {
+      expect(text, where).not.toMatch(/strale_[a-z]/);
+      expect(text, where).not.toMatch(/https?:\/\/|\bGET \/|\/v1\//);
+      expect(text, where).not.toMatch(/\b(call|use|check|run) (this|it|strale)|\b(call|use|check|run)\b[^.]*\bfirst\b|\balways (call|use)\b|\bbefore (a|any|executing|calling)\b/i);
+      expect(text, where).toMatch(/^[\x20-\x7E\u00A1-\u024F\u2010-\u2015\u2018-\u201F\u2026\u20AC]*$/);
+    }
+  });
 });
 
 describe("lazy authentication on /mcp/connector", () => {
