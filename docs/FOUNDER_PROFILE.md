@@ -24,8 +24,8 @@ from his own global-context notes, founder 2026-11-11.
 - **Speed.** Build and move as fast as possible. Each project finds its bottlenecks and either
   removes them or tells him what to do about them, before he asks (founder 2026-11-11).
 - **Claude Code is the architect and orchestrator:** plans, writes briefs, reviews, verifies.
-  **Outside models are easy to use** (founder 2026-11-22): each session picks the model that fits the job,
-  Codex or Claude for building, and Claude verifies it (`MODEL_ROUTING.md` "Codex builders").
+  **Codex builds, and Claude reviews it** (founder 2026-12-02): Claude's frontier tier orchestrates and
+  architects, Codex writes the code, and Claude verifies it (`MODEL_ROUTING.md` "Codex builders").
 - **Each project has a master that runs lanes in parallel.** Any session may ask the fleet's model desk (the
   session titled "Codex dispatcher") for a Codex build, a review or an answer (`MODEL_ROUTING.md` "Codex dispatch").
 - **Work runs in the cloud**, so it continues while his laptop is closed. Work only his PC can do goes
