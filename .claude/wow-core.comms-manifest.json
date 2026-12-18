@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "profile": "comms",
-  "wow_core_commit": "8df82dcd58077f8ec528c769dd908592afbcbc72",
+  "wow_core_commit": "7902e0d7445fe376a7a15623716d158fc07d95be",
   "files": [
     ".claude/scripts/bus.mjs",
     ".claude/scripts/cloud-env.sh",

@@ -54,7 +54,9 @@
 //                   line when the label is unset or the bus cannot be read in 5 s). Deny JSON.
 //                   Bash, last of all (no deny above is overridden): ALLOW a routine read the grammar parsed completely: one
 //                   `gh api` GET of a fleet repository or search (readCommandDecision; no `node` allow: a hook allow skips the
-//                   classifier). Anything else: no decision (design 2026-11-06). A missing, unloadable or throwing shell policy where
+//                   classifier); or the gate label on this checkout's own repository's open, non-draft, non-fork PR whose
+//                   trusted body or comment carries a review GO for its head (labelCommandDecision, founder 2026-12-01). Anything
+//                   else: no decision (design 2026-11-06). A missing, unloadable or throwing shell policy where
 //                   the hook's install ships one (a full consumer, wow-core): DENY Bash (review on #340).
 //                   mcp__claude-code-remote__add_repo: ALLOW when the call is exactly {owner,
 //                   repo} or {repo: "owner/name"} naming the repository in WOW_BUS_REPO; also exactly
@@ -1521,7 +1523,7 @@ export function modelCeilingDenial(input, here = hookDir(), { projectDir = null 
     : family && known.has(family) ? `model ${model} is above the ${ceiling} tier the routing table gives a child`
     : `model ${model} is not a model the registry knows`;
   const pin = resolve ? ` Pin \`model\` to the ${ceiling} tier (\`${resolve} resolve --role sub-orchestrator\`)` : ` Pin \`model\` to the ${ceiling} tier (${[...families].join(" or ")})`;
-  return `wow-core: create_session ${what}${hasRouting ? " (MODEL_ROUTING, sub-orchestrator row)" : ""}.${pin}, or put one line \`Top model: <reason>\` in the prompt (tier-2 final verification and the Codex dispatcher's orchestration role only).${laneNote}`;
+  return `wow-core: create_session ${what}${hasRouting ? " (MODEL_ROUTING, sub-orchestrator row)" : ""}.${pin}, or put one line \`Top model: <reason>\` in the prompt (tier-2 final verification, the Codex dispatcher's orchestration role and a founder lane of the fleet roster only).${laneNote}`;
 }
 
 export function spawnDecision(payload, env = process.env, now = Date.now()) {
@@ -2475,8 +2477,12 @@ export function leaseAccountGuard(command, env = process.env) {
 export const isConfirmTrust = (name) => typeof name === "string" && /^mcp__(?:.+_)?claude-code-remote(?:-[0-9a-f]+)?__confirm_repository_trust$/.test(name);
 export const TRUST_REFUSAL = "wow-core: confirm_repository_trust is refused for every session (founder 2026-11-06): a trusted session opens only on trusted devices, no other session can message it and scheduled tasks cannot fire into it (COMMS_CORE §1). Work that needs the founder's PC goes to the PC desk as a PC job (docs/fleet-roster.md \"PC desk\"): push docs/lanes/pc/<slug>-brief.md with a draft PR and add the label pc-job. Carry on without the card.";
 const SESSION_SUFFIX = /^[A-Za-z0-9]+$/;
+// A Codex Cloud task id (codex_<CODEX_THREAD_ID>, bus.mjs SESSION_ID) is its own namespace: it is kept whole, so it can
+// never equal the suffix of a Claude session_/cse_ id.
+const CODEX_ID = /^codex_(?=[A-Za-z0-9-]{1,80}$)[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/;
 const suffixOf = (id) => {
   if (typeof id !== "string") return null;
+  if (id.startsWith("codex_")) return CODEX_ID.test(id) ? id : null;
   const suffix = id.slice(id.indexOf("_") + 1);
   return id.includes("_") && SESSION_SUFFIX.test(suffix) ? suffix : null;
 };
@@ -2531,7 +2537,7 @@ export function writesCodexDispatcherLease(command) {
   return typeof command === "string" && /codex-dispatcher/i.test(command) && LEASE_WRITE(command);
 }
 export function writesWowCoreLease(command) {
-  return typeof command === "string" && /wow-core\s*:\s*(?:session|cse)_/i.test(command) && LEASE_WRITE(command);
+  return typeof command === "string" && /wow-core\s*:\s*(?:session|cse|codex)_/i.test(command) && LEASE_WRITE(command);
 }
 // The account a lease write names (`--account <label>` or `LEASE account=<label>`), or null when it names none.
 const writtenAccount = (command) => command.match(/--account[ =]+["']?([a-z0-9][a-z0-9-]*)/)?.[1] ?? command.match(/\bLEASE\s+account=([a-z0-9][a-z0-9-]*)/)?.[1] ?? null;
@@ -2778,7 +2784,9 @@ function projectName(root) {
 
 function startupContract(root, routing) {
   try {
-    const template = readFileSync(path.join(root, ".claude/templates/startup-contract.md"), "utf8").trim();
+    // A consumer holds the synced copy; the wow-core source holds the original.
+    const file = [".claude/templates/startup-contract.md", "templates/startup-contract.md"].find((f) => has(root, f));
+    const template = file ? readFileSync(path.join(root, file), "utf8").trim() : "";
     if (template) return { text: template, shared: true };
   } catch { /* Older consumers may not have the shared contract yet. */ }
   // Compatibility only: defer all role/review routes to MODEL_ROUTING.
@@ -2802,7 +2810,7 @@ function codexOrientation(root, shared) {
     `INSTRUCTIONS: ${instructions}. Skills are invoked as $name (for example $sweep, $review)${skills ? `; each skill's source is ${skills}/<name>/SKILL.md - read that file when Codex does not list the skill` : ""}.`,
   ];
   const orient = [];
-  if (has(root, "TASKS.md")) orient.push("read TASKS.md In progress + Open only (Closed is archived)");
+  if (has(root, "TASKS.md")) orient.push("read the resume block and the Next authorised action line of TASKS.md; read its open items only when the task needs them");
   if (has(root, "docs/PRODUCT.md")) orient.push("consult docs/PRODUCT.md when direction is in question");
   if (orient.length) lines.push(`ORIENTATION: ${orient.join("; ")}.`);
   const lessonPaths = [lessonsDir, has(root, "LESSONS.md") ? "LESSONS.md" : null].filter(Boolean);
@@ -2847,9 +2855,11 @@ export function sessionStartOutput(tool, text) {
   return `${JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: text } })}\n`;
 }
 
-async function sessionStart(root, payload, raw, tool, lane, cwd) {
+async function sessionStart(root, payload, raw, tool, lane, cwd, env = process.env) {
   if (tool === "claude") writeMarker(root, payload.session_id, cwd);
   const source = typeof payload.source === "string" ? payload.source : "";
+  // Read beside the health brief, so the lease read (PUSH_TIMEOUT_MS) adds no time of its own to the start.
+  const desk = modelDeskLine({ env, tool, cwd });
   if (source === "resume" || source === "compact") {
     // Re-state the spawn depth while the first prompt is still readable, so a rebuilt transcript keeps it (spawnDepth).
     let depthLine = "";
@@ -2859,7 +2869,8 @@ async function sessionStart(root, payload, raw, tool, lane, cwd) {
         if (from !== "fallback") depthLine = ` ${sessionDepthLine(depth)}`; // never make a guess permanent
       } catch { /* no depth to keep */ }
     }
-    return sessionStartOutput(tool, `${RESUME_LINE}${depthLine}`);
+    const deskLine = await desk;
+    return sessionStartOutput(tool, `${RESUME_LINE}${depthLine}${deskLine ? `\n${deskLine}` : ""}`);
   }
   const input = raw.trim() ? raw : "{}";
   const routing = firstExisting(root, ["docs/MODEL_ROUTING.md", "core/MODEL_ROUTING.md", "docs/fleet/MODEL_ROUTING.md"])
@@ -2884,6 +2895,8 @@ async function sessionStart(root, payload, raw, tool, lane, cwd) {
   // first; orientation and health then fill whatever room is left, health last.
   const reserved = [];
   if (lane) reserved.push(LANE_LINE);
+  const deskLine = await desk;
+  if (deskLine) reserved.push(deskLine);
   if (tool === "codex" || has(root, ".claude/handoff.config.json")) reserved.push(...(await handoffLines(root, input)));
   const room = {
     lines: BUDGET.lines - reserved.length,
@@ -2891,6 +2904,28 @@ async function sessionStart(root, payload, raw, tool, lane, cwd) {
   };
   const text = [composeBlock(required, optional, room), ...reserved].join("\n");
   return sessionStartOutput(tool, text);
+}
+
+// The model desk named at every Claude cloud start, resume and compaction (evidence: a project master 2026-12-05). After a
+// compaction its summary carried an archived desk id and a stale note said no desk was leased, so for about 1.5 hours
+// it told the founder there was no Codex and asked him to sign in, while the desk had been signed in for a day;
+// codexDeskGuard names the desk only when a session runs `codex`, and that session never did. The id comes from the
+// lease authority (`bus.mjs lease --authority`, codexDispatcher), which a project session can read; it has no wow-core
+// checkout for TASKS.md. Null for Codex, for a local session and for the desk itself; never throws.
+export async function modelDeskLine({ env = process.env, tool = "claude", cwd = process.cwd(), run = runChild } = {}) {
+  if (tool !== "claude" || env?.CLAUDE_CODE_REMOTE !== "true") return null;
+  let authority;
+  try { authority = await readAuthority(cwd, env, run); } catch (error) {
+    return `MODEL DESK: ${clip(String(error?.message ?? error).split("\n")[0], 140)}; when you need Codex, find the desk with list_sessions (mine: true) and the title "Codex dispatcher" (get_session shows its parent is the wow-core master), else ask the wow-core master with send_message to start one, never the founder (MODEL_ROUTING "Codex dispatch").`;
+  }
+  const desk = authority && typeof authority === "object" && typeof authority.codexDispatcher === "string" ? authority.codexDispatcher : null;
+  if (!desk || !suffixOf(desk)) {
+    // Conditional on need (review 2026-12-05): every start in the gap before a takeover leases the desk must not message the master.
+    const master = authority && typeof authority.wowCore === "string" && suffixOf(authority.wowCore) ? ` (${authority.wowCore})` : "";
+    return `MODEL DESK: none named in this account's lease; when you need Codex, ask the wow-core master${master} with send_message to start one, never the founder (MODEL_ROUTING "Codex dispatch").`;
+  }
+  if (suffixOf(desk) === suffixOf(env.CLAUDE_CODE_REMOTE_SESSION_ID)) return null;
+  return `MODEL DESK: Codex runs on the model desk, session ${desk} (the session titled "Codex dispatcher"); send it builds, reviews and questions with send_message (MODEL_ROUTING "Codex dispatch"). It holds the only sign-in; never ask the founder to sign in to Codex.`;
 }
 
 const LANE_LINE = "LANE: you are a lane sub-orchestrator; follow your lane protocol for delivery and close-out. The master verifies the lane; session-end gates do not run here.";
@@ -3002,6 +3037,117 @@ export function readCommandDecision(command, { fleet = new Set() } = {}) {
   const words = plainWords(command);
   if (!words) return null;
   return ghApiReadDecision(words, fleet);
+}
+
+// ---- the gate label on the session's own repository, once reviewed (founder "go" 2026-12-01, bus ask #7094418701) ----
+// A master adds ready-to-merge itself (AGENTS.md "Merging"), yet the auto-mode classifier refused that call as
+// "Undermining Oversight" (Strale master on strale-io/strale#1104, 2026-11-23; again on #1114, 2026-12-01), which put the
+// label back on the founder. A hook allow skips the classifier (probe 2026-11-11), so the one exact call below is allowed
+// when every condition holds; anything else gets no decision and the classifier decides as before:
+//   gh api [-X POST | --method POST] repos/<owner>/<repo>/issues/<n>/labels -f "labels[]=ready-to-merge" [--silent]
+// - <owner>/<repo> is the repository of the checkout this hook belongs to (its only remote, origin, on github.com);
+// - the PR is open, not a draft and not from a fork, read now through `gh api` (2 s per call; a failed read gives no decision);
+// - its body (when the PR's author is an owner, member or collaborator) or such an author's conversation comment carries a
+//   review GO record for the head (hasGoForHead: the merge gate's `Claude review: GO <sha>` or PACE_CORE §3's `GO at <sha>`).
+// It runs after every deny of the Bash path (the shell policy's label guard among them), so it never overrides a refusal.
+// The merge gate's own label guard still judges the record, the tier and the paths (PACE_CORE §3); every session posts as
+// one GitHub account, so who wrote the GO stays review-checked there too.
+const GATE_LABEL = "ready-to-merge";
+const LABEL_PATH = /^\/?repos\/([A-Za-z0-9](?:-?[A-Za-z0-9])*)\/([A-Za-z0-9_.-]+)\/issues\/([1-9][0-9]{0,8})\/labels$/;
+
+// The parsed label call, or null: only the exact shape in the comment above.
+export function gateLabelCall(command) {
+  const words = plainWords(command);
+  if (!words || words[0] !== "gh" || words[1] !== "api") return null;
+  let endpoint = null;
+  let method = null;
+  let field = null;
+  for (let i = 2; i < words.length; i++) {
+    const w = words[i];
+    if (w === "-X" || w === "--method") {
+      if (method !== null || words[++i] !== "POST") return null;
+      method = "POST";
+    } else if (w === "-f" || w === "--raw-field") {
+      if (field !== null) return null;
+      field = words[++i] ?? "";
+    } else if (w === "--silent") {
+      continue;
+    } else if (w.startsWith("-") || endpoint !== null) {
+      return null;
+    } else endpoint = w;
+  }
+  if (field !== `labels[]=${GATE_LABEL}` || endpoint === null) return null;
+  const m = endpoint.match(LABEL_PATH);
+  if (!m || m[2] === "." || m[2] === "..") return null;
+  return { repository: `${m[1]}/${m[2]}`, number: m[3] };
+}
+
+// A GO for the head in one text, in the record forms the merge gate and PACE_CORE §3 use, on a line of its own (list
+// markers and bold ignored, case-insensitive, as templates/ci-tools/check-built-by.mjs parseReview reads it; copied, so
+// the hook depends on no template): `Claude review: GO <sha>` or `GO-with-fixes <sha>` (7 to 40 hex, a prefix of the
+// head), and `GO at <full head sha>` alone or after `Review:` / `Review record:`. HTML comments, fenced code (closed by
+// the same fence) and lines indented as code never count, so a quoted example or a template's guidance is no GO.
+const TRUSTED_ASSOCIATION = /^(?:OWNER|MEMBER|COLLABORATOR)$/;
+export function hasGoForHead(text, head) {
+  if (typeof text !== "string" || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/i.test(head ?? "")) return false;
+  const lower = head.toLowerCase();
+  const visible = text.replace(/<!--[\s\S]*?(?:-->|$)/g, "")
+    .replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^[ \t]*\1[ \t]*$|(?![\s\S]))/gm, "");
+  for (const raw of visible.split(/\r?\n/)) {
+    if (/^(?: {4}|\t)/.test(raw)) continue;
+    const line = raw.replace(/\*\*|__/g, "").replace(/^\s*(?:[-*+]\s+)?/, "").trimEnd();
+    const review = line.match(/^Claude\s+review\s*:\s*GO(?:-with-fixes)?\s+`?([0-9a-f]{7,40})`?(?![0-9a-z])/i);
+    if (review && lower.startsWith(review[1].toLowerCase())) return true;
+    const record = line.match(/^(?:Review(?:\s+record)?\s*:\s*)?GO\s+at\s+`?([0-9a-f]{40}(?:[0-9a-f]{24})?)`?(?![0-9a-z])/i);
+    if (record && record[1].toLowerCase() === lower) return true;
+  }
+  return false;
+}
+
+// The repository of the checkout this hook belongs to (hookCheckoutRoot: the project the host started, never the payload
+// cwd): its only remote in the repository's own config must be origin, on github.com. This is a consistency check, not a
+// security boundary: the session can edit .git/config. The boundary is the GO record plus merge-gate's own label guard.
+export function checkoutRepository(dir) {
+  if (!dir) return null;
+  try {
+    const config = execFileSync("git", ["-C", dir, "config", "--local", "--get-regexp", "^remote\\."], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], windowsHide: true, timeout: 2000 });
+    const remotes = new Set([...config.matchAll(/^remote\.(\S+)\.[^.\s]+\s/gm)].map((m) => m[1]));
+    const urls = [...config.matchAll(/^remote\.origin\.url (.+)$/gm)].map((m) => m[1].trim());
+    if (remotes.size !== 1 || !remotes.has("origin") || urls.length !== 1) return null;
+    return urls[0].match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([A-Za-z0-9-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?\/?$/i)?.[1] ?? null;
+  } catch { return null; }
+}
+
+// Two reads on github.com, 2 s each. The 10 s host timeout also covers the shell policy's own label reads, and a sync call
+// keeps the 8 s watchdog from firing, so labelCommandDecision starts no git or gh read once the process has run 3.5 s.
+function readPullForLabel({ repository, number }) {
+  const opts = { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 2_000, maxBuffer: 16 * 1024 * 1024 };
+  const pull = JSON.parse(execFileSync("gh", ["api", "--hostname", "github.com", `repos/${repository}/pulls/${number}`], { ...opts, windowsHide: true }));
+  // JSON lines, not --slurp (gh 2.48+ only).
+  const comments = execFileSync("gh", ["api", "--hostname", "github.com", `repos/${repository}/issues/${number}/comments?per_page=100`, "--paginate",
+    "--jq", ".[] | {author_association, body}"], { ...opts, windowsHide: true }).split("\n").filter((line) => line.trim()).map((line) => JSON.parse(line));
+  return {
+    head: pull?.head?.sha, state: pull?.state, draft: pull?.draft, body: pull?.body ?? "", author: pull?.author_association,
+    headRepo: pull?.head?.repo?.full_name, baseRepo: pull?.base?.repo?.full_name, comments,
+  };
+}
+
+export function labelCommandDecision(command, { ownRepo = () => checkoutRepository(hookCheckoutRoot()), readPull = readPullForLabel, started = () => process.uptime() } = {}) {
+  const call = gateLabelCall(command);
+  if (!call || started() > 3.5) return null;
+  const own = typeof ownRepo === "function" ? ownRepo() : ownRepo;
+  if (!own || call.repository.toLowerCase() !== own.toLowerCase() || started() > 3.5) return null;
+  let pull;
+  try { pull = readPull(call); } catch { return null; }
+  if (!pull || pull.state !== "open" || pull.draft !== false || !Array.isArray(pull.comments)) return null;
+  // No fork PRs: the head must live in the same repository as the base (an outsider's fork keeps its label on later pushes).
+  if (typeof pull.headRepo !== "string" || typeof pull.baseRepo !== "string" || pull.headRepo.toLowerCase() !== pull.baseRepo.toLowerCase()
+    || pull.baseRepo.toLowerCase() !== call.repository.toLowerCase()) return null;
+  // The body counts only when the PR's author is trusted, like each comment.
+  const texts = [...(TRUSTED_ASSOCIATION.test(pull.author ?? "") ? [pull.body] : []),
+    ...pull.comments.filter((c) => TRUSTED_ASSOCIATION.test(c?.author_association ?? "")).map((c) => c.body)];
+  if (!texts.some((text) => hasGoForHead(text, pull.head))) return null;
+  return allowResponse(`the label ${GATE_LABEL} on ${call.repository}#${call.number}, this checkout's own repository, is allowed: the PR is open, not a draft, not from a fork, and a trusted author recorded a review GO for its head ${String(pull.head).slice(0, 12)} (founder 2026-12-01; merge-gate still judges it)`);
 }
 
 // The repositories whose GET reads are allowed: wow-core and the bus repository (WOW_BUS_REPO's owner), plus the Active
@@ -3251,7 +3397,7 @@ export function codexDeskDenial({ command, env = {}, wowCore = false, desk = nul
     ? "A wow-core session sends reviews and questions only; builds come from a project repository."
     : "A build: a slug whose brief is docs/lanes/codex/<slug>-brief.md on the pushed branch codex/<slug> of this repository.";
   const override = wowCore ? " If you are the new desk started at a takeover and not yet recorded in TASKS.md, put WOW_CODEX_DESK=1 in the segment's leading assignments." : "";
-  return `wow-core: Codex is not missing here, it runs on the model desk. In the cloud only the desk (the session titled "Codex dispatcher"${id}) holds the fleet's Codex sign-in, so this session does not run Codex and never signs in to it (MODEL_ROUTING "Codex dispatch"). Send the desk a request with send_message instead; it runs the request against this session's repository on the newest model and replies by send_message. A review: a ref or PR number and what to look at. A question: free text. ${builds} Find the desk's id in the "Codex dispatcher:" line of wow-core's TASKS.md, or with list_sessions (mine: true) and the title "Codex dispatcher"; if there is none, ask the wow-core master to start one. Do not tell the founder Codex is unavailable or offer him a manual paste.${override}`;
+  return `wow-core: Codex is not missing here, it runs on the model desk. In the cloud only the desk (the session titled "Codex dispatcher"${id}) holds the fleet's Codex sign-in, so this session does not run Codex and never signs in to it (MODEL_ROUTING "Codex dispatch"). Send the desk a request with send_message instead; it runs the request against this session's repository on the newest model and replies by send_message. A review: a branch or PR number, optionally its full head SHA, and what to look at. A question: free text. ${builds} Find the desk's id in this session's startup MODEL DESK line (from \`bus.mjs lease --authority\`, codexDispatcher), or with list_sessions (mine: true) and the title "Codex dispatcher"; if there is none, ask the wow-core master to start one. Do not tell the founder Codex is unavailable or offer him a manual paste.${override}`;
 }
 
 export function codexDeskGuard(payload, env, tool, self = SELF, state = committedState) {
@@ -3386,7 +3532,8 @@ async function preToolUse(root, payload, cwd, workDir = cwd, stops = {}, tool = 
   const pushReason = await pushCheck({ command, cwd: workDir, fresh: fence.fresh, transcriptPath: payload?.transcript_path, leaseAccount: fence.account, leaseFailed: fence.leaseFailed });
   if (pushReason) return `${JSON.stringify(denyResponse(pushReason))}\n`;
   // Last, so no deny above is ever overridden: a routine read the grammar fully parsed is allowed (no decision otherwise).
-  const read = readCommandDecision(command, { fleet: fleetForReads() });
+  const read = readCommandDecision(command, { fleet: fleetForReads() })
+    ?? labelCommandDecision(command);
   return read ? `${JSON.stringify(read)}\n` : "";
 }
 
@@ -3422,7 +3569,7 @@ export async function dispatch(mode, raw, tool, { viaParent = false, env = proce
       removeSessionFiles(root, payload.session_id);
       return "";
     case "session-start":
-      return sessionStart(root, payload, raw, tool, isLane(root), cwd);
+      return sessionStart(root, payload, raw, tool, isLane(root), cwd, env);
     case "stop":
       if (isLane(root)) return "";
       // A fenced session cannot act, so the handoff gate would only make it spend more turns on the old account.

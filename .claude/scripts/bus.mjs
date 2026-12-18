@@ -18,7 +18,10 @@ export const RESERVED_CLASSES = ['pay', 'terms', 'account', 'credential', 'signi
 const ASK_CLASSES = [...RESERVED_CLASSES, 'gap'];
 // The account lock (PACE_CORE §2a "Account takeover"): the newest LEASE names the sessions that may act.
 export const LEASE_CHANNEL = 'fleet-lease';
-const CLOUD_SESSION = /^(?:session|cse)_[A-Za-z0-9]+$/;
+// A Claude cloud session (session_<x>, shown also as cse_<x>) or a Codex Cloud task, named codex_<CODEX_THREAD_ID>
+// (a standby master, PACE_CORE §2a). The two are different namespaces: codex_<x> never matches session_<x>.
+const SESSION_ID = String.raw`(?:(?:session|cse)_[A-Za-z0-9]+|codex_(?=[A-Za-z0-9-]{1,80}(?![A-Za-z0-9-]))[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)`;
+const CLOUD_SESSION = new RegExp(`^${SESSION_ID}$`);
 // A cloud session reaches only the repositories attached to it; the bus repository usually is not.
 const NO_ACCESS = /not enabled for this session/i;
 // A command that needs the bus may attach it; the startup inbox never asks for an attach (COMMS_CORE §2).
@@ -105,7 +108,7 @@ function parse(argv) {
     if (options.from !== undefined && !options.take && options.add === undefined) throw new UsageError('--from needs --take or --add');
     if (options.authority && (options.take || options.check || options.add !== undefined || options.json || options.from !== undefined)) throw new UsageError('--authority stands alone');
     if ((options.take || options.check || options.add !== undefined) && options.json) throw new UsageError('--json only shows the lease');
-    if (options.add !== undefined && !/^[a-z0-9][a-z0-9-]{0,62}:(?:session|cse)_[A-Za-z0-9]+$/.test(options.add)) throw new UsageError('--add must be one <project>:<cloud session id>');
+    if (options.add !== undefined && !new RegExp(`^[a-z0-9][a-z0-9-]{0,62}:${SESSION_ID}$`).test(options.add)) throw new UsageError('--add must be one <project>:<cloud session id>');
     if (options.take) {
       requireName('account');
       if (!parseLease(`LEASE account=${options.account} sessions=${options.sessions ?? ''}`)) {
@@ -113,7 +116,7 @@ function parse(argv) {
       }
     }
     if (options.check) {
-      if (!CLOUD_SESSION.test(options.session || '')) throw new UsageError('--session must be a cloud session id (session_... or cse_...)');
+      if (!CLOUD_SESSION.test(options.session || '')) throw new UsageError('--session must be a cloud session id (session_..., cse_... or codex_<CODEX_THREAD_ID>)');
       if (options.parent !== undefined && !CLOUD_SESSION.test(options.parent)) throw new UsageError('--parent must be a cloud session id');
     }
   }
@@ -220,7 +223,7 @@ export function parseLease(body) {
   if (!match) return null;
   const sessions = [];
   for (const part of match[2].split(',')) {
-    const pair = part.match(/^([a-z0-9][a-z0-9-]{0,62}):((?:session|cse)_[A-Za-z0-9]+)$/);
+    const pair = part.match(new RegExp(`^([a-z0-9][a-z0-9-]{0,62}):(${SESSION_ID})$`));
     if (!pair || sessions.some((row) => row.project === pair[1])) return null;
     sessions.push({ project: pair[1], session: pair[2] });
   }
