@@ -104,6 +104,70 @@ describe("tool annotations the directory requires", () => {
     expect(names).toHaveLength(8);
     expect(JSON.stringify(tools)).not.toMatch(/x402|USDC/i);
   });
+
+  it("serialized /mcp/connector tools/list sets annotations.title on all 8 tools and avoids model-directed or cross-tool instructions", async () => {
+    const res = await post("/mcp/connector", { jsonrpc: "2.0", id: 1, method: "tools/list" });
+    expect(res.status).toBe(200);
+    expect(fetchCalls).toEqual([]); // strictly no-spend / zero outbound calls
+
+    const { tools } = await rpcResult(res);
+    const expectedTitles: Record<string, string> = {
+      strale_ping: "Check connection",
+      strale_getting_started: "Get started with Strale",
+      strale_execute: "Run a Strale tool",
+      strale_search: "Search tools and bundles",
+      strale_balance: "Read wallet balance",
+      strale_methodology: "Read testing and source notes",
+      strale_trust_profile: "Read current test and availability signals",
+      strale_transaction: "Read a transaction record",
+    };
+    const allToolNames = Object.keys(expectedTitles);
+    expect(tools.map((t: { name: string }) => t.name).sort()).toEqual([...allToolNames].sort());
+
+    const readOnlyCount = tools.filter((t: any) => t.annotations?.readOnlyHint === true).length;
+    const writeCount = tools.filter((t: any) => t.annotations?.readOnlyHint === false && t.annotations?.destructiveHint === true).length;
+    expect(readOnlyCount).toBe(7);
+    expect(writeCount).toBe(1);
+
+    const modelDirectedPattern = /\b(call this|call strale_|use this|use it|use the catalogue|check strale_|start here|always |never )\b/i;
+    for (const tool of tools) {
+      expect(tool.annotations?.title, `${tool.name} annotations.title`).toBe(expectedTitles[tool.name]);
+      expect(tool.title, `${tool.name} top-level title`).toBe(expectedTitles[tool.name]);
+      expect(tool.description, `${tool.name} description`).not.toMatch(modelDirectedPattern);
+      for (const otherName of allToolNames) {
+        expect(tool.description, `${tool.name} mentions ${otherName}`).not.toContain(otherName);
+      }
+
+      const props = (tool.inputSchema?.properties ?? {}) as Record<string, { description?: string }>;
+      for (const [paramName, paramDef] of Object.entries(props)) {
+        const desc = paramDef.description ?? "";
+        expect(desc, `${tool.name}.${paramName}`).not.toMatch(modelDirectedPattern);
+        for (const otherName of allToolNames) {
+          expect(desc, `${tool.name}.${paramName} mentions ${otherName}`).not.toContain(otherName);
+        }
+      }
+    }
+
+    const executeTool = tools.find((t: { name: string }) => t.name === "strale_execute");
+    expect(executeTool.description).toMatch(/debit a prepaid EUR wallet/i);
+    expect(executeTool.description).toMatch(/null capability price in discovery does not mean free/i);
+    expect(executeTool.description).toContain("max_price_cents");
+    expect(Object.keys(executeTool.inputSchema.properties).sort()).toEqual(["inputs", "max_price_cents", "slug"]);
+    expect(executeTool.inputSchema.required.sort()).toEqual(["inputs", "slug"]);
+
+    const searchTool = tools.find((t: { name: string }) => t.name === "strale_search");
+    expect(searchTool.inputSchema.properties.category.description).not.toMatch(/\bweb3\b/i);
+  });
+
+  it("preserves non-Claude /mcp tools/list shape unchanged", async () => {
+    const { tools } = await rpcResult(await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+    expect(tools).toHaveLength(9);
+    const executeTool = tools.find((t: { name: string }) => t.name === "strale_execute");
+    expect(executeTool.annotations.title).toBeUndefined();
+    expect(executeTool.description).toContain("Call strale_search first");
+    const searchTool = tools.find((t: { name: string }) => t.name === "strale_search");
+    expect(searchTool.inputSchema.properties.category.description).toContain("web3");
+  });
 });
 
 describe("lazy authentication on /mcp/connector", () => {

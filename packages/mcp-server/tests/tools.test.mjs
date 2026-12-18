@@ -8,6 +8,18 @@ test('every shared tool has a title and complete safety annotations',()=>{
   assert.equal(tools.length,9);
   for(const tool of tools){assert.ok(tool.title);assert.equal(tool.annotations.readOnlyHint,tool.name!=='strale_execute');assert.equal(Object.keys(tool.annotations).length,4);}
 });
+test('connector mode sets annotations.title on all 8 tools without changing safety hints',()=>{
+  const tools=[];
+  registerStraleTools({registerTool:(name,config)=>tools.push({name,...config})},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,connector:true});
+  assert.equal(tools.length,8);
+  for(const tool of tools){
+    assert.ok(tool.title);
+    assert.equal(tool.annotations.title,tool.title);
+    assert.equal(tool.annotations.readOnlyHint,tool.name!=='strale_execute');
+    assert.equal(tool.annotations.destructiveHint,tool.name==='strale_execute');
+    assert.equal(Object.keys(tool.annotations).length,5);
+  }
+});
 test('src survives forwarded HTTP execution and client version comes from metadata',async t=>{
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
   assert.equal(readPackageVersion(),pkg.version);
