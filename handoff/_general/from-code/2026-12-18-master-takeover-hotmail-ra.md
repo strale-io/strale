@@ -30,3 +30,6 @@ Reference-data source checks (harm A, due 2026-12-15) are also outstanding.
 2. Stripe off-session auto-top-up as a dedicated tier-2 PR (from 2026-12-18-revenue-reliability-fixes.md).
 3. Reference-data source checks, harm A first (`npm run refdata:due`).
 4. Next wow-core comms sync on or after 2026-12-25.
+
+## Left for Petter or a session that may delete branches
+- Remote branch `fix/json-repair-big-integers` is fully on main (#1122) and fails the handoff gate's merged-branch check. This session did not create it; its delete was cut off by the git proxy and blocked through the GitHub API by the permission check, so it stays until someone allowed to delete it does.
