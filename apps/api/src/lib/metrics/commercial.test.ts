@@ -10,7 +10,7 @@
 import { describe, it, expect } from "vitest";
 import {
   growth, payerTrend, interpret, startOfIsoWeek, elapsedDaysInIsoWeek, activatingSlugs,
-  resolveQuietLookback, trailingQuietWindow, daysQuietAt,
+  resolveQuietLookback, trailingQuietWindow, daysQuietAt, summarizeCashVsTrial,
   type DiscreteWeek, type Concentration, type PayerFacts,
 } from "./commercial.js";
 
@@ -639,5 +639,48 @@ describe("'who has gone quiet' is asked as of now, not as of last week's end", (
       const justBeforeWindow = new Date(w.from.getTime() - 1000).toISOString();
       expect(daysQuietAt(w.to, justBeforeWindow)).toBeGreaterThanOrEqual(7);
     }
+  });
+});
+
+describe("summarizeCashVsTrial separates real cash payers from trial-credit burn", () => {
+  it("excludes trial-only accounts from real cash payer count and concentration denominator", () => {
+    const res = summarizeCashVsTrial([
+      { actorKey: "x402:a", funding: "x402", cents: 30000 },
+      { actorKey: "user:b", funding: "funded_account", cents: 27000 },
+      { actorKey: "user:c", funding: "funded_account", cents: 1500 },
+      { actorKey: "user:t1", funding: "trial_only", cents: 200 },
+      { actorKey: "user:t2", funding: "trial_only", cents: 180 },
+      { actorKey: "user:t3", funding: "trial_only", cents: 120 },
+    ]);
+    expect(res.realCashPayers).toBe(3);
+    expect(res.x402Payers).toBe(1);
+    expect(res.fundedAccountPayers).toBe(2);
+    expect(res.trialOnlyPayers).toBe(3);
+    expect(res.realCashCents).toBe(58500);
+    expect(res.trialOnlyCents).toBe(500);
+    expect(res.totalBilledCents).toBe(59000);
+    expect(res.realCashTopShare).toBeCloseTo(30000 / 58500, 4);
+    expect(res.realCashTopTwoShare).toBeCloseTo(57000 / 58500, 4);
+  });
+
+  it("handles zero real cash cleanly without NaN", () => {
+    const res = summarizeCashVsTrial([{ actorKey: "user:t1", funding: "trial_only", cents: 200 }]);
+    expect(res.realCashPayers).toBe(0);
+    expect(res.realCashTopShare).toBe(0);
+    expect(res.realCashTopTwoShare).toBe(0);
+    expect(res.trialOnlyCents).toBe(200);
+  });
+
+  it("keeps unattributed real-cash cents in the denominator without inventing a synthetic top payer", () => {
+    const res = summarizeCashVsTrial([
+      { actorKey: null, funding: "x402", cents: 5000 },
+      { actorKey: "x402:a", funding: "x402", cents: 3000 },
+      { actorKey: "user:b", funding: "funded_account", cents: 2000 },
+    ]);
+    expect(res.realCashPayers).toBe(2);
+    expect(res.realCashCents).toBe(10000);
+    expect(res.unattributedRealCashCents).toBe(5000);
+    expect(res.realCashTopShare).toBeCloseTo(3000 / 10000, 4);
+    expect(res.realCashTopTwoShare).toBeCloseTo(5000 / 10000, 4);
   });
 });

@@ -25,6 +25,7 @@ const {
   monthlyFreeFunnel, marginPerTool, discreteWeeks, growth, payerTrend, payerFacts, concentration, quietPayers, activatingSlugs, interpret,
   trailingQuietWindow,
   startOfIsoWeek,
+  cashVsTrialBreakdown,
 } = await import("../src/lib/metrics/commercial.js");
 const { windowOf } = await import("../src/lib/metrics/metrics.js");
 const { closeDbPool } = await import("../src/db/index.js");
@@ -73,6 +74,7 @@ async function main() {
   const facts = factsM.status === "unavailable" ? [] : factsM.value.payers;
   const unattributed = factsM.status === "unavailable" ? 0 : factsM.value.unattributedCents;
   const conc = facts.length > 0 ? await concentration(lastFull, facts, unattributed) : null;
+  const cashSplit = await cashVsTrialBreakdown(lastFull);
 
   // Printed for visibility only. `partialWindow: true` is what stops a verdict
   // being drawn from it, and it is passed explicitly rather than left to the
@@ -117,6 +119,7 @@ async function main() {
     console.log(JSON.stringify({
       freeFunnel, margins, weeks, growth: g, payerTrend: payerTrendResult,
       concentration: conc ? { ...conc, newPayerKeys: [...conc.newPayerKeys] } : null,
+      cashVsTrial: cashSplit,
       quiet,
       quietNarrowedSince: quietNarrowedSince ? quietNarrowedSince.toISOString() : null,
       quietCaveat,
@@ -160,6 +163,10 @@ async function main() {
         (priorConc.comparable ? "" : `  ← NOT COMPARABLE: only ${pct(priorConc.attributedShare)} of that week was traceable`));
     }
   }
+  console.log("\nReal cash vs trial credit (last completed week)");
+  console.log(`  real cash payers           ${cashSplit.realCashPayers} (${cashSplit.x402Payers} x402, ${cashSplit.fundedAccountPayers} Stripe-funded) · ${eur(cashSplit.realCashCents)}`);
+  console.log(`  real cash concentration    top 1: ${pct(cashSplit.realCashTopShare)} · top 2: ${pct(cashSplit.realCashTopTwoShare)}`);
+  console.log(`  trial-credit-only accounts ${cashSplit.trialOnlyPayers} · ${eur(cashSplit.trialOnlyCents)} (welcome credit burn, not cash)`);
 
   // Deliberately after the verdict block, and deliberately without a verdict.
   // This is the number a reader reaches for on a Monday, so it is shown; the

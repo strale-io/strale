@@ -11,8 +11,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // for 16 minutes (294 failed, unsettled, HTTP 629).
 //
 // A caller whose slot is further away than `maxWaitMs` is refused at once
-// rather than queued past the sync-request ceiling (4 s wait + 10 s fetch
-// stays under 15 s); it reserves nothing. The refusal is retryable and is
+// rather than queued past the sync-request ceiling (8 s wait + 10 s fetch
+// stays under 20 s); it reserves nothing. The refusal is retryable and is
 // recognised by REFUSAL_MESSAGE_PATTERNS, so it is unbilled and does not
 // count against the breaker or the quality floor.
 //
@@ -20,7 +20,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 // would otherwise refuse every caller until the clock caught up).
 export function createNominatimThrottle(
   intervalMs = 1100,
-  maxWaitMs = 4000,
+  maxWaitMs = 8000,
   now: () => number = () => performance.now(),
 ): () => Promise<void> {
   let nextSlot = -Infinity;
@@ -44,9 +44,15 @@ export function createNominatimThrottle(
   };
 }
 
-const nominatimThrottle = createNominatimThrottle();
+let activeNominatimThrottle = createNominatimThrottle();
 
-export { nominatimThrottle };
+export function nominatimThrottle(): Promise<void> {
+  return activeNominatimThrottle();
+}
+
+export function resetNominatimThrottleForTest(): void {
+  activeNominatimThrottle = createNominatimThrottle();
+}
 
 registerCapability("address-validate", async (input: CapabilityInput) => {
   const address = ((input.address as string) ?? (input.task as string) ?? "").trim();
