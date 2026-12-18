@@ -646,8 +646,9 @@ export function registerStraleTools(
     {
       title: "Check connection",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-      description:
-        "Checks that the Strale API is reachable and the MCP server is running. Call this before a series of capability executions to verify connectivity, or when troubleshooting connection issues. Returns server status, version, tool count, capability count, solution count, and a timestamp. No API key required.",
+      description: opts.connector
+        ? "Checks that the Strale API is reachable. Returns server status, version, tool count, capability count, solution count and a timestamp. No account needed."
+        : "Checks that the Strale API is reachable and the MCP server is running. Call this before a series of capability executions to verify connectivity, or when troubleshooting connection issues. Returns server status, version, tool count, capability count, solution count, and a timestamp. No API key required.",
       inputSchema: z.object({}),
     },
     async () => {
@@ -678,7 +679,7 @@ export function registerStraleTools(
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
       description:
         opts.connector
-          ? "Explains how to start using Strale and what is available without connecting an account. Use it when the user asks what Strale offers or how to begin. Returns the current free-tier tool list with example inputs and how paid tools are unlocked. No account needed."
+          ? "Explains how to start using Strale and what is available without connecting an account. Returns the current free-tier tool list with example inputs and how paid tools are unlocked. No account needed."
           : "Explains how to start using Strale and what is available without credentials. Call this on first connection. Returns the current free-tier capability list with example inputs, the pay-per-call (x402) route that needs no signup, and how to reach the full registry. No API key required.",
       inputSchema: z.object({}),
     },
@@ -786,18 +787,23 @@ export function registerStraleTools(
     {
       title: "Run a Strale tool",
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
-      description:
-        "Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. Paid capabilities debit from the wallet — check strale_balance first for high-value calls.",
+      description: opts.connector
+        ? "Runs one Strale tool by its slug with the given inputs. Returns the tool's output, latency, price charged and data source. Some tools are free within a monthly allowance without an account; paid tools are charged to the connected Strale account's wallet, never above max_price_cents."
+        : "Executes a Strale capability by slug and returns the result. Use this when you need to perform any verification, validation, lookup, or data extraction from the capability registry. Inputs follow the capability's own schema, which strale_search lists; the API is documented at https://strale.io/docs. Call strale_search first to find the right slug and required input fields. Returns a result object with the capability output, latency, price charged, and data provenance. Several capabilities are free without an API key (monthly per-IP allowance; see GET /v1/platform/facts, static.free_tier_monthly_limit) — strale_search reports which. Paid capabilities debit from the wallet — check strale_balance first for high-value calls.",
       inputSchema: z.object({
         slug: z
           .string()
           .describe(
-            "Capability slug from strale_search results, e.g. 'swedish-company-data', 'vat-validate', 'iban-validate'",
+            opts.connector
+              ? "Tool slug, e.g. 'swedish-company-data', 'vat-validate', 'iban-validate'"
+              : "Capability slug from strale_search results, e.g. 'swedish-company-data', 'vat-validate', 'iban-validate'",
           ),
         inputs: z
           .record(z.unknown())
           .describe(
-            "Input parameters matching the capability's required fields. Check strale_search results for the expected input_fields.",
+            opts.connector
+              ? "Input parameters matching the tool's input fields."
+              : "Input parameters matching the capability's required fields. Check strale_search results for the expected input_fields.",
           ),
         max_price_cents: z
           .number()
@@ -843,7 +849,9 @@ export function registerStraleTools(
           .string()
           .optional()
           .describe(
-            "Filter by category: compliance, validation, data-extraction, developer-tools, web3, security, domain-intel, recruiting, sales, legal, text",
+            opts.connector
+              ? "Filter by category: compliance, validation, data-extraction, developer-tools, security, domain-intel, recruiting, sales, legal, text"
+              : "Filter by category: compliance, validation, data-extraction, developer-tools, web3, security, domain-intel, recruiting, sales, legal, text",
           ),
         offset: z
           .number()
@@ -1058,8 +1066,9 @@ export function registerStraleTools(
     {
       title: "Read wallet balance",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-      description:
-        "Returns the current Strale wallet balance. Call this before executing paid capabilities to verify sufficient funds, or after a series of calls to reconcile spend. Returns balance in EUR cents (integer) and formatted EUR string. Requires an API key — returns an auth instruction if none is configured.",
+      description: opts.connector
+        ? "Returns the wallet balance of the connected Strale account, in EUR cents (integer) and as a formatted EUR string. Requires a connected account."
+        : "Returns the current Strale wallet balance. Call this before executing paid capabilities to verify sufficient funds, or after a series of calls to reconcile spend. Returns balance in EUR cents (integer) and formatted EUR string. Requires an API key — returns an auth instruction if none is configured.",
       inputSchema: z.object({}),
     },
     async () => {
@@ -1150,8 +1159,9 @@ Public methodology: https://strale.io/security`;
     {
       title: "Read current test and availability signals",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-      description:
-        "Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. No API key required.",
+      description: opts.connector
+        ? "Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. No account needed."
+        : "Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. No API key required.",
       inputSchema: z.object({
         slug: z
           .string()
@@ -1242,13 +1252,16 @@ Public methodology: https://strale.io/security`;
     {
       title: "Read a transaction record",
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
-      description:
-        "Retrieves a past execution record by transaction ID, including status, latency and price. Authenticated callers can read their own retained inputs, outputs, provenance and error details. Without authentication, free-tier lookups return only redacted metadata: inputs, outputs, errors, provenance and the audit body are omitted. Paid transaction lookup requires authentication. Use this to inspect a previous strale_execute call or debug a failure.",
+      description: opts.connector
+        ? "Retrieves a past execution record by transaction ID, including status, latency and price. Authenticated callers can read their own retained inputs, outputs, provenance and error details. Without authentication, free-tier lookups return only redacted metadata: inputs, outputs, errors, provenance and the audit body are omitted. Paid transaction lookup requires authentication."
+        : "Retrieves a past execution record by transaction ID, including status, latency and price. Authenticated callers can read their own retained inputs, outputs, provenance and error details. Without authentication, free-tier lookups return only redacted metadata: inputs, outputs, errors, provenance and the audit body are omitted. Paid transaction lookup requires authentication. Use this to inspect a previous strale_execute call or debug a failure.",
       inputSchema: z.object({
         transaction_id: z
           .string()
           .describe(
-            "Transaction ID returned from a strale_execute call",
+            opts.connector
+              ? "Transaction ID of a past execution"
+              : "Transaction ID returned from a strale_execute call",
           ),
       }),
     },
