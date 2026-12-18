@@ -1,9 +1,67 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { alertOnce } from "./alert-once.js";
 import { EUR_USD_RATE } from "./currency.js";
 import { log, logError } from "./log.js";
 import { MODELS, type ModelEntry, type ModelRequestSettings } from "./models.js";
 import { assertPaidCallAllowed } from "./paid-call-guard.js";
 import { currentCallCost, withCallCost, snapshotCallCost, noteUnknownCost, recordLlmUsage, remainingCallMs, startLlmRequest } from "./call-cost.js";
+
+const ANTHROPIC_CREDIT_ALERT_KEY = "anthropic-credit-exhausted";
+const ANTHROPIC_CREDIT_ALERT_COOLDOWN_MS = 6 * 3600_000;
+
+// Synchronous in-process gate so concurrent bursts collapse to a single
+// `alertOnce` call while Resend / DB round-trips are in flight. DB-backed
+// `alertOnce` still coordinates across restarts and replicas.
+let lastCreditAlertAtMs = -Infinity;
+
+export function resetAnthropicCreditAlertCooldownForTest(): void {
+  lastCreditAlertAtMs = -Infinity;
+}
+
+/** Detects Anthropic 400 billing/credit-exhaustion errors across SDK error shapes. */
+export function isAnthropicCreditExhaustedError(error: unknown): boolean {
+  if (!error) return false;
+  const parts: string[] = [];
+  if (error instanceof Error && error.message) parts.push(error.message);
+  if (typeof error === "object" && error !== null) {
+    const rec = error as Record<string, unknown>;
+    if (typeof rec.message === "string") parts.push(rec.message);
+    if (rec.error && typeof rec.error === "object") {
+      const inner = rec.error as Record<string, unknown>;
+      if (typeof inner.message === "string") parts.push(inner.message);
+      if (inner.error && typeof inner.error === "object") {
+        const deep = inner.error as Record<string, unknown>;
+        if (typeof deep.message === "string") parts.push(deep.message);
+      }
+    }
+  }
+  if (parts.length === 0) parts.push(String(error));
+  return parts.some((text) => /credit balance is too low/i.test(text));
+}
+
+function notifyIfCreditExhausted(error: unknown, model: string): void {
+  try {
+    if (!isAnthropicCreditExhaustedError(error)) return;
+    logError("anthropic-credit-exhausted", error, { model });
+    const now = Date.now();
+    if (now - lastCreditAlertAtMs < ANTHROPIC_CREDIT_ALERT_COOLDOWN_MS) return;
+    lastCreditAlertAtMs = now;
+    void alertOnce(ANTHROPIC_CREDIT_ALERT_KEY, ANTHROPIC_CREDIT_ALERT_COOLDOWN_MS, {
+      severity: "critical",
+      subject: "Anthropic API credit balance exhausted — LLM-backed tools failing",
+      body: [
+        `An Anthropic API request (model: ${model}) failed because the Anthropic credit balance is too low.`,
+        "Every Claude-backed capability (including uk-company-data, french-company-data, image-to-text, translate, web-extract) will fail until credits are topped up.",
+        "Top up at https://console.anthropic.com/settings/billing and verify auto-reload is enabled.",
+        "This alert deduplicates for 6 hours.",
+      ].join("\n\n"),
+    }).catch((alertErr) => {
+      logError("anthropic-credit-alert-failed", alertErr, { model });
+    });
+  } catch (alertErr) {
+    logError("anthropic-credit-alert-failed", alertErr, { model });
+  }
+}
 
 /** Accounting must never replace the SDK result/error. Jobs and CLI calls
  * have no transaction, so emit a bounded standalone event instead. */
@@ -63,11 +121,13 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
       return response;
     }, (error: unknown) => {
       settled();
+      notifyIfCreditExhausted(error, params.model);
       // A timeout/disconnect can follow billable generation without a usage response.
       observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
       throw error;
     }); } catch (error) {
       settled();
+      notifyIfCreditExhausted(error, params.model);
       observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
       throw error;
     }

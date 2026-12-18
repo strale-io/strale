@@ -134,19 +134,23 @@ console.log(`\nNew payers: ${total} · attributed: ${attributed} · unattributed
 console.log("\n## MCP funnel\n");
 
 const funnelSteps = await sql`
-  SELECT
-    CASE
-      WHEN endpoint = '/mcp:initialize' THEN 'initialize'
-      WHEN endpoint = '/mcp:tools/list' THEN 'tools/list'
-      WHEN endpoint LIKE '/mcp:tools/call:%' THEN 'tools/call'
-      WHEN endpoint LIKE '/mcp:reject:%' THEN 'reject'
-      ELSE 'other'
-    END AS step,
-    count(*)::int AS hits,
-    count(DISTINCT ua)::int AS distinct_ua
-  FROM discovery_hits
-  WHERE created_at >= ${since} AND endpoint LIKE '/mcp:%'
-  GROUP BY 1
+  WITH steps AS (
+    SELECT
+      CASE
+        WHEN endpoint = '/mcp:initialize' THEN 'initialize'
+        WHEN endpoint = '/mcp:tools/list' THEN 'tools/list'
+        WHEN endpoint LIKE '/mcp:tools/call:%' THEN 'tools/call'
+        WHEN endpoint LIKE '/mcp:reject:%' THEN 'reject'
+        ELSE 'other'
+      END AS step,
+      count(*)::int AS hits,
+      count(DISTINCT ua)::int AS distinct_ua
+    FROM discovery_hits
+    WHERE created_at >= ${since} AND endpoint LIKE '/mcp:%'
+    GROUP BY 1
+  )
+  SELECT step, hits, distinct_ua
+  FROM steps
   ORDER BY array_position(ARRAY['initialize','tools/list','tools/call','reject','other'], step)`;
 
 const byStep = new Map(funnelSteps.map((r) => [r.step as string, r]));

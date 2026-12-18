@@ -973,3 +973,102 @@ export async function monthlyFreeFunnel(w: Window) {
     caveat: "Completed anonymous free calls only. Missing hashes cannot identify callers; IP joins can conflate shared networks. Signup cohorts and observed paid conversions are not proof of causation. Source slices are not additive distinct-IP totals.",
   };
 }
+
+// ─── Real cash vs trial-credit breakdown ──────────────────────────────────
+
+export interface CashVsTrialActorRow {
+  /** Null when an x402 or legacy row has no recorded payer identity. */
+  actorKey: string | null;
+  funding: "x402" | "funded_account" | "trial_only";
+  cents: number;
+}
+
+export interface CashVsTrialSummary {
+  totalBilledCents: number;
+  realCashCents: number;
+  unattributedRealCashCents: number;
+  realCashPayers: number;
+  x402Payers: number;
+  fundedAccountPayers: number;
+  realCashTopShare: number;
+  realCashTopTwoShare: number;
+  trialOnlyCents: number;
+  trialOnlyPayers: number;
+}
+
+/**
+ * Pure aggregator so trial-credit burn is never confused with real cash payers.
+ * Unattributed real-cash rows (`actorKey === null`) stay in `realCashCents` as
+ * the denominator without being collapsed into a synthetic top payer.
+ */
+export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTrialSummary {
+  const realCashAll = rowsInput.filter((r) => r.funding === "x402" || r.funding === "funded_account");
+  const realCashIdentified = realCashAll
+    .filter((r) => r.actorKey !== null)
+    .sort((a, b) => b.cents - a.cents);
+  const unattributedRealCashCents = realCashAll
+    .filter((r) => r.actorKey === null)
+    .reduce((sum, r) => sum + r.cents, 0);
+  const trialOnly = rowsInput.filter((r) => r.funding === "trial_only");
+  const realCashCents = realCashAll.reduce((sum, r) => sum + r.cents, 0);
+  const trialOnlyCents = trialOnly.reduce((sum, r) => sum + r.cents, 0);
+  const top1 = realCashIdentified[0]?.cents ?? 0;
+  const top2 = top1 + (realCashIdentified[1]?.cents ?? 0);
+  return {
+    totalBilledCents: realCashCents + trialOnlyCents,
+    realCashCents,
+    unattributedRealCashCents,
+    realCashPayers: realCashIdentified.length,
+    x402Payers: realCashIdentified.filter((r) => r.funding === "x402").length,
+    fundedAccountPayers: realCashIdentified.filter((r) => r.funding === "funded_account").length,
+    realCashTopShare: realCashCents > 0 ? top1 / realCashCents : 0,
+    realCashTopTwoShare: realCashCents > 0 ? top2 / realCashCents : 0,
+    trialOnlyCents,
+    trialOnlyPayers: trialOnly.filter((r) => r.actorKey !== null).length,
+  };
+}
+
+/**
+ * Splits paid external transactions in `w` into real cash payers (x402 or
+ * accounts that have ever completed a real Stripe `top_up`) vs accounts that
+ * have only spent welcome trial credits.
+ */
+export async function cashVsTrialBreakdown(w: Window): Promise<CashVsTrialSummary> {
+  const actorRows = await rows<{
+    actor_key: string | null;
+    funding: "x402" | "funded_account" | "trial_only";
+    cents: string;
+  }>(sql`
+    WITH funded_users AS (
+      SELECT DISTINCT w2.user_id
+      FROM wallets w2
+      JOIN wallet_transactions wt ON wt.wallet_id = w2.id
+      WHERE wt.type = 'top_up'
+    ),
+    classified AS (
+      SELECT
+        ${sql.raw(ACTOR_KEY_SQL)} AS actor_key,
+        CASE
+          WHEN t.payment_method = 'x402' THEN 'x402'
+          WHEN t.user_id IS NOT NULL AND EXISTS (SELECT 1 FROM funded_users f WHERE f.user_id = t.user_id)
+            THEN 'funded_account'
+          ELSE 'trial_only'
+        END AS funding,
+        t.price_cents
+      FROM transactions t
+      WHERE t.status = 'completed' AND t.price_cents > 0
+        AND t.created_at >= ${iso(w.from)} AND t.created_at <= ${iso(w.to)}
+        AND ${externalCustomers("t")}
+    )
+    SELECT actor_key, funding, COALESCE(SUM(price_cents), 0)::int AS cents
+    FROM classified
+    GROUP BY 1, 2
+  `);
+  return summarizeCashVsTrial(
+    actorRows.map((r) => ({
+      actorKey: r.actor_key,
+      funding: r.funding,
+      cents: Number(r.cents),
+    })),
+  );
+}
