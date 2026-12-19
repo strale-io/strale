@@ -1,6 +1,6 @@
 # Growth: what to do next, and what needs Petter (2026-12-19)
 
-Status: **proposal, awaiting Petter.** Nothing here is decided until he answers.
+Status: **decided 2026-12-19.** Petter approved all seven decisions in session ("i dont want to do any calls. but i agree with the rest"). See "Petter's answers" below.
 Prepared under the growth plan Petter approved in session on 2026-12-19 ("i approve the plan").
 No spend, nothing sent, posted or published without his yes.
 
@@ -31,6 +31,20 @@ No spend, nothing sent, posted or published without his yes.
 5. **Stripe/Tempo machine payments (MPP):** a new rail. Recommendation: **not now**; x402 shows the market is still small.
 6. **402 Index:** the session can fix 309 uncategorised listings and retire 263 old paths, but the claim token is not in Bitwarden. Recommendation: **yes**, add it under `STRALE_402INDEX_CLAIM_TOKEN` (test tier).
 7. **Third-party integrations with broken actions:** the Activepieces Strale piece calls an endpoint that answers 401, and the Pipedream app calls a deleted endpoint (404), so actions fail for their users. Recommendation: **yes, let the session prepare fix PRs** (after the Distribution PR pre-flight); you open them from your GitHub account.
+
+## Petter's answers (2026-12-19)
+
+All seven are approved, with one condition: **no calls or meetings.** Every contact goes by email or web form.
+
+1. Composio Instant Tools: yes. The application goes in through the partner form; the prepared answers are task 9 on the ChatGPT tasks page.
+2. strale-frontend.pages.dev: yes, as a 301 redirect to https://strale.io rather than a delete, so nothing is lost (ChatGPT task 2; not done yet).
+3. Data Legion: yes, by email only. Company data only, no person endpoints, ask about resale terms and data origin, decline the call. Petter sends it himself.
+4. Clay experiment D9: stopped.
+5. Stripe/Tempo MPP: not now.
+6. 402 Index: yes; Petter adds the claim token to Bitwarden himself (never through an AI tool).
+7. Activepieces and Pipedream fixes: yes. Prepared in `docs/company/drafts/distribution/06-third-party-fixes/`; Petter opens the PRs from his GitHub account (ChatGPT tasks 10 and 11).
+
+Petter does not want to do the clicking himself; the founder click-list below is written up as tasks for the ChatGPT agent, which shows each change before saving and never types passwords, pays or accepts terms.
 
 ## Founder click-list (about 90 minutes in total, most useful first)
 

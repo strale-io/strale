@@ -215,32 +215,22 @@ tracks:
       - archive/receipts/2026-11-12-check-n8n-nodes-strale-0-1-x-deprecated.json
   - id: T10
     title: "D9: Clay HTTP template"
-    status: founder_gated
+    status: done
     gate: none
-    depends_on:
-      - T1
-      - T2
+    depends_on: []
     owner: session
-    blocker: Running the template inside Clay needs a free Clay account, Petter's
-      go or no-go on needs-founder ask 6493140047 (2026-10-29). The template and
-      doc merged in PR 814.
-    next_action: "Template and doc built in examples/clay-enrichment (registry
-      status and VAT columns, src=clay-template on the URL and X-Strale-Client
-      clay-template/1.0.0), checked in CI by npm run clay:test. Start date
-      2026-10-29. Baseline zero, since the tag and header first exist with this
-      template; exclude test traffic, namely transaction 136f11cb (a free anonymous
-      probe on 2026-10-29) and any run-sample.mjs run. Remaining work is a run
-      inside Clay itself, which needs a Clay account (asked on needs-founder), a
-      link from the website tool pages, and a weekly read of src clay-template in
-      attribution-rollup. Success is 3 or more accounts calling in two separate
-      weeks by 2027-01-27; kill if none by 2026-12-13. No Clay partner, Stripe
-      Directory or router-supply application before 2026-12-26, and no OEM or
-      partner agreement before 2027-01-25; agreements remain Petter's."
-    resume_file: docs/research/2026-10-27-distribution-strategy.md
+    next_action: "Stopped 2026-12-19. The kill date (2026-12-13) passed with no
+      Clay account and no Clay-tagged callers, and Petter approved stopping it in
+      session on 2026-12-19 (docs/strategy/2026-12-19-growth-decisions.md,
+      decision 4). The template stays in examples/clay-enrichment under its CI
+      check; no Clay account, partner application or website link follows from
+      this track."
+    resume_file: docs/strategy/2026-12-19-growth-decisions.md
     exit:
       - Template repeat use is reported against D9 success/kill thresholds.
       - Partner deferral and any later founder act are recorded.
-    evidence: []
+    evidence:
+      - docs/strategy/2026-12-19-growth-decisions.md
   - id: T11
     title: "D10: Monthly free allowance"
     status: queued
