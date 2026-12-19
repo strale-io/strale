@@ -263,7 +263,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "c2dcda39a69f966ad8ff6d723023d82c65977b404965ed81a6132c9719d20813",
+      "sha256": "7f5f351ac65f74da75bc2c97a40282c887e9da3bacdb4a103d4eded3d983f2e1",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -285,6 +285,7 @@
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
+        "apps/api/src/routes/admin.ts",
         "apps/api/src/startup-migrations/blocks/0085-actor-identity.ts",
         "apps/api/src/startup-migrations/blocks/0149-publish-dilisense-source-text.ts",
         "apps/api/src/startup-migrations/blocks/0150-publish-pep-check-limitations.ts",

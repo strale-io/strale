@@ -1051,15 +1051,18 @@ adminRoute.post("/accounts/close", async (c) => {
 //
 // Guards, because this route moves money:
 //   - the email must be entered twice and match after normalisation;
-//   - each credit and the platform-wide rolling seven-day total are capped at
-//     €20. The window stays in SQL so no JavaScript Date reaches a bind;
+//   - each credit is capped at €20 and the platform-wide rolling seven-day
+//     total at €50, the size of the weekly spend envelope in docs/company/BUDGET.md
+//     (raised from €20 on 2026-12-19 so a promised €30 benchmark credit could
+//     be granted in full). The window stays in SQL so no JavaScript Date
+//     reaches a bind;
 //   - the reason is a short operational reference, never personal data;
 //   - unknown, closed, wallet-less and internal accounts are refused;
 //   - the wallet is locked before checking or writing, an identical ledger
 //     description cannot be credited twice, and an advisory transaction lock
 //     serialises the platform-wide cap across different wallets.
 const MAX_OPERATOR_CREDIT_CENTS = 2000;
-const MAX_OPERATOR_CREDIT_CENTS_PER_WEEK = 2000;
+const MAX_OPERATOR_CREDIT_CENTS_PER_WEEK = 5000;
 
 adminRoute.post("/wallets/credit", async (c) => {
   const body = (await c.req.json().catch(() => null)) as
