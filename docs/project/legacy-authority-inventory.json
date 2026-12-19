@@ -278,6 +278,7 @@
         "apps/api/scripts/check-ceo-brief.ts",
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
+        "apps/api/scripts/pii-identifier-allowlist.txt",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ceo-brief-lint.ts",
         "apps/api/src/lib/discovery-source.ts",
