@@ -25,9 +25,11 @@ const prices = rows => Object.fromEntries(rows.map(r=>[r.slug, {
   price_cents:r.price_cents,price_formatted:r.price_formatted,price:r.price,
   ...(r.type==='capability'?{is_free_tier:r.is_free_tier}:{}),
 }]));
+// Every MCP search shows single-tool catalogue prices (DEC-20261219-A,
+// extended to all entry points 2026-12-19); a free-tier tool is never debited.
 const expected = {
-  'fixture-free':{price_cents:null,price_formatted:null,price:null,is_free_tier:true},
-  'fixture-paid':{price_cents:null,price_formatted:null,price:null,is_free_tier:false},
+  'fixture-free':{price_cents:0,price_formatted:'€0.00',price:'€0.00',is_free_tier:true},
+  'fixture-paid':{price_cents:7,price_formatted:'€0.07',price:'€0.07',is_free_tier:false},
   'fixture-bundle':{price_cents:150,price_formatted:'€1.50',price:'€1.50'},
   'fixture-zero':{price_cents:0,price_formatted:'€0.00',price:'€0.00'},
 };
