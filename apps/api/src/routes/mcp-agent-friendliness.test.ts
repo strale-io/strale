@@ -96,6 +96,27 @@ describe("broad /mcp, cold agent", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("with an API key, lets the API decide a slug the public catalogue omits", async () => {
+    // The catalogue lists only discoverable tools; a key may run a tool it
+    // omits (probation, or added since the catalogue loaded).
+    const fetchMock = vi.fn(async () => Response.json({ result: { output: { ok: true }, transaction_id: "tx-2" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await new Hono().route("/mcp", mcpRoute).request("/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+        Authorization: "Bearer sk_live_synthetic",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "strale_execute", arguments: { slug: "probation-tool", inputs: { x: "y" } } } }),
+    });
+    const result = await rpcResult(res);
+    const doCall = fetchMock.mock.calls.find(([url]) => String(url).endsWith("/v1/do"));
+    expect(doCall).toBeDefined();
+    expect(JSON.parse(String((doCall![1] as RequestInit).body)).capability_slug).toBe("probation-tool");
+    expect(result.isError).toBeFalsy();
+  });
+
   it("flags a paid tool without a key as an error and keeps the x402 hand-off", async () => {
     const result = await execute({ slug: "vat-validate", inputs: { vat_number: "SE556000000001" } });
     expect(result.isError).toBe(true);

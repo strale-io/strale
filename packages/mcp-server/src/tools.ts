@@ -378,7 +378,7 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
   const queryWords = words(query);
   const scored: Array<{ slug: string; tier: number; key: number }> = [];
   for (const slug of new Set(candidates)) {
-    if (slug === query) continue;
+    if (slug === input.trim()) continue;
     const d = distance(query, slug);
     if (d <= max) { scored.push({ slug, tier: 0, key: d }); continue; }
     const slugWords = words(slug);
@@ -907,8 +907,10 @@ export function registerStraleTools(
       // With the catalogue loaded, a slug it does not know is answered here:
       // never with a payment hand-off (an x402 URL that would answer 404) or
       // a sign-up prompt for a tool that does not exist. Without a catalogue
-      // the API decides, and answers an unknown slug with not_found.
-      if (allCapabilities.length > 0 && !isSolution && !allCapabilities.some((c) => c.slug === slug)) {
+      // the API decides, and answers an unknown slug with not_found. With an
+      // API key the API always decides: the catalogue lists only discoverable
+      // tools, and the key may run one it omits (or one added since it loaded).
+      if (!opts.apiKey && allCapabilities.length > 0 && !isSolution && !allCapabilities.some((c) => c.slug === slug)) {
         const didYouMean = closestSlugs(slug, [...capabilities.map((c) => c.slug), ...solutions.map((s) => s.slug)]);
         return toolError(JSON.stringify({
           error_code: "not_found",

@@ -13,7 +13,7 @@ import { ENTRY_POINTS } from "strale-mcp/entry-points";
 
 export const SCOPED_MCP_USE_WHEN: Record<string, string> = {
   "company-check":
-    "Use when you need company records by country from public registries, with LEI, VAT and sanctions name screening.",
+    "Use when you need company records by country from public registries, with LEI, VAT and name screening.",
   "eu-vat-check":
     "Use when you need to check EU VAT numbers, VAT rates, EORI numbers or IBANs.",
   "web-reader":

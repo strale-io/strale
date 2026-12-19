@@ -32,7 +32,7 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 
   const scored: Array<{ slug: string; tier: number; key: number }> = [];
   for (const slug of new Set(candidates)) {
-    if (slug === query) continue;
+    if (slug === input.trim()) continue;
     const distance = editDistance(query, slug, maxDistance);
     if (distance <= maxDistance) {
       scored.push({ slug, tier: 0, key: distance });

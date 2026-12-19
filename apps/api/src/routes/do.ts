@@ -152,6 +152,8 @@ async function unknownSlugAnswer(
     .where(and(
       eq(capabilities.isActive, true),
       eq(capabilities.visible, true),
+      // Suggestions are public discovery: never name a tool kept out of it.
+      eq(capabilities.marketplaceEligible, true),
       inArray(capabilities.lifecycleState, [...SERVABLE_LIFECYCLE_STATES]),
     ));
   const didYouMean = closestSlugs(slug, live.map((r) => r.slug));

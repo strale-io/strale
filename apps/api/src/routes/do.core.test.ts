@@ -675,6 +675,8 @@ describe("POST /v1/do — unknown capability_slug", () => {
     expect(liveQuery.table).toBe(capabilities);
     expect(whereReferences(liveQuery.cond, capabilities, "is_active", { eq: true })).toBe(true);
     expect(whereReferences(liveQuery.cond, capabilities, "visible", { eq: true })).toBe(true);
+    // Suggestions are public discovery: a tool kept out of the marketplace is never named.
+    expect(whereReferences(liveQuery.cond, capabilities, "marketplace_eligible", { eq: true })).toBe(true);
     expect(mocks.dbTransactionCalls).toBe(0);
   });
 
