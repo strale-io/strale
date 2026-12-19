@@ -672,22 +672,18 @@ function searchPricing(
   type: "capability" | "solution",
   priceCents: number | null,
   isFreeTier?: boolean,
-  showCapabilityPrice = false,
 ) {
-  // Match the discovery API's component-price policy (DEC-20260304-A):
-  // capability prices are omitted, not inferred from their catalogue price.
-  // The Claude connector is the exception (DEC-20261219-A, Petter
-  // 2026-12-19): there a person approves a run that can debit their wallet,
-  // so search shows each single tool's catalogue price, which the public
-  // GET /v1/capabilities already lists. Free eligibility is a separate fact.
-  // A free-tier tool is never debited (anonymous calls use the monthly
-  // allowance; signed-in calls are free), so the connector shows it as 0.
+  // MCP search shows each single tool's catalogue price (DEC-20261219-A for
+  // the connector, extended to every MCP entry point by Petter on
+  // 2026-12-19): an agent or person choosing a tool that can debit a wallet
+  // should see its price first, and the public GET /v1/capabilities already
+  // lists it. The discovery API and POST /v1/suggest still omit it
+  // (DEC-20260304-A). A free-tier tool is never debited (anonymous calls use
+  // the monthly allowance; signed-in calls are free), so it shows as 0.
   const price_cents =
     type === "solution"
       ? priceCents
-      : showCapabilityPrice
-        ? isFreeTier === true ? 0 : (priceCents ?? null)
-        : null;
+      : isFreeTier === true ? 0 : (priceCents ?? null);
   const price_formatted = price_cents == null ? null : `€${(price_cents / 100).toFixed(2)}`;
   return {
     price_cents,
@@ -941,7 +937,7 @@ export function registerStraleTools(
       annotations: ann("Search tools and bundles", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
       description: opts.connector
         ? "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks those that run without payment: anonymous calls have a monthly per-IP allowance, and connected accounts are not charged for them. No account needed to search."
-        : "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions and input fields where available. Bundle prices are integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. Capability prices are null in discovery; null does not mean free. For capabilities, is_free_tier identifies tools that run without payment; anonymous calls have a monthly per-IP allowance. No API key required to search.",
+        : "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For capabilities, is_free_tier marks those that run without payment (shown at price 0): anonymous calls have a monthly per-IP allowance, and calls with an API key are not charged for them. No API key required to search.",
       inputSchema: z.object({
         query: z
           .string()
@@ -1008,10 +1004,9 @@ export function registerStraleTools(
                 geography: r.geography ?? "global",
                 ...searchPricing(
                   r.type,
-                  // Typeahead omits single-tool prices; the connector reads the catalogue's.
-                  r.type === "capability" && opts.connector ? (cap?.price_cents ?? null) : r.price_cents,
+                  // Typeahead omits single-tool prices; search reads the catalogue's.
+                  r.type === "capability" ? (cap?.price_cents ?? null) : r.price_cents,
                   r.is_free_tier ?? cap?.is_free_tier,
-                  opts.connector === true,
                 ),
               };
               if (r.type === "solution") {
@@ -1137,7 +1132,7 @@ export function registerStraleTools(
             description: c.description,
             category: c.category,
             geography: c.geography ?? "global",
-            ...searchPricing("capability", c.price_cents, c.is_free_tier, opts.connector === true),
+            ...searchPricing("capability", c.price_cents, c.is_free_tier),
             input_fields: inputFields,
           };
         });

@@ -270,16 +270,14 @@ describe("connector-mode tool results", () => {
       const result = await rpcResult(await post(path, call("strale_search", args)));
       return JSON.parse(result.content[0].text).results;
     };
-    // The discovery API intentionally omits capability prices. An omitted
+    // The typeahead intentionally omits capability prices. An omitted
     // free flag must be recovered from the catalogue, not treated as paid.
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ total: 1, results: [
       { type: "capability", slug: "iban-validate", name: "IBAN", description: "d", category: "validation", price_cents: null, geography: null },
     ] }));
-    // The connector shows single-tool prices (DEC-20261219-A); a free-tier
-    // tool is never debited, so it reads 0 there. Broad /mcp keeps null.
-    const expectedFree = path === "/mcp/connector"
-      ? { price_cents: 0, price_formatted: "€0.00", price: "€0.00", is_free_tier: true }
-      : { price_cents: null, price_formatted: null, price: null, is_free_tier: true };
+    // MCP search shows single-tool prices (DEC-20261219-A, extended to every
+    // MCP entry point); a free-tier tool is never debited, so it reads 0.
+    const expectedFree = { price_cents: 0, price_formatted: "€0.00", price: "€0.00", is_free_tier: true };
     expect((await search({ query: "iban" }))[0]).toMatchObject(expectedFree);
     expect((await search({ query: "iban", category: "validation" }))[0]).toMatchObject(expectedFree);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
@@ -298,7 +296,8 @@ describe("connector-mode tool results", () => {
     const description = (name: string) => tools.find((t: { name: string }) => t.name === name).description;
     expect(description("strale_transaction")).toMatch(/Without authentication.*redacted metadata/);
     expect(description("strale_transaction")).toMatch(/Authenticated callers.*their own/);
-    expect(description("strale_search")).toMatch(path === "/mcp/connector" ? /price per call as integer EUR cents/ : /null does not mean free/);
+    expect(description("strale_search")).toMatch(/price per call as integer EUR cents/);
+    expect(description("strale_search")).toMatch(/null does not mean free/);
     expect(description("strale_search")).toContain("monthly per-IP allowance");
   });
 
@@ -310,23 +309,17 @@ describe("connector-mode tool results", () => {
     expect(text).toContain("Connect your Strale account");
   });
 
-  it("search shows a paid tool's catalogue price, on the typeahead and local paths", async () => {
+  it.each(["/mcp", "/mcp/connector"])("%s search shows a paid tool's catalogue price, on the typeahead and local paths", async (path) => {
     const search = async (args: Record<string, unknown>) =>
-      JSON.parse((await rpcResult(await post("/mcp/connector", call("strale_search", args)))).content[0].text).results;
+      JSON.parse((await rpcResult(await post(path, call("strale_search", args)))).content[0].text).results;
     const expectedPaid = { slug: "vat-validate", price_cents: 5, price_formatted: "€0.05", price: "€0.05", is_free_tier: false };
-    // The typeahead omits single-tool prices; the connector fills them from the catalogue.
+    // The typeahead omits single-tool prices; search fills them from the catalogue.
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ total: 1, results: [
       { type: "capability", slug: "vat-validate", name: "VAT", description: "d", category: "validation", price_cents: null, geography: null },
     ] }));
     expect((await search({ query: "vat" }))[0]).toMatchObject(expectedPaid);
     vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
     expect((await search({ query: "vat" }))[0]).toMatchObject(expectedPaid);
-    // Broad /mcp keeps the discovery policy: no single-tool price.
-    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ total: 1, results: [
-      { type: "capability", slug: "vat-validate", name: "VAT", description: "d", category: "validation", price_cents: null, geography: null },
-    ] }));
-    const broad = JSON.parse((await rpcResult(await post("/mcp", call("strale_search", { query: "vat" })))).content[0].text).results;
-    expect(broad[0]).toMatchObject({ price_cents: null, price_formatted: null });
   });
 
   it("search drops crypto results", async () => {
