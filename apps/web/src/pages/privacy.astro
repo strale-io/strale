@@ -39,8 +39,8 @@ const maxPeriod = formatPeriod(maxDays);
       <p>
         Moonlighter AB is the data controller for account, billing, and usage
         data described below. For data that customers send to the API to be
-        processed by a capability (e.g. counterparty information for Payee
-        Assurance), Moonlighter AB acts as a data processor on the customer&rsquo;s
+        processed by a capability (e.g. company or counterparty details sent to
+        a verification tool), Moonlighter AB acts as a data processor on the customer&rsquo;s
         behalf. A data processing agreement (DPA) is available on request.
       </p>
     </section>
@@ -167,7 +167,7 @@ const maxPeriod = formatPeriod(maxDays);
             <tr>
               <td>Dilisense</td>
               <td>Sanctions, PEP, and adverse-media screening database</td>
-              <td>EU (Switzerland)</td>
+              <td>Switzerland</td>
               <td>Search names + identifiers for screening</td>
             </tr>
             <tr>
@@ -333,7 +333,7 @@ const maxPeriod = formatPeriod(maxDays);
         </li>
         <li>
           <a href="https://github.com/strale-io/strale/blob/main/docs/dpia/company-enrich.md" target="_blank" rel="noopener noreferrer">company-enrich</a>{" "}
-          — Web-scraped company profile via Browserless + Anthropic
+          — Company profile read from the public website at the domain the caller gives, via Browserless + Anthropic
         </li>
       </ul>
     </section>

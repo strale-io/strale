@@ -101,6 +101,21 @@ describe("API discovery messaging", () => {
     expect(welcome.discovery.skill).toBe("https://api.strale.io/SKILL.md");
   });
 
+  it("names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)", async () => {
+    const { llmsTxtRoute } = await import("./llms-txt.js");
+    const { mcpServerCardRoute } = await import("./mcp-server-card.js");
+    const llms = await (await llmsTxtRoute.request("/llms.txt")).text();
+    const cardText = await (await mcpServerCardRoute.request("/")).text();
+    const card = JSON.parse(cardText);
+    for (const text of [llms, cardText]) {
+      expect(text).not.toContain("petterlindstrom79/strale");
+      expect(text).not.toMatch(/EU AI Act/);
+    }
+    expect(llms).toContain("https://github.com/strale-io/strale");
+    expect(card.links.source).toBe("https://github.com/strale-io/strale");
+    expect(card.metadata).not.toHaveProperty("compliance");
+  });
+
   it("removes retired framing and fixed coverage from the OpenAPI description and solution catalogue", async () => {
     const { openApiSpec } = await import("../openapi.js");
     expect(openApiSpec.info.description).not.toMatch(retired);

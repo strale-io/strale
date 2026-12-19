@@ -81,6 +81,15 @@ describe("manifest example selection", () => {
     expect(exampleFailure({ type: "boolean" }, false)).toBeUndefined();
     expect(exampleFailure({ type: "number" }, 0)).toBeUndefined();
   });
+  it("publishes an uptime-check output example that matches its own schema (2026-12-19)", () => {
+    // The manifest example was a failed check with status_code null, which the
+    // schema (integer) rejects, so the 402 challenge for a top-earning tool
+    // carried no output example at all.
+    const metadata = getDiscoveryMetadata("capability", "uptime-check")!;
+    expect(metadata.outputOmission).toBeUndefined();
+    expect(metadata.outputExample).toMatchObject({ status: "up", status_code: 200 });
+  });
+
   it("does not reuse capability metadata for a colliding solution slug", () => {
     expect(getDiscoveryMetadata("capability", "whois-lookup")?.name).toBeDefined();
     expect(getDiscoveryMetadata("solution", "whois-lookup")).toBeUndefined();

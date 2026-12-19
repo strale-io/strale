@@ -61,10 +61,10 @@ claim.
 1. **awesome-remote-mcp-servers.** Smallest change (three README lines), CI
    checks the endpoint and badge automatically, and an agent fast-track
    exists. Both preconditions (public endpoint, Glama connector) hold today.
-2. **Docker MCP registry.** Update the open PR #2202 rather than open a new
-   one. It has waited since April with no review, and its current files carry
-   retired claims and a broken icon, so fixing it is worth doing whether or
-   not it gets merged soon.
+2. ~~**Docker MCP registry.**~~ **Closed, skip.** `docker/mcp-registry` was
+   archived by its owner on 2026-12-16 ("It is now read-only", checked
+   2026-12-19), so PR #2202 can no longer be updated or merged, and the repo
+   names no replacement. Section 2 below is kept as history only.
 3. **Cursor plugin.** Reaches the most builders of the four, but needs this
    PR merged first (the plugin lives in this repo), a local install test in
    Cursor, and a manual review with a backlog.
@@ -133,7 +133,9 @@ neighbours with paid calls use 🔓 and say so in the sentence.
 
 ---
 
-## 2. docker/mcp-registry (update PR #2202)
+## 2. docker/mcp-registry (update PR #2202): closed, repo archived 2026-12-16
+
+> Do not act on this section. The repository is read-only since 2026-12-16; it is kept as a record of what was prepared.
 
 **Target:** `https://github.com/docker/mcp-registry/pull/2202` ("Add Strale
 (remote MCP server)", opened 2026-04-01 by `petterlindstrom79`, head commit

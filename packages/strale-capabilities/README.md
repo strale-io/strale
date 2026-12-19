@@ -106,5 +106,5 @@ Fetches the latest capabilities from the Strale API and writes `capabilities.jso
 - [Homepage](https://strale.io?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 - [Documentation](https://strale.io/docs?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 - [Capabilities](https://strale.io/tools?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
-- [GitHub](https://github.com/petterlindstrom79/strale)
+- [GitHub](https://github.com/strale-io/strale)
 - [MCP Server Card](https://api.strale.io/.well-known/mcp.json)

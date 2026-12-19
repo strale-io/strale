@@ -146,6 +146,7 @@ import { runMigration0153_withholdGdprFineLookup } from "../startup-migrations/b
 import { runMigration0154_narrowWhoisSolutionCopy } from "../startup-migrations/blocks/0154-narrow-whois-solution-copy.js";
 import { runMigration0155_publishCzVatAndDomainReputationText } from "../startup-migrations/blocks/0155-publish-cz-vat-and-domain-reputation-text.js";
 import { runMigration0156_narrowSolutionComplianceCoverage } from "../startup-migrations/blocks/0156-narrow-solution-compliance-coverage.js";
+import { runMigration0157_delistTestSolution } from "../startup-migrations/blocks/0157-delist-test-solution.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 
@@ -252,6 +253,7 @@ export * from "../startup-migrations/blocks/0153-withhold-gdpr-fine-lookup.js";
 export * from "../startup-migrations/blocks/0154-narrow-whois-solution-copy.js";
 export * from "../startup-migrations/blocks/0155-publish-cz-vat-and-domain-reputation-text.js";
 export * from "../startup-migrations/blocks/0156-narrow-solution-compliance-coverage.js";
+export * from "../startup-migrations/blocks/0157-delist-test-solution.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -360,6 +362,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0154_narrowWhoisSolutionCopy,
   runMigration0155_publishCzVatAndDomainReputationText,
   runMigration0156_narrowSolutionComplianceCoverage,
+  runMigration0157_delistTestSolution,
 ];
 
 /**
