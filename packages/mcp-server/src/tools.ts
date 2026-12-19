@@ -609,11 +609,26 @@ export async function fetchSolutionTrust(
 }
 
 /** Keep discovery pricing identical in typeahead and local fallback results. */
-function searchPricing(type: "capability" | "solution", priceCents: number | null, isFreeTier?: boolean) {
+function searchPricing(
+  type: "capability" | "solution",
+  priceCents: number | null,
+  isFreeTier?: boolean,
+  showCapabilityPrice = false,
+) {
   // Match the discovery API's component-price policy (DEC-20260304-A):
   // capability prices are omitted, not inferred from their catalogue price.
-  // Free eligibility is a separate fact, including on the category path.
-  const price_cents = type === "solution" ? priceCents : null;
+  // The Claude connector is the exception (DEC-20261219-A, Petter
+  // 2026-12-19): there a person approves a run that can debit their wallet,
+  // so search shows each single tool's catalogue price, which the public
+  // GET /v1/capabilities already lists. Free eligibility is a separate fact.
+  // A free-tier tool is never debited (anonymous calls use the monthly
+  // allowance; signed-in calls are free), so the connector shows it as 0.
+  const price_cents =
+    type === "solution"
+      ? priceCents
+      : showCapabilityPrice
+        ? isFreeTier === true ? 0 : (priceCents ?? null)
+        : null;
   const price_formatted = price_cents == null ? null : `€${(price_cents / 100).toFixed(2)}`;
   return {
     price_cents,
@@ -753,7 +768,7 @@ export function registerStraleTools(
               })),
               free_tools: "The tools above run without a connected account, within a monthly free allowance (GET /v1/platform/facts, static.free_tier_monthly_limit).",
               paid_tools: `Paid tools are priced per call in EUR and debit your Strale wallet. ${CONNECT_ACCOUNT_FIX}`,
-              find_tools: "The catalogue search finds tools by keyword and lists each one's inputs. Each run's result shows the price charged, which never exceeds max_price_cents.",
+              find_tools: "The catalogue search finds tools by keyword and lists each one's inputs and price per call in EUR. Each run's result shows the price charged, which never exceeds max_price_cents.",
             }, null, 2),
           }],
         };
@@ -848,8 +863,9 @@ export function registerStraleTools(
     {
       title: "Search tools and bundles",
       annotations: ann("Search tools and bundles", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
-      description:
-        "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions and input fields where available. Bundle prices are integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. Capability prices are null in discovery; null does not mean free. For capabilities, is_free_tier identifies tools that run without payment; anonymous calls have a monthly per-IP allowance. No API key required to search.",
+      description: opts.connector
+        ? "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching tools and bundles with slugs, descriptions, input fields where available, and the price per call as integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. price_cents is null when the price is unknown; null does not mean free. For tools, is_free_tier marks those that run without payment: anonymous calls have a monthly per-IP allowance, and connected accounts are not charged for them. No account needed to search."
+        : "Searches the Strale capability registry by keyword, category, or natural language query. Returns matching capabilities and bundles with slugs, descriptions and input fields where available. Bundle prices are integer EUR cents in price_cents, with price_formatted for display and price as a compatibility alias. Capability prices are null in discovery; null does not mean free. For capabilities, is_free_tier identifies tools that run without payment; anonymous calls have a monthly per-IP allowance. No API key required to search.",
       inputSchema: z.object({
         query: z
           .string()
@@ -914,7 +930,13 @@ export function registerStraleTools(
                 description: r.description,
                 category: r.category,
                 geography: r.geography ?? "global",
-                ...searchPricing(r.type, r.price_cents, r.is_free_tier ?? cap?.is_free_tier),
+                ...searchPricing(
+                  r.type,
+                  // Typeahead omits single-tool prices; the connector reads the catalogue's.
+                  r.type === "capability" && opts.connector ? (cap?.price_cents ?? null) : r.price_cents,
+                  r.is_free_tier ?? cap?.is_free_tier,
+                  opts.connector === true,
+                ),
               };
               if (r.type === "solution") {
                 if (r.step_count) base.step_count = r.step_count;
@@ -1039,7 +1061,7 @@ export function registerStraleTools(
             description: c.description,
             category: c.category,
             geography: c.geography ?? "global",
-            ...searchPricing("capability", c.price_cents, c.is_free_tier),
+            ...searchPricing("capability", c.price_cents, c.is_free_tier, opts.connector === true),
             input_fields: inputFields,
           };
         });

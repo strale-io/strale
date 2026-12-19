@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "38fde080163e07236d21ac30424ea70daa18449bbf506c811c7a1c536418e50e",
+      "sha256": "ea3019b72b4496b22470f94522586447b1dc339c9b6203b1e4aed4ce6cebf0e8",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -289,6 +289,7 @@
         "apps/api/src/startup-migrations/blocks/0085-actor-identity.ts",
         "apps/api/src/startup-migrations/blocks/0149-publish-dilisense-source-text.ts",
         "apps/api/src/startup-migrations/blocks/0150-publish-pep-check-limitations.ts",
+        "apps/api/src/startup-migrations/blocks/0156-narrow-solution-compliance-coverage.ts",
         "apps/web/README.md",
         "config/env-manifest.yaml",
         "config/vendors.yaml",

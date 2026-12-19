@@ -30,18 +30,15 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
     framework: "Audit Trail",
     reference: "Per-transaction record",
     requirement: "Traceable execution records for every API call",
-    straleProvides: "Per-step timestamps, data sources, latency, schema validation, and input fingerprinting on every transaction",
+    straleProvides: "Runs paid with an API key are recorded with their request time and each step's status and latency",
     scope: "global",
     geographyRelevance: "primary",
   });
-  items.push({
-    framework: "Audit Trail",
-    reference: "Trust Service Criteria CC7.2 (SOC 2)",
-    requirement: "System operations monitoring and anomaly detection",
-    straleProvides: "Continuous quality monitoring with automated health tracking — supports audit trail documentation for SOC 2 reviews",
-    scope: "global",
-    geographyRelevance: "primary",
-  });
+  // No SOC 2 row: Strale has no SOC 2 attestation and does not monitor every
+  // tool continuously (claims.yaml soc2-certified, every-tool-continuously-tested).
+  // Block 0156 removed the row from the live solutions on 2026-12-19. Each
+  // text below says only what a solution run's record and the audit view
+  // (routes/solution-execute.ts buildInlineAudit, routes/audit.ts) hold.
 
   // EU AI Act (if has AI involvement)
   if (hasAI) {
@@ -50,7 +47,7 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       framework: "EU AI Act",
       reference: "Article 12",
       requirement: "Record-keeping and automatic logging of AI system operations",
-      straleProvides: "Provides detailed execution logging with per-step timestamps, data sources, and latency metrics beyond typical API audit trails",
+      straleProvides: "Logs each run paid with an API key with its request time and each step's status and latency",
       scope: "eu",
       geographyRelevance: euRelevance,
     });
@@ -62,19 +59,13 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       scope: "eu",
       geographyRelevance: euRelevance,
     });
-    items.push({
-      framework: "EU AI Act",
-      reference: "Article 14",
-      requirement: "Human oversight measures must be documented",
-      straleProvides: "Human oversight classification documented per step — demonstrates to regulators which steps involve AI decision-making and which are fully deterministic",
-      scope: "eu",
-      geographyRelevance: euRelevance,
-    });
+    // No Article 14 row: solution runs record no human-oversight measure.
+    // Block 0156 removed the row from the live solutions on 2026-12-19.
     items.push({
       framework: "EU AI Act",
       reference: "Article 50",
       requirement: "AI-generated content must be marked",
-      straleProvides: "Logs AI involvement per step (LLM, algorithmic, or none)",
+      straleProvides: "The audit view labels each step as algorithmic or AI-assisted",
       scope: "eu",
       geographyRelevance: euRelevance,
     });
@@ -87,7 +78,7 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       framework: "GDPR",
       reference: "Article 30",
       requirement: "Record of processing activities with data classifications",
-      straleProvides: "Provides complete processing record with per-step data classifications and source documentation",
+      straleProvides: "Provides a processing record with each step's source type and data source",
       scope: "eu",
       geographyRelevance: gdprRelevance,
     });
@@ -95,7 +86,7 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       framework: "GDPR",
       reference: "Articles 15/17",
       requirement: "Data subject access and right to erasure",
-      straleProvides: "Transaction data accessible via API and deletable via DELETE endpoint",
+      straleProvides: "For API-key accounts, transaction data is accessible via API and deletable via DELETE endpoint",
       scope: "eu",
       geographyRelevance: gdprRelevance,
     });
@@ -107,7 +98,7 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       framework: "Sanctions Screening",
       reference: "31 CFR Part 501",
       requirement: "Screening against OFAC SDN and consolidated sanctions lists",
-      straleProvides: "Automated screening against OFAC SDN, EU consolidated, and UN sanctions databases on every execution",
+      straleProvides: "Screens against OFAC SDN, EU and UN sanctions lists, among others, through the Dilisense consolidated database whenever the sanctions step runs",
       scope: "us",
       geographyRelevance: relevance("us"),
     });
@@ -131,7 +122,7 @@ function buildComplianceCoverage(sol: SolutionDef): ComplianceCoverageItem[] {
       framework: "Vendor Due Diligence",
       reference: "Internal controls",
       requirement: "Documented vendor assessment with traceable data sources",
-      straleProvides: "Every data point traced to its authoritative source with classification, timestamp, and AI involvement level",
+      straleProvides: "The audit view names each step's data source and labels it algorithmic or AI-assisted",
       scope: "global",
       geographyRelevance: "primary",
     });
@@ -151,7 +142,7 @@ import { validateSolution, enforceGates } from "../lib/onboarding-gates.js";
 // older rule — that divergence is what revived four deliberately deactivated
 // solutions for four days after 2026-09-06. Re-exported for existing importers.
 import { wasDeactivatedDeliberately } from "../lib/solution-activation.js";
-export { wasDeactivatedDeliberately };
+export { wasDeactivatedDeliberately, buildComplianceCoverage };
 
 // ─── Seed logic ─────────────────────────────────────────────────────────────
 

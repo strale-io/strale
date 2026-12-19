@@ -1291,6 +1291,16 @@
         "capability_limitations.workaround"
       ],
       "sha256": "b9bbc3f6a66ade5ca389982f1b25ddb0d9e85dc1acd9bb980bd77c8332975c76"
+    },
+    {
+      "id": "M099",
+      "function": "runMigration0156_narrowSolutionComplianceCoverage",
+      "title": "Narrow Solution Compliance Coverage",
+      "added": "2026-12-19",
+      "columns_written": [
+        "solutions.compliance_coverage"
+      ],
+      "sha256": "0ffa8296d04a8c039ccfca23083e9173f9360fd5a1c0e1ce9aef1e20c9093956"
     }
   ],
   "known_overlaps": [

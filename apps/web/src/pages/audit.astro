@@ -8,7 +8,7 @@
 //   retention   facts.static.retention_days_default
 import Base from "../layouts/Base.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
-import { REGULATORY_CHECKLIST, formatPeriod } from "../lib/audit-record";
+import { REGULATORY_CHECKLIST, formatPeriod, isAiActRow } from "../lib/audit-record";
 
 const data = await getSiteData();
 const retention = `${formatPeriod(data.facts.static.retention_days_default)} from execution`;
@@ -50,9 +50,9 @@ const states = [
       <div class="notice notice-success">
         <svg class="icon" aria-hidden="true"><use href="#i-success" /></svg>
         <div class="stack-tight">
-          <p class="notice-title">Verified compliance record</p>
+          <p class="notice-title">Compliance record</p>
           <p class="meta"><code data-f="transaction_id"></code><span aria-hidden="true">·</span><span data-f="timestamp"></span><span aria-hidden="true">·</span><span class="tag badge-success">Completed</span></p>
-          <p class="t-small muted fingerprint">Integrity: <code data-f="input_fingerprint"></code></p>
+          <p class="t-small muted fingerprint">Input fingerprint: <code data-f="input_fingerprint"></code></p>
         </div>
       </div>
 
@@ -108,10 +108,10 @@ const states = [
       </section>
 
       <section class="record-section" aria-labelledby="s4">
-        <h2 id="s4" class="t-subhead"><span class="sec">§ 4</span>Regulatory Compliance</h2>
+        <h2 id="s4" class="t-subhead"><span class="sec">§ 4</span>What this record covers</h2>
         <ul class="feature-list" role="list">
           {REGULATORY_CHECKLIST.map((r) => (
-            <li><svg class="icon icon-sm ok" aria-hidden="true"><use href="#i-check" /></svg><p class="t-compact"><strong>{r.regulation}</strong><span class="muted"> — {r.description}</span></p></li>
+            <li data-ai-act={isAiActRow(r.regulation) ? "" : undefined}><svg class="icon icon-sm ok" aria-hidden="true"><use href="#i-check" /></svg><p class="t-compact"><strong>{r.regulation}</strong><span class="muted"> — {r.description}</span></p></li>
           ))}
         </ul>
       </section>
