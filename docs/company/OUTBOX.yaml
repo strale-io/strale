@@ -326,14 +326,34 @@ threads:
       Moonlighter AB (Strale)
   - id: composio-toolkit-partnership
     to: Composio contact form (composio.dev/contact, "Explore a commercial partnership")
-    subject: Strale as a Composio toolkit
-    asked: Whether Composio would like to work together on the Strale toolkit listing
-    unblocks: A direct contact at Composio for the Strale toolkit
+    subject: Correction to the Strale toolkit page
+    asked: >-
+      Remove the claim on Composio's Strale toolkit page that agents can initiate EUR payouts
+      through Strale (Strale does no payouts; it is pay-per-call from a prepaid balance or x402),
+      or name the person who can; offered the description "Hundreds of pay-per-call tools for
+      agents: company records, screening, validation, web reading." and help with anything in
+      the toolkit that is hard to maintain.
+    unblocks: An accurate Composio toolkit page and a direct contact at Composio
     sent: 2026-12-19
-    sent_by: petter (drafted by session)
+    sent_by: petter (drafted by session, final wording his)
     follow_up_by: 2027-01-09
     status: awaiting_reply
     note: >-
-      Sent through Composio's public contact form, not by email. The form routes requests to
-      their team and gives no thread to follow, so a reply arrives by email to petter@strale.io.
-      Written without reference to any usage or account data (DEC-20260815-A).
+      Sent through Composio's public contact form, not by email; a reply arrives by email to
+      petter@strale.io. Written without reference to any usage or account data
+      (DEC-20260815-A). Petter's text is the email model in docs/company/VOICE.md.
+    text: |
+      Hi,
+      My name is Petter and I'm one of the co-founders of Strale. Thanks for adding us to
+      Composio. It's good to see the toolkit kept up to date.
+      One small fix we would ask: the Strale page says agents can initiate EUR payouts through
+      us which is incorrect. We don't do payouts and Strale is entirely pay-per-call: agents pay
+      for each tool they run from a prepaid balance or with x402. Could you take that part out,
+      or point me to the person who can? If a short description helps, this one is accurate:
+      "Hundreds of pay-per-call tools for agents: company records, screening, validation, web
+      reading."
+      And if anything in the toolkit is a pain to maintain on your side, let me know. I'd rather
+      fix it in our API than have you work around it.
+      Thanks,
+      Petter
+      strale.io
