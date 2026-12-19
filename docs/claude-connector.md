@@ -54,7 +54,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
-Prices are per call in EUR. Search shows each tool's and bundle's price, the same as the public catalogue (https://api.strale.io/v1/capabilities). Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
+Prices are per call in EUR. Search shows each tool's and bundle's price. Free-tier tools show 0 because they are never charged; the public catalogue (https://api.strale.io/v1/capabilities) lists their list price. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
 Claude asks before running `strale_execute`, because a paid call spends from
 your wallet.
 
