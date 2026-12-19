@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { fetchCapabilities, fetchSolutions, fetchTrustBatch, fetchSolutionTrust, registerStraleTools, type TrustBatchEntry, type SolutionTrustEntry } from "./tools.js";
+import { fetchCapabilities, fetchSolutions, fetchTrustBatch, fetchSolutionTrust, registerStraleTools, STRALE_MCP_INSTRUCTIONS, type TrustBatchEntry, type SolutionTrustEntry } from "./tools.js";
 
 const PKG_VERSION = (() => {
   try {
@@ -41,6 +41,7 @@ async function main() {
       capabilities: {
         tools: {},
       },
+      instructions: STRALE_MCP_INSTRUCTIONS,
     },
   );
 
