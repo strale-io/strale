@@ -263,7 +263,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "cbf184c2120fb88504864971b0c4e5ae2fa61faff2844869cbb1f4cfb71f323e",
+      "sha256": "09c871b769fb10f2ac188945bf6191e706e0b04a1a09d4f1afc5882e1c8ce43d",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -278,10 +278,12 @@
         "apps/api/scripts/check-ceo-brief.ts",
         "apps/api/scripts/lib/design-system.ts",
         "apps/api/scripts/migration-ledger.test.mjs",
+        "apps/api/scripts/pii-identifier-allowlist.txt",
         "apps/api/src/jobs/revenue-heartbeat.ts",
         "apps/api/src/lib/ceo-brief-lint.ts",
         "apps/api/src/lib/discovery-source.ts",
         "apps/api/src/lib/models.ts",
+        "apps/api/src/lib/scoped-mcp-servers.ts",
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
@@ -368,7 +370,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d9321587c31fa8cc75469fdafd208e0f25f84fa0beab61e9efb7dc5e5903f9ae",
+      "sha256": "2f4a0fd8bd3d169061835bde246960b388b39e92057021335d4d29d1cc546842",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -386,6 +388,7 @@
         "design/tokens/active.json",
         "design/tokens/candidates/open-flow.json",
         "docs/README.md",
+        "docs/company/drafts/distribution/06-third-party-fixes/README.md",
         "docs/design/2026-10-29-x402-batch-payment.md",
         "docs/lanes/codex/nordic-statistics-brief.md",
         "docs/operations/distribution-registry.md",
@@ -396,6 +399,7 @@
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",
         "docs/programs/brand-website/tracks.yaml",
         "docs/programs/cto-readiness/tracks.yaml",
+        "docs/programs/distribution/tracks.yaml",
         "docs/research/2026-09-05-brand-foundation-discovery.md",
         "docs/research/2026-10-27-codebase-architecture-review.md",
         "docs/research/2026-10-27-distribution-strategy.md",

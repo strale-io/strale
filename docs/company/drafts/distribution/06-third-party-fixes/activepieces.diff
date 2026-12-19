@@ -1,0 +1,350 @@
+diff -ruN a/packages/pieces/community/strale/README.md b/packages/pieces/community/strale/README.md
+--- a/packages/pieces/community/strale/README.md
++++ b/packages/pieces/community/strale/README.md
+@@ -1,23 +1,23 @@
+ # Strale
+ 
+-Trust layer for AI agents. 271 quality-scored API capabilities for company verification, compliance checks, financial validation, web intelligence, and more.
++Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.
+ 
+ ## Actions
+ 
+ - **Search Capabilities** — Find the right capability by keyword or category. No API key required.
+-- **Execute Capability** — Run any capability by slug. Returns structured output with quality score and data provenance.
++- **Execute Capability** — Run any capability by slug. Returns structured output with data provenance.
+ - **Check Balance** — View wallet balance before executing paid capabilities.
+-- **Trust Profile** — Check a capability's quality score, reliability grade, and execution guidance before relying on it.
++- **Test Results** — See a capability's latest automated test results: tests passed and failed, pass rate, and response time.
+ - **Custom API Call** — Make arbitrary requests to the Strale API.
+ 
+ ## Authentication
+ 
+-API key from [strale.dev/signup](https://strale.dev/signup). Free €2.00 trial credits, no card required.
++API key from [strale.io/signup](https://strale.io/signup).
+ 
+-Search and Trust Profile work without an API key. Five free capabilities (email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate) work without signup.
++Search and Test Results work without an API key. Free capabilities (listed in `free_tier_slugs` at https://api.strale.io/v1/platform/facts) work without signup.
+ 
+ ## Links
+ 
+-- Website: https://strale.dev
+-- Docs: https://strale.dev/docs
++- Website: https://strale.io
++- Docs: https://strale.io/docs
+ - API: https://api.strale.io/v1/capabilities
+diff -ruN a/packages/pieces/community/strale/package.json b/packages/pieces/community/strale/package.json
+--- a/packages/pieces/community/strale/package.json
++++ b/packages/pieces/community/strale/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@activepieces/piece-strale",
+-  "version": "0.2.5",
++  "version": "0.2.6",
+   "main": "./dist/src/index.js",
+   "types": "./dist/src/index.d.ts",
+   "dependencies": {
+diff -ruN a/packages/pieces/community/strale/src/i18n/de.json b/packages/pieces/community/strale/src/i18n/de.json
+--- a/packages/pieces/community/strale/src/i18n/de.json
++++ b/packages/pieces/community/strale/src/i18n/de.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Vertrauensschicht für KI-Agenten. 271 qualitätsgesicherte API-Fähigkeiten: Unternehmensüberprüfung über 27 Länder, Sanktions-Screen, IBAN/MwSt-Validierung, Web-Intelligenz und mehr. Jedes Ergebnis beinhaltet einen Qualitäts-Score und einen Audit-Trail.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Dein Strale API-Schlüssel (beginnt mit sk_live_). Erhalte einen kostenlosen auf https://strale.dev/anmelden — beinhaltet 2. Bei einigen Aktionen (Suche, Trust Profile) wird kein Schlüssel benötigt.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Hunderte Tools für Agenten mit Abrechnung pro Aufruf: Unternehmensdaten, Screening, Validierung, Lesen von Webseiten.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Dein Strale API-Schlüssel (beginnt mit sk_live_). Erhalte einen unter https://strale.io/signup. Einige Aktionen (Suche, Testergebnisse) funktionieren ohne Schlüssel.",
+   "Search Capabilities": "Suchfähigkeiten",
+   "Execute Capability": "Fähigkeit ausführen",
+   "Check Balance": "Bilanz prüfen",
+-  "Trust Profile": "Vertrauensprofil",
++  "Test Results": "Testergebnisse",
+   "Custom API Call": "Eigener API-Aufruf",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Suche 271 API-Fähigkeiten nach Keyword, Kategorie oder natürlicher Sprachabfrage. Gibt die passenden Fähigkeiten mit Slug, Beschreibung, Preis und Qualitätsscore zurück. Kein API-Schlüssel erforderlich.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Führen Sie jede Strale-Fähigkeit durch Slug. Führt Überprüfungen, Validierungen, Lookups und Datenextraktion aus. Gibt strukturierte Ausgaben mit Qualitaet und Datenprovenance zurück.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Durchsuche Strale-Fähigkeiten nach Keyword, Kategorie oder per Abfrage in natürlicher Sprache. Gibt passende Fähigkeiten mit Slug, Beschreibung und Preis zurück. Kein API-Schlüssel erforderlich.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Führt eine beliebige Strale-Fähigkeit per Slug aus. Führt Validierungen, Abfragen und Datenextraktion durch. Gibt strukturierte Ausgaben mit Datenherkunft zurück. Kostenlose Fähigkeiten funktionieren ohne API-Schlüssel.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Gibt den aktuellen Wallet-Kontostand in EUR Cents und formatierten EUR zurück. Verwenden Sie dies vor der Ausführung bezahlter Fähigkeiten, um ausreichende Mittel zu überprüfen. Benötigt einen API-Schlüssel.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Gibt das Trust Profil für eine Fähigkeit zurück: SQS Qualitätswert (0-100), Quality grade (A-F), Reliability grade (A-F) und Execution Guidance. Verwenden Sie dies bevor Sie sich auf eine Fähigkeit für Entscheidungen mit hohem Einsatz verlassen. Kein API-Schlüssel erforderlich.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Gibt die neuesten automatisierten Testergebnisse für eine Fähigkeit oder Lösung zurück: bestandene und fehlgeschlagene Tests, Erfolgsquote und Antwortzeit. Kein API-Schlüssel erforderlich.",
+   "Make a custom API call to a specific endpoint": "Einen benutzerdefinierten API-Aufruf an einen bestimmten Endpunkt machen",
+   "Search Query": "Suchanfrage",
+   "Category": "Kategorie",
+diff -ruN a/packages/pieces/community/strale/src/i18n/es.json b/packages/pieces/community/strale/src/i18n/es.json
+--- a/packages/pieces/community/strale/src/i18n/es.json
++++ b/packages/pieces/community/strale/src/i18n/es.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Capa de confianza para agentes de IA. 271 capacidades API de puntaje de calidad: verificación de la compañía en 27 países, pantalla de sanciones, validación de IBAN/IVA, inteligencia web y más. Cada resultado incluye una puntuación de calidad y un seguimiento de auditoría.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Tu clave API Strale (comienza con sk_live_). Consigue una gratis en https://strale.dev/signup — incluye 2. Créditos de prueba de 0 EUR. Algunas acciones (búsqueda, perfil de fideicomiso) funcionan sin clave.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Cientos de herramientas de pago por llamada para agentes: registros de empresas, cribado, validación, lectura web.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Tu clave API de Strale (comienza con sk_live_). Consigue una en https://strale.io/signup. Algunas acciones (Búsqueda, Resultados de pruebas) funcionan sin clave.",
+   "Search Capabilities": "Buscar Capacidades",
+   "Execute Capability": "Ejecutar capacidad",
+   "Check Balance": "Comprobar saldo",
+-  "Trust Profile": "Confiar en el perfil",
++  "Test Results": "Resultados de pruebas",
+   "Custom API Call": "Llamada API personalizada",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Buscar 271 capacidades API por palabra clave, categoría o consulta de lenguaje natural. Devuelve capacidades coincidentes con slug, descripción, precio y puntuación de calidad. No se requiere clave API.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Ejecutar cualquier capacidad Strale por slug. Realiza verificaciones, validaciones, búsquedas y extracción de datos. Devuelve salida estructurada con puntaje de calidad y origen de datos. Cinco capacidades libres funcionan sin una clave API.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Busca capacidades de Strale por palabra clave, categoría o consulta en lenguaje natural. Devuelve las capacidades coincidentes con slug, descripción y precio. No se requiere clave API.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Ejecuta cualquier capacidad de Strale por slug. Realiza validaciones, búsquedas y extracción de datos. Devuelve una salida estructurada con la procedencia de los datos. Las capacidades gratuitas funcionan sin clave API.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Devuelve el saldo actual de la cartera en centavos de euros y euros formateados. Utilice esto antes de ejecutar las capacidades de pago para verificar fondos suficientes. Requiere una clave API.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Devuelve el perfil de confianza para una capacidad: puntaje de calidad de SQS (0-100), grado de calidad (A-F), grado de fiabilidad (A-F), y guía de ejecución. Utilice esto antes de depender de una capacidad para decisiones de alto riesgo. No se requiere clave API.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Devuelve los resultados más recientes de las pruebas automatizadas de una capacidad o solución: pruebas superadas y fallidas, tasa de aprobación y tiempo de respuesta. No se requiere clave API.",
+   "Make a custom API call to a specific endpoint": "Hacer una llamada API personalizada a un extremo específico",
+   "Search Query": "Buscar consulta",
+   "Category": "Categoría",
+diff -ruN a/packages/pieces/community/strale/src/i18n/fr.json b/packages/pieces/community/strale/src/i18n/fr.json
+--- a/packages/pieces/community/strale/src/i18n/fr.json
++++ b/packages/pieces/community/strale/src/i18n/fr.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Couche de confiance pour les agents IA. 271 capacités API de qualité : vérification des entreprises dans 27 pays, contrôle des sanctions, validation IBAN/TVA, information sur le web, et plus encore. Chaque résultat comprend un score de qualité et un parcours d'audit.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Votre clé API Strale (débute avec sk_live_). Obtenez une clé gratuite sur https://strale.dev/signup — comprend 2. 0 EUR crédits d'essai, certaines actions (Search, Trust Profile) fonctionnent sans clé.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Des centaines d'outils facturés à l'appel pour les agents : registres d'entreprises, filtrage, validation, lecture de pages web.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Votre clé API Strale (commence par sk_live_). Obtenez-en une sur https://strale.io/signup. Certaines actions (Rechercher, Résultats des tests) fonctionnent sans clé.",
+   "Search Capabilities": "Rechercher des capacités",
+   "Execute Capability": "Exécution de la capacité",
+   "Check Balance": "Vérifier le solde",
+-  "Trust Profile": "Profil de confiance",
++  "Test Results": "Résultats des tests",
+   "Custom API Call": "Appel d'API personnalisé",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Rechercher 271 capacités de l'API par mot clé, catégorie ou requête de langage naturel. Renvoie les capacités correspondantes avec le slug, la description, le prix et le score de qualité. Aucune clé API requise.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Effectue des vérifications, des validations, des recherches et des extractions de données. Renvoie une sortie structurée avec un score de qualité et une provenance de données. Cinq fonctionnalités gratuites fonctionnent sans clé API.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Recherchez des capacités Strale par mot-clé, catégorie ou requête en langage naturel. Renvoie les capacités correspondantes avec le slug, la description et le prix. Aucune clé API requise.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Exécute n'importe quelle capacité Strale par son slug. Effectue des validations, des recherches et des extractions de données. Renvoie une sortie structurée avec la provenance des données. Les capacités gratuites fonctionnent sans clé API.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Renvoie le solde actuel du portefeuille en centimes EUR et en EUR. Utilisez ceci avant d'exécuter des fonctionnalités payantes pour vérifier les fonds suffisants. Nécessite une clé API.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Retourne le profil de confiance pour une capacité : score de qualité SQS (0-100), niveau de qualité (A-F), niveau de fiabilité (A-F) et orientation d'exécution. Utilisez ceci avant de vous appuyer sur une capacité pour des décisions avec des enjeux élevés. Aucune clé API requise.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Renvoie les derniers résultats des tests automatisés d'une capacité ou d'une solution : tests réussis et échoués, taux de réussite et temps de réponse. Aucune clé API requise.",
+   "Make a custom API call to a specific endpoint": "Passer un appel API personnalisé à un endpoint spécifique",
+   "Search Query": "Requête de recherche",
+   "Category": "Catégorie",
+diff -ruN a/packages/pieces/community/strale/src/i18n/ja.json b/packages/pieces/community/strale/src/i18n/ja.json
+--- a/packages/pieces/community/strale/src/i18n/ja.json
++++ b/packages/pieces/community/strale/src/i18n/ja.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "AIエージェントの信頼層。271の品質スコアを獲得したAPI機能:27カ国にわたる企業検証、制裁審査、IBAN/VAT検証、ウェブインテリジェンスなど。 すべての結果には、品質スコアと監査証跡が含まれます。",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Strale APIキー（sk_live_で始まります）。https://strale.dev/signupで無料で入手してください — includes 2. 0 EUR トライアルクレジット。いくつかのアクション (Search, Trust Profile) はキーなしで動作します。",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "エージェント向けの呼び出し課金制ツールを数百種類：企業情報、スクリーニング、検証、Webページの読み取り。",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Strale APIキー（sk_live_で始まります）。https://strale.io/signup で取得できます。一部のアクション（検索、テスト結果）はキーなしで動作します。",
+   "Search Capabilities": "検索機能",
+   "Execute Capability": "Capabilityを実行",
+   "Check Balance": "残高の確認",
+-  "Trust Profile": "Trust プロフィール",
++  "Test Results": "テスト結果",
+   "Custom API Call": "カスタムAPI呼び出し",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "キーワード、カテゴリ、または自然言語クエリで271個のAPI機能を検索します。スラグ、説明、価格、および品質スコアと一致する機能を返します。APIキーは必要ありません。",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "スラグで任意のStrale機能を実行します。検証、検証、検索、およびデータ抽出を実行します。 品質スコアとデータの証明で構造化された出力を返します。APIキーなしで5つの無料の機能が動作します。",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "キーワード、カテゴリ、または自然言語クエリでStraleの機能を検索します。一致する機能をスラグ、説明、価格とともに返します。APIキーは必要ありません。",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "スラグを指定して任意のStrale機能を実行します。検証、検索、データ抽出を行います。データの出所を含む構造化された出力を返します。無料の機能はAPIキーなしで動作します。",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "現在のウォレット残高をEURセントおよびフォーマット済みEURで返します。十分な資金を確認するために有料機能を実行する前にこれを使用してください。APIキーが必要です。",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "能力:SQS品質スコア(0-100)、品質グレード(A-F)、信頼性グレード(A-F)、および実行ガイダンスの信頼プロファイルを返します。 高ステークスの意思決定のための能力に頼る前にこれを使用してください。API キーは必要ありません。",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "機能またはソリューションの最新の自動テスト結果を返します：成功・失敗したテスト、合格率、応答時間。APIキーは必要ありません。",
+   "Make a custom API call to a specific endpoint": "特定のエンドポイントへのカスタム API コールを実行します。",
+   "Search Query": "検索クエリ",
+   "Category": "カテゴリ",
+diff -ruN a/packages/pieces/community/strale/src/i18n/nl.json b/packages/pieces/community/strale/src/i18n/nl.json
+--- a/packages/pieces/community/strale/src/i18n/nl.json
++++ b/packages/pieces/community/strale/src/i18n/nl.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Vertrouwde laag voor AI-agents. 271 kwaliteitsclame API-capaciteiten: bedrijfsverificatie in 27 landen, sancties op screening, IBAN/BTW-validatie, webintelligentie en meer. Elk resultaat bevat een kwaliteitsbeoordeling en controletrail.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Uw Strale API sleutel (begint met sk_live_). Haal er één gratis op https://strale.dev/signup — inclusief 2. 0 EUR proefcredits. Sommige acties (Search, Trust Profiel) werken zonder een sleutel.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Honderden tools voor agents, betaald per aanroep: bedrijfsgegevens, screening, validatie, webpagina's lezen.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Uw Strale API-sleutel (begint met sk_live_). Vraag er een aan op https://strale.io/signup. Sommige acties (Zoeken, Testresultaten) werken zonder sleutel.",
+   "Search Capabilities": "Zoek mogelijkheden",
+   "Execute Capability": "Kwaliteit uitvoeren",
+   "Check Balance": "Controleer Saldo",
+-  "Trust Profile": "Profiel vertrouwen",
++  "Test Results": "Testresultaten",
+   "Custom API Call": "Custom API Call",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Zoek 271 API mogelijkheden op basis van trefwoord, categorie of natuurlijke taalzoekopdracht. Retourneert overeenkomende mogelijkheden met slug, beschrijving, prijs en kwaliteit score. Geen API sleutel vereist.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Voer elke Strale-mogelijkheid uit met slug. Voer verificaties, validaties, opzoekingen en data extractie uit. Retourneert gestructureerde uitvoer met kwaliteitsscore en data-herkomst. Vijf gratis mogelijkheden werken zonder een API-sleutel.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Zoek Strale-mogelijkheden op trefwoord, categorie of zoekopdracht in natuurlijke taal. Retourneert overeenkomende mogelijkheden met slug, beschrijving en prijs. Geen API-sleutel vereist.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Voer elke Strale-mogelijkheid uit op slug. Voert validaties, opzoekingen en data-extractie uit. Retourneert gestructureerde uitvoer met de herkomst van de gegevens. Gratis mogelijkheden werken zonder API-sleutel.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Geeft het huidige portemonnee saldo terug in eurocent en geformatteerde EUR. Gebruik dit voordat u betaalde mogelijkheden gebruikt om voldoende saldo te verifiëren. Vereist een API sleutel.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Geeft het trustprofiel voor een vaardigheid: SQS kwaliteitsscore (0-100), kwaliteitsbeoordeling (A-F), betrouwbaarheid (A-F) en uitvoeringsbegeleiding. Gebruik dit voordat u vertrouwt op een capaciteit voor beslissingen met een hoge waarde, geen API-sleutel.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Retourneert de nieuwste geautomatiseerde testresultaten voor een mogelijkheid of oplossing: geslaagde en mislukte tests, slagingspercentage en responstijd. Geen API-sleutel vereist.",
+   "Make a custom API call to a specific endpoint": "Maak een aangepaste API call naar een specifiek eindpunt",
+   "Search Query": "Zoek query",
+   "Category": "categorie",
+diff -ruN a/packages/pieces/community/strale/src/i18n/pt.json b/packages/pieces/community/strale/src/i18n/pt.json
+--- a/packages/pieces/community/strale/src/i18n/pt.json
++++ b/packages/pieces/community/strale/src/i18n/pt.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Camada de confiança para agentes de AI. 271 capacidades de API de qualidade (qualidade da API): verificação de empresa em 27 países, análise de sanções, validação IBAN/IVA, inteligência da web e muito mais. Cada resultado inclui uma pontuação de qualidade e uma trilha de auditoria.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Sua chave de API Strale (começa com sk_live_). Ganhe uma gratuitamente em https://strale.dev/signup — inclui 2. 0 créditos de teste. Algumas ações (Terra, Perfil de Confiança) funcionam sem uma chave.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Centenas de ferramentas pagas por chamada para agentes: registros de empresas, triagem, validação, leitura de páginas web.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Sua chave de API Strale (começa com sk_live_). Obtenha uma em https://strale.io/signup. Algumas ações (Pesquisar, Resultados de testes) funcionam sem chave.",
+   "Search Capabilities": "Pesquisar Recursos",
+   "Execute Capability": "Executar recurso",
+   "Check Balance": "Verificar Saldo",
+-  "Trust Profile": "Confiar no perfil",
++  "Test Results": "Resultados de testes",
+   "Custom API Call": "Chamada de API personalizada",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Pesquise 271 recursos de API por palavra-chave, categoria ou consulta natural de idioma. Retorna recursos correspondentes com pontos slug, descrição, preço e qualidade. Não é necessária nenhuma chave de API.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Executar qualquer recurso Strale por slug. Verificações aplicadas, validações, pesquisas e extração de dados. Retorna saída estruturada com pontuação de qualidade e proveniência de dados. Cinco capacidades gratuitas funcionam sem uma chave de API.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Pesquise recursos da Strale por palavra-chave, categoria ou consulta em linguagem natural. Retorna os recursos correspondentes com slug, descrição e preço. Não é necessária chave de API.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Execute qualquer recurso da Strale pelo slug. Realiza validações, consultas e extração de dados. Retorna uma saída estruturada com a procedência dos dados. Recursos gratuitos funcionam sem chave de API.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Retorna o saldo atual da carteira em EUR centavos e EUR formatado. Use isto antes de executar capacidades pagas para verificar fundos suficientes. Requer uma chave de API.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Retorna o perfil de confiança para uma capacidade: pontuação de qualidade SQS (0-100), grau de qualidade (A-F), grau de responsabilidade (A-F) e orientação de execução. Use isto antes de confiar em um recurso para decisões de alta participação. Nenhuma chave de API é necessária.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Retorna os resultados mais recentes dos testes automatizados de um recurso ou solução: testes aprovados e reprovados, taxa de aprovação e tempo de resposta. Não é necessária chave de API.",
+   "Make a custom API call to a specific endpoint": "Faça uma chamada de API personalizada para um ponto de extremidade específico",
+   "Search Query": "Consulta de Pesquisa",
+   "Category": "categoria",
+diff -ruN a/packages/pieces/community/strale/src/i18n/translation.json b/packages/pieces/community/strale/src/i18n/translation.json
+--- a/packages/pieces/community/strale/src/i18n/translation.json
++++ b/packages/pieces/community/strale/src/i18n/translation.json
+@@ -1,16 +1,16 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.",
+   "API Key": "API Key",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.",
+   "Search Capabilities": "Search Capabilities",
+   "Execute Capability": "Execute Capability",
+   "Check Balance": "Check Balance",
+-  "Trust Profile": "Trust Profile",
++  "Test Results": "Test Results",
+   "Custom API Call": "Custom API Call",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.",
+   "Make a custom API call to a specific endpoint": "Make a custom API call to a specific endpoint",
+   "Search Query": "Search Query",
+   "Category": "Category",
+diff -ruN a/packages/pieces/community/strale/src/i18n/zh-TW.json b/packages/pieces/community/strale/src/i18n/zh-TW.json
+--- a/packages/pieces/community/strale/src/i18n/zh-TW.json
++++ b/packages/pieces/community/strale/src/i18n/zh-TW.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.",
+   "Search Capabilities": "Search Capabilities",
+   "Execute Capability": "Execute Capability",
+   "Check Balance": "Check Balance",
+-  "Trust Profile": "Trust Profile",
++  "Test Results": "Test Results",
+   "Custom API Call": "自定义 API 呼叫",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.",
+   "Make a custom API call to a specific endpoint": "将一个自定义 API 调用到一个特定的终点",
+   "Search Query": "Search Query",
+   "Category": "Category",
+diff -ruN a/packages/pieces/community/strale/src/i18n/zh.json b/packages/pieces/community/strale/src/i18n/zh.json
+--- a/packages/pieces/community/strale/src/i18n/zh.json
++++ b/packages/pieces/community/strale/src/i18n/zh.json
+@@ -1,15 +1,15 @@
+ {
+-  "Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.": "AI 代理人信任层，271种质量得分的 API 能力：27个国家的公司核查，制裁筛选，IBAN/增值税验证，以及网络情报等等。 每项结果都包括质量分数和审计线索。",
+-  "Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.": "您的 Strale API 密钥（以 sk_live_ 开头）。可在 https://strale.dev/signup 免费获取一个——包含 2.00 EUR 试用额度。某些操作（搜索、Trust Profile）无需密钥即可工作。",
++  "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.": "数百种按次付费的智能体工具：公司记录、筛查、验证、网页读取。",
++  "Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.": "您的 Strale API 密钥（以 sk_live_ 开头）。可在 https://strale.io/signup 获取。某些操作（搜索、测试结果）无需密钥即可使用。",
+   "Search Capabilities": "搜索能力",
+   "Execute Capability": "执行能力",
+   "Check Balance": "支票余额",
+-  "Trust Profile": "信任资料",
++  "Test Results": "测试结果",
+   "Custom API Call": "自定义 API 呼叫",
+-  "Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.": "按关键字、类别或自然语言查询搜索 271 API 能力。返回匹配能力与slug、描述、价格和质量分数。无需API 密钥。",
+-  "Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.": "用slug运行任意Strale功能。执行验证、验证、查找和数据提取操作。 返回带有质量分数和数据源的结构化输出。五个免费能力工作时没有一个 API 密钥。",
++  "Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.": "按关键字、类别或自然语言查询搜索 Strale 能力。返回匹配的能力及其 slug、描述和价格。无需 API 密钥。",
++  "Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.": "按 slug 运行任意 Strale 能力。执行验证、查询和数据提取。返回包含数据来源的结构化输出。免费能力无需 API 密钥即可使用。",
+   "Returns the current wallet balance in EUR cents and formatted EUR. Use this before executing paid capabilities to verify sufficient funds. Requires an API key.": "以欧元积分和格式化的欧元返回当前钱包余额。在执行付费能力以验证足够资金之前使用它。需要 API 密钥。",
+-  "Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.": "返回一个能力的信任配置文件：SQS质量分数(0-100)、质量等级(A-F)、可靠性等级(A-F)和执行指导。 在依赖高风险决策能力之前使用此选项。无需API密钥。",
++  "Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.": "返回某项能力或解决方案的最新自动化测试结果：通过和失败的测试、通过率和响应时间。无需 API 密钥。",
+   "Make a custom API call to a specific endpoint": "将一个自定义 API 调用到一个特定的终点",
+   "Search Query": "搜索查询",
+   "Category": "类别",
+diff -ruN a/packages/pieces/community/strale/src/index.ts b/packages/pieces/community/strale/src/index.ts
+--- a/packages/pieces/community/strale/src/index.ts
++++ b/packages/pieces/community/strale/src/index.ts
+@@ -10,7 +10,7 @@
+ export const strale = createPiece({
+   displayName: 'Strale',
+   description:
+-    'Trust layer for AI agents. 271 quality-scored API capabilities: company verification across 27 countries, sanctions screening, IBAN/VAT validation, web intelligence, and more. Every result includes a quality score and audit trail.',
++    'Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading.',
+   auth: straleAuth,
+   minimumSupportedRelease: '0.30.0',
+   logoUrl: 'https://cdn.activepieces.com/pieces/strale.png',
+diff -ruN a/packages/pieces/community/strale/src/lib/actions/execute.ts b/packages/pieces/community/strale/src/lib/actions/execute.ts
+--- a/packages/pieces/community/strale/src/lib/actions/execute.ts
++++ b/packages/pieces/community/strale/src/lib/actions/execute.ts
+@@ -11,7 +11,7 @@
+   auth: straleAuth,
+   displayName: 'Execute Capability',
+   description:
+-    'Run any Strale capability by slug. Performs verifications, validations, lookups, and data extraction. Returns structured output with quality score and data provenance. Five free capabilities work without an API key.',
++    'Run any Strale capability by slug. Performs validations, lookups, and data extraction. Returns structured output with data provenance. Free capabilities work without an API key.',
+   audience: 'both',
+   aiMetadata: {
+     description:
+diff -ruN a/packages/pieces/community/strale/src/lib/actions/search.ts b/packages/pieces/community/strale/src/lib/actions/search.ts
+--- a/packages/pieces/community/strale/src/lib/actions/search.ts
++++ b/packages/pieces/community/strale/src/lib/actions/search.ts
+@@ -11,7 +11,7 @@
+   auth: straleAuth,
+   displayName: 'Search Capabilities',
+   description:
+-    'Search 271 API capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, price, and quality score. No API key required.',
++    'Search Strale capabilities by keyword, category, or natural language query. Returns matching capabilities with slug, description, and price. No API key required.',
+   audience: 'both',
+   aiMetadata: {
+     description:
+diff -ruN a/packages/pieces/community/strale/src/lib/actions/trust-profile.ts b/packages/pieces/community/strale/src/lib/actions/trust-profile.ts
+--- a/packages/pieces/community/strale/src/lib/actions/trust-profile.ts
++++ b/packages/pieces/community/strale/src/lib/actions/trust-profile.ts
+@@ -9,13 +9,13 @@
+ export const trustProfile = createAction({
+   name: 'trust_profile',
+   auth: straleAuth,
+-  displayName: 'Trust Profile',
++  displayName: 'Test Results',
+   description:
+-    'Returns the trust profile for a capability: SQS quality score (0-100), Quality grade (A-F), Reliability grade (A-F), and execution guidance. Use this before relying on a capability for high-stakes decisions. No API key required.',
++    'Returns the latest automated test results for a capability or solution: tests passed and failed, pass rate, and response time. No API key required.',
+   audience: 'both',
+   aiMetadata: {
+     description:
+-      'Fetch the trust profile for a Strale slug — quality score (0-100), quality and reliability grades (A-F), and execution guidance. Set the type to look up either an individual capability or a bundled solution. Use this to gauge reliability before depending on a capability for high-stakes decisions. Read-only and idempotent; requires the target slug.',
++      'Fetch the latest automated test results for a Strale slug — tests passed and failed, pass rate, and average response time. Set the type to look up either an individual capability or a bundled solution. Read-only and idempotent; requires the target slug.',
+     idempotent: true,
+   },
+   props: {
+@@ -42,8 +42,8 @@
+     const { slug, type } = context.propsValue;
+     const endpoint =
+       type === 'solution'
+-        ? `/v1/internal/trust/solutions/${encodeURIComponent(slug)}`
+-        : `/v1/internal/trust/capabilities/${encodeURIComponent(slug)}`;
++        ? `/v1/public/ops/tests/solutions/${encodeURIComponent(slug)}`
++        : `/v1/public/ops/tests/capabilities/${encodeURIComponent(slug)}`;
+     const response = await httpClient.sendRequest({
+       url: `https://api.strale.io${endpoint}`,
+       method: HttpMethod.GET,
+diff -ruN a/packages/pieces/community/strale/src/lib/auth.ts b/packages/pieces/community/strale/src/lib/auth.ts
+--- a/packages/pieces/community/strale/src/lib/auth.ts
++++ b/packages/pieces/community/strale/src/lib/auth.ts
+@@ -8,7 +8,7 @@
+ export const straleAuth = PieceAuth.SecretText({
+   displayName: 'API Key',
+   description:
+-    'Your Strale API key (starts with sk_live_). Get one free at https://strale.dev/signup — includes 2.00 EUR trial credits. Some actions (Search, Trust Profile) work without a key.',
++    'Your Strale API key (starts with sk_live_). Get one at https://strale.io/signup. Some actions (Search, Test Results) work without a key.',
+   required: false,
+   validate: async ({ auth }) => {
+     try {

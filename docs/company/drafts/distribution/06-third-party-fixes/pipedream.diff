@@ -1,0 +1,91 @@
+diff -ruN a/components/strale/actions/execute-capability/execute-capability.mjs b/components/strale/actions/execute-capability/execute-capability.mjs
+--- a/components/strale/actions/execute-capability/execute-capability.mjs
++++ b/components/strale/actions/execute-capability/execute-capability.mjs
+@@ -2,9 +2,9 @@
+ 
+ export default {
+   name: "Execute Capability",
+-  version: "0.0.1",
++  version: "0.0.2",
+   key: "strale-execute-capability",
+-  description: "Execute a specific Strale capability by slug with the provided inputs. Returns structured data with quality score and audit trail. [See the documentation](https://strale.dev/docs)",
++  description: "Execute a specific Strale capability by slug with the provided inputs. Returns structured data with its source and an audit record. [See the documentation](https://strale.io/docs)",
+   type: "action",
+   annotations: {
+     readOnlyHint: false,
+diff -ruN a/components/strale/actions/search-and-execute/search-and-execute.mjs b/components/strale/actions/search-and-execute/search-and-execute.mjs
+--- a/components/strale/actions/search-and-execute/search-and-execute.mjs
++++ b/components/strale/actions/search-and-execute/search-and-execute.mjs
+@@ -2,9 +2,9 @@
+ 
+ export default {
+   name: "Search and Execute",
+-  version: "0.0.2",
++  version: "0.0.3",
+   key: "strale-search-and-execute",
+-  description: "Describe what you need in plain language \u2014 Strale picks the best capability and executes it in one step. Use this when you don't know the exact capability slug. If you already know the slug, use **Execute Capability** instead; if you only want to discover matches without running anything, use **Search Capabilities**. [See the documentation](https://strale.dev/docs)",
++  description: "Describe what you need in plain language \u2014 Strale picks the best capability and executes it in one step. Use this when you don't know the exact capability slug. If you already know the slug, use **Execute Capability** instead; if you only want to discover matches without running anything, use **Search Capabilities**. [See the documentation](https://strale.io/docs)",
+   type: "action",
+   ai: "optimized",
+   annotations: {
+diff -ruN a/components/strale/actions/search-capabilities/search-capabilities.mjs b/components/strale/actions/search-capabilities/search-capabilities.mjs
+--- a/components/strale/actions/search-capabilities/search-capabilities.mjs
++++ b/components/strale/actions/search-capabilities/search-capabilities.mjs
+@@ -2,9 +2,9 @@
+ 
+ export default {
+   name: "Search Capabilities",
+-  version: "0.0.1",
++  version: "0.0.2",
+   key: "strale-search-capabilities",
+-  description: "Search Strale's catalog of 290+ data capabilities using natural language. Returns matching capabilities with prices and quality scores. [See the documentation](https://strale.dev/docs)",
++  description: "Search Strale's catalog of capabilities using natural language. Returns matching capabilities with prices. [See the documentation](https://strale.io/docs)",
+   type: "action",
+   annotations: {
+     readOnlyHint: true,
+diff -ruN a/components/strale/package.json b/components/strale/package.json
+--- a/components/strale/package.json
++++ b/components/strale/package.json
+@@ -1,6 +1,6 @@
+ {
+   "name": "@pipedream/strale",
+-  "version": "0.1.1",
++  "version": "0.1.2",
+   "description": "Pipedream Strale Components",
+   "main": "strale.app.mjs",
+   "keywords": [
+diff -ruN a/components/strale/strale.app.mjs b/components/strale/strale.app.mjs
+--- a/components/strale/strale.app.mjs
++++ b/components/strale/strale.app.mjs
+@@ -3,7 +3,7 @@
+ export default {
+   type: "app",
+   app: "strale",
+-  description: "Strale is the data layer for AI agents — 290+ quality-tested data capabilities including company verification, sanctions screening, VAT validation, invoice extraction, and more. [See the documentation](https://strale.dev/docs)",
++  description: "Hundreds of pay-per-call tools for agents: company records, screening, validation, web reading. [See the documentation](https://strale.io/docs)",
+   propDefinitions: {
+     task: {
+       type: "string",
+@@ -13,7 +13,7 @@
+     capabilitySlug: {
+       type: "string",
+       label: "Capability Slug",
+-      description: "The slug of the capability to execute (e.g. `swedish-company-data`, `vat-validate`, `email-validate`). [See the catalog](https://strale.dev).",
++      description: "The slug of the capability to execute (e.g. `swedish-company-data`, `vat-validate`, `email-validate`). [See the catalog](https://strale.io/tools).",
+     },
+     inputs: {
+       type: "object",
+@@ -109,13 +109,5 @@
+         ...args,
+       });
+     },
+-    getQuality({
+-      slug, ...args
+-    } = {}) {
+-      return this._makeRequest({
+-        path: `/v1/quality/${slug}`,
+-        ...args,
+-      });
+-    },
+   },
+ };

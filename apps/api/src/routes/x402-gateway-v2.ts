@@ -109,6 +109,8 @@ interface X402Capability {
   dataClassification: string | null;
   processesPersonalData: boolean;
   personalDataCategories: string[];
+  /** capabilities.is_free_tier: also runs free at POST /v1/do, which the 402 body says. */
+  isFreeTier: boolean;
 }
 
 interface X402Solution {
@@ -172,6 +174,7 @@ async function ensureCache(): Promise<void> {
         dataClassification: capabilities.dataClassification,
         processesPersonalData: capabilities.processesPersonalData,
         personalDataCategories: capabilities.personalDataCategories,
+        isFreeTier: capabilities.isFreeTier,
       })
       .from(capabilities)
       .where(and(
@@ -214,6 +217,7 @@ async function ensureCache(): Promise<void> {
         dataClassification: row.dataClassification ?? null,
         processesPersonalData: row.processesPersonalData,
         personalDataCategories: row.personalDataCategories ?? [],
+        isFreeTier: row.isFreeTier === true,
       });
     }
 
@@ -512,6 +516,15 @@ function buildBazaarDiscovery(
 }
 
 // ─── 402 Response builder ───────────────────────────────────────────────────
+
+/**
+ * Appended to the JSON body's error on a free-tier capability's challenge, so
+ * an agent that met the tool on the x402 rail learns it need not pay. Body
+ * only: the PAYMENT-REQUIRED header is encoded before this is added, so its
+ * 8192-byte budget, the price and the payment requirements are unchanged.
+ */
+export const X402_FREE_TIER_NOTE =
+  "This tool is also free without payment at POST https://api.strale.io/v1/do within a monthly per-IP allowance.";
 
 const oversizedDiscoverySlugs = new Set<string>();
 
@@ -1643,7 +1656,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       if (challengeVersion === 2) {
         c.header("PAYMENT-REQUIRED", encodeBudgetedPaymentRequiredHeader(body, cap.slug));
       }
-      return c.json(body, 402);
+      // After the header is encoded, so the note is in the JSON body only.
+      return c.json(cap.isFreeTier ? { ...body, error: `${body.error} ${X402_FREE_TIER_NOTE}` } : body, 402);
     }
 
     if (!isX402Configured()) {

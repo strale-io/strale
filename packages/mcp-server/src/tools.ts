@@ -324,6 +324,71 @@ const FREE_TIER_SLUGS = [
 // this text is connector-only. It names no other tool and directs no call.
 const CONNECTOR_UNAVAILABLE_FIX = "This tool is not offered in this connector; the catalogue search lists the tools that are.";
 
+// ─── Server instructions ────────────────────────────────────────────────────
+
+/**
+ * The `instructions` string the broad server (npm stdio and hosted /mcp)
+ * returns from initialize, so a model learns the first call without having to
+ * guess it. Not used by the connector or the narrow entry points, which
+ * register neither strale_getting_started nor the x402 hand-off.
+ */
+export const STRALE_MCP_INSTRUCTIONS =
+  "Start with strale_getting_started, or call strale_search to find a tool for a task. " +
+  "Free tools run without an API key, within a monthly per-IP allowance. " +
+  "Paid tools need an API key (Authorization: Bearer) or an x402 payment in USDC; strale_execute without a key returns the x402 route. " +
+  "Prices are integer EUR cents (price_cents).";
+
+// ─── Tool results ───────────────────────────────────────────────────────────
+
+export interface ToolResult {
+  [key: string]: unknown;
+  content: Array<{ type: "text"; text: string }>;
+  /** MCP CallToolResult: true when the tool failed, so clients can branch on it. */
+  isError?: boolean;
+}
+
+/** A failed tool call, flagged as the MCP spec requires (isError: true). */
+export function toolError(text: string): ToolResult {
+  return { content: [{ type: "text", text }], isError: true };
+}
+
+/**
+ * Up to `limit` slugs from `candidates` closest to `input`: a bounded edit
+ * distance first (email-validator → email-validate), then shared words for
+ * reordered names (company-data-sweden → swedish-company-data). Pure.
+ */
+export function closestSlugs(input: string, candidates: readonly string[], limit = 3): string[] {
+  const query = input.trim().toLowerCase().slice(0, 100);
+  if (!query || limit <= 0) return [];
+  const max = Math.max(2, Math.ceil(query.length * 0.34));
+  const words = (s: string) => s.split(/[-_\s]+/).filter((w) => w.length >= 3);
+  const sameWord = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && a.slice(0, 4) === b.slice(0, 4));
+  const distance = (a: string, b: string): number => {
+    if (Math.abs(a.length - b.length) > max) return max + 1;
+    let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      const next = [i];
+      for (let j = 1; j <= b.length; j++) {
+        next[j] = Math.min(next[j - 1] + 1, prev[j] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      }
+      prev = next;
+    }
+    return prev[b.length];
+  };
+  const queryWords = words(query);
+  const scored: Array<{ slug: string; tier: number; key: number }> = [];
+  for (const slug of new Set(candidates)) {
+    if (slug === input.trim()) continue;
+    const d = distance(query, slug);
+    if (d <= max) { scored.push({ slug, tier: 0, key: d }); continue; }
+    const slugWords = words(slug);
+    const shared = queryWords.filter((q) => slugWords.some((w) => sameWord(q, w))).length;
+    if (shared > 0) scored.push({ slug, tier: 1, key: -shared });
+  }
+  scored.sort((a, b) => a.tier - b.tier || a.key - b.key || a.slug.localeCompare(b.slug));
+  return scored.slice(0, limit).map((s) => s.slug);
+}
+
 // ─── Capability execution ───────────────────────────────────────────────────
 
 /**
@@ -336,44 +401,37 @@ export async function executeCapability(
   inputs: Record<string, unknown>,
   opts: StraleClientOptions,
   capabilities?: Capability[],
-  context?: { tool?: string; nextSteps?: string[] },
-): Promise<{ content: Array<{ type: "text"; text: string }> }> {
+  context?: { tool?: string; nextSteps?: string[]; isSolution?: boolean },
+): Promise<ToolResult> {
   const tool = context?.tool ?? "strale_execute";
   // Determine if this is a free-tier capability
   const cap = capabilities?.find((c) => c.slug === slug);
   const isFreeTier = cap?.is_free_tier ?? FREE_TIER_SLUGS.includes(slug);
+  // Bundles are paid over x402 at their own path (x402-gateway-v2.ts).
+  const x402Path = context?.isSolution ? `/x402/v2/solutions/${slug}` : `/x402/v2/${slug}`;
 
   if (opts.connector && isConnectorExcluded(slug, cap?.category)) {
-    return {
-      content: [{
-        type: "text",
-        text: JSON.stringify({
-          error: `'${slug}' is not available in this connector.`,
-          details: { fix: CONNECTOR_UNAVAILABLE_FIX },
-        }),
-      }],
-    };
+    return toolError(JSON.stringify({
+      error: `'${slug}' is not available in this connector.`,
+      details: { fix: CONNECTOR_UNAVAILABLE_FIX },
+    }));
   }
 
   if (!opts.apiKey) {
     if (!isFreeTier && opts.connector) {
       emitFunnelEvent(opts, { type: "auth_rejected", tool, slug });
-      return {
-        content: [{
-          type: "text",
-          text: JSON.stringify({ error: "Paid tools need a connected Strale account.", details: { fix: CONNECT_ACCOUNT_FIX } }),
-        }],
-      };
+      return toolError(JSON.stringify({ error: "Paid tools need a connected Strale account.", details: { fix: CONNECT_ACCOUNT_FIX } }));
     }
     if (!isFreeTier) {
       emitFunnelEvent(opts, { type: "auth_rejected", tool, slug });
       return {
+        isError: true,
         content: [
           {
             type: "text",
             text: JSON.stringify({
               error: "Authentication required for paid capabilities.",
-              details: { fix: `Pay per call at ${publicOrigin(opts)}/x402/v2/${slug} or reconnect with a valid API key in the Authorization: Bearer <api_key> header.` },
+              details: { fix: `Pay per call at ${publicOrigin(opts)}${x402Path} or reconnect with a valid API key in the Authorization: Bearer <api_key> header.` },
               // Ordering is deliberate. This message is read by an autonomous
               // agent, and the only path it used to offer was a web signup
               // form — something an agent cannot complete. In the seven days
@@ -383,7 +441,7 @@ export async function executeCapability(
               // The machine-actionable option goes first.
               pay_per_call: {
                 how: "No signup. POST to the x402 endpoint below, settle the 402 challenge it returns in USDC on Base, and replay the request — the payment is the authentication.",
-                endpoint: attributedUrl(publicOrigin(opts), `/x402/v2/${slug}`, opts.src),
+                endpoint: attributedUrl(publicOrigin(opts), x402Path, opts.src),
                 catalog: attributedUrl(publicOrigin(opts), "/x402/catalog", opts.src),
                 discovery: attributedUrl(publicOrigin(opts), "/.well-known/x402.json", opts.src),
               },
@@ -433,6 +491,7 @@ export async function executeCapability(
     const details = (data as any).details;
     const retryAfter = details?.retry_after_seconds ?? (data as any).retry_after_seconds;
     return {
+      isError: true,
       content: [
         {
           type: "text",
@@ -478,7 +537,7 @@ export async function executeCapability(
       errorText += `\nDetails: ${JSON.stringify(details)}`;
     }
 
-    return { content: [{ type: "text", text: errorText }] };
+    return toolError(errorText);
   }
 
   // ── Success ──
@@ -651,6 +710,7 @@ export function registerStraleTools(
   // strale_execute looks categories up in the full list, so an excluded slug
   // is refused by category even though search no longer shows it.
   const allCapabilities = capabilities;
+  const allSolutions = solutions;
   const excludedSolutionSlugs = new Set(
     opts.connector ? solutions.filter((s) => isConnectorExcluded(s.slug, s.category)).map((s) => s.slug) : [],
   );
@@ -841,18 +901,34 @@ export function registerStraleTools(
     },
     async ({ slug, inputs, max_price_cents }) => {
       if (excludedSolutionSlugs.has(slug)) {
-        return {
-          content: [{
-            type: "text" as const,
-            text: JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }),
-          }],
-        };
+        return toolError(JSON.stringify({ error: `'${slug}' is not available in this connector.`, details: { fix: CONNECTOR_UNAVAILABLE_FIX } }));
+      }
+      const isSolution = allSolutions.some((s) => s.slug === slug);
+      // With the catalogue loaded, a slug it does not know is answered here:
+      // never with a payment hand-off (an x402 URL that would answer 404) or
+      // a sign-up prompt for a tool that does not exist. Without a catalogue
+      // the API decides, and answers an unknown slug with not_found. With an
+      // API key the API always decides: the catalogue lists only discoverable
+      // tools, and the key may run one it omits (or one added since it loaded).
+      if (!opts.apiKey && allCapabilities.length > 0 && !isSolution && !allCapabilities.some((c) => c.slug === slug)) {
+        const didYouMean = closestSlugs(slug, [...capabilities.map((c) => c.slug), ...solutions.map((s) => s.slug)]);
+        return toolError(JSON.stringify({
+          error_code: "not_found",
+          error: `No tool or bundle with slug '${slug}' exists.`,
+          did_you_mean: didYouMean,
+          details: {
+            fix: opts.connector
+              ? "Use one of the slugs above, or search the catalogue for the right slug."
+              : "Use one of the slugs in did_you_mean, or call strale_search to find the right slug.",
+          },
+        }));
       }
       return executeCapability(
         slug,
         inputs as Record<string, unknown>,
         { ...opts, maxPriceCents: max_price_cents ?? opts.maxPriceCents },
         allCapabilities,
+        isSolution ? { isSolution } : undefined,
       );
     },
   );
@@ -877,8 +953,8 @@ export function registerStraleTools(
           .optional()
           .describe(
             opts.connector
-              ? "Filter by category: compliance, validation, data-extraction, developer-tools, security, domain-intel, recruiting, sales, legal, text"
-              : "Filter by category: compliance, validation, data-extraction, developer-tools, web3, security, domain-intel, recruiting, sales, legal, text",
+              ? "Filter by category: company-data, compliance, validation, data-extraction, developer-tools, security, domain-intel, recruiting, sales, legal, text"
+              : "Filter by category: company-data, compliance, validation, data-extraction, developer-tools, web3, security, domain-intel, recruiting, sales, legal, text",
           ),
         offset: z
           .number()
@@ -1108,6 +1184,7 @@ export function registerStraleTools(
       if (!opts.apiKey) {
         emitFunnelEvent(opts, { type: "auth_rejected", tool: "strale_balance" });
         return {
+          isError: true,
           content: [
             {
               type: "text" as const,
@@ -1143,6 +1220,7 @@ export function registerStraleTools(
         };
       } catch (err) {
         return {
+          isError: true,
           content: [
             {
               type: "text" as const,
@@ -1234,6 +1312,7 @@ Public methodology: https://strale.io/security`;
 
         if (resp.status === 404) {
           return {
+            isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1248,6 +1327,7 @@ Public methodology: https://strale.io/security`;
         if (!resp.ok) {
           const text = await resp.text().catch(() => "");
           return {
+          isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1263,6 +1343,7 @@ Public methodology: https://strale.io/security`;
         const entry = data?.[slug];
         if (!entry) {
           return {
+            isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1283,6 +1364,7 @@ Public methodology: https://strale.io/security`;
         };
       } catch (err) {
         return {
+          isError: true,
           content: [
             {
               type: "text" as const,
@@ -1330,6 +1412,7 @@ Public methodology: https://strale.io/security`;
 
         if (resp.status === 404) {
           return {
+          isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1344,6 +1427,7 @@ Public methodology: https://strale.io/security`;
         if (resp.status === 401) {
           emitFunnelEvent(opts, { type: "auth_rejected", tool: "strale_transaction" });
           return {
+          isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1356,6 +1440,7 @@ Public methodology: https://strale.io/security`;
         if (!resp.ok) {
           const text = await resp.text().catch(() => "");
           return {
+          isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1376,6 +1461,7 @@ Public methodology: https://strale.io/security`;
         };
       } catch (err) {
         return {
+          isError: true,
           content: [
             {
               type: "text" as const,
@@ -1451,6 +1537,7 @@ Public methodology: https://strale.io/security`;
         );
         if (status >= 400) {
           return {
+          isError: true,
             content: [
               {
                 type: "text" as const,
@@ -1469,6 +1556,7 @@ Public methodology: https://strale.io/security`;
         };
       } catch (err) {
         return {
+          isError: true,
           content: [
             {
               type: "text" as const,

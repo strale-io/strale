@@ -103,7 +103,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { users, wallets, transactions, walletTransactions, walletReservations, failedRequests } from "../db/schema.js";
+import { users, wallets, transactions, walletTransactions, walletReservations, failedRequests, capabilities, solutions } from "../db/schema.js";
 
 // ─── Hoisted mutable mock state (referenced from vi.mock factories) ───────────
 
@@ -636,6 +636,112 @@ describe("POST /v1/do — no matching capability", () => {
     expect((mocks.outerInserts[0].vals as any).userId).toBe(user.id);
 
     expect(mocks.dbTransactionCalls).toBe(0);
+  });
+});
+
+describe("POST /v1/do — unknown capability_slug", () => {
+  // The outside-agent probe of 2026-12-19: `email-validator` (for
+  // `email-validate`) was answered 401 "No free capability matched your
+  // request" with sign-up advice. An unknown slug is a 404 that says so and
+  // names the nearest live slugs, before anything about keys or payment.
+  const LIVE = [{ slug: "email-validate" }, { slug: "email-find" }, { slug: "dns-lookup" }, { slug: "iban-validate" }];
+
+  async function anonymous(body: Record<string, unknown>) {
+    const res = await makeApp().request("/v1/do", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    return { status: res.status, body: await res.json() };
+  }
+
+  it("answers an anonymous unknown slug with 404 not_found and the closest live slugs, not a 401", async () => {
+    resetFreeTierCache();
+    mockMatchCapability.mockResolvedValue(null);
+    // early auth gate lookup, existence lookup, solution lookup, live slugs
+    mocks.outerSelectQueue.push([], [], [], LIVE);
+
+    const res = await anonymous({ capability_slug: "email-validator", inputs: { email: "a@b.com" } });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error_code).toBe("not_found");
+    expect(res.body.message).toContain("'email-validator' does not exist");
+    expect(res.body.details.did_you_mean[0]).toBe("email-validate");
+    expect(res.body.details.did_you_mean.length).toBeLessThanOrEqual(3);
+    expect(res.body.details.fix).toContain("'email-validate'");
+    expect(res.body.free_capabilities).toBeUndefined();
+    // Suggestions come only from live, published capabilities.
+    const liveQuery = mocks.recordedSelects[3];
+    expect(liveQuery.table).toBe(capabilities);
+    expect(whereReferences(liveQuery.cond, capabilities, "is_active", { eq: true })).toBe(true);
+    expect(whereReferences(liveQuery.cond, capabilities, "visible", { eq: true })).toBe(true);
+    // Suggestions are public discovery: a tool kept out of the marketplace is never named.
+    expect(whereReferences(liveQuery.cond, capabilities, "marketplace_eligible", { eq: true })).toBe(true);
+    expect(mocks.dbTransactionCalls).toBe(0);
+  });
+
+  it("answers a hidden paid slug exactly like one that does not exist, never with a payment answer", async () => {
+    resetFreeTierCache();
+    vi.mocked(isX402Configured).mockReturnValue(true);
+    mockMatchCapability.mockResolvedValue(null);
+    mocks.outerSelectQueue.push(
+      [{ isFreeTier: false, isActive: true, priceCents: 20, name: "Withdrawn", x402Enabled: true, marketplaceEligible: true, visible: false, lifecycleState: "active" }],
+      [{ isActive: true, visible: false }],
+      [],
+      LIVE,
+    );
+
+    const res = await anonymous({ capability_slug: "withdrawn-tool", inputs: {} });
+
+    expect(res.status).toBe(404);
+    expect(res.body.error_code).toBe("not_found");
+    expect(vi.mocked(build402Response)).not.toHaveBeenCalled();
+  });
+
+  it("names a live solution slug as a solution and points at its execute route", async () => {
+    resetFreeTierCache();
+    mockMatchCapability.mockResolvedValue(null);
+    mocks.outerSelectQueue.push([], [], [{ slug: "kyb-essentials-se" }]);
+
+    const res = await anonymous({ capability_slug: "kyb-essentials-se", inputs: {} });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error_code).toBe("invalid_request");
+    expect(res.body.details.fix).toContain("POST /v1/solutions/kyb-essentials-se/execute");
+    expect(mocks.recordedSelects[2].table).toBe(solutions);
+    expect(whereReferences(mocks.recordedSelects[2].cond, solutions, "is_active", { eq: true })).toBe(true);
+  });
+
+  it("answers an authenticated unknown slug with not_found too", async () => {
+    const user = buildUserRow();
+    mocks.outerSelectQueue.push([user], [], [], LIVE);
+    mockMatchCapability.mockResolvedValue(null);
+
+    const res = await makeApp().request("/v1/do", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ capability_slug: "email-validator", inputs: {}, max_price_cents: 100 }),
+    });
+
+    expect(res.status).toBe(404);
+    const body = await res.json();
+    expect(body.error_code).toBe("not_found");
+    expect(body.details.did_you_mean).toContain("email-validate");
+  });
+
+  it("keeps the usual answer for a live slug the request could not use", async () => {
+    const user = buildUserRow();
+    mocks.outerSelectQueue.push([user], [{ isActive: true, visible: true }]);
+    mockMatchCapability.mockResolvedValue(null);
+
+    const res = await makeApp().request("/v1/do", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ capability_slug: "email-validate", inputs: {}, max_price_cents: 100 }),
+    });
+
+    expect(res.status).toBe(404);
+    expect((await res.json()).error_code).toBe("no_matching_capability");
   });
 });
 

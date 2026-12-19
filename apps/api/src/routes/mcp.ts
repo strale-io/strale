@@ -26,6 +26,7 @@ import {
   fetchSolutionTrust,
   registerStraleTools,
   readPackageVersion,
+  STRALE_MCP_INSTRUCTIONS,
   isConnectorExcluded,
   type Capability,
   type Solution,
@@ -330,7 +331,9 @@ async function handleStatelessRequest(
 ): Promise<Response> {
   const server = new McpServer(
     { name: entry?.serverName ?? "strale", version: readPackageVersion() },
-    { capabilities: { tools: {} } },
+    // Only the broad server gets the instructions: they name tools the
+    // connector and the narrow entry points do not register.
+    { capabilities: { tools: {} }, ...(entry || connector ? {} : { instructions: STRALE_MCP_INSTRUCTIONS }) },
   );
 
   const { capabilities, solutions, trustData, solutionTrustData } = await getCatalog();

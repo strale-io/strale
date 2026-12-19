@@ -1,11 +1,11 @@
-import { and, eq, gte, isNull, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, isNull, sql } from "drizzle-orm";
 import { Hono, type Context } from "hono";
 import { createHash } from "node:crypto";
 import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
 import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 import { getExecutor } from "../capabilities/index.js";
 import { getDb } from "../db/index.js";
-import { batchOrders, capabilities, failedRequests, transactions, wallets } from "../db/schema.js";
+import { batchOrders, capabilities, failedRequests, solutions, transactions, wallets } from "../db/schema.js";
 import { extractClientMeta } from "../lib/attribution.js";
 import { setCostDeadline } from "../lib/call-cost.js";
 import { checkCircuitBreaker } from "../lib/circuit-breaker.js";
@@ -25,7 +25,8 @@ import { getCapabilityQuality } from "../lib/quality-aggregation.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import { recoveredValuesHint, recoverValuesFromTask, unsatisfiedGroupFields } from "../lib/task-value-hints.js";
 import { computeFreshnessGrade } from "../lib/trust-grade.js";
-import { isX402PayableCapability } from "../lib/x402-eligibility.js";
+import { isX402PayableCapability, SERVABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
+import { closestSlugs } from "../lib/slug-suggest.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { isUnlocked } from "../lib/progressive-unlock.js";
 import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Configured, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
@@ -99,6 +100,73 @@ async function anonymousPaidRefusal(
     },
     401,
   );
+}
+
+/**
+ * The answer for a `capability_slug` that names no capability this route
+ * serves, or null when the slug is a live capability and the caller's usual
+ * answer (budget, auth, payment) applies.
+ *
+ * Before this, an anonymous caller who mistyped a slug (`email-validator`) was
+ * told "No free capability matched your request" with HTTP 401 and sign-up
+ * advice, and the MCP server handed out an x402 URL that answered 404.
+ *
+ * Inactive and hidden capabilities get the same 404 as a slug that never
+ * existed, and suggestions come only from active, visible, servable slugs, so
+ * nothing withdrawn or internal is revealed. A live solution slug is named as
+ * one and pointed at the route that runs it.
+ */
+async function unknownSlugAnswer(
+  db: ReturnType<typeof getDb>,
+  slug: string,
+): Promise<{ status: 400 | 404; body: ReturnType<typeof apiError> } | null> {
+  const [cap] = await db
+    .select({ isActive: capabilities.isActive, visible: capabilities.visible })
+    .from(capabilities)
+    .where(eq(capabilities.slug, slug))
+    .limit(1);
+  if (cap?.isActive && cap.visible) return null;
+
+  const [solution] = await db
+    .select({ slug: solutions.slug })
+    .from(solutions)
+    .where(and(eq(solutions.slug, slug), eq(solutions.isActive, true)))
+    .limit(1);
+  if (solution) {
+    return {
+      status: 400,
+      body: apiError(
+        "invalid_request",
+        `'${slug}' is a solution (a bundle of checks), not a single capability. POST /v1/do runs capabilities only.`,
+        {
+          solution_slug: slug,
+          fix: `Run it with POST /v1/solutions/${slug}/execute. GET /v1/solutions/${slug} lists its price and inputs.`,
+        },
+      ),
+    };
+  }
+
+  const live = await db
+    .select({ slug: capabilities.slug })
+    .from(capabilities)
+    .where(and(
+      eq(capabilities.isActive, true),
+      eq(capabilities.visible, true),
+      // Suggestions are public discovery: never name a tool kept out of it.
+      eq(capabilities.marketplaceEligible, true),
+      inArray(capabilities.lifecycleState, [...SERVABLE_LIFECYCLE_STATES]),
+    ));
+  const didYouMean = closestSlugs(slug, live.map((r) => r.slug));
+  return {
+    status: 404,
+    body: apiError("not_found", `Capability '${slug}' does not exist or is not available.`, {
+      capability_slug: slug,
+      did_you_mean: didYouMean,
+      fix: didYouMean.length
+        ? `Did you mean ${didYouMean.map((s) => `'${s}'`).join(", ")}? Otherwise choose a 'capability_slug' from GET /v1/capabilities.`
+        : "Choose a 'capability_slug' from GET /v1/capabilities, or describe the work in 'task'.",
+    }),
+  };
 }
 
 // ─── MCP client detection from User-Agent ────────────────────────────────────
@@ -354,7 +422,10 @@ doRoute.post(
       .where(eq(capabilities.slug, capabilitySlug))
       .limit(1);
 
-    if (lookedUp && lookedUp.isActive && !lookedUp.isFreeTier) {
+    // A withdrawn (hidden) capability is not offered for payment and is
+    // answered exactly like a slug that does not exist (unknownSlugAnswer,
+    // below), so the response never reveals that it is there.
+    if (lookedUp && lookedUp.isActive && lookedUp.visible && !lookedUp.isFreeTier) {
       // Check progressive unlock before rejecting (DEC-20260410-A)
       const reqIpHash = c.get("requestContext")?.ipHash;
       if (reqIpHash && isUnlocked(reqIpHash, capabilitySlug)) {
@@ -452,6 +523,14 @@ doRoute.post(
         }),
       { label: "failed-request-log", context: { failureType: "no_match", userId: user?.id ?? null } },
     );
+
+    // A named slug that is no capability we serve: say so, with the nearest
+    // slugs, before any answer about keys or payment (which would tell the
+    // caller to pay for something that does not exist).
+    if (capabilitySlug) {
+      const unknown = await unknownSlugAnswer(db, capabilitySlug);
+      if (unknown) return c.json(unknown.body, unknown.status);
+    }
 
     // Unauthenticated task-based requests that found no free-tier match
     if (!user) {

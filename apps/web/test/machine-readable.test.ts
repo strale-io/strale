@@ -54,6 +54,14 @@ test("no retired trust framing, no universal x402 claim, no typed count", () => 
   assert.match(payLine, /eligible/, "the Pay x402 line must scope x402 to eligible tools");
 });
 
+test("the free no-key allowance points to platform facts, with no typed count", () => {
+  const free = renderLlmsTxt(SITE).split("\n").find((l) => l.startsWith("- Free, no key:")) ?? "";
+  assert.match(free, /GET https:\/\/api\.strale\.io\/v1\/platform\/facts/);
+  assert.match(free, /free_tier_slugs/);
+  assert.doesNotMatch(free.replace("/v1/", "/"), /\d/, "no typed count or limit");
+  assert.match(String((renderMcpCard(SITE).authentication as { description: string }).description), /free tools.*v1\/platform\/facts/);
+});
+
 test("the host comes from the site config: it changes with it, and no literal site host is in the source", () => {
   const other = allMachineReadableText("https://preview.pages.test/");
   for (const [i, f] of files.entries()) {

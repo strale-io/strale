@@ -11,8 +11,10 @@ import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
+import { scopedMcpServers } from "../lib/scoped-mcp-servers.js";
 
 const mcpServerCardRoute = new Hono();
+const FACTS_URL = "https://api.strale.io/v1/platform/facts";
 
 // ─── Cache ──────────────────────────────────────────────────────────────────
 
@@ -44,6 +46,7 @@ async function buildCard(): Promise<object> {
   const count = rows.length;
   const facts = await computePlatformFacts();
   const countryCount = facts.countries.company_data_active_iso.length;
+  const freeLimit = facts.static.free_tier_monthly_limit;
 
   const card = {
     name: "strale",
@@ -58,8 +61,10 @@ async function buildCard(): Promise<object> {
     authentication: {
       type: "bearer",
       description:
-        "Strale API key (sk_live_...). The strale_search tool works without authentication. Paid execution and wallet tools require an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1",
+        `Strale API key (sk_live_...). strale_search works without authentication, and so does strale_execute on free-tier tools, within ${freeLimit} calls per calendar month (UTC) per IP; the current free list is at ${FACTS_URL}. Paid tools take an API key from https://strale.io?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1, or an x402 payment per call.`,
     },
+    // The narrow hosted servers (strale-mcp/entry-points), each one job.
+    scoped_servers: scopedMcpServers("mcp-card"),
     tools: "dynamic",
     products: [
       {
@@ -87,6 +92,13 @@ async function buildCard(): Promise<object> {
       capabilities_count: count,
       countries_covered: countryCount,
       free_tier_available: facts.capability_counts.free_tier_slugs.length > 0,
+      // Read from platform facts, never written here: the list and the limit
+      // change, and a copy drifts (OpenAPI named 5 free tools when 11 were).
+      free_tier: {
+        slugs: facts.capability_counts.free_tier_slugs,
+        monthly_limit_per_ip: freeLimit,
+        facts_url: FACTS_URL,
+      },
       trust_model:
         "Browse each tool’s inputs, output fields, price, limitations and source in the catalogue.",
       protocols: ["MCP", "A2A", "REST", "x402"],

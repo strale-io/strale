@@ -66,7 +66,8 @@ const suggestRecommendationSchema = {
       price_cents: { type: "integer" as const }, extra_description: { type: "string" as const },
     } },
     trust: { type: "object" as const, properties: {
-      badge: { type: "string" as const }, badge_label: { type: "string" as const },
+      // null until the automated suite has a recorded run (tests_total 0 or no last_tested_at).
+      badge: { type: "string" as const, nullable: true }, badge_label: { type: "string" as const, nullable: true },
       avg_response_time_ms: { type: "number" as const, nullable: true },
       tests_passing: { type: "integer" as const }, tests_total: { type: "integer" as const },
       last_tested_at: { type: "string" as const, format: "date-time", nullable: true },
@@ -352,7 +353,9 @@ export const openApiSpec = {
           "Execute a Strale capability. Two patterns:\n\n" +
           "1. **Direct execution**: Provide `capability_slug` and `inputs` to execute a specific capability.\n" +
           "2. **Semantic matching**: Provide `task` as a natural language description — the system finds and executes the best matching capability.\n\n" +
-          "Free-tier capabilities (iban-validate, email-validate, dns-lookup, json-repair, url-to-markdown) work without authentication.\n\n" +
+          // No slug list here: it drifted (it named 5 when 11 were free).
+          // GET /v1/platform/facts is the canonical list.
+          `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`.\n\n` +
           "For long-running capabilities (>10s), the response has `status: \"pending\"` with a `transaction_id`. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],
@@ -391,7 +394,7 @@ export const openApiSpec = {
           "400": errorResponse("invalid_request", "Missing task or capability_slug."),
           "401": errorResponse("unauthorized", "Authentication required for paid capabilities."),
           "402": errorResponse("insufficient_balance", "Insufficient wallet balance. Top up at the included checkout URL."),
-          "404": errorResponse("no_matching_capability", "No capability matches the task within budget."),
+          "404": errorResponse("no_matching_capability", "No capability matches the task within budget. A capability_slug that names no available capability returns error_code not_found, with the closest slugs in details.did_you_mean."),
           "409": {
             description: "The original request is still running, or the key identifies different work.",
             content: { "application/json": { schema: errorSchema, examples: {
