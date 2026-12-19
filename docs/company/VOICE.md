@@ -44,6 +44,25 @@ Plain English is part of the system, not a preference:
   production picks a change up through a ledgered startup migration guarded on the exact
   old value (precedent: block 0122). The website reads them from the manifests at build.
 
+### Emails written for Petter (Petter, 2026-12-19)
+
+Petter's message to Composio on 2026-12-19 is the model for every email drafted in his name.
+What makes it work:
+
+- **Open with who he is and one genuine line about them.** "My name is Petter and I'm one of
+  the co-founders of Strale. Thanks for adding us to Composio."
+- **One clear ask, stated early and small.** Say exactly what is wrong and what you'd like
+  done ("Could you take that part out, or point me to the person who can?").
+- **Correct facts plainly, without selling.** "We don't do payouts and Strale is entirely
+  pay-per-call." Offer ready-to-use text when it saves them work.
+- **Offer help that costs them nothing.** "I'd rather fix it in our API than have you work
+  around it."
+- **Short, warm, no sales words.** No "excited", "leverage", "seamless" or
+  feature lists. Sign off "Thanks, Petter, strale.io".
+- **Never mention a recipient's usage, spend or account data** (DEC-20260815-A).
+
+The full text is in `docs/company/OUTBOX.yaml`, row `composio-toolkit-partnership`.
+
 ## The claims half of voice
 
 The rules above are about tone. A second, narrower set of rules is about
