@@ -54,15 +54,31 @@ export interface AuditRecord {
   };
 }
 
-/** Regulatory checklist, static reference data, word for word from compliance-types.ts. */
+/**
+ * What this record holds that relates to each regulation. Static, so it must be
+ * true of every record the page can show: x402 runs, free-tier calls and
+ * algorithmic capabilities included.
+ *
+ * P-035 narrowed it from the copy carried over from strale-frontend's
+ * compliance-types.ts: no "full" or "complete" logging, no per-step timestamps
+ * (a solution run stores one request time), no Article 14 (nothing here is a
+ * human-oversight measure), and access and deletion only for API-key accounts
+ * (free-tier and x402 records have no account to read them through).
+ */
 export const REGULATORY_CHECKLIST = [
-  { regulation: "EU AI Act Article 12", description: "Full execution logging with per-step timestamps and data sources" },
-  { regulation: "EU AI Act Article 13", description: "Data source transparency and AI involvement documented" },
-  { regulation: "EU AI Act Article 14", description: "Human oversight level classified and documented" },
-  { regulation: "EU AI Act Article 50", description: "AI-generated content explicitly marked per step" },
-  { regulation: "GDPR Article 30", description: "Complete processing record with data classifications" },
-  { regulation: "GDPR Article 15/17", description: "Transaction data accessible and deletable via API" },
+  { regulation: "EU AI Act Article 12", description: "The call is logged with its time, data sources and latency" },
+  { regulation: "EU AI Act Article 13", description: "Data sources and AI involvement are shown for this record" },
+  { regulation: "EU AI Act Article 50", description: "Each step is labelled as algorithmic or AI-assisted" },
+  { regulation: "GDPR Article 30", description: "Data source, classification and processing jurisdiction are recorded" },
+  { regulation: "GDPR Article 15/17", description: "For API-key accounts, transaction data can be read and deleted via the API" },
 ];
+
+/** EU AI Act rows apply only to records where AI ran, as the API's own compliance block does. */
+export const isAiActRow = (regulation: string): boolean => regulation.startsWith("EU AI Act");
+
+/** Whether a record had any AI step, so the page may show its EU AI Act rows. */
+export const recordUsesAi = (audit: Pick<AuditRecord, "steps">): boolean =>
+  audit.steps.some((s) => s.transparency === "llm_assisted");
 
 export interface AuditLocation {
   id: string | null;

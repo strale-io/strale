@@ -72,6 +72,7 @@ import { logError, logWarn } from "../lib/log.js";
 import { getProcessingJurisdictions } from "../lib/provenance-builder.js";
 import { getProcessingLocation } from "../lib/processing-location.js";
 import { getShareableUrl } from "../lib/audit-token.js";
+import { AUDIT_REGULATION_TEXT } from "../lib/audit-regulation-text.js";
 import { TRANSACTION_RETENTION_DAYS } from "../lib/data-retention.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { recordX402Miss } from "../lib/x402-demand.js";
@@ -860,25 +861,35 @@ function buildX402AuditTrail(args: {
       personal_data_categories: cap.personalDataCategories,
       human_oversight: "autonomous",
       data_retention_days: TRANSACTION_RETENTION_DAYS,
+      // P-035: no access_endpoint / deletion_endpoint here. x402 rows have no
+      // owning account (userId null), so GET and DELETE /v1/transactions/:id
+      // answer 404 for them; naming those endpoints offered access nobody has.
       ...(transactionId && shareable ? {
         shareable_url: shareable.url,
         shareable_url_expires_at: shareable.expiresAt,
-        deletion_endpoint: `DELETE /v1/transactions/${transactionId}`,
-        access_endpoint: `GET /v1/transactions/${transactionId}`,
       } : {}),
+      // P-035: the same statements as lib/do/audit.ts, and gated the same way
+      // (cert-audit Y-9). This builder claimed EU AI Act articles 12, 13 and
+      // 50 on every x402 call, algorithmic ones included, so an iban-validate
+      // record said "AI-generated content marked" when no AI ran.
       regulations_addressed: {
-        eu_ai_act: {
-          article_12: "Full execution logging with timestamp, data source, latency, and payment settlement",
-          article_13: "Transparency marker indicates AI vs algorithmic processing",
-          article_50: "AI-generated content marked via transparency_marker",
-        },
+        ...(marker !== "algorithmic" ? {
+          eu_ai_act: {
+            article_12: AUDIT_REGULATION_TEXT.x402_ai_act_article_12,
+            article_13: AUDIT_REGULATION_TEXT.ai_act_article_13,
+            article_50: AUDIT_REGULATION_TEXT.ai_act_article_50,
+          },
+        } : {}),
         gdpr: {
-          article_30: "Complete processing record with data sources, classifications, and jurisdiction",
+          article_30: AUDIT_REGULATION_TEXT.gdpr_article_30,
         },
       },
     },
   };
 }
+
+/** Test seam: the audit body an x402 capability call records (P-035 tests). */
+export const __buildX402AuditTrailForTests = buildX402AuditTrail;
 
 /** Test seam: the insert values are only observable through this function. */
 export function __recordX402TransactionForTests(args: RecordX402Args): Promise<string | null> {

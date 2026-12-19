@@ -1,7 +1,7 @@
 // /audit/:transactionId: fetch one compliance record from the API and fill the page
 // (strale-frontend's AuditRecord.tsx). The id comes from the address; the token stays in the
 // address and is only ever sent to the Strale API.
-import { auditOutcome, auditRequestUrl, entityPath, parseAuditLocation, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
+import { auditOutcome, auditRequestUrl, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
 
 const root = document.querySelector<HTMLElement>("[data-audit]");
 if (root) {
@@ -42,6 +42,9 @@ if (root) {
     fill("transaction_id", audit.transaction_id);
     fill("timestamp", audit.timestamp_start.replace("T", " ").replace("Z", " UTC"));
     fill("input_fingerprint", audit.input_fingerprint);
+    // § 4: EU AI Act rows only where AI ran (P-035).
+    const usesAi = recordUsesAi(audit);
+    root!.querySelectorAll<HTMLElement>("[data-ai-act]").forEach((el) => (el.hidden = !usesAi));
     fill("entity_label", entityLabel);
     const link = root!.querySelector<HTMLAnchorElement>('[data-f="entity_link"]')!;
     link.textContent = audit.entity_name;

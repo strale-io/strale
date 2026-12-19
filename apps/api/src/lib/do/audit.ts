@@ -7,6 +7,7 @@ import { getProcessingLocation } from "../processing-location.js";
 import { getProcessingJurisdictions, validateProvenanceAtBoundary } from "../provenance-builder.js";
 import { sanitizeFailureReason } from "../sanitize.js";
 import type { CapabilityInfo } from "./types.js";
+import { AUDIT_REGULATION_TEXT } from "../audit-regulation-text.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -90,7 +91,8 @@ function buildFreeTierAudit(
       // NOT NULL across all 307 capabilities.
       personal_data_processed: capability.processesPersonalData,
       personal_data_categories: capability.personalDataCategories ?? [],
-      applicable_regulations: ["EU AI Act (Articles 12, 13, 50)"],
+      // P-035: same AI gate as buildFullAudit, in case this is re-wired.
+      applicable_regulations: marker === "algorithmic" ? [] : ["EU AI Act (Articles 12, 13, 50)"],
       // CRIT-4: was "no transaction record stored. Upgrade for full audit
       // trail" — false today; free-tier calls ARE persisted to transactions
       // as isFreeTier=true rows and are queryable via /v1/audit/:id with a
@@ -187,7 +189,11 @@ export function buildFullAudit(params: {
       personal_data_processed: personalDataDetected,
       personal_data_categories: personalDataCategories,
       human_oversight: "autonomous",
-      human_oversight_description: "Automated execution with schema validation. No human review required for this capability.",
+      // P-035: was "Automated execution with schema validation. No human review
+      // required for this capability." Whether review is required is the
+      // customer's call, not ours, and schema_validated can be false. This says
+      // only what happened.
+      human_oversight_description: "Automated execution. No person reviewed this call before the result was returned.",
       data_retention_days: TRANSACTION_RETENTION_DAYS,
       deletion_endpoint: `DELETE /v1/transactions/${transactionId}`,
       access_endpoint: `GET /v1/transactions/${transactionId}`,
@@ -199,19 +205,25 @@ export function buildFullAudit(params: {
       // marker field" — a misleading provenance claim because no AI ran.
       // compliance-profile.ts/buildRegulatoryMapping already gates on
       // hasAI; this brings buildFullAudit into alignment.
+      //
+      // P-035 (promise audit): each statement says what this record holds, no
+      // more. Dropped: "Full"/"Complete" (the record is one call's metadata,
+      // not a system log or an Art. 30 register) and article_14 (nothing here
+      // is a human-oversight measure; human_oversight above says "autonomous").
+      // Art. 15/17 are scoped to API-key calls: free-tier rows have no owner,
+      // so GET/DELETE /v1/transactions/:id cannot reach them.
       regulations_addressed: {
         ...(marker !== "algorithmic" ? {
           eu_ai_act: {
-            article_12: "Full execution logging with timestamps, data sources, and latency",
-            article_13: "Transparency markers indicating AI vs algorithmic processing",
-            article_14: "Human oversight classification documented",
-            article_50: "AI-generated content marked via transparency_marker field",
+            article_12: AUDIT_REGULATION_TEXT.ai_act_article_12,
+            article_13: AUDIT_REGULATION_TEXT.ai_act_article_13,
+            article_50: AUDIT_REGULATION_TEXT.ai_act_article_50,
           },
         } : {}),
         gdpr: {
-          article_30: "Complete processing record with data sources, classifications, and jurisdiction",
-          article_15: `Transaction data accessible via GET /v1/transactions/${transactionId}`,
-          article_17: `Transaction data deletable via DELETE /v1/transactions/${transactionId}`,
+          article_30: AUDIT_REGULATION_TEXT.gdpr_article_30,
+          article_15: `For calls made with an API key, the account holder can read this record via GET /v1/transactions/${transactionId}`,
+          article_17: `For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/${transactionId}`,
         },
         notes: personalDataDetected
           ? "Personal data detected in this transaction. DPIA may be required."
@@ -319,16 +331,14 @@ export function buildFailureAudit(params: {
       regulations_addressed: {
         ...(marker !== "algorithmic" ? {
           eu_ai_act: {
-            article_12:
-              "Full execution logging — failure attempted, error captured, audit trail preserved",
-            article_13: "Transparency marker indicates AI vs algorithmic processing",
+            article_12: AUDIT_REGULATION_TEXT.ai_act_article_12_failure,
+            article_13: AUDIT_REGULATION_TEXT.ai_act_article_13,
           },
         } : {}),
         gdpr: {
-          article_30:
-            "Complete processing record with data sources, classifications, and jurisdiction (failure mode)",
-          article_15: `Transaction data accessible via GET /v1/transactions/${transactionId}`,
-          article_17: `Transaction data deletable via DELETE /v1/transactions/${transactionId}`,
+          article_30: AUDIT_REGULATION_TEXT.gdpr_article_30_failure,
+          article_15: `For calls made with an API key, the account holder can read this record via GET /v1/transactions/${transactionId}`,
+          article_17: `For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/${transactionId}`,
         },
         notes: personalDataDetected
           ? "Capability is classified as processing personal data — even on failure, redaction rules apply per Art. 17."

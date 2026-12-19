@@ -189,21 +189,14 @@ exports[`H7b capability settlement characterization > failed execution never ope
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -319,21 +312,14 @@ exports[`H7b capability settlement characterization > intent settlement write fa
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -478,21 +464,14 @@ exports[`H7b capability settlement characterization > mark-recorded failure pres
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -694,21 +673,14 @@ exports[`H7b capability settlement characterization > same payment replay preser
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -809,21 +781,14 @@ exports[`H7b capability settlement characterization > success: intent commits be
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -921,21 +886,14 @@ exports[`H7b capability settlement characterization > valid result without settl
         "ai_description": "None — fully algorithmic (no LLM calls)",
         "capability": "test-capability",
         "compliance": {
-          "access_endpoint": "GET /v1/transactions/tx-1",
           "ai_involvement": "None — fully algorithmic (no LLM calls)",
           "data_retention_days": 1095,
-          "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
-            "eu_ai_act": {
-              "article_12": "Full execution logging with timestamp, data source, latency, and payment settlement",
-              "article_13": "Transparency marker indicates AI vs algorithmic processing",
-              "article_50": "AI-generated content marked via transparency_marker",
-            },
             "gdpr": {
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
           },
           "shareable_url": "https://example.test/audit",
@@ -1207,9 +1165,9 @@ exports[`H7b do settlement characterization > failed execution never opens an in
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction (failure mode)",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this failed call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data classified for this capability.",
           },
@@ -1282,7 +1240,7 @@ exports[`H7b do settlement characterization > failed execution never opens an in
 
 exports[`H7b do settlement characterization > intent settlement write failure captures the orphan and surfaces its log 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
   "events": [
     "verify",
     "claim",
@@ -1340,14 +1298,14 @@ exports[`H7b do settlement characterization > intent settlement write failure ca
           "data_retention_days": 1095,
           "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
-          "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+          "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data detected. No DPIA required.",
           },
@@ -1450,9 +1408,9 @@ exports[`H7b do settlement characterization > intent write failure prevents any 
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction (failure mode)",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this failed call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data classified for this capability.",
           },
@@ -1525,7 +1483,7 @@ exports[`H7b do settlement characterization > intent write failure prevents any 
 
 exports[`H7b do settlement characterization > mark-recorded failure preserves the caller's current response and log policy 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
   "events": [
     "verify",
     "claim",
@@ -1567,14 +1525,14 @@ exports[`H7b do settlement characterization > mark-recorded failure preserves th
           "data_retention_days": 1095,
           "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
-          "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+          "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data detected. No DPIA required.",
           },
@@ -1647,7 +1605,7 @@ exports[`H7b do settlement characterization > mark-recorded failure preserves th
 
 exports[`H7b do settlement characterization > post-settlement transaction write failure preserves current orphan policy 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
   "events": [
     "verify",
     "claim",
@@ -1695,14 +1653,14 @@ exports[`H7b do settlement characterization > post-settlement transaction write 
             "data_retention_days": 1095,
             "deletion_endpoint": "DELETE /v1/transactions/tx-1",
             "human_oversight": "autonomous",
-            "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+            "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
             "personal_data_categories": [],
             "personal_data_processed": false,
             "regulations_addressed": {
               "gdpr": {
-                "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-                "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-                "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+                "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+                "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+                "article_30": "Records this call's data source, data classification and processing jurisdiction",
               },
               "notes": "No personal data detected. No DPIA required.",
             },
@@ -1792,7 +1750,7 @@ exports[`H7b do settlement characterization > post-settlement transaction write 
 
 exports[`H7b do settlement characterization > same payment replay preserves execution count and response 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}},"replayed":true},"free_tier":false}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}},"replayed":true},"free_tier":false}",
   "events": [
     "verify",
     "claim",
@@ -1835,14 +1793,14 @@ exports[`H7b do settlement characterization > same payment replay preserves exec
           "data_retention_days": 1095,
           "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
-          "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+          "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data detected. No DPIA required.",
           },
@@ -1915,7 +1873,7 @@ exports[`H7b do settlement characterization > same payment replay preserves exec
 
 exports[`H7b do settlement characterization > success: intent commits before the irreversible call, then records 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":5,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":false}",
   "events": [
     "verify",
     "claim",
@@ -1957,14 +1915,14 @@ exports[`H7b do settlement characterization > success: intent commits before the
           "data_retention_days": 1095,
           "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
-          "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+          "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data detected. No DPIA required.",
           },
@@ -2037,7 +1995,7 @@ exports[`H7b do settlement characterization > success: intent commits before the
 
 exports[`H7b do settlement characterization > valid result without settlement id keeps legacy response and writes 1`] = `
 {
-  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":0,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution with schema validation. No human review required for this capability.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Complete processing record with data sources, classifications, and jurisdiction","article_15":"Transaction data accessible via GET /v1/transactions/tx-1","article_17":"Transaction data deletable via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":true}",
+  "body": "{"result":{"transaction_id":"tx-1","status":"completed","capability_used":"test-capability","price_cents":0,"latency_ms":0,"output":{"answer":"done"},"provenance":{"source":"test"}},"meta":{"audit":{"transaction_id":"tx-1","timestamp":"2026-10-28T12:00:00.000Z","completed_at":"2026-10-28T12:00:00.000Z","capability":"test-capability","data_source":"Test","data_source_url":null,"data_classification":"unknown","transparency_marker":"algorithmic","ai_description":"Purely algorithmic — no AI/LLM involved in processing","data_jurisdiction":"unknown","processing_location":"unknown","execution_mode":"sync","latency_ms":0,"input_hash":"sha256:93268aced3bf3c807a4c872a65a2dfd877d14af1b2baaf94951f8ead505502ae","request_context":{"referer":null,"origin":null,"userAgent":null,"ipHash":null,"acceptLanguage":null,"fingerprintHash":null,"mcpClient":null},"schema_validated":true,"provenance":{"source":"test"},"compliance":{"ai_involvement":"Purely algorithmic — no AI/LLM involved in processing","personal_data_processed":false,"personal_data_categories":[],"human_oversight":"autonomous","human_oversight_description":"Automated execution. No person reviewed this call before the result was returned.","data_retention_days":1095,"deletion_endpoint":"DELETE /v1/transactions/tx-1","access_endpoint":"GET /v1/transactions/tx-1","shareable_url":"https://example.test/audit","shareable_url_expires_at":"2026-10-29T00:00:00.000Z","regulations_addressed":{"gdpr":{"article_30":"Records this call's data source, data classification and processing jurisdiction","article_15":"For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1","article_17":"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1"},"notes":"No personal data detected. No DPIA required."}}}},"free_tier":true}",
   "events": [
     "verify",
     "claim",
@@ -2077,14 +2035,14 @@ exports[`H7b do settlement characterization > valid result without settlement id
           "data_retention_days": 1095,
           "deletion_endpoint": "DELETE /v1/transactions/tx-1",
           "human_oversight": "autonomous",
-          "human_oversight_description": "Automated execution with schema validation. No human review required for this capability.",
+          "human_oversight_description": "Automated execution. No person reviewed this call before the result was returned.",
           "personal_data_categories": [],
           "personal_data_processed": false,
           "regulations_addressed": {
             "gdpr": {
-              "article_15": "Transaction data accessible via GET /v1/transactions/tx-1",
-              "article_17": "Transaction data deletable via DELETE /v1/transactions/tx-1",
-              "article_30": "Complete processing record with data sources, classifications, and jurisdiction",
+              "article_15": "For calls made with an API key, the account holder can read this record via GET /v1/transactions/tx-1",
+              "article_17": "For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/tx-1",
+              "article_30": "Records this call's data source, data classification and processing jurisdiction",
             },
             "notes": "No personal data detected. No DPIA required.",
           },

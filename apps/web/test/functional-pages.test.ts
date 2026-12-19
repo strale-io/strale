@@ -18,7 +18,7 @@ import {
   registerErrorMessage,
   validateAmount,
 } from "../src/lib/wallet.ts";
-import { auditOutcome, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
+import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
 import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
 import { product } from "../src/lib/load-preview.ts";
 
@@ -218,4 +218,33 @@ test("the page's AuditRecord and AuditStep match the API's field for field", () 
     assert.deepEqual([...w.keys()].sort(), [...a.keys()].sort(), `${name}: field names`);
     for (const [k, t] of a) assert.equal(w.get(k), t, `${name}.${k}: type`);
   }
+});
+
+// P-035: the audit page shows this list, with a tick, on every record it can
+// display: x402 runs, free-tier calls and algorithmic tools included. It may only
+// say what such a record holds.
+test("audit checklist claims only what every record holds", () => {
+  const regs = REGULATORY_CHECKLIST.map((r) => r.regulation);
+  assert.ok(!regs.includes("EU AI Act Article 14"), "nothing in a record is a human-oversight measure");
+  for (const r of REGULATORY_CHECKLIST) {
+    assert.doesNotMatch(r.description, /\b(full|complete|per-step timestamps)\b/i, r.regulation);
+  }
+  const access = REGULATORY_CHECKLIST.find((r) => r.regulation === "GDPR Article 15/17");
+  assert.match(access?.description ?? "", /^For API-key accounts, /);
+  // The page checks the access token, not the integrity chain, and the hash it
+  // shows is of the input only.
+  const page = readFileSync(resolve(repo, "apps/web/src/pages/audit.astro"), "utf8");
+  assert.doesNotMatch(page, /Verified compliance record/);
+  assert.doesNotMatch(page, />Integrity: </);
+});
+
+test("audit page shows EU AI Act rows only for records where AI ran", () => {
+  const aiAct = REGULATORY_CHECKLIST.filter((r) => isAiActRow(r.regulation)).map((r) => r.regulation);
+  assert.deepEqual(aiAct, ["EU AI Act Article 12", "EU AI Act Article 13", "EU AI Act Article 50"]);
+  assert.equal(recordUsesAi({ steps: [{ transparency: "algorithmic" }] } as never), false);
+  assert.equal(recordUsesAi({ steps: [{ transparency: "algorithmic" }, { transparency: "llm_assisted" }] } as never), true);
+  const page = readFileSync(resolve(repo, "apps/web/src/pages/audit.astro"), "utf8");
+  assert.match(page, /data-ai-act=\{isAiActRow\(r\.regulation\)/);
+  const script = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");
+  assert.match(script, /\[data-ai-act\]"\)\.forEach\(\(el\) => \(el\.hidden = !usesAi\)\)/);
 });

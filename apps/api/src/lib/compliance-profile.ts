@@ -113,7 +113,7 @@ function normalizeTransparency(
   return "algorithmic"; // null or anything else — treat as fully deterministic
 }
 
-function buildRegulatoryMapping(args: {
+export function buildRegulatoryMapping(args: {
   hasAI: boolean;
   geography: string;
   capabilitySlugs: string[];
@@ -139,12 +139,16 @@ function buildRegulatoryMapping(args: {
     relevance: "primary",
   });
 
+  // P-035: Article 14 (human oversight) was listed here, which put
+  // "EU AI Act (Art. 12, 13, 14, 50)" on every AI audit record. Nothing Strale
+  // records is a human-oversight measure: every call runs autonomously, and
+  // oversight is the deployer's duty under Art. 26. Listing it implied
+  // coverage that does not exist.
   if (args.hasAI) {
     const euRel = relevance("eu");
     items.push(
       { framework: "EU AI Act", reference: "Article 12", requirement: "Record-keeping and automatic logging of AI system operations", scope: "eu", relevance: euRel },
       { framework: "EU AI Act", reference: "Article 13", requirement: "Transparency — users must understand AI system output", scope: "eu", relevance: euRel },
-      { framework: "EU AI Act", reference: "Article 14", requirement: "Human oversight measures must be documented", scope: "eu", relevance: euRel },
       { framework: "EU AI Act", reference: "Article 50", requirement: "AI-generated content must be marked", scope: "eu", relevance: euRel },
     );
   }
