@@ -270,7 +270,7 @@ describe("connector-mode tool results", () => {
       const result = await rpcResult(await post(path, call("strale_search", args)));
       return JSON.parse(result.content[0].text).results;
     };
-    // The discovery API intentionally omits capability prices. An omitted
+    // The typeahead intentionally omits capability prices. An omitted
     // free flag must be recovered from the catalogue, not treated as paid.
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ total: 1, results: [
       { type: "capability", slug: "iban-validate", name: "IBAN", description: "d", category: "validation", price_cents: null, geography: null },
