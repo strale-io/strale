@@ -58,3 +58,14 @@ archive/sessions/strale-usage-audit-real-users-only-2026-04-08.md|SE455000000005
 # case is the same Bundesbank worked example allowlisted above.
 apps/api/test/check-pii.test.ts|QWERTY85M01H501Y
 apps/api/test/check-pii.test.ts|DE89370400440532013000
+# Third-party fix drafts (2026-12-19): the Activepieces Strale piece quotes the same Bundesbank example IBAN in its action text and i18n files.
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/de.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/es.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/fr.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/ja.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/nl.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/pt.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/translation.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/zh-TW.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/i18n/zh.json|DE89370400440532013000
+docs/company/drafts/distribution/06-third-party-fixes/activepieces/packages/pieces/community/strale/src/lib/actions/execute.ts|DE89370400440532013000
