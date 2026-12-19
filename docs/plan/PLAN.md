@@ -67,7 +67,7 @@ Ids follow the baseline's section 4 (A launch blocker, B soon after, C nice to h
 | B-28 | soon-after | M3 | fleet | Website after-switch checks: old-sitemap redirect sweep, free call from the docs, Umami comparison, retire strale-frontend | sweep receipt | open |
 | B-29 | soon-after | M3 | fleet | invoice-extract truthful demo; the authenticated run has been blocked since 09-06 | funded call plus own-record receipt | open |
 | B-30 | soon-after | M3 | founder | 24 compliance tool texts waiting for publication approval (#747) | approved and published | open |
-| C-1 | nice-to-have | M3 | fleet | Stale GitHub link `petterlindstrom79/strale` in `/llms.txt` and the MCP server card | link points at strale-io/strale | open |
+| C-1 | nice-to-have | M3 | fleet | Stale GitHub link `petterlindstrom79/strale` in `/llms.txt` and the MCP server card | link points at strale-io/strale | fixed in PR 2026-12-19, pending deploy |
 | C-2 | nice-to-have | M3 | fleet | Robustness T2 output as-of dates for aml-risk-score; T4 (3) promotion rule; T7 trims | merged PRs | open |
 | C-3 | nice-to-have | M3 | founder | HSTS includeSubDomains (subdomains confirmed); brand kit T5, T7 and the wordmark redraw (spend) | founder's confirmation, then merged | open |
 | C-4 | nice-to-have | M3 | fleet | WHOIS through vetted-connect; T18 byte-cap ratchet | merged PRs | open |

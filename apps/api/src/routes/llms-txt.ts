@@ -79,7 +79,7 @@ Browse inputs, output fields, prices and limitations at /v1/capabilities. Search
 - Agent skill: https://api.strale.io/SKILL.md
 - MCP Server Card: https://api.strale.io/.well-known/mcp.json
 - AI Catalog: https://api.strale.io/.well-known/ai-catalog.json
-- GitHub: https://github.com/petterlindstrom79/strale
+- GitHub: https://github.com/strale-io/strale
 - npm: https://www.npmjs.com/package/strale-mcp
 - Contact: hello@strale.io
 `;

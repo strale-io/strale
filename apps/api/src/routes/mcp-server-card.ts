@@ -78,7 +78,7 @@ async function buildCard(): Promise<object> {
       pricing: "https://strale.io/pricing?src=mcp-card&utm_source=mcp-card&utm_medium=listing&utm_campaign=distribution-d0-d1",
       agent_card: "https://api.strale.io/.well-known/agent-card.json?src=mcp-card",
       a2a_endpoint: "https://api.strale.io/a2a?src=mcp-card",
-      source: "https://github.com/petterlindstrom79/strale",
+      source: "https://github.com/strale-io/strale",
     },
     contact: {
       email: "hello@strale.io",
@@ -89,7 +89,6 @@ async function buildCard(): Promise<object> {
       free_tier_available: facts.capability_counts.free_tier_slugs.length > 0,
       trust_model:
         "Browse each tool’s inputs, output fields, price, limitations and source in the catalogue.",
-      compliance: ["EU AI Act", "GDPR"],
       protocols: ["MCP", "A2A", "REST", "x402"],
     },
   };

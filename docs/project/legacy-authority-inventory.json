@@ -340,6 +340,7 @@
         "docs/strategy/2026-09-10-m3-vendor-state-model.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
+        "docs/strategy/2026-12-19-growth-decisions.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
@@ -367,7 +368,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a562a0381e47504c7a4079d82dd949d031d914a2faab912b4e686f645e11c4d3",
+      "sha256": "d9321587c31fa8cc75469fdafd208e0f25f84fa0beab61e9efb7dc5e5903f9ae",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",

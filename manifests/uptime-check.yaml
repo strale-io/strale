@@ -23,13 +23,19 @@ input_schema:
 output_schema:
   type: object
   example:
-    tls: true
     url: https://example.com
-    error: fetch failed
-    status: down
-    checked_at: "2026-03-09T20:03:13.819Z"
-    latency_ms: 22
-    status_code: null
+    status: up
+    status_code: 200
+    status_text: OK
+    latency_ms: 123
+    redirected: true
+    final_url: https://example.com/
+    headers:
+      server: cloudflare
+      content_type: text/html; charset=utf-8
+      x_powered_by: null
+    tls: true
+    checked_at: "2026-12-19T16:29:29.585Z"
   properties:
     status:
       type: string
