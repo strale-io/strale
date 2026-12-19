@@ -45,7 +45,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 
 | Tool | What it does | Needs a connected account |
 |---|---|---|
-| `strale_search` | Finds tools and bundles by keyword; lists each one's inputs and price | No |
+| `strale_search` | Finds tools and bundles by keyword; lists each one's inputs (bundle prices only) | No |
 | `strale_execute` | Runs a tool by its slug | Only for paid tools |
 | `strale_getting_started` | Lists the free tools with example inputs | No |
 | `strale_methodology` | Explains how sources are tested and what a result contains | No |
@@ -54,7 +54,7 @@ then run `/mcp` to connect your account when a paid tool asks for it.
 | `strale_balance` | Your wallet balance | Yes |
 | `strale_ping` | Checks the connection | No |
 
-Prices are per call in EUR and shown by `strale_search` before anything runs.
+Prices are per call in EUR. Search shows bundle prices but not single-tool prices; the public catalogue (https://api.strale.io/v1/capabilities) lists those. Each run's result shows the price charged, and a run never costs more than its `max_price_cents` (default 200, €2.00).
 Claude asks before running `strale_execute`, because a paid call spends from
 your wallet.
 

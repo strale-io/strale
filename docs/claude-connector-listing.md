@@ -88,7 +88,7 @@ Before this step, Petter adds the server as a custom connector in Claude
 the example prompts below, and connects the reviewer account once. Then
 paste:
 
-  Connect the Strale connector, then try the example prompts. Search and the free tools (IBAN, email and DNS checks, page reading) work without an account. When Claude first runs a paid tool it shows a Connect button: click it, paste the reviewer API key below into the Strale page, and click Allow. The reviewer account holds a wallet balance for testing. strale_search shows each tool's price before it runs.
+  Connect the Strale connector, then try the example prompts. Search and the free tools (IBAN, email and DNS checks, page reading) work without an account. When Claude first runs a paid tool it shows a Connect button: click it, paste the reviewer API key below into the Strale page, and click Allow. The reviewer account holds a wallet balance for testing. Each run's result shows the price charged, and a run never costs more than its max_price_cents (default €2.00).
 
   Reviewer API key: [Petter pastes the reviewer account's key here. It is entered only in the portal, which shows it to reviewers alone, and is not stored anywhere else.]
 
