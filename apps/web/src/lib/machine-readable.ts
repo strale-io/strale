@@ -61,6 +61,7 @@ This file is a short pointer. The authoritative, current list of tools, prices a
 ## Pay
 
 - API key: create one at ${s}/signup, top up a prepaid wallet, pay per call.
+- Free, no key: some tools run with no key and no payment, within a monthly allowance per IP. Which tools, and the allowance, are in platform facts (GET ${api("facts")}, fields capability_counts.free_tier_slugs and static.free_tier_monthly_limit).
 - x402: on eligible tools only, pay per request in USDC on Base with no signup. Not every tool is eligible, so check the x402 catalog (${api("x402Catalog")}) before relying on it.
 
 ## Docs
@@ -105,7 +106,7 @@ export function renderMcpCard(site: string): Record<string, unknown> {
     transport: "streamable-http",
     authentication: {
       type: "bearer",
-      description: `API key starting with sk_live_. Create one at ${s}/signup. The strale_search tool works without a key.`,
+      description: `API key starting with sk_live_. Create one at ${s}/signup. strale_search works without a key, and so do the free tools, within a monthly allowance per IP; which tools, and the allowance, are in ${api("facts")}.`,
     },
     documentation: `${s}/docs`,
     pricing: `${s}/pricing`,

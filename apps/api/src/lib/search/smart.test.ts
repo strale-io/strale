@@ -388,8 +388,11 @@ describe("suggest wire mapping and engine fallback", () => {
         { name: cap.name, capability_slug: cap.slug, parallel_group: null },
       ],
       step_count: 1,
-      badge: "strale_tested",
     });
+    // The mocked catalogue has no recorded test runs, so no "tested" badge
+    // (it used to be stamped on every solution regardless; suiteBadge).
+    expect(response.recommendation?.badge).toBeUndefined();
+    expect(response.recommendation?.trust?.badge ?? null).toBeNull();
     expect(response.alternatives.map((r) => r.slug)).toEqual([other.slug]);
   });
   it("maps none_relevant to a null recommendation", async () => {

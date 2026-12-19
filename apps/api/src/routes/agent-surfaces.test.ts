@@ -123,4 +123,37 @@ describe("API discovery messaging", () => {
     const catalogue = readFileSync(new URL("../db/solution-catalogue.ts", import.meta.url), "utf8");
     expect(catalogue).not.toMatch(retired);
   });
+
+  it("states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list", async () => {
+    const { openApiSpec } = await import("../openapi.js");
+    const doDescription = (openApiSpec.paths["/v1/do"] as { post: { description: string } }).post.description;
+    expect(doDescription).not.toMatch(/iban-validate|email-validate|dns-lookup/);
+    expect(doDescription).toContain("731 calls per calendar month");
+    expect(doDescription).toContain("/v1/platform/facts");
+    const { mcpServerCardRoute } = await import("./mcp-server-card.js");
+    const card = await (await mcpServerCardRoute.request("/")).json();
+    expect(card.authentication.description).toMatch(/strale_execute on free-tier tools, within 731 calls per calendar month/);
+    expect(card.authentication.description).toContain("https://api.strale.io/v1/platform/facts");
+    expect(card.metadata.free_tier).toEqual({
+      slugs: ["test-free-a", "test-free-b"],
+      monthly_limit_per_ip: 731,
+      facts_url: "https://api.strale.io/v1/platform/facts",
+    });
+  });
+
+  it("lists the scoped MCP servers with a use-when line in llms.txt and the MCP card", async () => {
+    const ids = ["company-check", "eu-vat-check", "web-reader"];
+    const { llmsTxtRoute } = await import("./llms-txt.js");
+    const llms = await (await llmsTxtRoute.request("/llms.txt")).text();
+    for (const id of ids) {
+      expect(llms).toMatch(new RegExp(`https://api\\.strale\\.io/mcp/${id}\\?src=llms-txt\\n  Use when `));
+    }
+    expect(llms).not.toContain("Free tool: strale_search works without auth");
+    const { mcpServerCardRoute } = await import("./mcp-server-card.js");
+    const card = await (await mcpServerCardRoute.request("/")).json();
+    expect(card.scoped_servers.map((s: { url: string }) => s.url)).toEqual(
+      ids.map((id) => `https://api.strale.io/mcp/${id}?src=mcp-card`),
+    );
+    for (const server of card.scoped_servers) expect(server.use_when).toMatch(/^Use when /);
+  });
 });

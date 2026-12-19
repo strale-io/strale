@@ -14,6 +14,7 @@ import { capabilities } from "../db/schema.js";
 import { computePlatformFacts } from "../lib/platform-facts.js";
 import { logError } from "../lib/log.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
+import { scopedMcpServers } from "../lib/scoped-mcp-servers.js";
 
 const llmsTxtRoute = new Hono();
 
@@ -49,7 +50,10 @@ Strale is a library of ${capCount} tools for AI agents, paid per call with no su
 Endpoint: https://api.strale.io/mcp?src=llms-txt
 Transport: Streamable HTTP
 Auth: Bearer token (API key from https://strale.io?src=llms-txt&utm_source=llms-txt&utm_medium=listing&utm_campaign=distribution-d0-d1)
-Free tool: strale_search works without auth
+No key needed: strale_search, and strale_execute on the free tools listed under Free Tier
+
+### Scoped MCP servers (one job each, one tool per capability)
+${scopedMcpServers("llms-txt").map((s) => `- ${s.title}: ${s.url}\n  ${s.use_when}`).join("\n")}
 
 ### A2A (Agent-to-Agent)
 Agent Card: https://api.strale.io/.well-known/agent-card.json?src=llms-txt

@@ -11,14 +11,14 @@ export {
   applyConditionalSolutionBonus,
   isSlugFamilyMatch,
 } from "./search/ranking.js";
-import { determineBadge } from "./trust-helpers.js";
+import { suiteBadge } from "./trust-helpers.js";
 import { logError, logWarn } from "./log.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 interface TrustSummary {
-  badge: string;
-  badge_label: string;
+  badge: string | null;
+  badge_label: string | null;
   avg_response_time_ms: number | null;
   tests_passing: number;
   tests_total: number;
@@ -386,9 +386,9 @@ async function loadCatalog(): Promise<CatalogItem[]> {
             const sr = persisted?.successRate
               ? parseFloat(persisted.successRate)
               : null;
-            const { badge, badge_label } = determineBadge(
+            const { badge, badge_label } = suiteBadge(
               tests?.total ?? 0,
-              0,
+              tests?.last_tested_at ?? null,
               sr
             );
 
@@ -421,7 +421,7 @@ async function loadCatalog(): Promise<CatalogItem[]> {
               }
             }
 
-            const { badge, badge_label } = determineBadge(totalTests, 0, null);
+            const { badge, badge_label } = suiteBadge(totalTests, lastTestedAt, null);
 
             item.trustSummary = {
               badge,
@@ -735,7 +735,8 @@ function buildRecommendation(
     }));
     rec.step_count = item.stepCount;
     rec.geography = item.geography ?? undefined;
-    rec.badge = "strale_tested";
+    // Only when the step capabilities have recorded test runs (suiteBadge).
+    if (item.trustSummary?.badge) rec.badge = item.trustSummary.badge;
   }
 
   if (item.type === "capability") {

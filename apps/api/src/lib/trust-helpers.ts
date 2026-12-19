@@ -305,6 +305,21 @@ export async function getLatestCompleteRunForSolution(
 
 // ─── Badge logic ────────────────────────────────────────────────────────────
 
+/**
+ * The badge /v1/suggest shows. None until the automated suite has a recorded
+ * run: "Tested by Strale's automated quality suite" on a tool with no test
+ * results (tests_total 0, last_tested_at null) told agents something untrue.
+ * Same rule as GET /v1/public/trust, which returns badge null when untested.
+ */
+export function suiteBadge(
+  testsTotal: number,
+  lastTestedAt: string | null,
+  successRate: number | null,
+): { badge: string | null; badge_label: string | null } {
+  if (testsTotal <= 0 || !lastTestedAt) return { badge: null, badge_label: null };
+  return determineBadge(testsTotal, 0, successRate);
+}
+
 export function determineBadge(
   testTransactions: number,
   customerTransactions: number,
