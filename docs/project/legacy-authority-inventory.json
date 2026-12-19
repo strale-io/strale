@@ -282,6 +282,7 @@
         "apps/api/src/lib/ceo-brief-lint.ts",
         "apps/api/src/lib/discovery-source.ts",
         "apps/api/src/lib/models.ts",
+        "apps/api/src/lib/scoped-mcp-servers.ts",
         "apps/api/src/lib/seller-rank.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.test.ts",
