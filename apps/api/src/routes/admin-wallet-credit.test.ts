@@ -154,13 +154,19 @@ describe("POST /v1/admin/wallets/credit", () => {
   });
 
   it("refuses a credit that would exceed the rolling weekly cap", async () => {
-    state.weeklyCents = 1900;
+    state.weeklyCents = 4900;
     expect((await request(OK)).status).toBe(409);
     expect(wallet.credit).not.toHaveBeenCalled();
   });
 
   it("allows a credit that exactly reaches the rolling weekly cap", async () => {
-    state.weeklyCents = 1800;
+    state.weeklyCents = 4800;
+    expect((await request(OK)).status).toBe(200);
+    expect(wallet.credit).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows a second credit once €20 was granted this week (cap is €50)", async () => {
+    state.weeklyCents = 2000;
     expect((await request(OK)).status).toBe(200);
     expect(wallet.credit).toHaveBeenCalledTimes(1);
   });

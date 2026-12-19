@@ -128,6 +128,66 @@ describe("tool annotations the directory requires", () => {
   });
 });
 
+// Claude Directory's content check reads ToolAnnotations.title, and the MCP
+// SDK does not copy a tool's top-level title into its annotations.
+describe("annotations.title on the connector", () => {
+  it("every connector tool repeats its title inside its annotations", async () => {
+    const { tools } = await rpcResult(await post("/mcp/connector", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+    expect(tools).toHaveLength(8);
+    for (const tool of tools) {
+      expect(tool.annotations?.title, tool.name).toBeTruthy();
+      expect(tool.annotations.title, tool.name).toBe(tool.title);
+    }
+  });
+
+  it("the broad /mcp keeps its annotations without a title", async () => {
+    const { tools } = await rpcResult(await post("/mcp", { jsonrpc: "2.0", id: 1, method: "tools/list" }));
+    for (const tool of tools) expect(tool.annotations?.title, tool.name).toBeUndefined();
+  });
+});
+
+// The same content rules, applied to what the connector's tools return: no
+// result names another tool or tells the model to call one.
+describe("connector tool results direct no calls", () => {
+  const DIRECTIVE = /strale_[a-z]|\bCall \w|\bUse strale/;
+  const text = async (name: string, args: Record<string, unknown> = {}) =>
+    (await rpcResult(await post("/mcp/connector", call(name, args)))).content[0].text as string;
+
+  it("search on the typeahead path and the local fallback", async () => {
+    expect(await text("strale_search", { query: "check" })).not.toMatch(DIRECTIVE);
+    vi.mocked(fetch).mockRejectedValueOnce(new Error("fixture typeahead outage"));
+    const fallback = await text("strale_search", { query: "vat" });
+    expect(fallback).toContain("vat-validate");
+    expect(fallback).not.toMatch(DIRECTIVE);
+  });
+
+  it("trust profile not found, by 404 and by a missing entry", async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(new Response("", { status: 404 }));
+    const by404 = await text("strale_trust_profile", { slug: "no-such-tool" });
+    expect(by404).toBe("No trust profile found for capability 'no-such-tool'.");
+    const byMissing = await text("strale_trust_profile", { slug: "no-such-tool" });
+    expect(byMissing).toBe("No trust profile found for capability 'no-such-tool'.");
+  });
+
+  it("methodology, getting started and the excluded-tool refusal", async () => {
+    const methodology = await text("strale_methodology");
+    expect(methodology).toContain("trust profile");
+    expect(methodology).toContain("transaction ID");
+    const gettingStarted = await text("strale_getting_started");
+    expect(gettingStarted).toContain("never exceeds max_price_cents");
+    expect(gettingStarted).not.toMatch(/inputs and price/);
+    const refusal = await text("strale_execute", { slug: "eth-address-validate", inputs: {} });
+    expect(refusal).toContain("not available in this connector");
+    const solutionRefusal = await text("strale_execute", { slug: "web3-pre-trade", inputs: {} });
+    for (const t of [methodology, gettingStarted, refusal, solutionRefusal]) expect(t).not.toMatch(DIRECTIVE);
+  });
+
+  it("the broad /mcp keeps its next-step tips", async () => {
+    const result = await rpcResult(await post("/mcp", call("strale_search", { query: "check" })));
+    expect(JSON.parse(result.content[0].text).tip).toMatch(/strale_execute/);
+  });
+});
+
 describe("lazy authentication on /mcp/connector", () => {
   it.each([
     ["a paid tool", call("strale_execute", { slug: "vat-validate", inputs: {} })],
