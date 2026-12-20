@@ -183,6 +183,21 @@ export async function updateAutoTopUp(
 }
 
 /**
+ * Switch auto top-up off but keep the card, so the customer can switch it
+ * back on. Used when we refund a top-up: the refund drops the balance, and
+ * without this the next tick would charge the same card again at once.
+ * Returns whether it was on.
+ */
+export async function pauseAutoTopUp(db: any, userId: string): Promise<boolean> {
+  const rows = await db
+    .update(autoTopupSettings)
+    .set({ enabled: false, lastStatus: "turned_off", updatedAt: sql`now()` })
+    .where(and(eq(autoTopupSettings.userId, userId), eq(autoTopupSettings.enabled, true)))
+    .returning({ userId: autoTopupSettings.userId });
+  return rows.length > 0;
+}
+
+/**
  * Switch auto top-up off and forget the card. Returns the payment method to
  * detach in Stripe, if there was one. The row stays (enabled false, no card),
  * so a replayed Checkout webhook cannot switch it back on, and an attempt in

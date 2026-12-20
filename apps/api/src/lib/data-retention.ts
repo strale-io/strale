@@ -152,10 +152,22 @@ async function purgeTransactions(cutoff: Date): Promise<number> {
     // WHERE clause also excludes already-redacted rows (deleted_at IS NOT
     // NULL) so re-running the sweep is a true no-op rather than a
     // re-write of a row that's already been redacted by a prior sweep.
+    //
+    // Audit item #11 (approved by Petter 2026-12-21): the account link goes
+    // too. user_id, client_ip_hash and client_meta tie the row to a person;
+    // past the audit record's retention nothing needs that tie, so the row
+    // keeps only what the chain and aggregate counts need. Billing keeps its
+    // own seven-year record in wallet_transactions (its own user_id), which
+    // this does not touch. user_id is in the integrity-hash payload, but
+    // verify.ts never recomputes the hash of a redacted row, so the chain
+    // stays verifiable. A row on legal hold keeps its link.
     const result = await db.execute(sql`
       UPDATE transactions
       SET
         ${CUSTOMER_CONTENT_CLEAR_SQL},
+        user_id = NULL,
+        client_ip_hash = NULL,
+        client_meta = NULL,
         deleted_at = NOW(),
         redacted_at = NOW(),
         deletion_reason = 'retention_purge'

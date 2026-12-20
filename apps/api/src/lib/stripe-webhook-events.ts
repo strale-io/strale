@@ -3,7 +3,8 @@
  *
  * Which events reach POST /webhooks/stripe is a Stripe dashboard setting, not
  * code, so a deploy cannot see it. Without `charge.dispute.created` a card
- * dispute takes back no bonus and pages nobody; without
+ * dispute takes back no credit and pages nobody; without `charge.refunded` a
+ * refunded top-up stays spendable; without
  * `payment_intent.succeeded` the auto top-up backup path is silent. So the
  * auto top-up job reads the endpoint list once at boot and pages when an
  * event is missing.
@@ -18,6 +19,7 @@ export const REQUIRED_WEBHOOK_EVENTS = [
   "checkout.session.async_payment_succeeded",
   "payment_intent.succeeded",
   "charge.dispute.created",
+  "charge.refunded",
 ] as const;
 
 const WEBHOOK_PATH = "/webhooks/stripe";
@@ -53,7 +55,7 @@ export async function checkStripeWebhookEvents(stripe: Pick<Stripe, "webhookEndp
         `The Stripe webhook endpoint for ${WEBHOOK_PATH} does not receive:\n\n` +
         missing.map((e) => `  ${e}`).join("\n") +
         `\n\nIn the Stripe dashboard, open Developers, Webhooks, the api.strale.io endpoint, ` +
-        `and add these events. Without charge.dispute.created a card dispute pages nobody.`,
+        `and add these events. Without charge.dispute.created a card dispute pages nobody; without charge.refunded a refunded top-up stays spendable.`,
     });
     return missing;
   } catch (err) {

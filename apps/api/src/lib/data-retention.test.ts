@@ -203,6 +203,23 @@ describe("PII sweep selection scope", () => {
     expect(hard).toContain("deleted_at = ");
   });
 
+  it("the 3-year sweep clears the account link; the 90-day sweep keeps it", async () => {
+    // Audit item #11 (Petter, 2026-12-21): past the audit record's retention
+    // the row no longer says whose it was. Within it, the customer still sees
+    // their own history, so the 90-day content sweep must not touch the link.
+    await cleanupOldTestData();
+    const hard = statements().find(
+      (x) => x.includes("'retention_purge'") && !x.includes("content_retention_purge"),
+    )!;
+    for (const col of ["user_id = NULL", "client_ip_hash = NULL", "client_meta = NULL"]) {
+      expect(hard).toContain(col);
+    }
+    expect(hard).toContain("legal_hold = false");
+    const content = statements().find((x) => x.includes("content_retention_purge"))!;
+    expect(content).not.toContain("user_id = NULL");
+    expect(content).not.toContain("client_ip_hash = NULL");
+  });
+
   it("self-throttles with a LIMIT rather than one unbounded statement", async () => {
     // DEC-20260504-B: the first run after introducing a window is a
     // workload-resumption event. The LIMIT is what bounds it.

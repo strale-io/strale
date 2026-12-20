@@ -47,14 +47,16 @@ async function rows<T>(q: ReturnType<typeof sql>): Promise<T[]> {
 /**
  * Wallet ledger types that add spendable credit. Only `top_up` is money a
  * customer paid; the rest is credit we gave (welcome trial, operator credit,
- * the top-up bonus). `bonus_reversal` takes given credit back after a card
- * dispute. Every other ledger row (`purchase`, `refund`, `closure_forfeit`)
- * moves credit out of or back into the wallet without changing its kind.
+ * the top-up bonus). `bonus_reversal` takes given credit back, and
+ * `credit_reversal` paid credit, after a card dispute or refund. Every other
+ * ledger row (`purchase`, `refund`, `closure_forfeit`) moves credit out of or
+ * back into the wallet without changing its kind.
  */
 export const CASH_CREDIT_TYPES = ["top_up"] as const;
 export const GIVEN_CREDIT_TYPES = ["top_up_bonus", "trial_credit", "operator_credit"] as const;
 export const GIVEN_REVERSAL_TYPES = ["bonus_reversal"] as const;
-const CREDIT_TYPES = [...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES, ...GIVEN_REVERSAL_TYPES];
+export const CASH_REVERSAL_TYPES = ["credit_reversal"] as const;
+const CREDIT_TYPES = [...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES, ...GIVEN_REVERSAL_TYPES, ...CASH_REVERSAL_TYPES];
 
 /**
  * One step of a wallet's ledger, in order. `movement` is the net of the
@@ -65,7 +67,7 @@ const CREDIT_TYPES = [...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES, ...GIVEN_REVE
 export interface LedgerStep {
   /** Epoch microseconds. */
   atUs: number;
-  kind: "cash" | "given" | "given_reversal" | "movement";
+  kind: "cash" | "given" | "given_reversal" | "cash_reversal" | "movement";
   cents: number;
 }
 
@@ -102,14 +104,20 @@ export function cashShareSegments(steps: LedgerStep[]): CashSegment[] {
     } else if (step.kind === "given") {
       given += step.cents;
     } else if (step.kind === "given_reversal") {
-      // The dispute handler takes back min(bonus, balance), so the model has
-      // to drop that much from what the wallet holds: given credit first,
-      // then cash. Otherwise cash the wallet no longer has stays in the model
-      // for good and lifts every later share.
+      // A take-back removes that much from what the wallet holds: for a bonus,
+      // given credit first, then cash. Otherwise cash the wallet no longer has
+      // stays in the model for good and lifts every later share.
       const back = Math.max(0, -step.cents);
       const fromGiven = Math.min(given, back);
       given -= fromGiven;
       cash = Math.max(0, cash - (back - fromGiven));
+    } else if (step.kind === "cash_reversal") {
+      // Paid credit taken back after a dispute or refund: that money is no
+      // longer ours, so it leaves the cash pool first, then given credit.
+      const back = Math.max(0, -step.cents);
+      const fromCash = Math.min(cash, back);
+      cash -= fromCash;
+      given = Math.max(0, given - (back - fromCash));
     } else {
       // A net movement: debits scale both pools down, refunds back up.
       if (total > 0) {
@@ -206,6 +214,7 @@ export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
             WHEN wt.type IN (${sql.raw(typeList(CASH_CREDIT_TYPES))}) THEN 'cash'
             WHEN wt.type IN (${sql.raw(typeList(GIVEN_CREDIT_TYPES))}) THEN 'given'
             WHEN wt.type IN (${sql.raw(typeList(GIVEN_REVERSAL_TYPES))}) THEN 'given_reversal'
+            WHEN wt.type IN (${sql.raw(typeList(CASH_REVERSAL_TYPES))}) THEN 'cash_reversal'
             ELSE 'movement'
           END AS kind,
           SUM(CASE WHEN wt.type IN (${sql.raw(typeList(CREDIT_TYPES))}) THEN 1 ELSE 0 END)

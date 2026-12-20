@@ -59,6 +59,7 @@ it("binds ISO timestamps, enforces externalCustomers, and keeps null actors out 
   expect(queries[2]!.sql).toContain("WHEN wt.type IN ('top_up') THEN 'cash'");
   expect(queries[2]!.sql).toContain("WHEN wt.type IN ('top_up_bonus', 'trial_credit', 'operator_credit') THEN 'given'");
   expect(queries[2]!.sql).toContain("WHEN wt.type IN ('bonus_reversal') THEN 'given_reversal'");
+  expect(queries[2]!.sql).toContain("WHEN wt.type IN ('credit_reversal') THEN 'cash_reversal'");
 });
 
 describe("cash share follows what is left in the wallet", () => {
@@ -99,6 +100,25 @@ describe("cash share follows what is left in the wallet", () => {
       { atUs: 4, kind: "cash", cents: 10000 },
       { atUs: 4, kind: "given", cents: 1500 },
     ])).toBeCloseTo(10000 / 11500, 10);
+  });
+
+  it("takes disputed or refunded paid credit out of cash first", () => {
+    // €100 + €10 bonus, nothing spent. A refund takes back the €10 bonus and
+    // €100 of paid credit: the wallet is empty, and the next €20 top-up
+    // (no bonus) is all cash, with no taken-back cash carried forward.
+    expect(share([
+      { atUs: 1, kind: "cash", cents: 10000 },
+      { atUs: 1, kind: "given", cents: 1000 },
+      { atUs: 2, kind: "given_reversal", cents: -1000 },
+      { atUs: 2, kind: "cash_reversal", cents: -10000 },
+      { atUs: 3, kind: "cash", cents: 2000 },
+    ])).toBe(1);
+    // Half the paid credit taken back while the bonus stays: €50 cash, €10 given.
+    expect(share([
+      { atUs: 1, kind: "cash", cents: 10000 },
+      { atUs: 1, kind: "given", cents: 1000 },
+      { atUs: 2, kind: "cash_reversal", cents: -5000 },
+    ])).toBeCloseTo(5000 / 6000, 10);
   });
 
   it("spends both kinds in proportion, so later credit mixes with what is left", () => {

@@ -7,7 +7,7 @@ export interface WalletBalance {
   currency: string;
 }
 
-export type WalletTransactionType = "top_up" | "top_up_bonus" | "bonus_reversal" | "purchase" | "trial_credit" | "refund";
+export type WalletTransactionType = "top_up" | "top_up_bonus" | "bonus_reversal" | "credit_reversal" | "purchase" | "trial_credit" | "refund";
 
 export interface WalletTransaction {
   id: string;
@@ -44,6 +44,7 @@ export const TRANSACTION_LABEL: Record<WalletTransactionType, string> = {
   top_up: "Top-up",
   top_up_bonus: "Top-up bonus",
   bonus_reversal: "Bonus taken back",
+  credit_reversal: "Top-up taken back",
   purchase: "Purchase",
   trial_credit: "Trial credit",
   refund: "Refund",

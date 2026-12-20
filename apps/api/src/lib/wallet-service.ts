@@ -59,8 +59,10 @@ export type LedgerEntryType =
   | "closure_forfeit"
   /** Extra credit a large top-up earns (lib/topup-bonus.ts); no cash value. */
   | "top_up_bonus"
-  /** A bonus taken back because the payment that earned it was disputed (lib/stripe-dispute.ts). */
-  | "bonus_reversal";
+  /** A bonus taken back because the payment that earned it was disputed or refunded (lib/stripe-dispute.ts). */
+  | "bonus_reversal"
+  /** Paid top-up credit taken back because its payment was disputed or refunded (lib/stripe-dispute.ts). */
+  | "credit_reversal";
 
 export interface LockedWallet {
   id: string;
@@ -208,9 +210,9 @@ export async function debit(
     amountCents: number;
     description: string;
     referenceId?: string | null;
-    type?: Extract<LedgerEntryType, "purchase" | "bonus_reversal">;
+    type?: Extract<LedgerEntryType, "purchase" | "bonus_reversal" | "credit_reversal">;
     apiKeyId?: string | null;
-    /** Only for a bonus reversal: the dispute id, whose unique index makes the reversal happen once. */
+    /** Only for a take-back: the top-up and event reference, whose unique index makes it happen once. */
     stripeSessionId?: string | null;
   },
 ): Promise<number> {

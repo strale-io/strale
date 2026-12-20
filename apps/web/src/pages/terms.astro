@@ -9,11 +9,13 @@ import LegalDoc from "../components/LegalDoc.astro";
 // The dispute wording (last sentence of the bonus clause, and "or you dispute a card payment"
 // in the auto top-up clause) was added in the same change and sent to him for approval. They render while the launch switch TOPUP_OFFERS_LIVE is on
 // (apps/api/src/lib/pricing-constants.ts).
+// "Refunds and disputed payments" was approved by Petter on 2026-12-21 (session, "yes on the
+// refund Terms wording"); it renders always, since a refund or dispute can follow any top-up.
 import { TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 const eur = (cents: number) => `€${(cents / 100).toFixed(0)}`;
 
-const LAST_UPDATED = "20 December 2026";
+const LAST_UPDATED = "21 December 2026";
 const CONTACT_EMAIL = "compliance@strale.io";
 ---
 <Base title="Terms and Conditions" description="Terms governing use of the Strale API and platform. Operated by Moonlighter AB.">
@@ -120,6 +122,12 @@ const CONTACT_EMAIL = "compliance@strale.io";
           <strong>Failed calls are not charged.</strong> If a capability
           execution fails on our side or returns a structured error before
           the upstream call succeeds, no fee is debited.
+        </li>
+        <li>
+          <strong>Refunds and disputed payments.</strong> If we refund a
+          top-up, or you dispute a card payment to us, the credit that payment
+          added (including any bonus it earned) is taken back from your
+          balance, up to the balance you have left.
         </li>
         <li>
           <strong>Account closure refund.</strong> If you close your account,
