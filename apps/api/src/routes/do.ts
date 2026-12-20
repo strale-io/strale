@@ -22,7 +22,7 @@ import { matchCapability } from "../lib/matching.js";
 import { getClientIp, hashIp, optionalAuthIpLimitedUnlessKeyed } from "../lib/middleware.js";
 import { inputForFingerprint } from "../lib/never-persist-inputs.js";
 import { getCapabilityQuality } from "../lib/quality-aggregation.js";
-import { markVerifiedX402Payer, rateLimitByKey } from "../lib/rate-limit.js";
+import { rateLimitByKey } from "../lib/rate-limit.js";
 import { recoveredValuesHint, recoverValuesFromTask, unsatisfiedGroupFields } from "../lib/task-value-hints.js";
 import { computeFreshnessGrade } from "../lib/trust-grade.js";
 import { isX402PayableCapability, SERVABLE_LIFECYCLE_STATES } from "../lib/x402-eligibility.js";
@@ -464,7 +464,6 @@ doRoute.post(
         }
         // Stash the verified handle for executeFreeTier to settle post-success.
         c.set("x402_verified", verification.verified);
-        markVerifiedX402Payer(c);
         // WP5: and the payment hash, so the settle site downstream can write a
         // durable intent before it moves USDC. Carried the same way the handle
         // is, because the settle happens far from where the header is in scope.

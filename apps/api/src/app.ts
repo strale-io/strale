@@ -291,10 +291,12 @@ app.use("/x402/*", publicCors);
 // its own, higher, 120/min limit at the handler. Wrapping it here would
 // silently cut its documented capacity in half.
 //
-// A caller whose payment the facilitator verified in the last 15 minutes gets
-// 300/min instead of 60: every x402 call is two requests (challenge, then paid
-// retry), and 60/min turned away our largest paying agent 1,838 times in the
-// week to 2026-12-20. Junk headers never verify, so they stay at 60/min.
+// A caller with a payment settled in the last 15 minutes gets 300/min instead
+// of 60: every x402 call is two requests (challenge, then paid retry), and
+// 60/min turned away our largest paying agent 1,838 times in the week to
+// 2026-12-20. Junk or never-settled headers stay at 60/min. The rail has its
+// own per-IP bucket, so x402 traffic no longer counts toward /mcp, /a2a or
+// anonymous /v1/do limits (and theirs not toward it).
 const x402CatalogPath = /^\/x402\/catalog\/?$/;
 const x402RailLimiter = rateLimitX402Rail(60, 300, 60_000);
 app.use("/x402/*", async (c, next) => {

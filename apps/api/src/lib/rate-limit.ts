@@ -202,11 +202,16 @@ export function consumeIpRate(c: Context, maxRequests: number, windowMs: number,
 // junk payment headers (WP0 §3, CR-12). A single 60/min ceiling also throttled
 // real paying agents: an x402 call is two requests (the unpaid 402 challenge,
 // then the paid retry), and in the week to 2026-12-20 our largest x402 payer
-// was turned away 1,838 times. An IP whose payment the facilitator verified
-// in the last 15 minutes has a funded wallet and a valid signature, which a
-// junk header cannot fake, so it gets the higher ceiling; everyone else keeps
-// the base one. The mark is set only after a successful verification and
-// never for the shared "unknown" bucket.
+// was turned away 1,838 times. An IP with a payment SETTLED in the last 15
+// minutes gets the higher ceiling; everyone else keeps the base one. The mark
+// is set after settlement, not verification: an authorization that verified
+// but never settled (bad body, failed execution) can be replayed and verify
+// again, while a settled one has burnt its nonce. So keeping the mark costs a
+// real payment each time. It is never set for the shared "unknown" bucket.
+//
+// The rail counts in its own bucket ("x402-rail:ip:<ip>"), not the shared
+// "ip:<ip>" one: a payer using up to 300/min here must not exhaust its 60/min
+// on /mcp or its 120/min on the catalogue and discovery files.
 //
 // In-memory, like the limiter itself: a restart forgets the mark, and the
 // next verified payment sets it again.
@@ -221,7 +226,7 @@ setInterval(() => {
   }
 }, 60_000).unref();
 
-/** Record that this caller's x402 payment was just verified by the facilitator. */
+/** Record that this caller's x402 payment was just settled on-chain. */
 export function markVerifiedX402Payer(c: Context): void {
   const ip = rateLimitIp(c);
   if (ip === null) return;
@@ -237,13 +242,13 @@ function isVerifiedX402Payer(c: Context): boolean {
 
 /**
  * The x402 rail limiter: `baseMax` per window per IP, or `verifiedPayerMax`
- * for an IP with a facilitator-verified payment in the last 15 minutes.
- * Both count against the same IP bucket the other IP limiters use.
+ * for an IP with a settled payment in the last 15 minutes, counted in the
+ * rail's own per-IP bucket.
  */
 export function rateLimitX402Rail(baseMax: number, verifiedPayerMax: number, windowMs: number) {
   return async (c: Context, next: Next) => {
     const max = isVerifiedX402Payer(c) ? verifiedPayerMax : baseMax;
-    const limited = consumeIpRate(c, max, windowMs);
+    const limited = consumeIpRate(c, max, windowMs, "x402-rail");
     if (limited) return limited;
     return next();
   };

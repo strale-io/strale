@@ -1,21 +1,23 @@
 /**
- * The x402 rail limiter: 60/min per IP, or 300/min for an IP whose payment
- * the facilitator verified in the last 15 minutes.
+ * The x402 rail limiter: 60/min per IP, or 300/min for an IP with a payment
+ * settled in the last 15 minutes, in the rail's own per-IP bucket.
  *
  * Why: every x402 call is two requests (the unpaid 402 challenge, then the
  * paid retry), and the flat 60/min turned away our largest paying agent
  * 1,838 times in the week to 2026-12-20. The limiter exists to bound
  * facilitator verifications forced by junk payment headers (WP0 §3, CR-12),
- * so a caller only reaches the higher ceiling after a payment verifies.
+ * so a caller only reaches the higher ceiling after a payment settles: a
+ * verified-but-unsettled authorization can be replayed and verify again,
+ * a settled one has burnt its nonce.
  */
 import { readFileSync } from "node:fs";
 import { Hono } from "hono";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { markVerifiedX402Payer, rateLimitX402Rail, X402_VERIFIED_PAYER_TTL_MS } from "./rate-limit.js";
+import { markVerifiedX402Payer, rateLimitByIp, rateLimitX402Rail, X402_VERIFIED_PAYER_TTL_MS } from "./rate-limit.js";
 
 // The rail limiter in front of a stand-in for the gateway: a request whose
-// payment header is "good" verifies (and marks the caller, as the real
-// gateway does after verifyX402PaymentOnly succeeds); anything else does not.
+// payment header is "good" settles (and marks the caller, as the real gateway
+// does after settlement succeeds); anything else does not.
 function makeApp() {
   const app = new Hono();
   app.use("/x402/*", rateLimitX402Rail(60, 300, 60_000));
@@ -60,7 +62,7 @@ describe("x402 rail limiter", () => {
     expect(limited.headers.get("X-RateLimit-Limit")).toBe("60");
   });
 
-  it("keeps 60/min for junk payment headers, which never verify", async () => {
+  it("keeps 60/min for junk or never-settled payment headers", async () => {
     const app = makeApp();
     const ip = freshIp();
     const s = await statuses(app, ip, 61, "junk");
@@ -115,6 +117,22 @@ describe("x402 rail limiter", () => {
   });
 });
 
+describe("own bucket", () => {
+  it("a payer busy on the rail keeps its allowance on the shared IP limiters", async () => {
+    const app = makeApp();
+    app.use("/mcp", rateLimitByIp(60, 60_000));
+    app.post("/mcp", (c) => c.json({ ok: true }));
+    const ip = freshIp();
+    for (let i = 0; i < 100; i++) {
+      await call(app, ip);
+      await call(app, ip, "good");
+    }
+    const mcp = await app.request("/mcp", { method: "POST", headers: { "x-forwarded-for": ip } });
+    expect(mcp.status).toBe(200);
+    expect(mcp.headers.get("X-RateLimit-Remaining")).toBe("59");
+  });
+});
+
 describe("wiring", () => {
   const src = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 
@@ -122,9 +140,10 @@ describe("wiring", () => {
     expect(src("../app.ts")).toMatch(/const x402RailLimiter = rateLimitX402Rail\(60, 300, 60_000\);/);
   });
 
-  it("every x402 verification site marks the caller after a successful verify", () => {
+  it("every x402 settlement site marks the caller, and verification sites do not", () => {
     const gateway = src("../routes/x402-gateway-v2.ts");
-    expect(gateway.match(/verified = verification\.verified;\n.*\n\s*markVerifiedX402Payer\(c\);/g)).toHaveLength(2);
-    expect(src("../routes/do.ts")).toMatch(/c\.set\("x402_verified", verification\.verified\);\n\s*markVerifiedX402Payer\(c\);/);
+    expect(gateway.match(/settlementId = settled\.settlementId;\n(?:\s*\/\/.*\n)*\s*markVerifiedX402Payer\(c\);/g)).toHaveLength(2);
+    expect(gateway.match(/markVerifiedX402Payer\(c\)/g)).toHaveLength(2);
+    expect(src("../routes/do.ts")).not.toMatch(/markVerifiedX402Payer/);
   });
 });

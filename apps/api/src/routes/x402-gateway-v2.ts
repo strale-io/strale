@@ -1304,8 +1304,6 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       return c.json(failBody, 402);
     }
     verified = verification.verified;
-    // A verified payment lifts this caller to the x402 rail's payer ceiling.
-    markVerifiedX402Payer(c);
 
     // Cert-audit C9: replay dedup. If this payment authorization was already
     // processed and recorded, return the cached row instead of re-running.
@@ -1496,6 +1494,9 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       );
     }
     settlementId = settled.settlementId;
+    // A settled payment burns its nonce, so it cannot be replayed to keep
+    // this mark: only a caller who has actually paid gets the payer ceiling.
+    markVerifiedX402Payer(c);
     if (settlementId) {
       c.header("X-Payment-Response", encodePaymentResponseHeader(settlementId));
     }
@@ -1696,8 +1697,6 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       return c.json(failBody, 402);
     }
     verified = verification.verified;
-    // A verified payment lifts this caller to the x402 rail's payer ceiling.
-    markVerifiedX402Payer(c);
 
     // Cert-audit C9: replay dedup. Same logic as the solutions handler —
     // if this payment authorization already produced a recorded transaction,
@@ -1939,6 +1938,9 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       );
     }
     settlementId = settled.settlementId;
+    // A settled payment burns its nonce, so it cannot be replayed to keep
+    // this mark: only a caller who has actually paid gets the payer ceiling.
+    markVerifiedX402Payer(c);
     if (settlementId) {
       c.header("X-Payment-Response", encodePaymentResponseHeader(settlementId));
     }
