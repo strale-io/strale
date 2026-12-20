@@ -13,6 +13,7 @@ import {
   DQ46_NEW_PEP_LIMITATION_TEXT,
   DQ46_OLD_PEP_LIMITATION_TEXT,
 } from "../startup-migrations/blocks/0149-publish-dilisense-source-text.js";
+import { PEP_ACCURACY_LIMITATION_0159 } from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.js";
 import { manifestLimitationsToRows } from "./manifest-limitations.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
@@ -42,9 +43,25 @@ describe("block 0150: pep-check's limitations are replaced with the manifest's (
     );
   });
 
-  it("inserts exactly the manifest's limitations, in order", () => {
+  it("inserts exactly the manifest's limitations, in order (as later corrected by block 0159)", () => {
     const manifest = yaml.load(readFileSync(resolve(repoRoot, "manifests/pep-check.yaml"), "utf8")) as Parameters<typeof manifestLimitationsToRows>[0];
-    expect(DQ47_PEP_LIMITATIONS).toEqual(manifestLimitationsToRows(manifest));
+    // Block 0150 is frozen by its ledger hash. Block 0159 later rewrites the one
+    // accuracy row it inserted, keyed on 0150's exact text, so the manifest
+    // matches 0150's rows with that row replaced.
+    const accuracy = DQ47_PEP_LIMITATIONS.filter((r) => r.category === PEP_ACCURACY_LIMITATION_0159.category);
+    expect(accuracy).toHaveLength(1);
+    expect(accuracy[0].limitationText).toBe(PEP_ACCURACY_LIMITATION_0159.oldText);
+    const after0159 = DQ47_PEP_LIMITATIONS.map((r) =>
+      r.category === PEP_ACCURACY_LIMITATION_0159.category
+        ? {
+            ...r,
+            title: PEP_ACCURACY_LIMITATION_0159.title,
+            limitationText: PEP_ACCURACY_LIMITATION_0159.text,
+            workaround: PEP_ACCURACY_LIMITATION_0159.workaround,
+          }
+        : r,
+    );
+    expect(after0159).toEqual(manifestLimitationsToRows(manifest));
   });
 
   it("deletes only the named production rows, including the freshness row in both its 0149 forms", () => {
