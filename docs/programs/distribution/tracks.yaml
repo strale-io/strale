@@ -26,7 +26,7 @@ tracks:
     gate: none
     depends_on: []
     owner: session
-    next_action: "Weekly check completed 2026-11-10; see handoff/_general/from-code/2026-11-10-revenue-checks.md. Official MCP registry and npm now show strale-mcp 0.2.12 with strale.io; npm straleio-langchain 0.1.2 includes its README. straleio 0.1.4, n8n-nodes-strale 1.0.0 and strale-capabilities 0.1.2 are live. Smithery both records, mcp.so and Context7 still carry stale claims; Glama connector is clean but the server has stale generated integration wording. 402 Index has 166 Strale-hosted services, none domain-verified; ownership claim remains unperformed. Four active PyPI packages remain 0.1.4 with old-domain/count claims. strale-cli and strale-ai-sdk remain unpublished. Docker PR 2202 is open; other submission outcomes without receipts remain unverified. Follow docs/operations/weekly-revenue-checks.md weekly, then correct remaining external listings under applicable publishing authority. Existing 301 redirect and Search Console migration receipts are in the private roadmap audit; do not repeat completed migration work."
+    next_action: "Listing sweep 2026-12-20 by Petter with a browser agent; see handoff/_general/from-code/2026-12-20-distribution-listing-sweep.md. Done: Search Console change of address strale.dev to strale.io; strale-mcp 0.2.13 on npm and the official MCP registry; GitHub topics; Glama description; Context7 refreshed; dev.to articles carry a December 2026 update note; four retired npm packages deprecated (strale-fallback, @petter_lindstrom/strale, strale-beacon-mcp, create-strale-agent); n8n Creator Portal submitted (under review, up to four weeks); Pipedream PR 22383 updated to strale.io links and review fixes (awaiting maintainer); Activepieces PR 18512 and awesome-remote-mcp-servers PR 9214 open; Composio Instant application submitted (reply expected about 2026-12-29). Smithery has no Strale listing to correct. Still stale, no route: mcp.so (its editor does not save; retry about 2027-01-20) and the G2 AI Marketplace page (290+ and verified; needs a G2 account, Petter's call). Unchanged from 2026-11-10: 402 Index domain claim, four PyPI packages at 0.1.4 with old claims, Docker PR 2202. Next: the weekly check in docs/operations/weekly-revenue-checks.md."
     resume_file: docs/research/2026-10-27-distribution-strategy.md
     exit:
       - No source text or integration carries a retired claim or calls a removed
@@ -191,9 +191,9 @@ tracks:
       42205800264, trusted publishing with provenance; the n8n scanner
       passed: archive/receipts/2026-11-06-check-npm-four-packages-production-smoke.json).
       Not checked: client_meta.client_header of a first paid call through the
-      node, which needs a funded key in n8n. Remaining, all Petter: submit on
-      the n8n Creator Portal with docs/company/drafts/distribution/05-n8n-creator-portal-submission.md
-      (updated 2026-11-06; reviews take up to four weeks). Petter deprecated
+      node, which needs a funded key in n8n. Submitted on the n8n Creator Portal
+      on 2026-12-20 with a recorded demo video; status Under Review (up to
+      four weeks). Petter deprecated
       0.1.0 to 0.1.4 on 2026-11-12
       (archive/receipts/2026-11-12-check-n8n-nodes-strale-0-1-x-deprecated.json).
       Archive strale-io/n8n-nodes-strale only after the portal accepts the
