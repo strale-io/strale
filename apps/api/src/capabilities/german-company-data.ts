@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { classifyNameMatch } from "../lib/company-name-match.js";
+import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
@@ -204,11 +204,13 @@ export function pickByName(query: string, results: AutocompleteResult[]): Autoco
       // was delisted; it is excused as *unattributed*, though, not as a
       // refusal, so the correct-refusal signal was invisible to every consumer
       // and to the demand read that refusals are supposed to feed.
-      throw new CapabilityRefusalError(
+      throw nameCandidateRefusal(
         `Ambiguous German company name "${query}": ${ids.size} distinct German entities match ` +
           `equally well: ${listing}. ` +
           `These are separate legal registrations — pass the intended company_id, or the full ` +
           `registered name including its legal form (GmbH / SE / GmbH & Co. KG / …).`,
+        "company_id",
+        bucket.map((c) => ({ name: c.name, id: c.company_id, match: bucket === exact ? "exact" : "close" })),
       );
     }
     return null;

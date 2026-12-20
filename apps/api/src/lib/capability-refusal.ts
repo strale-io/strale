@@ -53,12 +53,29 @@ import { isAccessPolicyRefusal } from "./tos-blocklist.js";
  * Not for upstream faults. A 503, a timeout or a parse failure is a real
  * failure and must keep tripping the breaker.
  */
+/**
+ * One registered entity a name search could not choose between. Carried on an
+ * ambiguity refusal so an agent can pick the intended company and call again
+ * with `id_field` set to `id`, instead of parsing the message text.
+ */
+export interface RefusalCandidate {
+  name: string;
+  id: string;
+  /** The input field the caller resends `id` in, e.g. "company_number". */
+  id_field: string;
+  /** How the name compared: exact after normalisation, close, or only the nearest weak hit. */
+  match: "exact" | "close" | "weak";
+}
+
+/** At most this many candidates travel on one refusal. */
+export const MAX_REFUSAL_CANDIDATES = 5;
+
 export class CapabilityRefusalError extends Error {
   /** Discriminator that survives structured cloning and `instanceof` across
    *  module-instance boundaries, which the async execution paths can cross. */
   readonly isCapabilityRefusal = true;
 
-  constructor(message: string, readonly details?: { fix: string; field?: string; retryable?: boolean; retry_after_seconds?: number; next_step?: string }) {
+  constructor(message: string, readonly details?: { fix: string; field?: string; retryable?: boolean; retry_after_seconds?: number; next_step?: string; candidates?: RefusalCandidate[] }) {
     super(message);
     this.name = "CapabilityRefusalError";
   }

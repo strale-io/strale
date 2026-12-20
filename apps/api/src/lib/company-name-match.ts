@@ -18,7 +18,7 @@
  * entity, which a caller cannot detect. Score the candidates and refuse when
  * nothing matches well.
  */
-import { CapabilityRefusalError } from "./capability-refusal.js";
+import { CapabilityRefusalError, MAX_REFUSAL_CANDIDATES, type RefusalCandidate } from "./capability-refusal.js";
 
 export type MatchConfidence = "exact" | "high" | "low";
 
@@ -149,6 +149,38 @@ export function classifyNameMatch(
     : { match_confidence: "low", is_exact_match: false };
 }
 
+/**
+ * A name-search refusal that carries the entities it could not choose between
+ * as data. Agents read `details.candidates` and call again with
+ * `details.field` set to the chosen candidate's id; the message text stays
+ * as it was, so refusal recognition and human readers are unaffected.
+ *
+ * Without an `idField` (a caller that has not said which input takes the id)
+ * the refusal carries no candidates, exactly as before.
+ */
+export function nameCandidateRefusal(
+  message: string,
+  idField: string | undefined,
+  candidates: Array<{ name: string | null | undefined; id: string | null | undefined; match: RefusalCandidate["match"] }>,
+): CapabilityRefusalError {
+  if (!idField) return new CapabilityRefusalError(message);
+  const seen = new Set<string>();
+  const list: RefusalCandidate[] = [];
+  for (const c of candidates) {
+    if (!c.name || !c.id || seen.has(c.id)) continue;
+    seen.add(c.id);
+    list.push({ name: c.name, id: c.id, id_field: idField, match: c.match });
+    if (list.length >= MAX_REFUSAL_CANDIDATES) break;
+  }
+  if (list.length === 0) return new CapabilityRefusalError(message);
+  return new CapabilityRefusalError(message, {
+    field: idField,
+    fix: `Call again with '${idField}' set to the id of the intended company from details.candidates.`,
+    next_step: `Pick the intended company from details.candidates and resend its id as '${idField}'. If none is right, resend the full registered name including its legal form.`,
+    candidates: list,
+  });
+}
+
 export interface NameSearchResolution<T = unknown> {
   id: string;
   matchedName: string;
@@ -212,6 +244,9 @@ export function pickByName<T>(
     searchDescription?: string;
     /** Trailing hint for the no-match refusal. Defaults to disambiguationHint. */
     noMatchHint?: string;
+    /** The input field that takes a candidate's id. When set, refusals carry
+     *  the candidates as data in details.candidates. */
+    idField?: string;
   },
 ): NameSearchResolution<T> {
   // Buckets hold the full candidate, not just its name — the winner is
@@ -237,9 +272,11 @@ export function pickByName<T>(
       return { id, matchedName: getName(candidate)!, matchConfidence: label, candidate };
     }
     const listing = [...bucket.entries()].slice(0, 5).map(([id, c]) => `${getName(c)} (${id})`).join("; ");
-    throw new CapabilityRefusalError(
+    throw nameCandidateRefusal(
       `Ambiguous ${opts.subjectLabel} name "${query}": ${bucket.size} distinct registered ` +
         `entities are ${label === "exact" ? "exact" : "close"} matches — ${listing}. ${opts.disambiguationHint}`,
+      opts.idField,
+      [...bucket.entries()].map(([id, c]) => ({ name: getName(c), id, match: label === "exact" ? "exact" : "close" })),
     );
   };
 
@@ -247,12 +284,14 @@ export function pickByName<T>(
   if (winner) return winner;
 
   const closest = candidates.map(getName).filter((n): n is string => !!n).slice(0, 3).join(", ");
-  throw new CapabilityRefusalError(
+  throw nameCandidateRefusal(
     `No confident ${opts.noMatchLabel ?? opts.subjectLabel} match for "${query}". ${
       opts.searchDescription ?? "The search"
     } is fuzzy and returned only unrelated entities${closest ? ` (closest: ${closest})` : ""}. ${
       opts.noMatchHint ?? opts.disambiguationHint
     }`,
+    opts.idField,
+    candidates.slice(0, 3).map((c) => ({ name: getName(c), id: getId(c), match: "weak" as const })),
   );
 }
 

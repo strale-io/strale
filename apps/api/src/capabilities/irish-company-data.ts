@@ -113,6 +113,7 @@ export function pickByName(name: string, records: CroRecord[]): IeNameResolution
     (r) => (r?.company_num != null ? String(r.company_num) : undefined),
     {
       subjectLabel: "Irish company",
+      idField: "cro_number",
       disambiguationHint: "Provide the CRO number (5-6 digits) to disambiguate.",
       noMatchLabel: "Irish registry",
       searchDescription: "The CRO Open Data Portal's search",
