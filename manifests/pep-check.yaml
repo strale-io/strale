@@ -195,10 +195,12 @@ limitations:
     severity: info
     workaround: For high-stakes screening, cross-reference with the national parliament or central-bank website.
   - title: Common names can produce false matches
-    text: Common names may produce false-positive matches. Provide date_of_birth for disambiguation.
+    text: >-
+      Common names may produce false-positive matches. No match confidence score is returned. Provide date_of_birth (YYYY-MM-DD) for disambiguation. The country input is echoed in country_filter but does not restrict the provider search.
     category: accuracy
     severity: warning
-    workaround: Provide date_of_birth and an ISO country code.
+    workaround: >-
+      Provide date_of_birth when you have it, and compare names and identifying details with the primary source. Do not treat a potential match as a confirmed identity or an empty result as clearance.
   - title: Per-list update timestamps are not available
     text: >-
       Dilisense updates its PEP data once a day by default, and more often for highly important PEPs, but the screening API does not return

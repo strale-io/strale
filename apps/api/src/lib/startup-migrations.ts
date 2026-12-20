@@ -148,6 +148,7 @@ import { runMigration0155_publishCzVatAndDomainReputationText } from "../startup
 import { runMigration0156_narrowSolutionComplianceCoverage } from "../startup-migrations/blocks/0156-narrow-solution-compliance-coverage.js";
 import { runMigration0157_delistTestSolution } from "../startup-migrations/blocks/0157-delist-test-solution.js";
 import { runMigration0158_autoTopupSettings } from "../startup-migrations/blocks/0158-auto-topup-settings.js";
+import { runMigration0159_correctPepCheckAccuracyLimitation } from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 
@@ -256,6 +257,7 @@ export * from "../startup-migrations/blocks/0155-publish-cz-vat-and-domain-reput
 export * from "../startup-migrations/blocks/0156-narrow-solution-compliance-coverage.js";
 export * from "../startup-migrations/blocks/0157-delist-test-solution.js";
 export * from "../startup-migrations/blocks/0158-auto-topup-settings.js";
+export * from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -366,6 +368,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0156_narrowSolutionComplianceCoverage,
   runMigration0157_delistTestSolution,
   runMigration0158_autoTopupSettings,
+  runMigration0159_correctPepCheckAccuracyLimitation,
 ];
 
 /**
