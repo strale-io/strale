@@ -10,6 +10,7 @@
  */
 
 import type { ErrorCode } from "../lib/errors.js";
+import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { recoveryDetails } from "../lib/errors.js";
 
 import { Hono } from "hono";
@@ -333,7 +334,10 @@ export async function buildAgentCard(): Promise<{ card: object; etag: string }> 
     },
   ];
 
-  const skills = [...productSkills, ...bySales(capSkills), ...bySales(solSkills)];
+  // Web3 Assurance is off by default (web3-assurance/routes.ts); a card that
+  // lists a product answering 503 sends agents to a dead end.
+  const liveProductSkills = web3AssuranceEnabled() ? productSkills : [];
+  const skills = [...liveProductSkills, ...bySales(capSkills), ...bySales(solSkills)];
 
   // Cert-audit Y-2: capability count and country count are computed from
   // PLATFORM_FACTS rather than hardcoded. Hardcoding "250+" / "27 countries"

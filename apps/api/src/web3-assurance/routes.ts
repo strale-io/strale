@@ -25,6 +25,7 @@ import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
 import { getShareableUrl } from "../lib/audit-token.js";
 import type { AppEnv } from "../types.js";
+import { web3AssuranceEnabled } from "./enabled.js";
 import { compose, computeVerdict } from "./index.js";
 import { detectDisagreements } from "./disagreement.js";
 import { buildExplanationChain } from "./explanation.js";
@@ -43,17 +44,6 @@ const SLA_BY_MODE: Record<Mode, SlaSpec> = {
   outbound: { mode: "outbound", p99_ms: 8000, p50_ms: 1500 },
   "reverse-call": { mode: "reverse-call", p99_ms: 800, p50_ms: 250 },
 };
-
-/**
- * Switched off by default since 2026-12-20. The endpoint ran paid upstream
- * checks on Strale's account without debiting the caller, wrote no audit
- * record, and its audit_url pointed at an id /v1/audit cannot serve (audit
- * finding). It comes back on only when it is billed and audited; until then
- * WEB3_ASSURANCE_ENABLED=true is an operator override for testing.
- */
-export function web3AssuranceEnabled(): boolean {
-  return process.env.WEB3_ASSURANCE_ENABLED === "true";
-}
 
 web3AssuranceRoute.post("/", async (c, next) => {
   if (web3AssuranceEnabled()) return next();
