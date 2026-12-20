@@ -76,11 +76,12 @@ tracks:
       each of the five slugs narrowed (each guard is the repository text,
       unchanged since March or April 2026; production was not queried, so a
       row edited by hand stays as it is). Found in wave 2c, not fixed there:
-      (1) the crypto and web3 solutions token-project-dd (both entries),
+      (1) the crypto and web3 solutions token-project-dd,
       defi-risk-check, crypto-counterparty-kyb, web3-counterparty-kyb and
       web3-dapp-trust still say \"looks up WHOIS records\" without the
       common-TLD caveat, and need the same guarded copy block as 0154;
-      (2) token-project-dd is defined twice in db/solution-catalogue.ts;
+      (2) token-project-dd was defined twice in db/solution-catalogue.ts
+      (fixed 2026-12-20, audit item 9: one entry, at production's 62 cents);
       (3) web-provider fetchPage (capabilities/lib/web-provider.ts, the
       robots.txt pre-check in fetchPageOnce) rethrows a bare ENOTFOUND for
       pricing-page-extract and every other render caller, so a dead host
