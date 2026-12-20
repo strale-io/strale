@@ -266,6 +266,17 @@ export const DURABLE_OVERRIDE_EVENT_TYPES = [
 ] as const;
 
 /**
+ * The one predicate for "a durable human-override row". Every job that deletes
+ * from health_monitor_events must use it: on 2026-12-20 the audit found that
+ * jobs/db-retention.ts deleted every row of the table after 30 days, so the
+ * 3-year rule above, added to this file alone on 2026-09-03, protected nothing.
+ */
+export const DURABLE_OVERRIDE_ROW = sql`(human_override AND event_type IN (${sql.join(
+  DURABLE_OVERRIDE_EVENT_TYPES.map((t) => sql`${t}`),
+  sql`, `,
+)}))`;
+
+/**
  * Types deliberately NOT in the list above, with the reason, because the first
  * version of this change added five of them on a reading of their reply-webhook
  * writers alone and an independent review found that reading incomplete:
@@ -356,16 +367,12 @@ async function purgeHealthMonitorEvents(
   const db = getDb();
   let deleted = 0;
   let batches = 0;
-  const durableTypes = sql.join(
-    DURABLE_OVERRIDE_EVENT_TYPES.map((t) => sql`${t}`),
-    sql`, `,
-  );
   while (true) {
     const result = await db.execute(sql`
       DELETE FROM health_monitor_events
       WHERE id IN (
         SELECT id FROM health_monitor_events
-        WHERE CASE WHEN human_override AND event_type IN (${durableTypes})
+        WHERE CASE WHEN ${DURABLE_OVERRIDE_ROW}
                    THEN created_at < ${durableCutoff.toISOString()}::timestamptz
                    ELSE created_at < ${cutoff.toISOString()}::timestamptz
               END

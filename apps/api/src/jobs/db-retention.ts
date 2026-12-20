@@ -1,4 +1,5 @@
 import { noteJobFailure } from "../lib/job-run-context.js";
+import { DURABLE_OVERRIDE_ROW } from "../lib/data-retention.js";
 /**
  * DB Retention — daily job that prunes old rows from high-volume internal tables.
  *
@@ -9,7 +10,9 @@ import { noteJobFailure } from "../lib/job-run-context.js";
  *
  * Retention windows:
  *   test_results              > 30 days   (SQS uses rolling 10-run window; 30d is ample history)
- *   health_monitor_events     > 30 days   (internal telemetry)
+ *   health_monitor_events     > 30 days   (internal telemetry), except durable
+ *                             human-override rows, which lib/data-retention.ts
+ *                             keeps for 3 years (DURABLE_OVERRIDE_ROW)
  *   failed_requests           > 90 days   (no-match diagnostics)
  *   test_run_log              > 180 days  (cost tracking history)
  *   rate_limit_counters       > 7 days; monthly allowance rows only after month end
@@ -181,6 +184,7 @@ export async function runOneRulePaginated(
               bucket_key NOT LIKE 'free-tier:month:%'
               OR window_start < date_trunc('month', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
             )` : sql``}
+            ${rule.table === "health_monitor_events" ? sql`AND NOT ${DURABLE_OVERRIDE_ROW}` : sql``}
           ORDER BY ${sql.raw(rule.orderClause)}
           LIMIT ${BATCH_SIZE}
         )

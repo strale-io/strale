@@ -128,4 +128,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0157_delistTestSolution: { policy: "once", reason: "one UPDATE guarded on the exact scaffolding slug, name and description, the row still active and having no steps; a re-run must not undo a later relisting" },
   runMigration0158_autoTopupSettings: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS and one CREATE INDEX IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
   runMigration0159_correctPepCheckAccuracyLimitation: { policy: "once", reason: "corrects only the one pep-check accuracy row matching the text block 0150 published; preserves later edits" },
+  runMigration0160_publishScreeningSchemas: { policy: "once", reason: "publishes the sanctions-check and pep-check input and output schemas of #1140, guarded by IS DISTINCT FROM; a re-run must not undo a later edit" },
 };

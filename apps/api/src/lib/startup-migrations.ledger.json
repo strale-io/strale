@@ -1331,6 +1331,18 @@
         "capability_limitations.workaround"
       ],
       "sha256": "2a243dae8839378901059dc077bca6171ae49d2648d7eaae0988a9a3f0ce7342"
+    },
+    {
+      "id": "M103",
+      "function": "runMigration0160_publishScreeningSchemas",
+      "title": "Publish Screening Schemas",
+      "added": "2026-12-20",
+      "columns_written": [
+        "capabilities.input_schema",
+        "capabilities.output_field_reliability",
+        "capabilities.output_schema"
+      ],
+      "sha256": "0731133d5e50d869d484d0d331643b45d7265bd8c1daa10795c65ca43cfb5495"
     }
   ],
   "known_overlaps": [
@@ -1760,9 +1772,10 @@
       "column": "capabilities.output_field_reliability",
       "blocks": [
         "M050",
-        "M063"
+        "M063",
+        "M103"
       ],
-      "note": "M050 (0090, 2026-08-17) writes this column only for the slugs listed in CAPABILITY_OUTPUT_CONTRACTS (lib/capability-output-contracts.ts). M063 (0120, 2026-10-13) writes it only for slug = 'fear-greed-index', which is not in that module (startup-migrations.test.ts asserts it), and only once (ledgered). Disjoint by slug, so the two never contend for the same row."
+      "note": "M050 (0090, 2026-08-17) writes this column only for the slugs listed in CAPABILITY_OUTPUT_CONTRACTS (lib/capability-output-contracts.ts). M063 (0120, 2026-10-13) writes it only for slug = 'fear-greed-index', which is not in that module (startup-migrations.test.ts asserts it), and only once (ledgered). Disjoint by slug, so the two never contend for the same row. M103 (0160, 2026-12-20, audit batch 0.2) writes output_field_reliability of 'sanctions-check' and 'pep-check' only, once (run policy once), guarded by IS DISTINCT FROM; neither slug is in CAPABILITY_OUTPUT_CONTRACTS (startup-migration-0160.test.ts asserts it) or is fear-greed-index, so no row overlaps M050 or M063."
     },
     {
       "column": "capabilities.output_schema",
@@ -1770,9 +1783,10 @@
         "M050",
         "M063",
         "M092",
-        "M098"
+        "M098",
+        "M103"
       ],
-      "note": "M050 (0090, 2026-08-17) writes this column only for the slugs listed in CAPABILITY_OUTPUT_CONTRACTS (lib/capability-output-contracts.ts). M063 (0120, 2026-10-13) writes it only for slug = 'fear-greed-index', which is not in that module (startup-migrations.test.ts asserts it), and only once (ledgered). Disjoint by slug, so the two never contend for the same row. M092 (0149, 2026-11-07, DQ-46) writes only the example.lists_queried subtree of 'sanctions-check' and 'pep-check', neither of which is in CAPABILITY_OUTPUT_CONTRACTS (M050 writes only the properties subtree of its seven slugs) or is fear-greed-index (M063); guarded on the exact pre-DQ-46 JSON and run once, so it cannot fight either writer. M098 (0155, 2026-11-12) writes the whole output_schema of 'cz-unreliable-vat-payer' and 'domain-reputation' only, once (run policy once), guarded by IS DISTINCT FROM; neither slug is in CAPABILITY_OUTPUT_CONTRACTS (startup-migration-0155.test.ts asserts it) or is fear-greed-index, sanctions-check or pep-check, so no row overlaps M050, M063 or M092."
+      "note": "M050 (0090, 2026-08-17) writes this column only for the slugs listed in CAPABILITY_OUTPUT_CONTRACTS (lib/capability-output-contracts.ts). M063 (0120, 2026-10-13) writes it only for slug = 'fear-greed-index', which is not in that module (startup-migrations.test.ts asserts it), and only once (ledgered). Disjoint by slug, so the two never contend for the same row. M092 (0149, 2026-11-07, DQ-46) writes only the example.lists_queried subtree of 'sanctions-check' and 'pep-check', neither of which is in CAPABILITY_OUTPUT_CONTRACTS (M050 writes only the properties subtree of its seven slugs) or is fear-greed-index (M063); guarded on the exact pre-DQ-46 JSON and run once, so it cannot fight either writer. M098 (0155, 2026-11-12) writes the whole output_schema of 'cz-unreliable-vat-payer' and 'domain-reputation' only, once (run policy once), guarded by IS DISTINCT FROM; neither slug is in CAPABILITY_OUTPUT_CONTRACTS (startup-migration-0155.test.ts asserts it) or is fear-greed-index, sanctions-check or pep-check, so no row overlaps M050, M063 or M092. M103 (0160, 2026-12-20, audit batch 0.2) writes the whole output_schema (and input_schema and output_field_reliability) of 'sanctions-check' and 'pep-check' only, once (run policy once), guarded by IS DISTINCT FROM. Neither slug is in CAPABILITY_OUTPUT_CONTRACTS (startup-migration-0160.test.ts asserts it) or is fear-greed-index (M063), cz-unreliable-vat-payer or domain-reputation (M098). It shares the two slugs with M092 (0149), which wrote only example.lists_queried, once, guarded on its pre-DQ-46 value and already applied in production on 2026-11-07; the schemas M103 writes carry M092's lists, so neither can undo the other or fight on boot."
     },
     {
       "column": "solutions.deactivation_reason",

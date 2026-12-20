@@ -16,7 +16,7 @@ input_schema:
       description: Person or company name to check
     country:
       type: string
-      description: ISO country code filter (optional)
+      description: "ISO country code (optional). Echoed in country_filter; the provider search is not restricted by it."
     entity_type:
       type: string
       enum:
