@@ -7,6 +7,7 @@ import { readPackageVersion } from "strale-mcp/tools";
  */
 
 import { Hono } from "hono";
+import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
@@ -66,7 +67,8 @@ async function buildCard(): Promise<object> {
     // The narrow hosted servers (strale-mcp/entry-points), each one job.
     scoped_servers: scopedMcpServers("mcp-card"),
     tools: "dynamic",
-    products: [
+    // Web3 Assurance is off by default (web3-assurance/routes.ts).
+    products: !web3AssuranceEnabled() ? [] : [
       {
         name: "Web3 Assurance",
         description:

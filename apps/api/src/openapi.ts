@@ -566,8 +566,9 @@ export const openApiSpec = {
     "/v1/web3-assurance": {
       post: {
         tags: ["web3-assurance"],
-        summary: "Decision-ready answer about an on-chain counterparty",
+        summary: "Decision-ready answer about an on-chain counterparty (switched off: answers 503)",
         description:
+          "Switched off since 2026-12-20 and answers 503 capability_unavailable until it is rebuilt with billing and an audit record. " +
           "Sister product to Payee Assurance for on-chain targets (wallet, contract, token, DeFi protocol, bridge). Returns a verdict (proceed/review/block/insufficient_evidence), reason_codes (UPPERCASE_SNAKE_CASE), critical_flags, suggested_action, evidence map, and a sidecar audit_url. " +
           "Two modes: `outbound` (agent vetting recipient pre-payment, full evaluator set, 8s budget — default) and `reverse-call` (x402 service publisher gating an inbound buyer in real-time, critical evaluators only, sub-second SLA).",
         security: [{ BearerAuth: [] }, {}],

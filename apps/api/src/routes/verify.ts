@@ -14,6 +14,7 @@ import {
 } from "../lib/integrity-hash.js";
 import { rateLimitByIp } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
+import { isTransactionId } from "../lib/transaction-id.js";
 import type { AppEnv } from "../types.js";
 
 // F-A-012: tighter caps than the original 200/50 (30 req/min). Prod chain
@@ -24,6 +25,18 @@ import type { AppEnv } from "../types.js";
 const MAX_DEPTH = 50;
 const DEFAULT_DEPTH = 20;
 
+
+/**
+ * `?depth=abc` used to parse to NaN, which skipped the chain walk entirely
+ * while the response still said `verified: true` (audit finding). A missing
+ * or non-numeric depth now means the default, and the value is clamped to
+ * 1..MAX_DEPTH, as on the signed-in twin in routes/transactions.ts.
+ */
+export function parseVerifyDepth(raw: string | undefined): number {
+  const parsed = parseInt(raw ?? String(DEFAULT_DEPTH), 10);
+  return Math.min(Math.max(Number.isFinite(parsed) ? parsed : DEFAULT_DEPTH, 1), MAX_DEPTH);
+}
+
 export const verifyRoute = new Hono<AppEnv>();
 
 // F-A-012: 10 req/min per IP (was 30). See archive/sessions/audit-reports/F_A_012_a_audit.md.
@@ -31,8 +44,10 @@ verifyRoute.use("*", rateLimitByIp(10, 60_000));
 
 verifyRoute.get("/:transactionId", async (c) => {
   const transactionId = c.req.param("transactionId");
-  const depthParam = parseInt(c.req.query("depth") ?? String(DEFAULT_DEPTH), 10);
-  const maxDepth = Math.min(Math.max(depthParam, 1), MAX_DEPTH);
+  if (!isTransactionId(transactionId)) {
+    return c.json(apiError("invalid_request", "Transaction id must be a UUID.", { fix: "Use the transaction_id returned by POST /v1/do or listed by GET /v1/transactions." }), 400);
+  }
+  const maxDepth = parseVerifyDepth(c.req.query("depth"));
 
   const db = getDb();
 

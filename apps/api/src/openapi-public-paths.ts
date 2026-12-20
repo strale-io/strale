@@ -23,7 +23,6 @@ const endpoints: Array<[string, string, string]> = [
   ["get", "/v1/public/ops/tests/situations", "Read tests situations"],
   ["get", "/v1/public/ops/limitations/capabilities/{slug}", "Read limitations capabilities for a slug"],
   ["get", "/v1/public/ops/limitations/solutions/{slug}", "Read limitations solutions for a slug"],
-  ["get", "/v1/public/ops/events", "Read events"],
   ["get", "/v1/public/ops/onboarding/readiness", "Read onboarding readiness"],
   ["get", "/v1/public/ops/trust/capabilities/batch", "Read trust capabilities batch"],
   ["get", "/v1/public/ops/trust/solutions/batch", "Read trust solutions batch"],

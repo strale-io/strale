@@ -35,6 +35,7 @@ import {
   getSolutionProfile,
   type ComplianceProfile,
 } from "../lib/compliance-profile.js";
+import { isTransactionId } from "../lib/transaction-id.js";
 import type { AppEnv } from "../types.js";
 
 export const auditRoute = new Hono<AppEnv>();
@@ -411,6 +412,9 @@ auditRoute.get("/:transactionId", async (c) => {
   const transactionId = c.req.param("transactionId");
   const token = c.req.query("token");
   const expiresAtRaw = c.req.query("expires_at");
+  if (!isTransactionId(transactionId)) {
+    return c.json(apiError("invalid_request", "Transaction id must be a UUID.", { fix: "Use the transaction_id returned by POST /v1/do or listed by GET /v1/transactions." }), 400);
+  }
 
   if (!token) {
     return c.json(apiError("unauthorized", "Audit token required. Include ?token=<hmac> in the URL."), 401);

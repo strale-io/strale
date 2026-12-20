@@ -1352,6 +1352,15 @@
     - test
   set_in:
     - .env.test
+- name: WEB3_ASSURANCE_ENABLED
+  purpose: "Operator override that turns POST /v1/web3-assurance back on. Unset (the default) answers 503: the endpoint ran paid upstream checks without billing or an audit record (audit 2026-12-20)."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: "false"
 - name: WEBHOOK_URL
   purpose: Generic outbound webhook URL used by lib/webhook.ts for operational notifications.
   provider: internal

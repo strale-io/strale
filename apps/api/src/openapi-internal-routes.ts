@@ -87,6 +87,7 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "POST /v1/public/ops/capabilities/:slug/suspend",
     "POST /v1/public/ops/capabilities/:slug/revalidate",
     "GET /v1/public/ops/platform-status",
+    "GET /v1/public/ops/events",
     "POST /v1/public/ops/onboarding/fix-latency",
   ] },
   { reason: "Admin-authenticated internal operations.", routes: [

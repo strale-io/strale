@@ -25,6 +25,7 @@ import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
 import { getShareableUrl } from "../lib/audit-token.js";
 import type { AppEnv } from "../types.js";
+import { web3AssuranceEnabled } from "./enabled.js";
 import { compose, computeVerdict } from "./index.js";
 import { detectDisagreements } from "./disagreement.js";
 import { buildExplanationChain } from "./explanation.js";
@@ -44,7 +45,15 @@ const SLA_BY_MODE: Record<Mode, SlaSpec> = {
   "reverse-call": { mode: "reverse-call", p99_ms: 800, p50_ms: 250 },
 };
 
-web3AssuranceRoute.post("/", authMiddleware, rateLimitByKey(10, 1000), async (c) => {
+web3AssuranceRoute.post("/", async (c, next) => {
+  if (web3AssuranceEnabled()) return next();
+  return c.json(
+    apiError("capability_unavailable", "Web3 Assurance is switched off while it is rebuilt with billing and an audit record.", {
+      fix: "Use the individual web3 tools (search for wallet, token or contract checks) through POST /v1/do instead.",
+    }),
+    503,
+  );
+}, authMiddleware, rateLimitByKey(10, 1000), async (c) => {
   const start = Date.now();
 
   const body = (await c.req.json().catch(() => null)) as Web3AssuranceRequest | null;

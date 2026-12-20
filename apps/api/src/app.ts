@@ -593,8 +593,10 @@ const PUBLIC_OPS_ALLOWLIST: RegExp[] = [
   // limitations/ — public GETs (quality/ and trust/ retired with SQS engine)
   /^\/v1\/public\/ops\/limitations\/[^/]+$/,
   /^\/v1\/public\/ops\/limitations\/[^/]+\/[^/]+$/,
-  // health-monitor/events, onboarding/readiness — anonymous reads today
-  /^\/v1\/public\/ops\/events$/,
+  // onboarding/readiness — anonymous read (capability readiness only).
+  // health-monitor/events was withdrawn on 2026-12-20: its alert_sent rows
+  // carried internal account ids in their dedupe keys. It stays readable at
+  // /v1/internal/events for operators.
   /^\/v1\/public\/ops\/onboarding\/readiness$/,
 ];
 
