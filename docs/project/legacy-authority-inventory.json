@@ -122,6 +122,7 @@
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "docs/strategy/2026-10-26-tool-search-decision.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
+        "docs/strategy/2026-12-20-audit-founder-approvals.md",
         "manifests/c2pa-inspect.yaml",
         "manifests/domain-contact-extract.yaml",
         "manifests/pep-check.yaml",
@@ -263,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "8ce233a7cb589378e59bebbed4f7681c2d066f3622adee89b3ef1b331eb5cf3d",
+      "sha256": "ff81396629ea33caebba143e3481002ecc53b537d3f4cf32800793b7d796da60",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -369,7 +370,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "b5bcf3b2daaf4c72905570ec95943b2fd36870fe2c610fe7d1981de725a7b452",
+      "sha256": "19ed92fdc97ae4d8c7c8be6b7eec11be6dd15d8fa40ce8cc522412c493e70981",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -389,6 +390,7 @@
         "design/tokens/active.json",
         "design/tokens/candidates/open-flow.json",
         "docs/README.md",
+        "docs/company/OUTBOX.yaml",
         "docs/company/drafts/distribution/06-third-party-fixes/README.md",
         "docs/design/2026-10-29-x402-batch-payment.md",
         "docs/lanes/codex/nordic-statistics-brief.md",
@@ -579,6 +581,7 @@
         "docs/strategy/2026-10-27-platform-and-distribution-adoption.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
+        "docs/strategy/2026-12-20-audit-founder-approvals.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",
