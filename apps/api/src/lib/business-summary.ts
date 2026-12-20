@@ -120,9 +120,12 @@ export function renderBusinessSummary(summary: BusinessSummary): { subject: stri
   }</table><p>Identity measurement: ${escape(p.identity_status)}. A wallet or account is not necessarily one person.</p>`;
   const a = summary.daily_activity;
   const [latest, prior] = summary.completed_weeks;
+  // Billed revenue includes calls paid for with the top-up bonus, welcome or
+  // operator credit; say how much of it was cash whenever the two differ.
+  const cashNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cashCents)} of it paid in cash)`);
   const trend = summary.growth.kind === "not_comparable" || !latest || !prior
     ? "Fewer than two complete weeks are available; no week-to-week comparison."
-    : `Completed week starting ${latest.startsOn}: ${euro(latest.cents)}, compared with ${euro(prior.cents)} for the week starting ${prior.startsOn}. ` +
+    : `Completed week starting ${latest.startsOn}: ${euro(latest.cents)}${cashNote(latest)}, compared with ${euro(prior.cents)}${cashNote(prior)} for the week starting ${prior.startsOn}. ` +
       (summary.growth.kind === "flat" ? "Revenue was unchanged." : `Revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
   return {
     subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}`,

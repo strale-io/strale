@@ -140,7 +140,7 @@ async function main() {
   } else {
     for (const w of weeks) {
       const tag = w.partial ? `  [in progress, day ${w.daysElapsed} of 7 — NOT comparable]` : "";
-      console.log(`  ${w.startsOn}  ${eur(w.cents).padStart(9)}  ${String(w.payers).padStart(3)} payers  ${String(w.calls).padStart(5)} calls${tag}`);
+      console.log(`  ${w.startsOn}  ${eur(w.cents).padStart(9)} billed  ${eur(w.cashCents).padStart(9)} cash  ${String(w.payers).padStart(3)} payers  ${String(w.calls).padStart(5)} calls${tag}`);
     }
   }
   console.log(`\nGrowth: ${g.kind}${g.kind === "not_comparable" ? ` — ${g.why}` : ""}`);
@@ -166,6 +166,7 @@ async function main() {
   console.log("\nReal cash vs trial credit (last completed week)");
   console.log(`  real cash payers           ${cashSplit.realCashPayers} (${cashSplit.x402Payers} x402, ${cashSplit.fundedAccountPayers} Stripe-funded) · ${eur(cashSplit.realCashCents)}`);
   console.log(`  real cash concentration    top 1: ${pct(cashSplit.realCashTopShare)} · top 2: ${pct(cashSplit.realCashTopTwoShare)}`);
+  console.log(`  credit spent by funded accts ${eur(cashSplit.givenCreditSpentByFundedCents)} (top-up bonus, welcome or operator credit: billed, not cash)`);
   console.log(`  trial-credit-only accounts ${cashSplit.trialOnlyPayers} · ${eur(cashSplit.trialOnlyCents)} (welcome credit burn, not cash)`);
 
   // Deliberately after the verdict block, and deliberately without a verdict.

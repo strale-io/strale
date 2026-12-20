@@ -15,7 +15,7 @@ import {
 } from "./commercial.js";
 
 const week = (startsOn: string, cents: number, opts: Partial<DiscreteWeek> = {}): DiscreteWeek => ({
-  startsOn, cents, payers: 0, calls: Math.round(cents / 8), partial: false, daysElapsed: 7, ...opts,
+  startsOn, cents, cashCents: cents, payers: 0, calls: Math.round(cents / 8), partial: false, daysElapsed: 7, ...opts,
 });
 
 describe("payer trend uses completed weeks only", () => {

@@ -42,12 +42,80 @@ async function rows<T>(q: ReturnType<typeof sql>): Promise<T[]> {
   return (await getDb().execute(q)) as unknown as T[];
 }
 
+// ─── cash backing ──────────────────────────────────────────────────────────
+
+/**
+ * Wallet ledger types that add spendable credit. Only `top_up` is money a
+ * customer paid; the rest is credit we gave (welcome trial, operator credit,
+ * the top-up bonus), with a dispute's `bonus_reversal` taking bonus back.
+ * `refund` is left out: it returns a failed call's own charge, not new credit.
+ */
+export const CASH_CREDIT_TYPES = ["top_up"] as const;
+export const GIVEN_CREDIT_TYPES = ["top_up_bonus", "trial_credit", "operator_credit", "bonus_reversal"] as const;
+
+/**
+ * The share of a wallet's credit that was paid for in cash, from the credit
+ * added up to some moment. Credit is fungible inside a wallet, so a call is
+ * taken to spend the kinds of credit in the proportion they were added: an
+ * account that topped up €500 and got a €75 bonus has a cash share of
+ * 500/575, and €575 of calls from it is €500 of cash, not €575.
+ *
+ * No cash at all is 0 (trial or operator credit only). A bonus fully reversed
+ * by a dispute contributes nothing, and given credit never counts below 0.
+ */
+export function cashShare(cashCents: number, givenCents: number): number {
+  if (!(cashCents > 0)) return 0;
+  return cashCents / (cashCents + Math.max(0, givenCents));
+}
+
+const typeList = (types: readonly string[]) => types.map((t) => `'${t}'`).join(", ");
+
+/**
+ * `credit_events`: every credit-adding wallet entry, by user, split into cash
+ * and given credit. Small (a few rows per account), so a per-call correlated
+ * sum over it stays cheap.
+ */
+const CREDIT_EVENTS_CTE = sql.raw(`credit_events AS (
+      SELECT w_ce.user_id, wt_ce.created_at,
+        CASE WHEN wt_ce.type IN (${typeList(CASH_CREDIT_TYPES)}) THEN wt_ce.amount_cents ELSE 0 END AS cash_cents,
+        CASE WHEN wt_ce.type IN (${typeList(GIVEN_CREDIT_TYPES)}) THEN wt_ce.amount_cents ELSE 0 END AS given_cents
+      FROM wallets w_ce
+      JOIN wallet_transactions wt_ce ON wt_ce.wallet_id = w_ce.id
+      WHERE wt_ce.type IN (${typeList([...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES])})
+    )`);
+
+/** Cash and given credit the call's wallet had received when the call was made. */
+const CASH_IN_SQL = sql.raw(
+  `COALESCE((SELECT SUM(ce.cash_cents) FROM credit_events ce WHERE ce.user_id = t.user_id AND ce.created_at <= t.created_at), 0)`,
+);
+const GIVEN_IN_SQL = sql.raw(
+  `COALESCE((SELECT SUM(ce.given_cents) FROM credit_events ce WHERE ce.user_id = t.user_id AND ce.created_at <= t.created_at), 0)`,
+);
+
+/**
+ * The cash a completed call brought in, in cents (numeric): an x402 call is
+ * paid in full at the time; a wallet call is its price times the wallet's cash
+ * share then (see `cashShare`, which this mirrors in SQL).
+ */
+const CALL_CASH_SQL = sql`CASE
+        WHEN t.payment_method = 'x402' THEN t.price_cents::numeric
+        WHEN ${CASH_IN_SQL} > 0
+          THEN t.price_cents::numeric * ${CASH_IN_SQL} / (${CASH_IN_SQL} + GREATEST(${GIVEN_IN_SQL}, 0))
+        ELSE 0
+      END`;
+
 // ─── discrete weeks ────────────────────────────────────────────────────────
 
 export interface DiscreteWeek {
   /** ISO week start (Monday) as YYYY-MM-DD. */
   startsOn: string;
+  /** Everything billed for completed calls, whatever paid for it (gross usage). */
   cents: number;
+  /**
+   * The part of `cents` that was paid for in cash: x402 in full, wallet calls
+   * net of bonus, trial and operator credit (see `cashShare`).
+   */
+  cashCents: number;
   /**
    * Distinct payer identities with a completed paid call in the week. Revenue
    * whose `ACTOR_KEY_SQL` identity is NULL is not attributed to a payer.
@@ -90,9 +158,11 @@ export async function discreteWeeks(count = 5, now = new Date()): Promise<Measur
     };
   }
   const from = startOfIsoWeek(new Date(now.getTime() - (count - 1) * 7 * 86_400_000));
-  const r = await rows<{ wk: string; cents: string; calls: string; payers: string }>(sql`
+  const r = await rows<{ wk: string; cents: string; cash_cents: string; calls: string; payers: string }>(sql`
+    WITH ${CREDIT_EVENTS_CTE}
     SELECT to_char(date_trunc('week', t.created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS wk,
            COALESCE(SUM(t.price_cents), 0)::int AS cents,
+           ROUND(COALESCE(SUM(CASE WHEN t.price_cents > 0 THEN ${CALL_CASH_SQL} ELSE 0 END), 0))::int AS cash_cents,
            COUNT(*)::int AS calls,
            COUNT(DISTINCT ${sql.raw(ACTOR_KEY_SQL)})
              FILTER (WHERE t.price_cents > 0)::int AS payers
@@ -115,6 +185,7 @@ export async function discreteWeeks(count = 5, now = new Date()): Promise<Measur
     value.push({
       startsOn: wk,
       cents: Number(hit?.cents ?? 0),
+      cashCents: Number(hit?.cash_cents ?? 0),
       calls: Number(hit?.calls ?? 0),
       payers: Number(hit?.payers ?? 0),
       partial: wk === currentWeek,
@@ -980,12 +1051,22 @@ export interface CashVsTrialActorRow {
   /** Null when an x402 or legacy row has no recorded payer identity. */
   actorKey: string | null;
   funding: "x402" | "funded_account" | "trial_only";
+  /** Billed for the actor's completed calls in the window. */
   cents: number;
+  /** The part of `cents` paid for in cash (all of it for x402, none for trial-only). */
+  cashCents: number;
 }
 
 export interface CashVsTrialSummary {
   totalBilledCents: number;
+  /** Cash behind the calls: x402 in full, Stripe-funded accounts net of given credit. */
   realCashCents: number;
+  /**
+   * Calls by Stripe-funded accounts that their bonus, trial or operator credit
+   * paid for. Billed, but not cash: counting it as cash overstated revenue by
+   * up to 15/115 once the top-up bonus went live.
+   */
+  givenCreditSpentByFundedCents: number;
   unattributedRealCashCents: number;
   realCashPayers: number;
   x402Payers: number;
@@ -1005,18 +1086,22 @@ export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTr
   const realCashAll = rowsInput.filter((r) => r.funding === "x402" || r.funding === "funded_account");
   const realCashIdentified = realCashAll
     .filter((r) => r.actorKey !== null)
-    .sort((a, b) => b.cents - a.cents);
+    .sort((a, b) => b.cashCents - a.cashCents);
   const unattributedRealCashCents = realCashAll
     .filter((r) => r.actorKey === null)
-    .reduce((sum, r) => sum + r.cents, 0);
+    .reduce((sum, r) => sum + r.cashCents, 0);
   const trialOnly = rowsInput.filter((r) => r.funding === "trial_only");
-  const realCashCents = realCashAll.reduce((sum, r) => sum + r.cents, 0);
+  const realCashCents = realCashAll.reduce((sum, r) => sum + r.cashCents, 0);
+  const givenCreditSpentByFundedCents = rowsInput
+    .filter((r) => r.funding === "funded_account")
+    .reduce((sum, r) => sum + (r.cents - r.cashCents), 0);
   const trialOnlyCents = trialOnly.reduce((sum, r) => sum + r.cents, 0);
-  const top1 = realCashIdentified[0]?.cents ?? 0;
-  const top2 = top1 + (realCashIdentified[1]?.cents ?? 0);
+  const top1 = realCashIdentified[0]?.cashCents ?? 0;
+  const top2 = top1 + (realCashIdentified[1]?.cashCents ?? 0);
   return {
-    totalBilledCents: realCashCents + trialOnlyCents,
+    totalBilledCents: rowsInput.reduce((sum, r) => sum + r.cents, 0),
     realCashCents,
+    givenCreditSpentByFundedCents,
     unattributedRealCashCents,
     realCashPayers: realCashIdentified.length,
     x402Payers: realCashIdentified.filter((r) => r.funding === "x402").length,
@@ -1024,43 +1109,47 @@ export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTr
     realCashTopShare: realCashCents > 0 ? top1 / realCashCents : 0,
     realCashTopTwoShare: realCashCents > 0 ? top2 / realCashCents : 0,
     trialOnlyCents,
-    trialOnlyPayers: trialOnly.filter((r) => r.actorKey !== null).length,
+    // An account that spent welcome credit and then topped up in the same
+    // window has a row on each side; it is a paying account, counted once.
+    trialOnlyPayers: trialOnly.filter((r) => r.actorKey !== null && !realCashIdentified.some((c) => c.actorKey === r.actorKey)).length,
   };
 }
 
 /**
- * Splits paid external transactions in `w` into real cash payers (x402 or
- * accounts that have ever completed a real Stripe `top_up`) vs accounts that
- * have only spent welcome trial credits.
+ * Splits paid external transactions in `w` into real cash payers (x402, or
+ * accounts that had completed a real Stripe `top_up` by the time of the call)
+ * vs accounts that had only welcome trial or operator credit to spend.
+ *
+ * A funded account's calls count as cash only in the share its credit was paid
+ * for (`cashShare`): the top-up bonus, the welcome credit and operator credit
+ * it spends are billed but are not cash.
  */
 export async function cashVsTrialBreakdown(w: Window): Promise<CashVsTrialSummary> {
   const actorRows = await rows<{
     actor_key: string | null;
     funding: "x402" | "funded_account" | "trial_only";
     cents: string;
+    cash_cents: string;
   }>(sql`
-    WITH funded_users AS (
-      SELECT DISTINCT w2.user_id
-      FROM wallets w2
-      JOIN wallet_transactions wt ON wt.wallet_id = w2.id
-      WHERE wt.type = 'top_up'
-    ),
+    WITH ${CREDIT_EVENTS_CTE},
     classified AS (
       SELECT
         ${sql.raw(ACTOR_KEY_SQL)} AS actor_key,
         CASE
           WHEN t.payment_method = 'x402' THEN 'x402'
-          WHEN t.user_id IS NOT NULL AND EXISTS (SELECT 1 FROM funded_users f WHERE f.user_id = t.user_id)
-            THEN 'funded_account'
+          WHEN t.user_id IS NOT NULL AND ${CASH_IN_SQL} > 0 THEN 'funded_account'
           ELSE 'trial_only'
         END AS funding,
-        t.price_cents
+        t.price_cents,
+        ${CALL_CASH_SQL} AS cash_cents
       FROM transactions t
       WHERE t.status = 'completed' AND t.price_cents > 0
         AND t.created_at >= ${iso(w.from)} AND t.created_at <= ${iso(w.to)}
         AND ${externalCustomers("t")}
     )
-    SELECT actor_key, funding, COALESCE(SUM(price_cents), 0)::int AS cents
+    SELECT actor_key, funding,
+      COALESCE(SUM(price_cents), 0)::int AS cents,
+      ROUND(COALESCE(SUM(cash_cents), 0))::int AS cash_cents
     FROM classified
     GROUP BY 1, 2
   `);
@@ -1069,6 +1158,7 @@ export async function cashVsTrialBreakdown(w: Window): Promise<CashVsTrialSummar
       actorKey: r.actor_key,
       funding: r.funding,
       cents: Number(r.cents),
+      cashCents: Number(r.cash_cents),
     })),
   );
 }
