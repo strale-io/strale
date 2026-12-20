@@ -47,6 +47,7 @@ import {
 } from "../lib/integrity-hash.js";
 import { log, logError, logWarn } from "../lib/log.js";
 import { logHealthEvent } from "../lib/health-monitor.js";
+import { alertOnce } from "../lib/alert-once.js";
 import { isShuttingDown } from "../lib/shutdown.js";
 
 const INTERVAL_MS = 30_000;               // how often to wake
@@ -218,6 +219,15 @@ async function runOnce(): Promise<void> {
           actionTaken: "alert",
           details: { count: receiptBlockedCount, stale_warn_ms: STALE_WARN_MS },
         }).catch(() => undefined);
+        // The row above says "alert"; until 2026-12-20 nothing was sent.
+        await alertOnce("integrity-hash-receipt-blocked", 24 * 60 * 60 * 1000, {
+          subject: `${receiptBlockedCount} transaction(s) kept out of the audit chain by a pending receipt`,
+          body:
+            `${receiptBlockedCount} transactions have waited more than ${Math.round(STALE_WARN_MS / 60000)} minutes ` +
+            "for their receipt to settle, and they cannot be added to the integrity-hash chain until it does. " +
+            "Their audit records stay pending meanwhile. Check the receipt pipeline.",
+          severity: "critical",
+        }).catch(() => false);
       }
 
       if (pending.length === 0) return;

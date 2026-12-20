@@ -2,7 +2,7 @@
   {
     "id": "ingest-ee-directors",
     "issue": 856,
-    "reason": "Waits for RIK to answer; see #856.",
-    "expires": "2026-12-11"
+    "reason": "Waits for RIK to answer; see #856. The access request to RIK (OUTBOX rik-open-data-403) has not been sent yet. Renewed 2026-12-20.",
+    "expires": "2027-01-31"
   }
 ]

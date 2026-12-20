@@ -40,6 +40,9 @@ let _running = false;
 
 // ─── Main entry point ───────────────────────────────────────────────────────
 
+/** Tier-1 invariant findings page a person at most this often per finding. */
+const INVARIANT_PAGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
 export async function runInvariantChecks(): Promise<void> {
   const start = Date.now();
   const runId = randomUUID();
@@ -527,6 +530,7 @@ export async function checkAlgorithmicCorrectnessFloor(
   if (algorithmicCaps.length === 0) return { alerts: 0, checked: 0 };
 
   let alerts = 0;
+  const violations: string[] = [];
 
   for (const cap of algorithmicCaps) {
     const recentResults = await db.execute(sql`
@@ -649,6 +653,7 @@ export async function checkAlgorithmicCorrectnessFloor(
         },
       );
       alerts++;
+      violations.push(`${cap.slug} (${correctnessRate}%)`);
 
       await logHealthEvent({
         eventType: "invariant_violation",
@@ -675,6 +680,19 @@ export async function checkAlgorithmicCorrectnessFloor(
     }
   }
 
+  // Until 2026-12-20 this tier-1 finding was only logged and written to
+  // health_monitor_events; it now reaches a person, once a day at most.
+  if (violations.length > 0) {
+    await alertOnce("invariant-correctness-floor", INVARIANT_PAGE_COOLDOWN_MS, {
+      subject: `${violations.length} algorithmic capability(ies) below the ${CORRECTNESS_FLOOR}% correctness floor`,
+      body:
+        `${violations.join(", ")}. Over the last ${ROLLING_WINDOW_HOURS} hours these capabilities failed ` +
+        `tests that the provider's health does not explain, so the cause is likely in Strale's code or ` +
+        `fixtures. Details are in health_monitor_events (event_type invariant_violation).`,
+      severity: "critical",
+    });
+  }
+
   return { alerts, checked: algorithmicCaps.length };
 }
 
@@ -684,7 +702,7 @@ export async function checkAlgorithmicCorrectnessFloor(
 // (onCapabilityDeactivated) prevent new broken states, but this check catches
 // anything that slipped through or was caused by direct DB changes.
 
-async function checkBrokenSolutions(): Promise<{ alerts: number; checked: number }> {
+export async function checkBrokenSolutions(): Promise<{ alerts: number; checked: number }> {
   const db = getDb();
 
   const brokenRows = await db.execute(sql`
@@ -763,6 +781,17 @@ async function checkBrokenSolutions(): Promise<{ alerts: number; checked: number
       { solution_slug: solutionSlug, broken_steps: stepDescriptions },
     );
   }
+
+  // A bundle customers can buy with a missing or inactive step: page a person
+  // (once a day at most) rather than only logging it.
+  await alertOnce("invariant-broken-solutions", INVARIANT_PAGE_COOLDOWN_MS, {
+    subject: `${bySolution.size} active solution(s) have missing or inactive steps`,
+    body:
+      [...bySolution].map(([slug, { brokenSteps }]) =>
+        `${slug}: ${brokenSteps.map((s) => `${s.slug} (${s.status})`).join(", ")}`).join("\n") +
+      `\n\nDeactivate each solution or repair its steps.`,
+    severity: "critical",
+  });
 
   return { alerts, checked: 1 };
 }

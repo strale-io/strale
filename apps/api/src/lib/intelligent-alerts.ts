@@ -45,8 +45,43 @@ const pendingAlerts = new Map<string, PendingAlert>();
 const COOLDOWN_MS = 60 * 60 * 1000; // 60 minutes
 const alertCooldowns = new Map<string, { sentAt: number; lastState: "healthy" | "unhealthy" }>();
 
-function isInCooldown(key: string, newState: "healthy" | "unhealthy"): boolean {
-  const cooldown = alertCooldowns.get(key);
+// The cooldown is also written to health_monitor_events so a deploy or
+// restart (which empties the Map) does not re-page an outage that was just
+// emailed. Until 2026-12-20 it lived only in memory.
+const COOLDOWN_EVENT = "situation_alert_cooldown";
+
+async function readPersistedCooldown(
+  key: string,
+): Promise<{ sentAt: number; lastState: "healthy" | "unhealthy" } | undefined> {
+  try {
+    const { getDb } = await import("../db/index.js");
+    const rows = rowsOf(await getDb().execute(sql`
+      SELECT details->>'state' AS state, created_at
+        FROM health_monitor_events
+       WHERE event_type = ${COOLDOWN_EVENT}
+         AND details->>'alert_key' = ${key}
+         AND created_at > now() - make_interval(secs => ${Math.round(COOLDOWN_MS / 1000)})
+       ORDER BY created_at DESC
+       LIMIT 1
+    `));
+    const row = rows[0];
+    if (!row) return undefined;
+    const sentAt = new Date(String(row.created_at)).getTime();
+    if (!Number.isFinite(sentAt)) return undefined;
+    return { sentAt, lastState: row.state === "healthy" ? "healthy" : "unhealthy" };
+  } catch (err) {
+    // Fail open: a duplicate page beats a silent one.
+    logError("situation-cooldown-read-failed", err, { alert_key: key });
+    return undefined;
+  }
+}
+
+async function isInCooldown(key: string, newState: "healthy" | "unhealthy"): Promise<boolean> {
+  let cooldown = alertCooldowns.get(key);
+  if (!cooldown) {
+    cooldown = await readPersistedCooldown(key);
+    if (cooldown) alertCooldowns.set(key, cooldown);
+  }
   if (!cooldown) return false;
   const elapsed = Date.now() - cooldown.sentAt;
   if (elapsed >= COOLDOWN_MS) return false; // Cooldown expired
@@ -66,8 +101,18 @@ function isInCooldown(key: string, newState: "healthy" | "unhealthy"): boolean {
   return true;
 }
 
-function recordCooldown(key: string, state: "healthy" | "unhealthy"): void {
+async function recordCooldown(key: string, state: "healthy" | "unhealthy"): Promise<void> {
   alertCooldowns.set(key, { sentAt: Date.now(), lastState: state });
+  try {
+    const { getDb } = await import("../db/index.js");
+    await getDb().execute(sql`
+      INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)
+      VALUES (${COOLDOWN_EVENT}, NULL, 0, ${`situation alert cooldown: ${key} ${state}`},
+              ${JSON.stringify({ alert_key: key, state })}::jsonb)
+    `);
+  } catch (err) {
+    logError("situation-cooldown-record-failed", err, { alert_key: key });
+  }
 }
 
 /** Get pending alert for a key (for testing/debugging). */
@@ -112,23 +157,17 @@ export async function evaluateAndAlert(assessment: SituationAssessment): Promise
 
   // Customer traffic failing → immediate alert (skip buffer)
   if (assessment.impact.customersAffected) {
-    await sendAssessmentEmail(assessment);
-    await logSituationAssessment(assessment, true, false, null);
-    return { alertSent: true, alertSuppressed: false, suppressionReason: null };
+    return deliver(assessment);
   }
 
   // Scheduler stale is always critical — skip buffer
   if (assessment.trigger === "scheduler_stale") {
-    await sendAssessmentEmail(assessment);
-    await logSituationAssessment(assessment, true, false, null);
-    return { alertSent: true, alertSuppressed: false, suppressionReason: null };
+    return deliver(assessment);
   }
 
   // Mass test failure — alert if severity >= warning
   if (assessment.trigger === "mass_test_failure" && assessment.impact.severity !== "info") {
-    await sendAssessmentEmail(assessment);
-    await logSituationAssessment(assessment, true, false, null);
-    return { alertSent: true, alertSuppressed: false, suppressionReason: null };
+    return deliver(assessment);
   }
 
   // For probe failures — suppress on first occurrence
@@ -138,15 +177,25 @@ export async function evaluateAndAlert(assessment: SituationAssessment): Promise
 
   // Probe with severity >= warning and confirmed (failCount >= 2 from assessment)
   if (assessment.impact.severity === "warning" || assessment.impact.severity === "critical") {
-    await sendAssessmentEmail(assessment);
-    await logSituationAssessment(assessment, true, false, null);
-    return { alertSent: true, alertSuppressed: false, suppressionReason: null };
+    return deliver(assessment);
   }
 
   // Default: suppress, log
   const reason = "Below alert threshold (first occurrence, no customer impact)";
   await logSituationAssessment(assessment, false, true, reason);
   return { alertSent: false, alertSuppressed: true, suppressionReason: reason };
+}
+
+/** Send the email and record what actually happened, not what was intended. */
+async function deliver(assessment: SituationAssessment): Promise<{
+  alertSent: boolean;
+  alertSuppressed: boolean;
+  suppressionReason: string | null;
+}> {
+  const sent = await sendAssessmentEmail(assessment);
+  const reason = sent ? null : "Email not delivered (not configured or send failed)";
+  await logSituationAssessment(assessment, sent, false, reason);
+  return { alertSent: sent, alertSuppressed: false, suppressionReason: reason };
 }
 
 // ─── Dependency probe handler (with pending buffer) ────────────────────────
@@ -186,14 +235,14 @@ export async function handleDependencyProbeResult(
 
       if (!pending.alerted) {
         // Confirmed: customer impact check is already in the assessment
-        if (isInCooldown(key, "unhealthy")) {
+        if (await isInCooldown(key, "unhealthy")) {
           // Cooldown active — skip alert but still mark as confirmed
           pending.alerted = false;
         } else {
           const result = await evaluateAndAlert(assessment);
           if (result.alertSent) {
             pending.alerted = true;
-            recordCooldown(key, "unhealthy");
+            await recordCooldown(key, "unhealthy");
           }
         }
       }
@@ -204,9 +253,9 @@ export async function handleDependencyProbeResult(
     if (pending) {
       if (pending.alerted || pending.probeCount >= 2) {
         // Was a confirmed outage — send recovery notification (with cooldown)
-        if (!isInCooldown(key, "healthy")) {
+        if (!(await isInCooldown(key, "healthy"))) {
           await sendRecoveryEmail(dependency, pending);
-          recordCooldown(key, "healthy");
+          await recordCooldown(key, "healthy");
         } else {
           log.info({ label: "situation-recovery-suppressed", dependency }, "situation-recovery-suppressed");
         }
@@ -262,7 +311,7 @@ async function handleExternalProbeResult(
       // its recovery cannot flap — and the cooldown the escalation just set
       // would otherwise swallow the close of an outage that ends within 60 min.
       await sendRecoveryEmail(dependency, pending);
-      recordCooldown(key, "healthy");
+      await recordCooldown(key, "healthy");
       return;
     }
     await logSituationAssessment(
@@ -302,17 +351,19 @@ async function handleExternalProbeResult(
 
   const paidFailures = await countPaidCustomerFailures(dependency, pending.firstSeenAt);
   if (paidFailures === 0 && !assessment.impact.customersAffected) return;
-  if (isInCooldown(key, "unhealthy")) return;
+  if (await isInCooldown(key, "unhealthy")) return;
   if (await alreadyEscalatedThisOutage(dependency)) {
     pending.alerted = true;
     return;
   }
 
   const escalated = escalateAssessment(dependency, assessment, pending.firstSeenAt, downMs, paidFailures);
-  await sendAssessmentEmail(escalated);
-  await logSituationAssessment(escalated, true, false, null);
+  const sent = await sendAssessmentEmail(escalated);
+  await logSituationAssessment(escalated, sent, false, sent ? null : "Email not delivered (not configured or send failed)");
+  // An undelivered escalation is retried at the next recheck, not marked done.
+  if (!sent) return;
   pending.alerted = true;
-  recordCooldown(key, "unhealthy");
+  await recordCooldown(key, "unhealthy");
 }
 
 function escalateAssessment(
@@ -498,7 +549,7 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-async function sendAssessmentEmail(assessment: SituationAssessment): Promise<void> {
+async function sendAssessmentEmail(assessment: SituationAssessment): Promise<boolean> {
   const triggerDep = assessment.trigger.replace(/_probe_failed$/, "").replace(/_/g, " ");
   const meta = DEPENDENCY_CONTEXT[triggerDep.replace(/ /g, "_")] ?? DEPENDENCY_CONTEXT[assessment.trigger.split("_")[0]];
 
@@ -572,12 +623,14 @@ async function sendAssessmentEmail(assessment: SituationAssessment): Promise<voi
     const { sendDigestEmail, isEmailConfigured } = await import("./digest-sender.js");
     if (!isEmailConfigured()) {
       logWarn("situation-email-not-configured", "email not configured; alert suppressed");
-      return;
+      return false;
     }
     await sendDigestEmail(formatPlainTextEmail(subject, body), subject);
     log.info({ label: "situation-alert-email-sent", trigger: assessment.trigger }, "situation-alert-email-sent");
+    return true;
   } catch (err) {
     logError("situation-alert-email-failed", err, { trigger: assessment.trigger });
+    return false;
   }
 }
 
