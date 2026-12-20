@@ -1,21 +1,93 @@
-
+import { and, eq } from "drizzle-orm";
+import { getDb } from "../../db/index.js";
+import { capabilities, solutions } from "../../db/schema.js";
+import { logWarn } from "../log.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
+/**
+ * Prices come from the live catalogue, never from this file. Until 2026-12-20
+ * each example carried a price literal; 18 of 30 had drifted (sanctions-check
+ * advertised at €0.02 against a €0.20 list price) and four named tools that
+ * were no longer listed. An example whose tool is not listed now is dropped.
+ */
+type Example = { slug: string; description: string };
+export type PricedExample = Example & { price_cents: number; price: string };
+export type UpgradePrices = ReadonlyMap<string, number>;
+
+const PRICE_TTL_MS = 10 * 60 * 1000;
+let priceCache: { at: number; prices: UpgradePrices } | null = null;
+const PRICE_RETRY_MS = 60 * 1000;
+let priceFailedAt: number | null = null;
+let priceLoad: Promise<UpgradePrices | null> | null = null;
+
+/**
+ * slug -> list price in cents for every listed capability and active
+ * solution, cached for ten minutes. Returns the last good map (or null) when
+ * the database is unreachable, so a free call never fails on its advice.
+ */
+export async function getUpgradePrices(now: () => number = Date.now): Promise<UpgradePrices | null> {
+  if (priceCache && now() - priceCache.at < PRICE_TTL_MS) return priceCache.prices;
+  // A failed load is not retried for a minute, so an unreachable database
+  // does not slow every free call, and concurrent callers share one load.
+  if (priceFailedAt != null && now() - priceFailedAt < PRICE_RETRY_MS) return priceCache?.prices ?? null;
+  priceLoad ??= loadUpgradePrices(now).finally(() => { priceLoad = null; });
+  return priceLoad;
+}
+
+async function loadUpgradePrices(now: () => number): Promise<UpgradePrices | null> {
+  try {
+    const db = getDb();
+    const [caps, sols] = await Promise.all([
+      db.select({ slug: capabilities.slug, priceCents: capabilities.priceCents })
+        .from(capabilities)
+        .where(and(eq(capabilities.isActive, true), eq(capabilities.visible, true))),
+      db.select({ slug: solutions.slug, priceCents: solutions.priceCents })
+        .from(solutions)
+        .where(eq(solutions.isActive, true)),
+    ]);
+    const prices = new Map<string, number>();
+    for (const r of [...caps, ...sols]) prices.set(r.slug, r.priceCents);
+    priceCache = { at: now(), prices };
+    priceFailedAt = null;
+    return prices;
+  } catch (err) {
+    priceFailedAt = now();
+    logWarn("upgrade-prices-unavailable", err instanceof Error ? err.message : String(err));
+    return priceCache?.prices ?? null;
+  }
+}
+
+/** Test hook: forget the cached prices. */
+export function resetUpgradePricesForTest(): void {
+  priceCache = null;
+  priceFailedAt = null;
+  priceLoad = null;
+}
+
+function priced(examples: Example[], prices: UpgradePrices | null): PricedExample[] {
+  if (!prices) return [];
+  return examples.flatMap((e) => {
+    const cents = prices.get(e.slug);
+    if (cents == null) return [];
+    return [{ ...e, price_cents: cents, price: `€${(cents / 100).toFixed(2)}` }];
+  });
+}
+
 // ── Contextual upgrade block for free-tier responses ──────────────────────────
 
-const FALLBACK_EXAMPLES: Record<string, Array<{ slug: string; description: string; price: string }>> = {
-  "url-to-markdown":  [{ slug: "web-extract", description: "Extract structured data from any web page", price: "€0.05" }, { slug: "meta-extract", description: "Extract Open Graph, title, and structured data", price: "€0.02" }, { slug: "screenshot-url", description: "Take a screenshot of any web page", price: "€0.10" }],
-  "email-validate":   [{ slug: "domain-reputation", description: "Assess domain trust and reputation signals", price: "€0.05" }, { slug: "mx-lookup", description: "Mail server lookup for deliverability", price: "€0.02" }, { slug: "pep-check", description: "Screen against politically exposed persons lists", price: "€0.15" }],
-  "iban-validate":    [{ slug: "vat-validate", description: "Validate EU VAT numbers via VIES", price: "€0.02" }, { slug: "swift-validate", description: "Validate SWIFT/BIC codes", price: "€0.02" }, { slug: "sanctions-check", description: "Screen against global sanctions lists", price: "€0.02" }],
-  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs", price: "€0.05" }, { slug: "ssl-check", description: "SSL certificate validity and details", price: "€0.02" }, { slug: "domain-reputation", description: "Domain trust signals and reputation", price: "€0.05" }],
-  "json-repair":      [{ slug: "json-schema-validate", description: "Validate JSON against a schema", price: "€0.02" }, { slug: "xml-to-json", description: "Convert XML to structured JSON", price: "€0.02" }, { slug: "csv-to-json", description: "Parse CSV to JSON array", price: "€0.02" }],
+const FALLBACK_EXAMPLES: Record<string, Example[]> = {
+  "url-to-markdown":  [{ slug: "web-extract", description: "Extract structured data from any web page" }, { slug: "meta-extract", description: "Extract Open Graph, title, and structured data" }, { slug: "screenshot-url", description: "Take a screenshot of any web page" }],
+  "email-validate":   [{ slug: "domain-reputation", description: "Assess domain trust and reputation signals" }, { slug: "mx-lookup", description: "Mail server lookup for deliverability" }, { slug: "pep-check", description: "Screen against politically exposed persons lists" }],
+  "iban-validate":    [{ slug: "vat-validate", description: "Validate EU VAT numbers via VIES" }, { slug: "swift-validate", description: "Validate SWIFT/BIC codes" }, { slug: "sanctions-check", description: "Screen against global sanctions lists" }],
+  "dns-lookup":       [{ slug: "whois-lookup", description: "WHOIS registration data for domains under common TLDs" }, { slug: "ssl-check", description: "SSL certificate validity and details" }, { slug: "domain-reputation", description: "Domain trust signals and reputation" }],
+  "json-repair":      [{ slug: "json-schema-validate", description: "Validate JSON against a schema" }, { slug: "xml-to-json", description: "Convert XML to structured JSON" }, { slug: "csv-to-json", description: "Parse CSV to JSON array" }],
 };
 
 const DEFAULT_EXAMPLES = [
-  { slug: "sanctions-check", description: "Screen against global sanctions lists", price: "€0.02" },
-  { slug: "swedish-company-data", description: "Company data from Bolagsverket", price: "€0.05" },
-  { slug: "package-security-audit", description: "CVE + license + scorecard audit for npm/PyPI", price: "€0.15" },
+  { slug: "sanctions-check", description: "Screen against global sanctions lists" },
+  { slug: "swedish-company-data", description: "Company data from Bolagsverket" },
+  { slug: "package-security-audit", description: "CVE + license + scorecard audit for npm/PyPI" },
 ];
 
 /**
@@ -23,7 +95,7 @@ const DEFAULT_EXAMPLES = [
  * A user extracting a bank's privacy policy is more likely to want compliance
  * tools than generic web scraping upgrades.
  */
-export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string, unknown>, output?: Record<string, unknown>) {
+export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string, unknown>, output?: Record<string, unknown>, prices: UpgradePrices | null = null) {
   const nudge = inferContextualNudge(capabilitySlug, input, output);
   return {
     message: nudge?.message ?? "You're using a free capability. Create an account to access paid tools; trial credits are available where eligible.",
@@ -34,14 +106,14 @@ export function buildUpgradeBlock(capabilitySlug: string, input?: Record<string,
       body: { email: "your-agent@yourdomain.com" },
       description: "Create an account programmatically with trial credits where eligible.",
     },
-    paid_examples: nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES,
+    paid_examples: priced(nudge?.examples ?? FALLBACK_EXAMPLES[capabilitySlug] ?? DEFAULT_EXAMPLES, prices),
     x402_note: "Or pay per call with USDC on Base — no signup needed. Try: GET https://api.strale.io/x402/catalog",
   };
 }
 
 interface Nudge {
   message: string;
-  examples: Array<{ slug: string; description: string; price: string }>;
+  examples: Example[];
 }
 
 function inferContextualNudge(
@@ -65,9 +137,9 @@ function inferContextualNudge(
       return {
         message: "Analyzing legal/compliance content? Strale has purpose-built compliance capabilities.",
         examples: [
-          { slug: "gdpr-website-check", description: "Automated GDPR compliance audit for any website", price: "€0.15" },
-          { slug: "privacy-policy-analyze", description: "AI-powered privacy policy risk analysis", price: "€0.15" },
-          { slug: "cookie-scan", description: "Scan a website for tracking cookies and consent issues", price: "€0.15" },
+          { slug: "gdpr-website-check", description: "Automated GDPR compliance audit for any website" },
+          { slug: "privacy-policy-analyze", description: "AI-powered privacy policy risk analysis" },
+          { slug: "cookie-scan", description: "Scan a website for tracking cookies and consent issues" },
         ],
       };
     }
@@ -77,9 +149,9 @@ function inferContextualNudge(
       return {
         message: "Researching a financial institution? Get structured compliance data instead of scraping.",
         examples: [
-          { slug: "sanctions-check", description: "Screen against global sanctions lists", price: "€0.02" },
-          { slug: "lei-lookup", description: "Legal Entity Identifier lookup via GLEIF", price: "€0.05" },
-          { slug: "kyb-essentials-uk", description: "Full company verification (UK)", price: "€1.50" },
+          { slug: "sanctions-check", description: "Screen against global sanctions lists" },
+          { slug: "lei-lookup", description: "Legal Entity Identifier lookup via GLEIF" },
+          { slug: "kyb-essentials-uk", description: "Full company verification (UK)" },
         ],
       };
     }
@@ -89,9 +161,9 @@ function inferContextualNudge(
       return {
         message: "Researching a company? Get structured company data from official registries.",
         examples: [
-          { slug: "uk-company-data", description: "Companies House data for UK entities", price: "€0.05" },
-          { slug: "company-enrich", description: "AI-powered company profile enrichment", price: "€0.15" },
-          { slug: "beneficial-ownership-lookup", description: "UK beneficial ownership (PSC) lookup", price: "€0.25" },
+          { slug: "uk-company-data", description: "Companies House data for UK entities" },
+          { slug: "company-enrich", description: "AI-powered company profile enrichment" },
+          { slug: "beneficial-ownership-lookup", description: "UK beneficial ownership (PSC) lookup" },
         ],
       };
     }
@@ -101,9 +173,9 @@ function inferContextualNudge(
       return {
         message: "Researching a crypto project? Get structured due diligence data.",
         examples: [
-          { slug: "smart-contract-audit-check", description: "Check if a contract has been audited", price: "€0.05" },
-          { slug: "token-info", description: "Token metadata and market data", price: "€0.05" },
-          { slug: "ens-resolve", description: "Resolve ENS names to addresses", price: "€0.02" },
+          { slug: "smart-contract-audit-check", description: "Check if a contract has been audited" },
+          { slug: "token-info", description: "Token metadata and market data" },
+          { slug: "ens-resolve", description: "Resolve ENS names to addresses" },
         ],
       };
     }
@@ -113,9 +185,9 @@ function inferContextualNudge(
       return {
         message: "Researching a product or store? Get structured e-commerce intelligence.",
         examples: [
-          { slug: "trustpilot-score", description: "Trustpilot rating and review summary", price: "€0.15" },
-          { slug: "domain-reputation", description: "Domain trust and reputation signals", price: "€0.05" },
-          { slug: "whois-lookup", description: "Domain registration and ownership data", price: "€0.05" },
+          { slug: "trustpilot-score", description: "Trustpilot rating and review summary" },
+          { slug: "domain-reputation", description: "Domain trust and reputation signals" },
+          { slug: "whois-lookup", description: "Domain registration and ownership data" },
         ],
       };
     }
@@ -125,9 +197,9 @@ function inferContextualNudge(
       return {
         message: "Analyzing a software project? Get structured security and quality data.",
         examples: [
-          { slug: "package-security-audit", description: "CVE + supply chain + license audit for npm/PyPI", price: "€0.15" },
-          { slug: "license-compatibility-check", description: "Check license compatibility for your stack", price: "€0.05" },
-          { slug: "github-repo-compare", description: "Compare GitHub repos by stars, activity, health", price: "€0.02" },
+          { slug: "package-security-audit", description: "CVE + supply chain + license audit for npm/PyPI" },
+          { slug: "license-compatibility-check", description: "Check license compatibility for your stack" },
+          { slug: "github-repo-compare", description: "Compare GitHub repos by stars, activity, health" },
         ],
       };
     }
@@ -140,9 +212,9 @@ function inferContextualNudge(
       return {
         message: `Validating a business email? Check the company behind ${domain} with structured registry data.`,
         examples: [
-          { slug: "domain-reputation", description: `Check reputation signals for ${domain}`, price: "€0.05" },
-          { slug: "whois-lookup", description: `Domain registration data for ${domain}`, price: "€0.05" },
-          { slug: "sanctions-check", description: "Screen the company against sanctions lists", price: "€0.02" },
+          { slug: "domain-reputation", description: `Check reputation signals for ${domain}` },
+          { slug: "whois-lookup", description: `Domain registration data for ${domain}` },
+          { slug: "sanctions-check", description: "Screen the company against sanctions lists" },
         ],
       };
     }
@@ -163,9 +235,9 @@ function inferContextualNudge(
       return {
         message: `Validating a ${name} IBAN? Run a full counterparty check on the account holder.`,
         examples: [
-          { slug: `kyb-essentials-${cc}`, description: `Quick company verification (${name})`, price: "€1.50" },
-          { slug: "sanctions-check", description: "Screen the account holder against sanctions lists", price: "€0.02" },
-          { slug: "vat-validate", description: "Validate the company's VAT number", price: "€0.02" },
+          { slug: `kyb-essentials-${cc}`, description: `Quick company verification (${name})` },
+          { slug: "sanctions-check", description: "Screen the account holder against sanctions lists" },
+          { slug: "vat-validate", description: "Validate the company's VAT number" },
         ],
       };
     }

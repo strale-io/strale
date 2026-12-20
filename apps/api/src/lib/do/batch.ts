@@ -206,7 +206,7 @@ export async function reserveBatch(params: {
       return { kind: "insufficient_balance" as const, balance: wallet?.balanceCents ?? 0, required: total };
     }
 
-    if (user.maxSpendPerHourCents) {
+    if (user.maxSpendPerHourCents != null) {
       const over = await spendCapWouldExceed(tx, user.id, total, user.maxSpendPerHourCents);
       if (over) {
         return { kind: "spend_cap_exceeded" as const, spent: over.spent, limit: user.maxSpendPerHourCents, required: total };

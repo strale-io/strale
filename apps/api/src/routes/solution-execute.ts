@@ -194,9 +194,11 @@ solutionExecuteRoute.post(
           };
         }
 
-        // Additional keys must also pass the existing account policy. Keep
-        // the primary solution path's behaviour unchanged.
-        if (c.get("apiKeyId") && user.maxSpendPerHourCents) {
+        // The account's hourly cap (DEC-21) applies to every key, the primary
+        // one included, as on every other rail. Until 2026-12-20 only
+        // additional keys were checked here, so a looping primary key could
+        // buy bundles past the cap. A cap of 0 means no paid spend at all.
+        if (user.maxSpendPerHourCents != null) {
           const cap = await spendCapWouldExceed(tx, user.id, sol.priceCents, user.maxSpendPerHourCents);
           if (cap) return { ok: false as const, policyError: apiError("spend_cap_exceeded",
             "Account hourly spend limit would be exceeded. Raise the account limit or wait for earlier spending to leave the hourly window.",
