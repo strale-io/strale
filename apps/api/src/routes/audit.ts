@@ -413,7 +413,7 @@ auditRoute.get("/:transactionId", async (c) => {
   const token = c.req.query("token");
   const expiresAtRaw = c.req.query("expires_at");
   if (!isTransactionId(transactionId)) {
-    return c.json(apiError("invalid_request", "Transaction id must be a UUID."), 400);
+    return c.json(apiError("invalid_request", "Transaction id must be a UUID.", { fix: "Use the transaction_id returned by POST /v1/do or listed by GET /v1/transactions." }), 400);
   }
 
   if (!token) {
