@@ -61,7 +61,7 @@ export function startAutoTopUp(): void {
     // Off on purpose only outside production. In production a missing key is a
     // fault: offers are live, so leaving the heartbeat unset lets /health/jobs
     // go stale and production-watch page (review of batch 0.6).
-    if (process.env.NODE_ENV !== "production") markJobNotStarted("auto-topup");
+    if ((process.env.NODE_ENV ?? "").toLowerCase() !== "production") markJobNotStarted("auto-topup");
     return;
   }
   setTimeout(() => {
