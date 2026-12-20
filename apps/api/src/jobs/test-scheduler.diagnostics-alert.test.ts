@@ -5,12 +5,22 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const alertOnce = vi.fn();
-vi.mock("../lib/alert-once.js", () => ({ alertOnce }));
+const { alertOnce, sendFails } = vi.hoisted(() => ({ alertOnce: vi.fn(), sendFails: { on: false } }));
+// A failing send is rejected by a plain function: vitest's spy wrapper reports a
+// rejection returned through vi.fn as a test failure even when the caller catches it.
+vi.mock("../lib/alert-once.js", () => ({
+  alertOnce: (...args: unknown[]) => {
+    const result = alertOnce(...args);
+    return sendFails.on ? Promise.reject(new Error("mail down")) : result;
+  },
+}));
 
 const report = { failed: 2, passed: 5, checksRun: 7, criticalFindings: ["a: FAILED", "b: FAILED"] };
 
-beforeEach(() => alertOnce.mockReset());
+beforeEach(() => {
+  alertOnce.mockReset();
+  sendFails.on = false;
+});
 
 describe("diagnostic findings reach a person", () => {
   it("sends one deduplicated warning naming every finding", async () => {
@@ -29,6 +39,14 @@ describe("diagnostic findings reach a person", () => {
 
   it("does not throw when the alert is not sent", async () => {
     alertOnce.mockResolvedValue(false);
+    const { reportDiagnosticFindings } = await import("./test-scheduler.js");
+    await expect(reportDiagnosticFindings(report)).resolves.toBeUndefined();
+    expect(alertOnce).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not throw when sending the alert fails", async () => {
+    // Review of batch 0.6: covers the .catch, which a resolved mock never reaches.
+    sendFails.on = true;
     const { reportDiagnosticFindings } = await import("./test-scheduler.js");
     await expect(reportDiagnosticFindings(report)).resolves.toBeUndefined();
     expect(alertOnce).toHaveBeenCalledTimes(1);

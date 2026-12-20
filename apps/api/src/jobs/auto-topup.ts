@@ -58,7 +58,10 @@ export function startAutoTopUp(): void {
   }
   if (!process.env.STRIPE_SECRET_KEY) {
     log.warn({ label: "auto-topup-not-started" }, "auto-topup-not-started: STRIPE_SECRET_KEY unset");
-    markJobNotStarted("auto-topup");
+    // Off on purpose only outside production. In production a missing key is a
+    // fault: offers are live, so leaving the heartbeat unset lets /health/jobs
+    // go stale and production-watch page (review of batch 0.6).
+    if (process.env.NODE_ENV !== "production") markJobNotStarted("auto-topup");
     return;
   }
   setTimeout(() => {

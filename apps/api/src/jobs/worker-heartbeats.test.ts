@@ -85,6 +85,21 @@ describe("auto top-up heartbeat", () => {
     expect(markJobNotStarted).toHaveBeenCalledWith("auto-topup");
   });
 
+  it("stays unmarked, so it goes stale and pages, when production has no Stripe key", async () => {
+    // Review of batch 0.6: a key dropped from Railway must not read as green.
+    delete process.env.STRIPE_SECRET_KEY;
+    vi.stubEnv("NODE_ENV", "production");
+    try {
+      const { startAutoTopUp } = await import("./auto-topup.js");
+      startAutoTopUp();
+      await vi.advanceTimersByTimeAsync(46_000);
+      expect(markJobNotStarted).not.toHaveBeenCalled();
+      expect(markJobSuccess).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not report itself off when it starts", async () => {
     const { startAutoTopUp } = await import("./auto-topup.js");
     startAutoTopUp();
