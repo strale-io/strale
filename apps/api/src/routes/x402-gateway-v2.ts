@@ -55,7 +55,7 @@ import { discoverySchema, exampleFailure, getDiscoveryMetadata, publishedInputEx
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
 import { extractClientMeta, recordDiscoveryHit, hashX402Payer } from "../lib/attribution.js";
-import { rateLimitByIp } from "../lib/rate-limit.js";
+import { markVerifiedX402Payer, rateLimitByIp } from "../lib/rate-limit.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import { executeSolution, stepsThatRan } from "../lib/solution-executor.js";
@@ -1304,6 +1304,8 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       return c.json(failBody, 402);
     }
     verified = verification.verified;
+    // A verified payment lifts this caller to the x402 rail's payer ceiling.
+    markVerifiedX402Payer(c);
 
     // Cert-audit C9: replay dedup. If this payment authorization was already
     // processed and recorded, return the cached row instead of re-running.
@@ -1694,6 +1696,8 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       return c.json(failBody, 402);
     }
     verified = verification.verified;
+    // A verified payment lifts this caller to the x402 rail's payer ceiling.
+    markVerifiedX402Payer(c);
 
     // Cert-audit C9: replay dedup. Same logic as the solutions handler —
     // if this payment authorization already produced a recorded transaction,

@@ -7,7 +7,7 @@ import { MAX_DECODED_DOCUMENT_BYTES } from "./lib/resource-limits.js";
 import { HTTPException } from "hono/http-exception";
 import { versionMiddleware } from "./lib/versioning.js";
 import { apiError } from "./lib/errors.js";
-import { rateLimitByIp } from "./lib/rate-limit.js";
+import { rateLimitByIp, rateLimitX402Rail } from "./lib/rate-limit.js";
 import { clientIpOrNull } from "./lib/client-ip.js";
 import { rateLimitByIpDb } from "./lib/db-rate-limit.js";
 import { adminOnly } from "./lib/admin-auth.js";
@@ -290,8 +290,13 @@ app.use("/x402/*", publicCors);
 // /x402/catalog is excluded: it is a cheap cached read that already declares
 // its own, higher, 120/min limit at the handler. Wrapping it here would
 // silently cut its documented capacity in half.
+//
+// A caller whose payment the facilitator verified in the last 15 minutes gets
+// 300/min instead of 60: every x402 call is two requests (challenge, then paid
+// retry), and 60/min turned away our largest paying agent 1,838 times in the
+// week to 2026-12-20. Junk headers never verify, so they stay at 60/min.
 const x402CatalogPath = /^\/x402\/catalog\/?$/;
-const x402RailLimiter = rateLimitByIp(60, 60_000);
+const x402RailLimiter = rateLimitX402Rail(60, 300, 60_000);
 app.use("/x402/*", async (c, next) => {
   if (x402CatalogPath.test(c.req.path)) return next();
   return x402RailLimiter(c, next);
