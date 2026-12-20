@@ -21,7 +21,7 @@ vi.mock("../db/index.js", async () => {
   };
   return { getDb: () => db };
 });
-vi.mock("../lib/rate-limit.js", () => ({ rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next() }));
+vi.mock("../lib/rate-limit.js", () => ({ markVerifiedX402Payer: () => {}, rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next() }));
 vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/x402-gateway.js")>(),
   isX402Configured: () => true,
