@@ -126,4 +126,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0155_publishCzVatAndDomainReputationText: { policy: "once", reason: "one statement per capability publishes the approved output_schema and limitation rows, each part guarded so a second run matches nothing; a re-run must not undo a later edit" },
   runMigration0156_narrowSolutionComplianceCoverage: { policy: "once", reason: "two guarded UPDATEs of solutions.compliance_coverage, each matching the exact text it removes or replaces; a re-run must not undo a later edit" },
   runMigration0157_delistTestSolution: { policy: "once", reason: "one UPDATE guarded on the exact scaffolding slug, name and description, the row still active and having no steps; a re-run must not undo a later relisting" },
+  runMigration0158_autoTopupSettings: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS and one CREATE INDEX IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
 };

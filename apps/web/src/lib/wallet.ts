@@ -7,7 +7,7 @@ export interface WalletBalance {
   currency: string;
 }
 
-export type WalletTransactionType = "top_up" | "purchase" | "trial_credit" | "refund";
+export type WalletTransactionType = "top_up" | "top_up_bonus" | "purchase" | "trial_credit" | "refund";
 
 export interface WalletTransaction {
   id: string;
@@ -42,13 +42,54 @@ export function friendlyError(body: ApiErrorBody | null, fallback: string): stri
 
 export const TRANSACTION_LABEL: Record<WalletTransactionType, string> = {
   top_up: "Top-up",
+  top_up_bonus: "Top-up bonus",
   purchase: "Purchase",
   trial_credit: "Trial credit",
   refund: "Refund",
 };
 
 export function isCredit(type: WalletTransactionType): boolean {
-  return type === "top_up" || type === "trial_credit" || type === "refund";
+  return type === "top_up" || type === "top_up_bonus" || type === "trial_credit" || type === "refund";
+}
+
+export interface BonusTier {
+  min_cents: number;
+  percent: number;
+}
+
+/** The bonus a top-up earns, rounded down: the API's rule (apps/api/src/lib/topup-bonus.ts). Tiers highest first. */
+export function bonusFor(cents: number | null, tiers: readonly BonusTier[]): number {
+  if (cents === null || !Number.isSafeInteger(cents) || cents <= 0) return 0;
+  const tier = tiers.find((t) => cents >= t.min_cents);
+  return tier ? Math.floor((cents * tier.percent) / 100) : 0;
+}
+
+/** Thresholds offered for auto top-up, in EUR cents; €10 is selected first. */
+export const AUTO_TOPUP_THRESHOLDS_CENTS = [500, 1000, 2500, 5000];
+export const DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS = 1000;
+
+/** The `auto_topup` part of POST /v1/wallet/topup: refill by the amount being paid now. */
+export function autoTopUpRequest(enabled: boolean, thresholdCents: number, amountCents: number): { auto_topup?: { threshold_cents: number; amount_cents: number } } {
+  return enabled ? { auto_topup: { threshold_cents: thresholdCents, amount_cents: amountCents } } : {};
+}
+
+export interface AutoTopUpStatus {
+  enabled: boolean;
+  threshold_cents: number | null;
+  amount_cents: number | null;
+  card: { brand: string | null; last4: string | null } | null;
+  last_status: string | null;
+  last_error: string | null;
+}
+
+/** One line for the page: what auto top-up will do, or why it stopped. */
+export function autoTopUpSummary(st: AutoTopUpStatus): string {
+  if (st.enabled && st.card && st.threshold_cents !== null && st.amount_cents !== null) {
+    const card = st.card.last4 ? `the card ending ${st.card.last4}` : "your saved card";
+    return `On: when your balance falls below ${centsToEur(st.threshold_cents)}, ${card} is charged ${centsToEur(st.amount_cents)}.`;
+  }
+  if (st.last_status === "failed") return "Off: the last charge was declined, so auto top-up switched itself off. Top up below to save a card again.";
+  return "Off.";
 }
 
 // Validate the raw string before rounding: Math.round(euros * 100) always yields an integer,

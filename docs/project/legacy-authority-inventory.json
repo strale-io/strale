@@ -377,6 +377,8 @@
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
         "apps/api/src/lib/attribution.ts",
+        "apps/api/src/lib/auto-topup.ts",
+        "apps/api/src/lib/pricing-constants.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",

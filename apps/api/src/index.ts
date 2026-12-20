@@ -300,6 +300,11 @@ async function main() {
   const { startAsyncJobs } = await import("./jobs/async-jobs.js");
   startAsyncJobs();
 
+  // Growth bet 1: auto top-up charges on a 60s tick. A no-op until the
+  // launch switch TOPUP_OFFERS_LIVE is on.
+  const { startAutoTopUp } = await import("./jobs/auto-topup.js");
+  startAutoTopUp();
+
   // Monthly REINDEX CONCURRENTLY on `transactions` — prevents B-tree
   // bloat drift that caused the 2026-04-16 outage. Uses the dedicated-
   // connection advisory-lock pattern because REINDEX CONCURRENTLY can't

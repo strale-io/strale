@@ -1,0 +1,59 @@
+/**
+ * Auto top-up charger (lib/auto-topup.ts). A 60s tick: first re-read charges
+ * Stripe left in `processing`, then claim and charge accounts whose balance is
+ * below their threshold.
+ *
+ * Starts only when the launch switch is on (TOPUP_OFFERS_LIVE) and Stripe is
+ * configured. Replicas are kept apart by the claim's SKIP LOCKED and lease;
+ * double charges are prevented by the Stripe idempotency key, not by this
+ * loop (see lib/auto-topup.ts).
+ */
+import { getDb } from "../db/index.js";
+import { claimCharges, chargeClaimed, reconcilePending } from "../lib/auto-topup.js";
+import { log, logError } from "../lib/log.js";
+import { getStripe } from "../lib/stripe.js";
+import { topUpOffersLive } from "../lib/topup-bonus.js";
+
+const TICK_INTERVAL_MS = 60_000;
+const STARTUP_DELAY_MS = 45_000;
+
+export async function runAutoTopUpTickOnce(): Promise<{ settled: number; outcomes: Record<string, number> }> {
+  const db = getDb();
+  const stripe = getStripe();
+  const settled = await reconcilePending(db, stripe);
+  const claims = await claimCharges(db);
+  const outcomes: Record<string, number> = {};
+  for (const claim of claims) {
+    const outcome = await chargeClaimed(db, stripe, claim);
+    outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
+  }
+  if (settled > 0 || claims.length > 0) {
+    log.info({ label: "auto-topup-tick", settled, claimed: claims.length, outcomes }, "auto-topup-tick");
+  }
+  return { settled, outcomes };
+}
+
+let tickRunning = false;
+async function guardedTick(): Promise<void> {
+  if (tickRunning) return;
+  tickRunning = true;
+  try {
+    await runAutoTopUpTickOnce();
+  } catch (err) {
+    logError("auto-topup-tick-unhandled", err);
+  } finally {
+    tickRunning = false;
+  }
+}
+
+export function startAutoTopUp(): void {
+  if (!topUpOffersLive()) return;
+  if (!process.env.STRIPE_SECRET_KEY) {
+    log.warn({ label: "auto-topup-not-started" }, "auto-topup-not-started: STRIPE_SECRET_KEY unset");
+    return;
+  }
+  setTimeout(() => {
+    void guardedTick();
+    setInterval(() => void guardedTick(), TICK_INTERVAL_MS).unref();
+  }, STARTUP_DELAY_MS).unref();
+}

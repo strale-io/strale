@@ -141,6 +141,12 @@ export function isConnectorExcluded(slug: string, category?: string | null): boo
   return CONNECTOR_EXCLUDED_SLUGS.has(slug) || (category ?? "").toLowerCase() === "web3";
 }
 
+/** The page where a person tops up a wallet (apps/web/src/pages/topup.astro). */
+export const TOPUP_PAGE_URL = "https://strale.io/topup";
+
+/** POST /v1/do/batch takes at most this many inputs (apps/api/src/lib/do/batch.ts). */
+export const BATCH_MAX_ITEMS = 100;
+
 const CONNECT_ACCOUNT_FIX =
   "Connect your Strale account to this connector (Claude shows a Connect button), or add an API key from https://strale.io/signup.";
 
@@ -211,8 +217,10 @@ export async function stralePost<T>(
   path: string,
   body: Record<string, unknown>,
   opts: { baseUrl: string; apiKey: string; clientIp?: string; src?: string },
+  extraHeaders?: Record<string, string>,
 ): Promise<{ data: T; status: number }> {
   const headers: Record<string, string> = {
+    ...extraHeaders,
     "Content-Type": "application/json",
     Accept: "application/json",
     // Channel attribution: identifies the MCP rail on the API side.
@@ -528,7 +536,8 @@ export async function executeCapability(
     let errorText = `Error (${errorCode}): ${message}`;
     if (typeof details?.fix === "string" && details.fix.trim()) errorText += `\nFix: ${details.fix}`;
     if (isInsufficientBalance) {
-      errorText += `\n\nTop up your wallet at: ${publicOrigin(opts)}/v1/wallet/topup`;
+      // A page a person can open, not the API's POST endpoint.
+      errorText += `\n\nTop up your wallet at: ${TOPUP_PAGE_URL}`;
     }
     if (errorCode === "capability_unavailable" && details?.next_retry_at) {
       errorText += `\nCapability will be available again at: ${details.next_retry_at}`;
@@ -574,6 +583,67 @@ export async function executeCapability(
       },
     ],
   };
+}
+
+/**
+ * strale_execute_batch: one paid capability over many inputs through
+ * POST /v1/do/batch. The API validates, quotes, reserves and charges; this
+ * only forwards the request and shapes the answer for an agent.
+ */
+export async function executeBatch(
+  args: {
+    slug: string;
+    inputs: Record<string, unknown>[];
+    max_total_price_cents: number;
+    idempotency_key?: string;
+    dry_run?: boolean;
+  },
+  opts: StraleClientOptions,
+): Promise<ToolResult> {
+  const tool = "strale_execute_batch";
+  if (!opts.apiKey) {
+    emitFunnelEvent(opts, { type: "auth_rejected", tool, slug: args.slug });
+    return toolError(JSON.stringify({
+      error: "A batch needs an API key with a funded wallet.",
+      details: {
+        fix: "Reconnect with Authorization: Bearer sk_live_YOUR_KEY. If a human can complete a web form, https://strale.io/signup issues a key.",
+      },
+    }));
+  }
+
+  const { data, status } = await stralePost<Record<string, unknown>>(
+    "/v1/do/batch",
+    {
+      capability_slug: args.slug,
+      inputs: args.inputs,
+      max_total_price_cents: args.max_total_price_cents,
+      ...(args.dry_run ? { dry_run: true } : {}),
+    },
+    opts,
+    args.idempotency_key ? { "Idempotency-Key": args.idempotency_key } : undefined,
+  );
+
+  if (status === 429) emitFunnelEvent(opts, { type: "rate_limited", tool, slug: args.slug });
+
+  if (status >= 400) {
+    const errorCode = typeof data.error_code === "string" ? data.error_code : "unknown_error";
+    const message = typeof data.message === "string" ? data.message : "Unknown error";
+    const details = data.details as Record<string, unknown> | undefined;
+    if (errorCode === "insufficient_balance") {
+      emitFunnelEvent(opts, { type: "payment_rejected", tool, slug: args.slug, detail: errorCode });
+    } else if (status === 401 || errorCode === "unauthorized" || errorCode === "invalid_api_key") {
+      emitFunnelEvent(opts, { type: "auth_rejected", tool, slug: args.slug, detail: errorCode });
+    }
+    let errorText = `Error (${errorCode}): ${message}`;
+    if (typeof details?.fix === "string" && details.fix.trim()) errorText += `\nFix: ${details.fix}`;
+    if (errorCode === "insufficient_balance") errorText += `\n\nTop up your wallet at: ${TOPUP_PAGE_URL}`;
+    if (details) errorText += `\nDetails: ${JSON.stringify(details)}`;
+    return toolError(errorText);
+  }
+
+  // The API's body is already the answer: status, per-item results in input
+  // order, charged and released totals, and the wallet balance after.
+  return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
 }
 
 // ─── Fetch capabilities ─────────────────────────────────────────────────────
@@ -742,7 +812,7 @@ export function registerStraleTools(
               status: "ok",
               server: "strale-mcp",
               version: opts.version ?? "unknown",
-              tools_registered: opts.connector ? 8 : 9, // UPDATE if tools are added/removed
+              tools_registered: opts.connector ? 8 : 10, // UPDATE if tools are added/removed
               capabilities_available: capabilities.length,
               solutions_available: solutions.length,
               timestamp: new Date().toISOString(),
@@ -928,6 +998,40 @@ export function registerStraleTools(
       );
     },
   );
+
+  // Meta-tool: strale_execute_batch (API key and wallet only). The connector
+  // does not offer it yet: its tool list is the one the directory reviewed.
+  if (!opts.connector) {
+    server.registerTool(
+      "strale_execute_batch",
+      {
+        title: "Run one Strale tool over many inputs",
+        annotations: ann("Run one Strale tool over many inputs", { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true }),
+        description: `Runs one paid Strale capability over up to ${BATCH_MAX_ITEMS} inputs in a single request, for example 50 VAT numbers or 30 company registry lookups. Every input is validated before anything runs, and one invalid input refuses the whole batch at no charge. The quote is the capability's price times the number of inputs; it must not exceed max_total_price_cents and the wallet must cover it. Items run five at a time; each completed item is charged its price, a failed item is not, and items not started within the 90-second budget come back as not_run, uncharged, to resend. Results come back in input order. Free and asynchronous capabilities cannot be batched; use strale_execute for those. Requires an API key with a funded wallet. Set dry_run to get the quote without running anything.`,
+        inputSchema: z.object({
+          slug: z.string().describe("Capability slug from strale_search results, e.g. 'vat-validate' or 'uk-company-data'."),
+          inputs: z
+            .array(z.record(z.unknown()))
+            .min(1)
+            .max(BATCH_MAX_ITEMS)
+            .describe(`1 to ${BATCH_MAX_ITEMS} input objects, each matching the capability's input fields.`),
+          max_total_price_cents: z
+            .number()
+            .int()
+            .positive()
+            .describe("Most the whole batch may cost, in EUR cents. Must be at least the capability's price_cents times the number of inputs."),
+          idempotency_key: z
+            .string()
+            .max(255)
+            .optional()
+            .describe("Optional. Resending the same batch with the same key returns the recorded results without charging again."),
+          dry_run: z.boolean().optional().describe("Validate and quote without reserving or charging anything."),
+        }),
+      },
+      async ({ slug, inputs, max_total_price_cents, idempotency_key, dry_run }) =>
+        executeBatch({ slug, inputs: inputs as Record<string, unknown>[], max_total_price_cents, idempotency_key, dry_run }, opts),
+    );
+  }
 
   // Meta-tool: strale_search (works without API key)
   server.registerTool(

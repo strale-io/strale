@@ -1,12 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {registerStraleTools,stralePost,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
+import {registerStraleTools,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVersion,mentionsSignupUrl,closestSlugs,STRALE_MCP_INSTRUCTIONS} from '../dist/tools.js';
 import {readFileSync} from 'node:fs';
 test('every shared tool has a title and complete safety annotations',()=>{
   const tools=[];
   registerStraleTools({registerTool:(name,config)=>tools.push({name,...config})},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100});
-  assert.equal(tools.length,9);
-  for(const tool of tools){assert.ok(tool.title);assert.equal(tool.annotations.readOnlyHint,tool.name!=='strale_execute');assert.equal(Object.keys(tool.annotations).length,4);}
+  assert.equal(tools.length,10);
+  for(const tool of tools){assert.ok(tool.title);assert.equal(tool.annotations.readOnlyHint,!['strale_execute','strale_execute_batch'].includes(tool.name));assert.equal(Object.keys(tool.annotations).length,4);}
 });
 test('src survives forwarded HTTP execution and client version comes from metadata',async t=>{
   const pkg=JSON.parse(readFileSync(new URL('../package.json',import.meta.url)));
@@ -42,4 +42,31 @@ test('initialize instructions name the first call, and closestSlugs ranks near m
   assert.match(STRALE_MCP_INSTRUCTIONS,/strale_getting_started/);
   assert.deepEqual(closestSlugs('company-data-sweden',['swedish-company-data','uk-company-data','dns-lookup']),['swedish-company-data','uk-company-data']);
   assert.deepEqual(closestSlugs('zzzzzz',['dns-lookup']),[]);
+});
+test('strale_execute_batch forwards one batch with its Idempotency-Key and returns the API body',async t=>{
+  let observed;
+  t.mock.method(globalThis,'fetch',async(url,init)=>{observed={url,init};return Response.json({batch_id:'b1',status:'completed',charged_cents:4,results:[{status:'completed'},{status:'completed'}]});});
+  const res=await executeBatch({slug:'vat-validate',inputs:[{vat_number:'SE1'},{vat_number:'DE2'}],max_total_price_cents:10,idempotency_key:'run-1'},{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:100});
+  assert.equal(new URL(observed.url).pathname,'/v1/do/batch');
+  assert.equal(observed.init.headers['Idempotency-Key'],'run-1');
+  assert.equal(observed.init.headers.Authorization,'Bearer fixture');
+  assert.deepEqual(JSON.parse(observed.init.body),{capability_slug:'vat-validate',inputs:[{vat_number:'SE1'},{vat_number:'DE2'}],max_total_price_cents:10});
+  assert.equal(res.isError,undefined);
+  assert.equal(JSON.parse(res.content[0].text).charged_cents,4);
+});
+test('strale_execute_batch refuses without a key and points an empty wallet at the top-up page',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.json({error_code:'insufficient_balance',message:'Not enough',details:{fix:'Top up.'}},{status:402}));
+  const noKey=await executeBatch({slug:'vat-validate',inputs:[{}],max_total_price_cents:2},{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100});
+  assert.equal(noKey.isError,true);
+  assert.equal(globalThis.fetch.mock.callCount(),0);
+  const broke=await executeBatch({slug:'vat-validate',inputs:[{}],max_total_price_cents:2,dry_run:true},{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:100});
+  assert.equal(broke.isError,true);
+  assert.ok(broke.content[0].text.includes(TOPUP_PAGE_URL));
+  assert.ok(!broke.content[0].text.includes('/v1/wallet/topup'));
+  assert.equal(JSON.parse(globalThis.fetch.mock.calls[0].arguments[1].body).dry_run,true);
+});
+test('the connector does not offer strale_execute_batch',()=>{
+  const names=[];
+  registerStraleTools({registerTool:(name)=>names.push(name)},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,connector:true});
+  assert.ok(!names.includes('strale_execute_batch'));
 });

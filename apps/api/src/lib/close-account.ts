@@ -18,6 +18,8 @@ import type { getDb } from "../db/index.js";
 import { users } from "../db/schema.js";
 import * as walletService from "./wallet-service.js";
 import { logError } from "./log.js";
+import { getAutoTopUpRow } from "./auto-topup.js";
+import { getStripe } from "./stripe.js";
 import {
   applyClosurePlan,
   buildClosureSummary,
@@ -81,6 +83,10 @@ export async function closeAccount(
     auditKeysHeld = ["<unavailable — contact petter@strale.io for the full list>"];
   }
 
+  // Read before the closure deletes it, detached after commit: Stripe is not
+  // part of this transaction, and a failed detach must not block erasure.
+  const autoTopUpCard = (await getAutoTopUpRow(db, userId))?.stripePaymentMethodId ?? null;
+
   await db.transaction(async (tx) => {
     // Forfeit whatever remains — refund-on-delete is out of scope (it would
     // need a Stripe payout flow) and is documented in the response.
@@ -128,6 +134,14 @@ export async function closeAccount(
       deletionReason: reason,
     });
   });
+
+  if (autoTopUpCard) {
+    try {
+      await getStripe().paymentMethods.detach(autoTopUpCard);
+    } catch (err) {
+      logError("closure-auto-topup-detach-failed", err, { user_id: userId });
+    }
+  }
 
   const closureSummary = buildClosureSummary(outcome);
 

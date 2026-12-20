@@ -1311,6 +1311,14 @@
         "solutions.is_active"
       ],
       "sha256": "c04a0150c3565d52408c09cc586108122c9aedec92ee5fca28ee78072494d041"
+    },
+    {
+      "id": "M101",
+      "function": "runMigration0158_autoTopupSettings",
+      "title": "Auto Topup Settings",
+      "added": "2026-12-20",
+      "columns_written": [],
+      "sha256": "3af93ec47a040bc500160be3c51ea79574b4900d99cddeb568f516dc0132833b"
     }
   ],
   "known_overlaps": [

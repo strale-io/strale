@@ -12,6 +12,9 @@ import {
   ActiveKey,
   RequestGate,
   TRANSACTION_LABEL,
+  autoTopUpRequest,
+  autoTopUpSummary,
+  bonusFor,
   centsToEur,
   checkoutRedirect,
   currentGuard,
@@ -20,6 +23,8 @@ import {
   parseCustomEuros,
   validateAmount,
   type ApiErrorBody,
+  type AutoTopUpStatus,
+  type BonusTier,
   type WalletBalance,
   type WalletTransaction,
 } from "../lib/wallet.ts";
@@ -31,6 +36,8 @@ if (root) {
   const API = root.dataset.api!;
   const MIN_CENTS = Number(root.dataset.min);
   const MAX_CENTS = Number(root.dataset.max);
+  // Present only while the top-up bonus and auto top-up are switched on (pages/topup.astro).
+  const OFFERS: BonusTier[] | null = root.dataset.offers ? JSON.parse(root.dataset.offers) : null;
   const $ = <T extends Element = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
 
   const searchParams = new URLSearchParams(location.search);
@@ -52,6 +59,10 @@ if (root) {
     amountValidationError: "",
     submitting: false,
     submitError: "",
+    autoEnabled: false,
+    autoStatus: null as AutoTopUpStatus | null,
+    autoError: "",
+    autoBusy: false,
     returnBanner: (stripeStatus === "success" || stripeStatus === "cancelled" ? stripeStatus : null) as "success" | "cancelled" | null,
   };
   // The old page's refs.
@@ -117,6 +128,19 @@ if (root) {
     setMessage($("[data-amount-error]"), s.amountValidationError);
     setMessage($("[data-submit-error]"), s.submitError);
     setBusy($<HTMLButtonElement>("[data-continue]"), s.submitting, "Continue to payment", "Redirecting to Stripe…");
+
+    // Top-up bonus and auto top-up, when switched on.
+    if (OFFERS) {
+      const bonus = bonusFor(amountCents(), OFFERS);
+      $("[data-bonus-now]").textContent = bonus > 0 ? `This top-up adds ${centsToEur(bonus)} bonus credit.` : "";
+      $<HTMLInputElement>("[data-auto-enable]").checked = s.autoEnabled;
+      $<HTMLSelectElement>("[data-auto-threshold]").disabled = !s.autoEnabled;
+      $("[data-auto-card]").hidden = !s.apiKey || !s.autoStatus;
+      if (s.autoStatus) $("[data-auto-summary]").textContent = autoTopUpSummary(s.autoStatus);
+      $("[data-auto-off]").hidden = !s.autoStatus?.enabled;
+      setBusy($<HTMLButtonElement>("[data-auto-off]"), s.autoBusy, "Turn off auto top-up", "Turning off…");
+      setMessage($("[data-auto-error]"), s.autoError);
+    }
 
     // Recent activity.
     $("[data-activity-card]").hidden = !s.apiKey;
@@ -210,6 +234,21 @@ if (root) {
     }
   }
 
+  async function fetchAutoTopUp(key: string, method: "GET" | "DELETE" = "GET") {
+    if (!OFFERS) return;
+    if (method === "DELETE") update({ autoBusy: true, autoError: "" });
+    try {
+      const res = await fetch(`${API}/v1/wallet/auto-topup`, { method, headers: { Authorization: `Bearer ${key}` } });
+      if (!res.ok) throw new Error(friendlyError(await parseJsonSafe(res), "Could not load auto top-up."));
+      const data: AutoTopUpStatus = await res.json();
+      if (activeKey.value === key) update({ autoStatus: data });
+    } catch (e) {
+      if (activeKey.value === key) update({ autoError: e instanceof Error ? e.message : "Could not reach the server. Please try again." });
+    } finally {
+      if (method === "DELETE") update({ autoBusy: false });
+    }
+  }
+
   async function applyKey(key: string) {
     const trimmed = key.trim();
     if (!trimmed) {
@@ -244,7 +283,7 @@ if (root) {
   function clearKey() {
     activeKey.value = "";
     keyInput.value = "";
-    update({ apiKey: "", balance: null, transactions: [], keyError: "", balanceError: "" });
+    update({ apiKey: "", balance: null, transactions: [], keyError: "", balanceError: "", autoStatus: null, autoError: "" });
     try {
       sessionStorage.removeItem(SESSION_KEY);
     } catch {
@@ -267,6 +306,7 @@ if (root) {
         return;
       }
       void fetchTransactions(apiKey);
+      void fetchAutoTopUp(apiKey);
     })();
   }
 
@@ -285,6 +325,7 @@ if (root) {
       try {
         await fetchBalance(apiKey);
         await fetchTransactions(apiKey);
+        await fetchAutoTopUp(apiKey);
       } finally {
         pollInFlight = false;
       }
@@ -311,7 +352,10 @@ if (root) {
       const res = await fetch(`${API}/v1/wallet/topup`, {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${s.apiKey}` },
-        body: JSON.stringify({ amount_cents: cents }),
+        body: JSON.stringify({
+          amount_cents: cents,
+          ...(OFFERS ? autoTopUpRequest(s.autoEnabled, Number($<HTMLSelectElement>("[data-auto-threshold]").value), cents) : {}),
+        }),
       });
       if (!res.ok) {
         const body = await parseJsonSafe(res);
@@ -338,6 +382,10 @@ if (root) {
   customInput.addEventListener("input", () => update({ customEuros: customInput.value, selectedAmount: "custom", amountValidationError: "" }));
   $("[data-continue]").addEventListener("click", () => void handleContinue());
   $("[data-banner-dismiss]").addEventListener("click", () => update({ returnBanner: null }));
+  if (OFFERS) {
+    $<HTMLInputElement>("[data-auto-enable]").addEventListener("change", (e) => update({ autoEnabled: (e.target as HTMLInputElement).checked }));
+    $("[data-auto-off]").addEventListener("click", () => void fetchAutoTopUp(s.apiKey, "DELETE"));
+  }
 
   // ---------- mount ----------
   render();

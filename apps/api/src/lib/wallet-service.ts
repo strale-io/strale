@@ -55,7 +55,9 @@ export type LedgerEntryType =
   | "refund"
   | "trial_credit"
   | "operator_credit"
-  | "closure_forfeit";
+  | "closure_forfeit"
+  /** Extra credit a large top-up earns (lib/topup-bonus.ts); no cash value. */
+  | "top_up_bonus";
 
 export interface LockedWallet {
   id: string;
@@ -266,7 +268,7 @@ export async function credit(
   params: {
     walletId: string;
     amountCents: number;
-    type: Extract<LedgerEntryType, "top_up" | "trial_credit" | "operator_credit" | "refund">;
+    type: Extract<LedgerEntryType, "top_up" | "top_up_bonus" | "trial_credit" | "operator_credit" | "refund">;
     description: string;
     referenceId?: string | null;
     stripeSessionId?: string | null;
