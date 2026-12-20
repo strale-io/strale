@@ -457,6 +457,24 @@ describeMaybe("job coordinator against a real database", () => {
     expect((await row(due))!.last_outcome).toBe("ok");
   });
 
+  it("a handler that reports failure is recorded as an error at the normal cadence", async () => {
+    // Audit 2026-12-20: a run returning { failed: n } was released as "ok".
+    const name = jobName("reports-failure");
+    await registerJob({ name, intervalMs: 3600_000, handler: async () => ({ failed: 2 }) });
+    await shiftDue(name, "- interval '1 second'");
+
+    await runDueJobs();
+
+    const r = await row(name);
+    expect(r!.lease_owner).toBeNull();
+    expect(r!.last_outcome).toBe("error");
+    expect(Number(r!.consecutive_failures)).toBe(1);
+    // No early retry: the run already happened and may have side effects.
+    const due = new Date(String(r!.next_run_at)).getTime() - Date.now();
+    expect(due).toBeGreaterThan(58 * 60 * 1000);
+    expect(due).toBeLessThan(62 * 60 * 1000);
+  });
+
   it("a throwing handler releases the lease rather than stranding the job", async () => {
     const name = jobName("throws");
     await registerJob({

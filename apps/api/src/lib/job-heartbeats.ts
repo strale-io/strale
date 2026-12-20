@@ -17,6 +17,7 @@ export const JOB_INTERVALS: Readonly<Record<string, number>> = JOB_WATCH_CONTRAC
 export const MEMORY_FIRST_TICK: Readonly<Record<string, number>> = {
   "job-coordinator": 20, "test-scheduler": 90, "reservation-reconciler": 45,
   "settlement-reconciler": 60, "integrity-hash-retry": 10,
+  "auto-topup": 45, "async-jobs": 50,
 };
 const memory = new Map<string, number>();
 export function markJobSuccess(id: string, at = Date.now()): void {

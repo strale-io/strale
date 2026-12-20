@@ -702,6 +702,17 @@ async function runAuxiliaryTasks(): Promise<void> {
           new Error(`${report.failed} critical findings`),
           { passed: report.passed, checks_run: report.checksRun, critical_count: report.criticalFindings.length },
         );
+        // Until 2026-12-20 these findings reached only the log (whose sink is
+        // dormant) while the heartbeat stayed green. The heartbeat still means
+        // "the diagnostic ran"; the findings now reach a person, daily at most.
+        const { alertOnce } = await import("../lib/alert-once.js");
+        await alertOnce("diagnostics-findings", 24 * 60 * 60 * 1000, {
+          subject: `Self-heal diagnostic: ${report.failed} check(s) failed`,
+          body:
+            `${report.criticalFindings.join("\n")}\n\n` +
+            "Run npx tsx apps/api/src/diagnostics/self-heal-check.ts for the details.",
+          severity: "warning",
+        }).catch(() => false);
       } else {
         log.info(
           { label: "test-scheduler-diagnostic-passed", passed: report.passed, checks_run: report.checksRun },

@@ -398,10 +398,15 @@ export async function releaseJob(
   claim: Pick<ClaimedJob, "jobName" | "leaseOwner">,
   outcome: "ok" | "error",
   errorMessage?: string,
+  /** false: record the error but keep the normal cadence. Used when the
+   *  handler returned and reported a failure itself; an early retry could
+   *  repeat side effects (emails, paid calls) the run already made. */
+  backoff = true,
 ): Promise<void> {
   const { jobName: name, leaseOwner: claimToken } = claim;
   const db = getDb();
   const failed = outcome === "error";
+  const retrySoon = failed && backoff;
   const retryBaseSecs = RETRY_BASE_MS / 1000;
   const retryMaxSecs = RETRY_MAX_MS / 1000;
 
@@ -416,7 +421,7 @@ export async function releaseJob(
              failed ? sql`job_schedule.consecutive_failures + 1` : sql`0`
            },
            next_run_at = ${
-             failed
+             retrySoon
                ? sql`now() + make_interval(secs => LEAST(
                    ${retryMaxSecs},
                    ${retryBaseSecs} * power(2, LEAST(job_schedule.consecutive_failures, 16)),
@@ -608,8 +613,16 @@ export async function runDueJobs(): Promise<{
       // rest of its lease. Reviewer-found; latent, because the one handler
       // that uses withDeadline today catches its own.
       const observed = await observeJobOutcome(() => withDeadline(watchdogLabel, watchdogMs, Promise.resolve(def.handler())));
-      await releaseJob(claim, "ok");
-      if (observed.successful && def.name in JOB_INTERVALS) await persistJobSuccess(def.name);
+      // Release with the run's real outcome (audit 2026-12-20: a run that
+      // reported failure was recorded as "ok"). A reported failure keeps the
+      // normal cadence; only a thrown error arms the retry backoff below.
+      if (observed.successful) {
+        await releaseJob(claim, "ok");
+        if (def.name in JOB_INTERVALS) await persistJobSuccess(def.name);
+      } else {
+        logWarn("job-coordinator-job-reported-failure", "handler returned a failed outcome", { job: def.name });
+        await releaseJob(claim, "error", "handler reported a failed outcome", false);
+      }
       ran.push(def.name);
       log.info(
         {
