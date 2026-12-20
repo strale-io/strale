@@ -42,12 +42,13 @@ describe("block 0160: publish the sanctions-check and pep-check schemas of #1140
       const payload = await syncPayload(p.slug);
       expect(p.inputSchema).toEqual(payload.patch.inputSchema);
       expect(p.outputSchema).toEqual(payload.patch.outputSchema);
+      expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
       // Both carry an example, so replacing the whole schema keeps no stored one.
       expect("example" in p.outputSchema).toBe(true);
     });
   }
 
-  it("runs one guarded UPDATE per slug, sanctions-check first, writing only the two schema columns", async () => {
+  it("runs one guarded UPDATE per slug, sanctions-check first, writing only the three manifest columns", async () => {
     const { tx, queries } = recordingTx([0, 0]);
     await runMigration0160_publishScreeningSchemas(tx);
     expect(queries).toHaveLength(2);
@@ -57,7 +58,7 @@ describe("block 0160: publish the sanctions-check and pep-check schemas of #1140
       const other = PUBLICATIONS_0160[1 - i];
       const text = flat(q.sql);
       expect(text).toMatch(
-        /UPDATE capabilities SET input_schema = \$\d+::jsonb, output_schema = \$\d+::jsonb WHERE slug = \$\d+ AND \(input_schema IS DISTINCT FROM \$\d+::jsonb OR output_schema IS DISTINCT FROM \$\d+::jsonb\)/,
+        /UPDATE capabilities SET input_schema = \$\d+::jsonb, output_schema = \$\d+::jsonb, output_field_reliability = \$\d+::jsonb WHERE slug = \$\d+ AND \(input_schema IS DISTINCT FROM \$\d+::jsonb OR output_schema IS DISTINCT FROM \$\d+::jsonb OR output_field_reliability IS DISTINCT FROM \$\d+::jsonb\)/,
       );
       expect(text).not.toContain("capability_limitations");
       expect(text).not.toContain("updated_at");
@@ -66,6 +67,7 @@ describe("block 0160: publish the sanctions-check and pep-check schemas of #1140
       expect(q.params).not.toContain(other.slug);
       expect(q.params).toContain(JSON.stringify(p.inputSchema));
       expect(q.params).toContain(JSON.stringify(p.outputSchema));
+      expect(q.params).toContain(JSON.stringify(p.outputFieldReliability));
       for (const v of q.params) expect(typeof v, "bound value").toBe("string");
     });
   });
@@ -114,5 +116,14 @@ describe("block 0160: publish the sanctions-check and pep-check schemas of #1140
     for (const k of ["screened_as", "country_filter_applied", "matches_truncated"]) expect(sOut).toHaveProperty(k);
     const pOut = PEP_CHECK_0160.outputSchema.properties as Record<string, unknown>;
     for (const k of ["country_filter_applied", "matches_truncated"]) expect(pOut).toHaveProperty(k);
+  });
+
+  it("declares a reliability for every top-level output field, so readiness stays green", () => {
+    for (const p of PUBLICATIONS_0160) {
+      const props = Object.keys(p.outputSchema.properties as Record<string, unknown>);
+      for (const k of props) expect(p.outputFieldReliability, `${p.slug}.${k}`).toHaveProperty(k);
+    }
+    expect(SANCTIONS_CHECK_0160.outputFieldReliability.screened_as).toBe("guaranteed");
+    expect(PEP_CHECK_0160.outputFieldReliability.matches_truncated).toBe("guaranteed");
   });
 });

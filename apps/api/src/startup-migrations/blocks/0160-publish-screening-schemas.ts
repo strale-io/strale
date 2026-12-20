@@ -3,7 +3,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
 
 /**
  * Block 0160 — publish the sanctions-check and pep-check input and output
- * schemas that PR #1140 (audit batch 0.2, 2026-12-20) put in the manifests.
+ * schemas, and output field reliability, that PR #1140 (audit batch 0.2, 2026-12-20) put in the manifests.
  *
  * #1140 changed how both tools screen a name: sanctions-check takes
  * entity_type "both" and, without it, screens a name both ways unless it ends
@@ -23,9 +23,14 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * describes what the shipped code does; it narrows the country claim
  * (DEC-20260822-A part 2) and makes no new regulator-facing claim.
  *
- * What is published, and why only this: input_schema and output_schema of
- * the two slugs. The other text columns the sync owns (name, description,
- * category, data_source) already equal the manifests (compared with
+ * What is published, and why only this: input_schema, output_schema and
+ * output_field_reliability of the two slugs. #1140 declared its new output
+ * fields guaranteed in output_field_reliability; publishing the schema
+ * without them would make checkReadiness (capability-readiness.ts) report
+ * both slugs not ready ("Missing output_field_reliability for fields") and
+ * leave the piggyback monitor and receipt snapshots on the old map. The
+ * other text columns the sync owns (name, description, category,
+ * data_source) already equal the manifests (compared with
  * GET /v1/capabilities/<slug> on 2026-12-20). Limitations are not touched:
  * the one pep-check row #1140 changed is block 0159's, and sanctions-check's
  * limitations did not change in #1140.
@@ -41,8 +46,10 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * output schemas, once and guarded on its old value; the manifests already
  * carry 0149's lists, so this block keeps that change and cannot fight it.
  *
- * Per slug, one UPDATE of capabilities setting input_schema and
- * output_schema, guarded by IS DISTINCT FROM on either. No updated_at is
+ * Per slug, one UPDATE of capabilities setting input_schema, output_schema
+ * and output_field_reliability, guarded by IS DISTINCT FROM on any of them.
+ * Block 0090 (every boot) writes output_field_reliability only for the
+ * CAPABILITY_OUTPUT_CONTRACTS slugs, which these two are not. No updated_at is
  * written (a copy-only change must not move it; blocks 0123, 0143, 0155).
  * Run policy "once": a re-run must not undo a later edit. Rows touched: at
  * most two; no bulk operation (DEC-20260504-B). Only strings are bound; no
@@ -55,6 +62,8 @@ export interface Publication0160 {
   inputSchema: Record<string, unknown>;
   /** The manifest's output_schema, exactly. */
   outputSchema: Record<string, unknown>;
+  /** The manifest's output_field_reliability, exactly. */
+  outputFieldReliability: Record<string, string>;
 }
 
 export const SANCTIONS_CHECK_0160: Publication0160 = {
@@ -270,6 +279,22 @@ export const SANCTIONS_CHECK_0160: Publication0160 = {
       }
     }
   },
+  outputFieldReliability: {
+    "query": "guaranteed",
+    "schema": "guaranteed",
+    "screened_as": "guaranteed",
+    "country_filter_applied": "guaranteed",
+    "matches_truncated": "guaranteed",
+    "is_sanctioned": "guaranteed",
+    "match_count": "guaranteed",
+    "total_results": "guaranteed",
+    "matches": "guaranteed",
+    "lists_queried": "guaranteed",
+    "source": "guaranteed",
+    "queried_at": "guaranteed",
+    "country_filter": "common",
+    "birth_date_filter": "common"
+  },
 };
 
 export const PEP_CHECK_0160: Publication0160 = {
@@ -457,6 +482,20 @@ export const PEP_CHECK_0160: Publication0160 = {
       }
     }
   },
+  outputFieldReliability: {
+    "query": "guaranteed",
+    "is_pep": "guaranteed",
+    "match_count": "guaranteed",
+    "total_results": "guaranteed",
+    "matches_truncated": "guaranteed",
+    "country_filter_applied": "guaranteed",
+    "matches": "guaranteed",
+    "lists_queried": "guaranteed",
+    "source": "guaranteed",
+    "screened_at": "guaranteed",
+    "country_filter": "common",
+    "birth_date_filter": "common"
+  },
 };
 
 export const PUBLICATIONS_0160: readonly Publication0160[] = [SANCTIONS_CHECK_0160, PEP_CHECK_0160];
@@ -471,13 +510,16 @@ export async function runMigration0160_publishScreeningSchemas(tx: MigrationExec
   for (const p of PUBLICATIONS_0160) {
     const input = JSON.stringify(p.inputSchema);
     const output = JSON.stringify(p.outputSchema);
+    const reliability = JSON.stringify(p.outputFieldReliability);
     const rows = (await tx.execute(sql`
       UPDATE capabilities
          SET input_schema = ${input}::jsonb,
-             output_schema = ${output}::jsonb
+             output_schema = ${output}::jsonb,
+             output_field_reliability = ${reliability}::jsonb
        WHERE slug = ${p.slug}
          AND (input_schema IS DISTINCT FROM ${input}::jsonb
-              OR output_schema IS DISTINCT FROM ${output}::jsonb)
+              OR output_schema IS DISTINCT FROM ${output}::jsonb
+              OR output_field_reliability IS DISTINCT FROM ${reliability}::jsonb)
       RETURNING slug
     `)) as unknown as Array<{ slug: string }>;
     const n = Array.isArray(rows) ? rows.length : 0;
