@@ -85,7 +85,7 @@ describe("bind shape (DEC-20260504-A)", () => {
   it("stillChargeableSql binds only strings and the lease length, renews the lease, fences off a stale claim and re-checks the balance", () => {
     const text = expectBindShape(stillChargeableSql(CLAIM_FOR_SHAPE), ["string", "number"]);
     expect(text).toMatch(/SET attempt_started_at = now\(\)/);
-    expect(text).toMatch(/c\.charge_claimed_at > now\(\) - make_interval/);
+    expect(text).toMatch(/c\.charge_claimed_at > clock_timestamp\(\) - make_interval/);
     expect(text).toMatch(/w\.balance_cents < c\.threshold_cents/);
     expect(text).toMatch(/RETURNING/);
   });
@@ -334,6 +334,15 @@ describe("recoverStaleCharges", () => {
         expect(alertOnce).not.toHaveBeenCalled();
       }
     }
+  });
+
+  it("keeps a charge stuck before confirmation held, does not count it, and warns once it is old", async () => {
+    const { db, patches } = fakeDb({ executeRows: [STALE_ROW] });
+    const list = vi.fn(() => listOf([{ id: "pi_rc", status: "requires_confirmation", amount_received: 0, currency: "eur", metadata: meta }]));
+    expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(0);
+    expect(patches).toEqual([]);
+    expect(creditStripeTopUp).not.toHaveBeenCalled();
+    expect(alertOnce).toHaveBeenCalledWith(`auto-topup-recover-stuck:${CLAIM.userId}`, expect.any(Number), expect.objectContaining({ severity: "warning" }));
   });
 
   it("keeps a held charge it cannot look up, and alerts, rather than release it", async () => {

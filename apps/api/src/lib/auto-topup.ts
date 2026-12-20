@@ -397,10 +397,12 @@ function cardRefusal(err: unknown): { code: string; intent?: IntentLike } | null
  * since the claim stops the charge. It also renews the lease, so the charge
  * that follows has the whole lease to finish before recovery may look at it.
  *
- * It also refuses once the claim itself is older than one lease. Recovery
- * takes a row over only after the lease from the claim ran out, and it never
- * moves `charge_claimed_at`; so a pre-check that passes here cannot overlap a
- * recovery that has already looked the key up at Stripe.
+ * It also refuses once the claim is a minute short of one lease old.
+ * Recovery takes a row over only after the lease from the claim ran out, and
+ * it never moves `charge_claimed_at`, so a pre-check that passes here does not
+ * overlap a recovery that has looked the key up. `clock_timestamp()` (re-read
+ * if this statement waits on recovery's row lock, unlike `now()`) and the
+ * minute of margin keep that true across a lock wait.
  */
 export function stillChargeableSql(claim: ClaimedCharge) {
   return sql`
@@ -411,7 +413,7 @@ export function stillChargeableSql(claim: ClaimedCharge) {
       AND w.user_id = c.user_id
       AND c.user_id = ${claim.userId}::uuid
       AND c.charge_key = ${claim.chargeKey}
-      AND c.charge_claimed_at > now() - make_interval(mins => ${AUTO_TOPUP_LEASE_MINUTES})
+      AND c.charge_claimed_at > clock_timestamp() - make_interval(mins => ${AUTO_TOPUP_LEASE_MINUTES - 1})
       AND c.enabled
       AND c.stripe_payment_method_id = ${claim.paymentMethodId}
       AND u.deleted_at IS NULL
@@ -564,7 +566,21 @@ export async function recoverStaleCharges(db: any, stripe: Stripe, limit = AUTO_
       }
       const pi = await findIntentByKey(stripe, customerId, claimedEpoch, chargeKey);
       if (pi) {
-        await settleIntent(db, userId, pi);
+        const settled = await settleIntent(db, userId, pi);
+        if (settled === "pending" && pi.status === "requires_confirmation") {
+          // Still held. A charge that never gets past confirmation would be
+          // re-read after every lease, forever: say so once it is old.
+          if (Date.now() / 1000 - claimedEpoch > RECOVERY_ALERT_AFTER_SECONDS) {
+            await alertOnce(`auto-topup-recover-stuck:${userId}`, 24 * 60 * 60 * 1000, {
+              subject: "Auto top-up has a charge stuck before confirmation",
+              severity: "warning",
+              body: `user: ${userId}
+payment intent: ${pi.id}
+The held charge has been in requires_confirmation for over an hour. Check it in Stripe, cancel it if it is not going anywhere, then clear charge_key.`,
+            }).catch((e) => logError("auto-topup-alert-failed", e));
+          }
+          continue;
+        }
       } else {
         await resolve(db, userId, chargeKey, { lastStatus: "not_charged" });
       }

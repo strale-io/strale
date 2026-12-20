@@ -1428,7 +1428,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
       stripeCustomerId: "cus_closure_test",
       stripePaymentMethodId: "pm_closure_test",
       chargeKey,
-      chargeCustomerId: "cus_closure_test",
+      // The card was re-saved under a new customer while this charge was in flight.
+      chargeCustomerId: "cus_closure_earlier",
       chargeClaimedAt: sql`now()`,
       attemptStartedAt: sql`now()`,
     });
@@ -1444,6 +1445,8 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     }
     expect(await db.select().from(autoTopupSettings).where(eq(autoTopupSettings.userId, user_id))).toEqual([]);
     expect(del).toHaveBeenCalledWith("cus_closure_test");
+    expect(del).toHaveBeenCalledWith("cus_closure_earlier");
+    expect(del).toHaveBeenCalledTimes(2);
     const page = doubles.alerts.find(([key]) => key === `closure-auto-topup-in-flight:${user_id}`);
     expect(page?.[2]).toMatchObject({ severity: "critical" });
   });

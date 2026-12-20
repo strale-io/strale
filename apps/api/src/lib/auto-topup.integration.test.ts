@@ -221,6 +221,7 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     const { stripe, create } = stripeSucceeding();
     expect(await lib.chargeClaimed(db, stripe, claim!)).toBe("skipped");
     expect(create).not.toHaveBeenCalled();
+    expect((await row(a.userId)).chargeKey).toBeNull();
   });
 
   it("does not charge when the balance was topped up since the claim", async () => {
