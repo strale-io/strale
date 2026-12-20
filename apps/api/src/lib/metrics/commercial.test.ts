@@ -123,6 +123,10 @@ describe("a run of weeks is counted, not assumed from the last pair", () => {
     if (v.kind === "rising") expect(v.consecutive).toBe(1);
     expect(textOf(interpret({ weeks: [], growth: v, concentration: null, quiet: null, activatingSlugs: [] })))
       .toMatch(/Revenue rose in the last completed week/);
+    // On the cash basis the sentence says so, so it is not read against the
+    // billed amounts in the concentration sentence.
+    expect(textOf(interpret({ weeks: [], growth: v, growthBasis: "cash", concentration: null, quiet: null, activatingSlugs: [] })))
+      .toMatch(/^Cash revenue rose in the last completed week/m);
   });
 });
 

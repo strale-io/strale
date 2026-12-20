@@ -83,7 +83,8 @@ credit ÷ lifetime credit, in one SQL CTE):
 - M1: the email test now has billed rising (€20 to €30) while cash falls
   (€20 to €8.70), so reverting the email to billed growth fails it.
 - M2: the commercial brief's trend and trajectory text now read cash too,
-  so the email and the brief cannot disagree; this file's note on GOALS was
+  so the email and the brief cannot disagree, and its trajectory sentence
+  says "Cash revenue" (follow-up from the confirmation review); this file's note on GOALS was
   stale and now cites DEC-20261220-A.
 - L1: the x402 and Stripe-funded payer counts only count actors that paid
   cash that way, so they stay parts of the payer count.

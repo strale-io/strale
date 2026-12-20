@@ -901,29 +901,36 @@ export function interpret(input: {
    * which prior window it drew from.
    */
   priorTopShare?: number | null;
+  /**
+   * What `growth` was computed on. "cash" (the GOALS basis, DEC-20261220-A)
+   * names it in the trajectory sentence, so it is not read against the billed
+   * amounts in the concentration sentence that follows. Default "billed".
+   */
+  growthBasis?: "cash" | "billed";
 }): Conclusion[] {
   const out: Conclusion[] = [];
+  const rev = input.growthBasis === "cash" ? "Cash revenue" : "Revenue";
   const { growth: g, concentration: c } = input;
 
   // 1. Trajectory.
   if (g.kind === "not_comparable") {
-    out.push({ topic: "trajectory", text: `Revenue trend cannot be read yet: ${g.why}.` });
+    out.push({ topic: "trajectory", text: `${rev} trend cannot be read yet: ${g.why}.` });
   } else if (g.kind === "rising") {
     out.push({
       topic: "trajectory",
       text: g.consecutive > 1
-        ? `Revenue rose for the ${ordinal(g.consecutive)} week running, reaching ${eur(g.latestFullCents)} in the last completed week.`
-        : `Revenue rose in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
+        ? `${rev} rose for the ${ordinal(g.consecutive)} week running, reaching ${eur(g.latestFullCents)} in the last completed week.`
+        : `${rev} rose in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
     });
   } else if (g.kind === "falling") {
     out.push({
       topic: "trajectory",
       text: g.consecutive > 1
-        ? `Revenue fell for the ${ordinal(g.consecutive)} week running, down to ${eur(g.latestFullCents)} in the last completed week.`
-        : `Revenue fell in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
+        ? `${rev} fell for the ${ordinal(g.consecutive)} week running, down to ${eur(g.latestFullCents)} in the last completed week.`
+        : `${rev} fell in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
     });
   } else {
-    out.push({ topic: "trajectory", text: `Revenue was flat across the last two completed weeks, at ${eur(g.latestFullCents)}.` });
+    out.push({ topic: "trajectory", text: `${rev} was flat across the last two completed weeks, at ${eur(g.latestFullCents)}.` });
   }
 
   if (!c) {

@@ -110,7 +110,7 @@ async function main() {
 
   const slugs = conc ? activatingSlugs(facts, conc.newPayerKeys) : [];
   const conclusions = interpret({
-    weeks, growth: g, concentration: conc, quiet, quietNarrowedSince, activatingSlugs: slugs,
+    weeks, growth: g, growthBasis: "cash", concentration: conc, quiet, quietNarrowedSince, activatingSlugs: slugs,
     // Only when BOTH windows are comparable. The prior week straddles the day
     // payer identity switched on, so its share is a share of two days' worth of
     // visibility; presenting the move would invent a trend out of coverage.
@@ -119,7 +119,7 @@ async function main() {
 
   if (asJson) {
     console.log(JSON.stringify({
-      freeFunnel, margins, weeks, growth: g, payerTrend: payerTrendResult,
+      freeFunnel, margins, weeks, growth: { ...g, basis: "cash" }, payerTrend: payerTrendResult,
       concentration: conc ? { ...conc, newPayerKeys: [...conc.newPayerKeys] } : null,
       cashVsTrial: cashSplit,
       quiet,
