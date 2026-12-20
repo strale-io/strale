@@ -231,6 +231,7 @@ describe("POST /v1/wallet/topup", () => {
       checkout_url: "https://checkout.stripe.com/pay/cs_test_123",
       session_id: "cs_test_123",
       amount_cents: 2500,
+      bonus_cents: 0,
     });
 
     expect(mocks.stripeCreate).toHaveBeenCalledTimes(1);
