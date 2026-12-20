@@ -403,3 +403,17 @@ threads:
     follow_up_by: 2027-01-08
     status: awaiting_reply
     note: Found through public research (docs/research/2026-10-27-distribution-strategy-sweeps/competitors.md).
+  - id: apify-partnership-form
+    to: apify.com/partners/join (partnership form)
+    subject: Strale as an Apify partner
+    asked: >-
+      First contact through Apify's partnership form: whether Strale's per-call tools fit Apify's
+      store as pay-per-event Actors or through another partner route.
+    unblocks: >-
+      A listing on Apify (pay-per-event, 20% commission, KYC and monthly payouts per Apify's public
+      pages read 2026-12-20; accepting any terms or creating an account is Petter's call)
+    sent: 2026-12-20
+    sent_by: petter (form filled by his browser agent, submitted on his go)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: Found through public research; replies come to petter@strale.io.
