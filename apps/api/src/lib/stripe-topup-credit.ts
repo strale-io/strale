@@ -9,14 +9,21 @@
  * Idempotency is the existing one (routes/webhook.integration.test.ts): the
  * in-transaction SELECT on `stripe_session_id` under the wallet row lock that
  * the first UPDATE takes, with the partial unique index as the backstop. The
- * bonus row is written in the same transaction as the top-up row and carries
- * no Stripe id, so it exists exactly when the top-up row does.
+ * bonus row is written in the same transaction as the top-up row, so it exists
+ * exactly when the top-up row does, and carries `bonusLedgerRef(stripeRef)` so
+ * a card dispute can find and take back the bonus that payment earned
+ * (lib/stripe-dispute.ts).
  */
 import { eq } from "drizzle-orm";
 
 import { users, walletTransactions } from "../db/schema.js";
 import { topUpBonusCents } from "./topup-bonus.js";
 import * as walletService from "./wallet-service.js";
+
+/** The ledger reference of the bonus a Stripe payment earned. Unique like the payment's own. */
+export function bonusLedgerRef(stripeRef: string): string {
+  return `${stripeRef}:bonus`;
+}
 
 export type CreditOutcome =
   | { kind: "credited"; amountCents: number; bonusCents: number }
@@ -85,6 +92,7 @@ export async function creditStripeTopUp(
         walletId: wallet.id,
         amountCents: bonusCents,
         type: "top_up_bonus",
+        stripeSessionId: bonusLedgerRef(params.stripeRef),
         description: `Top-up bonus: EUR ${(bonusCents / 100).toFixed(2)} (no cash value)`,
       });
     }

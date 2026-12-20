@@ -5,7 +5,7 @@ const { compute, record } = vi.hoisted(() => ({ compute: vi.fn(), record: vi.fn(
 vi.mock("../lib/platform-facts.js", () => ({ computePlatformFacts: compute, STATIC_FACTS: { free_tier_monthly_limit: 731 } }));
 vi.mock("../lib/attribution.js", () => ({ recordDiscoveryHit: record }));
 vi.mock("../lib/trial-eligibility.js", () => ({ TRIAL_CREDITS_CENTS: 731 }));
-vi.mock("../lib/pricing-constants.js", () => ({ MIN_TOPUP_CENTS: 2345 }));
+vi.mock("../lib/pricing-constants.js", async (orig) => ({ ...(await orig<typeof import("../lib/pricing-constants.js")>()), MIN_TOPUP_CENTS: 2345 }));
 // The MCP card counts marketplace-listed rows itself (DEC-20260503-A); 417 rows match facts.active_visible here.
 vi.mock("../db/index.js", () => ({
   getDb: () => ({ select: () => ({ from: () => ({ where: async () => Array.from({ length: 417 }, (_, i) => ({ slug: `s${i}` })) }) }) }),

@@ -124,11 +124,6 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/internal/onboarding/readiness",
     "POST /v1/internal/onboarding/fix-latency",
   ] },
-  { reason: "Auto top-up is switched off (TOPUP_OFFERS_LIVE = 0 in lib/pricing-constants.ts) until Petter approves its terms; PUT refuses while off. The PR that switches it on documents these in openapi.ts and removes this exclusion.", routes: [
-    "GET /v1/wallet/auto-topup",
-    "PUT /v1/wallet/auto-topup",
-    "DELETE /v1/wallet/auto-topup",
-  ] },
   { reason: "MCP protocol transport; its tool and JSON-RPC contract is described by MCP, not REST OpenAPI.", routes: [
     "ALL /mcp",
     "ALL /mcp/:entry",

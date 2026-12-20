@@ -253,6 +253,10 @@ describe("no rail decides billability on its own", () => {
       // The WP3 reconciler releases abandoned reservations. It refunds; it
       // never charges, so there is no billability question for it to answer.
       "jobs/reservation-reconciler.ts",
+      // On a card dispute it debits back the unspent top-up bonus that payment
+      // earned (type bonus_reversal). It never charges for a tool call, so
+      // there is no billability question for it to answer either.
+      "lib/stripe-dispute.ts",
     ]);
 
     const unguarded = candidates.filter(
