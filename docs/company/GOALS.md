@@ -122,6 +122,12 @@ In USD ≈ **$50/week**. The goal is therefore **~40×**, and M1 is **~5×**, no
 > re-measured against production. Every milestone below is denominated in EUR
 > to match the ledger; USD conversion is display-only.
 
+From 2026-12-20 (DEC-20261220-A) every rung is measured in **cash**: the
+week's `cashCents` (x402 in full, wallet calls only for the part paid by a
+top-up), not billed usage. Top-up bonus, welcome and operator credit spent
+are billed but do not count toward a rung, and the payer and concentration
+bars use cash per payer too.
+
 | milestone | proves | bar |
 |---|---|---|
 | **M1 · €230/wk** | conversion works | two consecutive weeks, **≥5 distinct external payers**, no single payer >60% |
