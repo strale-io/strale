@@ -101,6 +101,16 @@ describe("situation alerts record the real send result", () => {
     for (let m = 62; m <= 90; m += 2) await probe("vies", false, m);
     expect(sentEmails).toHaveLength(1);
   });
+
+  it("stops retrying after three undelivered escalations in one outage", async () => {
+    state.paidFailures = 2;
+    state.failSend = true;
+    // Escalation attempts at about 60, 76 and 92 minutes all fail.
+    for (let m = 0; m <= 100; m += 2) await probe("vies", false, m);
+    state.failSend = false;
+    for (let m = 102; m <= 160; m += 2) await probe("vies", false, m);
+    expect(sentEmails).toHaveLength(0);
+  });
 });
 
 describe("the situation cooldown survives a restart", () => {

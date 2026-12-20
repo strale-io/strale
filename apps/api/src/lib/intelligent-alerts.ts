@@ -35,7 +35,14 @@ interface PendingAlert {
   digestLogged?: boolean;
   /** External only: when paid-call failures were last counted. */
   lastEscalationCheckAt?: number;
+  /** External only: escalation emails that failed to send this outage. */
+  failedEscalations?: number;
 }
+
+/** After this many undelivered escalations in one outage, stop retrying
+ *  (a send that throws after the provider accepted it must not repeat every
+ *  15 minutes). Same limit as alertOnce's FAILED_SEND_LIMIT. */
+const MAX_FAILED_ESCALATIONS = 3;
 
 const pendingAlerts = new Map<string, PendingAlert>();
 
@@ -360,8 +367,12 @@ async function handleExternalProbeResult(
   const escalated = escalateAssessment(dependency, assessment, pending.firstSeenAt, downMs, paidFailures);
   const sent = await sendAssessmentEmail(escalated);
   await logSituationAssessment(escalated, sent, false, sent ? null : "Email not delivered (not configured or send failed)");
-  // An undelivered escalation is retried at the next recheck, not marked done.
-  if (!sent) return;
+  // An undelivered escalation is retried at the next recheck, not marked
+  // done, up to MAX_FAILED_ESCALATIONS times per outage.
+  if (!sent) {
+    pending.failedEscalations = (pending.failedEscalations ?? 0) + 1;
+    if (pending.failedEscalations < MAX_FAILED_ESCALATIONS) return;
+  }
   pending.alerted = true;
   await recordCooldown(key, "unhealthy");
 }

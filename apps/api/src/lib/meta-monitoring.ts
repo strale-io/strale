@@ -862,6 +862,10 @@ export async function checkCapabilityStaleness(): Promise<MetaCheckResult> {
         FROM capabilities c
         INNER JOIN test_suites ts
           ON ts.capability_slug = c.slug AND ts.active = true
+         -- Only suites the scheduler runs. Paid capabilities are not tested on
+         -- a schedule (DEC-20260503-B), so counting them made this check
+         -- critical for good; once it pages, that would be a daily email.
+         AND ts.scheduled_testing_eligible = true
         WHERE c.is_active = true
         GROUP BY c.slug, c.last_tested_at
       )

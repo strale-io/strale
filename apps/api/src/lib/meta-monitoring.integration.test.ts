@@ -10,7 +10,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { eq } from "drizzle-orm";
 import { useTestDatabase } from "../test-support/integration-db.js";
-import { capabilities } from "../db/schema.js";
+import { capabilities, testSuites } from "../db/schema.js";
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
@@ -20,6 +20,7 @@ let closeDbPool: typeof import("../db/index.js")["closeDbPool"];
 
 describeMaybe("daily meta checks against disposable Postgres", () => {
   const slug = "test-meta-daily-free-tier";
+  const paidSlug = "test-meta-staleness-paid";
   // runDailyChecks syncs the [stuck-validating] GitHub issues, and a disposable
   // database has nothing stuck: with a real GITHUB_TOKEN in the environment it
   // would close every such issue in the live repository. Without a token the
@@ -30,11 +31,18 @@ describeMaybe("daily meta checks against disposable Postgres", () => {
     delete process.env.GITHUB_TOKEN;
     ({ getDb, closeDbPool } = await import("../db/index.js"));
     await getDb().delete(capabilities).where(eq(capabilities.slug, slug));
+    await getDb().delete(testSuites).where(eq(testSuites.capabilitySlug, paidSlug));
+    await getDb().delete(capabilities).where(eq(capabilities.slug, paidSlug));
+    // A paid capability the scheduler never tests (DEC-20260503-B).
+    await getDb().insert(capabilities).values({ slug: paidSlug, name: paidSlug, description: "staleness fixture", category: "validation", priceCents: 50, isActive: true, visible: true, x402Enabled: false, isFreeTier: false, transparencyTag: "algorithmic", inputSchema: {}, outputSchema: {} });
+    await getDb().insert(testSuites).values({ capabilitySlug: paidSlug, testName: `${paidSlug}-known-answer`, testType: "known_answer", input: {}, validationRules: {}, active: true, scheduledTestingEligible: false, externalCostCents: 5 });
     await getDb().insert(capabilities).values({ slug, name: slug, description: "meta-daily fixture", category: "validation", priceCents: 0, isActive: true, visible: true, x402Enabled: false, isFreeTier: true, transparencyTag: "algorithmic", inputSchema: {}, outputSchema: {} });
   });
 
   afterAll(async () => {
     await getDb().delete(capabilities).where(eq(capabilities.slug, slug));
+    await getDb().delete(testSuites).where(eq(testSuites.capabilitySlug, paidSlug));
+    await getDb().delete(capabilities).where(eq(capabilities.slug, paidSlug));
     await closeDbPool();
     if (savedGithubToken !== undefined) process.env.GITHUB_TOKEN = savedGithubToken;
   });
@@ -53,5 +61,12 @@ describeMaybe("daily meta checks against disposable Postgres", () => {
     const results = await runDailyChecks();
     expect(results.filter((r) => /^Check (?:error|failed):/.test(r.details)).map((r) => `${r.check}: ${r.details}`)).toEqual([]);
     expect(checksCompleted(results)).toBe(true);
+  });
+
+  it("capability_staleness ignores capabilities the scheduler never tests", async () => {
+    const { checkCapabilityStaleness } = await import("./meta-monitoring.js");
+    const result = await checkCapabilityStaleness();
+    expect(result.details).not.toMatch(/^Check error/);
+    expect(result.affected ?? []).not.toContain(paidSlug);
   });
 });
