@@ -78,7 +78,7 @@ vi.mock("../db/index.js", async () => {
   };
   return { getDb: () => db };
 });
-vi.mock("../lib/rate-limit.js", () => ({ rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next() }));
+vi.mock("../lib/rate-limit.js", () => ({ markVerifiedX402Payer: () => {}, rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next() }));
 vi.mock("../lib/receipt/settle.js", () => ({ settleExecutionReceipt: vi.fn() }));
 vi.mock("../lib/x402-settlement-intent.js", () => ({
   openIntent: async () => { state.events.push("intent"); return { id: "intent" }; },

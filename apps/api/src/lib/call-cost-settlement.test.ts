@@ -86,7 +86,7 @@ vi.mock("./middleware.js", () => ({
     await next();
   },
 }));
-vi.mock("./rate-limit.js", () => ({ rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next(), rateLimitByKey: () => async (_c: unknown, next: () => Promise<void>) => next() }));
+vi.mock("./rate-limit.js", () => ({ markVerifiedX402Payer: () => {}, rateLimitByIp: () => async (_c: unknown, next: () => Promise<void>) => next(), rateLimitByKey: () => async (_c: unknown, next: () => Promise<void>) => next() }));
 vi.mock("../routes/do.js", () => ({ spendCapWouldExceed: vi.fn() }));
 vi.mock("./api-keys.js", () => ({ keyCapError: vi.fn().mockResolvedValue(null) }));
 vi.mock("./wallet-reservations.js", () => ({

@@ -7,7 +7,7 @@ import { MAX_DECODED_DOCUMENT_BYTES } from "./lib/resource-limits.js";
 import { HTTPException } from "hono/http-exception";
 import { versionMiddleware } from "./lib/versioning.js";
 import { apiError } from "./lib/errors.js";
-import { rateLimitByIp } from "./lib/rate-limit.js";
+import { rateLimitByIp, rateLimitX402Rail } from "./lib/rate-limit.js";
 import { clientIpOrNull } from "./lib/client-ip.js";
 import { rateLimitByIpDb } from "./lib/db-rate-limit.js";
 import { adminOnly } from "./lib/admin-auth.js";
@@ -290,8 +290,18 @@ app.use("/x402/*", publicCors);
 // /x402/catalog is excluded: it is a cheap cached read that already declares
 // its own, higher, 120/min limit at the handler. Wrapping it here would
 // silently cut its documented capacity in half.
+//
+// A caller with a payment settled in the last 15 minutes gets 300/min instead
+// of 60: every x402 call is two requests (challenge, then paid retry), and
+// 60/min turned away our largest paying agent 1,838 times in the week to
+// 2026-12-20. Junk or never-settled headers stay at 60/min. The rail has its
+// own per-IP bucket, so x402 traffic no longer counts toward /mcp, /a2a or
+// anonymous /v1/do limits (and theirs not toward it).
+// Accepted trade-off: an IP can now force up to 60 facilitator verifications a
+// minute here and another 60 through POST /v1/do's x402 branch, where both
+// used to share one 60/min budget. Still a fixed per-IP bound.
 const x402CatalogPath = /^\/x402\/catalog\/?$/;
-const x402RailLimiter = rateLimitByIp(60, 60_000);
+const x402RailLimiter = rateLimitX402Rail(60, 300, 60_000);
 app.use("/x402/*", async (c, next) => {
   if (x402CatalogPath.test(c.req.path)) return next();
   return x402RailLimiter(c, next);

@@ -55,7 +55,7 @@ import { discoverySchema, exampleFailure, getDiscoveryMetadata, publishedInputEx
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
 import { extractClientMeta, recordDiscoveryHit, hashX402Payer } from "../lib/attribution.js";
-import { rateLimitByIp } from "../lib/rate-limit.js";
+import { markVerifiedX402Payer, rateLimitByIp } from "../lib/rate-limit.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import { executeSolution, stepsThatRan } from "../lib/solution-executor.js";
@@ -1494,6 +1494,9 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
       );
     }
     settlementId = settled.settlementId;
+    // A settled payment burns its nonce, so it cannot be replayed to keep
+    // this mark: only a caller who has actually paid gets the payer ceiling.
+    markVerifiedX402Payer(c);
     if (settlementId) {
       c.header("X-Payment-Response", encodePaymentResponseHeader(settlementId));
     }
@@ -1935,6 +1938,9 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       );
     }
     settlementId = settled.settlementId;
+    // A settled payment burns its nonce, so it cannot be replayed to keep
+    // this mark: only a caller who has actually paid gets the payer ceiling.
+    markVerifiedX402Payer(c);
     if (settlementId) {
       c.header("X-Payment-Response", encodePaymentResponseHeader(settlementId));
     }
