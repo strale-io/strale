@@ -38,8 +38,9 @@ trial-funded calls counted as cash too.
   by funded accounts; the daily business summary email says how much of a
   week was cash when the two differ.
 
-Not changed: the GOALS milestones still read billed `cents`. Whether they
-should read cash is Petter's call (recommendation in the PR).
+Settled in this PR: Petter decided on 2026-12-20 that the GOALS milestones
+count cash (DEC-20261220-A). The daily email and the commercial brief both
+read their week-to-week trend on cash.
 
 ## Review round 1 (FAIL) and what changed
 
@@ -76,6 +77,21 @@ credit ÷ lifetime credit, in one SQL CTE):
   documented on `cashedCalls`. L4: no change needed. L5: known limit above.
   L6 (index on `wallet_transactions(wallet_id, created_at)`): not needed at
   today's size.
+
+## Review round 3 (FAIL, narrow) and what changed
+
+- M1: the email test now has billed rising (€20 to €30) while cash falls
+  (€20 to €8.70), so reverting the email to billed growth fails it.
+- M2: the commercial brief's trend and trajectory text now read cash too,
+  so the email and the brief cannot disagree; this file's note on GOALS was
+  stale and now cites DEC-20261220-A.
+- L1: the x402 and Stripe-funded payer counts only count actors that paid
+  cash that way, so they stay parts of the payer count.
+- L4: the email names all given credit (bonus, welcome or operator) and says
+  "in cash" for the prior week. L5: cause classes that tie sort by name.
+- Not changed: L2 (the new query sharing the email's transaction; small
+  risk, retried hourly) and L3 (grouping on full error text; fine at today's
+  volume, and the classifier needs the text).
 
 ## Verification
 

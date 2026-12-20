@@ -191,7 +191,7 @@ function renderFailures(f: FailureBreakdown): string {
   const attempts = f.completed + f.failed;
   const share = (failed: number, of: number) => (of > 0 ? ` (${((failed / of) * 100).toFixed(1)}%)` : "");
   const classes = (Object.entries(f.by_class) as [TransactionFailureClass, number][])
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([cls, n]) => `<li>${n}: ${escape(FAILURE_CLASS_TEXT[cls])}</li>`).join("");
   const tools = f.tools
     .map((t) => `<li>${escape(t.slug)}: ${t.failed} failed of ${t.completed + t.failed}${share(t.failed, t.completed + t.failed)}; most often ${escape(FAILURE_CLASS_TEXT[t.top_class])} (${t.top_class_failed})</li>`)
@@ -214,10 +214,10 @@ export function renderBusinessSummary(summary: BusinessSummary): { subject: stri
   // Weeks compare cash (DEC-20261220-A). Billed usage also includes calls
   // paid for with the top-up bonus, welcome or operator credit; show it
   // whenever it differs.
-  const billedNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cents)} billed, including bonus or welcome credit)`);
+  const billedNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cents)} billed, including given credit: bonus, welcome or operator)`);
   const trend = summary.growth.kind === "not_comparable" || !latest || !prior
     ? "Fewer than two complete weeks are available; no week-to-week comparison."
-    : `Completed week starting ${latest.startsOn}: ${euro(latest.cashCents)} paid in cash${billedNote(latest)}, compared with ${euro(prior.cashCents)}${billedNote(prior)} for the week starting ${prior.startsOn}. ` +
+    : `Completed week starting ${latest.startsOn}: ${euro(latest.cashCents)} paid in cash${billedNote(latest)}, compared with ${euro(prior.cashCents)} in cash${billedNote(prior)} for the week starting ${prior.startsOn}. ` +
       (summary.growth.kind === "flat" ? "Cash revenue was unchanged." : `Cash revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
   return {
     subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}`,

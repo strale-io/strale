@@ -162,6 +162,7 @@ it("does not count a funded account that only spent given credit as a cash payer
     { actorKey: "user:v1:g", funding: "funded_account", cents: 500, cashCents: 0 },
   ]);
   expect(summary.realCashPayers).toBe(0);
+  expect(summary.fundedAccountPayers).toBe(0);
   expect(summary.givenCreditSpentByFundedCents).toBe(500);
 });
 

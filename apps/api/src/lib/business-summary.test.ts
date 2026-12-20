@@ -57,7 +57,7 @@ beforeEach(() => {
   ] }));
   mocks.weeks.mockResolvedValue(observed([
     { startsOn: "2026-11-09", cents: 9000, cashCents: 9000, payers: 1, calls: 100, partial: true, daysElapsed: 2 },
-    { startsOn: "2026-11-02", cents: 1000, cashCents: 870, payers: 2, calls: 20, partial: false, daysElapsed: 7 },
+    { startsOn: "2026-11-02", cents: 3000, cashCents: 870, payers: 2, calls: 20, partial: false, daysElapsed: 7 },
     { startsOn: "2026-10-26", cents: 2000, cashCents: 2000, payers: 3, calls: 40, partial: false, daysElapsed: 7 },
   ]));
   mocks.sellers.mockResolvedValue(observed([{ slug: "test-tool", calls: 3, cents: 300 }]));
@@ -150,8 +150,11 @@ describe("business summary metrics", () => {
     await expect(collectBusinessSummary(day)).rejects.toThrow("Invalid business report date");
   });
   it("shows both complete week amounts and dates without calling one rebound a general trend", async () => {
-    const html = renderBusinessSummary(await collectBusinessSummary("2026-11-10")).html;
-    expect(html).toContain("2026-11-02: €8.70 paid in cash (€10.00 billed, including bonus or welcome credit), compared with €20.00 for the week");
+    const summary = await collectBusinessSummary("2026-11-10");
+    // Billed rose (€20 to €30) while cash fell (€20 to €8.70): the verdict must follow cash.
+    expect(summary.growth.kind).toBe("falling");
+    const html = renderBusinessSummary(summary).html;
+    expect(html).toContain("2026-11-02: €8.70 paid in cash (€30.00 billed, including given credit: bonus, welcome or operator), compared with €20.00 in cash for the week");
     expect(html).toContain("2026-10-26"); expect(html).toContain("Cash revenue decreased compared with the prior completed week.");
     expect(html).not.toContain("consecutive");
   });

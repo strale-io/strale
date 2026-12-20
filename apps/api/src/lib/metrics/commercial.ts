@@ -1245,8 +1245,10 @@ export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTr
     if (r.actorKey !== null && r.cashCents > 0) cashByActor.set(r.actorKey, (cashByActor.get(r.actorKey) ?? 0) + r.cashCents);
   }
   const ranked = [...cashByActor.values()].sort((a, b) => b - a);
+  // Only actors that paid cash that way: a funded wallet spending only given
+  // credit is in neither count, so both stay subsets of realCashPayers.
   const actorsWith = (funding: CashVsTrialActorRow["funding"]) =>
-    new Set(rowsInput.filter((r) => r.funding === funding && r.actorKey !== null).map((r) => r.actorKey)).size;
+    new Set(rowsInput.filter((r) => r.funding === funding && r.actorKey !== null && r.cashCents > 0).map((r) => r.actorKey)).size;
   const unattributedRealCashCents = realCashAll
     .filter((r) => r.actorKey === null)
     .reduce((sum, r) => sum + r.cashCents, 0);

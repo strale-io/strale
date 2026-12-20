@@ -39,7 +39,9 @@ async function main() {
 
   const weeksM = await discreteWeeks(6, now);
   const weeks = weeksM.status === "unavailable" ? [] : weeksM.value;
-  const g = growth(weeks);
+  // The trend reads cash, like the GOALS rungs and the daily email
+  // (DEC-20261220-A); billed usage per week is still printed below.
+  const g = growth(weeks.map((w) => ({ ...w, cents: w.cashCents })));
   const payerTrendResult = payerTrend(weeks);
 
   // The payer questions are answered on the LAST COMPLETED ISO week, for the
@@ -143,7 +145,7 @@ async function main() {
       console.log(`  ${w.startsOn}  ${eur(w.cents).padStart(9)} billed  ${eur(w.cashCents).padStart(9)} cash  ${String(w.payers).padStart(3)} payers  ${String(w.calls).padStart(5)} calls${tag}`);
     }
   }
-  console.log(`\nGrowth: ${g.kind}${g.kind === "not_comparable" ? ` — ${g.why}` : ""}`);
+  console.log(`\nGrowth (cash): ${g.kind}${g.kind === "not_comparable" ? ` — ${g.why}` : ""}`);
   console.log(`Payer trend: ${payerTrendResult.verdict === "insufficient" ? "insufficient completed weeks" : payerTrendResult.sentence}`);
 
   console.log("\nPayers, last completed week (the week in progress cannot answer these)");
