@@ -475,6 +475,20 @@ describeMaybe("job coordinator against a real database", () => {
     expect(due).toBeLessThan(62 * 60 * 1000);
   });
 
+  it("a handler that skips is released ok, not recorded as an error", async () => {
+    // Review of batch 0.6: business-summary returns not_due 23 hours a day.
+    const name = jobName("skips");
+    await registerJob({ name, intervalMs: 3600_000, handler: async () => ({ outcome: "not_due" }) });
+    await shiftDue(name, "- interval '1 second'");
+
+    await runDueJobs();
+
+    const r = await row(name);
+    expect(r!.lease_owner).toBeNull();
+    expect(r!.last_outcome).toBe("ok");
+    expect(Number(r!.consecutive_failures)).toBe(0);
+  });
+
   it("a throwing handler releases the lease rather than stranding the job", async () => {
     const name = jobName("throws");
     await registerJob({

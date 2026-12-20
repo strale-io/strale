@@ -616,12 +616,14 @@ export async function runDueJobs(): Promise<{
       // Release with the run's real outcome (audit 2026-12-20: a run that
       // reported failure was recorded as "ok"). A reported failure keeps the
       // normal cadence; only a thrown error arms the retry backoff below.
-      if (observed.successful) {
-        await releaseJob(claim, "ok");
-        if (def.name in JOB_INTERVALS) await persistJobSuccess(def.name);
-      } else {
+      // A skip (not_due, skipped-lock-busy, ...) releases "ok" but refreshes
+      // no heartbeat: it neither failed nor proved the job works.
+      if (observed.failed) {
         logWarn("job-coordinator-job-reported-failure", "handler returned a failed outcome", { job: def.name });
         await releaseJob(claim, "error", "handler reported a failed outcome", false);
+      } else {
+        await releaseJob(claim, "ok");
+        if (observed.successful && def.name in JOB_INTERVALS) await persistJobSuccess(def.name);
       }
       ran.push(def.name);
       log.info(

@@ -20,6 +20,13 @@ export const MEMORY_FIRST_TICK: Readonly<Record<string, number>> = {
   "auto-topup": 45, "async-jobs": 50,
 };
 const memory = new Map<string, number>();
+const notStarted = new Set<string>();
+/** A worker that is deliberately off (a launch switch, or no Stripe key in a
+ * non-production environment) reports fresh, so the rollback lever never pages. */
+export function markJobNotStarted(id: string): void {
+  if (!(id in JOB_INTERVALS)) throw new Error("Unknown job heartbeat");
+  notStarted.add(id);
+}
 export function markJobSuccess(id: string, at = Date.now()): void {
   if (!(id in JOB_INTERVALS)) throw new Error("Unknown job heartbeat");
   memory.set(id, at);
@@ -45,16 +52,16 @@ export interface JobFreshness {
   last_success_age_seconds: number | null;
   expected_interval_seconds: number;
 }
-export function jobFreshness(successes: ReadonlyMap<string, number>, now = Date.now(), uptime = process.uptime(), graceStartedAt?: number, durableIds: ReadonlySet<string> = new Set()): JobFreshness[] {
+export function jobFreshness(successes: ReadonlyMap<string, number>, now = Date.now(), uptime = process.uptime(), graceStartedAt?: number, durableIds: ReadonlySet<string> = new Set(), off: ReadonlySet<string> = notStarted): JobFreshness[] {
   return Object.entries(JOB_INTERVALS).map(([id, interval]) => {
     const at = successes.get(id);
     const age = at === undefined ? null : (now - at) / 1000;
     return {
-      id, ok: at === undefined
+      id, ok: off.has(id) || (at === undefined
         ? (id in MEMORY_FIRST_TICK && uptime < interval * 3 + MEMORY_FIRST_TICK[id]) ||
           (id in AUXILIARY_INTERVALS && !durableIds.has(id) && graceStartedAt !== undefined &&
             now >= graceStartedAt && now - graceStartedAt < (interval + 300) * 1000)
-        : age !== null && Number.isFinite(age) && age >= 0 && age <= interval * 3,
+        : age !== null && Number.isFinite(age) && age >= 0 && age <= interval * 3),
       last_success_age_seconds: age !== null && Number.isFinite(age) && age >= 0 ? Math.floor(age) : null,
       expected_interval_seconds: interval,
     };

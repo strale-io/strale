@@ -6,9 +6,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const markJobSuccess = vi.fn();
-const state = { topUpThrows: false, purgeThrows: false };
+const markJobNotStarted = vi.fn();
+const state = { topUpThrows: false, purgeThrows: false, offersLive: true };
 
-vi.mock("../lib/job-heartbeats.js", () => ({ markJobSuccess }));
+vi.mock("../lib/job-heartbeats.js", () => ({ markJobSuccess, markJobNotStarted }));
 vi.mock("../lib/log.js", () => ({
   log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
   logError: vi.fn(),
@@ -33,7 +34,7 @@ vi.mock("../lib/auto-topup.js", () => ({
 }));
 vi.mock("../lib/stripe.js", () => ({ getStripe: () => ({}) }));
 vi.mock("../lib/stripe-webhook-events.js", () => ({ checkStripeWebhookEvents: async () => undefined }));
-vi.mock("../lib/topup-bonus.js", () => ({ topUpOffersLive: () => true }));
+vi.mock("../lib/topup-bonus.js", () => ({ topUpOffersLive: () => state.offersLive }));
 vi.mock("../lib/jobs/callbacks.js", () => ({ claimDueCallbacks: async () => [], sendClaimed: vi.fn() }));
 
 const savedStripe = process.env.STRIPE_SECRET_KEY;
@@ -42,7 +43,8 @@ beforeEach(() => {
   vi.resetModules();
   vi.useFakeTimers();
   markJobSuccess.mockReset();
-  Object.assign(state, { topUpThrows: false, purgeThrows: false });
+  markJobNotStarted.mockReset();
+  Object.assign(state, { topUpThrows: false, purgeThrows: false, offersLive: true });
   process.env.STRIPE_SECRET_KEY = "sk_test_dummy";
 });
 
@@ -66,6 +68,27 @@ describe("auto top-up heartbeat", () => {
     startAutoTopUp();
     await vi.advanceTimersByTimeAsync(46_000);
     expect(markJobSuccess).not.toHaveBeenCalled();
+  });
+
+  it("reports itself deliberately off when top-up offers are switched off", async () => {
+    // Review of batch 0.6: the launch/rollback switch must not page.
+    state.offersLive = false;
+    const { startAutoTopUp } = await import("./auto-topup.js");
+    startAutoTopUp();
+    expect(markJobNotStarted).toHaveBeenCalledWith("auto-topup");
+  });
+
+  it("reports itself deliberately off without a Stripe key", async () => {
+    delete process.env.STRIPE_SECRET_KEY;
+    const { startAutoTopUp } = await import("./auto-topup.js");
+    startAutoTopUp();
+    expect(markJobNotStarted).toHaveBeenCalledWith("auto-topup");
+  });
+
+  it("does not report itself off when it starts", async () => {
+    const { startAutoTopUp } = await import("./auto-topup.js");
+    startAutoTopUp();
+    expect(markJobNotStarted).not.toHaveBeenCalled();
   });
 });
 

@@ -697,22 +697,7 @@ async function runAuxiliaryTasks(): Promise<void> {
       const { runDiagnostic } = await import("../diagnostics/self-heal-check.js");
       const report = await runDiagnostic();
       if (report.failed > 0) {
-        logError(
-          "test-scheduler-diagnostic-findings",
-          new Error(`${report.failed} critical findings`),
-          { passed: report.passed, checks_run: report.checksRun, critical_count: report.criticalFindings.length },
-        );
-        // Until 2026-12-20 these findings reached only the log (whose sink is
-        // dormant) while the heartbeat stayed green. The heartbeat still means
-        // "the diagnostic ran"; the findings now reach a person, daily at most.
-        const { alertOnce } = await import("../lib/alert-once.js");
-        await alertOnce("diagnostics-findings", 24 * 60 * 60 * 1000, {
-          subject: `Self-heal diagnostic: ${report.failed} check(s) failed`,
-          body:
-            `${report.criticalFindings.join("\n")}\n\n` +
-            "Run npx tsx apps/api/src/diagnostics/self-heal-check.ts for the details.",
-          severity: "warning",
-        }).catch(() => false);
+        await reportDiagnosticFindings(report);
       } else {
         log.info(
           { label: "test-scheduler-diagnostic-passed", passed: report.passed, checks_run: report.checksRun },
@@ -1091,6 +1076,29 @@ async function pollCycle(): Promise<void> {
 }
 
 // ─── Public API ─────────────────────────────────────────────────────────────
+
+/**
+ * Until 2026-12-20 diagnostic findings reached only the log (whose sink is
+ * dormant) while the heartbeat stayed green. The heartbeat still means "the
+ * diagnostic ran"; the findings now reach a person, at most once a day.
+ */
+export async function reportDiagnosticFindings(report: {
+  failed: number; passed: number; checksRun: number; criticalFindings: string[];
+}): Promise<void> {
+  logError(
+    "test-scheduler-diagnostic-findings",
+    new Error(`${report.failed} critical findings`),
+    { passed: report.passed, checks_run: report.checksRun, critical_count: report.criticalFindings.length },
+  );
+  const { alertOnce } = await import("../lib/alert-once.js");
+  await alertOnce("diagnostics-findings", 24 * 60 * 60 * 1000, {
+    subject: `Self-heal diagnostic: ${report.failed} check(s) failed`,
+    body:
+      `${report.criticalFindings.join("\n")}\n\n` +
+      "Run npx tsx apps/api/src/diagnostics/self-heal-check.ts for the details.",
+    severity: "warning",
+  }).catch(() => false);
+}
 
 export function startTestScheduler(): void {
   if (_started) return;

@@ -26,5 +26,5 @@
   "settlement-reconciler": 60,
   "integrity-hash-retry": 30,
   "auto-topup": 60,
-  "async-jobs": 60
+  "async-jobs": 120
 }

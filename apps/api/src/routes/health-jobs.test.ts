@@ -20,6 +20,12 @@ describe("public job freshness", () => {
     expect(response.status).toBe(200);
     expect((await response.json()).jobs).toEqual(rows);
   });
+  it("reports a deliberately-off worker as fresh, and only that worker", () => {
+    // Review of batch 0.6: switching top-up offers off must not page.
+    const rows = jobFreshness(new Map(), 1000, 10000, undefined, new Set(), new Set(["auto-topup"]));
+    expect(rows.find((j) => j.id === "auto-topup")?.ok).toBe(true);
+    expect(rows.find((j) => j.id === "async-jobs")?.ok).toBe(false);
+  });
   it("enforces the three-interval boundary and rejects future/invalid clocks", () => {
     const now = 1_000_000;
     for (const [age, ok] of [[180, true], [180.001, false], [-1, false], [NaN, false]] as const) {
@@ -73,6 +79,18 @@ describe("job success observation", () => {
     expect((await observeJobOutcome(async () => undefined)).successful).toBe(true);
     expect((await observeJobOutcome(async () => ({ outcome: "ok" }))).successful).toBe(true);
     await expect(observeJobOutcome(async () => { throw new Error("failure"); })).rejects.toThrow("failure");
+  });
+  it("tells a failed run from a skipped one", async () => {
+    // Review of batch 0.6: a skip (not_due, lock busy) is not an error.
+    const { observeJobOutcome, noteJobFailure } = await import("../lib/job-run-context.js");
+    for (const outcome of ["not_due", "already_sent", "skipped-lock-busy", "skipped-no-db", "skipped-shutting-down", "ok"]) {
+      expect((await observeJobOutcome(async () => ({ outcome }))).failed).toBe(false);
+    }
+    for (const outcome of ["error", "errored", "failed"]) {
+      expect((await observeJobOutcome(async () => ({ outcome }))).failed).toBe(true);
+    }
+    expect((await observeJobOutcome(async () => ({ failed: 1 }))).failed).toBe(true);
+    expect((await observeJobOutcome(async () => { noteJobFailure(); })).failed).toBe(true);
   });
   it("isolates concurrent observed jobs", async () => {
     const { observeJobOutcome, noteJobFailure } = await import("../lib/job-run-context.js");
