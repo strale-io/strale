@@ -189,7 +189,8 @@ function calls(code: string): { slug: string; keys: string[]; ceiling: number | 
         keys = depth === 0 && !body.includes("{") ? keys : keys.slice(0, 1);
       }
     }
-    const cap = rest.match(/max_price_cents["']?\s*[:=]\s*(\d+)/);
+    // A batch call (POST /v1/do/batch) carries one ceiling for all its items.
+    const cap = rest.match(/max_(?:total_)?price_cents["']?\s*[:=]\s*(\d+)/);
     out.push({ slug: m[1], keys, ceiling: cap ? Number(cap[1]) : null, text: rest });
   }
   return out;
@@ -277,7 +278,7 @@ test("the guide set preserves carried guides and includes the new company and fi
   assert.equal(Object.keys(PRUNED).length, 7);
   const carried = [...old].filter((s) => !Object.keys(PRUNED).includes(`/learn/${s}`));
   // New pages are not legacy URLs and must not be added to OLD_LEARN/OLD_GUIDES.
-  const added = ["belgian-company-lookup-api", "sec-edgar-filings-api", "singapore-company-lookup-api", "page-speed-test-api", "http-to-curl-api", "latvian-company-lookup-api", "defi-protocol-fees-api", "doi-lookup-api", "http-security-headers-api"];
+  const added = ["belgian-company-lookup-api", "sec-edgar-filings-api", "singapore-company-lookup-api", "page-speed-test-api", "http-to-curl-api", "latvian-company-lookup-api", "defi-protocol-fees-api", "doi-lookup-api", "http-security-headers-api", "check-websites-after-deploy", "verify-supplier-registration-vat"];
   assert.deepEqual([...carried, ...added].sort(), guides.map((g) => g.slug).sort());
 });
 
