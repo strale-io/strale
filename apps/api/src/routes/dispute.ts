@@ -31,11 +31,41 @@ import { verifyAuditToken } from "../lib/audit-token.js";
 import { logWarn } from "../lib/log.js";
 import { sendAlert } from "../lib/alerting.js";
 import { fireAndForget } from "../lib/fire-and-forget.js";
+import { isTransactionId } from "../lib/transaction-id.js";
 import type { AppEnv } from "../types.js";
 
 export const disputeRoute = new Hono<AppEnv>();
 
 const MAX_REASON_LENGTH = 4000;
+
+
+/**
+ * An API key speaks only for its own account's transactions. Before
+ * 2026-12-20 any valid key could file a dispute against, or read the
+ * disposition notes of, any transaction id it knew (audit finding: dispute
+ * IDOR). Returns true only when the transaction exists and belongs to
+ * `userId`; a missing transaction and a foreign one look the same to the
+ * caller.
+ */
+export async function transactionBelongsTo(transactionId: string, userId: string): Promise<boolean> {
+  const db = getDb();
+  const [row] = await db
+    .select({ userId: transactions.userId })
+    .from(transactions)
+    .where(eq(transactions.id, transactionId))
+    .limit(1);
+  return !!row && row.userId === userId;
+}
+
+function notFound(transactionId: string) {
+  return apiError("not_found", `No transaction ${transactionId}.`);
+}
+
+function invalidId() {
+  return apiError("invalid_request", "Transaction id must be a UUID.", {
+    fix: "Use the transaction_id returned by POST /v1/do or listed by GET /v1/transactions.",
+  });
+}
 
 interface DisputeBody {
   reason?: unknown;
@@ -58,6 +88,7 @@ disputeRoute.post("/:transactionId/dispute", async (c) => {
   const transactionId = c.req.param("transactionId");
   const token = c.req.query("token");
   const expiresAtRaw = c.req.query("expires_at");
+  if (!isTransactionId(transactionId)) return c.json(invalidId(), 400);
 
   // Try authenticated path first; fall back to signed token.
   // We can't run authMiddleware as a route-level middleware because that
@@ -76,7 +107,13 @@ disputeRoute.post("/:transactionId/dispute", async (c) => {
       const denied = await requirePrimaryKey(c, async () => {});
       if (denied) return denied;
       const user = c.get("user") as { id: string } | undefined;
-      if (user) userId = user.id;
+      // A key files disputes only for its own account's transactions. A
+      // foreign transaction falls through to the signed-token path, which
+      // is how a controller holding the data subject's audit link proceeds.
+      if (user) {
+        if (await transactionBelongsTo(transactionId, user.id)) userId = user.id;
+        else if (!token) return c.json(notFound(transactionId), 404);
+      }
     }
   }
 
@@ -160,7 +197,7 @@ disputeRoute.post("/:transactionId/dispute", async (c) => {
     .where(eq(transactions.id, transactionId))
     .limit(1);
   if (!txn) {
-    return c.json(apiError("not_found", `No transaction ${transactionId}.`), 404);
+    return c.json(notFound(transactionId), 404);
   }
 
   // Insert.
@@ -244,13 +281,22 @@ disputeRoute.get("/:transactionId/dispute", async (c) => {
   const transactionId = c.req.param("transactionId");
   const token = c.req.query("token");
   const expiresAtRaw = c.req.query("expires_at");
+  if (!isTransactionId(transactionId)) return c.json(invalidId(), 400);
 
   let authOk = false;
   const authHeader = c.req.header("authorization");
   if (authHeader?.toLowerCase().startsWith("bearer ")) {
+    let keyValid = false;
     await authMiddleware(c, async () => {
-      authOk = true;
+      keyValid = true;
     });
+    const user = c.get("user") as { id: string } | undefined;
+    // Disposition notes are the account's own business: a valid key reads
+    // only its own transactions' disputes, as on the POST.
+    if (keyValid && user) {
+      if (await transactionBelongsTo(transactionId, user.id)) authOk = true;
+      else if (!token) return c.json(notFound(transactionId), 404);
+    }
   }
 
   if (!authOk) {

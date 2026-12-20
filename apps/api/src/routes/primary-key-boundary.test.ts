@@ -33,7 +33,7 @@ beforeEach(() => {
   const q: any = {
     from: () => q, leftJoin: () => q, orderBy: () => q, where: () => q, limit: () => q, for: () => q, set: () => {state.writes(); return q;},
     values: () => {state.writes(); return q;}, returning: () => q,
-    then: (resolve: any, reject: any) => Promise.resolve([{id, legalHold: false, balanceCents: 1000, submittedAt: new Date()}]).then(resolve, reject),
+    then: (resolve: any, reject: any) => Promise.resolve([{id, userId: state.identity.user.id, legalHold: false, balanceCents: 1000, submittedAt: new Date()}]).then(resolve, reject),
   };
   state.db = {execute: async () => [{count: 1}], select: () => q, update: () => q, insert: () => q, transaction: (fn: any) => fn(state.db)};
   app = new Hono<AppEnv>();

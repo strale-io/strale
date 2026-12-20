@@ -44,7 +44,26 @@ const SLA_BY_MODE: Record<Mode, SlaSpec> = {
   "reverse-call": { mode: "reverse-call", p99_ms: 800, p50_ms: 250 },
 };
 
-web3AssuranceRoute.post("/", authMiddleware, rateLimitByKey(10, 1000), async (c) => {
+/**
+ * Switched off by default since 2026-12-20. The endpoint ran paid upstream
+ * checks on Strale's account without debiting the caller, wrote no audit
+ * record, and its audit_url pointed at an id /v1/audit cannot serve (audit
+ * finding). It comes back on only when it is billed and audited; until then
+ * WEB3_ASSURANCE_ENABLED=true is an operator override for testing.
+ */
+export function web3AssuranceEnabled(): boolean {
+  return process.env.WEB3_ASSURANCE_ENABLED === "true";
+}
+
+web3AssuranceRoute.post("/", async (c, next) => {
+  if (web3AssuranceEnabled()) return next();
+  return c.json(
+    apiError("capability_unavailable", "Web3 Assurance is switched off while it is rebuilt with billing and an audit record.", {
+      fix: "Use the individual web3 tools (search for wallet, token or contract checks) through POST /v1/do instead.",
+    }),
+    503,
+  );
+}, authMiddleware, rateLimitByKey(10, 1000), async (c) => {
   const start = Date.now();
 
   const body = (await c.req.json().catch(() => null)) as Web3AssuranceRequest | null;
