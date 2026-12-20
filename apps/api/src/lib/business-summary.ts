@@ -8,6 +8,7 @@ import { externalCustomers } from "./metrics/populations.js";
 import type { Window } from "./metrics/types.js";
 import { isEmailConfigured, preparePrivateDigestEmail, sendPrivateDigestEmail, type PrivateDigestEnvelope } from "./digest-sender.js";
 import { registerJobSync } from "./job-coordinator.js";
+import { classifyTransactionFailure, type TransactionFailureClass } from "./transaction-failure-taxonomy.js";
 
 const DAY = 86_400_000;
 const TZ = "Europe/Stockholm";
@@ -49,6 +50,57 @@ export interface BusinessSummary {
     anonymous_free_ip_hashes: number;
   };
   top_tools: { slug: string; calls: number; cents: number }[];
+  failures_7d: FailureBreakdown;
+}
+
+/** Failed attempts at priced tools over seven days, by cause. Only tool slugs
+ * and failure classes leave the collector, never the error text (it can quote
+ * the caller's input). */
+export interface FailureBreakdown {
+  from: string;
+  to: string;
+  completed: number;
+  failed: number;
+  by_class: Partial<Record<TransactionFailureClass, number>>;
+  /** Most failed first, at most `FAILURE_TOOLS`. */
+  tools: { slug: string; completed: number; failed: number; top_class: TransactionFailureClass; top_class_failed: number }[];
+}
+
+const FAILURE_TOOLS = 8;
+
+/** Rows: one per (tool, status, error text) with a count; `error` is null for completed calls. */
+export function summarizeFailures(
+  input: { slug: string; status: string; error: string | null; n: number }[],
+  window: { from: string; to: string },
+): FailureBreakdown {
+  const byClass: Partial<Record<TransactionFailureClass, number>> = {};
+  const tools = new Map<string, { completed: number; failed: number; classes: Map<TransactionFailureClass, number> }>();
+  let completed = 0;
+  let failed = 0;
+  for (const r of input) {
+    const n = Number(r.n);
+    const tool = tools.get(r.slug) ?? { completed: 0, failed: 0, classes: new Map() };
+    tools.set(r.slug, tool);
+    if (r.status === "completed") {
+      tool.completed += n;
+      completed += n;
+      continue;
+    }
+    const cls = classifyTransactionFailure(r.error);
+    tool.failed += n;
+    failed += n;
+    tool.classes.set(cls, (tool.classes.get(cls) ?? 0) + n);
+    byClass[cls] = (byClass[cls] ?? 0) + n;
+  }
+  const ranked = [...tools.entries()]
+    .filter(([, t]) => t.failed > 0)
+    .sort((a, b) => b[1].failed - a[1].failed || a[0].localeCompare(b[0]))
+    .slice(0, FAILURE_TOOLS)
+    .map(([slug, t]) => {
+      const [topClass, topCount] = [...t.classes.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]!;
+      return { slug, completed: t.completed, failed: t.failed, top_class: topClass, top_class_failed: topCount };
+    });
+  return { ...window, completed, failed, by_class: byClass, tools: ranked };
 }
 
 async function summarizePeriod(window: Window): Promise<PeriodSummary> {
@@ -79,7 +131,8 @@ export async function collectBusinessSummary(reportDay: string): Promise<Busines
   const dailyWindow = { from, to: new Date(end.getTime() - 1), label: "previous complete UTC day" };
   const weekEnd = startOfIsoWeek(end);
   const weeklyWindow = { from: new Date(weekEnd.getTime() - 7 * DAY), to: new Date(weekEnd.getTime() - 1), label: "last completed UTC ISO week" };
-  const [daily, weekly, weeks, sellers, activity] = await Promise.all([
+  const failFrom = new Date(end.getTime() - 7 * DAY);
+  const [daily, weekly, weeks, sellers, activity, failureRows] = await Promise.all([
     summarizePeriod(dailyWindow), summarizePeriod(weeklyWindow), discreteWeeks(6, end), topSellers(dailyWindow),
     getDb().execute(sql`
       SELECT
@@ -92,13 +145,27 @@ export async function collectBusinessSummary(reportDay: string): Promise<Busines
       FROM transactions t
       WHERE t.created_at >= ${from.toISOString()} AND t.created_at < ${end.toISOString()}
         AND ${externalCustomers("t")}`),
+    getDb().execute(sql`
+      SELECT COALESCE(c.slug, t.solution_slug, 'unknown') AS slug, t.status,
+        CASE WHEN t.status = 'failed' THEN t.error END AS error, COUNT(*)::int AS n
+      FROM transactions t LEFT JOIN capabilities c ON c.id = t.capability_id
+      WHERE t.status IN ('completed', 'failed') AND t.price_cents > 0
+        AND t.created_at >= ${failFrom.toISOString()} AND t.created_at < ${end.toISOString()}
+        AND ${externalCustomers("t")}
+      GROUP BY 1, 2, 3`),
   ]);
   const completed = weeks.status === "unavailable" ? [] : weeks.value.filter((w) => !w.partial);
   const a = (activity as unknown as BusinessSummary["daily_activity"][])[0]!;
   return {
-    report_day: reportDay, daily, last_completed_week: weekly, completed_weeks: completed, growth: growth(completed),
+    report_day: reportDay, daily, last_completed_week: weekly, completed_weeks: completed,
+    // Week-to-week reads cash, like the GOALS rungs (DEC-20261220-A).
+    growth: growth(completed.map((w) => ({ ...w, cents: w.cashCents }))),
     daily_activity: a,
     top_tools: sellers.status === "unavailable" ? [] : sellers.value.map(({ slug, calls, cents }) => ({ slug, calls, cents })),
+    failures_7d: summarizeFailures(
+      failureRows as unknown as { slug: string; status: string; error: string | null; n: number }[],
+      { from: failFrom.toISOString(), to: new Date(end.getTime() - 1).toISOString() },
+    ),
   };
 }
 
@@ -108,6 +175,30 @@ const count = (n: number | null) => n === null ? "Unavailable" : String(n);
 const percent = (n: number | null) => n === null ? "Unavailable" : `${(n * 100).toFixed(1)}%`;
 function localTime(value: string): string {
   return new Intl.DateTimeFormat("en-GB", { timeZone: TZ, dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
+}
+
+const FAILURE_CLASS_TEXT: Record<TransactionFailureClass, string> = {
+  caller_input: "the caller's input was wrong or not found",
+  tos_policy: "blocked by the target site or by our access rules",
+  config: "a missing key or setting on our side",
+  timeout: "timed out",
+  upstream: "the data source failed or was unavailable",
+  internal: "a defect in our code",
+  unclassified: "cause not recognised yet",
+};
+
+function renderFailures(f: FailureBreakdown): string {
+  const attempts = f.completed + f.failed;
+  const share = (failed: number, of: number) => (of > 0 ? ` (${((failed / of) * 100).toFixed(1)}%)` : "");
+  const classes = (Object.entries(f.by_class) as [TransactionFailureClass, number][])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([cls, n]) => `<li>${n}: ${escape(FAILURE_CLASS_TEXT[cls])}</li>`).join("");
+  const tools = f.tools
+    .map((t) => `<li>${escape(t.slug)}: ${t.failed} failed of ${t.completed + t.failed}${share(t.failed, t.completed + t.failed)}; most often ${escape(FAILURE_CLASS_TEXT[t.top_class])} (${t.top_class_failed})</li>`)
+    .join("");
+  return `<h2>Failed attempts at priced tools, last 7 days</h2><p>${escape(localTime(f.from))} to ${escape(localTime(f.to))}: ${f.failed} failed of ${attempts} attempts${share(f.failed, attempts)}. Failed attempts are not charged.</p>${
+    f.failed > 0 ? `<p>By cause:</p><ul>${classes}</ul><p>Tools with the most failures:</p><ul>${tools}</ul>` : ""
+  }<p>Causes come from the error text, which is not included here.</p>`;
 }
 
 export function renderBusinessSummary(summary: BusinessSummary): { subject: string; html: string } {
@@ -120,17 +211,21 @@ export function renderBusinessSummary(summary: BusinessSummary): { subject: stri
   }</table><p>Identity measurement: ${escape(p.identity_status)}. A wallet or account is not necessarily one person.</p>`;
   const a = summary.daily_activity;
   const [latest, prior] = summary.completed_weeks;
+  // Weeks compare cash (DEC-20261220-A). Billed usage also includes calls
+  // paid for with the top-up bonus, welcome or operator credit; show it
+  // whenever it differs.
+  const billedNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cents)} billed, including given credit: bonus, welcome or operator)`);
   const trend = summary.growth.kind === "not_comparable" || !latest || !prior
     ? "Fewer than two complete weeks are available; no week-to-week comparison."
-    : `Completed week starting ${latest.startsOn}: ${euro(latest.cents)}, compared with ${euro(prior.cents)} for the week starting ${prior.startsOn}. ` +
-      (summary.growth.kind === "flat" ? "Revenue was unchanged." : `Revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
+    : `Completed week starting ${latest.startsOn}: ${euro(latest.cashCents)} paid in cash${billedNote(latest)}, compared with ${euro(prior.cashCents)} in cash${billedNote(prior)} for the week starting ${prior.startsOn}. ` +
+      (summary.growth.kind === "flat" ? "Cash revenue was unchanged." : `Cash revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
   return {
     subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}`,
     html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p><h2>Previous day's activity</h2><table>${
       row("Completed paid calls", String(a.completed_paid_calls)) + row("Failed attempts at a priced tool", String(a.failed_priced_attempts)) +
       row("Completed calls with x402 settlement", String(a.settled_x402_calls)) + row("Revenue on those x402 calls", euro(a.settled_x402_revenue_cents)) +
       row("Completed anonymous free calls", String(a.anonymous_free_calls)) + row("Distinct anonymous free IP hashes", String(a.anonymous_free_ip_hashes))
-    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul><p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
+    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul>${renderFailures(summary.failures_7d)}<p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
   };
 }
 

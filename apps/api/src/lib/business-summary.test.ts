@@ -5,6 +5,7 @@ const mocks = vi.hoisted(() => ({
   revenue: vi.fn(), payers: vi.fn(), weeks: vi.fn(), sellers: vi.fn(), send: vi.fn(), configured: vi.fn(), register: vi.fn(),
   events: [] as { event_type: string; details: Record<string, string> }[], failRecord: false,
   queries: [] as { sql: string; params: unknown[] }[],
+  failureRows: [] as { slug: string; status: string; error: string | null; n: number }[],
 }));
 vi.mock("./metrics/metrics.js", () => ({ revenueCents: mocks.revenue, topSellers: mocks.sellers }));
 vi.mock("./metrics/commercial.js", async (original) => ({
@@ -25,6 +26,7 @@ vi.mock("../db/index.js", () => {
         return prepared ? [{ payload: prepared.details, sent_at: mocks.events.some((e) => e.event_type === "business_summary_sent") ? "2026-11-10T08:00:00Z" : null }] : [];
       }
       if (compiled.sql.includes("pg_advisory")) return [];
+      if (compiled.sql.includes("THEN t.error END AS error")) return mocks.failureRows;
       return [{ settled_x402_calls: 3, settled_x402_revenue_cents: 120, completed_paid_calls: 5, failed_priced_attempts: 2, anonymous_free_calls: 7, anonymous_free_ip_hashes: 4 }];
     },
     insert: () => ({ values: async (value: { payload: Record<string, string> }) => {
@@ -39,7 +41,7 @@ vi.mock("../db/index.js", () => {
   return { getDb: () => db, withDatabase: (_: unknown, fn: () => unknown) => fn() };
 });
 
-import { businessReportDay, collectBusinessSummary, renderBusinessSummary, sendBusinessSummary, startBusinessSummary } from "./business-summary.js";
+import { businessReportDay, collectBusinessSummary, renderBusinessSummary, sendBusinessSummary, startBusinessSummary, summarizeFailures } from "./business-summary.js";
 import { observeJobOutcome } from "./job-run-context.js";
 
 const now = new Date("2026-11-10T08:00:00Z");
@@ -54,11 +56,17 @@ beforeEach(() => {
     { key: "private-payer-B", cents: 200, calls: 2, activeDays: 1 },
   ] }));
   mocks.weeks.mockResolvedValue(observed([
-    { startsOn: "2026-11-09", cents: 9000, payers: 1, calls: 100, partial: true, daysElapsed: 2 },
-    { startsOn: "2026-11-02", cents: 1000, payers: 2, calls: 20, partial: false, daysElapsed: 7 },
-    { startsOn: "2026-10-26", cents: 2000, payers: 3, calls: 40, partial: false, daysElapsed: 7 },
+    { startsOn: "2026-11-09", cents: 9000, cashCents: 9000, payers: 1, calls: 100, partial: true, daysElapsed: 2 },
+    { startsOn: "2026-11-02", cents: 3000, cashCents: 870, payers: 2, calls: 20, partial: false, daysElapsed: 7 },
+    { startsOn: "2026-10-26", cents: 2000, cashCents: 2000, payers: 3, calls: 40, partial: false, daysElapsed: 7 },
   ]));
   mocks.sellers.mockResolvedValue(observed([{ slug: "test-tool", calls: 3, cents: 300 }]));
+  mocks.failureRows = [
+    { slug: "uptime-check", status: "completed", error: null, n: 90 },
+    { slug: "uptime-check", status: "failed", error: "Request timed out after 30000ms", n: 6 },
+    { slug: "uptime-check", status: "failed", error: "Missing required input: secret-customer-domain.example", n: 4 },
+    { slug: "whois-lookup", status: "completed", error: null, n: 20 },
+  ];
 });
 afterEach(() => vi.unstubAllEnvs());
 
@@ -113,13 +121,41 @@ describe("business summary metrics", () => {
     expect(html).toContain("&lt;script&gt;&amp;"); expect(html).not.toContain("<script>");
     expect(html).toContain("not charges"); expect(html).toContain("not people"); expect(html).toContain("Stockholm time");
   });
+  it("breaks seven days of failed priced attempts down by tool and cause, without the error text", async () => {
+    const summary = await collectBusinessSummary("2026-11-10");
+    const query = mocks.queries.find((q) => q.sql.includes("THEN t.error END AS error"))!;
+    expect(query.params).toContain("2026-11-03T00:00:00.000Z"); expect(query.params).toContain("2026-11-10T00:00:00.000Z");
+    expect(query.params.every((p) => !(p instanceof Date) && !Buffer.isBuffer(p))).toBe(true);
+    expect(query.sql).toContain("NOT IN"); expect(query.sql).toContain("t.price_cents > 0");
+    expect(summary.failures_7d).toMatchObject({ completed: 110, failed: 10, from: "2026-11-03T00:00:00.000Z", to: "2026-11-09T23:59:59.999Z" });
+    expect(summary.failures_7d.tools).toEqual([
+      { slug: "uptime-check", completed: 90, failed: 10, top_class: "timeout", top_class_failed: 6 },
+    ]);
+    const html = renderBusinessSummary(summary).html;
+    expect(html).toContain("10 failed of 120 attempts (8.3%)");
+    expect(html).toContain("uptime-check: 10 failed of 100 (10.0%); most often timed out (6)");
+    expect(html).not.toContain("secret-customer-domain"); expect(html).not.toContain("30000ms");
+  });
+  it("ranks tools by failures and keeps the error text out of the breakdown", () => {
+    const f = summarizeFailures([
+      { slug: "a", status: "failed", error: "Request timed out", n: 2 },
+      { slug: "b", status: "failed", error: "Request timed out", n: 5 },
+      { slug: "c", status: "completed", error: null, n: 50 },
+    ], { from: "x", to: "y" });
+    expect(f.tools.map((t) => t.slug)).toEqual(["b", "a"]);
+    expect(f.by_class).toEqual({ timeout: 7 });
+    expect(JSON.stringify(f)).not.toContain("Request timed out");
+  });
   it.each(["invalid", "2026-02-30", "2026-1-1"])("rejects invalid report day %s", async (day) => {
     await expect(collectBusinessSummary(day)).rejects.toThrow("Invalid business report date");
   });
   it("shows both complete week amounts and dates without calling one rebound a general trend", async () => {
-    const html = renderBusinessSummary(await collectBusinessSummary("2026-11-10")).html;
-    expect(html).toContain("2026-11-02: €10.00, compared with €20.00");
-    expect(html).toContain("2026-10-26"); expect(html).toContain("Revenue decreased compared with the prior completed week.");
+    const summary = await collectBusinessSummary("2026-11-10");
+    // Billed rose (€20 to €30) while cash fell (€20 to €8.70): the verdict must follow cash.
+    expect(summary.growth.kind).toBe("falling");
+    const html = renderBusinessSummary(summary).html;
+    expect(html).toContain("2026-11-02: €8.70 paid in cash (€30.00 billed, including given credit: bonus, welcome or operator), compared with €20.00 in cash for the week");
+    expect(html).toContain("2026-10-26"); expect(html).toContain("Cash revenue decreased compared with the prior completed week.");
     expect(html).not.toContain("consecutive");
   });
 });

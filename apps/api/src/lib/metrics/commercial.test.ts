@@ -15,7 +15,7 @@ import {
 } from "./commercial.js";
 
 const week = (startsOn: string, cents: number, opts: Partial<DiscreteWeek> = {}): DiscreteWeek => ({
-  startsOn, cents, payers: 0, calls: Math.round(cents / 8), partial: false, daysElapsed: 7, ...opts,
+  startsOn, cents, cashCents: cents, payers: 0, calls: Math.round(cents / 8), partial: false, daysElapsed: 7, ...opts,
 });
 
 describe("payer trend uses completed weeks only", () => {
@@ -123,6 +123,10 @@ describe("a run of weeks is counted, not assumed from the last pair", () => {
     if (v.kind === "rising") expect(v.consecutive).toBe(1);
     expect(textOf(interpret({ weeks: [], growth: v, concentration: null, quiet: null, activatingSlugs: [] })))
       .toMatch(/Revenue rose in the last completed week/);
+    // On the cash basis the sentence says so, so it is not read against the
+    // billed amounts in the concentration sentence.
+    expect(textOf(interpret({ weeks: [], growth: v, growthBasis: "cash", concentration: null, quiet: null, activatingSlugs: [] })))
+      .toMatch(/^Cash revenue rose in the last completed week/m);
   });
 });
 
@@ -645,12 +649,12 @@ describe("'who has gone quiet' is asked as of now, not as of last week's end", (
 describe("summarizeCashVsTrial separates real cash payers from trial-credit burn", () => {
   it("excludes trial-only accounts from real cash payer count and concentration denominator", () => {
     const res = summarizeCashVsTrial([
-      { actorKey: "x402:a", funding: "x402", cents: 30000 },
-      { actorKey: "user:b", funding: "funded_account", cents: 27000 },
-      { actorKey: "user:c", funding: "funded_account", cents: 1500 },
-      { actorKey: "user:t1", funding: "trial_only", cents: 200 },
-      { actorKey: "user:t2", funding: "trial_only", cents: 180 },
-      { actorKey: "user:t3", funding: "trial_only", cents: 120 },
+      { actorKey: "x402:a", funding: "x402", cents: 30000, cashCents: 30000 },
+      { actorKey: "user:b", funding: "funded_account", cents: 27000, cashCents: 27000 },
+      { actorKey: "user:c", funding: "funded_account", cents: 1500, cashCents: 1500 },
+      { actorKey: "user:t1", funding: "trial_only", cents: 200, cashCents: 0 },
+      { actorKey: "user:t2", funding: "trial_only", cents: 180, cashCents: 0 },
+      { actorKey: "user:t3", funding: "trial_only", cents: 120, cashCents: 0 },
     ]);
     expect(res.realCashPayers).toBe(3);
     expect(res.x402Payers).toBe(1);
@@ -664,7 +668,7 @@ describe("summarizeCashVsTrial separates real cash payers from trial-credit burn
   });
 
   it("handles zero real cash cleanly without NaN", () => {
-    const res = summarizeCashVsTrial([{ actorKey: "user:t1", funding: "trial_only", cents: 200 }]);
+    const res = summarizeCashVsTrial([{ actorKey: "user:t1", funding: "trial_only", cents: 200, cashCents: 0 }]);
     expect(res.realCashPayers).toBe(0);
     expect(res.realCashTopShare).toBe(0);
     expect(res.realCashTopTwoShare).toBe(0);
@@ -673,9 +677,9 @@ describe("summarizeCashVsTrial separates real cash payers from trial-credit burn
 
   it("keeps unattributed real-cash cents in the denominator without inventing a synthetic top payer", () => {
     const res = summarizeCashVsTrial([
-      { actorKey: null, funding: "x402", cents: 5000 },
-      { actorKey: "x402:a", funding: "x402", cents: 3000 },
-      { actorKey: "user:b", funding: "funded_account", cents: 2000 },
+      { actorKey: null, funding: "x402", cents: 5000, cashCents: 5000 },
+      { actorKey: "x402:a", funding: "x402", cents: 3000, cashCents: 3000 },
+      { actorKey: "user:b", funding: "funded_account", cents: 2000, cashCents: 2000 },
     ]);
     expect(res.realCashPayers).toBe(2);
     expect(res.realCashCents).toBe(10000);

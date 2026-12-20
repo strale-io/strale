@@ -39,7 +39,9 @@ async function main() {
 
   const weeksM = await discreteWeeks(6, now);
   const weeks = weeksM.status === "unavailable" ? [] : weeksM.value;
-  const g = growth(weeks);
+  // The trend reads cash, like the GOALS rungs and the daily email
+  // (DEC-20261220-A); billed usage per week is still printed below.
+  const g = growth(weeks.map((w) => ({ ...w, cents: w.cashCents })));
   const payerTrendResult = payerTrend(weeks);
 
   // The payer questions are answered on the LAST COMPLETED ISO week, for the
@@ -108,7 +110,7 @@ async function main() {
 
   const slugs = conc ? activatingSlugs(facts, conc.newPayerKeys) : [];
   const conclusions = interpret({
-    weeks, growth: g, concentration: conc, quiet, quietNarrowedSince, activatingSlugs: slugs,
+    weeks, growth: g, growthBasis: "cash", concentration: conc, quiet, quietNarrowedSince, activatingSlugs: slugs,
     // Only when BOTH windows are comparable. The prior week straddles the day
     // payer identity switched on, so its share is a share of two days' worth of
     // visibility; presenting the move would invent a trend out of coverage.
@@ -117,7 +119,7 @@ async function main() {
 
   if (asJson) {
     console.log(JSON.stringify({
-      freeFunnel, margins, weeks, growth: g, payerTrend: payerTrendResult,
+      freeFunnel, margins, weeks, growth: { ...g, basis: "cash" }, payerTrend: payerTrendResult,
       concentration: conc ? { ...conc, newPayerKeys: [...conc.newPayerKeys] } : null,
       cashVsTrial: cashSplit,
       quiet,
@@ -140,10 +142,10 @@ async function main() {
   } else {
     for (const w of weeks) {
       const tag = w.partial ? `  [in progress, day ${w.daysElapsed} of 7 — NOT comparable]` : "";
-      console.log(`  ${w.startsOn}  ${eur(w.cents).padStart(9)}  ${String(w.payers).padStart(3)} payers  ${String(w.calls).padStart(5)} calls${tag}`);
+      console.log(`  ${w.startsOn}  ${eur(w.cents).padStart(9)} billed  ${eur(w.cashCents).padStart(9)} cash  ${String(w.payers).padStart(3)} payers  ${String(w.calls).padStart(5)} calls${tag}`);
     }
   }
-  console.log(`\nGrowth: ${g.kind}${g.kind === "not_comparable" ? ` — ${g.why}` : ""}`);
+  console.log(`\nGrowth (cash): ${g.kind}${g.kind === "not_comparable" ? ` — ${g.why}` : ""}`);
   console.log(`Payer trend: ${payerTrendResult.verdict === "insufficient" ? "insufficient completed weeks" : payerTrendResult.sentence}`);
 
   console.log("\nPayers, last completed week (the week in progress cannot answer these)");
@@ -166,6 +168,7 @@ async function main() {
   console.log("\nReal cash vs trial credit (last completed week)");
   console.log(`  real cash payers           ${cashSplit.realCashPayers} (${cashSplit.x402Payers} x402, ${cashSplit.fundedAccountPayers} Stripe-funded) · ${eur(cashSplit.realCashCents)}`);
   console.log(`  real cash concentration    top 1: ${pct(cashSplit.realCashTopShare)} · top 2: ${pct(cashSplit.realCashTopTwoShare)}`);
+  console.log(`  credit spent by funded accts ${eur(cashSplit.givenCreditSpentByFundedCents)} (top-up bonus, welcome or operator credit: billed, not cash)`);
   console.log(`  trial-credit-only accounts ${cashSplit.trialOnlyPayers} · ${eur(cashSplit.trialOnlyCents)} (welcome credit burn, not cash)`);
 
   // Deliberately after the verdict block, and deliberately without a verdict.

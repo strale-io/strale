@@ -42,12 +42,231 @@ async function rows<T>(q: ReturnType<typeof sql>): Promise<T[]> {
   return (await getDb().execute(q)) as unknown as T[];
 }
 
+// ─── cash backing ──────────────────────────────────────────────────────────
+
+/**
+ * Wallet ledger types that add spendable credit. Only `top_up` is money a
+ * customer paid; the rest is credit we gave (welcome trial, operator credit,
+ * the top-up bonus). `bonus_reversal` takes given credit back after a card
+ * dispute. Every other ledger row (`purchase`, `refund`, `closure_forfeit`)
+ * moves credit out of or back into the wallet without changing its kind.
+ */
+export const CASH_CREDIT_TYPES = ["top_up"] as const;
+export const GIVEN_CREDIT_TYPES = ["top_up_bonus", "trial_credit", "operator_credit"] as const;
+export const GIVEN_REVERSAL_TYPES = ["bonus_reversal"] as const;
+const CREDIT_TYPES = [...CASH_CREDIT_TYPES, ...GIVEN_CREDIT_TYPES, ...GIVEN_REVERSAL_TYPES];
+
+/**
+ * One step of a wallet's ledger, in order. `movement` is the net of the
+ * purchases, refunds and forfeits between two credit events, collapsed into
+ * one step: spending takes from both kinds of credit in proportion, so only
+ * the total between credit events matters.
+ */
+export interface LedgerStep {
+  /** Epoch microseconds. */
+  atUs: number;
+  kind: "cash" | "given" | "given_reversal" | "movement";
+  cents: number;
+}
+
+/** From `fromUs` on, until the next segment, a wallet call is this share cash. */
+export interface CashSegment { fromUs: number; share: number; funded: boolean }
+
+/**
+ * Follows what is left in a wallet, split into paid and given credit, and
+ * returns the cash share of what the wallet holds after each credit event.
+ *
+ * Credit is fungible inside a wallet, so a call is taken to spend the two
+ * kinds in the proportion the wallet holds them at that moment. Spending and
+ * refunds scale both pools by the same factor and never change the share;
+ * only credit events do. So a customer who spends the €2 welcome credit and
+ * then tops up €10 has a share of 1, and one who tops up €500 and gets a €75
+ * bonus has 500/575 until the next credit event. Counting everything ever
+ * added instead (the first version of this fix) took the spent welcome credit
+ * off every later call a second time.
+ *
+ * `funded` is whether the wallet has ever received a top-up: a call before the
+ * first one is trial-funded, whatever the wallet holds later.
+ */
+export function cashShareSegments(steps: LedgerStep[]): CashSegment[] {
+  let cash = 0;
+  let given = 0;
+  let funded = false;
+  let share = 0;
+  const out: CashSegment[] = [];
+  for (const step of steps) {
+    const total = cash + given;
+    if (step.kind === "cash") {
+      cash += step.cents;
+      funded = funded || step.cents > 0;
+    } else if (step.kind === "given") {
+      given += step.cents;
+    } else if (step.kind === "given_reversal") {
+      // The dispute handler takes back min(bonus, balance), so the model has
+      // to drop that much from what the wallet holds: given credit first,
+      // then cash. Otherwise cash the wallet no longer has stays in the model
+      // for good and lifts every later share.
+      const back = Math.max(0, -step.cents);
+      const fromGiven = Math.min(given, back);
+      given -= fromGiven;
+      cash = Math.max(0, cash - (back - fromGiven));
+    } else {
+      // A net movement: debits scale both pools down, refunds back up.
+      if (total > 0) {
+        const f = Math.max(0, (total + step.cents) / total);
+        cash *= f;
+        given *= f;
+      } else if (step.cents > 0) {
+        cash += step.cents * share;
+        given += step.cents * (1 - share);
+      }
+      continue;
+    }
+    cash = Math.max(0, cash);
+    given = Math.max(0, given);
+    const held = cash + given;
+    // An empty wallet keeps its last share: its next call needs new credit first.
+    if (held > 0) share = cash / held;
+    out.push({ fromUs: step.atUs, share, funded });
+  }
+  return out;
+}
+
+/** The segment in force at `atUs` (segments sorted by `fromUs`), or none. */
+export function segmentAt(segments: CashSegment[], atUs: number): CashSegment | null {
+  let lo = 0;
+  let hi = segments.length - 1;
+  let hit: CashSegment | null = null;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (segments[mid]!.fromUs <= atUs) { hit = segments[mid]!; lo = mid + 1; } else hi = mid - 1;
+  }
+  return hit;
+}
+
+const typeList = (types: readonly string[]) => types.map((t) => `'${t}'`).join(", ");
+const EPOCH_US = (col: string) => `(EXTRACT(EPOCH FROM ${col}) * 1000000)::bigint`;
+
+/** A paid, completed external call, with the cash behind it. */
+export interface CashedCall {
+  actorKey: string | null;
+  /** UTC ISO week start, YYYY-MM-DD. */
+  wk: string;
+  funding: "x402" | "funded_account" | "trial_only";
+  cents: number;
+  cashCents: number;
+}
+
+/**
+ * Every paid, completed external call in [from, to], aggregated by actor,
+ * week and funding, with the cash behind it: x402 calls in full, wallet calls
+ * by their wallet's cash share at the time (`cashShareSegments`). Three plain
+ * queries; the share is worked out here rather than in SQL because it depends
+ * on the order of the ledger.
+ *
+ * Known approximation: a held sync call writes its transaction row at reserve
+ * time and its debit at capture, up to about a minute later. A top-up landing
+ * in between gives that call the share from before the top-up. Small and rare;
+ * not corrected.
+ */
+export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
+  const fromIso = iso(from);
+  const toIso = iso(to);
+  const paid = sql`t.status = 'completed' AND t.price_cents > 0
+      AND t.created_at >= ${fromIso} AND t.created_at <= ${toIso}
+      AND ${externalCustomers("t")}`;
+  const wallet = sql`t.user_id IS NOT NULL AND t.payment_method IS DISTINCT FROM 'x402'`;
+  const wkSql = sql.raw(`to_char(date_trunc('week', t.created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD')`);
+
+  const [x402, walletCalls, ledger] = await Promise.all([
+    // Not a wallet call: x402 is paid in full at the time; anything else
+    // without an account (none expected) is not cash.
+    rows<{ actor_key: string | null; wk: string; funding: "x402" | "trial_only"; cents: string }>(sql`
+      SELECT ${sql.raw(ACTOR_KEY_SQL)} AS actor_key, ${wkSql} AS wk,
+        CASE WHEN t.payment_method = 'x402' THEN 'x402' ELSE 'trial_only' END AS funding,
+        SUM(t.price_cents)::int AS cents
+      FROM transactions t
+      WHERE ${paid} AND NOT (${wallet})
+      GROUP BY 1, 2, 3`),
+    rows<{ user_id: string; actor_key: string; wk: string; at_us: string; cents: string }>(sql`
+      SELECT t.user_id::text AS user_id, ${sql.raw(ACTOR_KEY_SQL)} AS actor_key, ${wkSql} AS wk,
+        ${sql.raw(EPOCH_US("t.created_at"))}::text AS at_us, SUM(t.price_cents)::int AS cents
+      FROM transactions t
+      WHERE ${paid} AND ${wallet}
+      GROUP BY 1, 2, 3, 4`),
+    // Each active wallet's ledger up to the window's end, with the debits and
+    // refunds between two credit events collapsed into one row.
+    rows<{ user_id: string; kind: LedgerStep["kind"]; at_us: string; cents: string }>(sql`
+      WITH active AS (
+        SELECT DISTINCT t.user_id FROM transactions t WHERE ${paid} AND ${wallet}
+      ),
+      ledger AS (
+        SELECT w.user_id, wt.created_at, wt.amount_cents,
+          CASE
+            WHEN wt.type IN (${sql.raw(typeList(CASH_CREDIT_TYPES))}) THEN 'cash'
+            WHEN wt.type IN (${sql.raw(typeList(GIVEN_CREDIT_TYPES))}) THEN 'given'
+            WHEN wt.type IN (${sql.raw(typeList(GIVEN_REVERSAL_TYPES))}) THEN 'given_reversal'
+            ELSE 'movement'
+          END AS kind,
+          SUM(CASE WHEN wt.type IN (${sql.raw(typeList(CREDIT_TYPES))}) THEN 1 ELSE 0 END)
+            OVER (PARTITION BY w.user_id ORDER BY wt.created_at, wt.id ROWS UNBOUNDED PRECEDING) AS seg
+        FROM wallets w
+        JOIN wallet_transactions wt ON wt.wallet_id = w.id
+        WHERE w.user_id IN (SELECT user_id FROM active) AND wt.created_at <= ${toIso}
+      )
+      SELECT user_id::text AS user_id, kind, ${sql.raw(EPOCH_US("created_at"))}::text AS at_us, amount_cents::int AS cents, seg, 0 AS ord
+      FROM ledger WHERE kind <> 'movement'
+      UNION ALL
+      SELECT user_id::text, 'movement', ${sql.raw(EPOCH_US("MAX(created_at)"))}::text, SUM(amount_cents)::int, seg, 1
+      FROM ledger WHERE kind = 'movement'
+      GROUP BY user_id, seg
+      ORDER BY 1, 5, 6`),
+  ]);
+
+  const stepsByUser = new Map<string, LedgerStep[]>();
+  for (const r of ledger) {
+    const list = stepsByUser.get(r.user_id) ?? [];
+    list.push({ atUs: Number(r.at_us), kind: r.kind, cents: Number(r.cents) });
+    stepsByUser.set(r.user_id, list);
+  }
+  const segmentsByUser = new Map<string, CashSegment[]>();
+  for (const [user, steps] of stepsByUser) segmentsByUser.set(user, cashShareSegments(steps));
+
+  const out = new Map<string, CashedCall>();
+  const add = (c: CashedCall) => {
+    const key = `${c.actorKey}|${c.wk}|${c.funding}`;
+    const prev = out.get(key);
+    if (prev) { prev.cents += c.cents; prev.cashCents += c.cashCents; } else out.set(key, { ...c });
+  };
+  for (const r of x402) {
+    const cents = Number(r.cents);
+    add({ actorKey: r.actor_key, wk: r.wk, funding: r.funding, cents, cashCents: r.funding === "x402" ? cents : 0 });
+  }
+  for (const r of walletCalls) {
+    const cents = Number(r.cents);
+    const seg = segmentAt(segmentsByUser.get(r.user_id) ?? [], Number(r.at_us));
+    const funded = seg?.funded ?? false;
+    add({
+      actorKey: r.actor_key, wk: r.wk,
+      funding: funded ? "funded_account" : "trial_only",
+      cents, cashCents: funded ? cents * seg!.share : 0,
+    });
+  }
+  return [...out.values()].map((c) => ({ ...c, cashCents: Math.round(c.cashCents) }));
+}
+
 // ─── discrete weeks ────────────────────────────────────────────────────────
 
 export interface DiscreteWeek {
   /** ISO week start (Monday) as YYYY-MM-DD. */
   startsOn: string;
+  /** Everything billed for completed calls, whatever paid for it (gross usage). */
   cents: number;
+  /**
+   * The part of `cents` that was paid for in cash: x402 in full, wallet calls
+   * net of bonus, trial and operator credit (see `cashShareSegments`).
+   */
+  cashCents: number;
   /**
    * Distinct payer identities with a completed paid call in the week. Revenue
    * whose `ACTOR_KEY_SQL` identity is NULL is not attributed to a payer.
@@ -90,7 +309,7 @@ export async function discreteWeeks(count = 5, now = new Date()): Promise<Measur
     };
   }
   const from = startOfIsoWeek(new Date(now.getTime() - (count - 1) * 7 * 86_400_000));
-  const r = await rows<{ wk: string; cents: string; calls: string; payers: string }>(sql`
+  const [r, cashed] = await Promise.all([rows<{ wk: string; cents: string; calls: string; payers: string }>(sql`
     SELECT to_char(date_trunc('week', t.created_at AT TIME ZONE 'UTC'), 'YYYY-MM-DD') AS wk,
            COALESCE(SUM(t.price_cents), 0)::int AS cents,
            COUNT(*)::int AS calls,
@@ -100,9 +319,11 @@ export async function discreteWeeks(count = 5, now = new Date()): Promise<Measur
     WHERE t.status = 'completed'
       AND t.created_at >= ${iso(from)} AND t.created_at <= ${iso(now)}
       AND ${externalCustomers("t")}
-    GROUP BY 1 ORDER BY 1 DESC`);
+    GROUP BY 1 ORDER BY 1 DESC`), cashedCalls(from, now)]);
   const currentWeek = isoDate(startOfIsoWeek(now));
   const byWeek = new Map(r.map((x) => [x.wk, x]));
+  const cashByWeek = new Map<string, number>();
+  for (const c of cashed) cashByWeek.set(c.wk, (cashByWeek.get(c.wk) ?? 0) + c.cashCents);
   // Densify. A week with no external traffic produces no GROUP BY row, and
   // `growth()` would then treat two weeks either side of the gap as adjacent —
   // reporting a week-on-week rise between weeks three apart. A missing bucket
@@ -115,6 +336,7 @@ export async function discreteWeeks(count = 5, now = new Date()): Promise<Measur
     value.push({
       startsOn: wk,
       cents: Number(hit?.cents ?? 0),
+      cashCents: cashByWeek.get(wk) ?? 0,
       calls: Number(hit?.calls ?? 0),
       payers: Number(hit?.payers ?? 0),
       partial: wk === currentWeek,
@@ -679,29 +901,36 @@ export function interpret(input: {
    * which prior window it drew from.
    */
   priorTopShare?: number | null;
+  /**
+   * What `growth` was computed on. "cash" (the GOALS basis, DEC-20261220-A)
+   * names it in the trajectory sentence, so it is not read against the billed
+   * amounts in the concentration sentence that follows. Default "billed".
+   */
+  growthBasis?: "cash" | "billed";
 }): Conclusion[] {
   const out: Conclusion[] = [];
+  const rev = input.growthBasis === "cash" ? "Cash revenue" : "Revenue";
   const { growth: g, concentration: c } = input;
 
   // 1. Trajectory.
   if (g.kind === "not_comparable") {
-    out.push({ topic: "trajectory", text: `Revenue trend cannot be read yet: ${g.why}.` });
+    out.push({ topic: "trajectory", text: `${rev} trend cannot be read yet: ${g.why}.` });
   } else if (g.kind === "rising") {
     out.push({
       topic: "trajectory",
       text: g.consecutive > 1
-        ? `Revenue rose for the ${ordinal(g.consecutive)} week running, reaching ${eur(g.latestFullCents)} in the last completed week.`
-        : `Revenue rose in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
+        ? `${rev} rose for the ${ordinal(g.consecutive)} week running, reaching ${eur(g.latestFullCents)} in the last completed week.`
+        : `${rev} rose in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
     });
   } else if (g.kind === "falling") {
     out.push({
       topic: "trajectory",
       text: g.consecutive > 1
-        ? `Revenue fell for the ${ordinal(g.consecutive)} week running, down to ${eur(g.latestFullCents)} in the last completed week.`
-        : `Revenue fell in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
+        ? `${rev} fell for the ${ordinal(g.consecutive)} week running, down to ${eur(g.latestFullCents)} in the last completed week.`
+        : `${rev} fell in the last completed week, ${eur(g.priorCents)} to ${eur(g.latestFullCents)}.`,
     });
   } else {
-    out.push({ topic: "trajectory", text: `Revenue was flat across the last two completed weeks, at ${eur(g.latestFullCents)}.` });
+    out.push({ topic: "trajectory", text: `${rev} was flat across the last two completed weeks, at ${eur(g.latestFullCents)}.` });
   }
 
   if (!c) {
@@ -980,13 +1209,24 @@ export interface CashVsTrialActorRow {
   /** Null when an x402 or legacy row has no recorded payer identity. */
   actorKey: string | null;
   funding: "x402" | "funded_account" | "trial_only";
+  /** Billed for the actor's completed calls in the window. */
   cents: number;
+  /** The part of `cents` paid for in cash (all of it for x402, none for trial-only). */
+  cashCents: number;
 }
 
 export interface CashVsTrialSummary {
   totalBilledCents: number;
+  /** Cash behind the calls: x402 in full, Stripe-funded accounts net of given credit. */
   realCashCents: number;
+  /**
+   * Calls by Stripe-funded accounts that their bonus, trial or operator credit
+   * paid for. Billed, but not cash: counting it as cash overstated revenue by
+   * up to 15/115 once the top-up bonus went live.
+   */
+  givenCreditSpentByFundedCents: number;
   unattributedRealCashCents: number;
+  /** Distinct payers. An account that paid both ways counts once here and in each of the two below. */
   realCashPayers: number;
   x402Payers: number;
   fundedAccountPayers: number;
@@ -1003,72 +1243,64 @@ export interface CashVsTrialSummary {
  */
 export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTrialSummary {
   const realCashAll = rowsInput.filter((r) => r.funding === "x402" || r.funding === "funded_account");
-  const realCashIdentified = realCashAll
-    .filter((r) => r.actorKey !== null)
-    .sort((a, b) => b.cents - a.cents);
+  // One actor can pay by x402 and from a funded wallet (an account's own x402
+  // calls carry its user key); it is one payer, so cash is summed per actor.
+  const cashByActor = new Map<string, number>();
+  // A funded wallet spending only given credit (share 0) paid nothing; it is
+  // not a cash payer for the window.
+  for (const r of realCashAll) {
+    if (r.actorKey !== null && r.cashCents > 0) cashByActor.set(r.actorKey, (cashByActor.get(r.actorKey) ?? 0) + r.cashCents);
+  }
+  const ranked = [...cashByActor.values()].sort((a, b) => b - a);
+  // Only actors that paid cash that way: a funded wallet spending only given
+  // credit is in neither count, so both stay subsets of realCashPayers.
+  const actorsWith = (funding: CashVsTrialActorRow["funding"]) =>
+    new Set(rowsInput.filter((r) => r.funding === funding && r.actorKey !== null && r.cashCents > 0).map((r) => r.actorKey)).size;
   const unattributedRealCashCents = realCashAll
     .filter((r) => r.actorKey === null)
-    .reduce((sum, r) => sum + r.cents, 0);
+    .reduce((sum, r) => sum + r.cashCents, 0);
   const trialOnly = rowsInput.filter((r) => r.funding === "trial_only");
-  const realCashCents = realCashAll.reduce((sum, r) => sum + r.cents, 0);
+  const realCashCents = realCashAll.reduce((sum, r) => sum + r.cashCents, 0);
+  const givenCreditSpentByFundedCents = rowsInput
+    .filter((r) => r.funding === "funded_account")
+    .reduce((sum, r) => sum + (r.cents - r.cashCents), 0);
   const trialOnlyCents = trialOnly.reduce((sum, r) => sum + r.cents, 0);
-  const top1 = realCashIdentified[0]?.cents ?? 0;
-  const top2 = top1 + (realCashIdentified[1]?.cents ?? 0);
+  const top1 = ranked[0] ?? 0;
+  const top2 = top1 + (ranked[1] ?? 0);
   return {
-    totalBilledCents: realCashCents + trialOnlyCents,
+    totalBilledCents: rowsInput.reduce((sum, r) => sum + r.cents, 0),
     realCashCents,
+    givenCreditSpentByFundedCents,
     unattributedRealCashCents,
-    realCashPayers: realCashIdentified.length,
-    x402Payers: realCashIdentified.filter((r) => r.funding === "x402").length,
-    fundedAccountPayers: realCashIdentified.filter((r) => r.funding === "funded_account").length,
+    realCashPayers: cashByActor.size,
+    x402Payers: actorsWith("x402"),
+    fundedAccountPayers: actorsWith("funded_account"),
     realCashTopShare: realCashCents > 0 ? top1 / realCashCents : 0,
     realCashTopTwoShare: realCashCents > 0 ? top2 / realCashCents : 0,
     trialOnlyCents,
-    trialOnlyPayers: trialOnly.filter((r) => r.actorKey !== null).length,
+    // An account that spent welcome credit and then topped up in the same
+    // window has a row on each side; it is a paying account, counted once.
+    trialOnlyPayers: new Set(trialOnly.filter((r) => r.actorKey !== null && !cashByActor.has(r.actorKey)).map((r) => r.actorKey)).size,
   };
 }
 
 /**
- * Splits paid external transactions in `w` into real cash payers (x402 or
- * accounts that have ever completed a real Stripe `top_up`) vs accounts that
- * have only spent welcome trial credits.
+ * Splits paid external transactions in `w` into real cash payers (x402, or
+ * accounts that had completed a real Stripe `top_up` by the time of the call)
+ * vs accounts that had only welcome trial or operator credit to spend.
+ *
+ * A funded account's calls count as cash only in the share its credit was paid
+ * for at the time (`cashShareSegments`): the top-up bonus, the welcome credit and operator credit
+ * it spends are billed but are not cash.
  */
 export async function cashVsTrialBreakdown(w: Window): Promise<CashVsTrialSummary> {
-  const actorRows = await rows<{
-    actor_key: string | null;
-    funding: "x402" | "funded_account" | "trial_only";
-    cents: string;
-  }>(sql`
-    WITH funded_users AS (
-      SELECT DISTINCT w2.user_id
-      FROM wallets w2
-      JOIN wallet_transactions wt ON wt.wallet_id = w2.id
-      WHERE wt.type = 'top_up'
-    ),
-    classified AS (
-      SELECT
-        ${sql.raw(ACTOR_KEY_SQL)} AS actor_key,
-        CASE
-          WHEN t.payment_method = 'x402' THEN 'x402'
-          WHEN t.user_id IS NOT NULL AND EXISTS (SELECT 1 FROM funded_users f WHERE f.user_id = t.user_id)
-            THEN 'funded_account'
-          ELSE 'trial_only'
-        END AS funding,
-        t.price_cents
-      FROM transactions t
-      WHERE t.status = 'completed' AND t.price_cents > 0
-        AND t.created_at >= ${iso(w.from)} AND t.created_at <= ${iso(w.to)}
-        AND ${externalCustomers("t")}
-    )
-    SELECT actor_key, funding, COALESCE(SUM(price_cents), 0)::int AS cents
-    FROM classified
-    GROUP BY 1, 2
-  `);
-  return summarizeCashVsTrial(
-    actorRows.map((r) => ({
-      actorKey: r.actor_key,
-      funding: r.funding,
-      cents: Number(r.cents),
-    })),
-  );
+  const calls = await cashedCalls(w.from, w.to);
+  const byActor = new Map<string, CashVsTrialActorRow>();
+  for (const c of calls) {
+    const key = `${c.actorKey}|${c.funding}`;
+    const prev = byActor.get(key);
+    if (prev) { prev.cents += c.cents; prev.cashCents += c.cashCents; }
+    else byActor.set(key, { actorKey: c.actorKey, funding: c.funding, cents: c.cents, cashCents: c.cashCents });
+  }
+  return summarizeCashVsTrial([...byActor.values()]);
 }
