@@ -297,6 +297,9 @@ app.use("/x402/*", publicCors);
 // 2026-12-20. Junk or never-settled headers stay at 60/min. The rail has its
 // own per-IP bucket, so x402 traffic no longer counts toward /mcp, /a2a or
 // anonymous /v1/do limits (and theirs not toward it).
+// Accepted trade-off: an IP can now force up to 60 facilitator verifications a
+// minute here and another 60 through POST /v1/do's x402 branch, where both
+// used to share one 60/min budget. Still a fixed per-IP bound.
 const x402CatalogPath = /^\/x402\/catalog\/?$/;
 const x402RailLimiter = rateLimitX402Rail(60, 300, 60_000);
 app.use("/x402/*", async (c, next) => {
