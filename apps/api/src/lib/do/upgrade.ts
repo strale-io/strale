@@ -17,6 +17,9 @@ export type UpgradePrices = ReadonlyMap<string, number>;
 
 const PRICE_TTL_MS = 10 * 60 * 1000;
 let priceCache: { at: number; prices: UpgradePrices } | null = null;
+const PRICE_RETRY_MS = 60 * 1000;
+let priceFailedAt: number | null = null;
+let priceLoad: Promise<UpgradePrices | null> | null = null;
 
 /**
  * slug -> list price in cents for every listed capability and active
@@ -25,6 +28,14 @@ let priceCache: { at: number; prices: UpgradePrices } | null = null;
  */
 export async function getUpgradePrices(now: () => number = Date.now): Promise<UpgradePrices | null> {
   if (priceCache && now() - priceCache.at < PRICE_TTL_MS) return priceCache.prices;
+  // A failed load is not retried for a minute, so an unreachable database
+  // does not slow every free call, and concurrent callers share one load.
+  if (priceFailedAt != null && now() - priceFailedAt < PRICE_RETRY_MS) return priceCache?.prices ?? null;
+  priceLoad ??= loadUpgradePrices(now).finally(() => { priceLoad = null; });
+  return priceLoad;
+}
+
+async function loadUpgradePrices(now: () => number): Promise<UpgradePrices | null> {
   try {
     const db = getDb();
     const [caps, sols] = await Promise.all([
@@ -38,8 +49,10 @@ export async function getUpgradePrices(now: () => number = Date.now): Promise<Up
     const prices = new Map<string, number>();
     for (const r of [...caps, ...sols]) prices.set(r.slug, r.priceCents);
     priceCache = { at: now(), prices };
+    priceFailedAt = null;
     return prices;
   } catch (err) {
+    priceFailedAt = now();
     logWarn("upgrade-prices-unavailable", err instanceof Error ? err.message : String(err));
     return priceCache?.prices ?? null;
   }
@@ -48,6 +61,8 @@ export async function getUpgradePrices(now: () => number = Date.now): Promise<Up
 /** Test hook: forget the cached prices. */
 export function resetUpgradePricesForTest(): void {
   priceCache = null;
+  priceFailedAt = null;
+  priceLoad = null;
 }
 
 function priced(examples: Example[], prices: UpgradePrices | null): PricedExample[] {

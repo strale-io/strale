@@ -580,7 +580,9 @@ doRoute.post(
   // debit — the cap is breached. The atomic check inside the tx fixes
   // it; this pre-check is kept only to avoid spinning up the executor
   // for the trivially-over case.
-  if (user && user.maxSpendPerHourCents != null) {
+  // Free-tier calls debit nothing, so the cap does not apply to them (a cap
+  // of 0 blocks paid spend, not free tools).
+  if (user && !isFreeTier && user.maxSpendPerHourCents != null) {
     const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
     const [spendRow] = await db
       .select({ total: sql<string>`COALESCE(SUM(price_cents), 0)::text` })

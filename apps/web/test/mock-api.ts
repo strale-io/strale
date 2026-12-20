@@ -30,7 +30,7 @@ export function fixtureData(limit = 40) {
       solution_count_active: 1,
       countries: { company_data_active: ["uk"], company_data_ever: ["uk"] },
       processing_region: "fixture", processing_jurisdiction: "US",
-      static: { vendors: { sanctions: "Fixture vendor" }, retention_days_default: 1095, pii_retention_days: 90, retention_days_max_configurable: 2555, controller: { legal_name: "Strale", contact_email: "fixture@example.invalid", incorporation_jurisdiction: "Sweden" }, tos_version_current: "2026-04-30" },
+      static: { vendors: { sanctions: "Fixture vendor" }, retention_days_default: 1095, pii_retention_days: 90, retention_days_max_configurable: 2555, controller: { legal_name: "Strale", contact_email: "fixture@example.invalid", incorporation_jurisdiction: "Sweden" }, tos_version_current: "2026-12-20" },
       as_of: "2026-10-24T08:00:00.000Z",
     },
     "/v1/capabilities": { capabilities },
