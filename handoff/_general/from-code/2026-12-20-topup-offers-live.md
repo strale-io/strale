@@ -10,7 +10,7 @@ The dispute wording was added in this change and sent to him for a second approv
 - bonus clause: "If the payment that earned it is disputed, whatever is left of that bonus in your balance is taken back.";
 - auto top-up clause: "If a charge is declined, or you dispute a card payment to us, auto top-up switches itself off and the saved card is removed."
 
-The PR is held until he answers.
+He answered "yes" on 2026-12-20 (about 16:50 Stockholm time), approving both sentences.
 
 ## What changed
 
@@ -50,9 +50,11 @@ Follow-up, not fixed here: `metrics/commercial.ts` counts calls paid with bonus 
 - `auto-topup.integration.test.ts` now expects the bonus row's link.
 - Local checks: tsc clean; apps/web functional-pages 21/0, editorial 11/0, campaign 3/0.
 
-## Petter, before merge
+## Stripe webhook events
 
-In the Stripe dashboard, the webhook endpoint for api.strale.io must list `payment_intent.succeeded` and `charge.dispute.created`. The boot check pages if either is missing.
+Done before merge, 2026-12-20: Petter's browser agent added the missing events to the api.strale.io destination (fascinating-voyage). It now lists `charge.dispute.created`, `checkout.session.async_payment_succeeded`, `checkout.session.completed` and `payment_intent.succeeded`, the four in `REQUIRED_WEBHOOK_EVENTS`. The boot check alerts if one goes missing.
+
+CI fixes after the first push: the top-up browser test mocks now answer `GET /v1/wallet/auto-topup` (the page reads it once offers are on), and `lib/stripe-dispute.ts` is exempt in the billability rail guard (it reverses a bonus, never charges for a call).
 
 ## Next
 
