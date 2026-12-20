@@ -15,12 +15,13 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * the boot-time manifest text sync only reports their drift (`isReportOnly`,
  * manifest-publication-policy.ts) and never writes it. On 2026-12-20, after
  * #1140 deployed, GET /v1/capabilities/sanctions-check still offered
- * entity_type person or company only, and pep-check still called country a
+ * entity_type person or company only, and both tools still called country a
  * filter. This block publishes the manifests' schemas.
  *
  * Approval: Petter, in session 2026-12-20 (session_01CR5YPsyHpCgqVKcS7bGmQt),
  * "Yes to all" on the audit action plan that includes batch 0.2. The text
- * describes what the shipped code does; it narrows the country claim
+ * describes what the shipped code does; it narrows the country claim of both
+ * tools (neither provider search takes a country)
  * (DEC-20260822-A part 2) and makes no new regulator-facing claim.
  *
  * What is published, and why only this: input_schema, output_schema and
@@ -80,7 +81,7 @@ export const SANCTIONS_CHECK_0160: Publication0160 = {
       },
       "country": {
         "type": "string",
-        "description": "ISO country code filter (optional)"
+        "description": "ISO country code (optional). Echoed in country_filter; the provider search is not restricted by it."
       },
       "entity_type": {
         "type": "string",

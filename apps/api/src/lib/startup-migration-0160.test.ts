@@ -109,6 +109,7 @@ describe("block 0160: publish the sanctions-check and pep-check schemas of #1140
     expect(sProps.entity_type.enum).toEqual(["person", "company", "both"]);
     expect(sProps.entity_type.description).toContain("any other name is screened both ways");
     expect(sProps.birth_date.description).toContain("Any other format is refused.");
+    expect(sProps.country.description).toContain("the provider search is not restricted by it");
     const pProps = PEP_CHECK_0160.inputSchema.properties as Record<string, { description?: string }>;
     expect(pProps.country.description).toContain("the provider search is not restricted by it");
     expect(pProps.date_of_birth.description).toContain("Any other format is refused.");
