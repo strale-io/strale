@@ -73,3 +73,16 @@ credit ÷ lifetime credit, in one SQL CTE):
   functions together ran in 0.8 s including process start.
 - Unit tests (vitest) run in CI only (local suite runs are blocked by the
   wow-core hook).
+
+## Added: why paid calls fail (DEC-20261220-B step 1, measurement first)
+
+Petter decided on 2026-12-20 (DEC-20261220-B) to fix failed paid calls
+first. Request logs cannot say why a call failed (most calls arrive over MCP,
+which answers 200 either way), and this session has no production database
+access. So the daily business summary email gains a "Failed attempts at
+priced tools, last 7 days" section: failed of all attempts, counts by cause
+(`classifyTransactionFailure`), and the eight tools with the most failures
+with each one's main cause. Only tool slugs and cause classes leave the
+collector; the error text, which can quote the caller's input, does not.
+The query was checked on a throwaway Postgres. Next: read the first email
+after deploy and fix the causes that are ours.
