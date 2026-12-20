@@ -29,29 +29,29 @@ describe("importing the catalogue is side-effect free", () => {
 });
 
 describe("every bundle, structurally", () => {
-  /**
-   * `token-project-dd` is declared twice, at very different prices (€2.00 with
-   * five steps, €0.75 with six). Whichever the upsert reaches last silently
-   * wins, and production currently matches neither — €0.62 over seven steps,
-   * last written 2026-04-12. Found by this test on the day it was added.
-   *
-   * Not resolved here: picking the survivor is a pricing decision, which is
-   * founder-gated, and production has drifted from both definitions so there
-   * is no "restore the intended one" to fall back on. Named as a known
-   * exception so this test still blocks the NEXT duplicate, and so the marker
-   * does not disappear into a green suite.
-   */
-  const KNOWN_DUPLICATE = "token-project-dd";
-
-  it("has no duplicate slugs beyond the one already known", () => {
+  it("has no duplicate slugs", () => {
     const seen = new Set<string>();
     const dupes = new Set<string>();
     for (const s of SOLUTIONS) {
       if (seen.has(s.slug)) dupes.add(s.slug);
       seen.add(s.slug);
     }
-    dupes.delete(KNOWN_DUPLICATE);
     expect([...dupes]).toEqual([]);
+  });
+
+  it("keeps token-project-dd as production has it: €0.62 over seven steps", () => {
+    // Founder, 2026-12-20 (audit item 9): the second, €2.00 declaration of this
+    // slug is gone; the survivor matches what production has charged since
+    // 2026-04-12, so a re-seed changes nothing customers see.
+    const t = SOLUTIONS.filter((s) => s.slug === "token-project-dd");
+    expect(t).toHaveLength(1);
+    expect(t[0].priceCents).toBe(62);
+    expect(t[0].componentSumCents).toBe(52);
+    expect(t[0].category).toBe("security-risk");
+    expect(t[0].steps.map((s) => s.capabilitySlug)).toEqual([
+      "whois-lookup", "ssl-check", "dns-lookup", "domain-reputation",
+      "header-security-check", "sanctions-check", "tech-stack-detect",
+    ]);
   });
 
   it("prices inside the €0.02–€1.00 band, except the deliberate multi-country compliance bundles", () => {
