@@ -43,7 +43,7 @@ import { getUnlockedSlugs, recordUnlock } from "../progressive-unlock.js";
 import { buildFailureAudit, buildFullAudit, getTransparencyMarker } from "./audit.js";
 import { replaySyncRequest, spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
-import { buildUpgradeBlock } from "./upgrade.js";
+import { buildUpgradeBlock, getUpgradePrices } from "./upgrade.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
 
@@ -557,7 +557,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
             ttl_hours: 24,
           },
         } : {}),
-        ...(!x402Verified ? { upgrade: buildUpgradeBlock(capability.slug, executionInput, capResult.output as Record<string, unknown>) } : {}),
+        ...(!x402Verified ? { upgrade: buildUpgradeBlock(capability.slug, executionInput, capResult.output as Record<string, unknown>, await getUpgradePrices()) } : {}),
       });
     } catch (err) {
       if (!executionStarted) {
@@ -613,7 +613,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
           { error: sanitizeFailureReason(errorMessage), ...refusalDetails(err) },
         ),
         free_tier: true,
-        upgrade: buildUpgradeBlock(capability.slug, executionInput),
+        upgrade: buildUpgradeBlock(capability.slug, executionInput, undefined, await getUpgradePrices()),
       }, 500);
     }
   } finally {
@@ -916,7 +916,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
       // locked tx. Concurrent requests for this user serialize on the wallet
       // FOR UPDATE lock, so the SUM here reflects every previously-committed
       // debit. Pre-check at line 698 is a fast-fail; this is the closer.
-      if (user.maxSpendPerHourCents) {
+      if (user.maxSpendPerHourCents != null) {
         const capCheck = await spendCapWouldExceed(
           tx,
           user.id,
@@ -1353,7 +1353,7 @@ export async function executeAsync({ c, db, user, capability, executor, executio
 
     // Cert-audit C8: spend-cap re-check inside the wallet-locked tx.
     // Same rationale as executeSync — see spendCapWouldExceed().
-    if (user.maxSpendPerHourCents) {
+    if (user.maxSpendPerHourCents != null) {
       const capCheck = await spendCapWouldExceed(
         tx,
         user.id,

@@ -1,4 +1,5 @@
 import { resolveSignupSource } from "../lib/signup-source.js";
+import { STATIC_FACTS } from "../lib/platform-facts.js";
 import { Hono } from "hono";
 import { eq, sql, and, gte } from "drizzle-orm";
 import { getDb } from "../db/index.js";
@@ -36,11 +37,11 @@ import type { Context } from "hono";
 
 export { TRIAL_CREDITS_CENTS };
 
-// Cert-audit G7: ToS version recorded at signup. Bump whenever the
-// public Terms page changes materially. Mirror this value in the
-// frontend Terms component (LAST_UPDATED) so the user sees the same
-// version they accepted.
-export const CURRENT_TOS_VERSION = "2026-04-30";
+// Cert-audit G7: ToS version recorded at signup. The value lives once, in
+// STATIC_FACTS.tos_version_current, and terms-version.test.ts fails when it
+// differs from the date the public Terms page shows (LAST_UPDATED), so a
+// Terms change cannot ship while signups are stamped with the old version.
+export const CURRENT_TOS_VERSION = STATIC_FACTS.tos_version_current;
 
 export const authRoute = new Hono<AppEnv>();
 

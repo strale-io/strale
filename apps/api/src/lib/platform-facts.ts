@@ -127,12 +127,13 @@ export const STATIC_FACTS = {
   },
 
   /**
-   * Date the Terms last had a material change. Bump this AND
-   * `users.tos_version` together — the auth handler stamps this string
-   * onto every new signup so the audit-trail shows what version the
-   * user accepted. See routes/auth.ts CURRENT_TOS_VERSION.
+   * Date the Terms last had a material change, as YYYY-MM-DD. The auth
+   * handler stamps it onto every new signup (users.tos_version) so the
+   * audit trail shows which version the user accepted. It must equal the
+   * LAST_UPDATED date on apps/web/src/pages/terms.astro; terms-version.test.ts
+   * enforces that. 2026-12-20: top-up bonus, auto top-up and card disputes.
    */
-  tos_version_current: "2026-04-30",
+  tos_version_current: "2026-12-20",
 } as const;
 
 /**
