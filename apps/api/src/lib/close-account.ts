@@ -20,6 +20,7 @@ import * as walletService from "./wallet-service.js";
 import { logError } from "./log.js";
 import { getAutoTopUpRow } from "./auto-topup.js";
 import { getStripe } from "./stripe.js";
+import { alertOnce } from "./alert-once.js";
 import {
   applyClosurePlan,
   buildClosureSummary,
@@ -83,9 +84,10 @@ export async function closeAccount(
     auditKeysHeld = ["<unavailable — contact petter@strale.io for the full list>"];
   }
 
-  // Read before the closure deletes it, detached after commit: Stripe is not
-  // part of this transaction, and a failed detach must not block erasure.
-  const autoTopUpCard = (await getAutoTopUpRow(db, userId))?.stripePaymentMethodId ?? null;
+  // Read before the closure deletes it; the Stripe side is handled after
+  // commit, since Stripe is not part of this transaction and a Stripe failure
+  // must not block erasure.
+  const autoTopUp = await getAutoTopUpRow(db, userId);
 
   await db.transaction(async (tx) => {
     // Forfeit whatever remains — refund-on-delete is out of scope (it would
@@ -135,12 +137,25 @@ export async function closeAccount(
     });
   });
 
-  if (autoTopUpCard) {
+  if (autoTopUp?.stripeCustomerId) {
+    // Deleting the Stripe customer detaches every card saved for auto top-up
+    // and removes the email Stripe held for it.
     try {
-      await getStripe().paymentMethods.detach(autoTopUpCard);
+      await getStripe().customers.del(autoTopUp.stripeCustomerId);
     } catch (err) {
-      logError("closure-auto-topup-detach-failed", err, { user_id: userId });
+      logError("closure-auto-topup-customer-delete-failed", err, { user_id: userId });
     }
+  }
+  if (autoTopUp?.chargeKey || autoTopUp?.pendingPaymentIntentId) {
+    // A charge was in flight when the account closed. Its settings row is
+    // gone, so recovery will not find it: page, so a person checks Stripe.
+    await alertOnce(`closure-auto-topup-in-flight:${userId}`, 24 * 60 * 60 * 1000, {
+      subject: "Account closed while an auto top-up charge was in flight",
+      severity: "critical",
+      body:
+        `user: ${userId}\ncharge key: ${autoTopUp.chargeKey ?? "-"}\npending payment intent: ${autoTopUp.pendingPaymentIntentId ?? "-"}\n\n` +
+        `Search Stripe payments for metadata charge_key, and refund any charge that succeeded.`,
+    }).catch((err) => logError("closure-auto-topup-alert-failed", err, { user_id: userId }));
   }
 
   const closureSummary = buildClosureSummary(outcome);

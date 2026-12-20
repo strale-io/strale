@@ -2,9 +2,11 @@
  * Auto top-up and the top-up bonus against a real Postgres.
  *
  * What a mocked db cannot show: the claim's conditions (threshold, lease,
- * daily cap, closed accounts) as one UPDATE over real rows; that a takeover
- * after a crash keeps the first Stripe idempotency key; and that crediting is
- * once per PaymentIntent with the bonus written in the same transaction.
+ * daily cap, closed accounts) as one UPDATE over real rows; that a key left by
+ * a crash is looked up at Stripe, never resent and never replaced while held;
+ * that a late settlement for an old charge leaves a newer attempt alone; and
+ * that crediting is once per PaymentIntent with the bonus written in the same
+ * transaction.
  * Stripe is a double: these tests are about our ledger, not Stripe's.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -78,12 +80,12 @@ describeMaybe("auto top-up and bonus against a real database", () => {
   }
 
   function stripeSucceeding() {
-    const create = vi.fn(async (p: { amount: number }, o: { idempotencyKey: string }) => ({
+    const create = vi.fn(async (p: { amount: number; metadata: Record<string, string> }, o: { idempotencyKey: string }) => ({
       id: `pi_test_${o.idempotencyKey.slice(-12)}`,
       status: "succeeded",
       amount_received: p.amount,
       currency: "eur",
-      metadata: {},
+      metadata: p.metadata,
     }));
     return { stripe: { paymentIntents: { create } } as never, create };
   }
@@ -127,18 +129,77 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     expect(row!.lastChargedAt).not.toBeNull();
   });
 
-  it("a takeover after a crash sends the same idempotency key", async () => {
+  const failing = () =>
+    ({ paymentIntents: { create: vi.fn(async () => { throw Object.assign(new Error("ECONNRESET"), { type: "StripeConnectionError" }); }) } }) as never;
+  const expireLease = (userId: string) =>
+    db.execute(sql`UPDATE auto_topup_settings SET attempt_started_at = now() - interval '20 minutes' WHERE user_id = ${userId}::uuid`);
+  const row = async (userId: string) => (await db.select().from(autoTopupSettings).where(eq(autoTopupSettings.userId, userId)))[0]!;
+
+  it("a crash leaves the key; it is looked up at Stripe after the lease, never resent or replaced", async () => {
     const a = await seed(0);
     const [first] = mine(await lib.claimCharges(db, 1000), a.userId);
-    const failing = { paymentIntents: { create: vi.fn(async () => { throw Object.assign(new Error("ECONNRESET"), { type: "StripeConnectionError" }); }) } } as never;
-    expect(await lib.chargeClaimed(db, failing, first!)).toBe("retry");
+    expect(await lib.chargeClaimed(db, failing(), first!)).toBe("retry");
 
-    // Not before the lease runs out ...
+    // A held key is never claimed for a new charge, before or after the lease.
     expect(mine(await lib.claimCharges(db, 1000), a.userId)).toHaveLength(0);
-    // ... and after it, the same key.
-    await db.execute(sql`UPDATE auto_topup_settings SET attempt_started_at = now() - interval '20 minutes' WHERE user_id = ${a.userId}::uuid`);
+    await expireLease(a.userId);
+    expect(mine(await lib.claimCharges(db, 1000), a.userId)).toHaveLength(0);
+
+    // Recovery finds the charge Stripe made under that key and credits it once.
+    const search = vi.fn(async () => ({
+      data: [{ id: `pi_rec_${randomUUID()}`, status: "succeeded", amount_received: 2500, currency: "eur", metadata: { charge_key: first!.chargeKey } }],
+    }));
+    const create = vi.fn();
+    await lib.recoverStaleCharges(db, { paymentIntents: { search, create } } as never, 1000);
+    expect(search).toHaveBeenCalledWith({ query: `metadata['charge_key']:'${first!.chargeKey}'`, limit: 1 });
+    expect(create).not.toHaveBeenCalled();
+    expect(await balance(a.walletId)).toBe(2500);
+    expect(await row(a.userId)).toMatchObject({ chargeKey: null, attemptStartedAt: null, lastStatus: "succeeded" });
+  });
+
+  it("recovery releases a key Stripe never charged, and the next claim gets a new key", async () => {
+    const a = await seed(0);
+    const [first] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await lib.chargeClaimed(db, failing(), first!);
+    await expireLease(a.userId);
+    await lib.recoverStaleCharges(db, { paymentIntents: { search: vi.fn(async () => ({ data: [] })) } } as never, 1000);
+    expect(await row(a.userId)).toMatchObject({ chargeKey: null, lastStatus: "not_charged" });
     const [again] = mine(await lib.claimCharges(db, 1000), a.userId);
-    expect(again!.chargeKey).toBe(first!.chargeKey);
+    expect(again!.chargeKey).not.toBe(first!.chargeKey);
+  });
+
+  it("a late settlement for an old charge leaves a newer attempt's key and lease alone", async () => {
+    const a = await seed(0);
+    const [current] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await lib.chargeClaimed(db, failing(), current!);
+    const oldKey = `auto-topup:${a.userId}:${randomUUID()}`;
+    expect(await lib.settleIntent(db, a.userId, { id: `pi_old_${randomUUID()}`, status: "succeeded", amount_received: 2500, currency: "eur", metadata: { charge_key: oldKey } } as never)).toBe("credited");
+    const r = await row(a.userId);
+    expect(r.chargeKey).toBe(current!.chargeKey);
+    expect(r.attemptStartedAt).not.toBeNull();
+  });
+
+  it("switching off or changing the card mid-flight keeps the key for recovery", async () => {
+    const a = await seed(0);
+    const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await lib.chargeClaimed(db, failing(), claim!);
+    expect(await lib.saveAutoTopUpCard(db, { userId: a.userId, customerId: "cus_test", paymentMethodId: "pm_new", brand: "visa", last4: "4242", thresholdCents: 1000, amountCents: 5000 }))
+      .toEqual({ replacedPaymentMethodId: "pm_test" });
+    expect(await lib.disableAutoTopUp(db, a.userId)).toBe("pm_new");
+    expect((await row(a.userId)).chargeKey).toBe(claim!.chargeKey);
+    await expireLease(a.userId);
+    const rows = (await db.execute(lib.staleAttemptSql(1000))) as unknown as Array<{ user_id: string }>;
+    expect(rows.some((r) => r.user_id === a.userId)).toBe(true);
+  });
+
+  it("does not charge once the account is switched off after the claim", async () => {
+    const a = await seed(0);
+    const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await lib.disableAutoTopUp(db, a.userId);
+    const { stripe, create } = stripeSucceeding();
+    expect(await lib.chargeClaimed(db, stripe, claim!)).toBe("skipped");
+    expect(create).not.toHaveBeenCalled();
+    expect((await row(a.userId)).chargeKey).toBeNull();
   });
 
   it("stops at three charges in 24 hours", async () => {

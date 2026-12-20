@@ -6,14 +6,18 @@ Intent: build bet 1 of docs/strategy/2026-12-19-growth-decisions.md, which Pette
 
 - **Batch from MCP:** `strale_execute_batch` (up to 100 calls, existing `POST /v1/do/batch`); not in connector mode. The insufficient-balance message points at https://strale.io/topup. Needs an npm release of strale-mcp to reach package users (distribution pre-flight first).
 - **Top-up bonus:** 10% at EUR 100, 15% at EUR 500, a separate `top_up_bonus` ledger row (no cash value). Webhook crediting moved into `lib/stripe-topup-credit.ts`.
-- **Auto top-up:** card saved at Checkout (opt-in), charged off-session when the balance falls below the chosen level; at most 3 charges in 24h; switches itself off on a decline; a persisted Stripe idempotency key means a crash mid-charge never charges twice. Table `auto_topup_settings` (startup block 0158). Account closure deletes the row and detaches the card.
+- **Auto top-up:** card saved at Checkout (opt-in), charged off-session when the balance falls below the chosen level; at most 3 charges in 24h; switches itself off on a decline. Each attempt has its own key (Stripe idempotency key and PaymentIntent metadata). A key left by a crash is never resent: after the 15-minute lease, the job looks it up with the Stripe search API and settles what it finds, or releases it. Settlements only touch their own attempt. Table `auto_topup_settings` (startup block 0158). Account closure deletes the row and the Stripe customer (cards and email), and pages if a charge was in flight.
 - **Launch switch:** `TOPUP_OFFERS_LIVE = 0` in `apps/api/src/lib/pricing-constants.ts`. While 0, no bonus is credited, auto top-up is refused, the job does not start, and the site hides the offers and the draft terms clauses.
+
+## Review
+
+Independent read-only review of 0878d0d2: no blockers with the switch at 0; four should-fix items for when it is on (stale webhook releasing a newer key, card re-save clearing in-flight state, dependence on the `payment_intent.succeeded` subscription, closure races and orphaned cards). All four fixed in the follow-up commit by the per-attempt key design above. Open for Petter before launch: chargebacks are not handled anywhere today, and the bonus widens that gap (a disputed EUR 500 top-up leaves EUR 575 spendable).
 
 ## Not done / next
 
 1. Independent read-only review of the money path (webhook crediting changes even with the switch at 0) before merge.
 2. Petter's yes on the draft terms wording in `apps/web/src/pages/terms.astro` (bonus, auto top-up, closure refund minus bonus). Then a flip PR: switch to 1 and move the terms LAST_UPDATED.
-3. Optional for Petter: add `payment_intent.succeeded` to the Stripe webhook endpoint (backup path; the job settles charges without it).
+3. Optional: add `payment_intent.succeeded` to the Stripe webhook endpoint (faster path; recovery no longer depends on it).
 4. After deploy (DEC-20260504-C): confirm `auto_topup_settings` exists in prod and /health matches main.
 5. Measurement: weekly spend per anonymous account cohort after 4 weeks. This session has no prod read access; the ChatGPT setup on Petter's PC has a read-only connection that could run it. Revenue counts spent bonus credit as call revenue; `top_up_bonus` rows separate bonus from cash.
 6. From the 2026-12-20 review of the Gemini and ChatGPT advice (proposed to Petter, awaiting his answer): structured candidates on ambiguous company-name matches; low-balance warning by days of spend left; better descriptions for Composio's Strale page; two example pages (website checks after each deploy; supplier registration + VAT); cost recording coverage.

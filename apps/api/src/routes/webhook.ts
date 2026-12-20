@@ -73,7 +73,7 @@ async function saveCardFromCheckout(
     return;
   }
   const card = typeof pm === "object" && pm ? pm.card : null;
-  await saveAutoTopUpCard(db, {
+  const { replacedPaymentMethodId } = await saveAutoTopUpCard(db, {
     userId,
     customerId,
     paymentMethodId: pmId,
@@ -81,6 +81,12 @@ async function saveCardFromCheckout(
     last4: card?.last4 ?? null,
     ...config,
   });
+  // One saved card per account: the one this replaced comes off the Stripe customer.
+  if (replacedPaymentMethodId) {
+    await stripe.paymentMethods.detach(replacedPaymentMethodId).catch((err) =>
+      logError("auto-topup-old-card-detach-failed", err, { user_id: userId }),
+    );
+  }
   log.info({ label: "auto-topup-card-saved", user_id: userId, session_id: session.id }, "auto-topup-card-saved");
 }
 

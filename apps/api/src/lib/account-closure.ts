@@ -270,7 +270,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     disposition: "deleted",
     reason:
       "Your auto top-up settings and the reference to the card saved for it. Deleted by this request, " +
-      "and the card is detached from Strale's Stripe customer record.",
+      "and the Stripe customer record created for it (with its saved card and email) is deleted at Stripe.",
   },
   {
     table: "wallet_reservations",
