@@ -147,7 +147,7 @@ verifyRoute.get("/:transactionId", async (c) => {
   // redaction, which deliberately leaves the row readable (data-retention.ts).
   // Classifying on deletedAt alone would report every 90-day-old row as a
   // BROKEN link once that purge stopped setting it.
-  const targetRedacted = txn.deletedAt != null || txn.redactedAt != null;
+  const targetRedacted = isRowRedacted(txn);
   const targetVerifiedLink = !targetRedacted && hashValid;
   const targetDeletionReason = txn.deletionReason ?? null;
 
@@ -319,7 +319,7 @@ export async function walkChain(
     // now will mismatch by design. Treat as a third category — neither
     // verified nor broken. World-class #6: tally by deletion_reason so
     // the response can report user_request vs retention_purge separately.
-    if (prev.deletedAt != null || prev.redactedAt != null) {
+    if (isRowRedacted(prev)) {
       redactedLinks++;
       const reason = prev.deletionReason ?? "";
       if (isErasureReason(reason)) redactedByUserRequest++;
@@ -438,13 +438,24 @@ export function isErasureReason(reason: string | null): boolean {
   return reason === "user_request" || reason === "account_closure_erasure";
 }
 
+/**
+ * Has the content this row's hash was computed over been removed? Either
+ * column means yes: deletedAt for the 1095-day deletion, redactedAt for the
+ * 90-day content redaction, which leaves the row readable. Every verify
+ * surface uses this one rule; checking deletedAt alone reports each
+ * 90-day-old row as a broken link.
+ */
+export function isRowRedacted(row: { deletedAt: Date | null; redactedAt?: Date | null }): boolean {
+  return row.deletedAt != null || row.redactedAt != null;
+}
+
 export function classifyChainLink(prev: {
   deletedAt: Date | null;
   redactedAt?: Date | null;
   integrityHash: string | null;
   recomputedHash: string | null;
 }): ChainLinkClassification {
-  if (prev.deletedAt != null || prev.redactedAt != null) return "redacted";
+  if (isRowRedacted(prev)) return "redacted";
   if (prev.integrityHash != null && prev.recomputedHash === prev.integrityHash) return "verified";
   return "broken";
 }
