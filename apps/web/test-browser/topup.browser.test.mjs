@@ -49,6 +49,7 @@ after(async () => {
   server?.close();
 });
 
+const AUTO_TOPUP_OFF = { enabled: false, threshold_cents: null, amount_cents: null, card: null, last_status: null, last_error: null };
 const json = (body, status = 200) => ({ status, contentType: "application/json", body: JSON.stringify(body) });
 const deferred = () => {
   let release;
@@ -80,6 +81,9 @@ async function openPage(handler, { storedKey, query = "", clock = false } = {}) 
     if (url.origin === API) {
       const key = (route.request().headers().authorization ?? "").replace(/^Bearer /, "");
       calls.push({ method: route.request().method(), path: url.pathname, key, body: route.request().postData() });
+      // With the top-up offers switched on, the page also reads the auto top-up status. These tests
+      // are about balance and activity, so it answers "off" here and never reaches their handlers.
+      if (url.pathname === "/v1/wallet/auto-topup") return route.fulfill(json(AUTO_TOPUP_OFF)).catch(() => {});
       const answer = await handler({ method: route.request().method(), path: url.pathname, key });
       return route.fulfill(answer).catch(() => {});
     }
