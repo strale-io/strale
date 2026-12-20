@@ -13,8 +13,11 @@
  *      and is also stored in the PaymentIntent's metadata. Only a row with no
  *      key can be claimed for a new charge. A key left behind by a crash or a
  *      network failure is never resent: after the lease runs out,
- *      recoverStaleCharges looks the key up at Stripe and settles the
- *      PaymentIntent it finds, or releases the key if Stripe has none.
+ *      recoverStaleCharges lists the customer's PaymentIntents since the
+ *      claim (a list is strongly consistent; Stripe's search index can lag
+ *      by an hour) and settles the one carrying the key, or releases the key
+ *      if Stripe has none. The lease is renewed just before Stripe is
+ *      called, so a slow charge is not recovered while it is still running.
  *   2. Never credit twice. Crediting goes through creditStripeTopUp, keyed on
  *      the PaymentIntent id under the wallet lock, whichever of this job and
  *      the webhook gets there first.
@@ -217,6 +220,8 @@ export function claimSql(limit: number) {
     UPDATE auto_topup_settings s
     SET attempt_started_at = now(),
         charge_key = 'auto-topup:' || s.user_id::text || ':' || gen_random_uuid()::text,
+        charge_customer_id = s.stripe_customer_id,
+        charge_claimed_at = now(),
         updated_at = now()
     WHERE s.user_id IN (
       SELECT c.user_id
@@ -276,7 +281,8 @@ export function staleAttemptSql(limit: number) {
       LIMIT ${limit}
       FOR UPDATE OF c SKIP LOCKED
     )
-    RETURNING s.user_id, s.charge_key
+    RETURNING s.user_id, s.charge_key, s.charge_customer_id,
+      floor(extract(epoch from s.charge_claimed_at))::bigint AS claimed_epoch
   `;
 }
 
@@ -291,7 +297,14 @@ async function updateAttempt(db: any, userId: string, chargeKey: string | null, 
 
 /** The outcome is known: release the lease and the key. */
 function resolve(db: any, userId: string, chargeKey: string | null, patch: Record<string, unknown>): Promise<void> {
-  return updateAttempt(db, userId, chargeKey, { attemptStartedAt: null, chargeKey: null, pendingPaymentIntentId: null, ...patch });
+  return updateAttempt(db, userId, chargeKey, {
+    attemptStartedAt: null,
+    chargeKey: null,
+    chargeCustomerId: null,
+    chargeClaimedAt: null,
+    pendingPaymentIntentId: null,
+    ...patch,
+  });
 }
 
 function switchOff(db: any, userId: string, chargeKey: string | null, reason: string): Promise<void> {
@@ -374,20 +387,39 @@ function cardRefusal(err: unknown): { code: string; intent?: IntentLike } | null
 
 /**
  * Still the same attempt, still switched on, still the same card, account
- * still open? Checked just before Stripe is called, so a switch-off, a card
- * change or an account closure since the claim stops the charge.
+ * still open, balance still below the threshold? Checked just before Stripe
+ * is called, so a switch-off, a card change, a closure or a manual top-up
+ * since the claim stops the charge. It also renews the lease, so the charge
+ * that follows has the whole lease to finish before recovery may look at it.
  */
 export function stillChargeableSql(claim: ClaimedCharge) {
   return sql`
-    SELECT 1 AS ok
-    FROM auto_topup_settings c
-    JOIN users u ON u.id = c.user_id
-    WHERE c.user_id = ${claim.userId}::uuid
+    UPDATE auto_topup_settings c
+    SET attempt_started_at = now(), updated_at = now()
+    FROM users u, wallets w
+    WHERE u.id = c.user_id
+      AND w.user_id = c.user_id
+      AND c.user_id = ${claim.userId}::uuid
       AND c.charge_key = ${claim.chargeKey}
       AND c.enabled
       AND c.stripe_payment_method_id = ${claim.paymentMethodId}
       AND u.deleted_at IS NULL
+      AND w.balance_cents < c.threshold_cents
+    RETURNING 1 AS ok
   `;
+}
+
+/**
+ * A request Stripe refused as invalid (a customer or card deleted in the
+ * dashboard, a card no longer attached): nothing was charged, and sending it
+ * again will fail the same way. Rate limits and idempotency conflicts are not
+ * this.
+ */
+function permanentRefusal(err: unknown): string | null {
+  const e = err as { type?: string; code?: string; statusCode?: number };
+  if (e?.type !== "StripeInvalidRequestError") return null;
+  if (e.code === "idempotency_error" || e.statusCode === 429) return null;
+  return `stripe_${e.code ?? "invalid_request"}`;
 }
 
 /** Charge one claimed account. Never throws: an unknown outcome keeps the key for recovery. */
@@ -435,6 +467,17 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
       }
       return "failed";
     }
+    const permanent = permanentRefusal(err);
+    if (permanent) {
+      logError("auto-topup-charge-refused", err, { user_id: claim.userId });
+      try {
+        await switchOff(db, claim.userId, claim.chargeKey, permanent);
+      } catch (dbErr) {
+        logError("auto-topup-switch-off-error", dbErr, { user_id: claim.userId });
+        return "retry";
+      }
+      return "failed";
+    }
     // Stripe or the network failed: the outcome is unknown. Keep the lease
     // and the key; recoverStaleCharges looks the key up after the lease.
     logError("auto-topup-charge-error", err, { user_id: claim.userId });
@@ -452,25 +495,56 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
 
 const CHARGE_KEY_SHAPE = /^auto-topup:[0-9a-f-]{36}:[0-9a-f-]{36}$/;
 
+/** How far before the claim the listing starts, for clock skew between us and Stripe. */
+const CLAIM_LISTING_SLACK_SECONDS = 15 * 60;
+
+/** The PaymentIntent created with this key, from a strongly consistent list of the customer's charges since the claim. */
+async function findIntentByKey(stripe: Stripe, customerId: string, claimedEpoch: number, chargeKey: string) {
+  for await (const pi of stripe.paymentIntents.list({
+    customer: customerId,
+    created: { gte: claimedEpoch - CLAIM_LISTING_SLACK_SECONDS },
+    limit: 100,
+  })) {
+    if (pi.metadata?.charge_key === chargeKey) return pi;
+  }
+  return null;
+}
+
 /**
  * Settle attempts left holding a key after their lease. The key is looked up
  * at Stripe, never resent: if Stripe has a PaymentIntent for it, that is
  * settled (credited if it succeeded); if not, nothing was charged and the
- * key is released for a fresh claim.
+ * key is released for a fresh claim. The lookup is a list of the claim's
+ * customer since the claim, never a search: search is eventually consistent,
+ * and an empty search during a Stripe incident would release a key whose
+ * charge went through.
  */
 export async function recoverStaleCharges(db: any, stripe: Stripe, limit = AUTO_TOPUP_CLAIMS_PER_TICK): Promise<number> {
-  const rows = (await db.execute(staleAttemptSql(limit))) as unknown as Array<{ user_id: string; charge_key: string }>;
+  const rows = (await db.execute(staleAttemptSql(limit))) as unknown as Array<{
+    user_id: string;
+    charge_key: string;
+    charge_customer_id: string | null;
+    claimed_epoch: string | number | null;
+  }>;
   let recovered = 0;
   for (const row of rows) {
     const userId = String(row.user_id);
     const chargeKey = String(row.charge_key);
+    const customerId = row.charge_customer_id ? String(row.charge_customer_id) : "";
+    const claimedEpoch = Number(row.claimed_epoch);
     try {
-      if (!CHARGE_KEY_SHAPE.test(chargeKey)) {
-        logError("auto-topup-bad-charge-key", new Error("charge_key has an unexpected shape"), { user_id: userId });
+      if (!CHARGE_KEY_SHAPE.test(chargeKey) || !customerId || !Number.isSafeInteger(claimedEpoch) || claimedEpoch <= 0) {
+        // Not a key this module wrote. Leave it held and say so once a day;
+        // releasing it could let a charge that went through be charged again.
+        logError("auto-topup-bad-charge-key", new Error("held charge has no usable key, customer or claim time"), { user_id: userId });
+        await alertOnce(`auto-topup-bad-charge-key:${userId}`, 24 * 60 * 60 * 1000, {
+          subject: "Auto top-up has a held charge it cannot look up",
+          severity: "warning",
+          body: `user: ${userId}\nThe account's auto top-up is paused on a charge record it cannot check at Stripe. Check the customer's payments in Stripe, then clear charge_key.`,
+        }).catch((err) => logError("auto-topup-alert-failed", err));
         continue;
       }
-      const found = await stripe.paymentIntents.search({ query: `metadata['charge_key']:'${chargeKey}'`, limit: 1 });
-      const pi = found.data[0];
+      const pi = await findIntentByKey(stripe, customerId, claimedEpoch, chargeKey);
       if (pi) {
         await settleIntent(db, userId, pi);
       } else {

@@ -17,6 +17,8 @@ export async function runMigration0158_autoTopupSettings(tx: MigrationExecutor):
       card_last4 varchar(4),
       attempt_started_at timestamptz,
       charge_key varchar(128),
+      charge_customer_id varchar(255),
+      charge_claimed_at timestamptz,
       pending_payment_intent_id varchar(255),
       last_status varchar(32),
       last_error text,

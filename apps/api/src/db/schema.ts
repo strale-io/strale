@@ -166,9 +166,13 @@ export const autoTopupSettings = pgTable("auto_topup_settings", {
   cardLast4: varchar("card_last4", { length: 4 }),
   /** Lease: set when a worker claims a charge; another worker may take it over after the cooldown. */
   attemptStartedAt: timestamp("attempt_started_at", { withTimezone: true }),
-  /** Stripe idempotency key of the charge in flight. Kept across a takeover, so a
-   * retry after a crash returns the first PaymentIntent instead of charging again. */
+  /** Stripe idempotency key of the charge in flight, also in the PaymentIntent's
+   * metadata. Never resent after a crash: recovery looks it up at Stripe. */
   chargeKey: varchar("charge_key", { length: 128 }),
+  /** The Stripe customer and the time of the claim that wrote charge_key, so
+   * recovery can list that customer's PaymentIntents since then. */
+  chargeCustomerId: varchar("charge_customer_id", { length: 255 }),
+  chargeClaimedAt: timestamp("charge_claimed_at", { withTimezone: true }),
   /** A charge Stripe left in `processing`; the job re-reads it until it settles. */
   pendingPaymentIntentId: varchar("pending_payment_intent_id", { length: 255 }),
   lastStatus: varchar("last_status", { length: 32 }),

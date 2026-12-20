@@ -71,6 +71,8 @@ describe("bind shape (DEC-20260504-A)", () => {
     expect(text).toMatch(/c\.charge_key IS NULL/);
     expect(text).not.toMatch(/COALESCE/);
     expect(text).toMatch(/SKIP LOCKED/);
+    expect(text).toMatch(/charge_customer_id = s\.stripe_customer_id/);
+    expect(text).toMatch(/charge_claimed_at = now\(\)/);
   });
 
   it("staleAttemptSql binds only numbers and takes held keys whether or not auto top-up is still on", () => {
@@ -80,8 +82,11 @@ describe("bind shape (DEC-20260504-A)", () => {
     expect(text).toMatch(/SKIP LOCKED/);
   });
 
-  it("stillChargeableSql binds only strings", () => {
-    expectBindShape(stillChargeableSql(CLAIM_FOR_SHAPE), ["string"]);
+  it("stillChargeableSql binds only strings, renews the lease and re-checks the balance", () => {
+    const text = expectBindShape(stillChargeableSql(CLAIM_FOR_SHAPE), ["string"]);
+    expect(text).toMatch(/SET attempt_started_at = now\(\)/);
+    expect(text).toMatch(/w\.balance_cents < c\.threshold_cents/);
+    expect(text).toMatch(/RETURNING/);
   });
 });
 
@@ -188,6 +193,31 @@ describe("chargeClaimed", () => {
     expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, attemptStartedAt: null, lastStatus: "failed", lastError: "insufficient_funds" });
   });
 
+  it("switches auto top-up off when Stripe refuses the request itself (customer or card gone), instead of retrying forever", async () => {
+    const { db, patches } = fakeDb();
+    const { stripe, create } = stripeReturning(() => {
+      throw Object.assign(new Error("No such customer"), { type: "StripeInvalidRequestError", code: "resource_missing", statusCode: 404 });
+    });
+    expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, lastStatus: "failed", lastError: "stripe_resource_missing" });
+  });
+
+  it("keeps the key on a rate limit or an idempotency conflict: those are not a refusal", async () => {
+    for (const err of [
+      { type: "StripeInvalidRequestError", code: "idempotency_error", statusCode: 400 },
+      { type: "StripeRateLimitError", code: "rate_limit", statusCode: 429 },
+      { type: "StripeInvalidRequestError", code: "lock_timeout", statusCode: 429 },
+    ]) {
+      const { db, patches } = fakeDb();
+      const { stripe } = stripeReturning(() => {
+        throw Object.assign(new Error("x"), err);
+      });
+      expect(await chargeClaimed(db, stripe, CLAIM)).toBe("retry");
+      expect(patches).toEqual([]);
+    }
+  });
+
   it("switches auto top-up off when the bank wants the customer present", async () => {
     const { db, patches } = fakeDb();
     const { stripe } = stripeReturning(() => ({ id: "pi_3", status: "requires_action", amount_received: 0, currency: "eur", metadata: meta }));
@@ -234,40 +264,71 @@ describe("settleIntent", () => {
   });
 });
 
-describe("recoverStaleCharges", () => {
-  beforeEach(() => creditStripeTopUp.mockReset());
+/** A Stripe list result: iterated with for await, as the SDK's auto-pagination is. */
+function listOf(items: unknown[], fail?: Error) {
+  return {
+    async *[Symbol.asyncIterator]() {
+      if (fail) throw fail;
+      yield* items;
+    },
+  };
+}
 
-  it("settles the PaymentIntent Stripe has for the key, and never creates a new charge", async () => {
-    const { db, patches } = fakeDb({ executeRows: [{ user_id: CLAIM.userId, charge_key: KEY }] });
-    creditStripeTopUp.mockResolvedValue({ kind: "credited", amountCents: 2500, bonusCents: 0 });
-    const search = vi.fn(async () => ({ data: [{ id: "pi_found", status: "succeeded", amount_received: 2500, currency: "eur", metadata: meta }] }));
-    const create = vi.fn();
-    expect(await recoverStaleCharges(db, { paymentIntents: { search, create } } as never)).toBe(1);
-    expect(search).toHaveBeenCalledWith({ query: `metadata['charge_key']:'${KEY}'`, limit: 1 });
-    expect(create).not.toHaveBeenCalled();
-    expect(creditStripeTopUp).toHaveBeenCalledWith(db, expect.objectContaining({ stripeRef: "pi_found" }));
-    expect(patches.at(-1)).toMatchObject({ chargeKey: null, lastStatus: "succeeded" });
+const CLAIMED_EPOCH = 1_766_000_000;
+const STALE_ROW = { user_id: CLAIM.userId, charge_key: KEY, charge_customer_id: "cus_test", claimed_epoch: String(CLAIMED_EPOCH) };
+
+describe("recoverStaleCharges", () => {
+  beforeEach(() => {
+    creditStripeTopUp.mockReset();
+    alertOnce.mockClear();
   });
 
-  it("releases the key when Stripe has no charge for it", async () => {
-    const { db, patches } = fakeDb({ executeRows: [{ user_id: CLAIM.userId, charge_key: KEY }] });
-    const search = vi.fn(async () => ({ data: [] }));
-    expect(await recoverStaleCharges(db, { paymentIntents: { search } } as never)).toBe(1);
+  it("settles the PaymentIntent the claim's customer has for the key, from a list, and never creates a new charge", async () => {
+    const { db, patches } = fakeDb({ executeRows: [STALE_ROW] });
+    creditStripeTopUp.mockResolvedValue({ kind: "credited", amountCents: 2500, bonusCents: 0 });
+    const other = { id: "pi_other", status: "succeeded", amount_received: 9900, currency: "eur", metadata: {} };
+    const mine = { id: "pi_found", status: "succeeded", amount_received: 2500, currency: "eur", metadata: meta };
+    const list = vi.fn(() => listOf([other, mine]));
+    const search = vi.fn();
+    const create = vi.fn();
+    expect(await recoverStaleCharges(db, { paymentIntents: { list, search, create } } as never)).toBe(1);
+    expect(list).toHaveBeenCalledWith({ customer: "cus_test", created: { gte: CLAIMED_EPOCH - 15 * 60 }, limit: 100 });
+    // Search is eventually consistent; an empty answer during an incident would release a charged key.
+    expect(search).not.toHaveBeenCalled();
+    expect(create).not.toHaveBeenCalled();
+    expect(creditStripeTopUp).toHaveBeenCalledTimes(1);
+    expect(creditStripeTopUp).toHaveBeenCalledWith(db, expect.objectContaining({ stripeRef: "pi_found" }));
+    expect(patches.at(-1)).toMatchObject({ chargeKey: null, chargeCustomerId: null, chargeClaimedAt: null, lastStatus: "succeeded" });
+  });
+
+  it("releases the key when the customer has no charge with it since the claim", async () => {
+    const { db, patches } = fakeDb({ executeRows: [STALE_ROW] });
+    const list = vi.fn(() => listOf([{ id: "pi_other", status: "succeeded", metadata: { charge_key: "auto-topup:other" } }]));
+    expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(1);
     expect(creditStripeTopUp).not.toHaveBeenCalled();
     expect(patches.at(-1)).toMatchObject({ chargeKey: null, attemptStartedAt: null, lastStatus: "not_charged" });
   });
 
   it("keeps the key when the lookup fails", async () => {
-    const { db, patches } = fakeDb({ executeRows: [{ user_id: CLAIM.userId, charge_key: KEY }] });
-    const search = vi.fn(async () => { throw new Error("stripe down"); });
-    expect(await recoverStaleCharges(db, { paymentIntents: { search } } as never)).toBe(0);
+    const { db, patches } = fakeDb({ executeRows: [STALE_ROW] });
+    const list = vi.fn(() => listOf([], new Error("stripe down")));
+    expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(0);
     expect(patches).toEqual([]);
   });
 
-  it("never puts a key of an unexpected shape into a Stripe query", async () => {
-    const { db } = fakeDb({ executeRows: [{ user_id: CLAIM.userId, charge_key: "x' OR '1'='1" }] });
-    const search = vi.fn();
-    await recoverStaleCharges(db, { paymentIntents: { search } } as never);
-    expect(search).not.toHaveBeenCalled();
+  it("keeps a held charge it cannot look up, and alerts, rather than release it", async () => {
+    for (const row of [
+      { ...STALE_ROW, charge_key: "x' OR '1'='1" },
+      { ...STALE_ROW, charge_customer_id: null },
+      { ...STALE_ROW, claimed_epoch: null },
+    ]) {
+      alertOnce.mockClear();
+      const { db, patches } = fakeDb({ executeRows: [row] });
+      const list = vi.fn();
+      expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(0);
+      expect(list).not.toHaveBeenCalled();
+      expect(patches).toEqual([]);
+      expect(alertOnce).toHaveBeenCalledTimes(1);
+    }
   });
 });

@@ -3,7 +3,9 @@
  *
  * What a mocked db cannot show: the claim's conditions (threshold, lease,
  * daily cap, closed accounts) as one UPDATE over real rows; that a key left by
- * a crash is looked up at Stripe, never resent and never replaced while held;
+ * a crash is looked up at Stripe (a list of the claim's customer since the
+ * claim), never resent and never replaced while held; that the pre-charge
+ * check renews the lease and re-checks the balance;
  * that a late settlement for an old charge leaves a newer attempt alone; and
  * that crediting is once per PaymentIntent with the bonus written in the same
  * transaction.
@@ -72,7 +74,7 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     return { userId, walletId };
   }
 
-  const mine = (claims: { userId: string }[], userId: string) => claims.filter((c) => c.userId === userId);
+  const mine = <T extends { userId: string }>(claims: T[], userId: string) => claims.filter((c) => c.userId === userId);
 
   async function balance(walletId: string) {
     const [w] = await db.select({ b: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId));
@@ -133,6 +135,10 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     ({ paymentIntents: { create: vi.fn(async () => { throw Object.assign(new Error("ECONNRESET"), { type: "StripeConnectionError" }); }) } }) as never;
   const expireLease = (userId: string) =>
     db.execute(sql`UPDATE auto_topup_settings SET attempt_started_at = now() - interval '20 minutes' WHERE user_id = ${userId}::uuid`);
+  function listOf(items: unknown[]) {
+    return { async *[Symbol.asyncIterator]() { yield* items; } };
+  }
+
   const row = async (userId: string) => (await db.select().from(autoTopupSettings).where(eq(autoTopupSettings.userId, userId)))[0]!;
 
   it("a crash leaves the key; it is looked up at Stripe after the lease, never resent or replaced", async () => {
@@ -146,15 +152,18 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     expect(mine(await lib.claimCharges(db, 1000), a.userId)).toHaveLength(0);
 
     // Recovery finds the charge Stripe made under that key and credits it once.
-    const search = vi.fn(async () => ({
-      data: [{ id: `pi_rec_${randomUUID()}`, status: "succeeded", amount_received: 2500, currency: "eur", metadata: { charge_key: first!.chargeKey } }],
-    }));
+    const claimedAt = (await row(a.userId)).chargeClaimedAt!;
+    const list = vi.fn(() => listOf([
+      { id: `pi_rec_${randomUUID()}`, status: "succeeded", amount_received: 2500, currency: "eur", metadata: { charge_key: first!.chargeKey } },
+    ]));
     const create = vi.fn();
-    await lib.recoverStaleCharges(db, { paymentIntents: { search, create } } as never, 1000);
-    expect(search).toHaveBeenCalledWith({ query: `metadata['charge_key']:'${first!.chargeKey}'`, limit: 1 });
+    await lib.recoverStaleCharges(db, { paymentIntents: { list, create } } as never, 1000);
+    const listed = (list.mock.calls as unknown as Array<[{ customer: string; created: { gte: number } }]>)
+      .find(([q]) => q.customer === "cus_test")![0];
+    expect(listed.created.gte).toBe(Math.floor(new Date(claimedAt).getTime() / 1000) - 15 * 60);
     expect(create).not.toHaveBeenCalled();
     expect(await balance(a.walletId)).toBe(2500);
-    expect(await row(a.userId)).toMatchObject({ chargeKey: null, attemptStartedAt: null, lastStatus: "succeeded" });
+    expect(await row(a.userId)).toMatchObject({ chargeKey: null, chargeCustomerId: null, chargeClaimedAt: null, attemptStartedAt: null, lastStatus: "succeeded" });
   });
 
   it("recovery releases a key Stripe never charged, and the next claim gets a new key", async () => {
@@ -162,7 +171,7 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     const [first] = mine(await lib.claimCharges(db, 1000), a.userId);
     await lib.chargeClaimed(db, failing(), first!);
     await expireLease(a.userId);
-    await lib.recoverStaleCharges(db, { paymentIntents: { search: vi.fn(async () => ({ data: [] })) } } as never, 1000);
+    await lib.recoverStaleCharges(db, { paymentIntents: { list: vi.fn(() => listOf([])) } } as never, 1000);
     expect(await row(a.userId)).toMatchObject({ chargeKey: null, lastStatus: "not_charged" });
     const [again] = mine(await lib.claimCharges(db, 1000), a.userId);
     expect(again!.chargeKey).not.toBe(first!.chargeKey);
@@ -179,17 +188,37 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     expect(r.attemptStartedAt).not.toBeNull();
   });
 
-  it("switching off or changing the card mid-flight keeps the key for recovery", async () => {
+  it("switching off or changing the card mid-flight keeps the key, and the customer it was charged under, for recovery", async () => {
     const a = await seed(0);
     const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
     await lib.chargeClaimed(db, failing(), claim!);
-    expect(await lib.saveAutoTopUpCard(db, { userId: a.userId, customerId: "cus_test", paymentMethodId: "pm_new", brand: "visa", last4: "4242", thresholdCents: 1000, amountCents: 5000 }))
+    expect(await lib.saveAutoTopUpCard(db, { userId: a.userId, customerId: "cus_new", paymentMethodId: "pm_new", brand: "visa", last4: "4242", thresholdCents: 1000, amountCents: 5000 }))
       .toEqual({ replacedPaymentMethodId: "pm_test" });
     expect(await lib.disableAutoTopUp(db, a.userId)).toBe("pm_new");
     expect((await row(a.userId)).chargeKey).toBe(claim!.chargeKey);
     await expireLease(a.userId);
+    const rows = (await db.execute(lib.staleAttemptSql(1000))) as unknown as Array<{ user_id: string; charge_customer_id: string }>;
+    expect(rows.find((r) => r.user_id === a.userId)?.charge_customer_id).toBe("cus_test");
+  });
+
+  it("the pre-charge check renews the lease, so a slow charge is not recovered while it runs", async () => {
+    const a = await seed(0);
+    const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await expireLease(a.userId);
+    // The charge starts after the lease would have run out; the check renews it.
+    expect(await lib.chargeClaimed(db, failing(), claim!)).toBe("retry");
     const rows = (await db.execute(lib.staleAttemptSql(1000))) as unknown as Array<{ user_id: string }>;
-    expect(rows.some((r) => r.user_id === a.userId)).toBe(true);
+    expect(rows.some((r) => r.user_id === a.userId)).toBe(false);
+  });
+
+  it("does not charge when the balance was topped up since the claim", async () => {
+    const a = await seed(0);
+    const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await db.update(wallets).set({ balanceCents: 5000 }).where(eq(wallets.id, a.walletId));
+    const { stripe, create } = stripeSucceeding();
+    expect(await lib.chargeClaimed(db, stripe, claim!)).toBe("skipped");
+    expect(create).not.toHaveBeenCalled();
+    expect((await row(a.userId)).chargeKey).toBeNull();
   });
 
   it("does not charge once the account is switched off after the claim", async () => {

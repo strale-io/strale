@@ -15,10 +15,9 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 import type { getDb } from "../db/index.js";
-import { users } from "../db/schema.js";
+import { autoTopupSettings, users } from "../db/schema.js";
 import * as walletService from "./wallet-service.js";
 import { logError } from "./log.js";
-import { getAutoTopUpRow } from "./auto-topup.js";
 import { getStripe } from "./stripe.js";
 import { alertOnce } from "./alert-once.js";
 import {
@@ -84,10 +83,13 @@ export async function closeAccount(
     auditKeysHeld = ["<unavailable — contact petter@strale.io for the full list>"];
   }
 
-  // Read before the closure deletes it; the Stripe side is handled after
+  // Read inside the transaction, under the row lock, just before the closure
+  // deletes it: a charge claimed after this read is impossible (the claim
+  // skips a locked row, and the row is gone once this commits), and one
+  // claimed before it shows its key here. The Stripe side is handled after
   // commit, since Stripe is not part of this transaction and a Stripe failure
   // must not block erasure.
-  const autoTopUp = await getAutoTopUpRow(db, userId);
+  let autoTopUp: typeof autoTopupSettings.$inferSelect | undefined;
 
   await db.transaction(async (tx) => {
     // Forfeit whatever remains — refund-on-delete is out of scope (it would
@@ -125,6 +127,12 @@ export async function closeAccount(
       .where(and(eq(users.id, userId), isNull(users.deletedAt)))
       .for("no key update");
     if (!open) throw new AccountAlreadyClosedError(userId);
+
+    [autoTopUp] = await tx
+      .select()
+      .from(autoTopupSettings)
+      .where(eq(autoTopupSettings.userId, userId))
+      .for("update");
 
     // WP11: every clearing step, including the users row itself, is declared
     // once in `lib/account-closure.ts` — which also builds the summary
