@@ -290,8 +290,12 @@ export function pickByName<T>(
     } is fuzzy and returned only unrelated entities${closest ? ` (closest: ${closest})` : ""}. ${
       opts.noMatchHint ?? opts.disambiguationHint
     }`,
-    opts.idField,
-    candidates.slice(0, 3).map((c) => ({ name: getName(c), id: getId(c), match: "weak" as const })),
+    // No candidates as data here: these are unrelated entities, and a fix
+    // telling an agent to resend one would turn a refusal into a confident
+    // answer about the wrong company (the #161 class). The names stay in the
+    // message for a person to read.
+    undefined,
+    [],
   );
 }
 

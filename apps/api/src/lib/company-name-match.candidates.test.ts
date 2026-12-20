@@ -41,10 +41,12 @@ describe("ambiguous company names carry candidates as data", () => {
     expect(details.candidates).toHaveLength(2);
   });
 
-  it("offers the nearest weak hits when nothing matches confidently", () => {
+  it("offers no candidates to pick from when nothing matches confidently", () => {
+    // Unrelated hits are named in the message only: a fix telling an agent to
+    // resend one would produce a confident answer about the wrong company.
     const err = refusalOf(() => pick("Globex", twins));
     expect(err.message).toMatch(/^No confident UK company match for "Globex"/);
-    expect(err.details?.candidates?.map((c) => c.match)).toEqual(["weak", "weak", "weak"]);
+    expect(err.details).toBeUndefined();
   });
 
   it("keeps the old shape for a caller that names no id field", () => {

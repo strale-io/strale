@@ -56,7 +56,9 @@ function pickByName(records: Record<string, string>[], query: string, count: num
     nameCandidateRefusal(
       `Ambiguous Japanese company name: no unique exact, open, current match in a complete result set. Provide the 13-digit corporate number, for example one of: ${candidates}.`,
       "corporate_number",
-      records.map((r) => ({ name: r.name, id: r.corporateNumber, match: exactNumbers.has(r.corporateNumber) ? "exact" : "close" })),
+      // Only open, current records are offered as data: resending a closed
+      // corporation's number would answer about a company that no longer trades.
+      records.filter(open).map((r) => ({ name: r.name, id: r.corporateNumber, match: exactNumbers.has(r.corporateNumber) ? "exact" : "close" })),
     ),
     { error_code: "invalid_request" },
   );

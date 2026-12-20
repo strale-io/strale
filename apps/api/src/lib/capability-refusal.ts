@@ -63,8 +63,8 @@ export interface RefusalCandidate {
   id: string;
   /** The input field the caller resends `id` in, e.g. "company_number". */
   id_field: string;
-  /** How the name compared: exact after normalisation, close, or only the nearest weak hit. */
-  match: "exact" | "close" | "weak";
+  /** How the name compared: exact after normalisation, or close. */
+  match: "exact" | "close";
 }
 
 /** At most this many candidates travel on one refusal. */

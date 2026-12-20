@@ -63,8 +63,9 @@ export async function recentSpendCents(db: ReturnType<typeof getDb>, userId: str
 }
 
 /**
- * Decide whether this call should trigger the low-balance email. Records the
- * send so a user is not emailed twice in a day when their threshold moves.
+ * Decide whether this call should trigger the low-balance email: on the call
+ * that crosses the caller's spend-based line (at most once a day), and always
+ * on the call that crosses the old €0.50 line, as before.
  */
 export async function shouldSendLowBalance(
   db: ReturnType<typeof getDb>,
@@ -74,10 +75,15 @@ export async function shouldSendLowBalance(
   now = Date.now(),
 ): Promise<{ send: false } | { send: true; spentLastWeekCents: number }> {
   if (balanceAfterCents <= 0 || balanceAfterCents > LOW_BALANCE_CEILING_CENTS) return { send: false };
+  // The old fixed €0.50 crossing always warns, so the change can never send
+  // less than before. The spend-based line alone can be missed: a top-up that
+  // lands below the line, or a line that rises past the balance when the
+  // spend cache refreshes, leaves no crossing call (review of PR #1135).
+  const crossedFloor = crossedLowBalance(balanceBeforeCents, balanceAfterCents, LOW_BALANCE_FLOOR_CENTS);
   const sent = lastSent.get(userId);
-  if (sent !== undefined && now - sent < RESEND_GAP_MS) return { send: false };
+  if (!crossedFloor && sent !== undefined && now - sent < RESEND_GAP_MS) return { send: false };
   const spentLastWeekCents = await recentSpendCents(db, userId, now);
-  if (!crossedLowBalance(balanceBeforeCents, balanceAfterCents, lowBalanceThresholdCents(spentLastWeekCents))) return { send: false };
+  if (!crossedFloor && !crossedLowBalance(balanceBeforeCents, balanceAfterCents, lowBalanceThresholdCents(spentLastWeekCents))) return { send: false };
   if (lastSent.size > 10_000) lastSent.clear();
   lastSent.set(userId, now);
   return { send: true, spentLastWeekCents };

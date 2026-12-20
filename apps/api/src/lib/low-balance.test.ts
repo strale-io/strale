@@ -64,6 +64,20 @@ describe("shouldSendLowBalance", () => {
     expect((await shouldSendLowBalance(db, "u4", 2_050, 1_990, t0 + 25 * 3_600_000)).send).toBe(true);
   });
 
+  it("still gives the €0.50 warning when the balance was already under the spend line", async () => {
+    // A €280/week caller has an €80 line; topping up to €50 leaves no crossing of it.
+    const { db } = fakeDb(28_000);
+    expect((await shouldSendLowBalance(db, "u5", 5_000, 4_000)).send).toBe(false);
+    expect((await shouldSendLowBalance(db, "u5", 60, 40)).send).toBe(true);
+  });
+
+  it("does not let an earlier warning that day suppress the €0.50 one", async () => {
+    const { db } = fakeDb(7_000);
+    const t0 = 1_800_000_000_000;
+    expect((await shouldSendLowBalance(db, "u6", 2_050, 1_990, t0)).send).toBe(true);
+    expect((await shouldSendLowBalance(db, "u6", 55, 45, t0 + 3_600_000)).send).toBe(true);
+  });
+
   it("binds no Date or Buffer into the spend query (DEC-20260504-A)", async () => {
     const { db, execute } = fakeDb(7_000);
     await shouldSendLowBalance(db, "u5", 2_050, 1_990);
