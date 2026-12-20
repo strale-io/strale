@@ -190,6 +190,7 @@ const EXCLUDED = [
   ["health_monitor_events", "a free-text details blob that has historically quoted row content."],
   ["business_summary_deliveries", "private financial email payloads and the recipient's email address; delivery freshness is available through job_schedule_meta."],
   ["vendor_accounts", "payment_method, last_error and an unbounded metadata jsonb."],
+  ["auto_topup_settings", "user_id with the Stripe customer and saved-card ids, the charge key and payment intent in flight, and last_error text from Stripe. Payment data tied to a paying customer."],
 ];
 
 // ── Credential prompts ──────────────────────────────────────────────────────

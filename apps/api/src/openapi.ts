@@ -817,6 +817,7 @@ export const openApiSpec = {
                     checkout_url: { type: "string" as const, format: "uri" },
                     session_id: { type: "string" as const },
                     amount_cents: { type: "integer" as const },
+                    bonus_cents: { type: "integer" as const, description: "Bonus credit added with this top-up, in EUR cents; 0 when no offer applies." },
                   },
                 },
               },

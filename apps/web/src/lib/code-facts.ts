@@ -45,3 +45,20 @@ export function executorSource(slug: string): string | null {
 }
 /** Hard ceiling on max_price_cents for one API call, in EUR cents (apps/api/src/routes/do.ts). */
 export const MAX_PRICE_CAP_CENTS = constant("apps/api/src/routes/do.ts", "MAX_PRICE_CAP_CENTS");
+/**
+ * Top-up bonus and auto top-up (apps/api/src/lib/pricing-constants.ts). TOPUP_OFFERS_LIVE is the
+ * launch switch: 0 until Petter approves the terms wording, and while 0 the site shows neither.
+ */
+export const TOPUP_OFFERS_LIVE = constant("apps/api/src/lib/pricing-constants.ts", "TOPUP_OFFERS_LIVE") === 1;
+export const TOPUP_BONUS_TIERS = [
+  {
+    min_cents: constant("apps/api/src/lib/pricing-constants.ts", "TOPUP_BONUS_TIER2_MIN_CENTS"),
+    percent: constant("apps/api/src/lib/pricing-constants.ts", "TOPUP_BONUS_TIER2_PERCENT"),
+  },
+  {
+    min_cents: constant("apps/api/src/lib/pricing-constants.ts", "TOPUP_BONUS_TIER1_MIN_CENTS"),
+    percent: constant("apps/api/src/lib/pricing-constants.ts", "TOPUP_BONUS_TIER1_PERCENT"),
+  },
+] as const;
+/** Auto top-up limits (apps/api/src/lib/auto-topup.ts). */
+export const AUTO_TOPUP_MAX_CHARGES_PER_DAY = constant("apps/api/src/lib/auto-topup.ts", "AUTO_TOPUP_MAX_CHARGES_PER_DAY");

@@ -148,6 +148,40 @@ export const wallets = pgTable("wallets", {
     .defaultNow(),
 });
 
+// ─── auto_topup_settings ────────────────────────────────────────────────────
+// One row per account that saved a card for auto top-up (growth bet 1).
+// lib/auto-topup.ts charges `amount_cents` off-session when the wallet falls
+// below `threshold_cents`. Created by startup-migration block 0158. Deleted on
+// account closure (lib/account-closure.ts).
+export const autoTopupSettings = pgTable("auto_topup_settings", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => users.id),
+  enabled: boolean("enabled").notNull().default(false),
+  thresholdCents: integer("threshold_cents").notNull(),
+  amountCents: integer("amount_cents").notNull(),
+  stripeCustomerId: varchar("stripe_customer_id", { length: 255 }),
+  stripePaymentMethodId: varchar("stripe_payment_method_id", { length: 255 }),
+  cardBrand: varchar("card_brand", { length: 32 }),
+  cardLast4: varchar("card_last4", { length: 4 }),
+  /** Lease: set when a worker claims a charge; another worker may take it over after the cooldown. */
+  attemptStartedAt: timestamp("attempt_started_at", { withTimezone: true }),
+  /** Stripe idempotency key of the charge in flight, also in the PaymentIntent's
+   * metadata. Never resent after a crash: recovery looks it up at Stripe. */
+  chargeKey: varchar("charge_key", { length: 128 }),
+  /** The Stripe customer and the time of the claim that wrote charge_key, so
+   * recovery can list that customer's PaymentIntents since then. */
+  chargeCustomerId: varchar("charge_customer_id", { length: 255 }),
+  chargeClaimedAt: timestamp("charge_claimed_at", { withTimezone: true }),
+  /** A charge Stripe left in `processing`; the job re-reads it until it settles. */
+  pendingPaymentIntentId: varchar("pending_payment_intent_id", { length: 255 }),
+  lastStatus: varchar("last_status", { length: 32 }),
+  lastError: text("last_error"),
+  lastChargedAt: timestamp("last_charged_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ─── wallet_transactions ────────────────────────────────────────────────────
 // ─── WP11: trial entitlement ledger ─────────────────────────────────────────
 //
@@ -231,8 +265,11 @@ export const walletTransactions = pgTable(
       .references(() => wallets.id),
     apiKeyId: uuid("api_key_id").references(() => apiKeys.id),
     amountCents: integer("amount_cents").notNull(), // positive = top-up, negative = purchase
-    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit'
+    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'top_up_bonus' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit'
     referenceId: uuid("reference_id"), // links to transactions.id if purchase
+    // The Stripe object that funded a top_up: a Checkout Session id (cs_...)
+    // or, for auto top-up, a PaymentIntent id (pi_...). Unique, so a replayed
+    // delivery or a second confirmation can never credit twice.
     stripeSessionId: varchar("stripe_session_id", { length: 255 }),
     description: text("description"),
     createdAt: timestamp("created_at", { withTimezone: true })

@@ -28,6 +28,7 @@ import { randomUUID } from "node:crypto";
 import { useTestDatabase } from "../test-support/integration-db.js";
 import {
   apiKeyRecoveryTokens,
+  autoTopupSettings,
   disputeRequests,
   failedRequests,
   transactions,
@@ -43,6 +44,30 @@ if (process.env.DATABASE_URL_TEST) {
   process.env.AUDIT_HMAC_SECRET ??= "wp11-integration-secret-at-least-32-chars";
   process.env.ADMIN_SECRET ??= "wp11-integration-admin-secret-at-least-32-chars";
 }
+
+/**
+ * Closure deletes the Stripe customer saved for auto top-up and pages when a
+ * charge was in flight. Stripe and the alert are doubles; every other test
+ * here reaches neither, and a test that sets no double gets the real modules.
+ */
+const doubles = vi.hoisted(() => ({
+  stripe: null as null | { customers: { del: (id: string) => Promise<unknown> } },
+  alerts: [] as Array<[string, number, { subject: string; severity: string }]>,
+}));
+vi.mock("../lib/stripe.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/stripe.js")>();
+  return { ...actual, getStripe: () => (doubles.stripe ?? actual.getStripe()) as ReturnType<typeof actual.getStripe> };
+});
+vi.mock("../lib/alert-once.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../lib/alert-once.js")>();
+  return {
+    ...actual,
+    alertOnce: async (...args: Parameters<typeof actual.alertOnce>) => {
+      doubles.alerts.push(args as never);
+      return false;
+    },
+  };
+});
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
@@ -1389,6 +1414,41 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     // ...while everything the hash worker and the reconciler still need to
     // write goes through untouched.
     expect(after!.status).toBe("failed");
+  });
+
+  it("closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight", async () => {
+    const created = await register({ email: emailFor("closure-auto-topup") });
+    const { user_id } = (await created.json()) as { user_id: string };
+    const chargeKey = `auto-topup:${user_id}:${randomUUID()}`;
+    await db.insert(autoTopupSettings).values({
+      userId: user_id,
+      enabled: true,
+      thresholdCents: 1000,
+      amountCents: 2500,
+      stripeCustomerId: "cus_closure_test",
+      stripePaymentMethodId: "pm_closure_test",
+      chargeKey,
+      // The card was re-saved under a new customer while this charge was in flight.
+      chargeCustomerId: "cus_closure_earlier",
+      chargeClaimedAt: sql`now()`,
+      attemptStartedAt: sql`now()`,
+    });
+    const del = vi.fn(async () => ({ deleted: true }));
+    doubles.stripe = { customers: { del } };
+    doubles.alerts.length = 0;
+    try {
+      const { closeAccount } = await import("../lib/close-account.js");
+      const { getDb } = await import("../db/index.js");
+      await closeAccount(getDb(), { userId: user_id, reason: "auto top-up closure test" });
+    } finally {
+      doubles.stripe = null;
+    }
+    expect(await db.select().from(autoTopupSettings).where(eq(autoTopupSettings.userId, user_id))).toEqual([]);
+    expect(del).toHaveBeenCalledWith("cus_closure_test");
+    expect(del).toHaveBeenCalledWith("cus_closure_earlier");
+    expect(del).toHaveBeenCalledTimes(2);
+    const page = doubles.alerts.find(([key]) => key === `closure-auto-topup-in-flight:${user_id}`);
+    expect(page?.[2]).toMatchObject({ severity: "critical" });
   });
 
   it("closure forfeits the balance through the ledger, not by zeroing it", async () => {

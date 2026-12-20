@@ -265,6 +265,14 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     reason: "The callback URLs you gave for asynchronous jobs, and their delivery status. Deleted by this request.",
   },
   {
+    table: "auto_topup_settings",
+    columns: ["rows", "user_id"],
+    disposition: "deleted",
+    reason:
+      "Your auto top-up settings and the reference to the card saved for it. Deleted by this request, " +
+      "and the Stripe customer record created for it (with its saved card and email) is deleted at Stripe.",
+  },
+  {
     table: "wallet_reservations",
     columns: ["user_id"],
     disposition: "retained",
@@ -446,6 +454,9 @@ export async function applyClosurePlan(
        AND t.legal_hold = false
   `);
   await tx.execute(sql`DELETE FROM job_callbacks WHERE user_id = ${params.userId}::uuid`);
+  // Auto top-up: no further charges, and no pointer to the saved card. The
+  // card itself is detached at Stripe after commit (lib/close-account.ts).
+  await tx.execute(sql`DELETE FROM auto_topup_settings WHERE user_id = ${params.userId}::uuid`);
 
   // Erasure that erases.
   //

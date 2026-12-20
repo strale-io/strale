@@ -8,8 +8,10 @@
 //   card processor  facts.static.vendors.payments_card
 import Base from "../layouts/Base.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
-import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS } from "../lib/code-facts";
-import { DEFAULT_SUGGESTED_CENTS, SUGGESTED_CENTS, centsToEur } from "../lib/wallet";
+import { MIN_TOPUP_CENTS, MAX_TOPUP_CENTS, TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
+import { AUTO_TOPUP_THRESHOLDS_CENTS, DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS, DEFAULT_SUGGESTED_CENTS, SUGGESTED_CENTS, centsToEur } from "../lib/wallet";
+// Top-up bonus and auto top-up (growth bet 1) render only while the launch switch is on.
+const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 
 const data = await getSiteData();
 const card = data.facts.static.vendors.payments_card;
@@ -25,7 +27,7 @@ const checkout = card ? `${card} Checkout` : "card checkout";
   </section>
 
   <section class="section-tight" aria-label="Top up">
-    <div class="container narrow stack" data-topup data-api={API_BASE} data-min={MIN_TOPUP_CENTS} data-max={MAX_TOPUP_CENTS}>
+    <div class="container narrow stack" data-topup data-api={API_BASE} data-min={MIN_TOPUP_CENTS} data-max={MAX_TOPUP_CENTS} data-offers={TOPUP_OFFERS_LIVE ? JSON.stringify(TOPUP_BONUS_TIERS) : undefined}>
       <noscript><p class="notice notice-warning t-compact">This page needs JavaScript to check your balance and start a payment.</p></noscript>
 
       <div class="notice" data-banner hidden>
@@ -84,11 +86,39 @@ const checkout = card ? `${card} Checkout` : "card checkout";
           </div>
           <p class="field-help" id="custom-amount-help">Minimum {centsToEur(MIN_TOPUP_CENTS)}, maximum {centsToEur(MAX_TOPUP_CENTS)} per top-up.</p>
         </div>
+        {TOPUP_OFFERS_LIVE && (
+          <p class="t-compact" data-bonus-note>
+            Top up {centsToEur(bonusLow.min_cents)} or more and get {bonusLow.percent}% extra credit; {centsToEur(bonusHigh.min_cents)} or more, {bonusHigh.percent}%. <span data-bonus-now></span>
+          </p>
+        )}
+        {TOPUP_OFFERS_LIVE && (
+          <div class="stack-tight">
+            <label class="choice"><input type="checkbox" data-auto-enable /> <span>Top up automatically with this amount when my balance falls below</span></label>
+            <div class="field">
+              <label class="visually-hidden" for="auto-threshold">Balance level that triggers an automatic top-up</label>
+              <select class="select" id="auto-threshold" data-auto-threshold disabled>
+                {AUTO_TOPUP_THRESHOLDS_CENTS.map((cents) => (
+                  <option value={cents} selected={cents === DEFAULT_AUTO_TOPUP_THRESHOLD_CENTS}>{centsToEur(cents)}</option>
+                ))}
+              </select>
+            </div>
+            <p class="t-small muted">Your card is saved with Stripe and charged this amount each time your balance drops below the level you pick, at most {AUTO_TOPUP_MAX_CHARGES_PER_DAY} times in 24 hours. Turn it off here at any time. See <a class="link" href="/terms#billing">the terms</a>.</p>
+          </div>
+        )}
         <p class="field-message is-error" role="alert" data-amount-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
         <p class="field-message is-error" role="alert" data-submit-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
         <button class="btn btn-primary btn-lg full" type="button" data-continue><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Continue to payment</span></button>
         <p class="t-small muted centre">You’ll be redirected to {checkout} to complete the payment securely.</p>
       </div>
+
+      {TOPUP_OFFERS_LIVE && (
+        <div class="card panel stack" data-auto-card hidden>
+          <h2 class="t-subhead">Auto top-up</h2>
+          <p class="t-compact" data-auto-summary></p>
+          <p class="field-message is-error" role="alert" data-auto-error hidden><svg class="icon icon-sm" aria-hidden="true"><use href="#i-error" /></svg><span></span></p>
+          <div><button class="btn btn-tertiary btn-sm" type="button" data-auto-off hidden><span class="spinner" aria-hidden="true" hidden data-spinner></span><span data-label>Turn off auto top-up</span></button></div>
+        </div>
+      )}
 
       <div class="card panel stack" data-activity-card hidden>
         <h2 class="t-subhead">Recent activity</h2>

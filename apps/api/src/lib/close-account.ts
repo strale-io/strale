@@ -15,9 +15,11 @@
 
 import { and, eq, isNull } from "drizzle-orm";
 import type { getDb } from "../db/index.js";
-import { users } from "../db/schema.js";
+import { autoTopupSettings, users } from "../db/schema.js";
 import * as walletService from "./wallet-service.js";
 import { logError } from "./log.js";
+import { getStripe } from "./stripe.js";
+import { alertOnce } from "./alert-once.js";
 import {
   applyClosurePlan,
   buildClosureSummary,
@@ -81,6 +83,14 @@ export async function closeAccount(
     auditKeysHeld = ["<unavailable — contact petter@strale.io for the full list>"];
   }
 
+  // Read inside the transaction, under the row lock, just before the closure
+  // deletes it: a charge claimed after this read is impossible (the claim
+  // skips a locked row, and the row is gone once this commits), and one
+  // claimed before it shows its key here. The Stripe side is handled after
+  // commit, since Stripe is not part of this transaction and a Stripe failure
+  // must not block erasure.
+  let autoTopUp: typeof autoTopupSettings.$inferSelect | undefined;
+
   await db.transaction(async (tx) => {
     // Forfeit whatever remains — refund-on-delete is out of scope (it would
     // need a Stripe payout flow) and is documented in the response.
@@ -118,6 +128,12 @@ export async function closeAccount(
       .for("no key update");
     if (!open) throw new AccountAlreadyClosedError(userId);
 
+    [autoTopUp] = await tx
+      .select()
+      .from(autoTopupSettings)
+      .where(eq(autoTopupSettings.userId, userId))
+      .for("update");
+
     // WP11: every clearing step, including the users row itself, is declared
     // once in `lib/account-closure.ts` — which also builds the summary
     // returned below. They were two hand-maintained artifacts and drifted
@@ -128,6 +144,31 @@ export async function closeAccount(
       deletionReason: reason,
     });
   });
+
+  // Deleting the Stripe customer detaches every card saved for auto top-up
+  // and removes the email Stripe held for it. A charge in flight may still
+  // name an earlier customer (the card was re-saved since): delete that too.
+  const customerIds = new Set(
+    [autoTopUp?.stripeCustomerId, autoTopUp?.chargeCustomerId].filter((id): id is string => !!id),
+  );
+  for (const customerId of customerIds) {
+    try {
+      await getStripe().customers.del(customerId);
+    } catch (err) {
+      logError("closure-auto-topup-customer-delete-failed", err, { user_id: userId });
+    }
+  }
+  if (autoTopUp?.chargeKey || autoTopUp?.pendingPaymentIntentId) {
+    // A charge was in flight when the account closed. Its settings row is
+    // gone, so recovery will not find it: page, so a person checks Stripe.
+    await alertOnce(`closure-auto-topup-in-flight:${userId}`, 24 * 60 * 60 * 1000, {
+      subject: "Account closed while an auto top-up charge was in flight",
+      severity: "critical",
+      body:
+        `user: ${userId}\ncharge key: ${autoTopUp.chargeKey ?? "-"}\npending payment intent: ${autoTopUp.pendingPaymentIntentId ?? "-"}\n\n` +
+        `Search Stripe payments for metadata charge_key, and refund any charge that succeeded.`,
+    }).catch((err) => logError("closure-auto-topup-alert-failed", err, { user_id: userId }));
+  }
 
   const closureSummary = buildClosureSummary(outcome);
 

@@ -5,6 +5,12 @@
 // strale.io/tools (approved under DQ-45, DEC-20261105-A, SWITCH-OVER-READINESS item 11).
 import Base from "../layouts/Base.astro";
 import LegalDoc from "../components/LegalDoc.astro";
+// The two offer clauses below are DRAFTS awaiting Petter's approval. They render only once the
+// launch switch TOPUP_OFFERS_LIVE is on (apps/api/src/lib/pricing-constants.ts); the PR that
+// flips it also moves LAST_UPDATED.
+import { TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
+const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
+const eur = (cents: number) => `€${(cents / 100).toFixed(0)}`;
 
 const LAST_UPDATED = "5 November 2026";
 const CONTACT_EMAIL = "compliance@strale.io";
@@ -84,6 +90,28 @@ const CONTACT_EMAIL = "compliance@strale.io";
           <a href="/pricing">strale.io/pricing</a>.
           Trial credits have no cash value and cannot be redeemed.
         </li>
+        {TOPUP_OFFERS_LIVE && (
+          <li>
+            <strong>Top-up bonus.</strong> A single card top-up of{" "}
+            {eur(bonusLow.min_cents)} or more earns {bonusLow.percent}% extra
+            credit, and one of {eur(bonusHigh.min_cents)} or more earns{" "}
+            {bonusHigh.percent}%, added to your balance when the payment
+            settles. Bonus credit pays for calls like the rest of your balance
+            but has no cash value and cannot be redeemed or refunded.
+          </li>
+        )}
+        {TOPUP_OFFERS_LIVE && (
+          <li>
+            <strong>Auto top-up.</strong> If you switch on auto top-up when you
+            pay by card, you authorise us to charge that card the amount you
+            chose each time your balance falls below the level you chose, up to{" "}
+            {AUTO_TOPUP_MAX_CHARGES_PER_DAY} times in any 24 hours. Each charge
+            appears in your transaction list and Stripe emails you a receipt.
+            You can change or switch off auto top-up at any time; switching it
+            off removes the saved card. If a charge is declined, auto top-up
+            switches itself off.
+          </li>
+        )}
         <li>
           <strong>Failed calls are not charged.</strong> If a capability
           execution fails on our side or returns a structured error before
@@ -92,7 +120,10 @@ const CONTACT_EMAIL = "compliance@strale.io";
         <li>
           <strong>Account closure refund.</strong> If you close your account,
           unused wallet balance is refundable on request within 60 days of
-          closure. After 60 days the unused balance is forfeit.
+          closure. After 60 days the unused balance is forfeit.{TOPUP_OFFERS_LIVE && (
+            <> The refundable amount is your unused balance minus any top-up
+            bonus credit you received, and never less than zero.</>
+          )}
         </li>
       </ul>
     </section>

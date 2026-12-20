@@ -132,12 +132,14 @@ describe("MCP distribution contracts", () => {
   it("all tools have titles and honest wallet-aware annotations", () => {
     const tools: {name:string;config:any}[]=[];
     registerStraleTools({registerTool:(name:string, config:any) => tools.push({name,config})} as any, [], [], {baseUrl:"https://example.test",apiKey:"",maxPriceCents:100});
-    expect(tools).toHaveLength(9);
+    expect(tools).toHaveLength(10);
+    const spends = new Set(["strale_execute","strale_execute_batch"]);
+    expect(tools.filter(({name}) => spends.has(name))).toHaveLength(2);
     for (const {name,config} of tools) {
       expect(config.title.length).toBeGreaterThan(0);
       expect(Object.keys(config.annotations).sort()).toEqual(["destructiveHint","idempotentHint","openWorldHint","readOnlyHint"]);
-      expect(config.annotations.readOnlyHint).toBe(name!=="strale_execute");
-      expect(config.annotations.idempotentHint).toBe(name!=="strale_execute");
+      expect(config.annotations.readOnlyHint).toBe(!spends.has(name));
+      expect(config.annotations.idempotentHint).toBe(!spends.has(name));
     }
   });
   it.each([["https://claude.com/connectors/strale","claude-dir"],["https://context7.com/strale","context7"],["https://registry.modelcontextprotocol.io","mcp-registry"],["https://402index.com","402-index"],["https://pipedream.com","pipedream"]])("recognises %s", (referer,tag) => {

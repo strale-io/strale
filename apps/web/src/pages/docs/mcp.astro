@@ -32,6 +32,7 @@ const prompt = `Use Strale to run ${tool.slug} on ${JSON.stringify(inputs)}.`;
 const metaTools = [
   ["strale_search", "Finds tools by keyword or category. Returns slug, price and input fields.", "No"],
   ["strale_execute", `Runs a tool by slug with its inputs. Takes an optional max_price_cents, default ${MCP_DEFAULT_MAX_PRICE_CENTS} (${formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)}).`, "Free tools: no. Paid tools: yes"],
+  ["strale_execute_batch", "Runs one paid tool over up to 100 inputs in one call, with one quote. Failed and unstarted items are not charged. Not in the Claude connector yet.", "Yes"],
   ["strale_getting_started", "Lists the free tools with example inputs, and the ways to pay.", "No"],
   ["strale_trust_profile", "Returns a tool’s last test, test history, limitations and source.", "No"],
   ["strale_methodology", "Returns how Strale tests tools and keeps audit records.", "No"],

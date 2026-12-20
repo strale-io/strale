@@ -7,6 +7,9 @@ import { resolve } from "node:path";
 import {
   ActiveKey,
   RequestGate,
+  autoTopUpRequest,
+  autoTopUpSummary,
+  bonusFor,
   centsToEur,
   checkoutRedirect,
   currentGuard,
@@ -96,6 +99,7 @@ test("errors prefer the API's message, then its code", () => {
   assert.equal(centsToEur(-250), "€2.50");
   assert.equal(isCredit("refund"), true);
   assert.equal(isCredit("purchase"), false);
+  assert.equal(isCredit("top_up_bonus"), true);
 });
 
 // ---------- signup ----------
@@ -247,4 +251,28 @@ test("audit page shows EU AI Act rows only for records where AI ran", () => {
   assert.match(page, /data-ai-act=\{isAiActRow\(r\.regulation\)/);
   const script = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");
   assert.match(script, /\[data-ai-act\]"\)\.forEach\(\(el\) => \(el\.hidden = !usesAi\)\)/);
+});
+
+test("top-up bonus: the API's tiers, rounded down", () => {
+  const tiers = [{ min_cents: 50_000, percent: 15 }, { min_cents: 10_000, percent: 10 }];
+  assert.equal(bonusFor(9_999, tiers), 0);
+  assert.equal(bonusFor(10_000, tiers), 1_000);
+  assert.equal(bonusFor(10_009, tiers), 1_000);
+  assert.equal(bonusFor(50_000, tiers), 7_500);
+  assert.equal(bonusFor(null, tiers), 0);
+});
+
+test("auto top-up: sent only when ticked, refilling by the amount paid now", () => {
+  assert.deepEqual(autoTopUpRequest(false, 1000, 2500), {});
+  assert.deepEqual(autoTopUpRequest(true, 1000, 2500), { auto_topup: { threshold_cents: 1000, amount_cents: 2500 } });
+});
+
+test("auto top-up summary says what will happen, or why it stopped", () => {
+  const base = { threshold_cents: 1000, amount_cents: 2500, card: { brand: "visa", last4: "4242" }, last_error: null };
+  assert.equal(
+    autoTopUpSummary({ ...base, enabled: true, last_status: "succeeded" }),
+    "On: when your balance falls below €10.00, the card ending 4242 is charged €25.00.",
+  );
+  assert.match(autoTopUpSummary({ ...base, enabled: false, card: null, last_status: "failed" }), /declined/);
+  assert.equal(autoTopUpSummary({ ...base, enabled: false, card: null, last_status: "turned_off" }), "Off.");
 });

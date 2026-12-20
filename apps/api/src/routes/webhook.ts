@@ -1,12 +1,20 @@
 import { Hono } from "hono";
-import { eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { users, wallets, walletTransactions } from "../db/schema.js";
 import { getStripe } from "../lib/stripe.js";
 import { log, logError } from "../lib/log.js";
 import { alertOnce } from "../lib/alert-once.js";
 import { assessTopUpSession } from "../lib/stripe-settlement.js";
-import * as walletService from "../lib/wallet-service.js";
+import type Stripe from "stripe";
+import { creditStripeTopUp } from "../lib/stripe-topup-credit.js";
+import { topUpOffersLive } from "../lib/topup-bonus.js";
+import {
+  AUTO_TOPUP_KIND,
+  parseAutoTopUpConfig,
+  getAutoTopUpRow,
+  saveAutoTopUpCard,
+  settleIntent,
+  type AutoTopUpConfig,
+} from "../lib/auto-topup.js";
 
 export const webhookRoute = new Hono();
 
@@ -34,6 +42,53 @@ const TOP_UP_EVENTS = new Set([
  * ninety minutes trained the reader to filter the alert that mattered.
  */
 const UNCREDITED_ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+/** The auto top-up the customer asked for at checkout, from our own session metadata. */
+export function autoTopUpOptIn(metadata: Record<string, string> | null | undefined): AutoTopUpConfig | null {
+  const threshold = metadata?.auto_topup_threshold_cents;
+  const amount = metadata?.auto_topup_amount_cents;
+  if (!threshold || !amount) return null;
+  const parsed = parseAutoTopUpConfig({ threshold_cents: Number(threshold), amount_cents: Number(amount) });
+  return parsed.ok ? parsed.config : null;
+}
+
+async function saveCardFromCheckout(
+  stripe: Stripe,
+  db: unknown,
+  session: Stripe.Checkout.Session,
+  userId: string,
+  config: AutoTopUpConfig,
+): Promise<void> {
+  const customerId = typeof session.customer === "string" ? session.customer : session.customer?.id;
+  const piId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+  if (!customerId || !piId) {
+    log.warn({ label: "auto-topup-card-not-saved", session_id: session.id, reason: "no customer or payment intent" }, "auto-topup-card-not-saved");
+    return;
+  }
+  const pi = await stripe.paymentIntents.retrieve(piId, { expand: ["payment_method"] });
+  const pm = pi.payment_method;
+  const pmId = typeof pm === "string" ? pm : pm?.id;
+  if (!pmId) {
+    log.warn({ label: "auto-topup-card-not-saved", session_id: session.id, reason: "no payment method" }, "auto-topup-card-not-saved");
+    return;
+  }
+  const card = typeof pm === "object" && pm ? pm.card : null;
+  const { replacedPaymentMethodId } = await saveAutoTopUpCard(db, {
+    userId,
+    customerId,
+    paymentMethodId: pmId,
+    brand: card?.brand ?? null,
+    last4: card?.last4 ?? null,
+    ...config,
+  });
+  // One saved card per account: the one this replaced comes off the Stripe customer.
+  if (replacedPaymentMethodId) {
+    await stripe.paymentMethods.detach(replacedPaymentMethodId).catch((err) =>
+      logError("auto-topup-old-card-detach-failed", err, { user_id: userId }),
+    );
+  }
+  log.info({ label: "auto-topup-card-saved", user_id: userId, session_id: session.id }, "auto-topup-card-saved");
+}
 
 // POST /webhooks/stripe — Stripe webhook for payment confirmation
 webhookRoute.post("/stripe", async (c) => {
@@ -128,68 +183,27 @@ webhookRoute.post("/stripe", async (c) => {
     }
 
     const db = getDb();
-    let credited = false;
-    let walletMissing = false;
-    let accountClosed = false;
 
-    // All wallet operations in a single transaction for atomicity. A throw
-    // from here propagates to a 500, which is deliberate: Stripe's own retry
-    // schedule is the durable queue for a transient database failure, and
-    // swallowing the error would consume the event instead.
-    await db.transaction(async (tx) => {
-      // Idempotency: check if this session was already processed. Also covers
-      // the completed → async_payment_succeeded pair, which carry the same
-      // session id and must credit once between them.
-      const [existingTxn] = await tx
-        .select({ id: walletTransactions.id })
-        .from(walletTransactions)
-        .where(eq(walletTransactions.stripeSessionId, assessment.sessionId))
-        .limit(1);
-
-      if (existingTxn) {
-        // Already processed — Stripe retried the webhook
-        return;
-      }
-
-      // A closed account's wallet must not be credited. Erasure zeroes the
-      // balance and the response tells the customer `balance_zeroed`, so
-      // crediting afterwards puts real money somewhere it can never be spent
-      // and contradicts what we told them — on the happy path, where nothing
-      // alerts. Reachable when a delayed-notification payment settles after
-      // the account closes: `/v1/wallet/topup` pins card-only today, so this
-      // is latent, and it is precisely the shape `payment_status` taught us
-      // not to assume away.
-      const [account] = await tx
-        .select({ walletId: wallets.id, deletedAt: users.deletedAt })
-        .from(wallets)
-        .innerJoin(users, eq(users.id, wallets.userId))
-        .where(eq(wallets.userId, assessment.userId))
-        .limit(1);
-
-      if (!account) {
-        walletMissing = true;
-        return;
-      }
-
-      if (account.deletedAt !== null) {
-        accountClosed = true;
-        return;
-      }
-
-      const wallet = { id: account.walletId };
-
-      // Credit through the wallet service (WP2). The balance change and the
-      // ledger row are written by one call, and the stripe_session_id that
-      // makes the credit idempotent is carried on the entry.
-      await walletService.credit(tx, {
-        walletId: wallet.id,
-        amountCents: assessment.amountCents,
-        type: "top_up",
-        stripeSessionId: assessment.sessionId,
-        description: `Stripe top-up: EUR ${(assessment.amountCents / 100).toFixed(2)}`,
-      });
-      credited = true;
+    // One crediting path for every card top-up (lib/stripe-topup-credit.ts):
+    // wallet lock, the stripe_session_id idempotency check (it also covers the
+    // completed → async_payment_succeeded pair, which carry the same session
+    // id), the closed-account check, the credit, and the top-up bonus, in one
+    // transaction. A throw propagates to a 500, deliberately: Stripe's retry
+    // schedule is the durable queue for a transient database failure.
+    //
+    // A closed account's wallet must not be credited: erasure zeroes the
+    // balance and tells the customer `balance_zeroed`, so crediting afterwards
+    // puts real money where it can never be spent. Reachable when a
+    // delayed-notification payment settles after the account closes.
+    const outcome = await creditStripeTopUp(db, {
+      userId: assessment.userId,
+      amountCents: assessment.amountCents,
+      stripeRef: assessment.sessionId,
+      label: "Stripe top-up",
     });
+    const credited = outcome.kind === "credited";
+    const walletMissing = outcome.kind === "wallet_missing";
+    const accountClosed = outcome.kind === "account_closed";
 
     if (accountClosed) {
       // Not retryable — the account will not reopen — and not silent either.
@@ -263,9 +277,38 @@ webhookRoute.post("/stripe", async (c) => {
           label: "stripe-webhook-credited",
           session_id: assessment.sessionId,
           amount_cents: assessment.amountCents,
+          bonus_cents: outcome.kind === "credited" ? outcome.bonusCents : 0,
         },
         "stripe-webhook-credited",
       );
+    }
+
+    // Auto top-up opt-in at checkout: record the card Stripe saved. Only on
+    // the first credit, or on a redelivery when no settings row exists yet
+    // (the first attempt failed here). A redelivery never switches back on an
+    // auto top-up the customer has since turned off. A failure answers 500 so
+    // Stripe redelivers; the credit is idempotent and will not repeat.
+    const session = event.data.object as Stripe.Checkout.Session;
+    const optIn = autoTopUpOptIn(session.metadata);
+    if (optIn && topUpOffersLive()) {
+      try {
+        if (credited || (outcome.kind === "duplicate" && !(await getAutoTopUpRow(db, assessment.userId)))) {
+          await saveCardFromCheckout(stripe, db, session, assessment.userId, optIn);
+        }
+      } catch (err) {
+        logError("stripe-webhook-auto-topup-card-save-failed", err, { session_id: assessment.sessionId });
+        return c.json({ error: "auto_topup_card_save_failed", received: false }, 500);
+      }
+    }
+  }
+
+  if (event.type === "payment_intent.succeeded") {
+    // Backup path for auto top-up charges; the job settles them itself as
+    // soon as Stripe answers. Crediting is idempotent on the PaymentIntent id.
+    const pi = event.data.object as Stripe.PaymentIntent;
+    const userId = pi.metadata?.user_id;
+    if (pi.metadata?.kind === AUTO_TOPUP_KIND && userId) {
+      await settleIntent(getDb(), userId, pi);
     }
   }
 

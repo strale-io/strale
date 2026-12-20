@@ -357,3 +357,49 @@ threads:
       Thanks,
       Petter
       strale.io
+  - id: o11-seller-listing-questions
+    to: ajay@o11.ai (cc aryah@o11.ai), reply on "o11 (YC W26) partnership idea"
+    subject: "RE: o11 (YC W26) partnership idea - founder reaching out"
+    asked: >-
+      Before listing Strale on o11 as a seller: are there seller terms beyond the general terms of
+      service (and send them); is the 3% processing fee on the sellers page the real rate, and are
+      payouts USD only; does the listing replace o11's current Strale account or run alongside it;
+      does each response's source and fetch time still reach the agent through the listing.
+    unblocks: >-
+      Petter's decision on a seller listing (accepting o11's terms is his; the 2026-11-06 decision
+      was integration only, no signed agreement)
+    sent: 2026-12-20
+    sent_by: petter (drafted by session, sent from his Drafts)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: >-
+      Answers Ajay's 2026-12-11 email. No usage or account data referenced (DEC-20260815-A); the
+      seller-page facts come from o11.ai/sellers, read 2026-12-20.
+  - id: flymy-partnership-follow-up
+    to: anatoly@flymy.ai, reply on "Partnering with Strale"
+    subject: "RE: Partnering with Strale"
+    asked: >-
+      Follow-up to Petter's 2026-12-04 reply: which Strale tools FlyMy.AI users asked for, and
+      whether FlyMy would pay through a topped-up Strale account or over x402; offered to suggest
+      tools for one user request.
+    unblocks: A first FlyMy.AI integration
+    sent: 2026-12-20
+    sent_by: petter (drafted by session, sent from his Drafts)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+  - id: orthogonal-listing-intro
+    to: founders@orthogonal.com
+    subject: Listing Strale on Orthogonal
+    asked: >-
+      First contact: whether Strale should list each tool through Orthogonal's dashboard or whether
+      there is a simpler path for x402 endpoints that already state their price; linked the
+      OpenAPI spec and per-call prices.
+    unblocks: >-
+      A listing on Orthogonal (accepting its provider terms is Petter's call; listing is free, a 9%
+      fee is added on top for the buyer, Stripe payouts monthly, per orthogonal.com/provider-terms
+      read 2026-12-20)
+    sent: 2026-12-20
+    sent_by: petter (drafted by session, sent from his Drafts)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
+    note: Found through public research (docs/research/2026-10-27-distribution-strategy-sweeps/competitors.md).
