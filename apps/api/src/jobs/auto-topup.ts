@@ -12,6 +12,7 @@ import { getDb } from "../db/index.js";
 import { claimCharges, chargeClaimed, reconcilePending, recoverStaleCharges } from "../lib/auto-topup.js";
 import { log, logError } from "../lib/log.js";
 import { getStripe } from "../lib/stripe.js";
+import { checkStripeWebhookEvents } from "../lib/stripe-webhook-events.js";
 import { topUpOffersLive } from "../lib/topup-bonus.js";
 
 const TICK_INTERVAL_MS = 60_000;
@@ -53,6 +54,8 @@ export function startAutoTopUp(): void {
     return;
   }
   setTimeout(() => {
+    // Pages if Stripe does not send the events disputes and the backup path need.
+    void checkStripeWebhookEvents(getStripe());
     void guardedTick();
     setInterval(() => void guardedTick(), TICK_INTERVAL_MS).unref();
   }, STARTUP_DELAY_MS).unref();

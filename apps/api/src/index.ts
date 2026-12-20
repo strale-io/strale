@@ -300,8 +300,8 @@ async function main() {
   const { startAsyncJobs } = await import("./jobs/async-jobs.js");
   startAsyncJobs();
 
-  // Growth bet 1: auto top-up charges on a 60s tick. A no-op until the
-  // launch switch TOPUP_OFFERS_LIVE is on.
+  // Growth bet 1: auto top-up charges on a 60s tick, while the launch
+  // switch TOPUP_OFFERS_LIVE is on (it is; switched on 2026-12-20).
   const { startAutoTopUp } = await import("./jobs/auto-topup.js");
   startAutoTopUp();
 

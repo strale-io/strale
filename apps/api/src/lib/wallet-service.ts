@@ -45,9 +45,10 @@ export type WalletTx = any;
  *
  * `closure_forfeit` is new in WP2: closing an account previously zeroed the
  * balance with no entry, which is the one balance change that had no audit
- * trail. Only consumer of `type` is the customer-facing transaction list in
- * routes/wallet.ts, which renders it without branching, so the added value is
- * display-safe.
+ * trail. Readers of `type` (the customer-facing transaction list, apps/web's
+ * labels, the auto top-up daily cap, metrics) filter or label by value, so a
+ * new value needs a label in apps/web/src/lib/wallet.ts and a look at those
+ * filters.
  */
 export type LedgerEntryType =
   | "top_up"
@@ -57,7 +58,9 @@ export type LedgerEntryType =
   | "operator_credit"
   | "closure_forfeit"
   /** Extra credit a large top-up earns (lib/topup-bonus.ts); no cash value. */
-  | "top_up_bonus";
+  | "top_up_bonus"
+  /** A bonus taken back because the payment that earned it was disputed (lib/stripe-dispute.ts). */
+  | "bonus_reversal";
 
 export interface LockedWallet {
   id: string;
@@ -205,8 +208,10 @@ export async function debit(
     amountCents: number;
     description: string;
     referenceId?: string | null;
-    type?: Extract<LedgerEntryType, "purchase">;
+    type?: Extract<LedgerEntryType, "purchase" | "bonus_reversal">;
     apiKeyId?: string | null;
+    /** Only for a bonus reversal: the dispute id, whose unique index makes the reversal happen once. */
+    stripeSessionId?: string | null;
   },
 ): Promise<number> {
   const { wallet, amountCents, description, referenceId } = params;
@@ -252,6 +257,7 @@ export async function debit(
     apiKeyId: params.apiKeyId ?? null,
     type: params.type ?? "purchase",
     referenceId: referenceId ?? null,
+    stripeSessionId: params.stripeSessionId ?? null,
     description,
   });
 

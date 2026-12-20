@@ -1,5 +1,13 @@
 import { STATIC_FACTS } from "./lib/platform-facts.js";
 import { additionalPublicPaths } from "./openapi-public-paths.js";
+import {
+  AUTO_TOPUP_MAX_AMOUNT_CENTS,
+  AUTO_TOPUP_MAX_CHARGES_PER_DAY,
+  AUTO_TOPUP_MAX_THRESHOLD_CENTS,
+  AUTO_TOPUP_MIN_AMOUNT_CENTS,
+  AUTO_TOPUP_MIN_THRESHOLD_CENTS,
+} from "./lib/auto-topup.js";
+import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
 /**
  * OpenAPI 3.1.0 specification for the Strale API.
  *
@@ -92,6 +100,51 @@ const keyMetadataSchema = {
 };
 const keyResponse = (description: string, schema: object) => ({ description, content: { "application/json": { schema } } });
 const primaryKeyError = { "403": errorResponse("primary_key_required", "Use the account's primary key for this action") };
+
+const eurWhole = (cents: number) => `€${(cents / 100).toFixed(0)}`;
+/** "A top-up of €100 or more earns 10% bonus credit, and one of €500 or more earns 15%", from lib/topup-bonus.ts. */
+const bonusSentence = (() => {
+  const [high, low] = TOPUP_BONUS_TIERS;
+  return `A top-up of ${eurWhole(low!.min_cents)} or more earns ${low!.percent}% bonus credit, and one of ${eurWhole(high!.min_cents)} or more earns ${high!.percent}% (no cash value).`;
+})();
+const autoTopUpConfigSchema = {
+  type: "object" as const,
+  required: ["threshold_cents", "amount_cents"],
+  properties: {
+    threshold_cents: { type: "integer" as const, minimum: AUTO_TOPUP_MIN_THRESHOLD_CENTS, maximum: AUTO_TOPUP_MAX_THRESHOLD_CENTS, description: "Top up when the balance falls below this, in EUR cents.", example: 1000 },
+    amount_cents: { type: "integer" as const, minimum: AUTO_TOPUP_MIN_AMOUNT_CENTS, maximum: AUTO_TOPUP_MAX_AMOUNT_CENTS, description: "How much each automatic top-up adds, in EUR cents.", example: 5000 },
+  },
+};
+const autoTopUpViewSchema = {
+  type: "object" as const,
+  properties: {
+    enabled: { type: "boolean" as const },
+    threshold_cents: { type: ["integer", "null"] },
+    amount_cents: { type: ["integer", "null"] },
+    card: { type: ["object", "null"], properties: { brand: { type: ["string", "null"] }, last4: { type: ["string", "null"] } } },
+    last_status: { type: ["string", "null"], description: "Outcome of the last automatic charge, or turned_off." },
+    last_error: { type: ["string", "null"] },
+    last_charged_at: { type: ["string", "null"], format: "date-time" },
+    limits: {
+      type: "object" as const,
+      properties: {
+        min_threshold_cents: { type: "integer" as const },
+        max_threshold_cents: { type: "integer" as const },
+        min_amount_cents: { type: "integer" as const },
+        max_amount_cents: { type: "integer" as const },
+        max_charges_per_day: { type: "integer" as const },
+      },
+    },
+    offers: {
+      type: "object" as const,
+      description: "Returned by GET only.",
+      properties: {
+        available: { type: "boolean" as const },
+        bonus_tiers: { type: "array" as const, items: { type: "object" as const, properties: { min_cents: { type: "integer" as const }, percent: { type: "integer" as const } } } },
+      },
+    },
+  },
+};
 const keyErrors = {
   ...primaryKeyError,
   "400": errorResponse("invalid_request", "Supply a valid label and non-negative integer caps in cents, or null to remove a cap."),
@@ -788,7 +841,7 @@ export const openApiSpec = {
       post: {
         tags: ["wallet"],
         summary: "Create a top-up checkout session",
-        description: "Primary key required. Creates a Stripe Checkout session for wallet top-up. Minimum €10.00.",
+        description: `Primary key required. Creates a Stripe Checkout session for wallet top-up. Minimum €10.00. ` + bonusSentence + ` Send \`auto_topup\` to save the card and top up automatically when the balance falls below a threshold.`,
         security: [{ BearerAuth: [] }],
         "x-ratelimit": { limit: 5, window: "1s", scope: "per API key" },
         requestBody: {
@@ -800,6 +853,7 @@ export const openApiSpec = {
                 required: ["amount_cents"],
                 properties: {
                   amount_cents: { type: "integer" as const, minimum: 1000, description: "Amount in EUR cents (minimum 1000 = €10.00)", example: 2000 },
+                  auto_topup: { ...autoTopUpConfigSchema, description: `Optional. Save the card and charge \`amount_cents\` whenever the balance falls below \`threshold_cents\`, at most ${AUTO_TOPUP_MAX_CHARGES_PER_DAY} times in 24 hours.` },
                 },
               },
             },
@@ -824,6 +878,56 @@ export const openApiSpec = {
             },
           },
           "400": errorResponse("invalid_request", "amount_cents must be >= 1000"),
+        },
+      },
+    },
+    "/v1/wallet/auto-topup": {
+      get: {
+        tags: ["wallet"],
+        summary: "Get auto top-up settings",
+        description: "Primary key required. Whether auto top-up is on, its threshold and amount, the saved card's brand and last four digits, the last charge's outcome, the limits, and the top-up bonus tiers.",
+        security: [{ BearerAuth: [] }],
+        "x-ratelimit": { limit: 5, window: "1s", scope: "per API key" },
+        responses: {
+          ...primaryKeyError,
+          "200": { description: "Auto top-up settings", content: { "application/json": { schema: autoTopUpViewSchema } } },
+        },
+      },
+      put: {
+        tags: ["wallet"],
+        summary: "Change auto top-up",
+        description: "Primary key required. Change the threshold or amount, or switch auto top-up on or off. Needs a card saved by a top-up with `auto_topup`.",
+        security: [{ BearerAuth: [] }],
+        "x-ratelimit": { limit: 5, window: "1s", scope: "per API key" },
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                ...autoTopUpConfigSchema,
+                properties: {
+                  ...autoTopUpConfigSchema.properties,
+                  enabled: { type: "boolean" as const, description: "Defaults to true." },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          ...primaryKeyError,
+          "200": { description: "Updated settings", content: { "application/json": { schema: autoTopUpViewSchema } } },
+          "400": errorResponse("invalid_request", "No saved card for auto top-up."),
+        },
+      },
+      delete: {
+        tags: ["wallet"],
+        summary: "Switch auto top-up off",
+        description: "Primary key required. Switches auto top-up off and removes the saved card.",
+        security: [{ BearerAuth: [] }],
+        "x-ratelimit": { limit: 5, window: "1s", scope: "per API key" },
+        responses: {
+          ...primaryKeyError,
+          "200": { description: "Settings after switching off", content: { "application/json": { schema: autoTopUpViewSchema } } },
         },
       },
     },

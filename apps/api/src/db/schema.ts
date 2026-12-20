@@ -265,11 +265,13 @@ export const walletTransactions = pgTable(
       .references(() => wallets.id),
     apiKeyId: uuid("api_key_id").references(() => apiKeys.id),
     amountCents: integer("amount_cents").notNull(), // positive = top-up, negative = purchase
-    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'top_up_bonus' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit'
+    type: varchar("type", { length: 20 }).notNull(), // 'top_up' | 'top_up_bonus' | 'bonus_reversal' | 'purchase' | 'refund' | 'trial_credit' | 'operator_credit' | 'closure_forfeit'
     referenceId: uuid("reference_id"), // links to transactions.id if purchase
     // The Stripe object that funded a top_up: a Checkout Session id (cs_...)
     // or, for auto top-up, a PaymentIntent id (pi_...). Unique, so a replayed
-    // delivery or a second confirmation can never credit twice.
+    // delivery or a second confirmation can never credit twice. A top_up_bonus
+    // row carries its payment's id plus ":bonus"; a bonus_reversal row carries
+    // the dispute id (du_... / dp_...), so each happens once.
     stripeSessionId: varchar("stripe_session_id", { length: 255 }),
     description: text("description"),
     createdAt: timestamp("created_at", { withTimezone: true })

@@ -13,9 +13,11 @@ export const TOPUP_BONUS_TIER2_MIN_CENTS = 50_000; // €500
 export const TOPUP_BONUS_TIER2_PERCENT = 15;
 /**
  * Launch switch for the top-up bonus and auto top-up: 0 off, 1 on. Both
- * change what the customer terms promise (apps/web/src/pages/terms.astro §4),
- * so they stay off until Petter approves that wording; a reviewed PR flips
- * this to 1. While 0, no bonus is credited, POST /v1/wallet/topup refuses
- * `auto_topup`, the auto top-up job does not start, and apps/web hides both.
+ * change what the customer terms promise (apps/web/src/pages/terms.astro §4).
+ * Switched on 2026-12-20, when Petter approved that wording ("Approved, switch
+ * them on"). Set to 0 to stop both: no bonus is credited, POST
+ * /v1/wallet/topup refuses `auto_topup`, the auto top-up job does not start,
+ * and apps/web hides both. Turning them off also changes the terms page, so a
+ * reversal is a terms change too.
  */
-export const TOPUP_OFFERS_LIVE = 0;
+export const TOPUP_OFFERS_LIVE = 1;

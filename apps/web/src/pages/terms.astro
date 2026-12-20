@@ -5,14 +5,15 @@
 // strale.io/tools (approved under DQ-45, DEC-20261105-A, SWITCH-OVER-READINESS item 11).
 import Base from "../layouts/Base.astro";
 import LegalDoc from "../components/LegalDoc.astro";
-// The two offer clauses below are DRAFTS awaiting Petter's approval. They render only once the
-// launch switch TOPUP_OFFERS_LIVE is on (apps/api/src/lib/pricing-constants.ts); the PR that
-// flips it also moves LAST_UPDATED.
+// The two offer clauses below were approved by Petter on 2026-12-20 ("Approved, switch them on").
+// The dispute wording (last sentence of the bonus clause, and "or you dispute a card payment"
+// in the auto top-up clause) was added in the same change and sent to him for approval. They render while the launch switch TOPUP_OFFERS_LIVE is on
+// (apps/api/src/lib/pricing-constants.ts).
 import { TOPUP_OFFERS_LIVE, TOPUP_BONUS_TIERS, AUTO_TOPUP_MAX_CHARGES_PER_DAY } from "../lib/code-facts";
 const [bonusHigh, bonusLow] = TOPUP_BONUS_TIERS;
 const eur = (cents: number) => `€${(cents / 100).toFixed(0)}`;
 
-const LAST_UPDATED = "5 November 2026";
+const LAST_UPDATED = "20 December 2026";
 const CONTACT_EMAIL = "compliance@strale.io";
 ---
 <Base title="Terms and Conditions" description="Terms governing use of the Strale API and platform. Operated by Moonlighter AB.">
@@ -97,7 +98,9 @@ const CONTACT_EMAIL = "compliance@strale.io";
             credit, and one of {eur(bonusHigh.min_cents)} or more earns{" "}
             {bonusHigh.percent}%, added to your balance when the payment
             settles. Bonus credit pays for calls like the rest of your balance
-            but has no cash value and cannot be redeemed or refunded.
+            but has no cash value and cannot be redeemed or refunded. If the
+            payment that earned it is disputed, whatever is left of that bonus
+            in your balance is taken back.
           </li>
         )}
         {TOPUP_OFFERS_LIVE && (
@@ -108,8 +111,9 @@ const CONTACT_EMAIL = "compliance@strale.io";
             {AUTO_TOPUP_MAX_CHARGES_PER_DAY} times in any 24 hours. Each charge
             appears in your transaction list and Stripe emails you a receipt.
             You can change or switch off auto top-up at any time; switching it
-            off removes the saved card. If a charge is declined, auto top-up
-            switches itself off.
+            off removes the saved card. If a charge is declined, or you dispute
+            a card payment to us, auto top-up switches itself off and the saved
+            card is removed.
           </li>
         )}
         <li>

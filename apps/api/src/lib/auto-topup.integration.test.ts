@@ -118,8 +118,10 @@ describeMaybe("auto top-up and bonus against a real database", () => {
 
     const ledger = await db.select().from(walletTransactions).where(eq(walletTransactions.walletId, a.walletId));
     expect(ledger.map((r) => [r.type, r.amountCents]).sort()).toEqual([["top_up", 10_000], ["top_up_bonus", 1000]]);
-    expect(ledger.find((r) => r.type === "top_up")!.stripeSessionId).toMatch(/^pi_test_/);
-    expect(ledger.find((r) => r.type === "top_up_bonus")!.stripeSessionId).toBeNull();
+    const topUpRef = ledger.find((r) => r.type === "top_up")!.stripeSessionId!;
+    expect(topUpRef).toMatch(/^pi_test_/);
+    // The bonus is linked to the payment that earned it, so a dispute can take it back.
+    expect(ledger.find((r) => r.type === "top_up_bonus")!.stripeSessionId).toBe(`${topUpRef}:bonus`);
 
     // The webhook backup arriving for the same PaymentIntent credits nothing more.
     const piId = ledger.find((r) => r.type === "top_up")!.stripeSessionId!;
