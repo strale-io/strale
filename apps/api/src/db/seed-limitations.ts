@@ -195,19 +195,18 @@ export const LIMITATIONS: LimitationDef[] = [
     limitationText: "Name matching can return false positives. No match confidence score is returned. For individuals, birth_date is passed to the provider for disambiguation. The country input is echoed in country_filter but does not restrict the provider search.",
     workaround: "Compare names and available identifying details with the primary source. Do not treat a potential match as a confirmed identity or an empty result as clearance." },
 
-  // ── pep-check ──
-  { capabilitySlug: "pep-check", category: "coverage", severity: "warning",
-    title: "PEP coverage varies by country — major economies and EU members have strong coverage",
-    limitationText: "PEP coverage varies by country — major economies and EU members have strong coverage, smaller nations may have gaps",
-    workaround: "For countries with limited coverage, supplement with local registry checks or use the LLM fallback as a secondary signal" },
+  // ── pep-check ── (matches manifests/pep-check.yaml; production via blocks 0150 and 0159)
+  { capabilitySlug: "pep-check", category: "coverage", severity: "info",
+    title: "National coverage is not verified for each call",
+    limitationText: "Dilisense reports coverage of parliament, government, central-bank, judiciary and state-owned-enterprise board sources across over 230 territories, with per-country sources at `source_catalog_url`. This coverage is not independently confirmed on each call; check national sources for jurisdiction-critical screening.",
+    workaround: "For high-stakes screening, cross-reference with the national parliament or central-bank website." },
   { capabilitySlug: "pep-check", category: "accuracy", severity: "warning",
-    title: "Name matching uses fuzzy logic and may produce false positives for common names",
-    limitationText: "Name matching uses fuzzy logic — common names may produce false positives. Birth date strongly recommended for disambiguation",
-    workaround: "Always provide birth_date when available to reduce false positives. Verify flagged results against official government records" },
+    title: "Common names can produce false matches",
+    limitationText: "Common names may produce false-positive matches. No match confidence score is returned. Provide date_of_birth (YYYY-MM-DD) for disambiguation. The country input is echoed in country_filter but does not restrict the provider search.",
+    workaround: "Provide date_of_birth when you have it, and compare names and identifying details with the primary source. Do not treat a potential match as a confirmed identity or an empty result as clearance." },
   { capabilitySlug: "pep-check", category: "freshness", severity: "info",
-    title: "PEP lists updated multiple times per day — recently appointed officials may take up to 48 hours",
-    limitationText: "PEP lists updated multiple times per day — recently appointed officials may take up to 48 hours to appear",
-    workaround: "For time-sensitive checks on recently appointed officials, cross-reference with news sources" },
+    title: "Per-list update timestamps are not available",
+    limitationText: "Dilisense updates its PEP data once a day by default, and more often for highly important PEPs, but the screening API does not return a per-list last_updated_at value per call. Output sets lists_queried.last_updated_at = null with a freshness_note attesting to the publisher's refresh cadence." },
 
   // ── adverse-media-check ──
   { capabilitySlug: "adverse-media-check", category: "accuracy", severity: "warning",

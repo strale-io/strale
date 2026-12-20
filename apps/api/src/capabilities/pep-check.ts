@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { logError } from "../lib/log.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
+import { MAX_LISTED_MATCHES, parseBirthDate } from "./lib/screening-input.js";
 
 /**
  * PEP (Politically Exposed Person) screening via Dilisense.
@@ -24,7 +25,8 @@ registerCapability("pep-check", async (input: CapabilityInput) => {
   }
 
   const country = ((input.country as string) ?? "").trim().toUpperCase() || undefined;
-  const birthDate = ((input.date_of_birth as string) ?? (input.birth_date as string) ?? "").trim() || undefined;
+  const dobField = input.date_of_birth != null && input.date_of_birth !== "" ? "date_of_birth" : "birth_date";
+  const birthDate = parseBirthDate(dobField === "date_of_birth" ? input.date_of_birth : input.birth_date, dobField);
 
   const dilisenseKey = process.env.DILISENSE_API_KEY;
   if (!dilisenseKey) {
@@ -33,10 +35,7 @@ registerCapability("pep-check", async (input: CapabilityInput) => {
 
   try {
     const params = new URLSearchParams({ names: name, fuzzy_search: "1" });
-    if (birthDate) {
-      const parts = birthDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (parts) params.set("dob", `${parts[3]}/${parts[2]}/${parts[1]}`);
-    }
+    if (birthDate) params.set("dob", birthDate.dilisense);
 
     const res = await meteredVendorFetch("dilisense", `${DILISENSE_API}?${params}`, {
       headers: { "x-api-key": dilisenseKey },
@@ -52,7 +51,7 @@ registerCapability("pep-check", async (input: CapabilityInput) => {
     }
 
     const data = (await res.json()) as {
-      found_records: Array<{
+      found_records?: Array<{
         name: string;
         source_type: string;
         source_id: string;
@@ -63,19 +62,27 @@ registerCapability("pep-check", async (input: CapabilityInput) => {
       }>;
     };
 
+    // A 200 without a record list is not a clean screen: fail, unbilled.
+    if (!Array.isArray(data.found_records)) {
+      throw new Error("Dilisense screening API unavailable: answer had no found_records list");
+    }
     const pepRecords = data.found_records.filter((r) => r.source_type === "PEP");
     return {
       output: {
         query: name,
         country_filter: country ?? null,
-        birth_date_filter: birthDate ?? null,
+        // Dilisense's screening endpoint takes no country parameter; the
+        // country is echoed, never applied. Say so in the answer itself.
+        country_filter_applied: false,
+        birth_date_filter: birthDate?.iso ?? null,
         is_pep: pepRecords.length > 0,
         match_count: pepRecords.length,
         total_results: pepRecords.length,
+        matches_truncated: pepRecords.length > MAX_LISTED_MATCHES,
         // classification = Dilisense pep_type passthrough (EU C/2023/724 function type
         // when present); topic taxonomy is not exposed by Dilisense, do not fabricate
         // (DEC-20260428-B).
-        matches: pepRecords.slice(0, 10).map((r) => ({
+        matches: pepRecords.slice(0, MAX_LISTED_MATCHES).map((r) => ({
           name: r.name,
           entity_id: r.source_id,
           classification: r.pep_type ?? null,

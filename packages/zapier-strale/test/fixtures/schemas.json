@@ -475,7 +475,8 @@
           "type": "string",
           "enum": [
             "person",
-            "company"
+            "company",
+            "both"
           ]
         },
         "birth_date": {
@@ -494,14 +495,28 @@
           "type": "string",
           "enum": [
             "Person",
-            "Company"
+            "Company",
+            "Both"
           ]
+        },
+        "screened_as": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "person",
+              "company"
+            ]
+          }
         },
         "country_filter": {
           "type": [
             "string",
             "null"
           ]
+        },
+        "country_filter_applied": {
+          "type": "boolean"
         },
         "birth_date_filter": {
           "type": [
@@ -518,6 +533,9 @@
         "total_results": {
           "type": "integer"
         },
+        "matches_truncated": {
+          "type": "boolean"
+        },
         "matches": {
           "type": "array",
           "items": {
@@ -528,6 +546,13 @@
               },
               "entity_id": {
                 "type": "string"
+              },
+              "matched_as": {
+                "type": "string",
+                "enum": [
+                  "person",
+                  "company"
+                ]
               },
               "datasets": {
                 "type": "array"
@@ -626,6 +651,9 @@
             "null"
           ]
         },
+        "country_filter_applied": {
+          "type": "boolean"
+        },
         "birth_date_filter": {
           "type": [
             "string",
@@ -640,6 +668,9 @@
         },
         "total_results": {
           "type": "integer"
+        },
+        "matches_truncated": {
+          "type": "boolean"
         },
         "matches": {
           "type": "array",

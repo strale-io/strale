@@ -22,24 +22,31 @@ input_schema:
       enum:
         - person
         - company
-      description: Override auto-detection of entity type (optional)
+        - both
+      description: "Screen the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is screened as a company and any other name is screened both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always screened both ways."
     birth_date:
       type: string
       format: date
-      description: ISO date of birth (YYYY-MM-DD) for person disambiguation, reduces false positives on common names (optional)
+      description: ISO date of birth (YYYY-MM-DD) for person disambiguation, reduces false positives on common names (optional). Any other format is refused.
 output_schema:
   type: object
   example:
     query: Vladimir Putin
-    schema: Person
+    schema: Both
+    screened_as:
+      - person
+      - company
     country_filter: null
+    country_filter_applied: false
     birth_date_filter: "1952-10-07"
     is_sanctioned: true
     match_count: 14
     total_results: 14
+    matches_truncated: true
     matches:
       - name: Vladimir Vladimirovich Putin
         entity_id: us_ofac_sdn
+        matched_as: person
         datasets:
           - us_ofac_sdn
         countries:
@@ -71,10 +78,20 @@ output_schema:
       enum:
         - Person
         - Company
+        - Both
+    screened_as:
+      type: array
+      items:
+        type: string
+        enum:
+          - person
+          - company
     country_filter:
       type:
         - string
         - "null"
+    country_filter_applied:
+      type: boolean
     birth_date_filter:
       type:
         - string
@@ -85,6 +102,8 @@ output_schema:
       type: integer
     total_results:
       type: integer
+    matches_truncated:
+      type: boolean
     matches:
       type: array
       items:
@@ -94,6 +113,11 @@ output_schema:
             type: string
           entity_id:
             type: string
+          matched_as:
+            type: string
+            enum:
+              - person
+              - company
           datasets:
             type: array
           countries:
@@ -165,6 +189,9 @@ test_fixtures:
 output_field_reliability:
   query: guaranteed
   schema: guaranteed
+  screened_as: guaranteed
+  country_filter_applied: guaranteed
+  matches_truncated: guaranteed
   is_sanctioned: guaranteed
   match_count: guaranteed
   total_results: guaranteed

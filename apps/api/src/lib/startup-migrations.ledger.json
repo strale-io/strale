@@ -1319,6 +1319,18 @@
       "added": "2026-12-20",
       "columns_written": [],
       "sha256": "d1d92894fde8793714d17d880acae1b416c5e97a2121bd02ba05c77e9f398f15"
+    },
+    {
+      "id": "M102",
+      "function": "runMigration0159_correctPepCheckAccuracyLimitation",
+      "title": "Correct Pep Check Accuracy Limitation",
+      "added": "2026-12-20",
+      "columns_written": [
+        "capability_limitations.limitation_text",
+        "capability_limitations.title",
+        "capability_limitations.workaround"
+      ],
+      "sha256": "2a243dae8839378901059dc077bca6171ae49d2648d7eaae0988a9a3f0ce7342"
     }
   ],
   "known_overlaps": [
@@ -1874,9 +1886,10 @@
         "M092",
         "M093",
         "M094",
-        "M098"
+        "M098",
+        "M102"
       ],
-      "note": "Disjoint by slug (2026-11-06): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M087 (block 0144) writes only the one active 'dependency-audit' row whose text equals the old production text. Both are run policy \"once\" and guarded on their old values, so neither can rewrite the other's row or fight it on boot. M092 (0149, 2026-11-07, DQ-46) writes title and limitation_text of the one active pep-check freshness row whose text equals its 2026-11-07 production text, once (run policy once); disjoint by slug from M086 (domain-reputation) and M087 (dependency-audit). M093 (0150, 2026-11-07, DQ-47) writes only capability_slug = 'pep-check' rows: it deletes five named rows by exact text and inserts the manifest's three where missing, once (run policy once); disjoint by slug from M086 (domain-reputation), and it never updates a row M092 (0149) wrote except by deleting it as one of the five named texts, after M092 has run. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot."
+      "note": "Disjoint by slug (2026-11-06): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M087 (block 0144) writes only the one active 'dependency-audit' row whose text equals the old production text. Both are run policy \"once\" and guarded on their old values, so neither can rewrite the other's row or fight it on boot. M092 (0149, 2026-11-07, DQ-46) writes title and limitation_text of the one active pep-check freshness row whose text equals its 2026-11-07 production text, once (run policy once); disjoint by slug from M086 (domain-reputation) and M087 (dependency-audit). M093 (0150, 2026-11-07, DQ-47) writes only capability_slug = 'pep-check' rows: it deletes five named rows by exact text and inserts the manifest's three where missing, once (run policy once); disjoint by slug from M086 (domain-reputation), and it never updates a row M092 (0149) wrote except by deleting it as one of the five named texts, after M092 has run. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot. M102 (0159, 2026-12-20, audit item 8) updates title, limitation_text and workaround of the one active pep-check accuracy row whose text equals the text M093 (0150) inserted, once (run policy once). It runs after M093 in BLOCKS order, and M093 runs once and only inserts a row whose text is missing, so the two cannot fight on boot; disjoint by slug from M086, M087, M094 and M098, and by category and text from M092 (the pep-check freshness row)."
     },
     {
       "column": "capability_limitations.updated_at",
@@ -1941,9 +1954,10 @@
         "M092",
         "M093",
         "M094",
-        "M098"
+        "M098",
+        "M102"
       ],
-      "note": "Disjoint by slug (2026-11-07): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M092 (block 0149, DQ-46) writes only the one active pep-check freshness row whose text equals its 2026-11-07 production text. Both run once and are guarded on their old values, so neither can rewrite the other's row. M093 (0150, 2026-11-07, DQ-47) writes only capability_slug = 'pep-check' rows: it deletes five named rows by exact text and inserts the manifest's three where missing, once (run policy once); disjoint by slug from M086 (domain-reputation), and it never updates a row M092 (0149) wrote except by deleting it as one of the five named texts, after M092 has run. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot."
+      "note": "Disjoint by slug (2026-11-07): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M092 (block 0149, DQ-46) writes only the one active pep-check freshness row whose text equals its 2026-11-07 production text. Both run once and are guarded on their old values, so neither can rewrite the other's row. M093 (0150, 2026-11-07, DQ-47) writes only capability_slug = 'pep-check' rows: it deletes five named rows by exact text and inserts the manifest's three where missing, once (run policy once); disjoint by slug from M086 (domain-reputation), and it never updates a row M092 (0149) wrote except by deleting it as one of the five named texts, after M092 has run. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot. M102 (0159, 2026-12-20, audit item 8) updates title, limitation_text and workaround of the one active pep-check accuracy row whose text equals the text M093 (0150) inserted, once (run policy once). It runs after M093 in BLOCKS order, and M093 runs once and only inserts a row whose text is missing, so the two cannot fight on boot; disjoint by slug from M086, M087, M094 and M098, and by category and text from M092 (the pep-check freshness row)."
     },
     {
       "column": "capability_limitations.sort_order",
@@ -1960,9 +1974,10 @@
         "M086",
         "M093",
         "M094",
-        "M098"
+        "M098",
+        "M102"
       ],
-      "note": "Disjoint by slug (2026-11-07): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M093 (block 0150, DQ-47) inserts only pep-check rows, once, where their text is missing. Neither can write the other's rows. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot."
+      "note": "Disjoint by slug (2026-11-07): M086 (block 0143) writes only rows with capability_slug = 'domain-reputation'; M093 (block 0150, DQ-47) inserts only pep-check rows, once, where their text is missing. Neither can write the other's rows. M094 (0151, 2026-11-10) only corrects active sanctions-check rows guarded by exact old text, once; all earlier limitation blocks target other slugs. No row overlaps. M098 (0155, 2026-11-12) writes only capability_slug = 'cz-unreliable-vat-payer' and 'domain-reputation' rows, once (run policy once): it deletes active rows that are not one of the manifest's, inserts the missing ones and sets sort_order on kept rows that moved. Disjoint by slug from M087 (dependency-audit), M092 and M093 (pep-check) and M094 (sanctions-check). It shares domain-reputation with M086 (0143): both run once, M086 first in BLOCKS order (already applied in production on 2026-11-06), and M098 replaces M086's two rows with the manifest's four; neither re-runs, so they cannot fight on boot. M102 (0159, 2026-12-20, audit item 8) updates title, limitation_text and workaround of the one active pep-check accuracy row whose text equals the text M093 (0150) inserted, once (run policy once). It runs after M093 in BLOCKS order, and M093 runs once and only inserts a row whose text is missing, so the two cannot fight on boot; disjoint by slug from M086, M087, M094 and M098, and by category and text from M092 (the pep-check freshness row)."
     },
     {
       "column": "capability_limitations.capability_slug",

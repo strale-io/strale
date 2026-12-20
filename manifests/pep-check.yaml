@@ -17,23 +17,25 @@ input_schema:
     date_of_birth:
       type: string
       format: date
-      description: ISO date of birth (YYYY-MM-DD) for disambiguation, reduces false positives on common names (optional)
+      description: ISO date of birth (YYYY-MM-DD) for disambiguation, reduces false positives on common names (optional). Any other format is refused.
     birth_date:
       type: string
       format: date
       description: Alias for date_of_birth (optional)
     country:
       type: string
-      description: ISO country code filter (optional)
+      description: "ISO country code (optional). Echoed in country_filter; the provider search is not restricted by it."
 output_schema:
   type: object
   example:
     query: Angela Merkel
     country_filter: DE
+    country_filter_applied: false
     birth_date_filter: "1954-07-17"
     is_pep: true
     match_count: 1
     total_results: 1
+    matches_truncated: false
     matches:
       - name: Angela Dorothea Merkel
         entity_id: dilisense_pep
@@ -68,6 +70,8 @@ output_schema:
       type:
         - string
         - "null"
+    country_filter_applied:
+      type: boolean
     birth_date_filter:
       type:
         - string
@@ -78,6 +82,8 @@ output_schema:
       type: integer
     total_results:
       type: integer
+    matches_truncated:
+      type: boolean
     matches:
       type: array
       items:
@@ -170,6 +176,8 @@ output_field_reliability:
   is_pep: guaranteed
   match_count: guaranteed
   total_results: guaranteed
+  matches_truncated: guaranteed
+  country_filter_applied: guaranteed
   matches: guaranteed
   lists_queried: guaranteed
   source: guaranteed
@@ -187,10 +195,12 @@ limitations:
     severity: info
     workaround: For high-stakes screening, cross-reference with the national parliament or central-bank website.
   - title: Common names can produce false matches
-    text: Common names may produce false-positive matches. Provide date_of_birth for disambiguation.
+    text: >-
+      Common names may produce false-positive matches. No match confidence score is returned. Provide date_of_birth (YYYY-MM-DD) for disambiguation. The country input is echoed in country_filter but does not restrict the provider search.
     category: accuracy
     severity: warning
-    workaround: Provide date_of_birth and an ISO country code.
+    workaround: >-
+      Provide date_of_birth when you have it, and compare names and identifying details with the primary source. Do not treat a potential match as a confirmed identity or an empty result as clearance.
   - title: Per-list update timestamps are not available
     text: >-
       Dilisense updates its PEP data once a day by default, and more often for highly important PEPs, but the screening API does not return
