@@ -110,6 +110,7 @@ export function pickByName(query: string, results: any[]): FrNameResolution {
     (c) => c?.siren,
     {
       subjectLabel: "French company",
+      idField: "siren",
       disambiguationHint: "Provide the SIREN (9 digits) or SIRET (14 digits) to disambiguate.",
       noMatchLabel: "French registry",
       searchDescription: "recherche-entreprises.api.gouv.fr's search",

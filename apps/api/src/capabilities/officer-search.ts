@@ -149,6 +149,7 @@ async function searchCompanyHouseByName(name: string): Promise<string | null> {
     (i) => i.company_number,
     {
       subjectLabel: "UK Companies House",
+      idField: "company_number",
       disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
     },
   );

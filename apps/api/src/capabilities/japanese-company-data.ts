@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { nameCandidateRefusal } from "../lib/company-name-match.js";
 import { fetchNtaCorporations, mapNtaCorporation, ntaError, NTA_ATTRIBUTION, NTA_SOURCE, validCorporateNumber } from "../lib/nta-corporate.js";
 
 registerCapability("japanese-company-data", async (input: CapabilityInput) => {
@@ -51,8 +51,15 @@ function pickByName(records: Record<string, string>[], query: string, count: num
   const exact = records.filter((r) => open(r) && (norm(r.name) === q || norm(r.enName) === q));
   if (count === records.length && exact.length === 1) return exact[0];
   const candidates = records.slice(0, 5).map((r) => `${r.name} (${r.corporateNumber})`).join("; ");
+  const exactNumbers = new Set(exact.map((r) => r.corporateNumber));
   throw Object.assign(
-    new CapabilityRefusalError(`Ambiguous Japanese company name: no unique exact, open, current match in a complete result set. Provide the 13-digit corporate number, for example one of: ${candidates}.`),
+    nameCandidateRefusal(
+      `Ambiguous Japanese company name: no unique exact, open, current match in a complete result set. Provide the 13-digit corporate number, for example one of: ${candidates}.`,
+      "corporate_number",
+      // Only open, current records are offered as data: resending a closed
+      // corporation's number would answer about a company that no longer trades.
+      records.filter(open).map((r) => ({ name: r.name, id: r.corporateNumber, match: exactNumbers.has(r.corporateNumber) ? "exact" : "close" })),
+    ),
     { error_code: "invalid_request" },
   );
 }

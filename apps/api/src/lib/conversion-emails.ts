@@ -62,12 +62,14 @@ function topUpButtons(userId: string): string {
 }
 
 /**
- * Send when balance drops below €0.50 (25% of trial credits).
+ * Send when the balance drops to about two days of the caller's recent spend
+ * (never below €0.50); see lib/low-balance.ts.
  */
 export async function sendLowBalanceEmail(
   email: string,
   balanceCents: number,
   usage: UsageSummary,
+  daysLeft: number | null = null,
 ): Promise<void> {
   if (isInternal(email)) return;
 
@@ -78,10 +80,13 @@ export async function sendLowBalanceEmail(
   }
 
   const balanceStr = `€${(balanceCents / 100).toFixed(2)}`;
+  const pace = daysLeft === null ? "" : daysLeft < 1
+    ? " At its pace over the last week, that runs out within a day."
+    : ` At its pace over the last week, that lasts about ${daysLeft} more day${daysLeft === 1 ? "" : "s"}.`;
 
   const text = `Hey,
 
-Your agent has ${balanceStr} remaining on Strale.
+Your agent has ${balanceStr} remaining on Strale.${pace}
 
 ${formatUsageSummary(usage)}
 
@@ -95,7 +100,7 @@ Founder, Strale`;
   const html = [
     '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', sans-serif; font-size: 15px; line-height: 1.6; color: #1a1a1a; max-width: 600px;">',
     `<p>Hey,</p>`,
-    `<p>Your agent has <strong>${balanceStr}</strong> remaining on Strale.</p>`,
+    `<p>Your agent has <strong>${balanceStr}</strong> remaining on Strale.${pace}</p>`,
     formatUsageSummaryHtml(usage),
     `<p>Free-tier capabilities still work at no cost. Paid capabilities need a top-up.</p>`,
     topUpButtons(""),

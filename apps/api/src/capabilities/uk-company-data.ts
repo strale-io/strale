@@ -55,6 +55,7 @@ export interface UkNameResolution {
 export function pickByName(query: string, items: Array<{ title?: string; company_number?: string }>): UkNameResolution {
   const resolved = pickByNameShared(query, items, (item) => item?.title, (item) => item?.company_number, {
     subjectLabel: "UK company",
+    idField: "company_number",
     disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
     noMatchLabel: "Companies House",
     noMatchHint: "Provide the Companies House number (8 digits) for an exact lookup.",

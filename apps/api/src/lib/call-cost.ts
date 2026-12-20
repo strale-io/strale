@@ -142,6 +142,17 @@ export function recordVendorCost(provider: string, units: number, outcome: "succ
     ...(provider === "esortcode" ? { native_currency: "GBP", native_cost: units * 0.15 } : {}) });
   noteUnknownCost(`${provider}:${reason}`);
 }
+/**
+ * A capability whose upstream charges nothing per call (lib/free-upstreams.ts).
+ * Records an explicit zero-cent item naming the source, so the breakdown shows
+ * the assumption instead of a bare zero. Other metered steps of the same call
+ * (LLM, Browserless, vendors) still record their own cost or unknown.
+ */
+export function recordFreeUpstream(slug: string, source: string): void {
+  const cost = scope.getStore();
+  if (!cost) return;
+  cost.vendors.push({ provider: `free_upstream:${slug}`, units: 1, cost_cents: 0, reason: "no_per_call_charge", source });
+}
 export function recordLinkResolution(outcome: Partial<LinkResolutionCounts>): void {
   const cost = scope.getStore();
   if (!cost) return;

@@ -259,6 +259,7 @@ async function searchByName(query: string, opts: { allowEmpty?: boolean } = {}):
 export function pickByName(query: string, candidates: CaNameCandidate[]): CaNameResolution {
   const resolved = pickByNameShared(query, candidates, (c) => c.name, (c) => c.corpId, {
     subjectLabel: "Canadian company",
+    idField: "corporation_number",
     disambiguationHint:
       "Provide the corporation number (older corporations have fewer than 7 digits) or the 9-digit business number to disambiguate.",
     noMatchLabel: "Canadian federal registry",

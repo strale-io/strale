@@ -1,6 +1,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { getDb } from "../../db/index.js";
+import { LOW_BALANCE_CEILING_CENTS, daysLeftAtRecentRate, shouldSendLowBalance } from "../low-balance.js";
 import { transactions, users, wallets } from "../../db/schema.js";
 import { keyCapError } from "../api-keys.js";
 import { getShareableUrl } from "../audit-token.js";
@@ -1234,8 +1235,9 @@ export async function executeSync({ c, db, user, capability, executor, execution
   const audit = result.audit;
 
 
-  // Low-balance / zero-balance conversion emails (DEC-20260410-A, fire-and-forget)
-  const LOW_BALANCE_THRESHOLD = 50; // €0.50
+  // Low-balance / zero-balance conversion emails (DEC-20260410-A, fire-and-forget).
+  // The low-balance line is about two days of the caller's recent spend
+  // (lib/low-balance.ts), not a fixed €0.50.
   const balanceBefore = result.balanceAfter + capability.priceCents;
   const userEmail = user.email;
   if (userEmail && result.balanceAfter <= 0 && balanceBefore > 0) {
@@ -1248,13 +1250,16 @@ export async function executeSync({ c, db, user, capability, executor, execution
       },
       { label: "conversion-email-zero-balance", context: { userId: user.id } },
     );
-  } else if (userEmail && result.balanceAfter <= LOW_BALANCE_THRESHOLD && balanceBefore > LOW_BALANCE_THRESHOLD) {
-    // Just crossed low-balance threshold
+  } else if (userEmail && result.balanceAfter > 0 && result.balanceAfter <= LOW_BALANCE_CEILING_CENTS && balanceBefore > result.balanceAfter) {
+    // Possibly just crossed this caller's low-balance line; the decision
+    // needs their recent spend, so it is made off the request path.
     fireAndForget(
       async () => {
+        const decision = await shouldSendLowBalance(db, user.id, balanceBefore, result.balanceAfter);
+        if (!decision.send) return;
         const { sendLowBalanceEmail } = await import("../conversion-emails.js");
         const usage = await buildUsageSummaryForUser(db, user.id);
-        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage);
+        return sendLowBalanceEmail(userEmail, result.balanceAfter, usage, daysLeftAtRecentRate(result.balanceAfter, decision.spentLastWeekCents));
       },
       { label: "conversion-email-low-balance", context: { userId: user.id } },
     );

@@ -50,6 +50,7 @@ async function searchCompany(query: string, apiKey: string): Promise<{ number: s
     (i) => i.company_number,
     {
       subjectLabel: "UK Companies House",
+      idField: "company_number",
       disambiguationHint: "Provide the Companies House number (8 digits) to disambiguate.",
     },
   );

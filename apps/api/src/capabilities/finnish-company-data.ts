@@ -2,7 +2,7 @@ import { extractCompanyName as extractSharedCompanyName } from "./lib/browserles
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatFI } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
-import { classifyNameMatch } from "../lib/company-name-match.js";
+import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 
 // PRH (Finnish Patent and Registration Office) open data API — new v3 endpoint
 const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
@@ -91,10 +91,12 @@ export function pickUnambiguous(
     .slice(0, 5)
     .map(([id, n]) => `${n} (${id})`)
     .join("; ");
-  throw new Error(
+  throw nameCandidateRefusal(
     `Ambiguous Finnish company name "${searched}": ${bucket.size} distinct registered ` +
       `entities are ${label === "exact" ? "exact" : "close"} matches — ${listing}. ` +
       `Provide the Business ID directly (e.g. 0112038-9) to disambiguate.`,
+    "business_id",
+    [...bucket.entries()].map(([id, n]) => ({ name: n, id, match: label === "exact" ? "exact" : "close" })),
   );
 }
 

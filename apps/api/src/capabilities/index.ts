@@ -1,5 +1,6 @@
 import { PROVIDERS } from "../lib/dependency-manifest.js";
-import { noteUnknownCost, withExpectedLlmUsage } from "../lib/call-cost.js";
+import { noteUnknownCost, recordFreeUpstream, withExpectedLlmUsage } from "../lib/call-cost.js";
+import { freeUpstreamSource } from "../lib/free-upstreams.js";
 // Capability executor registry
 // Each capability is a TypeScript function that receives structured input
 // and returns structured output + provenance.
@@ -69,7 +70,12 @@ export function getExecutor(slug: string): CapabilityExecutor | undefined {
 
   return async (input) => {
     if (!access || (access.acquisition_method !== "computed" &&
-      !(access.acquisition_method === "vendor_api" && ["serper", "dilisense", "esortcode", "browserless", "openregister"].includes(access.upstream_vendor ?? "")))) noteUnknownCost(`unmetered_upstream:${slug}`);
+      !(access.acquisition_method === "vendor_api" && ["serper", "dilisense", "esortcode", "browserless", "openregister"].includes(access.upstream_vendor ?? "")))) {
+      // A free public source is a known zero, not an unknown (lib/free-upstreams.ts).
+      const freeSource = freeUpstreamSource(slug);
+      if (freeSource) recordFreeUpstream(slug, freeSource);
+      else noteUnknownCost(`unmetered_upstream:${slug}`);
+    }
     let raw: CapabilityResult;
     try {
       raw = await withAcquisitionMethod(access?.acquisition_method, () => llmSlugs.has(slug) ? withExpectedLlmUsage(() => base(input)) : base(input));
