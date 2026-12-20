@@ -145,11 +145,15 @@ export async function closeAccount(
     });
   });
 
-  if (autoTopUp?.stripeCustomerId) {
-    // Deleting the Stripe customer detaches every card saved for auto top-up
-    // and removes the email Stripe held for it.
+  // Deleting the Stripe customer detaches every card saved for auto top-up
+  // and removes the email Stripe held for it. A charge in flight may still
+  // name an earlier customer (the card was re-saved since): delete that too.
+  const customerIds = new Set(
+    [autoTopUp?.stripeCustomerId, autoTopUp?.chargeCustomerId].filter((id): id is string => !!id),
+  );
+  for (const customerId of customerIds) {
     try {
-      await getStripe().customers.del(autoTopUp.stripeCustomerId);
+      await getStripe().customers.del(customerId);
     } catch (err) {
       logError("closure-auto-topup-customer-delete-failed", err, { user_id: userId });
     }

@@ -82,9 +82,10 @@ describe("bind shape (DEC-20260504-A)", () => {
     expect(text).toMatch(/SKIP LOCKED/);
   });
 
-  it("stillChargeableSql binds only strings, renews the lease and re-checks the balance", () => {
-    const text = expectBindShape(stillChargeableSql(CLAIM_FOR_SHAPE), ["string"]);
+  it("stillChargeableSql binds only strings and the lease length, renews the lease, fences off a stale claim and re-checks the balance", () => {
+    const text = expectBindShape(stillChargeableSql(CLAIM_FOR_SHAPE), ["string", "number"]);
     expect(text).toMatch(/SET attempt_started_at = now\(\)/);
+    expect(text).toMatch(/c\.charge_claimed_at > now\(\) - make_interval/);
     expect(text).toMatch(/w\.balance_cents < c\.threshold_cents/);
     expect(text).toMatch(/RETURNING/);
   });
@@ -203,9 +204,12 @@ describe("chargeClaimed", () => {
     expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, lastStatus: "failed", lastError: "stripe_resource_missing" });
   });
 
-  it("keeps the key on a rate limit or an idempotency conflict: those are not a refusal", async () => {
+  it("keeps the key on a rate limit, a key Stripe is still processing, or any other non-400/404: those are not a refusal", async () => {
     for (const err of [
-      { type: "StripeInvalidRequestError", code: "idempotency_error", statusCode: 400 },
+      { type: "StripeInvalidRequestError", code: "idempotency_key_in_use", statusCode: 409 },
+      { type: "StripeInvalidRequestError", code: "idempotency_key_in_use", statusCode: 400 },
+      { type: "StripeInvalidRequestError", code: "some_conflict", statusCode: 409 },
+      { type: "StripeInvalidRequestError", code: "unknown" },
       { type: "StripeRateLimitError", code: "rate_limit", statusCode: 429 },
       { type: "StripeInvalidRequestError", code: "lock_timeout", statusCode: 429 },
     ]) {
@@ -223,6 +227,13 @@ describe("chargeClaimed", () => {
     const { stripe } = stripeReturning(() => ({ id: "pi_3", status: "requires_action", amount_received: 0, currency: "eur", metadata: meta }));
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
     expect(patches.at(-1)).toMatchObject({ enabled: false, lastError: "requires_action" });
+    expect(creditStripeTopUp).not.toHaveBeenCalled();
+  });
+
+  it("keeps the key when a lookup sees a charge still being confirmed", async () => {
+    const { db, patches } = fakeDb();
+    expect(await settleIntent(db, CLAIM.userId, { id: "pi_rc", status: "requires_confirmation", amount_received: 0, currency: "eur", metadata: meta } as never)).toBe("pending");
+    expect(patches).toEqual([]);
     expect(creditStripeTopUp).not.toHaveBeenCalled();
   });
 
@@ -309,11 +320,20 @@ describe("recoverStaleCharges", () => {
     expect(patches.at(-1)).toMatchObject({ chargeKey: null, attemptStartedAt: null, lastStatus: "not_charged" });
   });
 
-  it("keeps the key when the lookup fails", async () => {
-    const { db, patches } = fakeDb({ executeRows: [STALE_ROW] });
-    const list = vi.fn(() => listOf([], new Error("stripe down")));
-    expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(0);
-    expect(patches).toEqual([]);
+  it("keeps the key when the lookup fails, and warns only once the charge has been stuck over an hour", async () => {
+    const fresh = { ...STALE_ROW, claimed_epoch: String(Math.floor(Date.now() / 1000) - 20 * 60) };
+    for (const [row, alerted] of [[fresh, false], [STALE_ROW, true]] as const) {
+      alertOnce.mockClear();
+      const { db, patches } = fakeDb({ executeRows: [row] });
+      const list = vi.fn(() => listOf([], new Error("stripe down")));
+      expect(await recoverStaleCharges(db, { paymentIntents: { list } } as never)).toBe(0);
+      expect(patches).toEqual([]);
+      if (alerted) {
+        expect(alertOnce).toHaveBeenCalledWith(`auto-topup-recover-stuck:${CLAIM.userId}`, expect.any(Number), expect.objectContaining({ severity: "warning" }));
+      } else {
+        expect(alertOnce).not.toHaveBeenCalled();
+      }
+    }
   });
 
   it("keeps a held charge it cannot look up, and alerts, rather than release it", async () => {

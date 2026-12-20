@@ -327,6 +327,11 @@ export async function settleIntent(db: any, userId: string, pi: IntentLike): Pro
     await updateAttempt(db, userId, chargeKey, { pendingPaymentIntentId: pi.id, attemptStartedAt: null });
     return "pending";
   }
+  if (pi.status === "requires_confirmation") {
+    // Only seen when a lookup overlaps a create that is still running: not an
+    // outcome yet. Keep the key; the next recovery after the lease reads it again.
+    return "pending";
+  }
   if (pi.status !== "succeeded") {
     const code = pi.last_payment_error?.decline_code ?? pi.last_payment_error?.code ?? pi.status;
     await switchOff(db, userId, chargeKey, String(code));
@@ -391,6 +396,11 @@ function cardRefusal(err: unknown): { code: string; intent?: IntentLike } | null
  * is called, so a switch-off, a card change, a closure or a manual top-up
  * since the claim stops the charge. It also renews the lease, so the charge
  * that follows has the whole lease to finish before recovery may look at it.
+ *
+ * It also refuses once the claim itself is older than one lease. Recovery
+ * takes a row over only after the lease from the claim ran out, and it never
+ * moves `charge_claimed_at`; so a pre-check that passes here cannot overlap a
+ * recovery that has already looked the key up at Stripe.
  */
 export function stillChargeableSql(claim: ClaimedCharge) {
   return sql`
@@ -401,6 +411,7 @@ export function stillChargeableSql(claim: ClaimedCharge) {
       AND w.user_id = c.user_id
       AND c.user_id = ${claim.userId}::uuid
       AND c.charge_key = ${claim.chargeKey}
+      AND c.charge_claimed_at > now() - make_interval(mins => ${AUTO_TOPUP_LEASE_MINUTES})
       AND c.enabled
       AND c.stripe_payment_method_id = ${claim.paymentMethodId}
       AND u.deleted_at IS NULL
@@ -418,7 +429,11 @@ export function stillChargeableSql(claim: ClaimedCharge) {
 function permanentRefusal(err: unknown): string | null {
   const e = err as { type?: string; code?: string; statusCode?: number };
   if (e?.type !== "StripeInvalidRequestError") return null;
-  if (e.code === "idempotency_error" || e.statusCode === 429) return null;
+  // Only a plain 400 or 404 says nothing was charged. A 409
+  // (`idempotency_key_in_use`) means Stripe is still working on this key and
+  // the charge may yet succeed; anything else is not known to be final.
+  if (e.statusCode !== 400 && e.statusCode !== 404) return null;
+  if (e.code === "idempotency_key_in_use") return null;
   return `stripe_${e.code ?? "invalid_request"}`;
 }
 
@@ -498,6 +513,9 @@ const CHARGE_KEY_SHAPE = /^auto-topup:[0-9a-f-]{36}:[0-9a-f-]{36}$/;
 /** How far before the claim the listing starts, for clock skew between us and Stripe. */
 const CLAIM_LISTING_SLACK_SECONDS = 15 * 60;
 
+/** A held charge recovery still cannot look up after this long gets a daily warning. */
+const RECOVERY_ALERT_AFTER_SECONDS = 60 * 60;
+
 /** The PaymentIntent created with this key, from a strongly consistent list of the customer's charges since the claim. */
 async function findIntentByKey(stripe: Stripe, customerId: string, claimedEpoch: number, chargeKey: string) {
   for await (const pi of stripe.paymentIntents.list({
@@ -554,6 +572,16 @@ export async function recoverStaleCharges(db: any, stripe: Stripe, limit = AUTO_
     } catch (err) {
       // The lease is held again; the next attempt comes after it runs out.
       logError("auto-topup-recover-error", err, { user_id: userId });
+      if (Number.isSafeInteger(claimedEpoch) && Date.now() / 1000 - claimedEpoch > RECOVERY_ALERT_AFTER_SECONDS) {
+        // Safe for money (the key stays held), but auto top-up is stuck for
+        // this account until someone looks.
+        await alertOnce(`auto-topup-recover-stuck:${userId}`, 24 * 60 * 60 * 1000, {
+          subject: "Auto top-up cannot check a held charge at Stripe",
+          severity: "warning",
+          body: `user: ${userId}
+Recovery has failed to look up this account's held charge for over an hour. Check the customer's payments in Stripe and the auto-topup-recover-error logs.`,
+        }).catch((e) => logError("auto-topup-alert-failed", e));
+      }
     }
   }
   return recovered;

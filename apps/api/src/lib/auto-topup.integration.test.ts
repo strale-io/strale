@@ -5,7 +5,7 @@
  * daily cap, closed accounts) as one UPDATE over real rows; that a key left by
  * a crash is looked up at Stripe (a list of the claim's customer since the
  * claim), never resent and never replaced while held; that the pre-charge
- * check renews the lease and re-checks the balance;
+ * check renews the lease, refuses a claim older than one lease and re-checks the balance;
  * that a late settlement for an old charge leaves a newer attempt alone; and
  * that crediting is once per PaymentIntent with the bonus written in the same
  * transaction.
@@ -209,6 +209,18 @@ describeMaybe("auto top-up and bonus against a real database", () => {
     expect(await lib.chargeClaimed(db, failing(), claim!)).toBe("retry");
     const rows = (await db.execute(lib.staleAttemptSql(1000))) as unknown as Array<{ user_id: string }>;
     expect(rows.some((r) => r.user_id === a.userId)).toBe(false);
+  });
+
+  it("does not charge once the claim is older than one lease: recovery may already be looking the key up", async () => {
+    const a = await seed(0);
+    const [claim] = mine(await lib.claimCharges(db, 1000), a.userId);
+    await db.execute(sql`UPDATE auto_topup_settings SET attempt_started_at = now() - interval '20 minutes', charge_claimed_at = now() - interval '20 minutes' WHERE user_id = ${a.userId}::uuid`);
+    // Another replica's recovery takes the row over and starts its Stripe lookup.
+    const taken = (await db.execute(lib.staleAttemptSql(1000))) as unknown as Array<{ user_id: string }>;
+    expect(taken.some((r) => r.user_id === a.userId)).toBe(true);
+    const { stripe, create } = stripeSucceeding();
+    expect(await lib.chargeClaimed(db, stripe, claim!)).toBe("skipped");
+    expect(create).not.toHaveBeenCalled();
   });
 
   it("does not charge when the balance was topped up since the claim", async () => {
