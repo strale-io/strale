@@ -213,8 +213,8 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     reason:
       "The ledger for your wallet, including the closure forfeit this request writes. " +
       "A top-up row carries the Stripe Checkout Session id or, for an automatic top-up, the PaymentIntent id; a top-up " +
-      "bonus row carries the same id with ':bonus' appended, and a bonus taken back after a card dispute carries a " +
-      "reference derived from it. Each resolves through Stripe's own API to the billing name, email and card you paid " +
+      "bonus row carries the same id with ':bonus' appended, and credit or bonus taken back after a refund or a card " +
+      "dispute carries a reference derived from it. Each resolves through Stripe's own API to the billing name, email and card you paid " +
       "with — so it is an identifier, even though it is not one we hold. " +
       "It is retained because it is what makes a credit idempotent and reconcilable against Stripe.",
   },

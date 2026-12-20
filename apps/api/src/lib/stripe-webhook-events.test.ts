@@ -12,7 +12,7 @@ describe("missingWebhookEvents", () => {
 
   it("names the events our endpoint does not receive", () => {
     expect(missingWebhookEvents([ours(["checkout.session.completed", "checkout.session.async_payment_succeeded"])]))
-      .toEqual(["payment_intent.succeeded", "charge.dispute.created"]);
+      .toEqual(["payment_intent.succeeded", "charge.dispute.created", "charge.refunded"]);
   });
 
   it("ignores disabled endpoints and endpoints on other paths", () => {
@@ -25,7 +25,7 @@ describe("missingWebhookEvents", () => {
   it("combines the events of two enabled endpoints on our path", () => {
     expect(missingWebhookEvents([
       ours(["checkout.session.completed", "checkout.session.async_payment_succeeded"]),
-      ours(["payment_intent.succeeded", "charge.dispute.created"]),
+      ours(["payment_intent.succeeded", "charge.dispute.created", "charge.refunded"]),
     ])).toEqual([]);
   });
 });

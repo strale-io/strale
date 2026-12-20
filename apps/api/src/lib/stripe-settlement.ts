@@ -4,12 +4,10 @@
  *
  * Scope, stated narrowly on purpose: this decides CREDITING, and crediting
  * only. Money leaving again — `charge.dispute.created`, `charge.refunded` — is
- * not handled anywhere on the platform, so a charged-back top-up leaves the
- * credits spendable. That is pre-existing and it is not fixed here, because
- * clawing back a balance a customer may already have spent is a refund-policy
- * decision rather than a bug fix. Recorded as a WP11 residual so the gap is not
- * mistaken for coverage; an earlier version of this docstring claimed to own
- * "is it settled" outright, which read as covering the reversal half.
+ * handled in `stripe-dispute.ts`, which takes the top-up's credit back (bonus
+ * first, up to the balance left) under Terms §4 "Refunds and disputed
+ * payments" (approved 2026-12-21). Until then a charged-back top-up left its
+ * credit spendable; that was the WP11 residual this note used to record.
  *
  * `webhook.ts` credited `session.metadata.amount_cents`. That value is a
  * string *we* wrote when we created the Checkout Session — it is our own

@@ -132,8 +132,9 @@ export const STATIC_FACTS = {
    * audit trail shows which version the user accepted. It must equal the
    * LAST_UPDATED date on apps/web/src/pages/terms.astro; terms-version.test.ts
    * enforces that. 2026-12-20: top-up bonus, auto top-up and card disputes.
+   * 2026-12-21: a refunded or disputed top-up's credit is taken back.
    */
-  tos_version_current: "2026-12-20",
+  tos_version_current: "2026-12-21",
 } as const;
 
 /**

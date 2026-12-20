@@ -7,7 +7,7 @@ import { assessTopUpSession } from "../lib/stripe-settlement.js";
 import type Stripe from "stripe";
 import { creditStripeTopUp } from "../lib/stripe-topup-credit.js";
 import { topUpOffersLive } from "../lib/topup-bonus.js";
-import { handleTopUpDispute, type DisputeLike } from "../lib/stripe-dispute.js";
+import { handleTopUpDispute, handleTopUpRefund, type ChargeLike, type DisputeLike, type TakeBackOutcome } from "../lib/stripe-dispute.js";
 import {
   AUTO_TOPUP_KIND,
   parseAutoTopUpConfig,
@@ -314,17 +314,21 @@ webhookRoute.post("/stripe", async (c) => {
   }
 
   if (event.type === "charge.dispute.created") {
-    // A customer disputed a card payment. Take back the bonus that top-up
-    // earned and switch auto top-up off (lib/stripe-dispute.ts), then page:
-    // whether to contest the dispute is a person's call in the Stripe
-    // dashboard. A throw answers 500 so Stripe redelivers; a bonus is taken
-    // back at most once, however many deliveries or disputes arrive.
+    // A customer disputed a card payment. Take back the credit that top-up
+    // added, bonus first, up to the balance left, and switch auto top-up off
+    // (lib/stripe-dispute.ts, Terms §4), then page: whether to contest the
+    // dispute is a person's call in the Stripe dashboard. A throw answers 500
+    // so Stripe redelivers; a top-up is never taken back more than once.
     const dispute = event.data.object as Stripe.Dispute;
     const outcome = await handleTopUpDispute(getDb(), stripe, dispute as unknown as DisputeLike);
     // Our side forgets the card before this; a failed detach leaves it on the
     // Stripe customer, unusable by us, and the page says to remove it there.
-    let cardLine = "auto top-up: was not on\n";
+    let cardLine =
+      outcome.kind === "handled" && outcome.alreadyHandled
+        ? "auto top-up: left as it is (this dispute was already handled)\n"
+        : "auto top-up: was not on\n";
     if (outcome.kind === "handled" && outcome.detachPaymentMethodId) {
+      const state = outcome.autoTopUpTurnedOff ? "switched off" : "already off";
       const detached = await stripe.paymentMethods
         .detach(outcome.detachPaymentMethodId)
         .then(() => true)
@@ -333,23 +337,11 @@ webhookRoute.post("/stripe", async (c) => {
           return false;
         });
       cardLine = detached
-        ? "auto top-up: switched off, card removed\n"
-        : `auto top-up: switched off; removing card ${outcome.detachPaymentMethodId} at Stripe failed, remove it in the dashboard\n`;
+        ? `auto top-up: ${state}, card removed\n`
+        : `auto top-up: ${state}; removing card ${outcome.detachPaymentMethodId} at Stripe failed, remove it in the dashboard\n`;
     }
     log.warn({ label: "stripe-dispute", dispute_id: dispute.id, ...outcome }, "stripe-dispute");
     const amount = `EUR ${((dispute.amount ?? 0) / 100).toFixed(2)}`;
-    const detail =
-      outcome.kind === "handled"
-        ? `user:      ${outcome.userId}\n` +
-          `top-up:    ${outcome.topUpRef} (${(outcome.topUpCents / 100).toFixed(2)} EUR)\n` +
-          `bonus:     ${(outcome.bonusCents / 100).toFixed(2)} EUR earned, ` +
-          (outcome.alreadyReversed
-            ? "already taken back earlier\n"
-            : `${(outcome.reversedCents / 100).toFixed(2)} EUR taken back` +
-              (outcome.reversedCents < outcome.bonusCents ? " (the rest was already spent)\n" : "\n")) +
-          `balance:   ${outcome.balanceAfterCents === null ? "unknown" : (outcome.balanceAfterCents / 100).toFixed(2) + " EUR"} now in the wallet\n` +
-          cardLine
-        : `No top-up in the ledger matches this payment (payment intent ${outcome.paymentIntentId ?? "none"}).\n`;
     await alertOnce(`stripe-dispute:${dispute.id}`, UNCREDITED_ALERT_COOLDOWN_MS, {
       subject: "Card payment disputed",
       severity: "critical",
@@ -357,11 +349,53 @@ webhookRoute.post("/stripe", async (c) => {
         `A customer disputed a card payment of ${amount}.\n\n` +
         `dispute:   ${dispute.id}\n` +
         `reason:    ${dispute.reason ?? "unknown"}\n` +
-        detail +
-        `\nThe top-up itself was not taken back from the wallet. Decide in the Stripe dashboard ` +
-        `whether to contest the dispute before its deadline.`,
+        takeBackLines(outcome) +
+        (outcome.kind === "handled" ? cardLine : "") +
+        `\nDecide in the Stripe dashboard whether to contest the dispute before its deadline. ` +
+        `If it is won, the credit taken back is not restored by itself; give it back by hand.`,
+    }).catch((err) => logError("stripe-webhook-alert-failed", err));
+  }
+
+  if (event.type === "charge.refunded") {
+    // We refunded a card payment (from the Stripe dashboard). Take back the
+    // refunded share of the credit that top-up added, bonus first, up to the
+    // balance left (lib/stripe-dispute.ts, Terms §4). A refund is our own act,
+    // so this is a note, not a page.
+    const charge = event.data.object as Stripe.Charge;
+    const outcome = await handleTopUpRefund(getDb(), stripe, charge as unknown as ChargeLike);
+    log.warn({ label: "stripe-refund", charge_id: charge.id, ...outcome }, "stripe-refund");
+    const refunded = `EUR ${((charge.amount_refunded ?? 0) / 100).toFixed(2)} of EUR ${((charge.amount ?? 0) / 100).toFixed(2)}`;
+    await alertOnce(`stripe-refund:${charge.id}:${charge.amount_refunded}`, UNCREDITED_ALERT_COOLDOWN_MS, {
+      subject: "Card payment refunded",
+      severity: outcome.kind === "handled" && outcome.shortfallCents > 0 ? "warning" : "info",
+      body:
+        `A card payment was refunded: ${refunded} so far.\n\n` +
+        `charge:    ${charge.id}\n` +
+        takeBackLines(outcome) +
+        (outcome.kind === "handled" && outcome.autoTopUpTurnedOff
+          ? "auto top-up: switched off so the card is not charged again at once; the card is kept and the customer can switch it back on\n"
+          : "") +
+        `\nIf this refund fails or is cancelled at Stripe, the credit taken back is not restored by itself; give it back by hand.`,
     }).catch((err) => logError("stripe-webhook-alert-failed", err));
   }
 
   return c.json({ received: true });
 });
+
+/** The take-back part of a dispute or refund alert, in plain lines. */
+function takeBackLines(outcome: TakeBackOutcome): string {
+  if (outcome.kind !== "handled") {
+    return `No top-up in the ledger matches this payment (payment intent ${outcome.paymentIntentId ?? "none"}); nothing was taken back.\n`;
+  }
+  const eur = (cents: number) => `${(cents / 100).toFixed(2)} EUR`;
+  const taken = outcome.bonusTakenCents + outcome.creditTakenCents;
+  return (
+    `user:      ${outcome.userId}\n` +
+    `top-up:    ${outcome.topUpRef} (${eur(outcome.topUpCents)}, bonus ${eur(outcome.bonusCents)})\n` +
+    `owed back: ${eur(outcome.owedCents)} in total, ${eur(outcome.alreadyTakenCents)} taken earlier\n` +
+    `taken now: ${eur(taken)} (bonus ${eur(outcome.bonusTakenCents)}, paid credit ${eur(outcome.creditTakenCents)})\n` +
+    (outcome.shortfallCents > 0 ? `not taken: ${eur(outcome.shortfallCents)}, already spent\n` : "") +
+    `balance:   ${outcome.balanceAfterCents === null ? "unknown" : eur(outcome.balanceAfterCents)} now in the wallet\n` +
+    (outcome.alreadyHandled ? "This event was already handled by an earlier delivery; nothing more was taken.\n" : "")
+  );
+}
