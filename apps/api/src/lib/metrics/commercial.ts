@@ -102,7 +102,14 @@ export function cashShareSegments(steps: LedgerStep[]): CashSegment[] {
     } else if (step.kind === "given") {
       given += step.cents;
     } else if (step.kind === "given_reversal") {
-      given = Math.max(0, given + step.cents);
+      // The dispute handler takes back min(bonus, balance), so the model has
+      // to drop that much from what the wallet holds: given credit first,
+      // then cash. Otherwise cash the wallet no longer has stays in the model
+      // for good and lifts every later share.
+      const back = Math.max(0, -step.cents);
+      const fromGiven = Math.min(given, back);
+      given -= fromGiven;
+      cash = Math.max(0, cash - (back - fromGiven));
     } else {
       // A net movement: debits scale both pools down, refunds back up.
       if (total > 0) {
@@ -156,6 +163,11 @@ export interface CashedCall {
  * by their wallet's cash share at the time (`cashShareSegments`). Three plain
  * queries; the share is worked out here rather than in SQL because it depends
  * on the order of the ledger.
+ *
+ * Known approximation: a held sync call writes its transaction row at reserve
+ * time and its debit at capture, up to about a minute later. A top-up landing
+ * in between gives that call the share from before the top-up. Small and rare;
+ * not corrected.
  */
 export async function cashedCalls(from: Date, to: Date): Promise<CashedCall[]> {
   const fromIso = iso(from);
@@ -1227,8 +1239,10 @@ export function summarizeCashVsTrial(rowsInput: CashVsTrialActorRow[]): CashVsTr
   // One actor can pay by x402 and from a funded wallet (an account's own x402
   // calls carry its user key); it is one payer, so cash is summed per actor.
   const cashByActor = new Map<string, number>();
+  // A funded wallet spending only given credit (share 0) paid nothing; it is
+  // not a cash payer for the window.
   for (const r of realCashAll) {
-    if (r.actorKey !== null) cashByActor.set(r.actorKey, (cashByActor.get(r.actorKey) ?? 0) + r.cashCents);
+    if (r.actorKey !== null && r.cashCents > 0) cashByActor.set(r.actorKey, (cashByActor.get(r.actorKey) ?? 0) + r.cashCents);
   }
   const ranked = [...cashByActor.values()].sort((a, b) => b - a);
   const actorsWith = (funding: CashVsTrialActorRow["funding"]) =>

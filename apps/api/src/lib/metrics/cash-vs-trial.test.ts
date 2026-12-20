@@ -5,7 +5,7 @@ const { execute } = vi.hoisted(() => ({ execute: vi.fn() }));
 vi.mock("../../db/index.js", () => ({ getDb: () => ({ execute }) }));
 
 import {
-  cashShareSegments, cashVsTrialBreakdown, segmentAt, summarizeCashVsTrial, type LedgerStep,
+  cashShareSegments, cashVsTrialBreakdown, discreteWeeks, segmentAt, summarizeCashVsTrial, type LedgerStep,
 } from "./commercial.js";
 
 const WK = "2026-12-07";
@@ -24,6 +24,7 @@ it("binds ISO timestamps, enforces externalCustomers, and keeps null actors out 
     ])
     .mockResolvedValueOnce([
       { user_id: "bbb", kind: "cash", at_us: String(us("2026-12-08T00:00:00Z")), cents: "5000" },
+      { user_id: "bbb", kind: "given", at_us: String(us("2026-12-08T00:00:00Z")), cents: "750" },
       { user_id: "ccc", kind: "given", at_us: String(us("2026-12-01T00:00:00Z")), cents: "200" },
     ]);
 
@@ -36,10 +37,12 @@ it("binds ISO timestamps, enforces externalCustomers, and keeps null actors out 
   expect(summary.realCashPayers).toBe(2);
   expect(summary.x402Payers).toBe(1);
   expect(summary.fundedAccountPayers).toBe(1);
-  expect(summary.realCashCents).toBe(14000);
+  // bbb's €50 top-up came with a €7.50 bonus: its €50 of calls hold 5000/5750 cash.
+  expect(summary.realCashCents).toBe(7000 + 4348 + 2000);
+  expect(summary.givenCreditSpentByFundedCents).toBe(652);
   expect(summary.unattributedRealCashCents).toBe(2000);
-  expect(summary.realCashTopShare).toBeCloseTo(7000 / 14000, 4);
-  expect(summary.realCashTopTwoShare).toBeCloseTo(12000 / 14000, 4);
+  expect(summary.realCashTopShare).toBeCloseTo(7000 / 13348, 4);
+  expect(summary.realCashTopTwoShare).toBeCloseTo(11348 / 13348, 4);
   expect(summary.trialOnlyPayers).toBe(1);
   expect(summary.trialOnlyCents).toBe(200);
 
@@ -84,12 +87,18 @@ describe("cash share follows what is left in the wallet", () => {
     ])).toBeCloseTo(1000 / 1200, 10);
   });
 
-  it("drops a bonus reversed by a dispute and never goes below zero", () => {
+  it("takes a disputed bonus back from what the wallet holds, so no phantom cash lingers", () => {
+    // €500 + €75 bonus, €500 spent (€75 left, mixed), dispute takes back the
+    // €75 the handler can (min(bonus, balance)): the wallet is empty. The next
+    // €100 + €15 top-up must read 10000/11500, not carry old cash forward.
     expect(share([
-      { atUs: 1, kind: "cash", cents: 10000 },
-      { atUs: 1, kind: "given", cents: 1000 },
-      { atUs: 2, kind: "given_reversal", cents: -1500 },
-    ])).toBe(1);
+      { atUs: 1, kind: "cash", cents: 50000 },
+      { atUs: 1, kind: "given", cents: 7500 },
+      { atUs: 2, kind: "movement", cents: -50000 },
+      { atUs: 3, kind: "given_reversal", cents: -7500 },
+      { atUs: 4, kind: "cash", cents: 10000 },
+      { atUs: 4, kind: "given", cents: 1500 },
+    ])).toBeCloseTo(10000 / 11500, 10);
   });
 
   it("spends both kinds in proportion, so later credit mixes with what is left", () => {
@@ -146,4 +155,33 @@ it("counts an account that paid by x402 and from its wallet as one payer", () =>
   expect(summary.fundedAccountPayers).toBe(1);
   expect(summary.realCashTopShare).toBeCloseTo(0.5, 4);
   expect(summary.realCashTopTwoShare).toBeCloseTo(1, 4);
+});
+
+it("does not count a funded account that only spent given credit as a cash payer", () => {
+  const summary = summarizeCashVsTrial([
+    { actorKey: "user:v1:g", funding: "funded_account", cents: 500, cashCents: 0 },
+  ]);
+  expect(summary.realCashPayers).toBe(0);
+  expect(summary.givenCreditSpentByFundedCents).toBe(500);
+});
+
+it("adds each week's cash to discreteWeeks beside billed usage", async () => {
+  execute.mockReset();
+  // Promise.all order: the weekly totals, then cashedCalls' three queries.
+  execute
+    .mockResolvedValueOnce([{ wk: "2026-12-14", cents: "1150", calls: "3", payers: "1" }])
+    .mockResolvedValueOnce([])
+    .mockResolvedValueOnce([
+      { user_id: "h", actor_key: "user:v1:h", wk: "2026-12-14", at_us: String(us("2026-12-15T10:00:00Z")), cents: "1150" },
+    ])
+    .mockResolvedValueOnce([
+      { user_id: "h", kind: "cash", at_us: String(us("2026-12-14T09:00:00Z")), cents: "1000" },
+      { user_id: "h", kind: "given", at_us: String(us("2026-12-14T09:00:00Z")), cents: "150" },
+    ]);
+  const weeks = await discreteWeeks(2, new Date("2026-12-16T12:00:00Z"));
+  expect(weeks.status).toBe("observed");
+  if (weeks.status !== "observed") return;
+  expect(weeks.value[0]).toMatchObject({ startsOn: "2026-12-14", cents: 1150, cashCents: 1000, partial: true });
+  expect(weeks.value[1]).toMatchObject({ startsOn: "2026-12-07", cents: 0, cashCents: 0 });
+  expect(execute).toHaveBeenCalledTimes(4);
 });

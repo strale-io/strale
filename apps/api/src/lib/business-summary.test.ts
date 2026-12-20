@@ -151,8 +151,8 @@ describe("business summary metrics", () => {
   });
   it("shows both complete week amounts and dates without calling one rebound a general trend", async () => {
     const html = renderBusinessSummary(await collectBusinessSummary("2026-11-10")).html;
-    expect(html).toContain("2026-11-02: €10.00 (€8.70 of it paid in cash), compared with €20.00 for the week");
-    expect(html).toContain("2026-10-26"); expect(html).toContain("Revenue decreased compared with the prior completed week.");
+    expect(html).toContain("2026-11-02: €8.70 paid in cash (€10.00 billed, including bonus or welcome credit), compared with €20.00 for the week");
+    expect(html).toContain("2026-10-26"); expect(html).toContain("Cash revenue decreased compared with the prior completed week.");
     expect(html).not.toContain("consecutive");
   });
 });

@@ -157,7 +157,9 @@ export async function collectBusinessSummary(reportDay: string): Promise<Busines
   const completed = weeks.status === "unavailable" ? [] : weeks.value.filter((w) => !w.partial);
   const a = (activity as unknown as BusinessSummary["daily_activity"][])[0]!;
   return {
-    report_day: reportDay, daily, last_completed_week: weekly, completed_weeks: completed, growth: growth(completed),
+    report_day: reportDay, daily, last_completed_week: weekly, completed_weeks: completed,
+    // Week-to-week reads cash, like the GOALS rungs (DEC-20261220-A).
+    growth: growth(completed.map((w) => ({ ...w, cents: w.cashCents }))),
     daily_activity: a,
     top_tools: sellers.status === "unavailable" ? [] : sellers.value.map(({ slug, calls, cents }) => ({ slug, calls, cents })),
     failures_7d: summarizeFailures(
@@ -209,13 +211,14 @@ export function renderBusinessSummary(summary: BusinessSummary): { subject: stri
   }</table><p>Identity measurement: ${escape(p.identity_status)}. A wallet or account is not necessarily one person.</p>`;
   const a = summary.daily_activity;
   const [latest, prior] = summary.completed_weeks;
-  // Billed revenue includes calls paid for with the top-up bonus, welcome or
-  // operator credit; say how much of it was cash whenever the two differ.
-  const cashNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cashCents)} of it paid in cash)`);
+  // Weeks compare cash (DEC-20261220-A). Billed usage also includes calls
+  // paid for with the top-up bonus, welcome or operator credit; show it
+  // whenever it differs.
+  const billedNote = (w: DiscreteWeek) => (w.cashCents === w.cents ? "" : ` (${euro(w.cents)} billed, including bonus or welcome credit)`);
   const trend = summary.growth.kind === "not_comparable" || !latest || !prior
     ? "Fewer than two complete weeks are available; no week-to-week comparison."
-    : `Completed week starting ${latest.startsOn}: ${euro(latest.cents)}${cashNote(latest)}, compared with ${euro(prior.cents)}${cashNote(prior)} for the week starting ${prior.startsOn}. ` +
-      (summary.growth.kind === "flat" ? "Revenue was unchanged." : `Revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
+    : `Completed week starting ${latest.startsOn}: ${euro(latest.cashCents)} paid in cash${billedNote(latest)}, compared with ${euro(prior.cashCents)}${billedNote(prior)} for the week starting ${prior.startsOn}. ` +
+      (summary.growth.kind === "flat" ? "Cash revenue was unchanged." : `Cash revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
   return {
     subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}`,
     html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p><h2>Previous day's activity</h2><table>${

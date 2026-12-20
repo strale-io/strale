@@ -58,10 +58,30 @@ credit ÷ lifetime credit, in one SQL CTE):
   card holder still counts as cash. Known limit; the dispute handler takes
   the bonus back but not the paid part, by Petter's decision of 2026-12-20.
 
+## Review round 2 (FAIL) and what changed
+
+- H1: three older `summarizeCashVsTrial` tests passed rows without
+  `cashCents` and would have produced NaN in CI. Fixed: rows carry it.
+- M1: a dispute's bonus reversal left cash in the model that the wallet no
+  longer held, lifting later shares. Fixed: the reversal comes off given
+  credit first, then cash, so the model total follows the wallet balance;
+  the test now uses a realistic dispute (reversal no larger than the
+  balance).
+- M2: the email's week-to-week comparison now reads cash, like the goals
+  (DEC-20261220-A), and shows billed beside it when they differ. The daily
+  subject line stays "revenue from completed calls" (billed), as labelled.
+- L1: a funded wallet that only spent given credit no longer counts as a
+  cash payer. L2: the mocked tests now include a bonus share and a
+  `discreteWeeks` cash test. L3: the reserve-to-capture timing gap is
+  documented on `cashedCalls`. L4: no change needed. L5: known limit above.
+  L6 (index on `wallet_transactions(wallet_id, created_at)`): not needed at
+  today's size.
+
 ## Verification
 
-- `tsc --noEmit` clean in apps/api (test files are outside that tsconfig;
-  CI's vitest run type-checks them).
+- `tsc --noEmit` clean in apps/api. Test files are outside that tsconfig and
+  vitest does not type-check, so the changed test files were type-checked
+  once with a temporary tsconfig (clean).
 - The real queries ran against a throwaway local Postgres 17 with a
   constructed ledger: a trial account that later topped up €500 with the 15%
   bonus; a trial-only account; a disputed bonus reversed; the reviewer's F1
