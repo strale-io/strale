@@ -18,16 +18,21 @@ trial-funded calls counted as cash too.
 
 `apps/api/src/lib/metrics/commercial.ts`:
 
-- `credit_events` CTE: every credit-adding wallet entry per user, split into
+- `cashShareSegments` follows each wallet's two pools of remaining credit:
   paid (`top_up`) and given (`top_up_bonus`, `trial_credit`,
-  `operator_credit`, `bonus_reversal`).
-- Each call's cash share is the paid share of the credit its wallet had
-  received **by the time of the call** (`cashShare`, mirrored in SQL as
-  `CALL_CASH_SQL`). x402 calls are cash in full; no top-up yet means 0.
+  `operator_credit`; `bonus_reversal` takes given credit back). Spending,
+  refunds and forfeits shrink or grow both pools in proportion, so they do
+  not change the mix; only a credit event does. A wallet call counts as cash
+  for the paid share in force at the call's time (`segmentAt`). x402 calls
+  are cash in full. A call before the wallet's first top-up is trial-funded.
+- `cashedCalls(from, to)` runs three plain grouped queries (non-wallet calls,
+  wallet calls by time, and the ledger of the wallets that called, with the
+  debits between two credit events collapsed into one row) and works out
+  the shares in TypeScript.
 - `cashVsTrialBreakdown`: real cash, concentration and unattributed cash are
-  now cash cents; new `givenCreditSpentByFundedCents`; funding is decided at
-  the call's time, so a mid-window top-up no longer turns earlier trial
-  spend into cash; such an account counts once, as paying.
+  in cash cents; new `givenCreditSpentByFundedCents`; cash is merged per
+  payer, so an account that paid by x402 and from its wallet is one payer,
+  and an account that topped up mid-window counts once, as paying.
 - `DiscreteWeek` gains `cashCents`; `cents` stays billed usage.
 - `commercial-brief.ts` prints billed and cash per week and the credit spent
   by funded accounts; the daily business summary email says how much of a
@@ -36,14 +41,35 @@ trial-funded calls counted as cash too.
 Not changed: the GOALS milestones still read billed `cents`. Whether they
 should read cash is Petter's call (recommendation in the PR).
 
+## Review round 1 (FAIL) and what changed
+
+A fresh read-only Claude agent reviewed the first version (lifetime paid
+credit ÷ lifetime credit, in one SQL CTE):
+
+- F1 (high): welcome credit already spent still diluted later top-ups (€2
+  welcome spent, then €10 topped up and spent read as €8.33 cash, not €10).
+  Fixed by the pool model above.
+- F2 (medium): the correlated CTE took 14.4 s on 20,000 calls against the
+  30 s statement timeout, inside the daily summary's `Promise.all`. Fixed:
+  the same 20,000-call test now takes under a second end to end.
+- F3 (low, existed before): an x402 call carrying a user id was counted as
+  a second payer. Fixed by merging cash per payer.
+- F4 (low, existed before, not fixed): a top-up later charged back by the
+  card holder still counts as cash. Known limit; the dispute handler takes
+  the bonus back but not the paid part, by Petter's decision of 2026-12-20.
+
 ## Verification
 
-- `tsc --noEmit` clean in apps/api.
+- `tsc --noEmit` clean in apps/api (test files are outside that tsconfig;
+  CI's vitest run type-checks them).
 - The real queries ran against a throwaway local Postgres 17 with a
-  constructed ledger (trial then €500 top-up with 15% bonus; trial-only
-  account; disputed bonus reversed; x402 payer; failed call; internal
-  account): billed 63,800, cash 55,827, given credit by funded accounts
-  7,673, trial-only 300 with one trial-only account. All match hand
-  calculation; the old query would have reported 63,650 as cash.
+  constructed ledger: a trial account that later topped up €500 with the 15%
+  bonus; a trial-only account; a disputed bonus reversed; the reviewer's F1
+  case; an x402 payer; a failed call; an internal account. Billed 64,800,
+  cash 56,957, given credit spent by funded accounts 7,543, trial-only 300
+  from one account, four paying payers; the F1 account reads €10.00 cash.
+  All match hand calculation.
+- Speed: 200 extra wallets with 20,000 calls and 20,000 ledger debits; both
+  functions together ran in 0.8 s including process start.
 - Unit tests (vitest) run in CI only (local suite runs are blocked by the
   wow-core hook).
