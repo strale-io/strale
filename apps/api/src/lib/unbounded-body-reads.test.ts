@@ -290,6 +290,7 @@ describe("class C — shared fetch layers are ledgered exactly", () => {
     "lib/daily-digest/send.ts": 2,
     "lib/github-issues.ts": 2,
     "lib/vendor-control-tower.ts": 2,
+    "lib/x402-chain-status.ts": 1, // the configured Base JSON-RPC node; small fixed-shape answers, 5s timeout
   };
 
   it("the shared-layer ledger matches reality exactly", () => {
