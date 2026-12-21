@@ -181,6 +181,18 @@ Not legal advice. Data-access lane per DEC-20261023-A. Extra conditions for ever
 | **Accessibility, cookie, privacy bundle for a webshop** | Merchant | One call for EAA/GDPR basics | Single public fetch. **Allowed with checks** | S (bundle only) | €0.50 to €1.00 as a bundle | EAA enforcement started in Sweden (PTS) but no fines found | Cookie and accessibility scanners are common | High: `accessibility-audit`, `cookie-scan`, `privacy-policy-analyze`, `gdpr-website-check` |
 | **Review-authenticity signals** (verification statement present; review pattern flags) | Merchant; agent | "Do the reviews look genuine?" | Single public fetch of a product page. **Allowed with checks** (public reviews are not personal-data harvesting only if no reviewer profiles are collected; keep it to aggregate signals) | M to L | €0.10 to €0.30 | FTC and UK enforcement exist; weak signal | Not researched | Partial: `product-reviews-extract` (€0.25) |
 
+**Gates and bars per idea (master addendum, DEC-20260812-A, DEC-20261023-B, DEC-20260428-B).**
+
+| Idea | Customer-discovery gate (compliance-specific product) | DEC-20260428-B engineering bar (a data service Strale builds itself) |
+|---|---|---|
+| Seller traceability | Yes: it is a counterparty-verification product | No, if it only calls registries and screening vendors already in the catalogue; yes if Strale builds its own sanctions or screening data |
+| Landed cost | No (general tool) | No |
+| GPSR page check, withdrawal-and-trader-info check, AI-disclosure check, shop compliance monitor, accessibility/cookie/privacy bundle | Yes: each is sold as "are you compliant with law X" | No (reads one page the customer names; not a built dataset) |
+| Price-reduction honesty monitor | Yes | No |
+| Review-authenticity signals | Yes | Borderline; any stored review dataset would need the bar |
+
+**Platform litigation check (master addendum item 1).** Retail has live platform-versus-agent disputes. Amazon sued Perplexity in November 2025 over its Comet shopping agent; a district court granted Amazon a preliminary injunction in March 2026 ([Bloomberg, 10 Mar 2026](https://www.bloomberg.com/news/articles/2026-03-10/amazon-wins-court-order-blocking-perplexity-s-ai-shopping-bots), headline only). One secondary source says it was later overturned on appeal; I could not confirm that or its date, so the case status is **unverified** ([Engadget](https://www.engadget.com/2230471/)). Consequence: no idea above depends on Amazon, or on any marketplace that forbids and enforces against agent access. The page-audit tools fetch only a shop URL the customer names, and return "could not check" if blocked. For any shop that forbids and enforces against automated access and is not on `apps/api/src/lib/tos-blocklist.ts`, the tool must refuse and the site becomes a **blocklist candidate**; I did not check individual retail sites against the list here, and bought data from blocklisted platforms is also excluded (except the platform's own licensed API or SERP data). Whether a given shop actively litigates is **unknown** until checked per site. Never lane in full, per the proposal: gated access (logins, paywalls, fake accounts); getting around blocks; harvesting people data for resale (screening excepted), whether collected or bought; platforms that forbid and enforce, and their data bought from a vendor; commercial aggregators even per call; resale against vendor terms; media as content.
+
 **My suggestion on order** (an opinion, not a finding): seller traceability and landed cost first, because they use official data, fit the flagship, and need no judgement about page layout. The GPSR and withdrawal checks come second as one page-audit tool. Everything else waits for proof that anyone pays.
 
 ## 4. Rejected ideas and why
@@ -191,6 +203,7 @@ Not legal advice. Data-access lane per DEC-20261023-A. Extra conditions for ever
 - **Using allabolag, northdata or similar aggregators to confirm a seller:** never lane, commercial aggregators even per call. Use statutory registries.
 - **Scraping marketplace seller profiles in bulk to build a trader directory for resale:** never lane (harvesting people data for resale; Tier-1-style bulk collection).
 - **Resell Amazon, Shopify or marketplace data against their terms:** never lane.
+- **Any tool that reads Amazon or another marketplace on an agent's behalf:** Amazon is in active litigation against agent access (see section 3); platforms that forbid and enforce are never lane. Rejected; marketplaces that behave this way become blocklist candidates.
 - **Outreach to non-compliant shops found by a scan:** forbidden under the customer-data boundary (DEC-20260815-A) only when derived from transaction evidence. A scan run on a shop URL a customer gave us is not transaction evidence, but **using it to cold-contact the shop** is a separate public-outreach and prospecting act that is Petter's call. I do not propose it.
 - **Anything that reads Strale's own transaction logs to target customers:** forbidden (DEC-20260815-A).
 - **A "DFA compliance tool" today:** nothing to check; the law is a proposal. Rejected as premature, not as wrong.
