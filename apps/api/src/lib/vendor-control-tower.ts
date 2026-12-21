@@ -814,6 +814,8 @@ async function alertVendorIssue(assessment: VendorBalanceAssessment): Promise<vo
   if (assessment.status === "healthy") return;
   await alertOnce(`vendor-control:${assessment.providerName}:${assessment.status}`, 12 * 60 * 60 * 1000, {
     severity: assessment.status === "exhausted" ? "critical" : "warning",
+    // A low or empty vendor balance needs new money, which only Petter adds.
+    audience: "founder",
     subject: `${assessment.providerName} account is ${assessment.status}`,
     body:
       `${assessment.statusReason}. ` +

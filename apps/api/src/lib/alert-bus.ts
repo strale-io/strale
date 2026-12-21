@@ -17,9 +17,10 @@
  * repository. Both unset is the default and means this channel is off.
  *
  * Production cannot shell out to `gh`, so this speaks the REST API with fetch.
- * It is a side channel and must never cost the email path anything:
- * `deliverToBus` never throws, the caller does not await it, and every request
- * shares one short timeout. Failures are logged and dropped.
+ * Since 2026-12-21 it is the first route, not a side channel: sendAlert awaits
+ * `deliverToBus` and emails only when it answers false. `deliverToBus` never
+ * throws and is bounded by a deadline; failures are logged and read as "not
+ * delivered", never as "delivered".
  *
  * The one caller that must wait is the fatal-startup page in index.ts, which
  * exits the process right after sending: it awaits `settleBusDeliveries()`
@@ -33,9 +34,14 @@
 import { log, logWarn } from "./log.js";
 import { suppressionReason } from "./alerting.js";
 
+/** "info" is for scheduled reports (the daily business summary); alerts are warning or critical. */
+export type BusSeverity = "info" | "warning" | "critical";
+
 export const BUS_CHANNEL = "strale-planning";
 export const BUS_SENDER = "strale-alerts";
 const TIMEOUT_MS = 5_000;
+/** Hard wall for an awaited delivery. A fetch that ignores its abort signal must not hold an alert back. */
+export const BUS_DEADLINE_MS = TIMEOUT_MS + 500;
 // Re-resolve the channel issue at least this often: GitHub still accepts
 // comments on a closed issue, but bus readers only list open channels.
 const ISSUE_CACHE_MS = 60 * 60 * 1000;
@@ -64,7 +70,7 @@ export function logBusAlertingStatus(env: NodeJS.ProcessEnv = process.env): void
 }
 
 /** The comment body, in the bus message format. Same text the email carries. */
-export function formatBusMessage(opts: { subject: string; body: string; severity: "warning" | "critical" }): string {
+export function formatBusMessage(opts: { subject: string; body: string; severity: BusSeverity }): string {
   return `From ${BUS_SENDER}:\n\n[Strale ${opts.severity.toUpperCase()}] ${opts.subject}\n\n${opts.body}`;
 }
 
@@ -111,8 +117,28 @@ async function findChannelIssue(cfg: BusConfig, fetchImpl: typeof fetch, signal:
  * awaited; resolves to whether the comment was accepted, for tests and logs.
  */
 export async function deliverToBus(
-  opts: { subject: string; body: string; severity: "warning" | "critical" },
+  opts: { subject: string; body: string; severity: BusSeverity },
   deps: { fetch?: typeof fetch; env?: NodeJS.ProcessEnv } = {},
+): Promise<boolean> {
+  // Since 2026-12-21 sendAlert awaits this to decide whether to email, so it
+  // needs a deadline of its own: the abort signal only helps if fetch honours it.
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<boolean>((resolve) => {
+    timer = setTimeout(() => {
+      logWarn("alert-bus.send-failed", "alert-bus: no answer before the deadline", { severity: opts.severity, subject: opts.subject });
+      resolve(false);
+    }, BUS_DEADLINE_MS);
+  });
+  try {
+    return await Promise.race([postToBus(opts, deps), deadline]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function postToBus(
+  opts: { subject: string; body: string; severity: BusSeverity },
+  deps: { fetch?: typeof fetch; env?: NodeJS.ProcessEnv },
 ): Promise<boolean> {
   const env = deps.env ?? process.env;
   try {
@@ -150,7 +176,7 @@ export async function deliverToBus(
 const inFlight = new Set<Promise<boolean>>();
 
 /** Start a delivery without waiting for it; settleBusDeliveries() can await it later. */
-export function deliverToBusInBackground(opts: { subject: string; body: string; severity: "warning" | "critical" }): void {
+export function deliverToBusInBackground(opts: { subject: string; body: string; severity: BusSeverity }): void {
   const p = deliverToBus(opts);
   inFlight.add(p);
   void p.finally(() => inFlight.delete(p));

@@ -202,6 +202,9 @@ export async function tick(): Promise<void> {
     for (const f of silent) {
       await alertOnce(silenceAlertKey(f), ALERT_COOLDOWN_MS, {
         severity: "critical",
+        // A signal for sessions, never an email, and no outreach from it
+        // (customer-data boundary, DEC-20260815-A).
+        busOnly: true,
         subject: `A paying customer has gone quiet (${f.hoursSilent}h)`,
         body:
           `A customer who paid on ${f.activeDays} of the last ${TRAILING_DAYS} days ` +

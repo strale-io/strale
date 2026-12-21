@@ -220,6 +220,7 @@ webhookRoute.post("/stripe", async (c) => {
         {
           subject: "Stripe payment received for a closed account",
           severity: "critical",
+          audience: "founder", // a refund decision is a human's
           body:
             `A paid Checkout Session settled against an account that has been closed.
 
@@ -345,6 +346,7 @@ webhookRoute.post("/stripe", async (c) => {
     await alertOnce(`stripe-dispute:${dispute.id}`, UNCREDITED_ALERT_COOLDOWN_MS, {
       subject: "Card payment disputed",
       severity: "critical",
+      audience: "founder", // answering a chargeback happens in Stripe, by Petter
       body:
         `A customer disputed a card payment of ${amount}.\n\n` +
         `dispute:   ${dispute.id}\n` +
