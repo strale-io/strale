@@ -1,0 +1,5392 @@
+{
+  "version": "2026-12-21",
+  "note": "400 candidate golden queries for tool search (360 matching active manifests/*.yaml capabilities + 40 'none' queries). Compatible with GoldenQuery ({ q, kind, expect }): 'best' is the single expected top tool slug (or 'none'), 'alternatives' lists 0-2 acceptable runner-up slugs, 'expect' is [] for kind='none' and [best, ...alternatives] otherwise, and 'reason' gives a one-line rationale. Not wired into any test.",
+  "queries": [
+    {
+      "q": "eori check",
+      "kind": "keyword",
+      "best": "eori-validate",
+      "alternatives": [
+        "vat-validate",
+        "customs-duty-lookup"
+      ],
+      "expect": [
+        "eori-validate",
+        "vat-validate",
+        "customs-duty-lookup"
+      ],
+      "reason": "Validates an EU EORI customs registration number against the official EU service."
+    },
+    {
+      "q": "swift bic",
+      "kind": "keyword",
+      "best": "bank-bic-lookup",
+      "alternatives": [
+        "swift-validate",
+        "iban-to-bank"
+      ],
+      "expect": [
+        "bank-bic-lookup",
+        "swift-validate",
+        "iban-to-bank"
+      ],
+      "reason": "Looks up bank name, country and branch from a SWIFT/BIC code."
+    },
+    {
+      "q": "mt103 parser",
+      "kind": "keyword",
+      "best": "swift-message-parse",
+      "alternatives": [
+        "swift-validate",
+        "sepa-xml-validate"
+      ],
+      "expect": [
+        "swift-message-parse",
+        "swift-validate",
+        "sepa-xml-validate"
+      ],
+      "reason": "Parses SWIFT MT103, MT940 and MT202 payment messages into structured fields."
+    },
+    {
+      "q": "sepa pain.001",
+      "kind": "keyword",
+      "best": "sepa-xml-validate",
+      "alternatives": [
+        "iban-validate",
+        "swift-validate"
+      ],
+      "expect": [
+        "sepa-xml-validate",
+        "iban-validate",
+        "swift-validate"
+      ],
+      "reason": "Validates SEPA XML pain.001 credit transfer and pain.008 direct debit files."
+    },
+    {
+      "q": "sec 8-k",
+      "kind": "keyword",
+      "best": "sec-filing-events",
+      "alternatives": [
+        "sec-edgar-filings",
+        "us-sec-filings-extended"
+      ],
+      "expect": [
+        "sec-filing-events",
+        "sec-edgar-filings",
+        "us-sec-filings-extended"
+      ],
+      "reason": "Fetches recent SEC 8-K material events for a US listed company."
+    },
+    {
+      "q": "10-k financials",
+      "kind": "keyword",
+      "best": "company-fundamentals",
+      "alternatives": [
+        "sec-edgar-filings",
+        "us-company-data"
+      ],
+      "expect": [
+        "company-fundamentals",
+        "sec-edgar-filings",
+        "us-company-data"
+      ],
+      "reason": "Extracts annual financial metrics directly from a US company's SEC 10-K filings."
+    },
+    {
+      "q": "dmarc spf check",
+      "kind": "keyword",
+      "best": "email-auth-check",
+      "alternatives": [
+        "email-deliverability-check",
+        "dns-lookup"
+      ],
+      "expect": [
+        "email-auth-check",
+        "email-deliverability-check",
+        "dns-lookup"
+      ],
+      "reason": "Checks live DNS SPF, DMARC policy, DKIM selectors and mail servers for a domain."
+    },
+    {
+      "q": "mx records",
+      "kind": "keyword",
+      "best": "mx-lookup",
+      "alternatives": [
+        "dns-lookup",
+        "email-auth-check"
+      ],
+      "expect": [
+        "mx-lookup",
+        "dns-lookup",
+        "email-auth-check"
+      ],
+      "reason": "Looks up a domain's mail server MX records, email provider, SPF and DMARC."
+    },
+    {
+      "q": "wcag audit",
+      "kind": "keyword",
+      "best": "accessibility-audit",
+      "alternatives": [
+        "seo-audit",
+        "page-speed-test"
+      ],
+      "expect": [
+        "accessibility-audit",
+        "seo-audit",
+        "page-speed-test"
+      ],
+      "reason": "Audits a web page against WCAG 2.1 accessibility rules including contrast and ARIA."
+    },
+    {
+      "q": "core web vitals",
+      "kind": "keyword",
+      "best": "page-speed-test",
+      "alternatives": [
+        "seo-audit",
+        "uptime-check"
+      ],
+      "expect": [
+        "page-speed-test",
+        "seo-audit",
+        "uptime-check"
+      ],
+      "reason": "Runs Google PageSpeed Insights to measure Core Web Vitals and performance score."
+    },
+    {
+      "q": "cve details",
+      "kind": "keyword",
+      "best": "cve-details",
+      "alternatives": [
+        "cve-lookup",
+        "dependency-audit"
+      ],
+      "expect": [
+        "cve-details",
+        "cve-lookup",
+        "dependency-audit"
+      ],
+      "reason": "Looks up a specific CVE identifier in NIST's vulnerability database."
+    },
+    {
+      "q": "osv vulnerabilities",
+      "kind": "keyword",
+      "best": "cve-lookup",
+      "alternatives": [
+        "dependency-audit",
+        "package-security-audit"
+      ],
+      "expect": [
+        "cve-lookup",
+        "dependency-audit",
+        "package-security-audit"
+      ],
+      "reason": "Queries OSV for known vulnerabilities affecting a specific package version."
+    },
+    {
+      "q": "leaked api keys",
+      "kind": "keyword",
+      "best": "secret-scan",
+      "alternatives": [
+        "diff-review",
+        "workflow-security-audit"
+      ],
+      "expect": [
+        "secret-scan",
+        "diff-review",
+        "workflow-security-audit"
+      ],
+      "reason": "Scans code, configs or logs for exposed AWS, GitHub, Stripe and other secrets."
+    },
+    {
+      "q": "security headers",
+      "kind": "keyword",
+      "best": "header-security-check",
+      "alternatives": [
+        "domain-reputation",
+        "ssl-check"
+      ],
+      "expect": [
+        "header-security-check",
+        "domain-reputation",
+        "ssl-check"
+      ],
+      "reason": "Grades a site's HTTP security headers like HSTS, CSP and X-Frame-Options."
+    },
+    {
+      "q": "certificate transparency",
+      "kind": "keyword",
+      "best": "cert-transparency-search",
+      "alternatives": [
+        "ssl-check",
+        "ssl-certificate-chain"
+      ],
+      "expect": [
+        "cert-transparency-search",
+        "ssl-check",
+        "ssl-certificate-chain"
+      ],
+      "reason": "Searches public Certificate Transparency logs for certificates and subdomains."
+    },
+    {
+      "q": "tcp port scan",
+      "kind": "keyword",
+      "best": "port-check",
+      "alternatives": [
+        "uptime-check",
+        "url-health-check"
+      ],
+      "expect": [
+        "port-check",
+        "uptime-check",
+        "url-health-check"
+      ],
+      "reason": "Checks whether TCP ports are open on a target host with latency."
+    },
+    {
+      "q": "redirect chain",
+      "kind": "keyword",
+      "best": "redirect-trace",
+      "alternatives": [
+        "url-health-check",
+        "uptime-check"
+      ],
+      "expect": [
+        "redirect-trace",
+        "url-health-check",
+        "uptime-check"
+      ],
+      "reason": "Follows every HTTP redirect hop for a URL and reports status codes and locations."
+    },
+    {
+      "q": "robots.txt",
+      "kind": "keyword",
+      "best": "robots-txt-parse",
+      "alternatives": [
+        "sitemap-parse",
+        "seo-audit"
+      ],
+      "expect": [
+        "robots-txt-parse",
+        "sitemap-parse",
+        "seo-audit"
+      ],
+      "reason": "Fetches and parses a website's robots.txt crawler rules and sitemap directives."
+    },
+    {
+      "q": "xml sitemap",
+      "kind": "keyword",
+      "best": "sitemap-parse",
+      "alternatives": [
+        "robots-txt-parse",
+        "link-extract"
+      ],
+      "expect": [
+        "sitemap-parse",
+        "robots-txt-parse",
+        "link-extract"
+      ],
+      "reason": "Parses a site's XML sitemap to return URL counts, sections and last-modified dates."
+    },
+    {
+      "q": "open graph image",
+      "kind": "keyword",
+      "best": "og-image-check",
+      "alternatives": [
+        "meta-extract",
+        "seo-audit"
+      ],
+      "expect": [
+        "og-image-check",
+        "meta-extract",
+        "seo-audit"
+      ],
+      "reason": "Inspects a page's Open Graph and Twitter Card preview images for size and format."
+    },
+    {
+      "q": "page metadata",
+      "kind": "keyword",
+      "best": "meta-extract",
+      "alternatives": [
+        "og-image-check",
+        "seo-audit"
+      ],
+      "expect": [
+        "meta-extract",
+        "og-image-check",
+        "seo-audit"
+      ],
+      "reason": "Extracts Open Graph tags, JSON-LD, canonical URL, favicon and RSS feeds."
+    },
+    {
+      "q": "c2pa credentials",
+      "kind": "keyword",
+      "best": "c2pa-inspect",
+      "alternatives": [],
+      "expect": [
+        "c2pa-inspect"
+      ],
+      "reason": "Reads and verifies C2PA Content Credentials and AI-generation flags in a media file."
+    },
+    {
+      "q": "jwt decode",
+      "kind": "keyword",
+      "best": "jwt-decode",
+      "alternatives": [
+        "secret-scan"
+      ],
+      "expect": [
+        "jwt-decode",
+        "secret-scan"
+      ],
+      "reason": "Decodes a JSON Web Token's header, payload claims and expiry without verification."
+    },
+    {
+      "q": "cron expression",
+      "kind": "keyword",
+      "best": "crontab-generate",
+      "alternatives": [
+        "cron-explain"
+      ],
+      "expect": [
+        "crontab-generate",
+        "cron-explain"
+      ],
+      "reason": "Generates a cron expression from plain language or explains one with next run times."
+    },
+    {
+      "q": "json to zod",
+      "kind": "keyword",
+      "best": "json-to-zod",
+      "alternatives": [
+        "json-to-typescript",
+        "json-schema-validate"
+      ],
+      "expect": [
+        "json-to-zod",
+        "json-to-typescript",
+        "json-schema-validate"
+      ],
+      "reason": "Converts sample JSON into Zod validation schemas with refined format checks."
+    },
+    {
+      "q": "json to pydantic",
+      "kind": "keyword",
+      "best": "json-to-pydantic",
+      "alternatives": [
+        "json-to-typescript",
+        "schema-infer"
+      ],
+      "expect": [
+        "json-to-pydantic",
+        "json-to-typescript",
+        "schema-infer"
+      ],
+      "reason": "Generates Python Pydantic model definitions from a JSON payload."
+    },
+    {
+      "q": "json diff",
+      "kind": "keyword",
+      "best": "diff-json",
+      "alternatives": [
+        "json-schema-validate"
+      ],
+      "expect": [
+        "diff-json",
+        "json-schema-validate"
+      ],
+      "reason": "Compares two JSON objects and lists added, removed and modified paths."
+    },
+    {
+      "q": "flatten json",
+      "kind": "keyword",
+      "best": "flatten-json",
+      "alternatives": [
+        "json-to-csv",
+        "schema-infer"
+      ],
+      "expect": [
+        "flatten-json",
+        "json-to-csv",
+        "schema-infer"
+      ],
+      "reason": "Flattens nested JSON objects and arrays into dot-notation keys."
+    },
+    {
+      "q": "xml to json",
+      "kind": "keyword",
+      "best": "xml-to-json",
+      "alternatives": [
+        "csv-to-json"
+      ],
+      "expect": [
+        "xml-to-json",
+        "csv-to-json"
+      ],
+      "reason": "Converts XML documents into typed JSON while preserving attributes and CDATA."
+    },
+    {
+      "q": "csv cleaner",
+      "kind": "keyword",
+      "best": "csv-clean",
+      "alternatives": [
+        "csv-to-json",
+        "data-quality-check"
+      ],
+      "expect": [
+        "csv-clean",
+        "csv-to-json",
+        "data-quality-check"
+      ],
+      "reason": "Repairs broken quoting, mixed delimiters, BOMs and encodings in messy CSV files."
+    },
+    {
+      "q": "fuzzy dedupe",
+      "kind": "keyword",
+      "best": "deduplicate",
+      "alternatives": [
+        "company-name-match",
+        "data-quality-check"
+      ],
+      "expect": [
+        "deduplicate",
+        "company-name-match",
+        "data-quality-check"
+      ],
+      "reason": "Removes near-duplicate records from a JSON array using configurable fuzzy matching."
+    },
+    {
+      "q": "curl to python",
+      "kind": "keyword",
+      "best": "curl-to-code",
+      "alternatives": [
+        "http-to-curl",
+        "code-convert"
+      ],
+      "expect": [
+        "curl-to-code",
+        "http-to-curl",
+        "code-convert"
+      ],
+      "reason": "Converts a curl command directly into idiomatic Python, TypeScript, Go or other code."
+    },
+    {
+      "q": "dockerfile generator",
+      "kind": "keyword",
+      "best": "dockerfile-generate",
+      "alternatives": [
+        "nginx-config-generate",
+        "github-actions-generate"
+      ],
+      "expect": [
+        "dockerfile-generate",
+        "nginx-config-generate",
+        "github-actions-generate"
+      ],
+      "reason": "Creates a multi-stage production Dockerfile with non-root user and layer caching."
+    },
+    {
+      "q": "nginx server block",
+      "kind": "keyword",
+      "best": "nginx-config-generate",
+      "alternatives": [
+        "dockerfile-generate"
+      ],
+      "expect": [
+        "nginx-config-generate",
+        "dockerfile-generate"
+      ],
+      "reason": "Generates production nginx configuration with SSL, proxy_pass, gzip and rate limiting."
+    },
+    {
+      "q": "github actions ci",
+      "kind": "keyword",
+      "best": "github-actions-generate",
+      "alternatives": [
+        "workflow-security-audit"
+      ],
+      "expect": [
+        "github-actions-generate",
+        "workflow-security-audit"
+      ],
+      "reason": "Builds a GitHub Actions CI/CD workflow tailored to your stack and deploy target."
+    },
+    {
+      "q": "drizzle migration",
+      "kind": "keyword",
+      "best": "schema-migration-generate",
+      "alternatives": [
+        "sql-generate"
+      ],
+      "expect": [
+        "schema-migration-generate",
+        "sql-generate"
+      ],
+      "reason": "Generates Drizzle, Prisma, Knex or SQL migrations from current and target schemas."
+    },
+    {
+      "q": "openapi 3.1",
+      "kind": "keyword",
+      "best": "openapi-generate",
+      "alternatives": [
+        "openapi-validate",
+        "api-docs-generate"
+      ],
+      "expect": [
+        "openapi-generate",
+        "openapi-validate",
+        "api-docs-generate"
+      ],
+      "reason": "Produces a full OpenAPI 3.1 specification from a plain-language API description."
+    },
+    {
+      "q": "sql optimizer",
+      "kind": "keyword",
+      "best": "sql-optimize",
+      "alternatives": [
+        "sql-explain",
+        "sql-generate"
+      ],
+      "expect": [
+        "sql-optimize",
+        "sql-explain",
+        "sql-generate"
+      ],
+      "reason": "Rewrites a slow SQL query and recommends indexes to improve performance."
+    },
+    {
+      "q": "regex generator",
+      "kind": "keyword",
+      "best": "regex-generate",
+      "alternatives": [
+        "regex-explain"
+      ],
+      "expect": [
+        "regex-generate",
+        "regex-explain"
+      ],
+      "reason": "Creates and tests a regular expression from a plain-English description."
+    },
+    {
+      "q": "conventional commit",
+      "kind": "keyword",
+      "best": "commit-message-generate",
+      "alternatives": [
+        "pr-description-generate",
+        "changelog-generate"
+      ],
+      "expect": [
+        "commit-message-generate",
+        "pr-description-generate",
+        "changelog-generate"
+      ],
+      "reason": "Generates a conventional commit message with type, scope and subject from a diff."
+    },
+    {
+      "q": "pr description",
+      "kind": "keyword",
+      "best": "pr-description-generate",
+      "alternatives": [
+        "commit-message-generate",
+        "diff-review"
+      ],
+      "expect": [
+        "pr-description-generate",
+        "commit-message-generate",
+        "diff-review"
+      ],
+      "reason": "Writes a structured pull request title, summary and testing checklist from a diff."
+    },
+    {
+      "q": "agent trace",
+      "kind": "keyword",
+      "best": "agent-trace-analyze",
+      "alternatives": [
+        "llm-cost-calculate",
+        "context-window-optimize"
+      ],
+      "expect": [
+        "agent-trace-analyze",
+        "llm-cost-calculate",
+        "context-window-optimize"
+      ],
+      "reason": "Inspects an AI agent run trace to diagnose failures and wasted tokens."
+    },
+    {
+      "q": "prompt compress",
+      "kind": "keyword",
+      "best": "prompt-compress",
+      "alternatives": [
+        "prompt-optimize",
+        "token-count"
+      ],
+      "expect": [
+        "prompt-compress",
+        "prompt-optimize",
+        "token-count"
+      ],
+      "reason": "Shortens a prompt to save tokens while preserving the core instructions."
+    },
+    {
+      "q": "llm cost",
+      "kind": "keyword",
+      "best": "llm-cost-calculate",
+      "alternatives": [
+        "token-count"
+      ],
+      "expect": [
+        "llm-cost-calculate",
+        "token-count"
+      ],
+      "reason": "Estimates prompt and completion spend across supported AI models."
+    },
+    {
+      "q": "webhook mock",
+      "kind": "keyword",
+      "best": "webhook-test-payload",
+      "alternatives": [
+        "api-mock-response",
+        "fake-data-generate"
+      ],
+      "expect": [
+        "webhook-test-payload",
+        "api-mock-response",
+        "fake-data-generate"
+      ],
+      "reason": "Generates realistic Stripe, GitHub, Slack or Shopify test webhook payloads."
+    },
+    {
+      "q": "log parser",
+      "kind": "keyword",
+      "best": "log-parse",
+      "alternatives": [
+        "error-explain"
+      ],
+      "expect": [
+        "log-parse",
+        "error-explain"
+      ],
+      "reason": "Parses JSON, syslog, logfmt or Laravel logs into structured entries and error counts."
+    },
+    {
+      "q": "x402 preflight",
+      "kind": "keyword",
+      "best": "paid-api-preflight",
+      "alternatives": [
+        "api-health-check"
+      ],
+      "expect": [
+        "paid-api-preflight",
+        "api-health-check"
+      ],
+      "reason": "Tests HTTP 402 payment headers and reachability for x402, L402 or MPP endpoints."
+    },
+    {
+      "q": "eth gas",
+      "kind": "keyword",
+      "best": "gas-price-check",
+      "alternatives": [
+        "wallet-transactions-lookup"
+      ],
+      "expect": [
+        "gas-price-check",
+        "wallet-transactions-lookup"
+      ],
+      "reason": "Returns current Ethereum mainnet safe, standard and fast gas fees in Gwei."
+    },
+    {
+      "q": "ens resolve",
+      "kind": "keyword",
+      "best": "ens-resolve",
+      "alternatives": [
+        "ens-reverse-lookup"
+      ],
+      "expect": [
+        "ens-resolve",
+        "ens-reverse-lookup"
+      ],
+      "reason": "Resolves an ENS .eth or DNS name to its Ethereum address and resolver."
+    },
+    {
+      "q": "defi tvl",
+      "kind": "keyword",
+      "best": "protocol-tvl-lookup",
+      "alternatives": [
+        "protocol-fees-lookup",
+        "stablecoin-flow-check"
+      ],
+      "expect": [
+        "protocol-tvl-lookup",
+        "protocol-fees-lookup",
+        "stablecoin-flow-check"
+      ],
+      "reason": "Looks up a DeFi protocol's total value locked, chain breakdown and audits."
+    },
+    {
+      "q": "stablecoin supply",
+      "kind": "keyword",
+      "best": "stablecoin-flow-check",
+      "alternatives": [
+        "protocol-tvl-lookup"
+      ],
+      "expect": [
+        "stablecoin-flow-check",
+        "protocol-tvl-lookup"
+      ],
+      "reason": "Returns reported stablecoin circulation and supply changes by chain or asset."
+    },
+    {
+      "q": "fear greed crypto",
+      "kind": "keyword",
+      "best": "fear-greed-index",
+      "alternatives": [],
+      "expect": [
+        "fear-greed-index"
+      ],
+      "reason": "Fetches the Crypto Fear and Greed Index score, label and 30-day history."
+    },
+    {
+      "q": "solana address",
+      "kind": "keyword",
+      "best": "solana-address-validate",
+      "alternatives": [
+        "eth-address-validate",
+        "bitcoin-address-validate"
+      ],
+      "expect": [
+        "solana-address-validate",
+        "eth-address-validate",
+        "bitcoin-address-validate"
+      ],
+      "reason": "Validates a Solana address's base58 alphabet and 32-byte key length."
+    },
+    {
+      "q": "xrp address",
+      "kind": "keyword",
+      "best": "xrp-address-validate",
+      "alternatives": [
+        "tron-address-validate",
+        "bitcoin-address-validate"
+      ],
+      "expect": [
+        "xrp-address-validate",
+        "tron-address-validate",
+        "bitcoin-address-validate"
+      ],
+      "reason": "Validates classic and X-address XRP Ledger addresses and checksums."
+    },
+    {
+      "q": "tron address",
+      "kind": "keyword",
+      "best": "tron-address-validate",
+      "alternatives": [
+        "eth-address-validate",
+        "xrp-address-validate"
+      ],
+      "expect": [
+        "tron-address-validate",
+        "eth-address-validate",
+        "xrp-address-validate"
+      ],
+      "reason": "Validates a Tron mainnet T-prefix address and Base58Check checksum."
+    },
+    {
+      "q": "mica vasp",
+      "kind": "keyword",
+      "best": "vasp-verify",
+      "alternatives": [
+        "vasp-non-compliant-check"
+      ],
+      "expect": [
+        "vasp-verify",
+        "vasp-non-compliant-check"
+      ],
+      "reason": "Checks ESMA's MiCA register to see if a crypto service provider is authorised."
+    },
+    {
+      "q": "smart contract verified",
+      "kind": "keyword",
+      "best": "contract-verify-check",
+      "alternatives": [
+        "wallet-age-check"
+      ],
+      "expect": [
+        "contract-verify-check",
+        "wallet-age-check"
+      ],
+      "reason": "Checks whether a smart contract has published, verified source code."
+    },
+    {
+      "q": "pubmed",
+      "kind": "keyword",
+      "best": "pubmed-search",
+      "alternatives": [
+        "academic-paper-search",
+        "clinical-trials-search"
+      ],
+      "expect": [
+        "pubmed-search",
+        "academic-paper-search",
+        "clinical-trials-search"
+      ],
+      "reason": "Searches PubMed biomedical literature with field syntax and date filters."
+    },
+    {
+      "q": "arxiv",
+      "kind": "keyword",
+      "best": "arxiv-search",
+      "alternatives": [
+        "academic-paper-search",
+        "paper-details"
+      ],
+      "expect": [
+        "arxiv-search",
+        "academic-paper-search",
+        "paper-details"
+      ],
+      "reason": "Searches arXiv preprints by keyword and category, returning metadata and PDF links."
+    },
+    {
+      "q": "doi lookup",
+      "kind": "keyword",
+      "best": "doi-resolve",
+      "alternatives": [
+        "paper-details",
+        "citation-graph"
+      ],
+      "expect": [
+        "doi-resolve",
+        "paper-details",
+        "citation-graph"
+      ],
+      "reason": "Resolves a DOI to full publication metadata, authors, journal and citation count."
+    },
+    {
+      "q": "citation graph",
+      "kind": "keyword",
+      "best": "citation-graph",
+      "alternatives": [
+        "paper-details",
+        "academic-paper-search"
+      ],
+      "expect": [
+        "citation-graph",
+        "paper-details",
+        "academic-paper-search"
+      ],
+      "reason": "Returns the citing works and references around a scholarly paper."
+    },
+    {
+      "q": "clinical trials",
+      "kind": "keyword",
+      "best": "clinical-trials-search",
+      "alternatives": [
+        "pubmed-search",
+        "fda-safety-search"
+      ],
+      "expect": [
+        "clinical-trials-search",
+        "pubmed-search",
+        "fda-safety-search"
+      ],
+      "reason": "Searches ClinicalTrials.gov for trial phases, status, sponsors and interventions."
+    },
+    {
+      "q": "incoterms fob",
+      "kind": "keyword",
+      "best": "incoterms-explain",
+      "alternatives": [
+        "customs-duty-lookup",
+        "hs-code-lookup"
+      ],
+      "expect": [
+        "incoterms-explain",
+        "customs-duty-lookup",
+        "hs-code-lookup"
+      ],
+      "reason": "Explains Incoterms 2020 rules including seller/buyer duties and risk transfer."
+    },
+    {
+      "q": "dangerous goods un",
+      "kind": "keyword",
+      "best": "dangerous-goods-classify",
+      "alternatives": [
+        "hs-code-lookup"
+      ],
+      "expect": [
+        "dangerous-goods-classify",
+        "hs-code-lookup"
+      ],
+      "reason": "Looks up UN number hazard class, packing group and required transport labels."
+    },
+    {
+      "q": "un locode port",
+      "kind": "keyword",
+      "best": "port-lookup",
+      "alternatives": [
+        "container-track",
+        "iso-country-lookup"
+      ],
+      "expect": [
+        "port-lookup",
+        "container-track",
+        "iso-country-lookup"
+      ],
+      "reason": "Looks up a seaport by name or UN/LOCODE with coordinates and time zone."
+    },
+    {
+      "q": "barcode ean",
+      "kind": "keyword",
+      "best": "barcode-lookup",
+      "alternatives": [
+        "isbn-validate"
+      ],
+      "expect": [
+        "barcode-lookup",
+        "isbn-validate"
+      ],
+      "reason": "Looks up product name, brand and nutrition details from a UPC or EAN barcode."
+    },
+    {
+      "q": "isbn 13",
+      "kind": "keyword",
+      "best": "isbn-validate",
+      "alternatives": [
+        "barcode-lookup"
+      ],
+      "expect": [
+        "isbn-validate",
+        "barcode-lookup"
+      ],
+      "reason": "Validates ISBN-10 or ISBN-13 checksums and converts ISBN-10 to ISBN-13."
+    },
+    {
+      "q": "scanned pdf ocr",
+      "kind": "keyword",
+      "best": "document-ocr",
+      "alternatives": [
+        "image-to-text",
+        "pdf-extract"
+      ],
+      "expect": [
+        "document-ocr",
+        "image-to-text",
+        "pdf-extract"
+      ],
+      "reason": "Runs multi-page OCR on scanned PDFs up to 50 pages and outputs text or searchable PDF."
+    },
+    {
+      "q": "html to pdf",
+      "kind": "keyword",
+      "best": "html-to-pdf",
+      "alternatives": [
+        "screenshot-url",
+        "markdown-to-html"
+      ],
+      "expect": [
+        "html-to-pdf",
+        "screenshot-url",
+        "markdown-to-html"
+      ],
+      "reason": "Renders HTML or a web page into a base64 PDF with custom margins and size."
+    },
+    {
+      "q": "image resize",
+      "kind": "keyword",
+      "best": "image-resize",
+      "alternatives": [
+        "base64-encode-url"
+      ],
+      "expect": [
+        "image-resize",
+        "base64-encode-url"
+      ],
+      "reason": "Resizes, crops and converts PNG, JPEG and WebP images."
+    },
+    {
+      "q": "cv parser",
+      "kind": "keyword",
+      "best": "resume-parse",
+      "alternatives": [
+        "skill-extract",
+        "pdf-extract"
+      ],
+      "expect": [
+        "resume-parse",
+        "skill-extract",
+        "pdf-extract"
+      ],
+      "reason": "Extracts structured contact info, experience, education and skills from a CV."
+    },
+    {
+      "q": "hacker news",
+      "kind": "keyword",
+      "best": "hacker-news-search",
+      "alternatives": [
+        "google-news-search",
+        "brand-mention-search"
+      ],
+      "expect": [
+        "hacker-news-search",
+        "google-news-search",
+        "brand-mention-search"
+      ],
+      "reason": "Searches Hacker News stories and comments by keyword, relevance or date."
+    },
+    {
+      "q": "google news",
+      "kind": "keyword",
+      "best": "google-news-search",
+      "alternatives": [
+        "company-news",
+        "google-search"
+      ],
+      "expect": [
+        "google-news-search",
+        "company-news",
+        "google-search"
+      ],
+      "reason": "Searches Google News by query, country, language and time range."
+    },
+    {
+      "q": "serp people also ask",
+      "kind": "keyword",
+      "best": "serp-related-questions",
+      "alternatives": [
+        "serp-analyze",
+        "google-search"
+      ],
+      "expect": [
+        "serp-related-questions",
+        "serp-analyze",
+        "google-search"
+      ],
+      "reason": "Extracts Google People Also Ask questions and related search queries."
+    },
+    {
+      "q": "backlink check",
+      "kind": "keyword",
+      "best": "backlink-check",
+      "alternatives": [
+        "seo-audit",
+        "keyword-rank-check"
+      ],
+      "expect": [
+        "backlink-check",
+        "seo-audit",
+        "keyword-rank-check"
+      ],
+      "reason": "Finds possible backlinks to a domain from Google search results."
+    },
+    {
+      "q": "npm info",
+      "kind": "keyword",
+      "best": "npm-package-info",
+      "alternatives": [
+        "package-docs",
+        "dependency-audit"
+      ],
+      "expect": [
+        "npm-package-info",
+        "package-docs",
+        "dependency-audit"
+      ],
+      "reason": "Returns an npm package's latest version, dependencies, weekly downloads and licence."
+    },
+    {
+      "q": "pypi package",
+      "kind": "keyword",
+      "best": "pypi-package-info",
+      "alternatives": [
+        "package-docs",
+        "dependency-audit"
+      ],
+      "expect": [
+        "pypi-package-info",
+        "package-docs",
+        "dependency-audit"
+      ],
+      "reason": "Fetches a Python package's version, dependencies, Python support and licence from PyPI."
+    },
+    {
+      "q": "earthquake usgs",
+      "kind": "keyword",
+      "best": "usgs-earthquake-search",
+      "alternatives": [
+        "weather-lookup"
+      ],
+      "expect": [
+        "usgs-earthquake-search",
+        "weather-lookup"
+      ],
+      "reason": "Queries the USGS earthquake catalogue by magnitude, date and location."
+    },
+    {
+      "q": "eur-lex",
+      "kind": "keyword",
+      "best": "eu-regulation-search",
+      "alternatives": [
+        "eu-ai-act-classify",
+        "data-protection-authority-lookup"
+      ],
+      "expect": [
+        "eu-regulation-search",
+        "eu-ai-act-classify",
+        "data-protection-authority-lookup"
+      ],
+      "reason": "Searches EU regulations, directives and decisions with CELEX numbers and EUR-Lex links."
+    },
+    {
+      "q": "amazon seller fees",
+      "kind": "keyword",
+      "best": "marketplace-fee-calculate",
+      "alternatives": [],
+      "expect": [
+        "marketplace-fee-calculate"
+      ],
+      "reason": "Calculates seller fees and net revenue across Amazon, eBay, Etsy and Shopify."
+    },
+    {
+      "q": "UK company lookup",
+      "kind": "country",
+      "best": "uk-company-data",
+      "alternatives": [
+        "uk-companies-house-officers",
+        "company-status-check"
+      ],
+      "expect": [
+        "uk-company-data",
+        "uk-companies-house-officers",
+        "company-status-check"
+      ],
+      "reason": "Looks up UK company details, status, SIC codes and address at Companies House."
+    },
+    {
+      "q": "check german vat",
+      "kind": "country",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate",
+        "german-company-data"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate",
+        "german-company-data"
+      ],
+      "reason": "Validates a German USt-IdNr VAT number live against European registry services."
+    },
+    {
+      "q": "UK company filing history",
+      "kind": "country",
+      "best": "uk-filing-events",
+      "alternatives": [
+        "uk-company-data",
+        "uk-companies-house-officers"
+      ],
+      "expect": [
+        "uk-filing-events",
+        "uk-company-data",
+        "uk-companies-house-officers"
+      ],
+      "reason": "Fetches a UK company's recent Companies House accounts, charges and officer filings."
+    },
+    {
+      "q": "UK persons of significant control",
+      "kind": "country",
+      "best": "beneficial-ownership-lookup",
+      "alternatives": [
+        "uk-company-data",
+        "gleif-l2-ubo-lookup"
+      ],
+      "expect": [
+        "beneficial-ownership-lookup",
+        "uk-company-data",
+        "gleif-l2-ubo-lookup"
+      ],
+      "reason": "Returns reported UK PSC beneficial ownership records from Companies House."
+    },
+    {
+      "q": "UK Gazette insolvency notices",
+      "kind": "country",
+      "best": "uk-gazette-notice-search",
+      "alternatives": [
+        "insolvency-check",
+        "uk-company-data"
+      ],
+      "expect": [
+        "uk-gazette-notice-search",
+        "insolvency-check",
+        "uk-company-data"
+      ],
+      "reason": "Searches official London, Edinburgh and Belfast Gazette insolvency notices."
+    },
+    {
+      "q": "UK charity register lookup",
+      "kind": "country",
+      "best": "charity-lookup-uk",
+      "alternatives": [
+        "uk-company-data"
+      ],
+      "expect": [
+        "charity-lookup-uk",
+        "uk-company-data"
+      ],
+      "reason": "Looks up UK charity registration status, dates, income and spending."
+    },
+    {
+      "q": "UK restaurant food hygiene rating",
+      "kind": "country",
+      "best": "food-safety-rating-uk",
+      "alternatives": [
+        "places-search"
+      ],
+      "expect": [
+        "food-safety-rating-uk",
+        "places-search"
+      ],
+      "reason": "Fetches official Food Standards Agency hygiene ratings for UK businesses."
+    },
+    {
+      "q": "Danish CVR company lookup",
+      "kind": "country",
+      "best": "danish-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "danish-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Looks up Danish companies in the Central Business Register by 8-digit CVR or name."
+    },
+    {
+      "q": "Finnish Y-tunnus company search",
+      "kind": "country",
+      "best": "finnish-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "finnish-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Queries the Finnish Patent and Registration Office (PRH) by business ID or name."
+    },
+    {
+      "q": "Norwegian Brreg bankruptcy check",
+      "kind": "country",
+      "best": "no-bankruptcy-check",
+      "alternatives": [
+        "norwegian-company-data",
+        "company-status-check"
+      ],
+      "expect": [
+        "no-bankruptcy-check",
+        "norwegian-company-data",
+        "company-status-check"
+      ],
+      "reason": "Reads Norwegian Brønnøysund bankruptcy and dissolution flags for a company."
+    },
+    {
+      "q": "Swedish Arbetsförmedlingen job search",
+      "kind": "country",
+      "best": "job-board-search",
+      "alternatives": [
+        "job-posting-analyze"
+      ],
+      "expect": [
+        "job-board-search",
+        "job-posting-analyze"
+      ],
+      "reason": "Searches Swedish job listings directly at Arbetsförmedlingen."
+    },
+    {
+      "q": "Statistics Sweden and Norway official data",
+      "kind": "country",
+      "best": "nordic-statistics",
+      "alternatives": [
+        "eurostat-data",
+        "country-economic-indicators"
+      ],
+      "expect": [
+        "nordic-statistics",
+        "eurostat-data",
+        "country-economic-indicators"
+      ],
+      "reason": "Reads curated national statistics from SCB, SSB and Statistics Finland."
+    },
+    {
+      "q": "French company SIRET lookup",
+      "kind": "country",
+      "best": "french-company-data",
+      "alternatives": [
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "expect": [
+        "french-company-data",
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "reason": "Looks up French companies in SIRENE by SIREN, SIRET or name."
+    },
+    {
+      "q": "French BODACC legal announcements",
+      "kind": "country",
+      "best": "fr-bodacc-lookup",
+      "alternatives": [
+        "french-insolvency-check",
+        "french-company-data"
+      ],
+      "expect": [
+        "fr-bodacc-lookup",
+        "french-insolvency-check",
+        "french-company-data"
+      ],
+      "reason": "Retrieves BODACC registration changes, sales and insolvency notices by SIREN."
+    },
+    {
+      "q": "French company liquidation check",
+      "kind": "country",
+      "best": "french-insolvency-check",
+      "alternatives": [
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "expect": [
+        "french-insolvency-check",
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "reason": "Searches BODACC for French collective insolvency proceedings."
+    },
+    {
+      "q": "Dutch company lookup by NL VAT number",
+      "kind": "country",
+      "best": "dutch-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "dutch-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Dutch company registration details using an NL-format VAT number."
+    },
+    {
+      "q": "Netherlands BAG building address lookup",
+      "kind": "country",
+      "best": "nl-bag-address",
+      "alternatives": [
+        "address-validate",
+        "nl-energy-label"
+      ],
+      "expect": [
+        "nl-bag-address",
+        "address-validate",
+        "nl-energy-label"
+      ],
+      "reason": "Queries the Dutch Kadaster BAG register for construction year, floor area and coordinates."
+    },
+    {
+      "q": "Dutch house energy label EP-Online",
+      "kind": "country",
+      "best": "nl-energy-label",
+      "alternatives": [
+        "nl-bag-address"
+      ],
+      "expect": [
+        "nl-energy-label",
+        "nl-bag-address"
+      ],
+      "reason": "Looks up a Dutch building's official A-to-G energy label and CO2 data."
+    },
+    {
+      "q": "Dutch house price index CBS",
+      "kind": "country",
+      "best": "nl-housing-price-index",
+      "alternatives": [
+        "nl-housing-stats",
+        "nl-woz-value"
+      ],
+      "expect": [
+        "nl-housing-price-index",
+        "nl-housing-stats",
+        "nl-woz-value"
+      ],
+      "reason": "Returns monthly Dutch national house price index and average sale prices."
+    },
+    {
+      "q": "Netherlands municipality housing statistics",
+      "kind": "country",
+      "best": "nl-housing-stats",
+      "alternatives": [
+        "nl-housing-price-index",
+        "nl-woz-value"
+      ],
+      "expect": [
+        "nl-housing-stats",
+        "nl-housing-price-index",
+        "nl-woz-value"
+      ],
+      "reason": "Provides CBS Dutch housing sale prices and stock breakdowns by municipality."
+    },
+    {
+      "q": "Dutch WOZ property value by city",
+      "kind": "country",
+      "best": "nl-woz-value",
+      "alternatives": [
+        "nl-housing-stats",
+        "nl-bag-address"
+      ],
+      "expect": [
+        "nl-woz-value",
+        "nl-housing-stats",
+        "nl-bag-address"
+      ],
+      "reason": "Retrieves average CBS WOZ property values and yearly trends per Dutch municipality."
+    },
+    {
+      "q": "Belgian KBO enterprise number lookup",
+      "kind": "country",
+      "best": "belgian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "belgian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Belgian companies by enterprise number, VAT number or name."
+    },
+    {
+      "q": "Austrian Firmenbuch company lookup",
+      "kind": "country",
+      "best": "austrian-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "austrian-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Queries Austria's official Firmenbuch for company facts and current officers."
+    },
+    {
+      "q": "Swiss Zefix UID company search",
+      "kind": "country",
+      "best": "swiss-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "swiss-company-data",
+        "company-status-check"
+      ],
+      "reason": "Looks up Swiss companies in the federal Zefix register by UID, EHRA ID or name."
+    },
+    {
+      "q": "Spanish company CIF lookup",
+      "kind": "country",
+      "best": "spanish-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "spanish-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Spanish companies in BORME records by CIF, NIF or name."
+    },
+    {
+      "q": "Italian company Partita IVA lookup",
+      "kind": "country",
+      "best": "italian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "italian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Italian company identity, financials and shareholders by tax or VAT number."
+    },
+    {
+      "q": "Portuguese company NIPC lookup",
+      "kind": "country",
+      "best": "portuguese-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "portuguese-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Portuguese company by NIPC including status, address and industry code."
+    },
+    {
+      "q": "Polish KRS company register",
+      "kind": "country",
+      "best": "polish-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "polish-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Queries Poland's National Court Register (KRS) by 10-digit KRS number or name."
+    },
+    {
+      "q": "Czech ARES company search",
+      "kind": "country",
+      "best": "cz-company-data",
+      "alternatives": [
+        "cz-ico-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "cz-company-data",
+        "cz-ico-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Czech companies in the Ministry of Finance ARES register by IČO or name."
+    },
+    {
+      "q": "Czech unreliable VAT payer check",
+      "kind": "country",
+      "best": "cz-unreliable-vat-payer",
+      "alternatives": [
+        "vat-validate",
+        "cz-company-data"
+      ],
+      "expect": [
+        "cz-unreliable-vat-payer",
+        "vat-validate",
+        "cz-company-data"
+      ],
+      "reason": "Checks a Czech VAT number's unreliable-payer flag and published bank accounts."
+    },
+    {
+      "q": "validate Czech bank account number",
+      "kind": "country",
+      "best": "cz-bank-account-validate",
+      "alternatives": [
+        "iban-validate"
+      ],
+      "expect": [
+        "cz-bank-account-validate",
+        "iban-validate"
+      ],
+      "reason": "Validates Czech domestic bank account prefix and account mod-11 checksums."
+    },
+    {
+      "q": "validate Czech rodne cislo",
+      "kind": "country",
+      "best": "cz-birth-number-validate",
+      "alternatives": [
+        "id-number-validate"
+      ],
+      "expect": [
+        "cz-birth-number-validate",
+        "id-number-validate"
+      ],
+      "reason": "Checks Czech birth number format, embedded birth date, sex and mod-11 checksum."
+    },
+    {
+      "q": "Czech datova schranka ID check",
+      "kind": "country",
+      "best": "cz-datova-schranka-id-validate",
+      "alternatives": [
+        "cz-company-data"
+      ],
+      "expect": [
+        "cz-datova-schranka-id-validate",
+        "cz-company-data"
+      ],
+      "reason": "Validates the 7-character format of a Czech data box identifier."
+    },
+    {
+      "q": "Slovak RPO company lookup",
+      "kind": "country",
+      "best": "slovak-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "slovak-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Looks up Slovak companies in the RPO register including representatives and legal form."
+    },
+    {
+      "q": "Slovenian business register PRS lookup",
+      "kind": "country",
+      "best": "slovenian-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "slovenian-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Queries the Slovenian Business Register (PRS) for registration details and address."
+    },
+    {
+      "q": "Croatian OIB company lookup",
+      "kind": "country",
+      "best": "croatian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "croatian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Croatian company in the Court Register (Sudski registar) by OIB or MBS."
+    },
+    {
+      "q": "Estonian e-Business Register lookup",
+      "kind": "country",
+      "best": "estonian-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "estonian-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Looks up an Estonian company and its legal representatives by 8-digit code or name."
+    },
+    {
+      "q": "Latvian company register search",
+      "kind": "country",
+      "best": "latvian-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "latvian-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Returns Latvian company identity, status, address and current officers."
+    },
+    {
+      "q": "Greek GEMI company lookup",
+      "kind": "country",
+      "best": "greek-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "greek-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Greek company in GEMI by registry number or tax ID."
+    },
+    {
+      "q": "Bulgarian EIK company lookup",
+      "kind": "country",
+      "best": "bulgarian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "bulgarian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Bulgarian company registration details by UIC or EIK."
+    },
+    {
+      "q": "Romanian CUI company data",
+      "kind": "country",
+      "best": "romanian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "romanian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Romanian company details using supported VAT or CUI formats."
+    },
+    {
+      "q": "Hungarian company lookup by HU VAT",
+      "kind": "country",
+      "best": "hungarian-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "hungarian-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Hungarian company registration details by HU-format VAT number."
+    },
+    {
+      "q": "Luxembourg company lookup by LU VAT",
+      "kind": "country",
+      "best": "luxembourgish-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "luxembourgish-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Luxembourgish company identity using an LU-format VAT number."
+    },
+    {
+      "q": "Malta company lookup by MT VAT",
+      "kind": "country",
+      "best": "maltese-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "maltese-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up Maltese company registration details by MT-format VAT number."
+    },
+    {
+      "q": "Cyprus DRCOR company search",
+      "kind": "country",
+      "best": "cypriot-company-data",
+      "alternatives": [
+        "vat-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "cypriot-company-data",
+        "vat-validate",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Cypriot company by VAT or C-prefix company number."
+    },
+    {
+      "q": "US Delaware LLC Secretary of State lookup",
+      "kind": "country",
+      "best": "us-company-data-cobalt",
+      "alternatives": [
+        "us-ein-match",
+        "us-company-data"
+      ],
+      "expect": [
+        "us-company-data-cobalt",
+        "us-ein-match",
+        "us-company-data"
+      ],
+      "reason": "Queries US state Secretary of State records for private company registration and officers."
+    },
+    {
+      "q": "US company EIN lookup",
+      "kind": "country",
+      "best": "us-ein-match",
+      "alternatives": [
+        "us-company-data-cobalt",
+        "tax-id-validate"
+      ],
+      "expect": [
+        "us-ein-match",
+        "us-company-data-cobalt",
+        "tax-id-validate"
+      ],
+      "reason": "Matches a US business by Employer Identification Number (EIN) or name."
+    },
+    {
+      "q": "US public company SEC EDGAR lookup",
+      "kind": "country",
+      "best": "us-company-data",
+      "alternatives": [
+        "sec-edgar-filings",
+        "company-fundamentals"
+      ],
+      "expect": [
+        "us-company-data",
+        "sec-edgar-filings",
+        "company-fundamentals"
+      ],
+      "reason": "Looks up a US listed company in SEC EDGAR by CIK, ticker or name."
+    },
+    {
+      "q": "search US SEC filings by form and date",
+      "kind": "country",
+      "best": "us-sec-filings-extended",
+      "alternatives": [
+        "sec-edgar-filings",
+        "sec-filing-events"
+      ],
+      "expect": [
+        "us-sec-filings-extended",
+        "sec-edgar-filings",
+        "sec-filing-events"
+      ],
+      "reason": "Searches SEC EDGAR filings with optional filing type and date range filters."
+    },
+    {
+      "q": "US FDA drug and food recalls",
+      "kind": "country",
+      "best": "fda-safety-search",
+      "alternatives": [
+        "us-product-recall-search"
+      ],
+      "expect": [
+        "fda-safety-search",
+        "us-product-recall-search"
+      ],
+      "reason": "Searches official US FDA recall reports for drugs, devices and food."
+    },
+    {
+      "q": "US CPSC consumer product recalls",
+      "kind": "country",
+      "best": "us-product-recall-search",
+      "alternatives": [
+        "fda-safety-search"
+      ],
+      "expect": [
+        "us-product-recall-search",
+        "fda-safety-search"
+      ],
+      "reason": "Searches US Consumer Product Safety Commission recalls by product or manufacturer."
+    },
+    {
+      "q": "Canadian federal corporation lookup",
+      "kind": "country",
+      "best": "canadian-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "canadian-company-data",
+        "company-status-check"
+      ],
+      "reason": "Looks up Canadian federal corporations at Corporations Canada by number or name."
+    },
+    {
+      "q": "Brazil CNPJ company search",
+      "kind": "country",
+      "best": "brazilian-company-data",
+      "alternatives": [
+        "tax-id-validate",
+        "company-status-check"
+      ],
+      "expect": [
+        "brazilian-company-data",
+        "tax-id-validate",
+        "company-status-check"
+      ],
+      "reason": "Queries Brazil's Receita Federal CNPJ register by 14-digit CNPJ."
+    },
+    {
+      "q": "Singapore ACRA UEN company lookup",
+      "kind": "country",
+      "best": "singapore-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "singapore-company-data",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Singapore entity in ACRA open data by UEN or name."
+    },
+    {
+      "q": "Japanese company National Tax Agency lookup",
+      "kind": "country",
+      "best": "japanese-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "japanese-company-data",
+        "company-status-check"
+      ],
+      "reason": "Looks up a Japanese company in the National Tax Agency corporate register."
+    },
+    {
+      "q": "Australian ABN GST status check",
+      "kind": "country",
+      "best": "au-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "au-company-data",
+        "company-status-check"
+      ],
+      "reason": "Queries the Australian Business Register by 11-digit ABN including GST status."
+    },
+    {
+      "q": "Irish CRO company status check",
+      "kind": "country",
+      "best": "irish-company-data",
+      "alternatives": [
+        "company-status-check",
+        "vat-validate"
+      ],
+      "expect": [
+        "irish-company-data",
+        "company-status-check",
+        "vat-validate"
+      ],
+      "reason": "Looks up an Irish company's status, address and filing dates at the CRO."
+    },
+    {
+      "q": "EU data protection authority for Germany",
+      "kind": "country",
+      "best": "data-protection-authority-lookup",
+      "alternatives": [
+        "gdpr-website-check",
+        "eu-regulation-search"
+      ],
+      "expect": [
+        "data-protection-authority-lookup",
+        "gdpr-website-check",
+        "eu-regulation-search"
+      ],
+      "reason": "Finds the official GDPR data protection authority and complaint portal for any EU/EEA state."
+    },
+    {
+      "q": "EU customs duty rate from China",
+      "kind": "country",
+      "best": "customs-duty-lookup",
+      "alternatives": [
+        "hs-code-lookup",
+        "eori-validate"
+      ],
+      "expect": [
+        "customs-duty-lookup",
+        "hs-code-lookup",
+        "eori-validate"
+      ],
+      "reason": "Looks up EU import duty rates, preferential tariffs and anti-dumping status by HS code."
+    },
+    {
+      "q": "EU AI Act risk tier check",
+      "kind": "country",
+      "best": "eu-ai-act-classify",
+      "alternatives": [
+        "eu-regulation-search"
+      ],
+      "expect": [
+        "eu-ai-act-classify",
+        "eu-regulation-search"
+      ],
+      "reason": "Classifies an AI system's risk tier under EU AI Act Articles 5, 6, 50 and Annex III."
+    },
+    {
+      "q": "Eurostat inflation and employment data",
+      "kind": "country",
+      "best": "eurostat-data",
+      "alternatives": [
+        "country-economic-indicators",
+        "nordic-statistics"
+      ],
+      "expect": [
+        "eurostat-data",
+        "country-economic-indicators",
+        "nordic-statistics"
+      ],
+      "reason": "Queries curated Eurostat datasets across EU, EFTA and candidate countries."
+    },
+    {
+      "q": "EU work permit rules for Indian citizen in Sweden",
+      "kind": "country",
+      "best": "work-permit-requirements",
+      "alternatives": [
+        "iso-country-lookup"
+      ],
+      "expect": [
+        "work-permit-requirements",
+        "iso-country-lookup"
+      ],
+      "reason": "Checks work permit requirements by nationality and destination across EU/Schengen/Nordics."
+    },
+    {
+      "q": "corporate tax rate in Ireland",
+      "kind": "country",
+      "best": "country-tax-rates",
+      "alternatives": [
+        "vat-rate-lookup",
+        "financial-year-dates"
+      ],
+      "expect": [
+        "country-tax-rates",
+        "vat-rate-lookup",
+        "financial-year-dates"
+      ],
+      "reason": "Returns reference corporate, VAT and personal income tax rates for a country."
+    },
+    {
+      "q": "fiscal year end dates in Japan",
+      "kind": "country",
+      "best": "financial-year-dates",
+      "alternatives": [
+        "country-tax-rates"
+      ],
+      "expect": [
+        "financial-year-dates",
+        "country-tax-rates"
+      ],
+      "reason": "Looks up reference financial-year dates and tax/VAT filing deadlines by country."
+    },
+    {
+      "q": "Japan export and import trade statistics",
+      "kind": "country",
+      "best": "country-trade-data",
+      "alternatives": [
+        "country-economic-indicators"
+      ],
+      "expect": [
+        "country-trade-data",
+        "country-economic-indicators"
+      ],
+      "reason": "Returns World Bank trade totals, top products and partner estimates for a country."
+    },
+    {
+      "q": "is Switzerland in the EU and Schengen",
+      "kind": "country",
+      "best": "iso-country-lookup",
+      "alternatives": [
+        "work-permit-requirements"
+      ],
+      "expect": [
+        "iso-country-lookup",
+        "work-permit-requirements"
+      ],
+      "reason": "Looks up ISO codes, capital, currency, and EU, Schengen and eurozone membership."
+    },
+    {
+      "q": "UK confirmation of payee bank account check",
+      "kind": "country",
+      "best": "uk-cop-check",
+      "alternatives": [
+        "iban-validate",
+        "bank-bic-lookup"
+      ],
+      "expect": [
+        "uk-cop-check",
+        "iban-validate",
+        "bank-bic-lookup"
+      ],
+      "reason": "Compares a payee name against the recorded UK bank account name via Confirmation of Payee."
+    },
+    {
+      "q": "Spanish VAT rate for books and food",
+      "kind": "country",
+      "best": "vat-rate-lookup",
+      "alternatives": [
+        "country-tax-rates"
+      ],
+      "expect": [
+        "vat-rate-lookup",
+        "country-tax-rates"
+      ],
+      "reason": "Returns EU/EEA standard, reduced and category-specific VAT rates."
+    },
+    {
+      "q": "employer social contributions cost in France",
+      "kind": "country",
+      "best": "employment-cost-estimate",
+      "alternatives": [
+        "country-tax-rates"
+      ],
+      "expect": [
+        "employment-cost-estimate",
+        "country-tax-rates"
+      ],
+      "reason": "Estimates total employer cost, social charges and net salary across 20+ countries."
+    },
+    {
+      "q": "Norwegian KID payment reference number",
+      "kind": "country",
+      "best": "payment-reference-generate",
+      "alternatives": [
+        "iban-validate"
+      ],
+      "expect": [
+        "payment-reference-generate",
+        "iban-validate"
+      ],
+      "reason": "Generates valid check-digit Norwegian KID, Swedish OCR, Finnish and ISO RF references."
+    },
+    {
+      "q": "check if a supplier is still active in its official registry before paying them",
+      "kind": "natural",
+      "best": "company-status-check",
+      "alternatives": [
+        "invoice-counterparty-check"
+      ],
+      "expect": [
+        "company-status-check",
+        "invoice-counterparty-check"
+      ],
+      "reason": "Checks whether a company is registered and active in its official registry with insolvency notices."
+    },
+    {
+      "q": "my AP agent needs to verify a vendor tax ID, company status and sanctions before releasing an invoice payment",
+      "kind": "natural",
+      "best": "invoice-counterparty-check",
+      "alternatives": [
+        "company-status-check",
+        "sanctions-check"
+      ],
+      "expect": [
+        "invoice-counterparty-check",
+        "company-status-check",
+        "sanctions-check"
+      ],
+      "reason": "Runs combined supplier tax ID, official company status and sanctions screening for invoice payments."
+    },
+    {
+      "q": "resolve an ISIN or BIC code to its official GLEIF legal entity",
+      "kind": "natural",
+      "best": "entity-resolve",
+      "alternatives": [
+        "lei-lookup",
+        "bank-bic-lookup"
+      ],
+      "expect": [
+        "entity-resolve",
+        "lei-lookup",
+        "bank-bic-lookup"
+      ],
+      "reason": "Resolves LEI, ISIN, BIC, VAT or registry numbers to a canonical GLEIF entity."
+    },
+    {
+      "q": "find all subsidiary companies owned by this parent LEI",
+      "kind": "natural",
+      "best": "gleif-l2-children-lookup",
+      "alternatives": [
+        "gleif-l2-ubo-lookup",
+        "lei-lookup"
+      ],
+      "expect": [
+        "gleif-l2-children-lookup",
+        "gleif-l2-ubo-lookup",
+        "lei-lookup"
+      ],
+      "reason": "Lists direct and ultimate child entities for an LEI in GLEIF."
+    },
+    {
+      "q": "who is the ultimate parent holding company for this LEI",
+      "kind": "natural",
+      "best": "gleif-l2-ubo-lookup",
+      "alternatives": [
+        "beneficial-ownership-lookup",
+        "lei-lookup"
+      ],
+      "expect": [
+        "gleif-l2-ubo-lookup",
+        "beneficial-ownership-lookup",
+        "lei-lookup"
+      ],
+      "reason": "Finds direct and ultimate parent entities in GLEIF including reporting exceptions."
+    },
+    {
+      "q": "get an overall AML risk score from 0 to 100 combining sanctions, PEP and country risk",
+      "kind": "natural",
+      "best": "aml-risk-score",
+      "alternatives": [
+        "sanctions-check",
+        "pep-check"
+      ],
+      "expect": [
+        "aml-risk-score",
+        "sanctions-check",
+        "pep-check"
+      ],
+      "reason": "Combines sanctions, PEP and jurisdiction risk into a single 0-100 AML score."
+    },
+    {
+      "q": "write a plain English risk summary from our KYB and invoice check results for a non-technical reviewer",
+      "kind": "natural",
+      "best": "risk-narrative-generate",
+      "alternatives": [
+        "summarize"
+      ],
+      "expect": [
+        "risk-narrative-generate",
+        "summarize"
+      ],
+      "reason": "Generates a plain-language risk narrative directly from company or invoice check outputs."
+    },
+    {
+      "q": "check if two slightly different company names like Acme Ltd and ACME Limited refer to the same business",
+      "kind": "natural",
+      "best": "company-name-match",
+      "alternatives": [
+        "deduplicate",
+        "entity-resolve"
+      ],
+      "expect": [
+        "company-name-match",
+        "deduplicate",
+        "entity-resolve"
+      ],
+      "reason": "Normalises legal suffixes and spelling variants to score company name similarity."
+    },
+    {
+      "q": "figure out which country and register format an unknown company ID number belongs to",
+      "kind": "natural",
+      "best": "company-id-detect",
+      "alternatives": [
+        "id-number-validate",
+        "tax-id-validate"
+      ],
+      "expect": [
+        "company-id-detect",
+        "id-number-validate",
+        "tax-id-validate"
+      ],
+      "reason": "Identifies candidate countries and registration number types from an ID's format."
+    },
+    {
+      "q": "classify a company into SIC, NAICS and NACE industry codes from its website or description",
+      "kind": "natural",
+      "best": "company-industry-classify",
+      "alternatives": [
+        "company-enrich",
+        "classify-text"
+      ],
+      "expect": [
+        "company-industry-classify",
+        "company-enrich",
+        "classify-text"
+      ],
+      "reason": "Maps a company's name, description or site to SIC, NAICS and NACE codes."
+    },
+    {
+      "q": "enrich a company profile with industry, headcount estimate, headquarters and social links from its domain",
+      "kind": "natural",
+      "best": "company-enrich",
+      "alternatives": [
+        "domain-contact-extract",
+        "company-tech-stack"
+      ],
+      "expect": [
+        "company-enrich",
+        "domain-contact-extract",
+        "company-tech-stack"
+      ],
+      "reason": "Builds a structured company profile from a domain, email or name."
+    },
+    {
+      "q": "find recent news articles and sentiment about a company we are evaluating",
+      "kind": "natural",
+      "best": "company-news",
+      "alternatives": [
+        "adverse-media-check",
+        "google-news-search"
+      ],
+      "expect": [
+        "company-news",
+        "adverse-media-check",
+        "google-news-search"
+      ],
+      "reason": "Searches news about a company with headlines, sources, dates and sentiment."
+    },
+    {
+      "q": "check whether a company's domain has appeared in any known data breaches",
+      "kind": "natural",
+      "best": "breach-exposure-check",
+      "alternatives": [
+        "domain-reputation"
+      ],
+      "expect": [
+        "breach-exposure-check",
+        "domain-reputation"
+      ],
+      "reason": "Reports historical domain breaches with dates, account counts and exposed data types."
+    },
+    {
+      "q": "verify that the arithmetic, VAT math and EU legal fields on this invoice are right",
+      "kind": "natural",
+      "best": "invoice-validate",
+      "alternatives": [
+        "invoice-extract",
+        "vat-format-validate"
+      ],
+      "expect": [
+        "invoice-validate",
+        "invoice-extract",
+        "vat-format-validate"
+      ],
+      "reason": "Checks invoice line-item arithmetic, tax calculations, VAT format and EU rules."
+    },
+    {
+      "q": "check a VAT number format offline without calling VIES",
+      "kind": "natural",
+      "best": "vat-format-validate",
+      "alternatives": [
+        "vat-validate",
+        "tax-id-validate"
+      ],
+      "expect": [
+        "vat-format-validate",
+        "vat-validate",
+        "tax-id-validate"
+      ],
+      "reason": "Checks European VAT number patterns offline without live registry lookups."
+    },
+    {
+      "q": "check if a tax ID matches the expected format for a country",
+      "kind": "natural",
+      "best": "tax-id-validate",
+      "alternatives": [
+        "vat-format-validate",
+        "id-number-validate"
+      ],
+      "expect": [
+        "tax-id-validate",
+        "vat-format-validate",
+        "id-number-validate"
+      ],
+      "reason": "Validates tax identification number patterns and normalises input across supported countries."
+    },
+    {
+      "q": "validate a national personal ID number format and checksum",
+      "kind": "natural",
+      "best": "id-number-validate",
+      "alternatives": [
+        "cz-birth-number-validate",
+        "tax-id-validate"
+      ],
+      "expect": [
+        "id-number-validate",
+        "cz-birth-number-validate",
+        "tax-id-validate"
+      ],
+      "reason": "Checks national ID formats and checksums for supported countries."
+    },
+    {
+      "q": "check if a customer's date of birth means they are at least 18 years old",
+      "kind": "natural",
+      "best": "age-verify",
+      "alternatives": [
+        "date-parse"
+      ],
+      "expect": [
+        "age-verify",
+        "date-parse"
+      ],
+      "reason": "Computes exact age against a minimum threshold and days remaining if underage."
+    },
+    {
+      "q": "map a numeric credit score to a standard risk band and percentile",
+      "kind": "natural",
+      "best": "credit-score-band",
+      "alternatives": [
+        "aml-risk-score"
+      ],
+      "expect": [
+        "credit-score-band",
+        "aml-risk-score"
+      ],
+      "reason": "Maps a supplied credit score to its risk band and estimated percentile."
+    },
+    {
+      "q": "get daily historical USD to EUR exchange rates for the last 90 days",
+      "kind": "natural",
+      "best": "forex-history",
+      "alternatives": [
+        "exchange-rate",
+        "currency-convert"
+      ],
+      "expect": [
+        "forex-history",
+        "exchange-rate",
+        "currency-convert"
+      ],
+      "reason": "Returns daily exchange rate history with average, high, low and change over a period."
+    },
+    {
+      "q": "find the stock ticker symbol and exchange for Novo Nordisk",
+      "kind": "natural",
+      "best": "ticker-lookup",
+      "alternatives": [
+        "stock-quote"
+      ],
+      "expect": [
+        "ticker-lookup",
+        "stock-quote"
+      ],
+      "reason": "Looks up a company's ticker symbol, exchange and security type by name."
+    },
+    {
+      "q": "validate a list of 80 email addresses at once and flag disposable domains",
+      "kind": "natural",
+      "best": "email-validate-bulk",
+      "alternatives": [
+        "email-validate",
+        "email-reputation-score"
+      ],
+      "expect": [
+        "email-validate-bulk",
+        "email-validate",
+        "email-reputation-score"
+      ],
+      "reason": "Validates up to 100 email addresses in one call for syntax, MX, disposable and role flags."
+    },
+    {
+      "q": "score a domain's email deliverability and check if it's on any spam blocklists",
+      "kind": "natural",
+      "best": "email-deliverability-check",
+      "alternatives": [
+        "email-auth-check",
+        "mx-lookup"
+      ],
+      "expect": [
+        "email-deliverability-check",
+        "email-auth-check",
+        "mx-lookup"
+      ],
+      "reason": "Scores domain email deliverability 0-100 using SPF, DKIM, DMARC, MX and blocklists."
+    },
+    {
+      "q": "how risky is this signup email address based on domain age and disposable providers",
+      "kind": "natural",
+      "best": "email-reputation-score",
+      "alternatives": [
+        "email-validate",
+        "domain-age-check"
+      ],
+      "expect": [
+        "email-reputation-score",
+        "email-validate",
+        "domain-age-check"
+      ],
+      "reason": "Scores an email address 0-100 for risk using domain age, mail setup and disposable lists."
+    },
+    {
+      "q": "figure out whether a company uses first.last or first@company.com email format",
+      "kind": "natural",
+      "best": "email-pattern-discover",
+      "alternatives": [
+        "domain-contact-extract"
+      ],
+      "expect": [
+        "email-pattern-discover",
+        "domain-contact-extract"
+      ],
+      "reason": "Infers likely corporate email patterns from domain mail settings and published addresses."
+    },
+    {
+      "q": "pull published contact emails, phone numbers and social links off a company website",
+      "kind": "natural",
+      "best": "domain-contact-extract",
+      "alternatives": [
+        "company-enrich",
+        "link-extract"
+      ],
+      "expect": [
+        "domain-contact-extract",
+        "company-enrich",
+        "link-extract"
+      ],
+      "reason": "Extracts published role emails, phones, postal address and social profiles from a site."
+    },
+    {
+      "q": "tell me if this phone number is mobile or landline and whether it can receive SMS",
+      "kind": "natural",
+      "best": "phone-type-detect",
+      "alternatives": [
+        "phone-validate",
+        "phone-normalize"
+      ],
+      "expect": [
+        "phone-type-detect",
+        "phone-validate",
+        "phone-normalize"
+      ],
+      "reason": "Infers phone line type and SMS capability from numbering-plan data."
+    },
+    {
+      "q": "clean up messy international phone numbers into strict E.164 format",
+      "kind": "natural",
+      "best": "phone-normalize",
+      "alternatives": [
+        "phone-validate"
+      ],
+      "expect": [
+        "phone-normalize",
+        "phone-validate"
+      ],
+      "reason": "Normalises phone numbers to E.164 and detects country and line type."
+    },
+    {
+      "q": "split a single-line street address string into street, city, postal code and country",
+      "kind": "natural",
+      "best": "address-parse",
+      "alternatives": [
+        "address-validate",
+        "address-geocode"
+      ],
+      "expect": [
+        "address-parse",
+        "address-validate",
+        "address-geocode"
+      ],
+      "reason": "Parses a free-text postal address into structured components."
+    },
+    {
+      "q": "turn a street address into latitude and longitude coordinates",
+      "kind": "natural",
+      "best": "address-geocode",
+      "alternatives": [
+        "address-validate",
+        "postal-code-lookup"
+      ],
+      "expect": [
+        "address-geocode",
+        "address-validate",
+        "postal-code-lookup"
+      ],
+      "reason": "Geocodes an address into latitude, longitude and bounding box using OpenStreetMap."
+    },
+    {
+      "q": "find which city and region a postal code belongs to",
+      "kind": "natural",
+      "best": "postal-code-lookup",
+      "alternatives": [
+        "address-geocode"
+      ],
+      "expect": [
+        "postal-code-lookup",
+        "address-geocode"
+      ],
+      "reason": "Looks up city, region and approximate coordinates for postal codes across 60+ countries."
+    },
+    {
+      "q": "find restaurants and cafes near a latitude and longitude coordinate",
+      "kind": "natural",
+      "best": "places-search",
+      "alternatives": [
+        "address-geocode"
+      ],
+      "expect": [
+        "places-search",
+        "address-geocode"
+      ],
+      "reason": "Searches nearby businesses and places around coordinates using Overture Maps data."
+    },
+    {
+      "q": "break a person's full name with titles like Dr. Jane M. Doe Jr. into first and last name",
+      "kind": "natural",
+      "best": "name-parse",
+      "alternatives": [
+        "pii-redact"
+      ],
+      "expect": [
+        "name-parse",
+        "pii-redact"
+      ],
+      "reason": "Splits a full name into title, first, middle, last, suffix and nickname fields."
+    },
+    {
+      "q": "normalize weird date strings like 4. mars 2025 or 2025-W14 into ISO 8601",
+      "kind": "natural",
+      "best": "date-parse",
+      "alternatives": [
+        "business-day-check"
+      ],
+      "expect": [
+        "date-parse",
+        "business-day-check"
+      ],
+      "reason": "Parses ambiguous and localized dates into ISO 8601 and flags ambiguous inputs."
+    },
+    {
+      "q": "check if next Friday is a working day in Sweden and give me the next business day if not",
+      "kind": "natural",
+      "best": "business-day-check",
+      "alternatives": [
+        "public-holiday-lookup",
+        "holiday-calendar"
+      ],
+      "expect": [
+        "business-day-check",
+        "public-holiday-lookup",
+        "holiday-calendar"
+      ],
+      "reason": "Checks weekends and public holidays to confirm business days and return the next one."
+    },
+    {
+      "q": "find a fair meeting slot for team members in Stockholm, San Francisco and Singapore",
+      "kind": "natural",
+      "best": "timezone-meeting-find",
+      "alternatives": [
+        "timezone-lookup"
+      ],
+      "expect": [
+        "timezone-meeting-find",
+        "timezone-lookup"
+      ],
+      "reason": "Ranks the fairest meeting times across multiple time zones with local times."
+    },
+    {
+      "q": "convert miles per hour to kilometers per hour or pounds to kilograms",
+      "kind": "natural",
+      "best": "unit-convert",
+      "alternatives": [],
+      "expect": [
+        "unit-convert"
+      ],
+      "reason": "Converts length, weight, volume, temperature, area, speed and data size units."
+    },
+    {
+      "q": "take a full-page PNG screenshot of a JavaScript web app and dismiss cookie popups",
+      "kind": "natural",
+      "best": "screenshot-url",
+      "alternatives": [
+        "html-to-pdf"
+      ],
+      "expect": [
+        "screenshot-url",
+        "html-to-pdf"
+      ],
+      "reason": "Captures full-page or viewport screenshots while handling cookie banners and SPAs."
+    },
+    {
+      "q": "scrape a web page into my custom JSON schema using a headless browser",
+      "kind": "natural",
+      "best": "structured-scrape",
+      "alternatives": [
+        "web-extract",
+        "url-to-markdown"
+      ],
+      "expect": [
+        "structured-scrape",
+        "web-extract",
+        "url-to-markdown"
+      ],
+      "reason": "Renders a page and uses AI to map content directly into a caller-defined JSON schema."
+    },
+    {
+      "q": "extract all outbound and internal links with their anchor text from an HTML page",
+      "kind": "natural",
+      "best": "link-extract",
+      "alternatives": [
+        "sitemap-parse",
+        "meta-extract"
+      ],
+      "expect": [
+        "link-extract",
+        "sitemap-parse",
+        "meta-extract"
+      ],
+      "reason": "Lists links from a page's initial HTML along with anchor text and rel attributes."
+    },
+    {
+      "q": "fetch a remote PDF or image URL and return it as a base64 data URI",
+      "kind": "natural",
+      "best": "base64-encode-url",
+      "alternatives": [
+        "image-resize"
+      ],
+      "expect": [
+        "base64-encode-url",
+        "image-resize"
+      ],
+      "reason": "Downloads a file from a URL and returns base64, content type and a ready data URI."
+    },
+    {
+      "q": "convert a Markdown report into clean styled HTML with inline CSS for email",
+      "kind": "natural",
+      "best": "markdown-to-html",
+      "alternatives": [
+        "html-to-pdf"
+      ],
+      "expect": [
+        "markdown-to-html",
+        "html-to-pdf"
+      ],
+      "reason": "Renders Markdown into themed HTML with inline CSS in light, dark or plain style."
+    },
+    {
+      "q": "pull plan names, monthly prices, free trials and features from a SaaS pricing page",
+      "kind": "natural",
+      "best": "pricing-page-extract",
+      "alternatives": [
+        "competitor-compare",
+        "structured-scrape"
+      ],
+      "expect": [
+        "pricing-page-extract",
+        "competitor-compare",
+        "structured-scrape"
+      ],
+      "reason": "Extracts structured SaaS pricing tiers, billing intervals, features and trials."
+    },
+    {
+      "q": "compare two competitors' websites side by side on positioning, audience and pricing",
+      "kind": "natural",
+      "best": "competitor-compare",
+      "alternatives": [
+        "pricing-page-extract",
+        "landing-page-roast"
+      ],
+      "expect": [
+        "competitor-compare",
+        "pricing-page-extract",
+        "landing-page-roast"
+      ],
+      "reason": "Compares two companies' websites across positioning, pricing model, features and trust."
+    },
+    {
+      "q": "critique our startup landing page headline, CTA and value proposition with concrete fixes",
+      "kind": "natural",
+      "best": "landing-page-roast",
+      "alternatives": [
+        "seo-audit",
+        "competitor-compare"
+      ],
+      "expect": [
+        "landing-page-roast",
+        "seo-audit",
+        "competitor-compare"
+      ],
+      "reason": "Scores a landing page and gives actionable critiques on headline, CTA and trust signals."
+    },
+    {
+      "q": "audit a webpage for title tags, canonicals, schema.org markup and broken SEO basics",
+      "kind": "natural",
+      "best": "seo-audit",
+      "alternatives": [
+        "meta-extract",
+        "page-speed-test"
+      ],
+      "expect": [
+        "seo-audit",
+        "meta-extract",
+        "page-speed-test"
+      ],
+      "reason": "Checks SEO essentials including meta tags, headings, canonical, robots, sitemap and schema."
+    },
+    {
+      "q": "check where my domain ranks in Google search results for a target keyword",
+      "kind": "natural",
+      "best": "keyword-rank-check",
+      "alternatives": [
+        "serp-analyze",
+        "google-search"
+      ],
+      "expect": [
+        "keyword-rank-check",
+        "serp-analyze",
+        "google-search"
+      ],
+      "reason": "Finds a domain's ranking position in Google results for a keyword."
+    },
+    {
+      "q": "see what SERP features like featured snippets and People Also Ask show up for a keyword",
+      "kind": "natural",
+      "best": "serp-analyze",
+      "alternatives": [
+        "serp-related-questions",
+        "keyword-rank-check"
+      ],
+      "expect": [
+        "serp-analyze",
+        "serp-related-questions",
+        "keyword-rank-check"
+      ],
+      "reason": "Analyses Google search result pages for organic listings, snippets and SERP features."
+    },
+    {
+      "q": "find everywhere our brand is mentioned across Google with sentiment",
+      "kind": "natural",
+      "best": "brand-mention-search",
+      "alternatives": [
+        "company-news",
+        "google-search"
+      ],
+      "expect": [
+        "brand-mention-search",
+        "company-news",
+        "google-search"
+      ],
+      "reason": "Searches Google for brand mentions with source type, snippet and sentiment."
+    },
+    {
+      "q": "scan a website to see what cookies and tracking scripts it drops before consent",
+      "kind": "natural",
+      "best": "cookie-scan",
+      "alternatives": [
+        "gdpr-website-check",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "cookie-scan",
+        "gdpr-website-check",
+        "privacy-policy-analyze"
+      ],
+      "reason": "Scans a site for cookies, trackers and consent banners sorted by category."
+    },
+    {
+      "q": "grade a website from A to F on GDPR compliance including cookie banners and headers",
+      "kind": "natural",
+      "best": "gdpr-website-check",
+      "alternatives": [
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "gdpr-website-check",
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "reason": "Scans cookies, privacy policy, trackers and security headers for a GDPR A-F grade."
+    },
+    {
+      "q": "read a vendor's privacy policy and tell me what personal data they collect and share with third parties",
+      "kind": "natural",
+      "best": "privacy-policy-analyze",
+      "alternatives": [
+        "terms-of-service-extract",
+        "gdpr-website-check"
+      ],
+      "expect": [
+        "privacy-policy-analyze",
+        "terms-of-service-extract",
+        "gdpr-website-check"
+      ],
+      "reason": "Extracts collected data, purposes, third parties and GDPR/CCPA signals from a privacy policy."
+    },
+    {
+      "q": "extract governing law, arbitration and liability cap clauses from a SaaS terms of service page",
+      "kind": "natural",
+      "best": "terms-of-service-extract",
+      "alternatives": [
+        "contract-extract",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "terms-of-service-extract",
+        "contract-extract",
+        "privacy-policy-analyze"
+      ],
+      "reason": "Pulls governing law, arbitration, termination and liability clauses from Terms of Service."
+    },
+    {
+      "q": "find out how many days a webshop gives for returns and what items are excluded",
+      "kind": "natural",
+      "best": "return-policy-extract",
+      "alternatives": [
+        "terms-of-service-extract"
+      ],
+      "expect": [
+        "return-policy-extract",
+        "terms-of-service-extract"
+      ],
+      "reason": "Extracts return window, conditions, exclusions and return steps from a shop's policy."
+    },
+    {
+      "q": "extract visible customer reviews, ratings and common complaints from a product page",
+      "kind": "natural",
+      "best": "product-reviews-extract",
+      "alternatives": [
+        "sentiment-analyze"
+      ],
+      "expect": [
+        "product-reviews-extract",
+        "sentiment-analyze"
+      ],
+      "reason": "Reads visible reviews from a public product page with ratings, themes and sentiment."
+    },
+    {
+      "q": "estimate how much CO2 a website emits per page view",
+      "kind": "natural",
+      "best": "website-carbon-estimate",
+      "alternatives": [
+        "page-speed-test"
+      ],
+      "expect": [
+        "website-carbon-estimate",
+        "page-speed-test"
+      ],
+      "reason": "Estimates per-view and annual CO2 emissions for a web page with an A-F rating."
+    },
+    {
+      "q": "check how old a domain is to spot freshly registered phishing or fraud sites",
+      "kind": "natural",
+      "best": "domain-age-check",
+      "alternatives": [
+        "whois-lookup",
+        "domain-reputation"
+      ],
+      "expect": [
+        "domain-age-check",
+        "whois-lookup",
+        "domain-reputation"
+      ],
+      "reason": "Calculates a domain's registration date, age in days, registrar and expiry."
+    },
+    {
+      "q": "verify whether a URL actually exists or returns a soft 404 missing page",
+      "kind": "natural",
+      "best": "page-exists",
+      "alternatives": [
+        "url-health-check",
+        "uptime-check"
+      ],
+      "expect": [
+        "page-exists",
+        "url-health-check",
+        "uptime-check"
+      ],
+      "reason": "Distinguishes real page content from 404 and soft-404 missing-page signals."
+    },
+    {
+      "q": "hit an API endpoint and verify it responds 200 with the expected JSON schema",
+      "kind": "natural",
+      "best": "api-health-check",
+      "alternatives": [
+        "uptime-check",
+        "paid-api-preflight"
+      ],
+      "expect": [
+        "api-health-check",
+        "uptime-check",
+        "paid-api-preflight"
+      ],
+      "reason": "Calls an API endpoint and validates its HTTP status and response schema."
+    },
+    {
+      "q": "pull parties, payment terms, obligations and liability caps out of a vendor contract",
+      "kind": "natural",
+      "best": "contract-extract",
+      "alternatives": [
+        "terms-of-service-extract",
+        "pdf-extract"
+      ],
+      "expect": [
+        "contract-extract",
+        "terms-of-service-extract",
+        "pdf-extract"
+      ],
+      "reason": "Extracts key commercial and legal terms from contract text."
+    },
+    {
+      "q": "turn a raw meeting transcript into a clean summary, decisions and action items with owners",
+      "kind": "natural",
+      "best": "meeting-notes-extract",
+      "alternatives": [
+        "summarize"
+      ],
+      "expect": [
+        "meeting-notes-extract",
+        "summarize"
+      ],
+      "reason": "Extracts decisions, action items with owners and follow-ups from a meeting transcript."
+    },
+    {
+      "q": "read a travel receipt and categorize the expense, tax and line items for accounting",
+      "kind": "natural",
+      "best": "receipt-categorize",
+      "alternatives": [
+        "invoice-extract",
+        "image-to-text"
+      ],
+      "expect": [
+        "receipt-categorize",
+        "invoice-extract",
+        "image-to-text"
+      ],
+      "reason": "Extracts receipt totals, tax, supplier and expense category ready for expense reports."
+    },
+    {
+      "q": "summarize a 45-minute YouTube conference talk into key points and timestamps",
+      "kind": "natural",
+      "best": "youtube-summarize",
+      "alternatives": [
+        "summarize"
+      ],
+      "expect": [
+        "youtube-summarize",
+        "summarize"
+      ],
+      "reason": "Summarizes a YouTube video from its transcript with key points, topics and timestamps."
+    },
+    {
+      "q": "pull all technical skills, tools and certifications out of a job posting or resume",
+      "kind": "natural",
+      "best": "skill-extract",
+      "alternatives": [
+        "resume-parse",
+        "job-posting-analyze"
+      ],
+      "expect": [
+        "skill-extract",
+        "resume-parse",
+        "job-posting-analyze"
+      ],
+      "reason": "Extracts and categorises technical, soft, tool, certification and language skills."
+    },
+    {
+      "q": "compare a candidate's skills against a job description to see what's missing",
+      "kind": "natural",
+      "best": "skill-gap-analyze",
+      "alternatives": [
+        "skill-extract",
+        "resume-parse"
+      ],
+      "expect": [
+        "skill-gap-analyze",
+        "skill-extract",
+        "resume-parse"
+      ],
+      "reason": "Fuzzy-matches candidate skills against role requirements and computes a match score."
+    },
+    {
+      "q": "analyze a job listing URL for salary range, remote policy, benefits and red flags",
+      "kind": "natural",
+      "best": "job-posting-analyze",
+      "alternatives": [
+        "skill-extract",
+        "job-board-search"
+      ],
+      "expect": [
+        "job-posting-analyze",
+        "skill-extract",
+        "job-board-search"
+      ],
+      "reason": "Extracts title, skills, salary, remote policy, culture signals and red flags from a job ad."
+    },
+    {
+      "q": "classify incoming support tickets into custom categories with confidence scores",
+      "kind": "natural",
+      "best": "classify-text",
+      "alternatives": [
+        "sentiment-analyze"
+      ],
+      "expect": [
+        "classify-text",
+        "sentiment-analyze"
+      ],
+      "reason": "Sorts text into custom or general categories with confidence scores and keywords."
+    },
+    {
+      "q": "measure whether customer feedback is positive, negative or mixed per topic",
+      "kind": "natural",
+      "best": "sentiment-analyze",
+      "alternatives": [
+        "classify-text",
+        "product-reviews-extract"
+      ],
+      "expect": [
+        "sentiment-analyze",
+        "classify-text",
+        "product-reviews-extract"
+      ],
+      "reason": "Performs overall and aspect-based sentiment analysis with confidence scores."
+    },
+    {
+      "q": "draft a polite follow-up email to a prospect who hasn't replied in a week",
+      "kind": "natural",
+      "best": "email-draft",
+      "alternatives": [
+        "social-post-generate"
+      ],
+      "expect": [
+        "email-draft",
+        "social-post-generate"
+      ],
+      "reason": "Drafts an email with subject line options and body tailored to tone and context."
+    },
+    {
+      "q": "create an SEO-friendly blog post outline with headings and target keywords",
+      "kind": "natural",
+      "best": "blog-post-outline",
+      "alternatives": [
+        "social-post-generate"
+      ],
+      "expect": [
+        "blog-post-outline",
+        "social-post-generate"
+      ],
+      "reason": "Produces blog title options, structured sections, key points and SEO keywords."
+    },
+    {
+      "q": "turn a product launch announcement into a LinkedIn post and an X thread",
+      "kind": "natural",
+      "best": "social-post-generate",
+      "alternatives": [
+        "blog-post-outline"
+      ],
+      "expect": [
+        "social-post-generate",
+        "blog-post-outline"
+      ],
+      "reason": "Generates tailored social posts for LinkedIn, X (with threads) and Instagram."
+    },
+    {
+      "q": "convert a CSV file into a properly typed JSON array automatically detecting the delimiter",
+      "kind": "natural",
+      "best": "csv-to-json",
+      "alternatives": [
+        "csv-clean",
+        "json-to-csv"
+      ],
+      "expect": [
+        "csv-to-json",
+        "csv-clean",
+        "json-to-csv"
+      ],
+      "reason": "Converts CSV to typed JSON while auto-detecting the delimiter."
+    },
+    {
+      "q": "export a JSON array of records to a semicolon-delimited CSV file",
+      "kind": "natural",
+      "best": "json-to-csv",
+      "alternatives": [
+        "flatten-json",
+        "csv-to-json"
+      ],
+      "expect": [
+        "json-to-csv",
+        "flatten-json",
+        "csv-to-json"
+      ],
+      "reason": "Converts a JSON array of objects into CSV using a chosen delimiter."
+    },
+    {
+      "q": "infer the schema, null rates and min/max stats from a sample JSON or CSV dataset",
+      "kind": "natural",
+      "best": "schema-infer",
+      "alternatives": [
+        "data-quality-check",
+        "json-to-typescript"
+      ],
+      "expect": [
+        "schema-infer",
+        "data-quality-check",
+        "json-to-typescript"
+      ],
+      "reason": "Infers column types, nulls, uniqueness and numeric summary statistics."
+    },
+    {
+      "q": "run automated data quality rules over a dataset and flag missing or malformed fields",
+      "kind": "natural",
+      "best": "data-quality-check",
+      "alternatives": [
+        "schema-infer",
+        "csv-clean"
+      ],
+      "expect": [
+        "data-quality-check",
+        "schema-infer",
+        "csv-clean"
+      ],
+      "reason": "Audits a dataset against validation rules or auto-detected issues and scores each field."
+    },
+    {
+      "q": "validate a JSON payload against a JSON Schema and tell me the exact failing paths",
+      "kind": "natural",
+      "best": "json-schema-validate",
+      "alternatives": [
+        "llm-output-validate",
+        "tool-call-validate"
+      ],
+      "expect": [
+        "json-schema-validate",
+        "llm-output-validate",
+        "tool-call-validate"
+      ],
+      "reason": "Validates JSON against JSON Schema and returns path-level errors."
+    },
+    {
+      "q": "check and auto-repair malformed arguments passed to an AI agent tool call",
+      "kind": "natural",
+      "best": "tool-call-validate",
+      "alternatives": [
+        "llm-output-validate",
+        "json-schema-validate"
+      ],
+      "expect": [
+        "tool-call-validate",
+        "llm-output-validate",
+        "json-schema-validate"
+      ],
+      "reason": "Validates tool-call inputs against schema rules and repairs common type mismatches."
+    },
+    {
+      "q": "parse slightly broken LLM JSON output, repair syntax errors and check schema rules in one step",
+      "kind": "natural",
+      "best": "llm-output-validate",
+      "alternatives": [
+        "json-repair",
+        "tool-call-validate"
+      ],
+      "expect": [
+        "llm-output-validate",
+        "json-repair",
+        "tool-call-validate"
+      ],
+      "reason": "Repairs common LLM JSON syntax mistakes and validates against schema rules."
+    },
+    {
+      "q": "select the highest-relevance document chunks that fit within an 8000-token context budget",
+      "kind": "natural",
+      "best": "context-window-optimize",
+      "alternatives": [
+        "prompt-compress",
+        "token-count"
+      ],
+      "expect": [
+        "context-window-optimize",
+        "prompt-compress",
+        "token-count"
+      ],
+      "reason": "Ranks document chunks by relevance and packs the best ones inside a token budget."
+    },
+    {
+      "q": "improve my system prompt so the model follows instructions more reliably",
+      "kind": "natural",
+      "best": "prompt-optimize",
+      "alternatives": [
+        "prompt-compress"
+      ],
+      "expect": [
+        "prompt-optimize",
+        "prompt-compress"
+      ],
+      "reason": "Rewrites a prompt for a chosen goal with change explanations and clarity scores."
+    },
+    {
+      "q": "review a TypeScript file for security bugs, performance bottlenecks and suggested fixes",
+      "kind": "natural",
+      "best": "code-review",
+      "alternatives": [
+        "diff-review",
+        "secret-scan"
+      ],
+      "expect": [
+        "code-review",
+        "diff-review",
+        "secret-scan"
+      ],
+      "reason": "Reviews code with severity levels, line numbers and fix suggestions."
+    },
+    {
+      "q": "review my git diff before I open a pull request to catch bugs and missing tests",
+      "kind": "natural",
+      "best": "diff-review",
+      "alternatives": [
+        "code-review",
+        "pr-description-generate"
+      ],
+      "expect": [
+        "diff-review",
+        "code-review",
+        "pr-description-generate"
+      ],
+      "reason": "Analyses a git diff for bugs, security issues, error handling and test gaps."
+    },
+    {
+      "q": "rewrite a Python utility script into idiomatic Go code",
+      "kind": "natural",
+      "best": "code-convert",
+      "alternatives": [
+        "curl-to-code"
+      ],
+      "expect": [
+        "code-convert",
+        "curl-to-code"
+      ],
+      "reason": "Translates source code idiomatically from one programming language to another."
+    },
+    {
+      "q": "explain what this ugly Node.js stack trace means and how to fix it",
+      "kind": "natural",
+      "best": "error-explain",
+      "alternatives": [
+        "log-parse",
+        "code-review"
+      ],
+      "expect": [
+        "error-explain",
+        "log-parse",
+        "code-review"
+      ],
+      "reason": "Explains an error message or stack trace in plain English with code fixes."
+    },
+    {
+      "q": "explain what a complicated regular expression actually matches piece by piece",
+      "kind": "natural",
+      "best": "regex-explain",
+      "alternatives": [
+        "regex-generate"
+      ],
+      "expect": [
+        "regex-explain",
+        "regex-generate"
+      ],
+      "reason": "Breaks down a regex token by token and optionally tests it on sample strings."
+    },
+    {
+      "q": "explain what a complex PostgreSQL query with multiple joins is doing and where it's slow",
+      "kind": "natural",
+      "best": "sql-explain",
+      "alternatives": [
+        "sql-optimize"
+      ],
+      "expect": [
+        "sql-explain",
+        "sql-optimize"
+      ],
+      "reason": "Explains SQL tables, joins, filters and likely performance bottlenecks in plain English."
+    },
+    {
+      "q": "write a PostgreSQL query from my plain-English question and table schema",
+      "kind": "natural",
+      "best": "sql-generate",
+      "alternatives": [
+        "sql-optimize",
+        "sql-explain"
+      ],
+      "expect": [
+        "sql-generate",
+        "sql-optimize",
+        "sql-explain"
+      ],
+      "reason": "Generates dialect-specific SQL from a natural-language prompt and schema."
+    },
+    {
+      "q": "generate unit test cases covering edge cases and boundary inputs for a function",
+      "kind": "natural",
+      "best": "test-case-generate",
+      "alternatives": [
+        "fake-data-generate"
+      ],
+      "expect": [
+        "test-case-generate",
+        "fake-data-generate"
+      ],
+      "reason": "Produces happy-path, edge-case, boundary and error test cases from a function spec."
+    },
+    {
+      "q": "generate 200 realistic fake customer records with Swedish names matching my schema",
+      "kind": "natural",
+      "best": "fake-data-generate",
+      "alternatives": [
+        "api-mock-response",
+        "secure-random"
+      ],
+      "expect": [
+        "fake-data-generate",
+        "api-mock-response",
+        "secure-random"
+      ],
+      "reason": "Generates up to 1,000 realistic locale-aware mock records for a schema."
+    },
+    {
+      "q": "create a realistic mock JSON API response with status code and headers for frontend testing",
+      "kind": "natural",
+      "best": "api-mock-response",
+      "alternatives": [
+        "webhook-test-payload",
+        "fake-data-generate"
+      ],
+      "expect": [
+        "api-mock-response",
+        "webhook-test-payload",
+        "fake-data-generate"
+      ],
+      "reason": "Returns a schema-compliant mock HTTP response with headers and status code."
+    },
+    {
+      "q": "generate Markdown API reference docs with examples from our OpenAPI specification",
+      "kind": "natural",
+      "best": "api-docs-generate",
+      "alternatives": [
+        "readme-generate",
+        "openapi-validate"
+      ],
+      "expect": [
+        "api-docs-generate",
+        "readme-generate",
+        "openapi-validate"
+      ],
+      "reason": "Writes Markdown API documentation with parameters, examples and error codes from OpenAPI."
+    },
+    {
+      "q": "check our OpenAPI 3.0 YAML file for broken schema references and missing required fields",
+      "kind": "natural",
+      "best": "openapi-validate",
+      "alternatives": [
+        "openapi-generate",
+        "api-docs-generate"
+      ],
+      "expect": [
+        "openapi-validate",
+        "openapi-generate",
+        "api-docs-generate"
+      ],
+      "reason": "Validates OpenAPI 3.x required fields, endpoint definitions and $ref targets."
+    },
+    {
+      "q": "write a clean README.md with installation and usage sections for my open-source library",
+      "kind": "natural",
+      "best": "readme-generate",
+      "alternatives": [
+        "api-docs-generate",
+        "changelog-generate"
+      ],
+      "expect": [
+        "readme-generate",
+        "api-docs-generate",
+        "changelog-generate"
+      ],
+      "reason": "Generates a structured README with install, usage, API and contributing sections."
+    },
+    {
+      "q": "turn our git commit history into a Keep a Changelog formatted changelog",
+      "kind": "natural",
+      "best": "changelog-generate",
+      "alternatives": [
+        "release-notes-generate",
+        "commit-message-generate"
+      ],
+      "expect": [
+        "changelog-generate",
+        "release-notes-generate",
+        "commit-message-generate"
+      ],
+      "reason": "Groups git commits into a formatted Keep a Changelog, semantic or bullet changelog."
+    },
+    {
+      "q": "turn a commit log into customer-facing release notes with Added, Changed and Fixed sections",
+      "kind": "natural",
+      "best": "release-notes-generate",
+      "alternatives": [
+        "changelog-generate"
+      ],
+      "expect": [
+        "release-notes-generate",
+        "changelog-generate"
+      ],
+      "reason": "Writes user-facing release notes grouped into Added, Changed, Fixed and Removed."
+    },
+    {
+      "q": "add Google-style docstrings to all functions in my Python module",
+      "kind": "natural",
+      "best": "docstring-generate",
+      "alternatives": [
+        "jsdoc-generate"
+      ],
+      "expect": [
+        "docstring-generate",
+        "jsdoc-generate"
+      ],
+      "reason": "Adds Google, NumPy or Sphinx docstrings to Python functions and classes."
+    },
+    {
+      "q": "add JSDoc type comments to my TypeScript helper functions",
+      "kind": "natural",
+      "best": "jsdoc-generate",
+      "alternatives": [
+        "docstring-generate"
+      ],
+      "expect": [
+        "jsdoc-generate",
+        "docstring-generate"
+      ],
+      "reason": "Generates JSDoc comments with parameter, return and thrown types for JS/TS."
+    },
+    {
+      "q": "scan my source files for process.env reads and build a documented .env.example template",
+      "kind": "natural",
+      "best": "env-template-generate",
+      "alternatives": [
+        "secret-scan",
+        "gitignore-generate"
+      ],
+      "expect": [
+        "env-template-generate",
+        "secret-scan",
+        "gitignore-generate"
+      ],
+      "reason": "Extracts environment variable references from code and outputs a documented .env template."
+    },
+    {
+      "q": "create a .gitignore file for a Next.js, TypeScript and VS Code repository",
+      "kind": "natural",
+      "best": "gitignore-generate",
+      "alternatives": [
+        "dockerfile-generate"
+      ],
+      "expect": [
+        "gitignore-generate",
+        "dockerfile-generate"
+      ],
+      "reason": "Generates a tailored .gitignore for languages, frameworks and editors."
+    },
+    {
+      "q": "turn a JSON API payload into TypeScript interfaces automatically",
+      "kind": "natural",
+      "best": "json-to-typescript",
+      "alternatives": [
+        "json-to-zod",
+        "schema-infer"
+      ],
+      "expect": [
+        "json-to-typescript",
+        "json-to-zod",
+        "schema-infer"
+      ],
+      "reason": "Generates nested TypeScript interfaces from JSON while detecting dates and UUIDs."
+    },
+    {
+      "q": "convert an HTTP request with auth headers and JSON body into a curl command and fetch snippet",
+      "kind": "natural",
+      "best": "http-to-curl",
+      "alternatives": [
+        "curl-to-code"
+      ],
+      "expect": [
+        "http-to-curl",
+        "curl-to-code"
+      ],
+      "reason": "Formats HTTP request details into curl, fetch and axios code snippets."
+    },
+    {
+      "q": "explain when the cron schedule 0 9 * * 1-5 will run next",
+      "kind": "natural",
+      "best": "cron-explain",
+      "alternatives": [
+        "crontab-generate"
+      ],
+      "expect": [
+        "cron-explain",
+        "crontab-generate"
+      ],
+      "reason": "Explains a cron expression in plain English and lists upcoming run times."
+    },
+    {
+      "q": "audit all packages in my package.json for outdated versions, deprecations and CVEs",
+      "kind": "natural",
+      "best": "dependency-audit",
+      "alternatives": [
+        "cve-lookup",
+        "package-security-audit"
+      ],
+      "expect": [
+        "dependency-audit",
+        "cve-lookup",
+        "package-security-audit"
+      ],
+      "reason": "Checks npm or Python dependencies for latest versions, deprecation and vulnerabilities."
+    },
+    {
+      "q": "check if an npm or PyPI package shows signs of a supply-chain attack before installing it",
+      "kind": "natural",
+      "best": "package-security-audit",
+      "alternatives": [
+        "dependency-audit",
+        "cve-lookup"
+      ],
+      "expect": [
+        "package-security-audit",
+        "dependency-audit",
+        "cve-lookup"
+      ],
+      "reason": "Audits an npm or PyPI package for supply-chain and security red flags."
+    },
+    {
+      "q": "check if an Apache-2.0 library is legally compatible with our MIT licensed project",
+      "kind": "natural",
+      "best": "license-compatibility-check",
+      "alternatives": [
+        "dependency-audit"
+      ],
+      "expect": [
+        "license-compatibility-check",
+        "dependency-audit"
+      ],
+      "reason": "Evaluates whether software licences are compatible for a target use case."
+    },
+    {
+      "q": "audit our GitHub Actions workflow YAML for supply-chain security risks like unpinned actions",
+      "kind": "natural",
+      "best": "workflow-security-audit",
+      "alternatives": [
+        "github-actions-generate",
+        "secret-scan"
+      ],
+      "expect": [
+        "workflow-security-audit",
+        "github-actions-generate",
+        "secret-scan"
+      ],
+      "reason": "Checks a GitHub Actions workflow for supply-chain risks and severity counts."
+    },
+    {
+      "q": "analyze a public GitHub repo's maintenance health, activity and bus factor",
+      "kind": "natural",
+      "best": "github-repo-analyze",
+      "alternatives": [
+        "github-repo-compare"
+      ],
+      "expect": [
+        "github-repo-analyze",
+        "github-repo-compare"
+      ],
+      "reason": "Evaluates a public GitHub repository's stack, activity, bus factor and health score."
+    },
+    {
+      "q": "compare two open-source GitHub repositories side by side on stars, activity and license",
+      "kind": "natural",
+      "best": "github-repo-compare",
+      "alternatives": [
+        "github-repo-analyze"
+      ],
+      "expect": [
+        "github-repo-compare",
+        "github-repo-analyze"
+      ],
+      "reason": "Compares two GitHub repos on stars, forks, activity, language and licence."
+    },
+    {
+      "q": "fetch the README and recent release notes for an npm or PyPI package",
+      "kind": "natural",
+      "best": "package-docs",
+      "alternatives": [
+        "npm-package-info",
+        "pypi-package-info"
+      ],
+      "expect": [
+        "package-docs",
+        "npm-package-info",
+        "pypi-package-info"
+      ],
+      "reason": "Retrieves a public npm or PyPI package's README and release history."
+    },
+    {
+      "q": "test how strong a password is and how long it would take to crack",
+      "kind": "natural",
+      "best": "password-strength",
+      "alternatives": [
+        "secure-random"
+      ],
+      "expect": [
+        "password-strength",
+        "secure-random"
+      ],
+      "reason": "Scores password entropy, estimates crack time and flags weak patterns."
+    },
+    {
+      "q": "generate cryptographically secure random UUIDs or shuffle an array fairly",
+      "kind": "natural",
+      "best": "secure-random",
+      "alternatives": [
+        "fake-data-generate"
+      ],
+      "expect": [
+        "secure-random",
+        "fake-data-generate"
+      ],
+      "reason": "Draws secure random integers, UUIDs or bytes, or shuffles and samples arrays."
+    },
+    {
+      "q": "check if our new startup brand name is free across domains, npm and GitHub",
+      "kind": "natural",
+      "best": "startup-domain-check",
+      "alternatives": [
+        "social-profile-check",
+        "whois-lookup"
+      ],
+      "expect": [
+        "startup-domain-check",
+        "social-profile-check",
+        "whois-lookup"
+      ],
+      "reason": "Checks a startup name for DNS records and public package/account signals."
+    },
+    {
+      "q": "check if a package name is already taken on npm, PyPI or as a GitHub org",
+      "kind": "natural",
+      "best": "social-profile-check",
+      "alternatives": [
+        "startup-domain-check",
+        "npm-package-info"
+      ],
+      "expect": [
+        "social-profile-check",
+        "startup-domain-check",
+        "npm-package-info"
+      ],
+      "reason": "Checks name availability across npm, PyPI and GitHub via official APIs."
+    },
+    {
+      "q": "track a sea freight shipping container number and find which carrier operates it",
+      "kind": "natural",
+      "best": "container-track",
+      "alternatives": [
+        "shipping-track",
+        "port-lookup"
+      ],
+      "expect": [
+        "container-track",
+        "shipping-track",
+        "port-lookup"
+      ],
+      "reason": "Validates a container number, identifies its shipping line and fetches tracking links."
+    },
+    {
+      "q": "estimate how much it will cost to ship a 5kg parcel with PostNord, DHL or UPS",
+      "kind": "natural",
+      "best": "shipping-cost-estimate",
+      "alternatives": [
+        "shipping-track"
+      ],
+      "expect": [
+        "shipping-cost-estimate",
+        "shipping-track"
+      ],
+      "reason": "Estimates PostNord, DHL and UPS rates by origin, destination, weight and service."
+    },
+    {
+      "q": "check how old an Ethereum wallet is before our agent sends funds to it",
+      "kind": "natural",
+      "best": "wallet-age-check",
+      "alternatives": [
+        "wallet-transactions-lookup",
+        "wallet-balance-lookup"
+      ],
+      "expect": [
+        "wallet-age-check",
+        "wallet-transactions-lookup",
+        "wallet-balance-lookup"
+      ],
+      "reason": "Finds when an Ethereum mainnet wallet first became active and its age in days."
+    },
+    {
+      "q": "check an Ethereum address's ETH balance and recent ERC-20 token holdings",
+      "kind": "natural",
+      "best": "wallet-balance-lookup",
+      "alternatives": [
+        "wallet-transactions-lookup",
+        "eth-address-validate"
+      ],
+      "expect": [
+        "wallet-balance-lookup",
+        "wallet-transactions-lookup",
+        "eth-address-validate"
+      ],
+      "reason": "Returns a wallet's mainnet ETH balance and recently transferred ERC-20 tokens."
+    },
+    {
+      "q": "list the last 50 ETH transfers in and out of an Ethereum wallet address",
+      "kind": "natural",
+      "best": "wallet-transactions-lookup",
+      "alternatives": [
+        "wallet-balance-lookup",
+        "wallet-age-check"
+      ],
+      "expect": [
+        "wallet-transactions-lookup",
+        "wallet-balance-lookup",
+        "wallet-age-check"
+      ],
+      "reason": "Fetches up to 50 recent mainnet ETH transfers with counterparty, value and direction."
+    },
+    {
+      "q": "find the primary .eth ENS name associated with an Ethereum 0x address",
+      "kind": "natural",
+      "best": "ens-reverse-lookup",
+      "alternatives": [
+        "ens-resolve"
+      ],
+      "expect": [
+        "ens-reverse-lookup",
+        "ens-resolve"
+      ],
+      "reason": "Performs verified reverse ENS resolution from an Ethereum address to its .eth name."
+    },
+    {
+      "q": "check if a crypto exchange is on ESMA's MiCA non-compliant warning list",
+      "kind": "natural",
+      "best": "vasp-non-compliant-check",
+      "alternatives": [
+        "vasp-verify",
+        "sanctions-check"
+      ],
+      "expect": [
+        "vasp-non-compliant-check",
+        "vasp-verify",
+        "sanctions-check"
+      ],
+      "reason": "Checks ESMA's list of non-compliant crypto-asset service providers under MiCA."
+    },
+    {
+      "q": "germen compnay lookup",
+      "kind": "typo",
+      "best": "german-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "german-company-data",
+        "company-status-check"
+      ],
+      "reason": "Misspelt German company lookup maps to the German Handelsregister tool."
+    },
+    {
+      "q": "norwegain company registry",
+      "kind": "typo",
+      "best": "norwegian-company-data",
+      "alternatives": [
+        "no-bankruptcy-check"
+      ],
+      "expect": [
+        "norwegian-company-data",
+        "no-bankruptcy-check"
+      ],
+      "reason": "Misspelt Norwegian registry lookup maps to Brønnøysund company data."
+    },
+    {
+      "q": "finnsh business id lookup",
+      "kind": "typo",
+      "best": "finnish-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "finnish-company-data",
+        "company-status-check"
+      ],
+      "reason": "Typo for Finnish business ID maps to the Finnish PRH register tool."
+    },
+    {
+      "q": "danish cvr lokup",
+      "kind": "typo",
+      "best": "danish-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "danish-company-data",
+        "company-status-check"
+      ],
+      "reason": "Typo for Danish CVR lookup maps to the Danish Central Business Register."
+    },
+    {
+      "q": "french sriene company search",
+      "kind": "typo",
+      "best": "french-company-data",
+      "alternatives": [
+        "fr-bodacc-lookup"
+      ],
+      "expect": [
+        "french-company-data",
+        "fr-bodacc-lookup"
+      ],
+      "reason": "Typo for SIRENE maps to French company registry lookup."
+    },
+    {
+      "q": "check if uk compnay is insolvant",
+      "kind": "typo",
+      "best": "insolvency-check",
+      "alternatives": [
+        "uk-gazette-notice-search",
+        "uk-company-data"
+      ],
+      "expect": [
+        "insolvency-check",
+        "uk-gazette-notice-search",
+        "uk-company-data"
+      ],
+      "reason": "Typo for UK company insolvency maps to Companies House insolvency check."
+    },
+    {
+      "q": "adverese media screening",
+      "kind": "typo",
+      "best": "adverse-media-check",
+      "alternatives": [
+        "company-news",
+        "aml-risk-score"
+      ],
+      "expect": [
+        "adverse-media-check",
+        "company-news",
+        "aml-risk-score"
+      ],
+      "reason": "Typo for adverse media maps to negative news compliance screening."
+    },
+    {
+      "q": "politcally exposed person check",
+      "kind": "typo",
+      "best": "pep-check",
+      "alternatives": [
+        "aml-risk-score",
+        "sanctions-check"
+      ],
+      "expect": [
+        "pep-check",
+        "aml-risk-score",
+        "sanctions-check"
+      ],
+      "reason": "Typo for politically exposed person maps to PEP screening."
+    },
+    {
+      "q": "vat numbre validaton",
+      "kind": "typo",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate"
+      ],
+      "reason": "Typo for VAT number validation maps to live EU VAT validation."
+    },
+    {
+      "q": "verify swfit bic code",
+      "kind": "typo",
+      "best": "swift-validate",
+      "alternatives": [
+        "bank-bic-lookup"
+      ],
+      "expect": [
+        "swift-validate",
+        "bank-bic-lookup"
+      ],
+      "reason": "Typo for SWIFT BIC verification maps to SWIFT/BIC validation."
+    },
+    {
+      "q": "emial deliverabilty check",
+      "kind": "typo",
+      "best": "email-deliverability-check",
+      "alternatives": [
+        "email-auth-check",
+        "email-validate"
+      ],
+      "expect": [
+        "email-deliverability-check",
+        "email-auth-check",
+        "email-validate"
+      ],
+      "reason": "Typo for email deliverability maps to domain deliverability scoring."
+    },
+    {
+      "q": "phone numebr validte",
+      "kind": "typo",
+      "best": "phone-validate",
+      "alternatives": [
+        "phone-normalize",
+        "phone-type-detect"
+      ],
+      "expect": [
+        "phone-validate",
+        "phone-normalize",
+        "phone-type-detect"
+      ],
+      "reason": "Typo for phone number validate maps to numbering-plan phone validation."
+    },
+    {
+      "q": "ssl certficate expiry",
+      "kind": "typo",
+      "best": "ssl-check",
+      "alternatives": [
+        "ssl-certificate-chain"
+      ],
+      "expect": [
+        "ssl-check",
+        "ssl-certificate-chain"
+      ],
+      "reason": "Typo for SSL certificate expiry maps to SSL certificate inspection."
+    },
+    {
+      "q": "whios domain lookup",
+      "kind": "typo",
+      "best": "whois-lookup",
+      "alternatives": [
+        "domain-age-check",
+        "dns-lookup"
+      ],
+      "expect": [
+        "whois-lookup",
+        "domain-age-check",
+        "dns-lookup"
+      ],
+      "reason": "Typo for WHOIS maps to domain WHOIS lookup."
+    },
+    {
+      "q": "extrct data from invoise",
+      "kind": "typo",
+      "best": "invoice-extract",
+      "alternatives": [
+        "pdf-extract",
+        "invoice-validate"
+      ],
+      "expect": [
+        "invoice-extract",
+        "pdf-extract",
+        "invoice-validate"
+      ],
+      "reason": "Typo for extract invoice data maps to invoice and receipt extraction."
+    },
+    {
+      "q": "screeenshot webpage",
+      "kind": "typo",
+      "best": "screenshot-url",
+      "alternatives": [
+        "html-to-pdf"
+      ],
+      "expect": [
+        "screenshot-url",
+        "html-to-pdf"
+      ],
+      "reason": "Typo for screenshot maps to web page screenshot capture."
+    },
+    {
+      "q": "convert html to pfd",
+      "kind": "typo",
+      "best": "html-to-pdf",
+      "alternatives": [
+        "screenshot-url"
+      ],
+      "expect": [
+        "html-to-pdf",
+        "screenshot-url"
+      ],
+      "reason": "Typo for HTML to PDF maps to the HTML-to-PDF converter."
+    },
+    {
+      "q": "curreny exchange rate",
+      "kind": "typo",
+      "best": "exchange-rate",
+      "alternatives": [
+        "currency-convert",
+        "forex-history"
+      ],
+      "expect": [
+        "exchange-rate",
+        "currency-convert",
+        "forex-history"
+      ],
+      "reason": "Typo for currency exchange rate maps to ECB exchange rate lookup."
+    },
+    {
+      "q": "cryptocurency fear and greed",
+      "kind": "typo",
+      "best": "fear-greed-index",
+      "alternatives": [],
+      "expect": [
+        "fear-greed-index"
+      ],
+      "reason": "Typo for cryptocurrency fear and greed maps to the Fear and Greed Index."
+    },
+    {
+      "q": "ethreum gas fee",
+      "kind": "typo",
+      "best": "gas-price-check",
+      "alternatives": [],
+      "expect": [
+        "gas-price-check"
+      ],
+      "reason": "Typo for Ethereum gas fee maps to Ethereum gas price lookup."
+    },
+    {
+      "q": "ehtereum address checksum",
+      "kind": "typo",
+      "best": "eth-address-validate",
+      "alternatives": [
+        "ens-resolve"
+      ],
+      "expect": [
+        "eth-address-validate",
+        "ens-resolve"
+      ],
+      "reason": "Typo for Ethereum address checksum maps to EIP-55 address validation."
+    },
+    {
+      "q": "dogecion address check",
+      "kind": "typo",
+      "best": "dogecoin-address-validate",
+      "alternatives": [
+        "bitcoin-address-validate"
+      ],
+      "expect": [
+        "dogecoin-address-validate",
+        "bitcoin-address-validate"
+      ],
+      "reason": "Typo for Dogecoin maps to Dogecoin address checksum validation."
+    },
+    {
+      "q": "weahter forecast",
+      "kind": "typo",
+      "best": "weather-lookup",
+      "alternatives": [],
+      "expect": [
+        "weather-lookup"
+      ],
+      "reason": "Typo for weather forecast maps to Open-Meteo weather lookup."
+    },
+    {
+      "q": "accesibility wcag audit",
+      "kind": "typo",
+      "best": "accessibility-audit",
+      "alternatives": [
+        "seo-audit"
+      ],
+      "expect": [
+        "accessibility-audit",
+        "seo-audit"
+      ],
+      "reason": "Typo for accessibility maps to WCAG 2.1 page auditing."
+    },
+    {
+      "q": "gdpr cookei scanner",
+      "kind": "typo",
+      "best": "cookie-scan",
+      "alternatives": [
+        "gdpr-website-check",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "cookie-scan",
+        "gdpr-website-check",
+        "privacy-policy-analyze"
+      ],
+      "reason": "Typo for GDPR cookie scanner maps to website cookie and consent scanning."
+    },
+    {
+      "q": "dependnecy vulnerability audit",
+      "kind": "typo",
+      "best": "dependency-audit",
+      "alternatives": [
+        "cve-lookup",
+        "package-security-audit"
+      ],
+      "expect": [
+        "dependency-audit",
+        "cve-lookup",
+        "package-security-audit"
+      ],
+      "reason": "Typo for dependency audit maps to npm/Python dependency vulnerability scanning."
+    },
+    {
+      "q": "secert leak scanner",
+      "kind": "typo",
+      "best": "secret-scan",
+      "alternatives": [
+        "diff-review"
+      ],
+      "expect": [
+        "secret-scan",
+        "diff-review"
+      ],
+      "reason": "Typo for secret leak scanner maps to credential and key leak scanning."
+    },
+    {
+      "q": "json scheema validator",
+      "kind": "typo",
+      "best": "json-schema-validate",
+      "alternatives": [
+        "llm-output-validate",
+        "json-repair"
+      ],
+      "expect": [
+        "json-schema-validate",
+        "llm-output-validate",
+        "json-repair"
+      ],
+      "reason": "Typo for JSON Schema validator maps to JSON Schema validation."
+    },
+    {
+      "q": "regx generator",
+      "kind": "typo",
+      "best": "regex-generate",
+      "alternatives": [
+        "regex-explain"
+      ],
+      "expect": [
+        "regex-generate",
+        "regex-explain"
+      ],
+      "reason": "Typo for regex generator maps to plain-English regex creation."
+    },
+    {
+      "q": "postl code lookup",
+      "kind": "typo",
+      "best": "postal-code-lookup",
+      "alternatives": [
+        "address-validate",
+        "address-geocode"
+      ],
+      "expect": [
+        "postal-code-lookup",
+        "address-validate",
+        "address-geocode"
+      ],
+      "reason": "Typo for postal code lookup maps to multi-country postal code resolution."
+    },
+    {
+      "q": "contianer shiping track",
+      "kind": "typo",
+      "best": "container-track",
+      "alternatives": [
+        "shipping-track"
+      ],
+      "expect": [
+        "container-track",
+        "shipping-track"
+      ],
+      "reason": "Typo for container shipping track maps to freight container tracking."
+    },
+    {
+      "q": "hs comodity code lookup",
+      "kind": "typo",
+      "best": "hs-code-lookup",
+      "alternatives": [
+        "customs-duty-lookup"
+      ],
+      "expect": [
+        "hs-code-lookup",
+        "customs-duty-lookup"
+      ],
+      "reason": "Typo for HS commodity code maps to HS customs code suggestion."
+    },
+    {
+      "q": "disqualifed uk director check",
+      "kind": "typo",
+      "best": "uk-disqualified-director-check",
+      "alternatives": [
+        "uk-companies-house-officers"
+      ],
+      "expect": [
+        "uk-disqualified-director-check",
+        "uk-companies-house-officers"
+      ],
+      "reason": "Typo for disqualified UK director maps to the UK disqualified directors register."
+    },
+    {
+      "q": "transalte text to french",
+      "kind": "typo",
+      "best": "translate",
+      "alternatives": [
+        "language-detect"
+      ],
+      "expect": [
+        "translate",
+        "language-detect"
+      ],
+      "reason": "Typo for translate maps to language translation."
+    },
+    {
+      "q": "sumarize long article",
+      "kind": "typo",
+      "best": "summarize",
+      "alternatives": [
+        "youtube-summarize"
+      ],
+      "expect": [
+        "summarize",
+        "youtube-summarize"
+      ],
+      "reason": "Typo for summarize maps to text summarisation."
+    },
+    {
+      "q": "sentimet analysis",
+      "kind": "typo",
+      "best": "sentiment-analyze",
+      "alternatives": [
+        "classify-text"
+      ],
+      "expect": [
+        "sentiment-analyze",
+        "classify-text"
+      ],
+      "reason": "Typo for sentiment analysis maps to text sentiment scoring."
+    },
+    {
+      "q": "resumee parser",
+      "kind": "typo",
+      "best": "resume-parse",
+      "alternatives": [
+        "skill-extract"
+      ],
+      "expect": [
+        "resume-parse",
+        "skill-extract"
+      ],
+      "reason": "Typo for resume parser maps to structured CV extraction."
+    },
+    {
+      "q": "passowrd strength checker",
+      "kind": "typo",
+      "best": "password-strength",
+      "alternatives": [],
+      "expect": [
+        "password-strength"
+      ],
+      "reason": "Typo for password strength maps to password entropy and crack-time scoring."
+    },
+    {
+      "q": "clinicl trials search",
+      "kind": "typo",
+      "best": "clinical-trials-search",
+      "alternatives": [
+        "pubmed-search"
+      ],
+      "expect": [
+        "clinical-trials-search",
+        "pubmed-search"
+      ],
+      "reason": "Typo for clinical trials maps to ClinicalTrials.gov search."
+    },
+    {
+      "q": "youtbe video summary",
+      "kind": "typo",
+      "best": "youtube-summarize",
+      "alternatives": [
+        "summarize"
+      ],
+      "expect": [
+        "youtube-summarize",
+        "summarize"
+      ],
+      "reason": "Typo for YouTube summary maps to YouTube transcript summarisation."
+    },
+    {
+      "q": "kolla upp svenskt företag med organisationsnummer",
+      "kind": "multilingual",
+      "best": "swedish-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "swedish-company-data",
+        "company-status-check"
+      ],
+      "reason": "Swedish query for looking up a Swedish company by organisation number at Bolagsverket."
+    },
+    {
+      "q": "kontrollera om ett EU momsregistreringsnummer är giltigt",
+      "kind": "multilingual",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate"
+      ],
+      "reason": "Swedish query for verifying an EU VAT registration number."
+    },
+    {
+      "q": "validera IBAN kontonummer",
+      "kind": "multilingual",
+      "best": "iban-validate",
+      "alternatives": [
+        "iban-to-bank"
+      ],
+      "expect": [
+        "iban-validate",
+        "iban-to-bank"
+      ],
+      "reason": "Swedish query for validating an IBAN bank account number."
+    },
+    {
+      "q": "sanktionslista kontroll för person eller bolag",
+      "kind": "multilingual",
+      "best": "sanctions-check",
+      "alternatives": [
+        "aml-risk-score",
+        "pep-check"
+      ],
+      "expect": [
+        "sanctions-check",
+        "aml-risk-score",
+        "pep-check"
+      ],
+      "reason": "Swedish query for screening a person or company against sanctions lists."
+    },
+    {
+      "q": "skapa svenskt OCR-nummer med kontrollsiffra",
+      "kind": "multilingual",
+      "best": "payment-reference-generate",
+      "alternatives": [],
+      "expect": [
+        "payment-reference-generate"
+      ],
+      "reason": "Swedish query for generating a Swedish OCR invoice reference with check digit."
+    },
+    {
+      "q": "sök lediga jobb på Arbetsförmedlingen",
+      "kind": "multilingual",
+      "best": "job-board-search",
+      "alternatives": [
+        "job-posting-analyze"
+      ],
+      "expect": [
+        "job-board-search",
+        "job-posting-analyze"
+      ],
+      "reason": "Swedish query for searching open jobs at Sweden's public employment service."
+    },
+    {
+      "q": "hämta statistik från SCB",
+      "kind": "multilingual",
+      "best": "nordic-statistics",
+      "alternatives": [
+        "eurostat-data",
+        "country-economic-indicators"
+      ],
+      "expect": [
+        "nordic-statistics",
+        "eurostat-data",
+        "country-economic-indicators"
+      ],
+      "reason": "Swedish query for Statistics Sweden (SCB) official statistics tables."
+    },
+    {
+      "q": "räkna ut arbetsgivaravgift och totalkostnad för en anställd",
+      "kind": "multilingual",
+      "best": "employment-cost-estimate",
+      "alternatives": [
+        "country-tax-rates"
+      ],
+      "expect": [
+        "employment-cost-estimate",
+        "country-tax-rates"
+      ],
+      "reason": "Swedish query for estimating total employer hiring cost and net salary."
+    },
+    {
+      "q": "spåra paket med PostNord eller DHL",
+      "kind": "multilingual",
+      "best": "shipping-track",
+      "alternatives": [
+        "shipping-cost-estimate",
+        "container-track"
+      ],
+      "expect": [
+        "shipping-track",
+        "shipping-cost-estimate",
+        "container-track"
+      ],
+      "reason": "Swedish query for identifying parcel carrier and getting a tracking link."
+    },
+    {
+      "q": "dagens växelkurs euro till svenska kronor",
+      "kind": "multilingual",
+      "best": "exchange-rate",
+      "alternatives": [
+        "currency-convert",
+        "forex-history"
+      ],
+      "expect": [
+        "exchange-rate",
+        "currency-convert",
+        "forex-history"
+      ],
+      "reason": "Swedish query for current EUR to SEK exchange rate."
+    },
+    {
+      "q": "sammanfatta en lång artikel på svenska",
+      "kind": "multilingual",
+      "best": "summarize",
+      "alternatives": [
+        "url-to-markdown"
+      ],
+      "expect": [
+        "summarize",
+        "url-to-markdown"
+      ],
+      "reason": "Swedish query for summarising a long text."
+    },
+    {
+      "q": "maskera personuppgifter i text innan jag skickar den vidare",
+      "kind": "multilingual",
+      "best": "pii-redact",
+      "alternatives": [],
+      "expect": [
+        "pii-redact"
+      ],
+      "reason": "Swedish query for redacting personal data from text."
+    },
+    {
+      "q": "vilka röda dagar är det i Sverige i år",
+      "kind": "multilingual",
+      "best": "public-holiday-lookup",
+      "alternatives": [
+        "holiday-calendar",
+        "business-day-check"
+      ],
+      "expect": [
+        "public-holiday-lookup",
+        "holiday-calendar",
+        "business-day-check"
+      ],
+      "reason": "Swedish query for Sweden's public holidays this year."
+    },
+    {
+      "q": "deutsches Unternehmen im Handelsregister suchen",
+      "kind": "multilingual",
+      "best": "german-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "german-company-data",
+        "company-status-check"
+      ],
+      "reason": "German query for looking up a German company in the Handelsregister."
+    },
+    {
+      "q": "USt-IdNr prüfen ob sie gültig ist",
+      "kind": "multilingual",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate"
+      ],
+      "reason": "German query for live validation of a VAT identification number."
+    },
+    {
+      "q": "österreichisches Firmenbuch abfragen",
+      "kind": "multilingual",
+      "best": "austrian-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "austrian-company-data",
+        "company-status-check"
+      ],
+      "reason": "German query for looking up an Austrian company in the Firmenbuch."
+    },
+    {
+      "q": "Schweizer Firma im Zefix nachschlagen",
+      "kind": "multilingual",
+      "best": "swiss-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "swiss-company-data",
+        "company-status-check"
+      ],
+      "reason": "German query for looking up a Swiss company in Zefix."
+    },
+    {
+      "q": "SEPA XML Datei pain.001 prüfen",
+      "kind": "multilingual",
+      "best": "sepa-xml-validate",
+      "alternatives": [
+        "iban-validate"
+      ],
+      "expect": [
+        "sepa-xml-validate",
+        "iban-validate"
+      ],
+      "reason": "German query for validating a SEPA pain.001 XML payment file."
+    },
+    {
+      "q": "EORI Nummer für den Zoll validieren",
+      "kind": "multilingual",
+      "best": "eori-validate",
+      "alternatives": [
+        "customs-duty-lookup"
+      ],
+      "expect": [
+        "eori-validate",
+        "customs-duty-lookup"
+      ],
+      "reason": "German query for verifying an EU EORI customs number."
+    },
+    {
+      "q": "Zollsatz für Import in die EU nach HS-Code abfragen",
+      "kind": "multilingual",
+      "best": "customs-duty-lookup",
+      "alternatives": [
+        "hs-code-lookup"
+      ],
+      "expect": [
+        "customs-duty-lookup",
+        "hs-code-lookup"
+      ],
+      "reason": "German query for EU customs duty rate by HS commodity code."
+    },
+    {
+      "q": "Website auf DSGVO Konformität und Cookies testen",
+      "kind": "multilingual",
+      "best": "gdpr-website-check",
+      "alternatives": [
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "gdpr-website-check",
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "reason": "German query for auditing a website's GDPR compliance and cookie setup."
+    },
+    {
+      "q": "Rechnung aus PDF auslesen und Positionen extrahieren",
+      "kind": "multilingual",
+      "best": "invoice-extract",
+      "alternatives": [
+        "pdf-extract",
+        "document-ocr"
+      ],
+      "expect": [
+        "invoice-extract",
+        "pdf-extract",
+        "document-ocr"
+      ],
+      "reason": "German query for extracting line items and totals from a PDF invoice."
+    },
+    {
+      "q": "EU-Verordnungen und Richtlinien im EUR-Lex suchen",
+      "kind": "multilingual",
+      "best": "eu-regulation-search",
+      "alternatives": [
+        "eu-ai-act-classify"
+      ],
+      "expect": [
+        "eu-regulation-search",
+        "eu-ai-act-classify"
+      ],
+      "reason": "German query for searching EU regulations and directives on EUR-Lex."
+    },
+    {
+      "q": "Person auf Sanktionslisten und PEP Status überprüfen",
+      "kind": "multilingual",
+      "best": "aml-risk-score",
+      "alternatives": [
+        "sanctions-check",
+        "pep-check"
+      ],
+      "expect": [
+        "aml-risk-score",
+        "sanctions-check",
+        "pep-check"
+      ],
+      "reason": "German query for combined sanctions and PEP AML risk screening."
+    },
+    {
+      "q": "SSL-Zertifikat und Ablaufdatum einer Domain prüfen",
+      "kind": "multilingual",
+      "best": "ssl-check",
+      "alternatives": [
+        "ssl-certificate-chain"
+      ],
+      "expect": [
+        "ssl-check",
+        "ssl-certificate-chain"
+      ],
+      "reason": "German query for checking a domain's SSL certificate and expiry date."
+    },
+    {
+      "q": "Wettervorhersage für München abrufen",
+      "kind": "multilingual",
+      "best": "weather-lookup",
+      "alternatives": [],
+      "expect": [
+        "weather-lookup"
+      ],
+      "reason": "German query for current weather and 7-day forecast."
+    },
+    {
+      "q": "rechercher une entreprise française par numéro SIRET",
+      "kind": "multilingual",
+      "best": "french-company-data",
+      "alternatives": [
+        "fr-bodacc-lookup"
+      ],
+      "expect": [
+        "french-company-data",
+        "fr-bodacc-lookup"
+      ],
+      "reason": "French query for looking up a French company in SIRENE by SIRET."
+    },
+    {
+      "q": "consulter les annonces BODACC d'une société",
+      "kind": "multilingual",
+      "best": "fr-bodacc-lookup",
+      "alternatives": [
+        "french-insolvency-check",
+        "french-company-data"
+      ],
+      "expect": [
+        "fr-bodacc-lookup",
+        "french-insolvency-check",
+        "french-company-data"
+      ],
+      "reason": "French query for reading a company's BODACC legal announcements."
+    },
+    {
+      "q": "savoir si une société française est en liquidation judiciaire",
+      "kind": "multilingual",
+      "best": "french-insolvency-check",
+      "alternatives": [
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "expect": [
+        "french-insolvency-check",
+        "fr-bodacc-lookup",
+        "company-status-check"
+      ],
+      "reason": "French query for checking collective insolvency proceedings in BODACC."
+    },
+    {
+      "q": "vérifier un numéro de TVA intracommunautaire",
+      "kind": "multilingual",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate"
+      ],
+      "reason": "French query for validating an EU intra-community VAT number."
+    },
+    {
+      "q": "trouver une entreprise belge dans la Banque-Carrefour des Entreprises",
+      "kind": "multilingual",
+      "best": "belgian-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "belgian-company-data",
+        "company-status-check"
+      ],
+      "reason": "French query for looking up a Belgian company in the BCE/KBO register."
+    },
+    {
+      "q": "extraire les montants et lignes d'une facture PDF",
+      "kind": "multilingual",
+      "best": "invoice-extract",
+      "alternatives": [
+        "pdf-extract",
+        "invoice-validate"
+      ],
+      "expect": [
+        "invoice-extract",
+        "pdf-extract",
+        "invoice-validate"
+      ],
+      "reason": "French query for extracting amounts and line items from a PDF invoice."
+    },
+    {
+      "q": "rechercher des appels d'offres publics européens sur TED",
+      "kind": "multilingual",
+      "best": "ted-procurement",
+      "alternatives": [],
+      "expect": [
+        "ted-procurement"
+      ],
+      "reason": "French query for searching EU public procurement tenders on TED."
+    },
+    {
+      "q": "vérifier la conformité RGPD d'un site internet",
+      "kind": "multilingual",
+      "best": "gdpr-website-check",
+      "alternatives": [
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "expect": [
+        "gdpr-website-check",
+        "cookie-scan",
+        "privacy-policy-analyze"
+      ],
+      "reason": "French query for scanning a website for GDPR compliance signals."
+    },
+    {
+      "q": "convertir un montant en euros en dollars américains",
+      "kind": "multilingual",
+      "best": "currency-convert",
+      "alternatives": [
+        "exchange-rate"
+      ],
+      "expect": [
+        "currency-convert",
+        "exchange-rate"
+      ],
+      "reason": "French query for converting an amount from EUR to USD."
+    },
+    {
+      "q": "traduire un texte vers l'anglais",
+      "kind": "multilingual",
+      "best": "translate",
+      "alternatives": [
+        "language-detect"
+      ],
+      "expect": [
+        "translate",
+        "language-detect"
+      ],
+      "reason": "French query for automatic text translation."
+    },
+    {
+      "q": "vérifier si une adresse e-mail est valide et non jetable",
+      "kind": "multilingual",
+      "best": "email-validate",
+      "alternatives": [
+        "email-reputation-score",
+        "email-deliverability-check"
+      ],
+      "expect": [
+        "email-validate",
+        "email-reputation-score",
+        "email-deliverability-check"
+      ],
+      "reason": "French query for checking email syntax, MX and disposable domains."
+    },
+    {
+      "q": "analyser les en-têtes de sécurité HTTP d'un site web",
+      "kind": "multilingual",
+      "best": "header-security-check",
+      "alternatives": [
+        "domain-reputation",
+        "ssl-check"
+      ],
+      "expect": [
+        "header-security-check",
+        "domain-reputation",
+        "ssl-check"
+      ],
+      "reason": "French query for auditing a website's HTTP security headers."
+    },
+    {
+      "q": "buscar empresa española por CIF o NIF en el BORME",
+      "kind": "multilingual",
+      "best": "spanish-company-data",
+      "alternatives": [
+        "company-status-check"
+      ],
+      "expect": [
+        "spanish-company-data",
+        "company-status-check"
+      ],
+      "reason": "Spanish query for looking up a Spanish company in BORME by CIF or NIF."
+    },
+    {
+      "q": "consultar CNPJ de una empresa brasileña",
+      "kind": "multilingual",
+      "best": "brazilian-company-data",
+      "alternatives": [
+        "tax-id-validate"
+      ],
+      "expect": [
+        "brazilian-company-data",
+        "tax-id-validate"
+      ],
+      "reason": "Spanish query for looking up a Brazilian company by CNPJ."
+    },
+    {
+      "q": "validar número de IVA europeo",
+      "kind": "multilingual",
+      "best": "vat-validate",
+      "alternatives": [
+        "vat-format-validate"
+      ],
+      "expect": [
+        "vat-validate",
+        "vat-format-validate"
+      ],
+      "reason": "Spanish query for verifying a European VAT number."
+    },
+    {
+      "q": "comprobar si un código IBAN es válido",
+      "kind": "multilingual",
+      "best": "iban-validate",
+      "alternatives": [
+        "iban-to-bank"
+      ],
+      "expect": [
+        "iban-validate",
+        "iban-to-bank"
+      ],
+      "reason": "Spanish query for checking IBAN format and checksum."
+    },
+    {
+      "q": "comprobar si una persona aparece en listas de sanciones internacionales",
+      "kind": "multilingual",
+      "best": "sanctions-check",
+      "alternatives": [
+        "aml-risk-score",
+        "pep-check"
+      ],
+      "expect": [
+        "sanctions-check",
+        "aml-risk-score",
+        "pep-check"
+      ],
+      "reason": "Spanish query for screening a person against international sanctions lists."
+    },
+    {
+      "q": "extraer texto de una imagen escaneada con OCR",
+      "kind": "multilingual",
+      "best": "image-to-text",
+      "alternatives": [
+        "document-ocr"
+      ],
+      "expect": [
+        "image-to-text",
+        "document-ocr"
+      ],
+      "reason": "Spanish query for extracting text from a scanned image via OCR."
+    },
+    {
+      "q": "convertir una página web a texto markdown limpio",
+      "kind": "multilingual",
+      "best": "url-to-markdown",
+      "alternatives": [
+        "url-to-text",
+        "web-extract"
+      ],
+      "expect": [
+        "url-to-markdown",
+        "url-to-text",
+        "web-extract"
+      ],
+      "reason": "Spanish query for converting a web page to clean Markdown."
+    },
+    {
+      "q": "consultar registros DNS y MX de un dominio",
+      "kind": "multilingual",
+      "best": "dns-lookup",
+      "alternatives": [
+        "mx-lookup"
+      ],
+      "expect": [
+        "dns-lookup",
+        "mx-lookup"
+      ],
+      "reason": "Spanish query for inspecting DNS and MX records of a domain."
+    },
+    {
+      "q": "buscar artículos académicos y científicos por tema",
+      "kind": "multilingual",
+      "best": "academic-paper-search",
+      "alternatives": [
+        "arxiv-search",
+        "pubmed-search"
+      ],
+      "expect": [
+        "academic-paper-search",
+        "arxiv-search",
+        "pubmed-search"
+      ],
+      "reason": "Spanish query for searching scholarly papers by topic."
+    },
+    {
+      "q": "analizar el sentimiento de opiniones de clientes",
+      "kind": "multilingual",
+      "best": "sentiment-analyze",
+      "alternatives": [
+        "product-reviews-extract",
+        "classify-text"
+      ],
+      "expect": [
+        "sentiment-analyze",
+        "product-reviews-extract",
+        "classify-text"
+      ],
+      "reason": "Spanish query for analysing sentiment of customer opinions."
+    },
+    {
+      "q": "detectar qué tecnologías utiliza un sitio web",
+      "kind": "multilingual",
+      "best": "tech-stack-detect",
+      "alternatives": [
+        "company-tech-stack"
+      ],
+      "expect": [
+        "tech-stack-detect",
+        "company-tech-stack"
+      ],
+      "reason": "Spanish query for identifying the technology stack behind a website."
+    },
+    {
+      "q": "consultar los días festivos públicos en España",
+      "kind": "multilingual",
+      "best": "public-holiday-lookup",
+      "alternatives": [
+        "holiday-calendar",
+        "business-day-check"
+      ],
+      "expect": [
+        "public-holiday-lookup",
+        "holiday-calendar",
+        "business-day-check"
+      ],
+      "reason": "Spanish query for looking up Spanish public holidays."
+    },
+    {
+      "q": "send a Slack message to #alerts channel",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No tool in the catalogue sends live Slack messages."
+    },
+    {
+      "q": "send a transactional email via SMTP",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue can draft emails but has no email delivery or SMTP sending tool."
+    },
+    {
+      "q": "book a hotel room in Lisbon for three nights",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No hotel search or travel booking capability exists in the catalogue."
+    },
+    {
+      "q": "create a Google Calendar invite for tomorrow at 10am",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No calendar integration or event creation tool exists in the catalogue."
+    },
+    {
+      "q": "publish a post directly to my LinkedIn page",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue generates social copy but cannot publish to social accounts."
+    },
+    {
+      "q": "make an outbound AI voice phone call to confirm an appointment",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No telephony or voice calling capability exists in the catalogue."
+    },
+    {
+      "q": "schedule a Zoom video call and generate a join link",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue finds fair time zones but cannot create Zoom meetings."
+    },
+    {
+      "q": "send a WhatsApp notification to a customer",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No WhatsApp or instant messaging delivery tool exists in the catalogue."
+    },
+    {
+      "q": "generate a vector SVG logo for my startup",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No image or logo generation tool exists in the catalogue."
+    },
+    {
+      "q": "transcribe an MP3 podcast recording into text",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No audio speech-to-text transcription tool exists in the catalogue."
+    },
+    {
+      "q": "convert an article into spoken MP3 audio using text to speech",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No text-to-speech audio synthesis tool exists in the catalogue."
+    },
+    {
+      "q": "remove the background from a product photo PNG",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Image resize only resizes, crops and converts formats; no background removal tool exists."
+    },
+    {
+      "q": "trim and compress an MP4 video clip",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No video editing or transcoding capability exists in the catalogue."
+    },
+    {
+      "q": "generate a QR code PNG image for a website URL",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No QR code generation capability exists in the catalogue."
+    },
+    {
+      "q": "create a PowerPoint .pptx slide deck from my notes",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No slide deck or PowerPoint generation capability exists in the catalogue."
+    },
+    {
+      "q": "merge four separate PDF files into a single PDF",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue extracts and OCRs PDFs but has no PDF merging or splitting tool."
+    },
+    {
+      "q": "charge a customer's credit card through Stripe",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No payment processing or card charging capability exists in the catalogue."
+    },
+    {
+      "q": "execute an ETH to USDC token swap on Uniswap",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Web3 tools are read-only lookups and cannot sign or execute on-chain swaps."
+    },
+    {
+      "q": "mint an ERC-721 NFT collection on Ethereum",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No smart-contract deployment or NFT minting tool exists in the catalogue."
+    },
+    {
+      "q": "calculate a 30-year fixed mortgage amortization schedule",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No mortgage or loan amortization calculator exists in the catalogue."
+    },
+    {
+      "q": "pull a consumer's personal FICO credit bureau report",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No consumer credit bureau lookup tool exists in the catalogue."
+    },
+    {
+      "q": "file my quarterly Swedish VAT return with Skatteverket",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No government tax filing or submission capability exists in the catalogue."
+    },
+    {
+      "q": "look up a Chinese company in SAMR by USCC",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No Chinese company registry lookup exists in the catalogue."
+    },
+    {
+      "q": "Indian company MCA CIN registration lookup",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No Indian company registry lookup exists in the catalogue."
+    },
+    {
+      "q": "Mexican company RFC lookup in SAT",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No Mexican company or SAT registry lookup exists in the catalogue."
+    },
+    {
+      "q": "South African CIPC company registration search",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No South African company registry lookup exists in the catalogue."
+    },
+    {
+      "q": "South Korean business registration number lookup",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No South Korean company registry lookup exists in the catalogue."
+    },
+    {
+      "q": "Nigerian CAC company registry search",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No Nigerian company registry lookup exists in the catalogue."
+    },
+    {
+      "q": "get live Premier League football scores and standings",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No live sports scores or fixtures tool exists in the catalogue."
+    },
+    {
+      "q": "find turn-by-turn driving directions and live traffic from Paris to Lyon",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue geocodes addresses and finds places but has no routing or live traffic tool."
+    },
+    {
+      "q": "check live train departure times from Stockholm Central",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No public transit or rail timetable tool exists in the catalogue."
+    },
+    {
+      "q": "run a police criminal background check on a job applicant",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Sanctions and PEP screening do not cover criminal record background checks."
+    },
+    {
+      "q": "buy and register an available .io domain name",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Catalogue checks domain signals but cannot purchase or register domains."
+    },
+    {
+      "q": "provision a new PostgreSQL database instance on AWS RDS",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No cloud infrastructure provisioning capability exists in the catalogue."
+    },
+    {
+      "q": "search and edit pages inside my private Notion workspace",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No private workspace or Notion integration exists in the catalogue."
+    },
+    {
+      "q": "append new rows to a Google Sheets spreadsheet",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "No Google Sheets or spreadsheet editing integration exists in the catalogue."
+    },
+    {
+      "q": "boka tågbiljett från Stockholm till Göteborg",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Swedish query for train ticket booking; no travel booking tool exists."
+    },
+    {
+      "q": "eine SEPA-Überweisung direkt von meinem Bankkonto ausführen",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "German query for executing a bank transfer; catalogue validates SEPA but cannot send money."
+    },
+    {
+      "q": "générer une illustration haute résolution à partir d'une description",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "French query for AI image generation; no image generation tool exists."
+    },
+    {
+      "q": "enviar un correo electrónico automático a una lista de clientes",
+      "kind": "none",
+      "best": "none",
+      "alternatives": [],
+      "expect": [],
+      "reason": "Spanish query for sending automated emails; no email sending tool exists."
+    }
+  ]
+}
