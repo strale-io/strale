@@ -93,6 +93,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       responseBody = { note: err.message };
     }
   } catch (err) {
+    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; refusals and SSRF/URL rejections rethrow, unbilled.
     if (isCapabilityRefusal(err)) throw err;
     // An SSRF/URL refusal is a bad input, not an unhealthy endpoint: throw so
     // it is never a billed is_healthy:false (failure-billing audit, 2026-12-21).

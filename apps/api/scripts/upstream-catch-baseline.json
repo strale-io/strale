@@ -14,12 +14,6 @@
       "line": 81
     },
     {
-      "file": "apps/api/src/capabilities/api-health-check.ts",
-      "fingerprint": "fa5e07e4bf8430e719ba06a87d47bc8cff8c8948c1cad4fcf5d9d069e9e967d2",
-      "count": 1,
-      "line": 85
-    },
-    {
       "file": "apps/api/src/capabilities/bitcoin-address-validate.ts",
       "fingerprint": "1f619dbe752f9a435151cf5e044b95f9f9e4891b0c3aaee0a7239d1108a698d1",
       "count": 1,
@@ -698,12 +692,6 @@
       "line": 129
     },
     {
-      "file": "apps/api/src/capabilities/social-post-generate.ts",
-      "fingerprint": "6dddf12e5f40190903f0b05f0b110926fb8a42b33ad810d6329aac1ab31db059",
-      "count": 1,
-      "line": 38
-    },
-    {
       "file": "apps/api/src/capabilities/solana-address-validate.ts",
       "fingerprint": "fb9b685accfaa46c9412b04d3d88c07481e2eda53c048f38bfa3ecc1924a0953",
       "count": 1,
@@ -756,12 +744,6 @@
       "fingerprint": "478f714ab27f88a715d8383475ee1337a46ac667432f16607c97686a2b117128",
       "count": 2,
       "line": 122
-    },
-    {
-      "file": "apps/api/src/capabilities/uk-cop-check.ts",
-      "fingerprint": "7c1dd2b359c0d1590d85349450c3133eec9153475a5803e8246d199968a2b579",
-      "count": 1,
-      "line": 168
     },
     {
       "file": "apps/api/src/capabilities/uptime-check.ts",
@@ -852,12 +834,6 @@
       "fingerprint": "d932e86b8fe946dc48e6478971ee9bdb315d3427edb4549a6c3cfc9b73833106",
       "count": 1,
       "line": 47
-    },
-    {
-      "file": "apps/api/src/capabilities/youtube-summarize.ts",
-      "fingerprint": "da0d982eec6572e5ef4192786324f36e7c7aed07357bdb719c981ce4fb1680b1",
-      "count": 1,
-      "line": 149
     }
   ]
 }
