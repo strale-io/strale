@@ -1,3 +1,4 @@
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 /**
@@ -70,6 +71,11 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
     ),
   ]);
 
+  // A CBS leg that answered non-2xx is "unavailable", not "empty": the call is
+  // still billed when the other leg has data, so the output must say which half
+  // is missing (same `*_unavailable` marker as citation-graph).
+  const salePricesUnavailable = !priceResp.ok;
+  const housingStockUnavailable = !stockResp.ok;
   let salePrices: Array<Record<string, unknown>> = [];
   if (priceResp.ok) {
     const data = (await priceResp.json()) as Record<string, unknown>;
@@ -87,6 +93,15 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
   }
 
   if (salePrices.length === 0 && housingStock.length === 0) {
+    // A leg that answered non-2xx is an upstream failure, not "no data": never
+    // present it as a negative answer (unbilled, retryable, breaker-visible).
+    if (salePricesUnavailable || housingStockUnavailable) {
+      throw new UpstreamUnavailableError(
+        "CBS OpenData",
+        `no usable answer for municipality '${resolvedCode}' (price leg HTTP ${priceResp.status}, stock leg HTTP ${stockResp.status}).`,
+        { code: `HTTP ${salePricesUnavailable ? priceResp.status : stockResp.status}` },
+      );
+    }
     throw new Error(`No housing data found for municipality '${resolvedCode}'.`);
   }
 
@@ -122,6 +137,8 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
             rental: stockData.Huurwoningen_3 != null ? Number(stockData.Huurwoningen_3) : null,
           }
         : null,
+      sale_prices_unavailable: salePricesUnavailable,
+      housing_stock_unavailable: housingStockUnavailable,
       currency: "EUR",
       data_level: "municipality",
       note: "Regional statistics from CBS / Kadaster. Sale prices are annual averages.",

@@ -208,7 +208,7 @@ registerCapability("irish-company-data", async (input: CapabilityInput) => {
   {
     const o = output as Record<string, unknown>;
     if (o.legal_name === undefined) o.legal_name = (o.company_name ?? o.name);
-    if (o.primary_registration_id === undefined) o.primary_registration_id = (o.company_number ?? o.registration_number ?? o.uen ?? o.fn_number ?? o.ico ?? o.krs_number ?? o.org_number ?? o.cnpj ?? o.reg_number);
+    if (o.primary_registration_id === undefined) o.primary_registration_id = (o.company_number ?? o.registration_number ?? o.uen ?? o.fn_number ?? o.ico ?? o.krs_number ?? o.org_number ?? o.cnpj ?? o.reg_number ?? o.cro_number);
     if (o.status === undefined) {
     if (typeof o.company_status === "string") o.status = o.company_status;
     else if (o.is_active === true || o.active === true) o.status = "active";

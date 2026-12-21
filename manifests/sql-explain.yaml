@@ -34,14 +34,20 @@ output_schema:
       - Provide a valid SQL query to analyze
       - Ensure the query contains proper SQL syntax with keywords like SELECT, INSERT, UPDATE, or DELETE
   properties:
-    tables:
-      type: array
-    operations:
-      type: array
-    plain_english:
+    explanation:
       type: string
+    steps:
+      type: array
+    tables_referenced:
+      type: array
     potential_issues:
       type: array
+    optimization_suggestions:
+      type: array
+    dialect:
+      type: string
+    sql_length:
+      type: integer
 data_source: Claude API (SQL query explanation)
 data_source_type: api
 transparency_tag: ai_generated
@@ -64,18 +70,23 @@ test_fixtures:
         value: array
       - field: potential_issues
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: potential_issues
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: array
   health_check_input:
     sql: SELECT * FROM users WHERE active = true LIMIT 10
 output_field_reliability:
-  tables: guaranteed
-  operations: guaranteed
-  plain_english: guaranteed
-  potential_issues: guaranteed
+  # dialect and sql_length are set by the executor; the rest is the model's
+  # JSON answer, so only the core `explanation` is guaranteed.
+  explanation: guaranteed
+  dialect: guaranteed
+  sql_length: guaranteed
+  steps: common
+  tables_referenced: common
+  potential_issues: common
+  optimization_suggestions: common
 limitations:
   - title: Performance depends on the database and its data
     text: >-

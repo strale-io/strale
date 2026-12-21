@@ -18,7 +18,8 @@ input_schema:
       description: Curated dataset code, for example nama_10_gdp or une_rt_a. Other datasets return dataset_not_supported with the supported list and instructions to request additions.
     filters:
       type: object
-      required: [geo]
+      # `geo` is required, but keys are case-insensitive (GEO, Geo); a JSON-schema
+      # `required` is case-sensitive, so the executor enforces it instead.
       minProperties: 1
       maxProperties: 10
       propertyNames:
@@ -42,11 +43,11 @@ input_schema:
         Example: {geo: [SE, DE], unit: CP_MEUR, na_item: B1GQ}.
     since_period:
       type: string
-      pattern: '^\d{4}(-Q[1-4]|-(0[1-9]|1[0-2]))?$'
+      pattern: '^\d{4}(-Q[1-4]|-S[12]|-(0[1-9]|1[0-2]))?$'
       description: Inclusive lower bound, YYYY, YYYY-Q1, YYYY-S1 or YYYY-MM.
     until_period:
       type: string
-      pattern: '^\d{4}(-Q[1-4]|-(0[1-9]|1[0-2]))?$'
+      pattern: '^\d{4}(-Q[1-4]|-S[12]|-(0[1-9]|1[0-2]))?$'
       description: Inclusive upper bound, YYYY, YYYY-Q1, YYYY-S1 or YYYY-MM.
 output_schema:
   type: object

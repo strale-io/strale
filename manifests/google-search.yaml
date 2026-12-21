@@ -130,8 +130,6 @@ output_schema:
       type: string
     results:
       type: array
-    total_results_estimate:
-      type: string
     unresolved_url_count:
       type: number
     link_resolution_attempted:
@@ -169,7 +167,6 @@ test_fixtures:
 output_field_reliability:
   query: guaranteed
   results: guaranteed
-  total_results_estimate: guaranteed
   # Google's `/goto` redirect wrapper (2026-10-30): links past the top
   # three come back opaque and are resolved through Serper's free
   # `/resolve`. These say what resolution could not open, so a caller

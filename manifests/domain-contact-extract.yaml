@@ -20,8 +20,12 @@ quota_window: none
 price_cents: 5
 input_schema:
   type: object
-  required:
-    - domain
+  # The executor reads domain, or the aliases url / website / site.
+  anyOf:
+    - required: [domain]
+    - required: [url]
+    - required: [website]
+    - required: [site]
   properties:
     domain:
       type: string

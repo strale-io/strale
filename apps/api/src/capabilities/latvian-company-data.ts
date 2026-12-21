@@ -270,6 +270,9 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
     // affirmative claim this response cannot make in that case.
     legal_representatives: officersResult?.representatives ?? null,
     total_legal_representatives: officersResult?.total ?? null,
+    // Explicit marker (citation-graph's `*_unavailable` convention): true when the
+    // officers query failed, so a null list is never read as "no officers".
+    officers_unavailable: officersResult === null,
     jurisdiction: "LV",
   };
 

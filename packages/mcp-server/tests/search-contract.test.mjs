@@ -81,3 +81,35 @@ for (const connector of [false,true]) {
     assert.match(search,/monthly.*allowance/);
   });
 }
+
+// Round-2 report: strale_search asked the typeahead for 10 and sliced by offset,
+// so any offset >= 10 returned []. Later pages now continue the typeahead's own
+// first page with the catalogue's remaining matches: no repeat, no skip, even
+// when the two rankings disagree.
+test('search pages continue the typeahead page without repeating or skipping', async t => {
+  const many = Array.from({length: 25}, (_, i) => ({
+    slug: `fixture-many-${i}`, name: `Fixture many ${i}`, description: 'Fixture many',
+    category: 'fixture', price_cents: 5, is_free_tier: false, input_schema: null,
+  }));
+  // The typeahead ranks from the far end of the catalogue, unlike the local order.
+  const ranked = [...many].reverse().slice(0, 10);
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(String(url));
+    return Response.json({results: ranked.map(c => ({...c, type: 'capability', price_cents: null})), total: 25});
+  });
+  const result = new Map();
+  registerStraleTools({registerTool: (name, config, call) => result.set(name, {config, call})}, many, [],
+    {baseUrl: 'https://fixture.invalid', apiKey: '', maxPriceCents: 200, connector: false});
+  const search = result.get('strale_search').call;
+  const first = parsed(await search({query: 'fixture many'}));
+  assert.equal(first.results.length, 10);
+  assert.equal(first.has_more, true);
+  const second = parsed(await search({query: 'fixture many', offset: 10}));
+  assert.equal(second.offset, 10);
+  assert.equal(second.results.length, 15);
+  assert.equal(second.has_more, false);
+  const all = [...first.results, ...second.results].map(r => r.slug);
+  assert.equal(new Set(all).size, 25, 'no repeats');
+  assert.deepEqual([...all].sort(), many.map(c => c.slug).sort(), 'nothing skipped');
+});

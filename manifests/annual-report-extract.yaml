@@ -42,7 +42,7 @@ output_schema:
     number_of_employees: 1397
     operating_profit_sek: null
   properties:
-    employees:
+    number_of_employees:
       type: integer
     equity_sek:
       type: number
@@ -99,7 +99,7 @@ test_fixtures:
     year: 2026
     org_number: 556703-7485
 output_field_reliability:
-  employees: guaranteed
+  number_of_employees: common
   equity_sek: guaranteed
   profit_sek: guaranteed
   fiscal_year: guaranteed

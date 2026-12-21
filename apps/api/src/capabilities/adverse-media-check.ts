@@ -7,6 +7,7 @@ import {
   usableResultUrl,
 } from "../lib/serper-links.js";
 import { logError } from "../lib/log.js";
+import { forcedEntityType } from "./lib/screening-input.js";
 
 /**
  * Adverse media screening via Dilisense (primary) + Serper Google search (fallback).
@@ -297,7 +298,7 @@ registerCapability("adverse-media-check", async (input: CapabilityInput) => {
     throw inputRefusal("Name must be at least 2 characters for adverse media screening.", "name", "Send 'name' as a person or company name with at least 2 characters.");
   }
 
-  const entityTypeOverride = (input.entity_type as string) ?? undefined;
+  const entityTypeOverride = forcedEntityType(input.entity_type);
   const isCompany = entityTypeOverride === "company" ||
     (entityTypeOverride !== "person" && looksLikeCompany(name));
 
