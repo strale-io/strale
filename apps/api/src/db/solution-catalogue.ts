@@ -2067,50 +2067,6 @@ export const SOLUTIONS: SolutionDef[] = [
   // ── Crypto/Web3 solutions ──────────────────────────────────────────────────
 
   {
-    slug: "token-project-dd",
-    name: "Token Project Due Diligence",
-    marketingName: "Token Project Due Diligence",
-    description:
-      "Your agent is evaluating a token project or crypto startup. This solution checks the team's web presence, verifies the company entity, screens for sanctions, and assesses domain trust — the off-chain due diligence that on-chain analysis can't provide.",
-    longDescription:
-      "Detects the project's tech stack, validates SSL certificates, assesses domain reputation, looks up WHOIS records, and screens the team entity against global sanctions lists. Covers the off-chain risk factors that blockchain analytics miss: is the website real, is the domain trustworthy, is the team sanctioned?",
-    agentDescription:
-      "crypto due diligence, token project check, verify crypto startup, web3 team verification, off-chain risk check, token launch evaluation, crypto VC due diligence, defi project assessment",
-    category: "data-research",
-    priceCents: 200,
-    componentSumCents: 63,
-    valueTier: "data-lookup",
-    maintenanceLevel: "low",
-    geography: "global",
-    targetAudience: "Crypto VCs, token analysts, DeFi protocol evaluators, ai16z-style investment agents",
-    transparencyTag: "mixed",
-    extendsWith: ["landing-page-roast", "social-profile-check", "backlink-check"],
-    inputSchema: {
-      type: "object",
-      properties: {
-        project_url: { type: "string", format: "uri", description: "Token project website URL" },
-        team_entity_name: { type: "string", description: "Legal entity or team name behind the project" },
-      },
-      required: ["project_url", "team_entity_name"],
-    },
-    exampleInput: { project_url: "https://uniswap.org", team_entity_name: "Uniswap Labs" },
-    exampleOutput: {
-      tech_stack: { frontend: "React", hosting: "Vercel" },
-      ssl_valid: true,
-      domain_reputation: "clean",
-      domain_age_days: 1825,
-      is_sanctioned: false,
-    },
-    steps: [
-      { capabilitySlug: "tech-stack-detect", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { url: "$input.project_url" } },
-      { capabilitySlug: "ssl-check", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.project_url" } },
-      { capabilitySlug: "domain-reputation", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { domain: "$input.project_url" } },
-      { capabilitySlug: "whois-lookup", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { domain: "$input.project_url" } },
-      { capabilitySlug: "sanctions-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.team_entity_name" } },
-    ],
-  },
-
-  {
     slug: "defi-risk-check",
     name: "DeFi Protocol Risk Check",
     marketingName: "DeFi Protocol Risk Check",
@@ -2205,7 +2161,9 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Evaluates a token project's legitimacy before investment or integration. Checks domain infrastructure, security posture, sanctions status, and technology stack. The answer to \"is this token project real?\"",
     category: "security-risk",
-    priceCents: 75,
+    // €0.62, as production has charged since 2026-04-12 (founder, 2026-12-20,
+    // audit item 9). A second €2.00 entry under this slug was removed.
+    priceCents: 62,
     componentSumCents: 52,
     valueTier: "verification",
     maintenanceLevel: "near-zero",
