@@ -3,7 +3,7 @@
 
 slug: stock-quote
 name: "Stock Quote"
-description: "Look up a stock ticker's latest reported price, change, volume and available market status."
+description: "Currently unavailable. Look up a stock ticker's latest reported price, change, volume and available market status."
 category: financial
 cost_class: free_unlimited
 quota_window: none

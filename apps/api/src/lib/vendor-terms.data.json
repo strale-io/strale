@@ -502,5 +502,49 @@
         "Strale's use changes beyond per-request lookups (for example bulk export)"
       ]
     }
+  },
+  {
+    "vendor": "sec-api.io",
+    "hosts": [
+      "api.sec-api.io"
+    ],
+    "capabilities": [
+      "us-sec-filings-extended"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://sec-api.io/pricing",
+    "accessed": "2026-12-21",
+    "how_read": "Fetched https://sec-api.io/pricing once on 2026-12-21 through a page-to-text reader and asked for every sentence about redistribution, resale and external use; the quoted phrases below are as that reader returned them. The plan-level 'standard terms' the page refers to were not read.",
+    "findings": [
+      "Pricing page, Enterprise & Institutions plan, usage row: 'Business internal + redistribution and reselling'; the plan is described as for 'Providers reselling data through APIs or file delivery' and 'Products showing the data behind a paywall or a per-seat licence'.",
+      "Pricing page, Business Internal Use plan: 'Business internal only' ('For using the data inside your own organisation'). Personal & Startups: 'Personal. For startups: business internal.' The free trial's terms on resale are not stated on the page.",
+      "Strale holds no sec-api.io plan (SEC_API_IO_TOKEN is unset; DQ-30) and us-sec-filings-extended sold each search at EUR 0.25, so any sale of its results would be reselling against vendor terms, a never item under DEC-20261023-A.",
+      "Switched off 2026-12-21: us-sec-filings-extended is in DEACTIVATED and block 0168 records the reason and withholds any solution with it as a step. Petter approved switching it off in session on 2026-12-21 (session_01CR5YPsyHpCgqVKcS7bGmQt, \"2-4 are ok\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-21-founder-approvals.md. Route back: a rebuild on the SEC's own free EDGAR APIs (data.sec.gov, efts.sec.gov; public domain, declared User-Agent, 10 requests a second), then relist."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-21 '2-4 are ok', switch off us-sec-filings-extended (docs/strategy/2026-12-21-founder-approvals.md)"
+  },
+  {
+    "vendor": "Yahoo Finance (undocumented endpoints)",
+    "hosts": [
+      "query1.finance.yahoo.com"
+    ],
+    "capabilities": [
+      "stock-quote",
+      "ticker-lookup"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html",
+    "accessed": "2026-12-21",
+    "how_read": "Fetched Yahoo's terms of service once on 2026-12-21 through a page-to-text reader and asked for every sentence on automated access, commercial use and redistribution; the reader covered the first 100,000 of about 131,000 characters, and the quoted phrases below are as it returned them. Yahoo publishes no documentation or terms for the query1.finance.yahoo.com endpoints themselves.",
+    "findings": [
+      "Terms 2(d), member conduct: users may not 'access or collect data, or attempt to access or collect data, from our Services using any automated means', nor use data from the Services 'to provide any service that competes with or constitutes a material substitute for our Services'.",
+      "Terms 2(e), use of Services: users may not 'try to access them using a method other than the interface and the instructions that we provide', and 'may not access or reuse the Services, or any portion thereof, for any commercial purpose'.",
+      "Terms 2(h), ownership and reuse: users 'must not reproduce, modify, rent, lease, sell, trade, distribute, transmit ... or exploit for any commercial purposes, any portion or use of, or access to, the Services'.",
+      "stock-quote calls query1.finance.yahoo.com/v8/finance/chart and ticker-lookup calls query1.finance.yahoo.com/v1/finance/search, both undocumented, and each sold calls at EUR 0.05: automated collection resold per call, a never item under DEC-20261023-A (reselling against vendor terms).",
+      "Switched off 2026-12-21: both are in DEACTIVATED and block 0168 records the reasons and withholds any solution with either as a step. Petter approved switching it off in session on 2026-12-21 (session_01CR5YPsyHpCgqVKcS7bGmQt, \"2-4 are ok\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-21-founder-approvals.md. Route back: a licensed market-data source whose plan permits external redistribution (exchange fees included) for stock-quote; for US issuers, the SEC's public-domain company_tickers_exchange.json is a candidate source for ticker-lookup."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms through undocumented endpoints); Petter 2026-12-21 '2-4 are ok', switch off stock-quote and ticker-lookup (docs/strategy/2026-12-21-founder-approvals.md)"
   }
 ]

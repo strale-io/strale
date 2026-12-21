@@ -46,6 +46,10 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // matcher anchors on "://", so the apex entry does not cover www.
   ["www.enforcementtracker.com", "CC BY-NC-SA 4.0; TDM reserved under §§44b/87c UrhG"],
   ["enforcementtracker.com", "CC BY-NC-SA 4.0; TDM reserved under §§44b/87c UrhG"],
+  // 2026-12-21 (Petter: "2-4 are ok"; switch off us-sec-filings-extended,
+  // stock-quote and ticker-lookup). Recorded in VENDOR_TERMS_RECORDS below.
+  ["api.sec-api.io", "sec-api.io permits redistribution and reselling only on its Enterprise & Institutions plan, which Strale does not hold"],
+  ["query1.finance.yahoo.com", "undocumented Yahoo Finance endpoint; Yahoo's terms bar automated collection and reuse for any commercial purpose"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

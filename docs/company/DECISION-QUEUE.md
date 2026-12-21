@@ -745,6 +745,13 @@ Petter's call, and reversible in a minute either way.
 `retained_credentials` section naming both keys, why they are held and that
 nothing reads them, so the next audit reports them as a recorded decision
 instead of raising them again as a finding.
+*Update 2026-12-21, sec-api part only:* `us-sec-filings-extended` can no
+longer be "activated later" on sec-api.io. sec-api.io's pricing page allows
+resale only on its Enterprise plan. Petter approved switching the tool off on
+2026-12-21 ("2-4 are ok"). It is now in DEACTIVATED and block 0168 records why.
+It will be rebuilt on the SEC's own free EDGAR APIs. Buying a sec-api.io plan
+below Enterprise would not make the tool sellable. Cobalt and EINsearch are not
+affected. Record: `docs/strategy/2026-12-21-founder-approvals.md`.
 
 **DQ-29** · `resolved` · owner Petter → Claude · raised 2026-09-02T07:10Z · resolved 2026-09-02T21:30Z — **two credential files were deleted and only you can restore them**
 *Resolution:* Petter asked the session to handle it. Both files were rebuilt
