@@ -5,6 +5,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CapabilityExecutor } from "./index.js";
 
+// Cobalt's monthly cap (lib/vendor-monthly-cap.ts) counts in Postgres; there is
+// none here, so grant a slot and let the executor reach the network it is
+// tested against. The cap itself is tested in vendor-monthly-cap.test.ts.
+vi.mock("../lib/vendor-monthly-cap.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/vendor-monthly-cap.js")>()),
+  reserveMonthlyVendorCall: async () => ({ count: 1, windowStart: "2026-12-01T00:00:00.000Z", release: async () => {} }),
+}));
+
 let fetchMock: ReturnType<typeof vi.fn>;
 
 async function load(slug: string, module: string): Promise<CapabilityExecutor> {

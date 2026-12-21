@@ -79,6 +79,9 @@ const REVIEWED_NOT_DECIDING = new Set([
   // 0111 suspends german-company-data, 0112 promotes eight free APIs.
   "startup-migrations/blocks/0111-vendor-control-tower.ts",
   "startup-migrations/blocks/0112-promote-free-api-eight.ts",
+  // 0170 promotes cobalt-us-company-data to 'active' once its key is set,
+  // only from validating/probation/active, so a deactivated row stays off.
+  "startup-migrations/blocks/0170-list-cobalt-when-keyed.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

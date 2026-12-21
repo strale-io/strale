@@ -1,0 +1,131 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6ccc50356b9abffc30482989fc2e9daaf9f17e63"
+  },
+  "at": "2026-12-21T15:17:22.863Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/an/enr-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 2,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797866175266,
+    "success": false
+  },
+  "topic": "enrich-vat-prefix-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 2,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797866175266,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix gives a bare Italian vatCode its IT prefix (vat-validate refuses a bare number)",
+            "status": "failed",
+            "title": "gives a bare Italian vatCode its IT prefix (vat-validate refuses a bare number)",
+            "duration": 4.353234999999998,
+            "failureMessages": [
+              "AssertionError: expected '00905811006' to be 'IT00905811006' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/lib/enrich-company-output.test.ts:7:28\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix gives a bare Portuguese vat_number its PT prefix",
+            "status": "failed",
+            "title": "gives a bare Portuguese vat_number its PT prefix",
+            "duration": 0.6251900000000035,
+            "failureMessages": [
+              "AssertionError: expected '504499777' to be 'PT504499777' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/lib/enrich-company-output.test.ts:11:100\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix leaves an already-prefixed value unchanged and never double-prefixes",
+            "status": "failed",
+            "title": "leaves an already-prefixed value unchanged and never double-prefixes",
+            "duration": 0.4195479999999918,
+            "failureMessages": [
+              "AssertionError: expected '00905811006' to be 'IT00905811006' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/lib/enrich-company-output.test.ts:18:74\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix still derives a vat_number when the executor set none",
+            "status": "passed",
+            "title": "still derives a vat_number when the executor set none",
+            "duration": 0.34309100000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix leaves non-vat shapes and unmapped capabilities alone",
+            "status": "passed",
+            "title": "leaves non-vat shapes and unmapped capabilities alone",
+            "duration": 0.16820599999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797866175417,
+        "endTime": 1797866175422.4194,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/lib/enrich-company-output.test.ts"
+      }
+    ]
+  }
+}

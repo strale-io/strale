@@ -338,6 +338,9 @@ export const PROVIDERS: DependencyProvider[] = [
     baseUrl: "https://apigateway.cobaltintelligence.com",
     authType: "api-key-header",
     envVar: "COBALT_API_KEY",
+    // No fallback source: every rail refuses before payment while the key is
+    // unset, and block 0170 keeps the capability unlisted (DEC-20261221-C).
+    credentialsRequired: true,
     authHeader: "x-api-key",
     healthProbe: { path: "/v1/search", method: "GET", healthyStatuses: [400, 401, 403, 404], timeoutMs: 5000, skipAuth: true },
     capabilities: ["us-company-data-cobalt"],

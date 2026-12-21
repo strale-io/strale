@@ -320,6 +320,10 @@ describe("db-retention bounded-batch pagination", () => {
     // past one batch.
     expect(text).toMatch(/\(bucket_key,\s*window_start\)\s+IN/i);
     expect(text).toContain("bucket_key NOT LIKE 'free-tier:month:%'");
+    // The vendor monthly caps (lib/vendor-monthly-cap.ts) live in the same
+    // table with a first-of-month window_start; without this the seven-day
+    // sweep would delete the counter mid-month and reset the cap.
+    expect(text).toContain("bucket_key NOT LIKE 'upstream-month:%'");
     expect(text).toContain("date_trunc('month', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'");
     expect(text).toMatch(/SELECT\s+bucket_key,\s*window_start/i);
   });

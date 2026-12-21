@@ -15,7 +15,7 @@ import { DURABLE_OVERRIDE_ROW } from "../lib/data-retention.js";
  *                             keeps for 3 years (DURABLE_OVERRIDE_ROW)
  *   failed_requests           > 90 days   (no-match diagnostics)
  *   test_run_log              > 180 days  (cost tracking history)
- *   rate_limit_counters       > 7 days; monthly allowance rows only after month end
+ *   rate_limit_counters       > 7 days; monthly allowance and vendor-cap rows only after month end
  *
  * Does NOT prune: transactions, transaction_quality (EU AI Act audit trail — retained for compliance).
  * Does NOT VACUUM FULL (takes exclusive locks; disruptive to live API).
@@ -181,7 +181,7 @@ export async function runOneRulePaginated(
           FROM ${sql.raw(rule.table)}
           WHERE ${sql.raw(rule.column)} < ${cutoffIso}::timestamptz
             ${rule.table === "rate_limit_counters" ? sql`AND (
-              bucket_key NOT LIKE 'free-tier:month:%'
+              (bucket_key NOT LIKE 'free-tier:month:%' AND bucket_key NOT LIKE 'upstream-month:%')
               OR window_start < date_trunc('month', NOW() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
             )` : sql``}
             ${rule.table === "health_monitor_events" ? sql`AND NOT ${DURABLE_OVERRIDE_ROW}` : sql``}

@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "a17ff836ce52efd28420719fc11a32b25bdea7013e6e10ea7d78c2b0a07c8920",
+      "sha256": "c4cd63709db572de7ba0e6b9dd96154f47a5aa8d4a52b1a4557ec0702608bba0",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -384,7 +384,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "8945b5658bd495e67d88117a2bee4516babba197e549a2b3b293237dfe1e8b9e",
+      "sha256": "77d5b397c0eae8a1741a5ff807aad2cac11bee5a365e79c68d1010f68f661f69",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -395,6 +395,7 @@
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
         "apps/api/src/lib/pricing-constants.ts",
+        "apps/api/src/lib/vendor-monthly-cap.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",

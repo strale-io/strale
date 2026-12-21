@@ -17,5 +17,8 @@ provider_tos_notes: null
 doctrine_reference: Vendor-mediated public records (formerly DEC-20260428-A Tier 2); DEC-20261023-A allows vendor data only where the vendor's terms permit resale, and Cobalt's are not yet recorded
 notes: >-
   Recommended primary US registry vendor for v1.1. $1/call at 1k/mo tier; $2 PAYG. Founder-confirmed
-  clean redistribution. Vendor Roster: Cobalt Intelligence.
+  clean redistribution. Vendor Roster: Cobalt Intelligence. Activation approved 2026-12-21
+  (DEC-20261221-C): Strale buys pay as you go at USD 2.00 a lookup, sells at EUR 2.50, and caps its
+  Cobalt spend at 25 lookups (USD 50) a month; per_call_price_eur above is the 1k/mo tier price, not
+  what Strale pays.
 _source_notion_page_id: 35067c87-082c-81a7-8939-f4ab4b570e0b
