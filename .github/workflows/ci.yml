@@ -118,6 +118,76 @@ jobs:
       - run: pip install "${{ matrix.langchain_core }}" -e "packages/langchain-strale[test]"
       - run: python -m pytest packages/langchain-strale/tests -q -rs
 
+  # ─── Shipped-package tests (audit item 1.5, 2026-12-21) ─────────────────
+  #
+  # sdk-typescript, mcp-server and langchain (TypeScript), and sdk-python,
+  # crewai-strale and composio-strale (Python) each have an offline test suite
+  # that ran nowhere before a release: the Python ones only inside
+  # release-pypi.yml, the TypeScript ones never. This job runs them whenever
+  # packages/ (or this job) changes on a PR, and always on main and in the
+  # merge queue.
+  #
+  # The job itself always runs and reports a result; only its STEPS are
+  # skipped when packages/ is untouched. That keeps it safe to add as a
+  # required check later (a path-filtered workflow would never report on other
+  # PRs and would block them). Tests are offline: key-gated tests skip without
+  # STRALE_API_KEY, which is never set here.
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether packages/ changed
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          BASE=$(git merge-base "${{ github.event.pull_request.base.sha }}" "${{ github.event.pull_request.head.sha }}")
+          if git diff --name-only "$BASE" "${{ github.event.pull_request.head.sha }}" \
+              | grep -Eq '^(packages/|package-lock\.json$|package\.json$|\.github/workflows/ci\.yml$)'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No package changes; skipping package tests."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - if: steps.scope.outputs.run == 'true'
+        run: npm ci
+      # langchain imports straleio through sdk-typescript's built output, and
+      # mcp-server's tests import its dist/, so both build before any test.
+      - if: steps.scope.outputs.run == 'true'
+        run: npm --workspace=packages/sdk-typescript run build
+      - if: steps.scope.outputs.run == 'true'
+        run: npm --workspace=packages/mcp-server run build
+      - if: steps.scope.outputs.run == 'true'
+        run: npm --workspace=packages/sdk-typescript test
+      - if: steps.scope.outputs.run == 'true'
+        run: npm --workspace=packages/mcp-server test
+      - if: steps.scope.outputs.run == 'true'
+        run: npm --workspace=packages/langchain test
+      - if: steps.scope.outputs.run == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.scope.outputs.run == 'true'
+        name: Python package tests
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/pkgvenv"
+          for p in sdk-python crewai-strale composio-strale; do
+            "$RUNNER_TEMP/pkgvenv/bin/pip" install -q -e "packages/$p" "pytest>=8,<9" "responses>=0.25,<1"
+            "$RUNNER_TEMP/pkgvenv/bin/python" -m pytest "packages/$p/tests" -q -rs -p no:cacheprovider
+          done
+
   # ─── Ephemeral-Postgres integration lane (WP1) ──────────────────────────
   #
   # DB-critical behaviour — wallet locking, idempotency uniqueness, Stripe
@@ -379,7 +449,7 @@ jobs:
       # Phase 2 T2.1 (2026-08-17): widened from apps/api/src only to also
       # cover apps/api/scripts + apps/api/test (tsconfig.scripts.json,
       # apps/api's typecheck:scripts script) and the published TS packages
-      # (sdk-typescript, langchain, semantic-kernel-strale, mcp-server) —
+      # (sdk-typescript, langchain, mcp-server) —
       # see the root package.json `typecheck` chain for the full list.
       # Previously only apps/api/src was ever typechecked; scripts/ and
       # test/ were tsx-transpiled but never checked, and the four packages
@@ -387,6 +457,14 @@ jobs:
       # CODE (tsc) — no source changed on a documentation-only PR.
       - if: needs.classify.outputs.docs_only == 'false'
         run: npm run typecheck
+      # Audit 1.5 (A1): test files were never typechecked. Slice 1 (src/lib
+      # tests + test helpers) is held to an error-count baseline that can only
+      # shrink; see apps/api/scripts/check-test-typecheck.mjs.
+      # CODE (tsc over apps/api test files).
+      - if: needs.classify.outputs.docs_only == 'false'
+        run: node apps/api/scripts/check-test-typecheck.mjs
+      - if: needs.classify.outputs.docs_only == 'false'
+        run: node scripts/ci/run-without-docs-reads.mjs node --test apps/api/scripts/check-test-typecheck.test.mjs
       # Codex review follow-up (2026-08-17, same PR as the T2.1 typecheck
       # widening above): tsconfig.scripts.json is TS/MTS only — it does NOT
       # cover the non-archived .mjs files (26 at the 2026-08-17 review) in apps/api/scripts, several of

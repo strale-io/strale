@@ -24,7 +24,6 @@ on:
           - packages/mcp-server
           - packages/sdk-typescript
           - packages/langchain
-          - packages/semantic-kernel-strale
           - packages/strale-capabilities
           - packages/n8n-nodes-strale
           - packages/ai-sdk-strale
@@ -88,6 +87,20 @@ jobs:
             node apps/api/scripts/npm-release-resolve.mjs --dir "${{ inputs.package }}"
           fi
 
+      # A deprecated package must never be published again. `private: true`
+      # already hides it from the resolver; this also stops one whose
+      # description says "Deprecated" but is not yet marked private.
+      - name: Refuse to publish a deprecated package
+        env:
+          DIR: ${{ steps.target.outputs.dir }}
+        run: |
+          node -e "
+            const p=require('./'+process.env.DIR+'/package.json');
+            if (p.private===true || p.deprecated || /^deprecated\\b/i.test(p.description||'')) {
+              console.error('::error::'+p.name+' is deprecated or private and must not be published.');
+              process.exit(1);
+            }"
+
       - run: npm ci
 
       # packages/langchain imports `straleio` via its built dist/index.d.ts, so
@@ -105,6 +118,29 @@ jobs:
             npm --workspace="$DIR" run build
           else
             echo "$DIR has no build script — publishing checked-in sources"
+          fi
+
+      # Typecheck and test the package before it becomes public and immutable.
+      # CI runs these on PRs, but a release can be dispatched from any ref, so
+      # the release re-runs them on the exact commit being published.
+      - name: Typecheck target workspace
+        env:
+          DIR: ${{ steps.target.outputs.dir }}
+        run: |
+          if node -e "const s=require('./'+process.env.DIR+'/package.json').scripts||{}; process.exit(s.typecheck?0:1)"; then
+            npm --workspace="$DIR" run typecheck
+          else
+            echo "$DIR has no typecheck script"
+          fi
+
+      - name: Test target workspace
+        env:
+          DIR: ${{ steps.target.outputs.dir }}
+        run: |
+          if node -e "const s=require('./'+process.env.DIR+'/package.json').scripts||{}; process.exit(s.test?0:1)"; then
+            npm --workspace="$DIR" test
+          else
+            echo "::warning::$DIR has no test script; publishing untested"
           fi
 
       # DEC-20260422-A: a framework-named *-strale package must actually import
