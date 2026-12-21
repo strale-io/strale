@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 53 (51 topics with a current answer, 1 historical).
+Total files: 54 (52 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -24,6 +24,7 @@ Total files: 53 (51 topics with a current answer, 1 historical).
 | bg-registry-build-path | [2026-05-07-bg-registry-build-path.md](2026-05-07-bg-registry-build-path.md) | What is the build path for ingesting Bulgaria's BRRA commercial register open data? | 2026-05-07 | 0 |
 | brand-foundation-discovery | [2026-09-05-brand-foundation-discovery.md](2026-09-05-brand-foundation-discovery.md) | What product evidence, existing design work, and reference practices should inform Strale's brand and website program? | 2026-09-05 | 0 |
 | bundesapi-civic-tech-audit | [2026-05-06-bundesapi-civic-tech-audit.md](2026-05-06-bundesapi-civic-tech-audit.md) | Is the bundesAPI civic-tech stack a credible fallback data source for DE Counterparty Assurance if OpenRegister's audit-retention question can't be resolved? | 2026-05-06 | 0 |
+| catalog-price-benchmark | [2026-12-21-catalog-price-benchmark.md](2026-12-21-catalog-price-benchmark.md) | How do the per-call prices of all 359 tools in manifests/*.yaml compare with paid market alternatives in EUR, which tools are >2x market, much cheaper, above band, or without a real paid competitor, and what price inside €0.02–€1.00 should Strale set for each flagged tool? | 2026-12-21 | 0 |
 | claude-connector-directory-requirements | [2026-10-29-claude-connector-directory-requirements.md](2026-10-29-claude-connector-directory-requirements.md) | What does Anthropic's Claude connector directory require of a remote MCP server today, and where does Strale's connector stand against each requirement? | 2026-10-29 | 0 |
 | codebase-architecture-review | [2026-10-27-codebase-architecture-review.md](2026-10-27-codebase-architecture-review.md) | How sound are Strale's codebase and architecture (robustness, maintainability, error detection, autonomy, text truthfulness, quality), and which changes give the highest return? | 2026-10-27 | 0 |
 | customer-promise-inventory | [2026-11-06-customer-promise-inventory.md](2026-11-06-customer-promise-inventory.md) | What does Strale promise its customers, in its own words, how much harm follows if each promise is broken, how can each be proven, and what evidence do we hold today? | 2026-11-06 | 0 |
