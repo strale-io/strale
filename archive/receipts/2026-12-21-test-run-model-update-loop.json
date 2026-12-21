@@ -1,0 +1,921 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "93202a8cb8084857e4c995225024945241535d46"
+  },
+  "at": "2026-12-21T08:28:21.938Z",
+  "inputs": "apps/api/src/lib/model-compare.test.ts apps/api/src/jobs/model-updates.test.ts apps/api/src/lib/model-settings.test.ts apps/api/src/routes/health-jobs.test.ts apps/api/src/jobs/no-boot-relative-timers.test.ts",
+  "summary": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 70,
+    "numPassedTests": 70,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797841700798,
+    "success": true
+  },
+  "topic": "model-update-loop",
+  "raw": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 19,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 70,
+    "numPassedTests": 70,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797841700798,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection posts once for a newer model of the same family, and not again",
+            "status": "passed",
+            "title": "posts once for a newer model of the same family, and not again",
+            "duration": 15.857706000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection does not post when nothing newer is listed",
+            "status": "passed",
+            "title": "does not post when nothing newer is listed",
+            "duration": 0.6783599999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection flags a pinned id the list no longer holds",
+            "status": "passed",
+            "title": "flags a pinned id the list no longer holds",
+            "duration": 0.9851380000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection a failing list fetch neither throws nor posts",
+            "status": "passed",
+            "title": "a failing list fetch neither throws nor posts",
+            "duration": 0.5583850000000439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection a non-200 or malformed list is treated as a failed fetch",
+            "status": "passed",
+            "title": "a non-200 or malformed list is treated as a failed fetch",
+            "duration": 0.5643230000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection releases the claim when the bus is unreachable, so a later day retries",
+            "status": "passed",
+            "title": "releases the claim when the bus is unreachable, so a later day retries",
+            "duration": 0.501088999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "detection"
+            ],
+            "fullName": "detection parses ids and compares versions",
+            "status": "passed",
+            "title": "parses ids and compares versions",
+            "duration": 0.2274770000000217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "comparison step"
+            ],
+            "fullName": "comparison step spends nothing and checks nothing when the bus or key is missing",
+            "status": "passed",
+            "title": "spends nothing and checks nothing when the bus or key is missing",
+            "duration": 0.48607599999996864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "comparison step"
+            ],
+            "fullName": "comparison step compares a candidate once and posts the aggregate",
+            "status": "passed",
+            "title": "compares a candidate once and posts the aggregate",
+            "duration": 1.8573960000000511,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "comparison step"
+            ],
+            "fullName": "comparison step a throwing comparison is recorded as a failure and never escapes",
+            "status": "passed",
+            "title": "a throwing comparison is recorded as a failure and never escapes",
+            "duration": 3.903370999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dbLedger SQL"
+            ],
+            "fullName": "dbLedger SQL binds no Date or Buffer, only strings and numbers (PR-43)",
+            "status": "passed",
+            "title": "binds no Date or Buffer, only strings and numbers (PR-43)",
+            "duration": 0.9736069999999586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841701253,
+        "endTime": 1797841701279.9736,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/model-updates.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own quality-floor schedules nothing itself",
+            "status": "passed",
+            "title": "quality-floor schedules nothing itself",
+            "duration": 2.043740999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own capability-promotion schedules nothing itself",
+            "status": "passed",
+            "title": "capability-promotion schedules nothing itself",
+            "duration": 0.4796400000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own db-retention schedules nothing itself",
+            "status": "passed",
+            "title": "db-retention schedules nothing itself",
+            "duration": 0.2510910000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own activation-drip schedules nothing itself",
+            "status": "passed",
+            "title": "activation-drip schedules nothing itself",
+            "duration": 0.1484000000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own invariant-checker schedules nothing itself",
+            "status": "passed",
+            "title": "invariant-checker schedules nothing itself",
+            "duration": 2.477743000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own ingest-cy-directors schedules nothing itself",
+            "status": "passed",
+            "title": "ingest-cy-directors schedules nothing itself",
+            "duration": 0.28808499999999526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own ingest-ee-directors schedules nothing itself",
+            "status": "passed",
+            "title": "ingest-ee-directors schedules nothing itself",
+            "duration": 0.19921700000000442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own reindex-transactions schedules nothing itself",
+            "status": "passed",
+            "title": "reindex-transactions schedules nothing itself",
+            "duration": 0.11212199999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own x402-settlement-watch schedules nothing itself",
+            "status": "passed",
+            "title": "x402-settlement-watch schedules nothing itself",
+            "duration": 0.573623000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own revenue-heartbeat schedules nothing itself",
+            "status": "passed",
+            "title": "revenue-heartbeat schedules nothing itself",
+            "duration": 0.17265099999998768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own vendor-control-tower schedules nothing itself",
+            "status": "passed",
+            "title": "vendor-control-tower schedules nothing itself",
+            "duration": 0.18326100000000167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own onboarding-retry schedules nothing itself",
+            "status": "passed",
+            "title": "onboarding-retry schedules nothing itself",
+            "duration": 0.11550600000001054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own model-updates schedules nothing itself",
+            "status": "passed",
+            "title": "model-updates schedules nothing itself",
+            "duration": 0.1345060000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own the matcher actually finds a timer, and ignores one in prose",
+            "status": "passed",
+            "title": "the matcher actually finds a timer, and ignores one in prose",
+            "duration": 0.2825870000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own covers every job the migration guard covers",
+            "status": "passed",
+            "title": "covers every job the migration guard covers",
+            "duration": 0.11471400000000642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own every file in src/jobs is either migrated or exempt with a stated reason",
+            "status": "passed",
+            "title": "every file in src/jobs is either migrated or exempt with a stated reason",
+            "duration": 0.48446900000000426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own no coordinator job name collides with a test-scheduler auxiliary slot",
+            "status": "passed",
+            "title": "no coordinator job name collides with a test-scheduler auxiliary slot",
+            "duration": 0.3431280000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migrated jobs keep no timer of their own"
+            ],
+            "fullName": "migrated jobs keep no timer of their own every exemption names a file that still exists",
+            "status": "passed",
+            "title": "every exemption names a file that still exists",
+            "duration": 0.22919799999999668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841701378,
+        "endTime": 1797841701387.2292,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/no-boot-relative-timers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness keeps the external inventory aligned with all registered schedules",
+            "status": "passed",
+            "title": "keeps the external inventory aligned with all registered schedules",
+            "duration": 1.7087230000000204,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness fails closed on missing successes, with a nonempty stable inventory",
+            "status": "passed",
+            "title": "fails closed on missing successes, with a nonempty stable inventory",
+            "duration": 15.872866000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness reports a deliberately-off worker as fresh, and only that worker",
+            "status": "passed",
+            "title": "reports a deliberately-off worker as fresh, and only that worker",
+            "duration": 0.25428400000004103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness enforces the three-interval boundary and rejects future/invalid clocks",
+            "status": "passed",
+            "title": "enforces the three-interval boundary and rejects future/invalid clocks",
+            "duration": 0.1934519999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness leaks no database columns, errors, customer, money or volume fields",
+            "status": "passed",
+            "title": "leaks no database columns, errors, customer, money or volume fields",
+            "duration": 0.7816659999999729,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness fails on empty inventory and hides database exceptions",
+            "status": "passed",
+            "title": "fails on empty inventory and hides database exceptions",
+            "duration": 1.0397230000000377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness reads durable successes across restarts and ignores unrelated state",
+            "status": "passed",
+            "title": "reads durable successes across restarts and ignores unrelated state",
+            "duration": 0.6611959999999613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public job freshness"
+            ],
+            "fullName": "public job freshness persists success only after a successful write and uses no Date binds",
+            "status": "passed",
+            "title": "persists success only after a successful write and uses no Date binds",
+            "duration": 88.85849199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation does not promote swallowed errors, reported errors or skipped attempts",
+            "status": "passed",
+            "title": "does not promote swallowed errors, reported errors or skipped attempts",
+            "duration": 22.71775100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation tells a failed run from a skipped one",
+            "status": "passed",
+            "title": "tells a failed run from a skipped one",
+            "duration": 0.4804829999999356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job success observation"
+            ],
+            "fullName": "job success observation isolates concurrent observed jobs",
+            "status": "passed",
+            "title": "isolates concurrent observed jobs",
+            "duration": 0.24737900000002355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a caught retention SQL failure cannot become a successful job heartbeat",
+            "status": "passed",
+            "title": "a caught retention SQL failure cannot become a successful job heartbeat",
+            "duration": 54.600914999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "meta checks distinguish an executed finding from swallowed errors or no checks",
+            "status": "passed",
+            "title": "meta checks distinguish an executed finding from swallowed errors or no checks",
+            "duration": 0.3566409999999678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses legacy success only until a durable row exists, never auxiliary attempts",
+            "status": "passed",
+            "title": "uses legacy success only until a durable row exists, never auxiliary attempts",
+            "duration": 0.4667860000000701,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds legacy success by the persistent epoch age 2592000",
+            "status": "passed",
+            "title": "bounds legacy success by the persistent epoch age 2592000",
+            "duration": 0.2009010000000444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds legacy success by the persistent epoch age 0",
+            "status": "passed",
+            "title": "bounds legacy success by the persistent epoch age 0",
+            "duration": 0.15917300000000978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "auxiliary grace expires one interval plus five minutes after the persistent feature epoch",
+            "status": "passed",
+            "title": "auxiliary grace expires one interval plus five minutes after the persistent feature epoch",
+            "duration": 0.21773099999995793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "grants boot grace only to the five memory timers and stops after a success",
+            "status": "passed",
+            "title": "grants boot grace only to the five memory timers and stops after a success",
+            "duration": 2.448174999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "caches results and failures for 30 seconds, coalesces reads, and limits IPs",
+            "status": "passed",
+            "title": "caches results and failures for 30 seconds, coalesces reads, and limits IPs",
+            "duration": 6.131123000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "initializes rollout grace at boot without refreshing it on restart",
+            "status": "passed",
+            "title": "initializes rollout grace at boot without refreshing it on restart",
+            "duration": 1.260503999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841701254,
+        "endTime": 1797841701453.2605,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/health-jobs.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole stops before the next pair once the cost cap is reached, and says so",
+            "status": "passed",
+            "title": "stops before the next pair once the cost cap is reached, and says so",
+            "duration": 2.0410229999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole stops at the deadline",
+            "status": "passed",
+            "title": "stops at the deadline",
+            "duration": 0.2824200000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole aggregates both sides and flags a regression",
+            "status": "passed",
+            "title": "aggregates both sides and flags a regression",
+            "duration": 0.46805499999999256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole is clean when the candidate matches, and keeps outputs out of the report",
+            "status": "passed",
+            "title": "is clean when the candidate matches, and keeps outputs out of the report",
+            "duration": 0.36428300000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole with nothing exercised it is inconclusive, never ok",
+            "status": "passed",
+            "title": "with nothing exercised it is inconclusive, never ok",
+            "duration": 0.1733780000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "compareRole"
+            ],
+            "fullName": "compareRole opens no database handle",
+            "status": "passed",
+            "title": "opens no database handle",
+            "duration": 0.3674129999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeForBus"
+            ],
+            "fullName": "summarizeForBus carries counts and short class names, never inputs, outputs or raw messages",
+            "status": "passed",
+            "title": "carries counts and short class names, never inputs, outputs or raw messages",
+            "duration": 0.6025829999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "withModelOverride"
+            ],
+            "fullName": "withModelOverride shows the candidate only inside its own async context",
+            "status": "passed",
+            "title": "shows the candidate only inside its own async context",
+            "duration": 5.75574499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841701252,
+        "endTime": 1797841701261.7559,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/model-compare.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "applyModelSettings"
+            ],
+            "fullName": "applyModelSettings leaves a request alone for a model with no settings (every current role)",
+            "status": "passed",
+            "title": "leaves a request alone for a model with no settings (every current role)",
+            "duration": 2.180022000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyModelSettings"
+            ],
+            "fullName": "applyModelSettings adds thinking, drops sampling and scales the budget, without mutating the caller's object",
+            "status": "passed",
+            "title": "adds thinking, drops sampling and scales the budget, without mutating the caller's object",
+            "duration": 2.0485229999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyModelSettings"
+            ],
+            "fullName": "applyModelSettings keeps a call's own thinking setting and rounds the budget up",
+            "status": "passed",
+            "title": "keeps a call's own thinking setting and rounds the budget up",
+            "duration": 0.3848600000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the client applies the registered model's settings"
+            ],
+            "fullName": "the client applies the registered model's settings sends what the model's registry entry asks for",
+            "status": "passed",
+            "title": "sends what the model's registry entry asks for",
+            "duration": 3.8519739999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the capability_default candidate"
+            ],
+            "fullName": "the capability_default candidate is Haiku 5.5 with the settings it needs to stand in for Haiku 4.5",
+            "status": "passed",
+            "title": "is Haiku 5.5 with the settings it needs to stand in for Haiku 4.5",
+            "duration": 0.44220099999995455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the capability_default candidate"
+            ],
+            "fullName": "the capability_default candidate is priced as Haiku 5.5, including the long-prompt rate",
+            "status": "passed",
+            "title": "is priced as Haiku 5.5, including the long-prompt rate",
+            "duration": 0.421792000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the Sonnet 5.5 candidates"
+            ],
+            "fullName": "the Sonnet 5.5 candidates capability_reasoning turns up-front thinking off with between_tools and drops sampling",
+            "status": "passed",
+            "title": "capability_reasoning turns up-front thinking off with between_tools and drops sampling",
+            "duration": 0.31364100000001827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the Sonnet 5.5 candidates"
+            ],
+            "fullName": "the Sonnet 5.5 candidates capability_reasoning is priced with a source and date",
+            "status": "passed",
+            "title": "capability_reasoning is priced with a source and date",
+            "duration": 0.42109000000004926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the Sonnet 5.5 candidates"
+            ],
+            "fullName": "the Sonnet 5.5 candidates digest turns up-front thinking off with between_tools and drops sampling",
+            "status": "passed",
+            "title": "digest turns up-front thinking off with between_tools and drops sampling",
+            "duration": 0.43266599999998334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the Sonnet 5.5 candidates"
+            ],
+            "fullName": "the Sonnet 5.5 candidates digest is priced with a source and date",
+            "status": "passed",
+            "title": "digest is priced with a source and date",
+            "duration": 0.27841399999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the Sonnet 5.5 candidates"
+            ],
+            "fullName": "the Sonnet 5.5 candidates the client sends the candidate's settings for its id and strips temperature",
+            "status": "passed",
+            "title": "the client sends the candidate's settings for its id and strips temperature",
+            "duration": 1.1256329999999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settings are per model id, so roles sharing an id must agree"
+            ],
+            "fullName": "settings are per model id, so roles sharing an id must agree every role that uses a model id carries the same settings",
+            "status": "passed",
+            "title": "every role that uses a model id carries the same settings",
+            "duration": 0.28668799999996963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settings are per model id, so roles sharing an id must agree"
+            ],
+            "fullName": "settings are per model id, so roles sharing an id must agree search sets its own thinking, so a shared default for its model id cannot turn thinking off",
+            "status": "passed",
+            "title": "search sets its own thinking, so a shared default for its model id cannot turn thinking off",
+            "duration": 0.2635649999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841701744,
+        "endTime": 1797841701757.2866,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/model-settings.test.ts"
+      }
+    ]
+  }
+}

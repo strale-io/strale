@@ -8,4 +8,6 @@ Intent: Build the model-update loop (detect newer Claude models, compare them in
 - Doc `docs/operations/model-updates.md`; RECURRING row; DAILY-RUN link.
 
 ## Next
+Receipt: archive/receipts/2026-12-21-test-run-model-update-loop.json (55 handoff tests, 5 vitest files; fail-before shown by mutating the cost-cap check and the once-only claim, both failed the tests).
+
 Master reviews and merges; after deploy check `job_schedule` rows `model-update:%` and the bus post. Promote candidates within 7 days of a clean comparison.
