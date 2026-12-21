@@ -27,8 +27,8 @@ import {
  *     carries a non-vendor reason.
  *  2. Per repaired bundle (data file): delete a dead step matched on
  *     capability and exact input map, then close the gap in step_order in two
- *     passes (park every step of that bundle above 1000, then number them
- *     1..n) because Postgres checks the unique (solution_id, step_order) index
+ *     passes (negate every step_order of that bundle, then number them 1..n
+ *     with row_number()) because Postgres checks the unique (solution_id, step_order) index
  *     row by row, so one UPDATE that lowers every later step by 1 can collide
  *     with a row it has not moved yet (23505) depending on the plan; rewrite
  *     an input map matched on capability and its exact old map (kvk_number
@@ -85,6 +85,7 @@ export async function runMigration0171_repairBrokenBundles(
 
   // 2 and 3. Repairs.
   const skipped: string[] = [];
+  let renumbered = 0;
   let stepsRemoved = 0;
   let mapsRewritten = 0;
   let fieldsRewritten = 0;
@@ -111,20 +112,20 @@ export async function runMigration0171_repairBrokenBundles(
       // 1..n, so a crash between the passes is repaired by the next boot.
       await tx.execute(sql`
         UPDATE solution_steps
-           SET step_order = step_order + 1000
+           SET step_order = -step_order
          WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug})
            AND (SELECT min(step_order) <> 1 OR max(step_order) <> count(*)
                   FROM solution_steps
                  WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug}))
       `);
-      await tx.execute(sql`
+      renumbered += rowCount(await tx.execute(sql`
         UPDATE solution_steps t
            SET step_order = r.rn
-          FROM (SELECT id, row_number() OVER (ORDER BY step_order)::int AS rn
+          FROM (SELECT id, row_number() OVER (ORDER BY -step_order)::int AS rn
                   FROM solution_steps
                  WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug})) r
-         WHERE t.id = r.id AND t.step_order > 1000
-      `);
+         WHERE t.id = r.id AND t.step_order < 0
+      `));
     }
     for (const m of r.mapChanges) {
       const n = rowCount(
@@ -202,7 +203,7 @@ export async function runMigration0171_repairBrokenBundles(
   // Delisted rows that did not change (already off, absent, or deliberately reasoned).
   if (delisted < slugs.length) skipped.push(`delist:${slugs.length - delisted}`);
 
-  const changed = delisted + stepsRemoved + mapsRewritten + fieldsRewritten;
+  const changed = delisted + stepsRemoved + renumbered + mapsRewritten + fieldsRewritten;
   const skippedNote = skipped.length
     ? `; ${skipped.length} guarded write(s) matched no row (already applied, absent or drifted): ${skipped.slice(0, 20).join(", ")}${skipped.length > 20 ? ", ..." : ""}`
     : "";
@@ -211,7 +212,7 @@ export async function runMigration0171_repairBrokenBundles(
     outcome:
       changed === 0
         ? `no change (bundles already repaired, absent, or edited since)${skippedNote}`
-        : `${delisted} bundle(s) delisted; ${stepsRemoved} dead step(s) removed; ${mapsRewritten} input map(s) rewritten; ${fieldsRewritten} field update(s)${skippedNote}`,
+        : `${delisted} bundle(s) delisted; ${stepsRemoved} dead step(s) removed; ${renumbered} step(s) renumbered; ${mapsRewritten} input map(s) rewritten; ${fieldsRewritten} field update(s)${skippedNote}`,
     rows_affected: changed,
     duration_ms: Date.now() - startedAt,
   };

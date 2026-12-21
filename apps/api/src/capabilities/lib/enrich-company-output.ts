@@ -32,6 +32,9 @@ const COUNTRY_ID_MAP: Record<string, { countryCode: string; idField: string }> =
   // austrian-company-data: Already has eu_vat_ids
 };
 
+/** VAT prefix where it differs from the ISO 3166 code (Greece is EL, not GR). */
+const VAT_PREFIX: Record<string, string> = { GR: "EL" };
+
 /**
  * Enrich a company data output with derived fields.
  *
@@ -49,8 +52,19 @@ export function enrichCompanyOutput(
   const mapping = COUNTRY_ID_MAP[capabilitySlug];
   if (!mapping) return output;
 
-  // Don't overwrite if vat_number is already present
-  if (output.vat_number) return output;
+  // Don't overwrite a vat_number the executor already set, except to give a
+  // bare one its country prefix: the Openapi resolver returns `vatCode ??
+  // <input digits>`, which for IT and PT is the bare number, and vat-validate
+  // and vat-format-validate refuse a number with no prefix. Applied to the
+  // bundle path only (the capability's own output is unchanged).
+  if (output.vat_number) {
+    const existing = output.vat_number;
+    if (typeof existing !== "string" || /^[A-Za-z]{2}/.test(existing.trim())) return output;
+    const bare = existing.replace(/[\s.\-]/g, "");
+    if (!bare) return output;
+    const prefix = VAT_PREFIX[mapping.countryCode] ?? mapping.countryCode;
+    return { ...output, vat_number: `${prefix}${bare}` };
+  }
 
   const nationalId = output[mapping.idField];
   if (typeof nationalId !== "string" || !nationalId) return output;

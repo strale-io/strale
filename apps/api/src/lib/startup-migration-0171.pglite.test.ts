@@ -106,6 +106,28 @@ describe("block 0171 against real Postgres", () => {
     }
   }, 60_000);
 
+  it("pass-after: steps at 2 and 1002 in one bundle neither collide nor lose their order", async () => {
+    const db = new PGlite();
+    await db.exec(SCHEMA);
+    await db.exec(`INSERT INTO solutions(slug) VALUES ('web3-wallet-snapshot')`);
+    const r = BUNDLE_REPAIRS_0171.find((x) => x.slug === "web3-wallet-snapshot")!;
+    const d = r.dropped[0];
+    const orders = [...Array.from({ length: d.order + 2 }, (_, i) => i + 1), d.order + 1000];
+    for (const o of orders) {
+      await db.query(
+        `INSERT INTO solution_steps(solution_id,capability_slug,step_order,input_map) VALUES (1,$1::text,$2::int,$3::jsonb)`,
+        [o === d.order ? d.capability : `s${o}`, String(o), JSON.stringify(o === d.order ? d.map : {})],
+      );
+    }
+    await db.exec(`SET enable_indexscan=off; SET enable_bitmapscan=off;`);
+    const result = await runMigration0171_repairBrokenBundles(executorFor(db) as never);
+    const rows = (await db.query<{ step_order: number; capability_slug: string }>(`SELECT step_order, capability_slug FROM solution_steps ORDER BY step_order`)).rows;
+    expect(rows.map((x) => x.step_order)).toEqual(Array.from({ length: orders.length - 1 }, (_, i) => i + 1));
+    expect(rows[rows.length - 1].capability_slug).toBe(`s${d.order + 1000}`);
+    expect(result.outcome).toMatch(/step\(s\) renumbered/);
+    expect(result.rows_affected).toBeGreaterThanOrEqual(orders.length - 1);
+  }, 60_000);
+
   it("applies every repair to rows holding the old values, then a second run changes nothing", async () => {
     const db = new PGlite();
     await db.exec(SCHEMA);
@@ -135,10 +157,16 @@ describe("block 0171 against real Postgres", () => {
         else await db.query(`UPDATE solutions SET ${col} = $1::text WHERE id=$2::int`, [c.from as string | null, String(id)]);
       }
     }
+    // One bundle that IS on the delist list already carries a founder-set reason: it must stay as it is.
+    const HELD = "web3-token-safety";
+    expect(Object.keys(DELISTED_BUNDLES_0171)).toContain(HELD);
     for (const slug of Object.keys(DELISTED_BUNDLES_0171)) {
-      await db.query(`INSERT INTO solutions(slug, is_active, x402_enabled) VALUES ($1, true, true)`, [slug]);
+      if (slug === HELD) {
+        await db.query(`INSERT INTO solutions(slug, is_active, x402_enabled, deactivation_reason) VALUES ($1, true, true, 'founder: hold')`, [slug]);
+      } else {
+        await db.query(`INSERT INTO solutions(slug, is_active, x402_enabled) VALUES ($1, true, true)`, [slug]);
+      }
     }
-    await db.query(`INSERT INTO solutions(slug, is_active, x402_enabled, deactivation_reason) VALUES ('keeps-reason', true, true, 'founder: hold')`);
 
     const first = await runMigration0171_repairBrokenBundles(executorFor(db) as never);
     expect(first.rows_affected).toBeGreaterThan(0);
@@ -155,13 +183,16 @@ describe("block 0171 against real Postgres", () => {
         expect(steps.some((s) => s.capability_slug === m.capability && JSON.stringify(s.input_map) === JSON.stringify(m.to)), `${r.slug} ${m.capability}`).toBe(true);
       }
     }
-    for (const slug of Object.keys(DELISTED_BUNDLES_0171)) {
+    const held = (await db.query<Record<string, unknown>>(`SELECT * FROM solutions WHERE slug='web3-token-safety'`)).rows[0];
+    expect(held.is_active).toBe(true);
+    expect(held.x402_enabled).toBe(true);
+    expect(held.deactivation_reason).toBe("founder: hold");
+    for (const slug of Object.keys(DELISTED_BUNDLES_0171).filter((s) => s !== "web3-token-safety")) {
       const row = (await db.query<Record<string, unknown>>(`SELECT * FROM solutions WHERE slug=$1`, [slug])).rows[0];
       expect(row.is_active).toBe(false);
       expect(row.x402_enabled).toBe(false);
       expect(row.deactivation_reason).toBe(DELISTED_BUNDLES_0171[slug]);
     }
-    expect((await db.query<{ is_active: boolean }>(`SELECT is_active FROM solutions WHERE slug='keeps-reason'`)).rows[0].is_active).toBe(true);
 
     const second = await runMigration0171_repairBrokenBundles(executorFor(db) as never);
     expect(second.rows_affected).toBe(0);
