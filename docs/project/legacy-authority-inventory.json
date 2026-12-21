@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "514a1c035343ccb0883b9a2602f77425f00409f90f58e813d5caf3e0357a4c25",
+      "sha256": "601b48a63729e85e12151a922a4febba158d6d1d348dd35f5543c60166cc8456",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -145,7 +145,7 @@
     {
       "path": ".claude/PROTOCOL.md",
       "owner_area": "claude-workflow",
-      "sha256": "b67e5dca8e45385230f8fb842f19f4496b5e4fc53d87f2c693a771cb1e5d072a",
+      "sha256": "17653d50954b5ee328ec81b4c62ccb9959bb0f7acaca7a74bec96737a6fd9f11",
       "detected_references": [
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",

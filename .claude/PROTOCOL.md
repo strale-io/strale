@@ -1,5 +1,8 @@
 # Workflow Protocol
 
+> **2026-12-21 (DEC-20261221-D):** the Active Decisions list is now `docs/decisions/ACTIVE.md`.
+> Where this file says it is in `CLAUDE.md`, use that file.
+
 > This document is not a strategy deck. It is an execution constraint.
 
 **Purpose:** Define how the human product owner, Claude Chat, and Claude Code communicate, make decisions, and leave trails — so nothing gets lost, overwritten, or forgotten.

@@ -31,11 +31,12 @@ flagship (DEC-20261023-B).
      legally binding, vendor and licence commitments included; switching off something that
      earns money; one-way or outward-facing public acts (publishing packages, directory
      submissions, vendor contact, social posts); prices outside the band; new public claims;
+     any change to a claim a regulator would read, weakening or withdrawing it included;
      new capabilities outside an approved plan; compliance data services under
      DEC-20260428-B; legal or grey-zone judgment. DEC-20261027-B and DEC-20261027-C grant
      limited exceptions.
-   - **If it is unclear, it is his.** Treat it as `approval_required`; silence is never a
-     yes. The charter and the decisions win over this summary.
+   - **If you have investigated and it is still unclear whose decision it is, it is his.**
+     Treat it as `approval_required`; silence is never a yes. The charter and the decisions win over this summary.
    - Being right is not permission. An `approval_required` item stays in his queue until
      he moves it. Production writes go through `apps/api/src/lib/production-authority.ts`.
      A missing permission is a stop, not something to work around.
