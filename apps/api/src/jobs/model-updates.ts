@@ -31,6 +31,7 @@ import { getDb } from "../db/index.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
 import { deliverToBus, busConfig } from "../lib/alert-bus.js";
 import { suppressionReason } from "../lib/alerting.js";
+import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { log, logError, logWarn } from "../lib/log.js";
 import { MODELS, MODEL_CANDIDATES, type ModelRole } from "../lib/models.js";
 import { compareRole, summarizeForBus, verdictLine, type CompareReport } from "../lib/model-compare.js";
@@ -104,7 +105,7 @@ export async function fetchModelList(apiKey: string, fetchImpl: typeof fetch = f
         signal: AbortSignal.timeout(LIST_TIMEOUT_MS),
       });
       if (!res.ok) throw new Error(`models list returned HTTP ${res.status}`);
-      const parsed = parseModelList(await res.json());
+      const parsed = parseModelList(await readJsonWithLimit(res, 1_000_000, "models list", "the Anthropic models list"));
       all.push(...parsed.models);
       if (!parsed.hasMore || !parsed.lastId) return all;
       after = parsed.lastId;
