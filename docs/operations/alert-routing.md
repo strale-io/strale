@@ -13,6 +13,10 @@ account can handle them. His email carries only what no session can fix.
 | Info | Log only (unless `ALERT_INFO_EMAIL=true`). |
 | Bus delivered, same key still firing 4 hours or more after its first bus delivery in the episode | **One email**, subject starts `[Strale NEEDS YOU]`: what is wrong, since when, no session fixed it. |
 
+The 4 hours is a floor: a key with a longer cooldown (12 h, 24 h) can only fire again after
+its cooldown, so it escalates at that point. An unknown `ALERT_EMAIL_MODE` value is
+treated as `all` (a mistyped kill switch gives more email, never less).
+
 An episode is a run of firings of one key, each within max(2 x cooldown, 8 h) of the next.
 Escalation is recorded in the same ledger (`health_monitor_events`, `alert_escalated`), so
 it is sent once per episode, also across restarts and replicas. A failed escalation email

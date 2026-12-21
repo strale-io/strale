@@ -71,6 +71,9 @@ export async function collectMorningExtras(now: Date): Promise<MorningExtras | n
     outageHtml = summaries.length === 0 ? "" : renderOutageSections(summaries);
   } catch (err) {
     logError("morning-email-outages-failed", err);
+    // The digest has already advanced its window, so say so rather than show a false "no outages".
+    outageCount = 1;
+    outageHtml = "<p>The list of outside-data-source outages could not be read this morning. Check the platform status page.</p>";
   }
   return { needsYou, outageHtml, outageCount };
 }

@@ -140,7 +140,8 @@ export function alertEmailMode(env: NodeJS.ProcessEnv = process.env): "bus_first
   const raw = env === process.env ? process.env.ALERT_EMAIL_MODE : env.ALERT_EMAIL_MODE;
   const mode = raw?.trim().toLowerCase();
   if (mode && mode !== "all" && mode !== "bus_first") {
-    logWarn("alert-email-mode-unknown", `ALERT_EMAIL_MODE="${mode.slice(0, 20)}" is not bus_first or all; using bus_first`);
+    logWarn("alert-email-mode-unknown", `ALERT_EMAIL_MODE="${mode.slice(0, 20)}" is not bus_first or all; using all (the safe side)`);
+    return "all"; // a mistyped kill switch must fail towards more email, never less
   }
   return mode === "all" ? "all" : "bus_first";
 }
