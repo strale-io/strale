@@ -1,5 +1,13 @@
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { z } from "zod";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { reportVendorKeyRefusal } from "../lib/vendor-control-tower.js";
+
+const secFilingsSchema = z.object({
+  total: z.union([z.number(), z.object({ value: z.number().nullish() }).passthrough()]).nullish(),
+  filings: z.array(z.unknown()).nullish(),
+}).passthrough();
 
 /**
  * US SEC filings extended search via sec-api.io.
@@ -73,6 +81,7 @@ registerCapability("us-sec-filings-extended", async (input: CapabilityInput) => 
   });
 
   if (res.status === 401 || res.status === 403) {
+    await reportVendorKeyRefusal("sec-api", res.status);
     throw new Error(`sec-api.io rejected the token (HTTP ${res.status}). Verify SEC_API_IO_TOKEN.`);
   }
   if (!res.ok) {
@@ -80,7 +89,7 @@ registerCapability("us-sec-filings-extended", async (input: CapabilityInput) => 
     throw new Error(`sec-api.io returned HTTP ${res.status}: ${text.slice(0, 200)}`);
   }
 
-  const data = (await res.json()) as { total?: { value?: number } | number; filings?: any[] };
+  const data = (await readVendorAnswer("sec-api", "us-sec-filings-extended", secFilingsSchema, res)) as { total?: { value?: number } | number; filings?: any[] };
   const total = typeof data.total === "object" ? (data.total?.value ?? 0) : (data.total ?? 0);
   const filings = data.filings ?? [];
 

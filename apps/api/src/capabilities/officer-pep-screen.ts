@@ -2,9 +2,10 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { logError } from "../lib/log.js";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { dilisenseScreeningSchema } from "./lib/dilisense-answer.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
 import { MAX_LISTED_MATCHES, NEVER_A_NAME, hasLegalForm, parseBirthDate } from "./lib/screening-input.js";
-import { readJsonWithLimit } from "../lib/resource-limits.js";
 
 /**
  * PEP screening of a company's officers (audit item 3, part two, 2026-12-21).
@@ -189,10 +190,7 @@ async function screenOne(officer: OfficerEntry, key: string) {
     }
     throw new Error(`Dilisense screening API unavailable: HTTP ${status}`);
   }
-  const data = await readJsonWithLimit<{ found_records?: DilisenseRecord[] }>(res);
-  if (!Array.isArray(data.found_records)) {
-    throw new Error("Dilisense screening API unavailable: answer had no found_records list");
-  }
+  const data = await readVendorAnswer("dilisense", "officer-pep-screen", dilisenseScreeningSchema, res);
   const pep = data.found_records.filter((r) => r.source_type === "PEP");
   return {
     name: officer.name,

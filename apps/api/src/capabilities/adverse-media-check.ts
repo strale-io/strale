@@ -7,6 +7,8 @@ import {
   usableResultUrl,
 } from "../lib/serper-links.js";
 import { logError } from "../lib/log.js";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { dilisenseMediaSchema } from "./lib/dilisense-answer.js";
 
 /**
  * Adverse media screening via Dilisense (primary) + Serper Google search (fallback).
@@ -137,7 +139,7 @@ async function queryDilisense(
     return null;
   }
 
-  const data = (await res.json()) as DilisenseMediaResponse;
+  const data = await readVendorAnswer("dilisense", "adverse-media-check", dilisenseMediaSchema, res);
   const categories: Record<string, number> = {};
   const categoriesFound: string[] = [];
 

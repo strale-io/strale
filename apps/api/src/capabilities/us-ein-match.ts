@@ -1,5 +1,16 @@
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { z } from "zod";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { reportVendorKeyRefusal } from "../lib/vendor-control-tower.js";
+
+const einLookupSchema = z.object({}).passthrough();
+// The candidate list sits under one of three names; whichever is present must be a list.
+const einSearchSchema = z.object({
+  results: z.array(z.unknown()).nullish(),
+  items: z.array(z.unknown()).nullish(),
+  data: z.array(z.unknown()).nullish(),
+}).passthrough();
 
 /**
  * US EIN (Employer Identification Number) match via Liberty Data /
@@ -80,10 +91,11 @@ registerCapability("us-ein-match", async (input: CapabilityInput) => {
       };
     }
     if (res.status === 401 || res.status === 403) {
+      await reportVendorKeyRefusal("einsearch", res.status);
       throw new Error(`EINsearch rejected the API key (HTTP ${res.status}). Verify EINSEARCH_API_KEY.`);
     }
     if (!res.ok) throw new Error(`EINsearch returned HTTP ${res.status}`);
-    const data = (await res.json()) as any;
+    const data = (await readVendorAnswer("einsearch", "us-ein-match", einLookupSchema, res)) as any;
     return {
       output: {
         mode: "ein_lookup",
@@ -113,10 +125,11 @@ registerCapability("us-ein-match", async (input: CapabilityInput) => {
     signal: AbortSignal.timeout(10000),
   });
   if (res.status === 401 || res.status === 403) {
+    await reportVendorKeyRefusal("einsearch", res.status);
     throw new Error(`EINsearch rejected the API key (HTTP ${res.status}). Verify EINSEARCH_API_KEY.`);
   }
   if (!res.ok) throw new Error(`EINsearch returned HTTP ${res.status}`);
-  const data = (await res.json()) as any;
+  const data = (await readVendorAnswer("einsearch", "us-ein-match", einSearchSchema, res)) as any;
   const items: any[] = data.results ?? data.items ?? data.data ?? [];
 
   return {

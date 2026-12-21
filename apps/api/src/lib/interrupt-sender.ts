@@ -20,6 +20,7 @@ import { getDb } from "../db/index.js";
 import { healthMonitorEvents } from "../db/schema.js";
 import { log, logError, logWarn } from "./log.js";
 import { logHealthEvent } from "./health-monitor.js";
+import { getManifestUpstreamSlugs } from "./dependency-manifest.js";
 import { sendDigestEmail, isEmailConfigured } from "./digest-sender.js";
 import {
   emailWrapper,
@@ -326,13 +327,8 @@ async function getAffectedSlugsForDependency(dependency: string): Promise<string
     return rows.map((r) => r.slug);
   }
 
-  // Fixed upstream mappings
-  const FIXED: Record<string, string[]> = {
-    vies: ["vat-validate", "eori-validate", "vat-format-validate"],
-    dilisense: ["sanctions-check", "pep-check", "officer-pep-screen", "adverse-media-check"],
-    gleif: ["lei-lookup"],
-    brreg: ["norwegian-company-data"],
-  };
+  // Fixed upstream mappings: dependency-manifest.ts is the one hand-kept list.
+  const FIXED = getManifestUpstreamSlugs();
 
   return FIXED[dependency] ?? [];
 }

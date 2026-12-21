@@ -95,7 +95,7 @@ export async function runInvariantChecks(): Promise<void> {
     checked += r6.checked;
   } catch (err) {
     noteJobFailure();
-    jobLog.error({ label: "invariant-check-6-failed", check: "partial-quarantine", err: err instanceof Error ? { message: err.message, stack: err.stack } : err }, "invariant-check-6-failed");
+    jobLog.error({ label: "invariant-check-6a-failed", check: "partial-quarantine", err: err instanceof Error ? { message: err.message, stack: err.stack } : err }, "invariant-check-6a-failed");
   }
 
   // Correlated failure detection deferred (lived inside the CHECK 4 block
@@ -117,7 +117,7 @@ export async function runInvariantChecks(): Promise<void> {
     checked += r6.checked;
   } catch (err) {
     noteJobFailure();
-    jobLog.error({ label: "invariant-check-6-failed", check: "broken-solution-integrity", err: err instanceof Error ? { message: err.message, stack: err.stack } : err }, "invariant-check-6-failed");
+    jobLog.error({ label: "invariant-check-6b-failed", check: "broken-solution-integrity", err: err instanceof Error ? { message: err.message, stack: err.stack } : err }, "invariant-check-6b-failed");
   }
 
   try {
@@ -206,7 +206,10 @@ export async function runInvariantChecks(): Promise<void> {
         { label: "invariant-check-5-skipped", skipped_count: unhealthyCapabilities.size, affected_providers: affectedProviders },
         "invariant-check-5-skipped",
       );
-    } catch {}
+    } catch (err) {
+      // Only the outage summary line is lost; the check itself already ran.
+      jobLog.warn({ label: "invariant-check-5-summary-failed", err: err instanceof Error ? err.message : String(err) }, "invariant-check-5-summary-failed");
+    }
   }
 
   const elapsed = ((Date.now() - start) / 1000).toFixed(1);

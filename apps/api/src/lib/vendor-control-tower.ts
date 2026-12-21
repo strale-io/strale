@@ -287,6 +287,10 @@ const RECOVERY_ADAPTERS: ReadonlyArray<RecoveryAdapter> = [
 const CREDENTIAL_REARM_PROVIDERS: ReadonlyArray<{ providerName: string; envVar: string }> = [
   { providerName: "serper", envVar: "SERPER_API_KEY" },
   { providerName: "dilisense", envVar: "DILISENSE_API_KEY" },
+  { providerName: "cobalt", envVar: "COBALT_API_KEY" },
+  { providerName: "einsearch", envVar: "EINSEARCH_API_KEY" },
+  { providerName: "sec-api", envVar: "SEC_API_IO_TOKEN" },
+  { providerName: "openapi", envVar: "OPENAPI_COM_API_TOKEN_PROD" },
 ];
 
 function credentialFingerprint(envVar: string): string | null {
@@ -905,6 +909,26 @@ export async function recordVendorHttpFailure(
 ): Promise<void> {
   const status = classifyVendorHttpFailure(providerName, httpStatus, detail);
   if (!status) return;
+  // A revoked or expired key is invisible to zero-cost probes (they send no
+  // key), so the first real call that a vendor refuses with 401/403 is the
+  // earliest signal there is. One alert per vendor per window; it fires
+  // whether or not the vendor has a vendor_accounts row.
+  if (status === "auth_error") {
+    try {
+      await alertOnce(`vendor-control:${providerName}:auth_error`, 12 * 60 * 60 * 1000, {
+        severity: "critical",
+        subject: `${providerName} refused our key (HTTP ${httpStatus})`,
+        body:
+          `A real customer call to ${providerName} was refused with HTTP ${httpStatus}. ` +
+          "The key is probably revoked, expired or out of credit. Zero-cost probes cannot see this.",
+      });
+    } catch (err) {
+      logWarn("vendor-auth-alert-failed", "could not send key-refused alert", {
+        provider: providerName,
+        err: err instanceof Error ? err.message : String(err),
+      });
+    }
+  }
   const statusReason = providerName === "esortcode" && status === "exhausted"
     ? "eSortcode returned ZeroCredits"
     : `Authenticated API returned HTTP ${httpStatus}`;
@@ -1322,4 +1346,22 @@ export function registeredBalanceAdapterNames(): string[] {
 
 export function registeredRecoveryAdapterNames(): string[] {
   return RECOVERY_ADAPTERS.map((a) => a.providerName).sort();
+}
+
+/**
+ * For paid vendors called with a plain fetch (cobalt, einsearch, sec-api,
+ * openapi): report an answer that means "your key is refused" (401/403). Never
+ * throws; the caller's own error is what the customer sees.
+ */
+export async function reportVendorKeyRefusal(providerName: string, httpStatus: number): Promise<void> {
+  if (httpStatus !== 401 && httpStatus !== 403) return;
+  try {
+    await recordVendorHttpFailure(providerName, httpStatus);
+  } catch (error) {
+    logWarn("vendor-control-record-failed", "could not record vendor key refusal", {
+      provider: providerName,
+      http_status: httpStatus,
+      err: error instanceof Error ? error.message : String(error),
+    });
+  }
 }
