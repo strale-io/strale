@@ -28,14 +28,14 @@ add("Apache-2.0", "permissive", true, false, true, true, true);
 add("Unlicense", "permissive", true, false, true, true, false);
 add("CC0-1.0", "permissive", false, false, true, true, false);
 add("0BSD", "permissive", true, false, true, true, false);
-add("BlueOak-1.0.0", "permissive", false, false, true, true, true);
+add("BlueOak-1.0.0", "permissive", true, false, true, true, true);
 add("Zlib", "permissive", true, false, true, true, false);
 
 // Weak copyleft
 add("LGPL-2.1-only", "weak_copyleft", true, true, true, true, false);
 add("LGPL-2.1-or-later", "weak_copyleft", true, true, true, true, false);
-add("LGPL-3.0-only", "weak_copyleft", true, true, true, true, false);
-add("LGPL-3.0-or-later", "weak_copyleft", true, true, true, true, false);
+add("LGPL-3.0-only", "weak_copyleft", true, true, true, true, true);
+add("LGPL-3.0-or-later", "weak_copyleft", true, true, true, true, true);
 add("MPL-2.0", "weak_copyleft", true, true, true, true, true);
 add("EPL-2.0", "weak_copyleft", true, true, true, true, true);
 add("CDDL-1.0", "weak_copyleft", true, true, true, true, false);
@@ -50,7 +50,7 @@ add("AGPL-3.0-or-later", "strong_copyleft", true, true, false, false, true);
 
 // Proprietary / restrictive
 add("SSPL-1.0", "proprietary", false, true, false, false, false);
-add("BSL-1.1", "proprietary", false, false, false, false, false);
+add("BUSL-1.1", "proprietary", false, false, false, false, false);
 add("BUSL-1.1", "proprietary", false, false, false, false, false);
 add("Elastic-2.0", "proprietary", false, false, false, false, false);
 
@@ -68,7 +68,7 @@ const ALIASES: Record<string, string> = {
   "mpl": "MPL-2.0", "mpl2": "MPL-2.0",
   "unlicense": "Unlicense", "public domain": "Unlicense",
   "cc0": "CC0-1.0", "cc0-1": "CC0-1.0",
-  "sspl": "SSPL-1.0", "bsl": "BSL-1.1",
+  "sspl": "SSPL-1.0", "bsl": "BUSL-1.1",
 };
 
 function resolve(input: string): { spdxId: string; info: LicenseInfo | null } {
@@ -106,7 +106,13 @@ function checkCompatibility(
   // Per-license vs use case
   for (const lic of resolvedLicenses) {
     if (!lic.info) {
+      // Unknown is not compatible: we cannot tell, so we must not say yes.
       warnings.push(`Unknown license '${lic.input}' — cannot assess compatibility.`);
+      conflicts.push({
+        licenses: [lic.input],
+        reason: `Unknown license '${lic.input}' is not in the SPDX table used here, so compatibility cannot be confirmed.`,
+        severity: "error",
+      });
       continue;
     }
 
@@ -196,9 +202,11 @@ function checkCompatibility(
     }
   }
 
-  // Internal use: everything is fine (no distribution)
+  // Internal use: no distribution, so known licences raise no conflict; an
+  // unknown licence still cannot be confirmed.
   if (useCase === "internal") {
-    return { compatible: true, conflicts: [], warnings };
+    const unknownConflicts = conflicts.filter((c) => c.reason.startsWith("Unknown license"));
+    return { compatible: unknownConflicts.length === 0, conflicts: unknownConflicts, warnings };
   }
 
   const hasErrors = conflicts.some((c) => c.severity === "error");
@@ -240,6 +248,8 @@ registerCapability("license-compatibility-check", async (input: CapabilityInput)
     summary = `All ${resolved.length} licenses are compatible for ${useCase} use.`;
   } else if (compatible) {
     summary = `Licenses are compatible for ${useCase} use, but ${warnings.length} warning(s) noted.`;
+  } else if (resolved.some((l) => !l.info) && conflicts.every((c) => c.reason.startsWith("Unknown license"))) {
+    summary = `Compatibility could not be confirmed: ${resolved.filter((l) => !l.info).length} license(s) are not recognised. Not reported as compatible.`;
   } else {
     summary = `${conflicts.filter((c) => c.severity === "error").length} compatibility conflict(s) found for ${useCase} use. ${licenseTypes.has("strong_copyleft") ? "Strong copyleft licenses detected." : ""}`.trim();
   }

@@ -82,6 +82,36 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
     });
 
     if (res.status === 404) {
+      // Companies House answers 404 on /insolvency both for a company with no
+      // insolvency history and for a company number that does not exist. Tell
+      // them apart with the company profile before saying "no insolvency".
+      const profileRes = await fetch(
+        `https://api.company-information.service.gov.uk/company/${encodeURIComponent(number)}`,
+        {
+          headers: {
+            Authorization: `Basic ${Buffer.from(chKey + ":").toString("base64")}`,
+            Accept: "application/json",
+          },
+          signal: AbortSignal.timeout(10000),
+        },
+      );
+      if (profileRes.status === 404) {
+        return {
+          output: {
+            query: companyName || companyNumber,
+            company_number: number,
+            country_code: "GB",
+            supported_country: true,
+            found: false,
+            message: `Company number '${number}' was not found in Companies House, so no insolvency check was possible.`,
+            data_source: "companies-house-uk",
+          },
+          provenance: { source: "companies-house-uk", fetched_at: new Date().toISOString() },
+        };
+      }
+      if (!profileRes.ok) {
+        throw companiesHouseFailure("search", profileRes.status);
+      }
       return {
         output: {
           query: companyName || companyNumber,

@@ -62,6 +62,21 @@ const UNACCEPTABLE_RULES: RiskRule[] = [
   },
   {
     risk_level: "unacceptable",
+    // Article 5(1)(d): risk assessments of natural persons to predict the
+    // likelihood of a criminal offence based solely on profiling or personality
+    // traits. Prohibited, not merely high-risk. The "solely on profiling"
+    // condition and the carve-out for assessments supporting a human
+    // assessment based on objective, verifiable facts cannot be judged from
+    // a short description; the limitations say so.
+    category: "Predictive policing of individuals",
+    keywords: ["predictive policing", "crime prediction", "predict criminal behaviour", "predict criminal behavior", "predict criminality", "likelihood of committing a crime", "likelihood of committing a criminal offence", "likelihood of offending", "pre-crime"],
+    applicable_articles: ["Article 5(1)(d)"],
+    obligations: ["System is prohibited when it assesses natural persons to predict criminal offences based solely on profiling or personality traits"],
+    conformity_assessment_needed: false,
+    timeline: PROHIBITION_TIMELINE,
+  },
+  {
+    risk_level: "unacceptable",
     category: "Subliminal manipulation",
     keywords: ["subliminal manipulation", "subliminal technique", "manipulative ai", "covert manipulation"],
     applicable_articles: ["Article 5(1)(a)"],
@@ -147,7 +162,7 @@ const HIGH_RISK_RULES: RiskRule[] = [
   {
     risk_level: "high",
     category: "Law enforcement",
-    keywords: ["recidivism", "crime prediction", "evidence assessment", "profiling", "predictive policing", "risk assessment criminal", "polygraph ai", "lie detection"],
+    keywords: ["recidivism", "evidence assessment", "profiling", "risk assessment criminal", "polygraph ai", "lie detection"],
     applicable_articles: ["Annex III, Area 6", "Article 6(2)"],
     obligations: ["Risk management system", "Data governance", "Technical documentation", "Record-keeping", "Transparency", "Human oversight", "Accuracy/robustness/cybersecurity", "Fundamental rights impact assessment"],
     conformity_assessment_needed: true,

@@ -85,7 +85,7 @@ output_field_reliability:
   summary: guaranteed
 limitations:
   - title: Covers 30+ common licences
-    text: Unknown SPDX identifiers are flagged as 'unknown' and treated conservatively.
+    text: Unknown SPDX identifiers are flagged as 'unknown' and treated conservatively: they are reported as not compatible (compatible: false, with a conflict naming the licence) because compatibility cannot be confirmed. Business Source License is recognised as SPDX BUSL-1.1.
     category: coverage
     severity: info
 

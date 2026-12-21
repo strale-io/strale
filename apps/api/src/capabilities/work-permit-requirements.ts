@@ -56,6 +56,15 @@ const EU_EEA = new Set([
   "IS", "LI", "NO",
 ]);
 
+// Schengen Area members (2026). The 90/180 waiver list below applies only to
+// these destinations. Ireland and Cyprus are EU but not in Schengen; the
+// waiver says nothing about entry to them or to any non-EU destination.
+const SCHENGEN_AREA = new Set([
+  "AT", "BE", "BG", "HR", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU",
+  "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+  "IS", "LI", "NO", "CH",
+]);
+
 // Nordic Passport Union countries
 const NORDIC = new Set(["SE", "NO", "DK", "FI", "IS"]);
 
@@ -193,7 +202,9 @@ registerCapability("work-permit-requirements", async (input: CapabilityInput) =>
   const isDestSwiss = destination === "CH";
   const isNatUK = nationality === "GB";
   const isDestUK = destination === "GB";
-  const isSchengenWaiver = SCHENGEN_WAIVER.has(nationality);
+  // Waiver only counts for Schengen destinations (Regulation (EU) 2018/1806).
+  const isSchengenWaiver = SCHENGEN_WAIVER.has(nationality) && SCHENGEN_AREA.has(destination);
+  const nationalityOnWaiverList = SCHENGEN_WAIVER.has(nationality);
 
   const notes: string[] = [];
   let visaRequired = true;
@@ -283,6 +294,11 @@ registerCapability("work-permit-requirements", async (input: CapabilityInput) =>
       permitType = "none";
       maxStayDays = 90;
       summary = `${natName} citizens can visit Schengen/EU countries for up to 90 days visa-free, but cannot work without a permit.`;
+    } else if (purpose === "visit" && !SCHENGEN_AREA.has(destination)) {
+      visaRequired = true;
+      permitType = "national_rules_check";
+      maxStayDays = null;
+      summary = `${destName} is not in the Schengen Area, so the Schengen visa-waiver list does not apply. Short-stay entry rules for ${natName} citizens are set nationally; this tool cannot confirm them. Check with the ${destName} immigration authority.`;
     } else if (purpose === "visit") {
       visaRequired = true;
       permitType = "schengen_visa";
@@ -437,11 +453,14 @@ registerCapability("work-permit-requirements", async (input: CapabilityInput) =>
   }
   // Default fallback
   else {
-    if (purpose === "visit" && isSchengenWaiver) {
-      visaRequired = false;
-      permitType = "varies";
-      maxStayDays = 90;
-      summary = `${natName} citizens may have visa-free access for short visits to ${destName}. Work authorization is separate and typically requires a visa and permit.`;
+    if (purpose === "visit") {
+      // The Schengen waiver list says nothing about entry to a non-Schengen
+      // destination, so no visa-free claim is made here.
+      visaRequired = true;
+      permitType = "national_rules_check";
+      maxStayDays = null;
+      summary = `This tool has no entry rules for ${destName}. ${natName} citizens may or may not need a visa for short visits; check with the ${destName} embassy or immigration authority.`;
+      if (nationalityOnWaiverList) notes.push("The EU Schengen visa-waiver list does not apply to this destination.");
     } else {
       visaRequired = true;
       permitType = "work_visa_and_permit";
