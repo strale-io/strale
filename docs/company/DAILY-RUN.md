@@ -81,6 +81,10 @@ list below is the minimum the run must be able to answer.
 
 Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261221-A this step runs in any session whose account has the Microsoft 365 connector: it reads, and it writes drafts into Petter's Outlook (replies and follow-ups) with an OUTBOX row; it never sends, and Petter sends from the drafts. It confirms rows Petter has sent from Sent Items. A run without the connector skips A2 in one line and carries on.
 
+**A3. Model updates.** The API job `model-updates` posts to the agent bus when a
+newer Claude model exists or a candidate has been compared. Promotion rules:
+`docs/operations/model-updates.md` (the `model-updates` row in RECURRING.yaml).
+
 **B. Overnight health.** First run the Vendor Control Tower report
 (`cd apps/api && npm run vendor:status`, production read-only). Treat every
 `CRITICAL`, `WARNING`, stale balance reading, prepaid-credit expiry, inventory
