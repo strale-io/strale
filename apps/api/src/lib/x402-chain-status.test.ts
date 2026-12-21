@@ -1,5 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+// Read when x402-gateway loads, so it must be set before the imports run.
+const PAY_TO = vi.hoisted(() => {
+  process.env.X402_WALLET_ADDRESS = "0x" + "aa".repeat(20);
+  return process.env.X402_WALLET_ADDRESS;
+});
+
 import { checkAuthorizationOnChain } from "./x402-chain-status.js";
+import { x402ChainTarget } from "./x402-gateway.js";
 
 const PAYER = "0x" + "ab".repeat(20);
 const NONCE = "0x" + "cd".repeat(32);
@@ -7,6 +15,15 @@ const TX = "0x" + "ef".repeat(32);
 const EXPECTED = (process.env.X402_NETWORK ?? "base-sepolia") === "base" ? 8453 : 84532;
 const SPENT = "0x" + "0".repeat(63) + "1";
 const UNSPENT = "0x" + "0".repeat(64);
+
+const USDC = x402ChainTarget().usdcAddress;
+const pad = (a: string) => "0x" + a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+const TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+/** A receipt whose USDC transfer goes `to` for `value` atomic units. */
+const receipt = (to: string, value: bigint, status = "0x1") => () => ({
+  status,
+  logs: [{ address: USDC, topics: [TRANSFER, pad(PAYER), pad(to)], data: "0x" + value.toString(16).padStart(64, "0") }],
+});
 
 const CHAIN_ID = "0x" + EXPECTED.toString(16);
 
@@ -34,6 +51,7 @@ const ref = (over: Partial<Parameters<typeof checkAuthorizationOnChain>[0]> = {}
   nonce: NONCE,
   validBefore: new Date(Date.now() + 3600_000),
   openedAt: new Date(Date.now() - 600_000),
+  minAtomic: 1000n,
   ...over,
 });
 
@@ -52,8 +70,42 @@ describe("checkAuthorizationOnChain", () => {
       eth_call: () => SPENT,
       eth_blockNumber: () => "0x64",
       eth_getLogs: () => [{ transactionHash: TX.toUpperCase().replace("0X", "0x") }],
+      eth_getTransactionReceipt: receipt(PAY_TO, 1000n),
     });
     expect(await checkAuthorizationOnChain(ref())).toEqual({ kind: "spent", settlementId: TX });
+  });
+
+  it("authorization burned on a transfer to someone else -> spent_elsewhere, never spent", async () => {
+    fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x64",
+      eth_getLogs: () => [{ transactionHash: TX }],
+      eth_getTransactionReceipt: receipt("0x" + "99".repeat(20), 1000n),
+    });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_elsewhere");
+  });
+
+  it("a transfer to us for less than the price -> spent_elsewhere", async () => {
+    fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x64",
+      eth_getLogs: () => [{ transactionHash: TX }],
+      eth_getTransactionReceipt: receipt(PAY_TO, 999n),
+    });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_elsewhere");
+  });
+
+  it("a reverted transaction never counts as paid", async () => {
+    fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x64",
+      eth_getLogs: () => [{ transactionHash: TX }],
+      eth_getTransactionReceipt: receipt(PAY_TO, 1000n, "0x0"),
+    });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_elsewhere");
   });
 
   it("spent but no log found -> spent_unlocated (cancelled looks the same; never money moved)", async () => {
@@ -108,6 +160,7 @@ describe("checkAuthorizationOnChain", () => {
       },
       eth_blockNumber: () => "0x2000",
       eth_getLogs: () => [{ transactionHash: TX }],
+      eth_getTransactionReceipt: receipt(PAY_TO, 1000n),
     });
     const v = await checkAuthorizationOnChain(ref({ validBefore: new Date((now - 3600) * 1000) }));
     expect(askedAbout).toEqual(["0x2000"]);

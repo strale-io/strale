@@ -11,6 +11,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { transactions, x402SettlementIntents } from "../db/schema.js";
+import { eurCentsToUsdcAtomic } from "../lib/x402-gateway.js";
 
 const check = vi.hoisted(() => vi.fn());
 vi.mock("../lib/x402-chain-status.js", () => ({ checkAuthorizationOnChain: check }));
@@ -99,6 +100,25 @@ describeMaybe("x402 settlement chain check", () => {
     const [closed] = await db.select().from(transactions).where(eq(transactions.error, "Payment authorization expired unspent (verified on-chain); nothing was charged"));
     expect(closed.status).toBe("failed");
     expect(closed.priceCents).toBe(0);
+  }, 60_000);
+
+  it("authorization spent but not to us: escalated for a person, never recorded as paid, price passed to the check", async () => {
+    const { id, paymentHash } = await seed({ claim: true });
+    const tx = "0x" + "ef".repeat(32);
+    check.mockResolvedValue({ kind: "spent_elsewhere", settlementId: tx, reason: "no transfer to our wallet" });
+    const s = await mod.reconcileSettlementsOnce();
+    expect(s.escalated).toBe(1);
+    expect(s.chainSettled).toBe(0);
+    expect(s.recovered).toBe(0);
+    expect(check.mock.calls[0][0].minAtomic).toBe(BigInt(eurCentsToUsdcAtomic(25)));
+    const i = await intentOf(id);
+    expect(i.state).toBe("escalated");
+    expect(i.settlementId).toBeNull();
+    const rows = await db.select().from(transactions).where(eq(transactions.x402SettlementId, tx));
+    expect(rows).toHaveLength(0);
+    // The claim is not freed: the output was delivered, nothing reached us.
+    const claims = await db.select().from(transactions).where(eq(transactions.x402PaymentHash, paymentHash));
+    expect(claims).toHaveLength(1);
   }, 60_000);
 
   it.each([

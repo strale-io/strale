@@ -27,6 +27,9 @@ const AUTHORIZATION_STATE_SELECTOR = "0xe94a0102"; // authorizationState(address
 const AUTHORIZATION_USED_TOPIC =
   "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"; // AuthorizationUsed(address,bytes32)
 
+const TRANSFER_TOPIC =
+  "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"; // Transfer(address,address,uint256)
+
 const RPC_TIMEOUT_MS = 5_000;
 /** Public nodes cap a log query's block span; stay well under the common 10,000. */
 const LOG_CHUNK_BLOCKS = 9_000;
@@ -46,6 +49,13 @@ export type ChainVerdict =
   /** The authorization was spent by a transfer; `settlementId` is that transaction's hash. */
   | { kind: "spent"; settlementId: string }
   /**
+   * The authorization was used, but not to pay us: the transaction that spent
+   * it has no USDC transfer from the payer to our wallet for the price. A
+   * payer can burn the same nonce on another payee. Nothing reached us, so this
+   * is never recorded as paid; a person looks.
+   */
+  | { kind: "spent_elsewhere"; settlementId: string; reason: string }
+  /**
    * The chain says the pair is used, but no AuthorizationUsed transaction was
    * found. A payer can also cancel an authorization, which looks the same from
    * `authorizationState`, so this is NOT treated as money moved. A person looks.
@@ -64,6 +74,8 @@ export interface AuthorizationRef {
   validBefore: Date;
   /** When the intent was opened; sizes the log window for the hash lookup. */
   openedAt: Date;
+  /** Smallest USDC amount (atomic units) a transfer to us must carry to count as paid. */
+  minAtomic: bigint;
 }
 
 function rpcUrl(): string {
@@ -103,6 +115,31 @@ async function authorizationSpent(payer: string, nonce: string, blockTag: string
   const out = await rpc<string>("eth_call", [{ to: usdcAddress, data }, blockTag]);
   if (!hex32.test(out)) throw new Error(`unexpected eth_call result: ${String(out).slice(0, 80)}`);
   return BigInt(out) !== 0n;
+}
+
+/**
+ * Did this transaction move at least `minAtomic` USDC from the payer to our
+ * wallet? An AuthorizationUsed event alone only says the payer's nonce was
+ * burned, not who got paid.
+ */
+async function paidUs(txHash: string, payer: string, minAtomic: bigint): Promise<boolean> {
+  const { usdcAddress, payTo } = x402ChainTarget();
+  if (!addr.test(payTo)) return false;
+  const receipt = await rpc<{ status?: string; logs?: Array<{ address?: string; topics?: string[]; data?: string }> } | null>(
+    "eth_getTransactionReceipt",
+    [txHash],
+  );
+  if (!receipt || receipt.status !== "0x1") return false;
+  const pad = (a: string) => "0x" + a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+  let total = 0n;
+  for (const log of receipt.logs ?? []) {
+    if (log.address?.toLowerCase() !== usdcAddress.toLowerCase()) continue;
+    const t = log.topics ?? [];
+    if (t[0]?.toLowerCase() !== TRANSFER_TOPIC) continue;
+    if (t[1]?.toLowerCase() !== pad(payer) || t[2]?.toLowerCase() !== pad(payTo)) continue;
+    if (typeof log.data === "string" && hex32.test(log.data)) total += BigInt(log.data);
+  }
+  return total >= minAtomic;
 }
 
 async function findSettlementTx(payer: string, nonce: string, openedAt: Date): Promise<string | null> {
@@ -161,7 +198,14 @@ export async function checkAuthorizationOnChain(ref: AuthorizationRef): Promise<
     if (await authorizationSpent(ref.payerAddress, ref.nonce, block.tag)) {
       try {
         const settlementId = await findSettlementTx(ref.payerAddress, ref.nonce, ref.openedAt);
-        if (settlementId) return { kind: "spent", settlementId };
+        if (settlementId) {
+          if (await paidUs(settlementId, ref.payerAddress, ref.minAtomic)) return { kind: "spent", settlementId };
+          return {
+            kind: "spent_elsewhere",
+            settlementId,
+            reason: "the authorization was spent, but that transaction has no USDC transfer from the payer to our wallet for the price",
+          };
+        }
         return {
           kind: "spent_unlocated",
           reason: "authorization is used or cancelled on chain but no transfer for it was found in the searched block range",

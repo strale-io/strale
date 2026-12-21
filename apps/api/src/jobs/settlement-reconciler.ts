@@ -47,6 +47,7 @@ import {
   recordChainCheck,
 } from "../lib/x402-settlement-intent.js";
 import { checkAuthorizationOnChain } from "../lib/x402-chain-status.js";
+import { eurCentsToUsdcAtomic } from "../lib/x402-gateway.js";
 import { finalizeExpiredX402Claim } from "../lib/x402-payment-claims.js";
 import { capabilities, x402OrphanSettlements } from "../db/schema.js";
 
@@ -87,6 +88,19 @@ export interface ReconcileSettlementsSummary {
   /** Not looked up this tick because the per-tick lookup cap was reached. */
   chainDeferred: number;
   failed: number;
+}
+
+/**
+ * The least USDC (atomic units) that counts as "paid us" for an intent. The
+ * priceUsd column holds four decimals, so it can sit a hair above the exact
+ * amount the payer signed; allow that rounding (100 atomic = $0.0001).
+ */
+function minPaidAtomic(intent: { priceCents: number; priceUsd: string | null }): bigint {
+  const exact = BigInt(eurCentsToUsdcAtomic(intent.priceCents));
+  if (intent.priceUsd == null || !(Number(intent.priceUsd) > 0)) return exact;
+  const fromUsd = BigInt(Math.floor(Number(intent.priceUsd) * 1_000_000)) - 100n;
+  const low = fromUsd < exact ? fromUsd : exact;
+  return low > 0n ? low : 1n;
 }
 
 export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSummary> {
@@ -134,6 +148,7 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
                   nonce: intent.authorizationNonce,
                   validBefore: intent.authorizationValidBefore,
                   openedAt: intent.createdAt,
+                  minAtomic: minPaidAtomic(intent),
                 }
               : null;
           if (ref) {
@@ -181,6 +196,13 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
                 await finalizeExpiredX402Claim(db, intent.paymentHash);
                 summary.chainFailed += 1;
               }
+              continue;
+            } else if (verdict.kind === "spent_elsewhere") {
+              // The payer's authorization was spent, but not to us. No money
+              // reached us, so this is never recorded as paid and the claim is
+              // not freed (the output was delivered). A person looks.
+              await escalateIntent(db, intent.id, `${verdict.reason} (tx ${verdict.settlementId})`);
+              summary.escalated += 1;
               continue;
             } else {
               // pending / unknown / spent_unlocated: never guess about money.

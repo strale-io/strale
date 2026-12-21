@@ -63,8 +63,8 @@ const USDC_CONTRACTS: Record<string, string> = {
 const USDC_ADDRESS = USDC_CONTRACTS[NETWORK] ?? USDC_CONTRACTS["base-sepolia"];
 
 /** The network and USDC contract this process settles on. Read-only view for the chain check. */
-export function x402ChainTarget(): { network: string; usdcAddress: string } {
-  return { network: NETWORK, usdcAddress: USDC_ADDRESS };
+export function x402ChainTarget(): { network: string; usdcAddress: string; payTo: string } {
+  return { network: NETWORK, usdcAddress: USDC_ADDRESS, payTo: WALLET_ADDRESS };
 }
 
 /** Whether x402 is configured (wallet address set). */
@@ -535,6 +535,9 @@ export async function verifyX402PaymentOnly(
   }
 }
 
+/** Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts). */
+export const SETTLE_TIMEOUT_MS = 120_000;
+
 /**
  * Broadcast the settlement for a previously verified payment.
  *
@@ -547,10 +550,20 @@ export async function settleX402Payment(
 ): Promise<X402SettlementResult> {
   try {
     const facilitator = getFacilitator();
-    const settleResult = await facilitator.settle(
-      verified.payload as any,
-      verified.requirements as any,
-    );
+    // Our own limit, clearly below the intent's "stale" threshold. Without it
+    // the HTTP client's default (~300s) equals that threshold, so "stale" would
+    // not prove this request is gone. A timeout is treated like any thrown
+    // settle: settlement unknown, resolved against the chain by the reconciler.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const settleResult = await Promise.race([
+      facilitator.settle(verified.payload as any, verified.requirements as any),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(
+          () => reject(new Error(`facilitator settle timed out after ${SETTLE_TIMEOUT_MS}ms`)),
+          SETTLE_TIMEOUT_MS,
+        );
+      }),
+    ]).finally(() => clearTimeout(timer));
     if (!settleResult.success) {
       const reason = settleResult.errorReason ?? "Settlement failed";
       reportSettlementFailure(reason);

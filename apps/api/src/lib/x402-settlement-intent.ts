@@ -387,6 +387,7 @@ export interface AbandonedIntent {
   slug: string;
   solutionSlug: string | null;
   priceCents: number;
+  priceUsd: string | null;
   /** Block 0164. Null on intents opened before it, and on payloads the chain cannot answer for. */
   payerAddress: string | null;
   authorizationNonce: string | null;
@@ -422,6 +423,7 @@ export async function findAbandonedIntents(
       slug: x402SettlementIntents.slug,
       solutionSlug: x402SettlementIntents.solutionSlug,
       priceCents: x402SettlementIntents.priceCents,
+      priceUsd: x402SettlementIntents.priceUsd,
       payerAddress: x402SettlementIntents.payerAddress,
       authorizationNonce: x402SettlementIntents.authorizationNonce,
       authorizationValidBefore: x402SettlementIntents.authorizationValidBefore,
