@@ -108,8 +108,8 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "pypi-package-info": "PyPI",
   "social-profile-check": "npm, PyPI and GitHub public APIs",
   // Free public APIs.
-  "address-geocode": "OpenStreetMap Nominatim",
-  "address-validate": "OpenStreetMap Nominatim",
+  "address-geocode": "Geoapify (free plan); public Nominatim until GEOAPIFY_API_KEY is set",
+  "address-validate": "Geoapify (free plan); public Nominatim until GEOAPIFY_API_KEY is set",
   "breach-exposure-check": "Have I Been Pwned public breach list",
   "business-day-check": "Nager.Date",
   "cert-transparency-search": "Cert Spotter (unauthenticated) and crt.sh",
