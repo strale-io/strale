@@ -1413,6 +1413,16 @@
         "x402_settlement_intents.payer_address"
       ],
       "sha256": "9812dc3e9c46776cee8b1db33b92a8d7dea03b273d25c9d13dddf7d819b250b1"
+    },
+    {
+      "id": "M108",
+      "function": "runMigration0167_narrowDataSourceLabels",
+      "title": "Narrow Data Source Labels",
+      "added": "2026-12-21",
+      "columns_written": [
+        "capabilities.data_source"
+      ],
+      "sha256": "ba19de66900652aaee8d54d5970a8a2c8bdc4cff61a9d2c6166781d3cf950031"
     }
   ],
   "known_overlaps": [
@@ -1974,9 +1984,10 @@
       "blocks": [
         "M065",
         "M086",
-        "M092"
+        "M092",
+        "M108"
       ],
-      "note": "M065 (0122, 2026-10-23, DQ-36) rewrites data_source only for slug = 'sanctions-check', guarded on the exact old OFSI wording, once (ledgered). M086 (0143, 2026-11-06) rewrites data_source only for slug = 'domain-reputation', guarded on IS DISTINCT FROM its new text, once (run policy once; Petter's 2026-11-06 approval to publish the narrowed text). The slugs are disjoint, so they cannot fight. Neither runs again after its first applied boot; the boot manifest text sync refuses the compliance-category domain-reputation row until approved. M092 (0149, 2026-11-07, DQ-46) rewrites data_source only for 'sanctions-check', guarded on exactly the text M065 wrote, once (run policy once). M065 has already applied in production and never runs again, so the two run in sequence and cannot fight; M086 is a different slug."
+      "note": "M065 (0122, 2026-10-23, DQ-36) rewrites data_source only for slug = 'sanctions-check', guarded on the exact old OFSI wording, once (ledgered). M086 (0143, 2026-11-06) rewrites data_source only for slug = 'domain-reputation', guarded on IS DISTINCT FROM its new text, once (run policy once; Petter's 2026-11-06 approval to publish the narrowed text). The slugs are disjoint, so they cannot fight. Neither runs again after its first applied boot; the boot manifest text sync refuses the compliance-category domain-reputation row until approved. M092 (0149, 2026-11-07, DQ-46) rewrites data_source only for 'sanctions-check', guarded on exactly the text M065 wrote, once (run policy once). M065 has already applied in production and never runs again, so the two run in sequence and cannot fight; M086 is a different slug. M108 (0167, 2026-12-21) rewrites data_source only for slug = 'shipping-track' and slug = 'bank-bic-lookup', each guarded on the exact old label (equality, not IS DISTINCT FROM), so after its first effective run it matches nothing; neither slug is named by M065 (sanctions-check), M086 (domain-reputation) or M092, so no row overlaps and the blocks cannot fight."
     },
     {
       "column": "capability_limitations.limitation_text",

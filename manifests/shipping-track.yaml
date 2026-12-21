@@ -41,7 +41,7 @@ output_schema:
       type: array
     universal_tracking_urls:
       type: array
-data_source: HTTP fetch (carrier tracking APIs and portals)
+data_source: "Tracking-number pattern matching; returns carrier tracking links (no carrier lookup)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
