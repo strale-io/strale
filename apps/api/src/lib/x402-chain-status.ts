@@ -91,13 +91,13 @@ const hex32 = /^0x[0-9a-fA-F]{64}$/;
 const addr = /^0x[0-9a-fA-F]{40}$/;
 
 /** `authorizationState` is `true` once the (payer, nonce) pair has been used or cancelled. */
-async function authorizationSpent(payer: string, nonce: string): Promise<boolean> {
+async function authorizationSpent(payer: string, nonce: string, blockTag: string): Promise<boolean> {
   const { usdcAddress } = x402ChainTarget();
   const data =
     AUTHORIZATION_STATE_SELECTOR +
     payer.toLowerCase().replace(/^0x/, "").padStart(64, "0") +
     nonce.toLowerCase().replace(/^0x/, "");
-  const out = await rpc<string>("eth_call", [{ to: usdcAddress, data }, "latest"]);
+  const out = await rpc<string>("eth_call", [{ to: usdcAddress, data }, blockTag]);
   if (!hex32.test(out)) throw new Error(`unexpected eth_call result: ${String(out).slice(0, 80)}`);
   return BigInt(out) !== 0n;
 }
@@ -127,11 +127,18 @@ async function findSettlementTx(payer: string, nonce: string, openedAt: Date): P
   return null;
 }
 
-/** Latest block timestamp, so "expired" is judged on the chain's clock, not ours. */
-async function chainTimeSeconds(): Promise<number> {
-  const block = await rpc<{ timestamp?: string }>("eth_getBlockByNumber", ["latest", false]);
-  if (!block?.timestamp) throw new Error("latest block had no timestamp");
-  return Number(BigInt(block.timestamp));
+/**
+ * The newest block, as its number and timestamp. The authorization state is
+ * then read AT that block number, so "not spent" and "past validBefore" come
+ * from the same block. A public endpoint is load-balanced; two separate
+ * "latest" reads can land on nodes at different heights, and a lagging node
+ * saying "not spent" next to a current node's clock would wrongly read as
+ * "expired" for a payment that had in fact settled.
+ */
+async function latestBlock(): Promise<{ tag: string; timestamp: number }> {
+  const block = await rpc<{ number?: string; timestamp?: string }>("eth_getBlockByNumber", ["latest", false]);
+  if (!block?.timestamp || !block.number) throw new Error("latest block had no number or timestamp");
+  return { tag: block.number, timestamp: Number(BigInt(block.timestamp)) };
 }
 
 export async function checkAuthorizationOnChain(ref: AuthorizationRef): Promise<ChainVerdict> {
@@ -139,7 +146,8 @@ export async function checkAuthorizationOnChain(ref: AuthorizationRef): Promise<
     return { kind: "unknown", reason: "stored authorization is not a plain EIP-3009 pair" };
   }
   try {
-    if (await authorizationSpent(ref.payerAddress, ref.nonce)) {
+    const block = await latestBlock();
+    if (await authorizationSpent(ref.payerAddress, ref.nonce, block.tag)) {
       try {
         const settlementId = await findSettlementTx(ref.payerAddress, ref.nonce, ref.openedAt);
         if (settlementId) return { kind: "spent", settlementId };
@@ -154,7 +162,7 @@ export async function checkAuthorizationOnChain(ref: AuthorizationRef): Promise<
         };
       }
     }
-    const now = await chainTimeSeconds();
+    const now = block.timestamp;
     // A margin past validBefore: the contract rejects at `now >= validBefore`,
     // and a block can land a moment after the one we read.
     if (now > Math.floor(ref.validBefore.getTime() / 1000) + 30) return { kind: "expired_unspent" };

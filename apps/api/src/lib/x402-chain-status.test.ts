@@ -39,6 +39,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("checkAuthorizationOnChain", () => {
   it("spent + AuthorizationUsed log -> spent with the transaction hash", async () => {
     fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
       eth_call: () => SPENT,
       eth_blockNumber: () => "0x64",
       eth_getLogs: () => [{ transactionHash: TX.toUpperCase().replace("0X", "0x") }],
@@ -47,7 +48,7 @@ describe("checkAuthorizationOnChain", () => {
   });
 
   it("spent but no log found -> spent_unlocated (cancelled looks the same; never money moved)", async () => {
-    fakeNode({ eth_call: () => SPENT, eth_blockNumber: () => "0x64", eth_getLogs: () => [] });
+    fakeNode({ eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }), eth_call: () => SPENT, eth_blockNumber: () => "0x64", eth_getLogs: () => [] });
     expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_unlocated");
   });
 
@@ -55,7 +56,7 @@ describe("checkAuthorizationOnChain", () => {
     const now = Math.floor(Date.now() / 1000);
     fakeNode({
       eth_call: () => UNSPENT,
-      eth_getBlockByNumber: () => ({ timestamp: "0x" + now.toString(16) }),
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x" + now.toString(16) }),
     });
     const v = await checkAuthorizationOnChain(ref({ validBefore: new Date((now - 3600) * 1000) }));
     expect(v.kind).toBe("expired_unspent");
@@ -65,7 +66,7 @@ describe("checkAuthorizationOnChain", () => {
     const now = Math.floor(Date.now() / 1000);
     fakeNode({
       eth_call: () => UNSPENT,
-      eth_getBlockByNumber: () => ({ timestamp: "0x" + now.toString(16) }),
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x" + now.toString(16) }),
     });
     expect((await checkAuthorizationOnChain(ref())).kind).toBe("pending");
   });
@@ -75,10 +76,33 @@ describe("checkAuthorizationOnChain", () => {
     const chainNow = Math.floor(Date.now() / 1000) - 7200;
     fakeNode({
       eth_call: () => UNSPENT,
-      eth_getBlockByNumber: () => ({ timestamp: "0x" + chainNow.toString(16) }),
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x" + chainNow.toString(16) }),
     });
     const v = await checkAuthorizationOnChain(ref({ validBefore: new Date(Date.now() - 3600_000) }));
     expect(v.kind).toBe("pending");
+  });
+
+  it("state and clock come from ONE block: a lagging node cannot make a settled payment look expired", async () => {
+    // The authorization was spent in block 0x2000. A request pinned to "latest"
+    // can land on a lagging node that has not seen it yet. The check must ask
+    // about the exact block whose timestamp it is judging.
+    const now = Math.floor(Date.now() / 1000);
+    const askedAbout: unknown[] = [];
+    fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x2000", timestamp: "0x" + now.toString(16) }),
+      eth_call: (params) => {
+        const tag = params[1];
+        askedAbout.push(tag);
+        return typeof tag === "string" && /^0x[0-9a-f]+$/.test(tag) && parseInt(tag, 16) >= 0x2000
+          ? SPENT
+          : UNSPENT;
+      },
+      eth_blockNumber: () => "0x2000",
+      eth_getLogs: () => [{ transactionHash: TX }],
+    });
+    const v = await checkAuthorizationOnChain(ref({ validBefore: new Date((now - 3600) * 1000) }));
+    expect(askedAbout).toEqual(["0x2000"]);
+    expect(v).toEqual({ kind: "spent", settlementId: TX });
   });
 
   it("RPC failure -> unknown, never throws", async () => {
@@ -96,6 +120,7 @@ describe("checkAuthorizationOnChain", () => {
   it("bounds the log search to a fixed number of chunks", async () => {
     let logCalls = 0;
     fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
       eth_call: () => SPENT,
       eth_blockNumber: () => "0x" + (50_000_000).toString(16),
       eth_getLogs: () => { logCalls += 1; return []; },

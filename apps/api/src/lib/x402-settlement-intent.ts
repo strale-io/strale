@@ -326,7 +326,7 @@ export async function markSettled(
 export async function markFailed(
   db: WalletTx,
   params: { intentId: string; reason: string },
-): Promise<void> {
+): Promise<boolean> {
   const applied = await bestEffort(
     "x402-intent-mark-failed-failed",
     { intent_id: params.intentId },
@@ -351,6 +351,7 @@ export async function markFailed(
   reportNoOp("x402-intent-mark-failed-noop", applied, {
     intent_id: params.intentId,
   });
+  return applied > 0;
 }
 
 /**

@@ -152,18 +152,35 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
                 settlementId: verdict.settlementId,
               });
               if (!ok) {
+                // Could not move the row (a duplicate settlement id, a row that
+                // moved on, a swallowed error). Count the lookup and escalate at
+                // the limit so the row cannot stay the oldest and eat the chain
+                // lookups of every later tick.
                 summary.failed += 1;
+                const n = await recordChainCheck(db, intent.id);
+                if (n !== null && n >= MAX_CHAIN_CHECKS) {
+                  await escalateIntent(
+                    db,
+                    intent.id,
+                    `chain says settled but the intent could not be updated after ${n} attempts`,
+                  );
+                  summary.escalated += 1;
+                }
                 continue;
               }
               intent = { ...intent, state: "settled", settlementId: verdict.settlementId };
               summary.chainSettled += 1;
             } else if (verdict.kind === "expired_unspent") {
-              await markFailed(db, {
+              const failedNow = await markFailed(db, {
                 intentId: intent.id,
                 reason: "authorization expired unspent (verified on-chain)",
               });
-              await finalizeExpiredX402Claim(db, intent.paymentHash);
-              summary.chainFailed += 1;
+              // Only release the claim if THIS call moved the intent. If a live
+              // request already moved it on, its claim is not ours to close.
+              if (failedNow) {
+                await finalizeExpiredX402Claim(db, intent.paymentHash);
+                summary.chainFailed += 1;
+              }
               continue;
             } else {
               // pending / unknown / spent_unlocated: never guess about money.
@@ -204,7 +221,7 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
         const existing = await db
           .select({ id: transactions.id })
           .from(transactions)
-          .where(eq(transactions.x402SettlementId, intent.settlementId))
+          .where(sql`lower(${transactions.x402SettlementId}) = ${intent.settlementId.toLowerCase()}`)
           .limit(1);
 
         if (existing.length > 0) {

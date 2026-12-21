@@ -120,6 +120,32 @@ describeMaybe("x402 settlement chain check", () => {
     expect(check).not.toHaveBeenCalled();
   }, 60_000);
 
+  it("expired verdict but a live request moved the intent on meanwhile: its claim is left alone", async () => {
+    const { id, paymentHash } = await seed({ claim: true });
+    check.mockImplementation(async () => {
+      // The live request finishes while the chain lookup is in flight.
+      await db.update(x402SettlementIntents).set({ state: "settled" }).where(eq(x402SettlementIntents.id, id));
+      return { kind: "expired_unspent" };
+    });
+    const s = await mod.reconcileSettlementsOnce();
+    expect(s.chainFailed).toBe(0);
+    const [claim] = await db.select().from(transactions).where(eq(transactions.x402PaymentHash, paymentHash));
+    expect(claim.status).toBe("executing");
+  }, 60_000);
+
+  it("spent verdict that cannot be written (settlement id already taken) is counted and escalated, not retried forever", async () => {
+    const tx = "0x" + "9a".repeat(32);
+    const taken = await seed();
+    await db.update(x402SettlementIntents).set({ state: "recorded", settlementId: tx })
+      .where(eq(x402SettlementIntents.id, taken.id));
+    const { id } = await seed({ chainChecks: mod.MAX_CHAIN_CHECKS - 1 });
+    check.mockResolvedValue({ kind: "spent", settlementId: tx });
+    await mod.reconcileSettlementsOnce();
+    const i = await intentOf(id);
+    expect(i.chainChecks).toBe(mod.MAX_CHAIN_CHECKS);
+    expect(i.state).toBe("escalated");
+  }, 60_000);
+
   it("escalates to a person once the check limit is reached, with the reason recorded", async () => {
     const { id } = await seed({ chainChecks: mod.MAX_CHAIN_CHECKS - 1 });
     check.mockResolvedValue({ kind: "unknown", reason: "rpc down" });
