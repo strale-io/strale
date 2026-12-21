@@ -35,12 +35,29 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *
  * Everything is guarded on the old copy ("sanctions screening, PEP
  * screening, adverse"), which step 2 rewrites in the same run, so a re-run
- * cannot re-add a step someone later removed on purpose. While the
- * officer-pep-screen capability row is missing (before onboarding), the
- * officer bundles are left as they are and a later boot does the work; the
- * other bundles' copy is narrowed at once. Hence every_boot.
+ * cannot re-add a step someone later removed on purpose. The officer bundles
+ * are left as they are until officer-pep-screen can run (active, visible and
+ * in a servable lifecycle state, as isServableCapability reads it): a step
+ * whose capability is not servable is withheld at run time and would mark
+ * every run of the bundle partial. The other bundles' copy is narrowed at
+ * once. Hence every_boot.
  *
- * Narrowing only (DEC-20260822-A part 2). solutions.updated_at is not
+ * Step 0 lists officer-pep-screen once. Onboarding creates every capability
+ * dark (visible = false, lifecycle 'validating') to wait for a green week in
+ * the scheduled harness, but the harness never runs a paid capability
+ * (DEC-20260503-B), so automatic promotion can never reach this one, as it
+ * could not reach the eight block 0112 listed. Evidence for listing it: it
+ * calls the same Dilisense checkIndividual endpoint with the same request and
+ * the same found_records parsing as pep-check, which serves production
+ * traffic; its 22 unit tests and two review rounds are in PR 1149; onboarding
+ * run 50727463280 passed readiness. It is listed without x402, and the
+ * quality floor stays armed for it. Only the exact dark shape matches, and a
+ * ledger row makes it once, so a later quarantine is never undone. The
+ * listing writes the capability_promotion event the floor and the promotion
+ * job read, as block 0112 does.
+ *
+ * Narrowing only (DEC-20260822-A part 2), apart from listing the capability
+ * Petter approved as audit item 3. solutions.updated_at is not
  * written (as blocks 0123, 0156, 0161). At most seven inserted steps, about
  * a hundred moved step rows and twenty-one solution rows; no bulk operation
  * (DEC-20260504-B). Only strings are bound; no Date reaches a sql template
@@ -67,6 +84,8 @@ export const DISPLACED_STEP_SLUG = "domain-reputation";
 export const OFFICER_SCREEN_COMPONENT_CENTS = 25;
 /** Parked step orders sit at PARK_OFFSET + order while the step is inserted. */
 export const PARK_OFFSET = 100;
+/** startup_migration_ledger key that makes the listing in step 0 happen once. */
+export const LISTING_LEDGER_KEY = "0162_listOfficerPepScreen";
 
 export const OLD_PEP_CLAUSE = "sanctions screening, PEP screening, adverse";
 export const OFFICER_PEP_CLAUSE =
@@ -80,16 +99,80 @@ export async function runMigration0162_kybOfficerPepScreen(
   const startedAt = Date.now();
   const rowCount = (res: unknown) => (res as { count?: number }).count ?? 0;
 
-  const capPresent =
+  // 0. List officer-pep-screen once (see the header).
+  await tx.execute(sql`
+    CREATE TABLE IF NOT EXISTS startup_migration_ledger (
+      block text PRIMARY KEY,
+      applied_at timestamptz NOT NULL DEFAULT now(),
+      rows_affected integer NOT NULL DEFAULT 0
+    )`);
+  const listedBefore =
     ((await tx.execute(sql`
-      SELECT 1 AS present FROM capabilities WHERE slug = ${OFFICER_SCREEN_SLUG}
+      SELECT block FROM startup_migration_ledger WHERE block = ${LISTING_LEDGER_KEY}
+    `)) as Array<unknown>).length > 0;
+  let listed = 0;
+  if (!listedBefore) {
+    listed = ((await tx.execute(sql`
+      UPDATE capabilities
+         SET lifecycle_state = 'active',
+             visible = true,
+             updated_at = now()
+       WHERE slug = ${OFFICER_SCREEN_SLUG}
+         AND is_active = true
+         AND visible = false
+         AND lifecycle_state = 'validating'
+         AND deactivation_reason IS NULL
+       RETURNING slug
+    `)) as Array<unknown>).length;
+    if (listed > 0) {
+      await tx.execute(sql`
+        INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, human_override)
+        VALUES (
+          'capability_promotion',
+          ${OFFICER_SCREEN_SLUG},
+          1,
+          'promoted',
+          ${JSON.stringify({
+            mode: "enforce",
+            dec: "DEC-20260815-A",
+            reason:
+              "Listed by operator decision for audit item 3 (approved by Petter 2026-12-20), so the seven KYB Complete bundles can run it. The scheduled harness never runs a paid capability, so the automatic green week cannot happen. Same Dilisense checkIndividual request and found_records parsing as pep-check, which serves production traffic; 22 unit tests and two review rounds in PR 1149; onboarding run 50727463280 passed readiness. Listed without x402.",
+            source: "startup-migration 0162",
+          })}::jsonb,
+          true
+        )
+      `);
+    }
+    // Recorded once the row exists, listed or not, so a later quarantine or
+    // withdrawal is never undone by a re-run.
+    const rowExists =
+      ((await tx.execute(sql`
+        SELECT 1 AS present FROM capabilities WHERE slug = ${OFFICER_SCREEN_SLUG}
+      `)) as Array<unknown>).length > 0;
+    if (rowExists) {
+      await tx.execute(sql`
+        INSERT INTO startup_migration_ledger (block, rows_affected)
+        VALUES (${LISTING_LEDGER_KEY}, ${String(listed)}::int)
+        ON CONFLICT (block) DO NOTHING
+      `);
+    }
+  }
+
+  // The officer bundles change only while officer-pep-screen can run.
+  const capServable =
+    ((await tx.execute(sql`
+      SELECT 1 AS servable FROM capabilities
+       WHERE slug = ${OFFICER_SCREEN_SLUG}
+         AND is_active = true
+         AND visible = true
+         AND lifecycle_state IN ('active', 'probation')
     `)) as Array<unknown>).length > 0;
 
   let inserted = 0;
   let officerCopy = 0;
-  if (capPresent) {
-    for (const [slug, field] of Object.entries(OFFICER_LIST_FIELD)) {
-      const inputMap = JSON.stringify({ officers: `$steps[0].${field}` });
+  for (const [slug, field] of Object.entries(OFFICER_LIST_FIELD)) {
+    const inputMap = JSON.stringify({ officers: `$steps[0].${field}` });
+    if (capServable) {
       // 1a. Park steps 8+ at 100 + order. Only on the layout seen on
       //     2026-12-21 (domain-reputation at 8 in group 3), only with the
       //     old copy and no officer step yet, and never twice.
@@ -127,8 +210,11 @@ export async function runMigration0162_kybOfficerPepScreen(
                           WHERE p.solution_id = s.id AND p.step_order >= ${String(PARK_OFFSET)}::int)
         `),
       );
-      // 1c. Bring parked steps back one place later than they started.
-      await tx.execute(sql`
+    }
+    // 1c. Bring parked steps back one place later than they started. Runs
+    //     whether or not the capability can run now: a run interrupted after
+    //     the insert is finished even if the capability was withdrawn since.
+    await tx.execute(sql`
         UPDATE solution_steps st
            SET step_order = st.step_order - ${String(PARK_OFFSET - 1)}::int
           FROM solutions s
@@ -138,47 +224,61 @@ export async function runMigration0162_kybOfficerPepScreen(
            AND EXISTS (SELECT 1 FROM solution_steps o
                         WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
       `);
-      // 2a. Say who is screened, count the new check (every step but the
-      //     closing risk narrative, as seed-kyb-solutions.ts counts) and add
-      //     its cost, once the step is in place.
-      officerCopy += rowCount(
-        await tx.execute(sql`
-          WITH counted AS (
-            SELECT solution_id, count(*)::int AS steps FROM solution_steps GROUP BY solution_id
-          )
-          UPDATE solutions s
-             SET description = replace(s.description, ${OLD_PEP_CLAUSE}, ${OFFICER_PEP_CLAUSE}),
-                 long_description = regexp_replace(
-                   replace(s.long_description, ${OLD_PEP_CLAUSE}, ${OFFICER_PEP_CLAUSE}),
-                   '^Performs [0-9]+ automated checks',
-                   'Performs ' || (counted.steps - 1)::text || ' automated checks'),
-                 component_sum_cents = s.component_sum_cents + ${String(OFFICER_SCREEN_COMPONENT_CENTS)}::int
-            FROM counted
-           WHERE counted.solution_id = s.id
-             AND s.slug = ${slug}
-             AND strpos(s.description, ${OLD_PEP_CLAUSE}) > 0
-             AND EXISTS (SELECT 1 FROM solution_steps o
-                          WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
-             AND NOT EXISTS (SELECT 1 FROM solution_steps p
-                              WHERE p.solution_id = s.id AND p.step_order >= ${String(PARK_OFFSET)}::int)
-        `),
-      );
-      // 2c. A bundle whose layout has changed since 2026-12-21 got no step;
-      //     its copy still must not claim more than the contact screen.
-      officerCopy += rowCount(
-        await tx.execute(sql`
-          UPDATE solutions s
-             SET description = replace(s.description, ${OLD_PEP_CLAUSE}, ${CONTACT_PEP_CLAUSE}),
-                 long_description = replace(s.long_description, ${OLD_PEP_CLAUSE}, ${CONTACT_PEP_CLAUSE})
-           WHERE s.slug = ${slug}
-             AND strpos(s.description, ${OLD_PEP_CLAUSE}) > 0
-             AND NOT EXISTS (SELECT 1 FROM solution_steps o
-                              WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
-             AND NOT EXISTS (SELECT 1 FROM solution_steps p
-                              WHERE p.solution_id = s.id AND p.step_order >= ${String(PARK_OFFSET)}::int)
-        `),
-      );
+    // 1d. A run interrupted after parking, with the capability withdrawn
+    //     before the next boot: put the parked steps back where they were.
+    if (!capServable) {
+      await tx.execute(sql`
+        UPDATE solution_steps st
+           SET step_order = st.step_order - ${String(PARK_OFFSET)}::int
+          FROM solutions s
+         WHERE st.solution_id = s.id
+           AND s.slug = ${slug}
+           AND st.step_order >= ${String(PARK_OFFSET)}::int
+           AND NOT EXISTS (SELECT 1 FROM solution_steps o
+                            WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
+      `);
+      continue;
     }
+    // 2a. Say who is screened, count the new check (every step but the
+    //     closing risk narrative, as seed-kyb-solutions.ts counts) and add
+    //     its cost, once the step is in place.
+    officerCopy += rowCount(
+      await tx.execute(sql`
+        WITH counted AS (
+          SELECT solution_id, count(*)::int AS steps FROM solution_steps GROUP BY solution_id
+        )
+        UPDATE solutions s
+           SET description = replace(s.description, ${OLD_PEP_CLAUSE}, ${OFFICER_PEP_CLAUSE}),
+               long_description = regexp_replace(
+                 replace(s.long_description, ${OLD_PEP_CLAUSE}, ${OFFICER_PEP_CLAUSE}),
+                 '^Performs [0-9]+ automated checks',
+                 'Performs ' || (counted.steps - 1)::text || ' automated checks'),
+               component_sum_cents = s.component_sum_cents + ${String(OFFICER_SCREEN_COMPONENT_CENTS)}::int
+          FROM counted
+         WHERE counted.solution_id = s.id
+           AND s.slug = ${slug}
+           AND strpos(s.description, ${OLD_PEP_CLAUSE}) > 0
+           AND EXISTS (SELECT 1 FROM solution_steps o
+                        WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
+           AND NOT EXISTS (SELECT 1 FROM solution_steps p
+                            WHERE p.solution_id = s.id AND p.step_order >= ${String(PARK_OFFSET)}::int)
+      `),
+    );
+    // 2c. A bundle whose layout has changed since 2026-12-21 got no step;
+    //     its copy still must not claim more than the contact screen.
+    officerCopy += rowCount(
+      await tx.execute(sql`
+        UPDATE solutions s
+           SET description = replace(s.description, ${OLD_PEP_CLAUSE}, ${CONTACT_PEP_CLAUSE}),
+               long_description = replace(s.long_description, ${OLD_PEP_CLAUSE}, ${CONTACT_PEP_CLAUSE})
+         WHERE s.slug = ${slug}
+           AND strpos(s.description, ${OLD_PEP_CLAUSE}) > 0
+           AND NOT EXISTS (SELECT 1 FROM solution_steps o
+                            WHERE o.solution_id = s.id AND o.capability_slug = ${OFFICER_SCREEN_SLUG})
+           AND NOT EXISTS (SELECT 1 FROM solution_steps p
+                            WHERE p.solution_id = s.id AND p.step_order >= ${String(PARK_OFFSET)}::int)
+      `),
+    );
   }
 
   // 2b. Every other kyb-complete bundle screens only a contact person.
@@ -194,14 +294,15 @@ export async function runMigration0162_kybOfficerPepScreen(
     `),
   );
 
-  const changed = inserted + officerCopy + contactCopy;
-  const deferred = capPresent ? "" : "; officer bundles deferred until officer-pep-screen is onboarded";
+  const changed = listed + inserted + officerCopy + contactCopy;
+  const deferred = capServable ? "" : "; officer bundles deferred until officer-pep-screen can run";
+  const listing = listed > 0 ? "officer-pep-screen listed; " : "";
   return {
     block: "0162_kybOfficerPepScreen",
     outcome:
       changed === 0
         ? `no change (already applied, absent, or changed)${deferred}`
-        : `${inserted} officer step(s) added; ${officerCopy} officer bundle(s) and ${contactCopy} contact-only bundle(s) re-described${deferred}`,
+        : `${listing}${inserted} officer step(s) added; ${officerCopy} officer bundle(s) and ${contactCopy} contact-only bundle(s) re-described${deferred}`,
     rows_affected: changed,
     duration_ms: Date.now() - startedAt,
   };
