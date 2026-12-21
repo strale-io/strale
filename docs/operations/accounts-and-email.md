@@ -4,7 +4,7 @@ Authority: DEC-20261027-A, narrowed by DEC-20261027-C.
 - **DEC-20261027-A.** Petter directed it in session on 2026-10-27: "as long as no spend is involved i'm ok with you taking such actions", and "if you send emails you also need to be responsible for monitoring my inbox. and this needs to work regardless of which claude account im working from."
 - **DEC-20261027-C.** Petter agreed it the same day in the wow-core Infrastructure session, under wow-core SECURITY_CORE §1a (moonlighter-ab/wow-core#137), and loosened it later that day (moonlighter-ab/wow-core#146). He confirmed the loosening in a Strale session on 2026-10-28.
 
-This page is the procedure. Any session follows it, whether Claude Code or Codex, and on any Claude account. Nothing here depends on the memory of one account or one session.
+This page is the procedure. Any session follows it, whether Claude Code or Codex, and on any Claude account. Nothing here depends on the memory of one account or one session. Per-account setup (environment variables, connectors, scheduled tasks) and how to check it when Petter switches account: [claude-account-switch.md](claude-account-switch.md).
 
 ## What a session does
 

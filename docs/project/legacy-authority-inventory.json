@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ff81396629ea33caebba143e3481002ecc53b537d3f4cf32800793b7d796da60",
+      "sha256": "3aeab039b2afef870a1a93f030da0318a963deb57e5128b37bf785228691942a",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -294,6 +294,7 @@
         "apps/api/src/startup-migrations/blocks/0150-publish-pep-check-limitations.ts",
         "apps/api/src/startup-migrations/blocks/0156-narrow-solution-compliance-coverage.ts",
         "apps/web/README.md",
+        "config/claude-routines.yaml",
         "config/env-manifest.yaml",
         "config/vendors.yaml",
         "design/PROVENANCE.md",
@@ -507,6 +508,7 @@
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
+        "config/claude-routines.yaml",
         "config/env-manifest.schema.json",
         "config/reference-data.yaml",
         "config/vendors.yaml",
@@ -542,6 +544,7 @@
         "docs/lanes/codex/weather-zip-and-saint-brief.md",
         "docs/lanes/pc/account-steps-1106-brief.md",
         "docs/operations/accounts-and-email.md",
+        "docs/operations/claude-account-switch.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
         "docs/operations/orchestrator-carryover-facts.md",

@@ -8,14 +8,20 @@ been told to look at it. Duplicated authority is one of the failure families in
 [LESSONS.md](LESSONS.md), and this file exists partly to stop being an instance
 of it.
 
-**The scheduled task now points here instead of restating this.** Its definition
-lives at `~/.claude/scheduled-tasks/strale-checkin-morning/SKILL.md`, on the
-machine that runs it and therefore **outside version control** — so this
-paragraph is a claim about a file no reviewer of this repo can see, which is
-precisely the shape of the state-drift family (LESSONS.md F7). Treat it as
-unverified from here: a session that wants to rely on it should open that file
-and confirm it still defers to this one. If the two ever disagree, this file is
-the authority and the task is wrong.
+**Source of truth for the scheduled task: `config/claude-routines.yaml`.** The
+"Strale daily run" entry there holds the full prompt and the cron, so a session
+on any Claude account recreates the task from the repo
+(`docs/operations/claude-account-switch.md`). The old PC copy at
+`~/.claude/scheduled-tasks/strale-checkin-morning/SKILL.md` is an optional local
+copy only; if it disagrees with this file or the routines file, it is wrong.
+The daily run had not run since 2026-12-05 because it existed only as a PC task
+(noted 2026-12-21).
+
+A cloud session has no database connection. It takes the business numbers from
+production's daily business summary (bus channel `strale-planning`, and the mail
+to petter@strale.io) and skips, then lists, the steps that need the PC or the
+operator database: step A's dashboard and commercial pack, step B's vendor
+status, Part 2's table queries, and B2b. Skipped steps are listed, never faked.
 
 Authority above this file: [CHARTER.md](CHARTER.md). Ranking: [GOALS.md](GOALS.md).
 
