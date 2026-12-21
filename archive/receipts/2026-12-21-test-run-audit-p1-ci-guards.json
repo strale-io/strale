@@ -1,0 +1,54 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "90fdefb276349e3085e4bc6eeaed0c902145045a"
+  },
+  "at": "2026-12-21T07:26:44.640Z",
+  "inputs": "ci guards: shape check, test typecheck ratchet, package tests",
+  "summary": {
+    "all_exit_zero": true,
+    "commands": 9
+  },
+  "topic": "audit-p1-ci-guards",
+  "raw": {
+    "runs": [
+      {
+        "command": "node apps/api/scripts/check-shape-contracts.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node apps/api/scripts/check-test-typecheck.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node --test apps/api/scripts/check-test-typecheck.test.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node --test scripts/empty-inputs.test.mjs",
+        "exit": 0
+      },
+      {
+        "command": "node --test scripts/ci/*.test.mjs",
+        "exit": 0
+      },
+      {
+        "command": "npm test sdk-typescript",
+        "exit": 0
+      },
+      {
+        "command": "npm test mcp-server",
+        "exit": 0
+      },
+      {
+        "command": "npm test langchain",
+        "exit": 0
+      },
+      {
+        "command": "pytest sdk-python crewai composio",
+        "exit": 0
+      }
+    ]
+  }
+}

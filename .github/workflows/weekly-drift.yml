@@ -103,10 +103,8 @@ jobs:
           echo "exit=$?" >> $GITHUB_OUTPUT
         continue-on-error: true
 
-      # Cert-audit Layer 2: AuditRecord type-shape check. Needs the
-      # strale-frontend repo checked out alongside; without it the
-      # script skips cleanly. We checkout the sibling repo here so the
-      # weekly run actually fires the check.
+      # strale-frontend checkout for the legacy-frontend steps below. The
+      # AuditRecord shape check no longer needs it: it reads apps/web.
       - uses: actions/checkout@v4
         with:
           repository: strale-io/strale-frontend
@@ -125,8 +123,6 @@ jobs:
         continue-on-error: true
 
       - id: audit-record-shape
-        env:
-          STRALE_FRONTEND_PATH: ${{ github.workspace }}/strale-frontend
         run: |
           set +e
           set -o pipefail
