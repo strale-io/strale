@@ -11,12 +11,13 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 54 (52 topics with a current answer, 1 historical).
+Total files: 55 (53 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
+| agent-verticals-trade | [2026-12-21-agent-verticals-trade.md](2026-12-21-agent-verticals-trade.md) | Which agent jobs in cross-border trade, customs and freight could Strale tools or paid monitors serve, who would call them, and what should be built first? | 2026-12-21 | 0 |
 | agentic-commerce-standards | [2026-12-21-agentic-commerce-standards.md](2026-12-21-agentic-commerce-standards.md) | What do the emerging agent-shopping standards require of merchants and agents, and which of those requirements could a Strale tool check, supply or translate? | 2026-12-21 | 0 |
 | at-compass-manz-vendor-diligence | [2026-05-06-compass-manz-at-vendor-diligence.md](2026-05-06-compass-manz-at-vendor-diligence.md) | Which Austrian BMJ-licensed Verrechnungsstelle should Strale re-engage for Firmenbuch data access: Compass HF Data, Manz, or a third candidate? | 2026-05-06 | 0 |
 | at-registry-build-path-verify | [2026-05-07-at-registry-build-path-verify.md](2026-05-07-at-registry-build-path-verify.md) | Does the chosen AT registry data path (Compass HF Data primary plus Openapi cheap-tier) still hold up under a fresh technical-viability probe? | 2026-05-07 | 0 |
