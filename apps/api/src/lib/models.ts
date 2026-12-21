@@ -88,9 +88,9 @@ const BASE_MODELS = {
 
   /** Model used by the daily CEO/ops digest's synthesis step. */
   digest: {
-    id: "claude-sonnet-4-20250514",
-    pinned_at: "2026-04-01",
-    decision: "unrecorded",
+    id: "claude-sonnet-4-6",
+    pinned_at: "2026-12-21",
+    decision: "DEC-20261221-A: the previous id was retired; repointed to the current Sonnet already used by capability_reasoning",
     purpose: "Synthesizes the daily digest narrative from the day's operating signals (apps/api/src/lib/daily-digest/analyze.ts).",
   },
 } as const satisfies Record<string, ModelEntry>;
