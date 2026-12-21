@@ -74,6 +74,22 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(outcome.fault).toBe("strale");
   });
 
+  it("a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 10)", async () => {
+    state.executor.mockResolvedValueOnce({
+      output: { answer: "see attachment" }, provenance: { source: "test" },
+      files: [{ name: "report.pdf", content_type: "application/pdf", data: Buffer.from("x") }],
+    });
+    const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
+    expect(result?.steps["test-llm"]).toMatchObject({ unavailable: true, platform_withheld: true });
+    expect(result?.errors[0]).toMatch(/returned files/);
+    const { aggregateSolutionOutcome, outcomeFromOutput } = await import("./execution-outcome.js");
+    const outcome = aggregateSolutionOutcome([
+      outcomeFromOutput("other-step", { answer: "delivered" }),
+      outcomeFromOutput("test-llm", result!.steps["test-llm"]),
+    ]);
+    expect(outcome.billable).toBe(false);
+  });
+
   it("a step the guarded executor refuses advises no retry", async () => {
     vi.mocked(assertGuardedAllow).mockRejectedValueOnce(new CapabilityInvocationRefusedError("test-llm", "paid" as never, "customer_paid"));
     const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });

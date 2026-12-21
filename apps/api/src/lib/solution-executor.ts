@@ -36,6 +36,7 @@ import {
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
+import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
 /**
@@ -620,6 +621,33 @@ export async function executeSolution(
         const result = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
+        // Google round-2 report 10: a step that returns files cannot deliver
+        // them inside a bundle (sync path, no job to attach them to). Same
+        // guard /v1/do and x402 apply. Withheld, not failed: the gap is the
+        // rail's, so the bundle is not charged for a component it dropped.
+        try {
+          assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
+        } catch (fileErr) {
+          if (!(fileErr instanceof FileOutputError)) throw fileErr;
+          await recordPaidInvocation({
+            capabilitySlug: step.capabilitySlug,
+            rail: "solution_step",
+            solutionId,
+            userId: actor.userId,
+            latencyMs: Date.now() - stepStartMs,
+            outcome: outcomeFromPlatformFault(fileErr),
+          });
+          stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(fileErr.message, 200)}`);
+          stepFailures.push(stepFailure(step.capabilitySlug, fileErr, { final: true }));
+          stepResults[step.capabilitySlug] = {
+            unavailable: true,
+            platform_withheld: true,
+            reason: "capability returned files, which a solution cannot deliver — this step's output was withheld",
+          };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+          return;
+        }
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
         const output = enrichCompanyOutput(

@@ -59,6 +59,13 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     registerCapability(slug, async (input: Record<string, unknown>) => {
       if (input.probe === "fail") throw new Error("upstream said no");
       if (input.probe === "slow") await slowGate;
+      if (input.probe === "files") {
+        return {
+          output: { echoed: input.probe },
+          provenance: { source: "batch-int", fetched_at: new Date().toISOString() },
+          files: [{ name: "out.txt", content_type: "text/plain", data: Buffer.from("dropped on the sync path") }],
+        };
+      }
       return {
         output: { echoed: input.probe },
         provenance: { source: "batch-int", fetched_at: new Date().toISOString() },
@@ -202,6 +209,20 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
       .where(and(eq(transactions.userId, userId), eq(transactions.status, "failed")));
     expect(failedRows).toHaveLength(2);
     expect(failedRows.every((t) => t.priceCents === PRICE)).toBe(true);
+  }, 60_000);
+
+  it("fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 10)", async () => {
+    const { walletId, userId, apiKey } = await seed(1000);
+    const res = await batch(apiKey, { inputs: [{ probe: "a" }, { probe: "files" }], max_total_price_cents: 50 });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.results.map((r: any) => r.status)).toEqual(["completed", "failed"]);
+    expect(body.results[1].price_cents).toBe(0);
+    expect(body.charged_cents).toBe(25);
+    expect(await balanceOf(walletId)).toBe(975);
+    const holds = await db.select().from(walletReservations).where(eq(walletReservations.userId, userId));
+    expect(holds.filter((h) => h.state === "captured")).toHaveLength(1);
+    expect(holds.filter((h) => h.state === "released")).toHaveLength(1);
   }, 60_000);
 
   it("refuses the whole batch when the wallet cannot fund the quote, reserving nothing", async () => {

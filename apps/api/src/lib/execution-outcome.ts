@@ -597,7 +597,7 @@ export function aggregateSolutionOutcome(
       counts_against_capability: false,
       error_message:
         `${withheld.length} component(s) were withheld by Strale (quarantined, ` +
-        "deactivated or not deployed); the bundle could not be delivered in full and was not charged",
+        "deactivated, not deployed, or not deliverable in a bundle); the bundle could not be delivered in full and was not charged",
       steps_total,
       steps_succeeded,
     };
