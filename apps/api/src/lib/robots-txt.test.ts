@@ -194,25 +194,48 @@ describe("assertRobotsAllowed (access results, RFC 9309 §2.3.1)", () => {
   it("a transport failure refuses the fetch, and the refusal is cached briefly", async () => {
     // Cached so a robots.txt that hangs costs its timeout once per origin per
     // five minutes, not on every call (review of 2026-10-24).
-    safeFetchMock.mockRejectedValueOnce(new Error("The operation was aborted due to timeout"));
+    safeFetchMock.mockRejectedValue(new Error("The operation was aborted due to timeout"));
     await expect(assertRobotsAllowed("https://site.test/x")).rejects.toThrow(SiteAccessRefusedError);
     await expect(assertRobotsAllowed("https://site.test/y")).rejects.toThrow(SiteAccessRefusedError);
+    // One try and one retry for the first call; the second call reads the cache.
+    expect(safeFetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a single dropped request does not refuse the page: one retry, then the rules apply", async () => {
+    safeFetchMock
+      .mockRejectedValueOnce(new Error("socket hang up"))
+      .mockResolvedValueOnce(text("User-agent: *\nDisallow: /no\n"));
+    await expect(assertRobotsAllowed("https://site.test/ok")).resolves.toBeUndefined();
+    await expect(assertRobotsAllowed("https://site.test/no")).rejects.toThrow(SiteAccessRefusedError);
+    expect(safeFetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a 503 that clears on the second try is read as the rules it then serves", async () => {
+    safeFetchMock
+      .mockResolvedValueOnce(text("down", 503))
+      .mockResolvedValueOnce(text("User-agent: *\nAllow: /\n"));
+    await expect(assertRobotsAllowed("https://site.test/x")).resolves.toBeUndefined();
+    expect(safeFetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("a robots.txt that disallows is never retried", async () => {
+    safeFetchMock.mockResolvedValue(text("User-agent: *\nDisallow: /\n"));
+    await expect(assertRobotsAllowed("https://site.test/x")).rejects.toThrow(SiteAccessRefusedError);
     expect(safeFetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("a body that stalls after the headers is a transport failure, cached like one", async () => {
-    const stalled = new Response(
+    safeFetchMock.mockImplementation(async () => new Response(
       new ReadableStream({
         start(c) {
           c.error(new Error("The operation was aborted due to timeout"));
         },
       }),
       { status: 200 },
-    );
-    safeFetchMock.mockResolvedValueOnce(stalled);
+    ));
     await expect(assertRobotsAllowed("https://site.test/x")).rejects.toThrow(SiteAccessRefusedError);
     await expect(assertRobotsAllowed("https://site.test/y")).rejects.toThrow(SiteAccessRefusedError);
-    expect(safeFetchMock).toHaveBeenCalledTimes(1);
+    expect(safeFetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("REGRESSION: an over-long URL is refused before matching (bounds rules × path work)", async () => {
