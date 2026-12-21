@@ -17,7 +17,8 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 // Removing it retires that rollback mechanism; rollback now requires a registry deploy.
 // Pin changes belong to MODELS.capability_reasoning. Record the resolved
 // response model below so aliases remain auditable.
-const PINNED_MODEL = MODELS.capability_reasoning.id;
+// A call-time read, so a model comparison that overrides the role (lib/models.ts withModelOverride) reaches this call.
+const pinnedModel = () => MODELS.capability_reasoning.id;
 
 // Cert-audit Y-10 — wording-rule enforcement. The system prompt
 // enumerates phrases the LLM must never use ("This company is clean",
@@ -407,7 +408,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     // Effective cost goes from ~EUR 0.05–0.08 to ~EUR 0.15–0.25 per call (3x), still well
     // within the leg's price envelope. Haiku stays for simple extraction tasks elsewhere.
     const r = await client.messages.create({
-      model: PINNED_MODEL,
+      model: pinnedModel(),
       max_tokens: 1500,
       system: SYSTEM_PROMPT,
       messages: [
@@ -500,12 +501,12 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       },
       // Cert-audit Y-10: include the actual model version returned by
       // Anthropic so audit replay can identify the snapshot that
-      // produced this narrative. PINNED_MODEL is what we asked for;
+      // produced this narrative. pinnedModel() is what we asked for;
       // r.model is what we got (Anthropic's resolution of the configured
       // role id from MODELS.capability_reasoning).
       provenance: {
         source: "claude-sonnet",
-        model_requested: PINNED_MODEL,
+        model_requested: pinnedModel(),
         model_resolved: r.model,
         prompt_sha256: promptDigest(SYSTEM_PROMPT),
         fetched_at: new Date().toISOString(),

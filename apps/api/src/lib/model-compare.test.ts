@@ -11,7 +11,7 @@ import { MODELS, MODEL_CANDIDATES, MODEL_PRICES, withModelOverride } from "./mod
 const item = (slug: string): PlanItem => ({ slug, input: { secret_input: "SENSITIVE-INPUT" }, manifest: {} as never, module: {} });
 const plan = (n: number) => ({ plan: Array.from({ length: n }, (_, i) => item(`tool-${i}`)), skipped: [] });
 const run = (model: string, over: Partial<Run> = {}): Run => ({
-  model, verdict: "pass", checks_failed: [], ms: 100, cost_cents: 1, vendors: [], output: { secret: "SENSITIVE-OUTPUT" }, ...over,
+  model, verdict: "pass", checks_failed: [], ms: 100, cost_cents: 1, known_cost_cents: 1, vendors: [], output: { secret: "SENSITIVE-OUTPUT" }, ...over,
 });
 
 describe("compareRole", () => {
@@ -28,6 +28,15 @@ describe("compareRole", () => {
     expect(report.not_run).toBe(3);
     expect(report.ok).toBe(false);
     expect(verdictLine(report)).toMatch(/cost cap/);
+  });
+
+  it("counts unknown-cost runs against the cap (a failing side cannot run free)", async () => {
+    const report = await compareRole(
+      { role: "capability_default", maxCostCents: 3 },
+      { plan: plan(10), run: async (_i, m) => run(m, { cost_cents: null, known_cost_cents: 0.5, verdict: "api_error" }) },
+    );
+    expect(report.stopped_by_cost_cap).toBe(true);
+    expect(report.runs).toBeLessThan(10);
   });
 
   it("stops at the deadline", async () => {

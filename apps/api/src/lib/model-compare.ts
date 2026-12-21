@@ -64,6 +64,8 @@ export interface Run {
   checks_failed: string[];
   ms: number;
   cost_cents: number | null;
+  /** What was metered even when some part of the cost is unknown (cost_cents is then null). */
+  known_cost_cents: number;
   vendors: string[];
   output?: unknown;
 }
@@ -110,6 +112,8 @@ function clearCaches(module: Record<string, unknown>): void {
   }
 }
 
+const stripComments = (src: string) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
+
 /** Which capabilities reach `role`, and what each would be run with. */
 export async function buildPlan(
   role: ModelRole,
@@ -139,7 +143,7 @@ export async function buildPlan(
     if (!input) { skipped.push({ slug, reason: "no test input" }); continue; }
     const src = readFileSync(join(capabilitiesDir, `${slug}.ts`), "utf8");
     if (!opts.includePaid && fetchesAPage(input)) { skipped.push({ slug, reason: "input fetches a page (use includePaid)" }); continue; }
-    if (!opts.includePaid && PAID_VENDOR.test(src)) { skipped.push({ slug, reason: "calls a paid vendor (use includePaid)" }); continue; }
+    if (!opts.includePaid && PAID_VENDOR.test(stripComments(src))) { skipped.push({ slug, reason: "calls a paid vendor (use includePaid)" }); continue; }
     // `.js` resolves to the .ts file under tsx and to the build output in production.
     const module = (await import(`../capabilities/${slug}.js`)) as Record<string, unknown>;
     if (!getDirectExecutor(slug)) { skipped.push({ slug, reason: "no executor registered under this slug" }); continue; }
@@ -154,7 +158,7 @@ export async function runOnce(item: PlanItem, model: string): Promise<Run> {
   const executor = getDirectExecutor(slug)!;
   const started = Date.now();
   return withCallCost(async () => {
-    const finish = (run: Omit<Run, "ms" | "cost_cents" | "vendors">): Run => {
+    const finish = (run: Omit<Run, "ms" | "cost_cents" | "known_cost_cents" | "vendors">): Run => {
       const snapshot = snapshotCallCost();
       const breakdown = snapshot.cost_breakdown as { llm?: Array<{ model: string }>; vendors?: Array<{ provider: string }> };
       const calledModel = (breakdown.llm ?? []).some((entry) => entry.model === model);
@@ -164,6 +168,7 @@ export async function runOnce(item: PlanItem, model: string): Promise<Run> {
         verdict,
         ms: Date.now() - started,
         cost_cents: snapshot.cost_cents === null ? null : Number(snapshot.cost_cents),
+        known_cost_cents: Number((snapshot.cost_breakdown as { known_cost_cents?: number | string }).known_cost_cents ?? 0) || 0,
         vendors: (breakdown.vendors ?? []).map((v) => v.provider),
       };
     };
@@ -238,7 +243,9 @@ export interface CompareReport {
 // MODELS and MODEL_PRICES entries are proxies (models.ts), which structuredClone refuses; both are plain JSON.
 const plain = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-const sumCost = (run: Run) => (run.cost_cents ?? 0);
+// What counts against the cap: the metered part always, and one cent extra when
+// the cost is unknown (failed or timed-out calls), so unknowns cannot run free.
+const sumCost = (run: Run) => (run.cost_cents ?? run.known_cost_cents + 1);
 
 /** The comparison itself. Safe to call inside the production process; see the file comment. */
 export async function compareRole(opts: CompareOptions, deps: CompareDeps = {}): Promise<CompareReport> {

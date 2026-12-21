@@ -36,7 +36,7 @@ refuses a literal id anywhere else and a candidate without settings or a price.
    reviewer.
 
 Limits: `digest` is only used by the daily digest, not by any tool, so its
-comparison has nothing to run and reads "Inconclusive". Judge it by one real
+comparison has nothing to run; the bus post says "no tool exercised both models" and the candidate is recorded as compared once. Judge it by one real
 digest on the candidate. The same goes for any role the tools do not reach.
 
 ## The promotion rule

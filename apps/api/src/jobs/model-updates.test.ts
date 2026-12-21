@@ -112,6 +112,16 @@ describe("comparison step", () => {
     expect(compare.mock.calls.length).toBe(Object.keys(MODEL_CANDIDATES).length);
   });
 
+  it("keeps the claim and counts a failure when the bus drops the comparison post", async () => {
+    const fail = vi.fn(async () => {});
+    const finish = vi.fn(async () => {});
+    const ledger = { ...memoryLedger(), fail, finish };
+    const out = await runModelUpdatesOnce({ env, fetch: listFetch([...allPinned(), ...candidateIds()]), ledger, deliver: vi.fn(async () => false), compare: async () => okReport });
+    expect(fail).toHaveBeenCalledTimes(1);
+    expect(out.compared).toBeNull();
+    expect(finish.mock.calls.filter((c) => String((c as unknown[])[0]).includes(":cmp:"))).toHaveLength(0);
+  });
+
   it("a throwing comparison is recorded as a failure and never escapes", async () => {
     const fail = vi.fn(async () => {});
     const ledger = { ...memoryLedger(), fail };

@@ -174,7 +174,7 @@ export const dbLedger: Ledger = {
     if ((inserted as unknown as unknown[]).length > 0) return true;
     // Already there: only an unfinished, not-too-often-failed row from an earlier day is ours again.
     const retried = await db.execute(sql`
-      UPDATE job_schedule SET updated_at = now()
+      UPDATE job_schedule SET updated_at = now(), consecutive_failures = consecutive_failures + 1
       WHERE job_name = ${key} AND last_finished_at IS NULL
         AND consecutive_failures < ${COMPARE_MAX_ATTEMPTS}
         AND updated_at < now() - interval '20 hours'
@@ -251,8 +251,8 @@ export async function runModelUpdatesOnce(deps: ModelUpdatesDeps = {}): Promise<
             : `A pinned model id is no longer listed by Anthropic: ${id}, used by role${roles.length === 1 ? "" : "s"} ${roles.join(", ")}.\nCalls on it may start failing. Promote a replacement; see docs/operations/model-updates.md.`;
           const sent = await deliver({ subject: kind === "new" ? `Newer model available: ${id}` : `Pinned model no longer listed: ${id}`, body: text, severity: "warning" }, { env });
           if (sent) {
-            await ledger.finish(key, text);
             (kind === "new" ? outcome.posted_new : outcome.posted_gone).push(id);
+            try { await ledger.finish(key, text); } catch (error) { logError("model-updates-ledger-finish-failed", error, { key }); }
           } else {
             await ledger.release(key); // the bus was unreachable: try again on a later day
           }
@@ -268,13 +268,19 @@ export async function runModelUpdatesOnce(deps: ModelUpdatesDeps = {}): Promise<
       if (!key || !(await ledger.claim(key))) continue;
       try {
         const report = await (deps.compare ?? ((r) => compareRole({ role: r, maxCostCents: COMPARE_MAX_COST_CENTS, maxMs: COMPARE_MAX_MS })))(role);
-        await ledger.finish(key, verdictLine(report));
-        outcome.compared = role;
-        await deliver({
-          subject: `Model comparison, ${role}: ${report.ok ? "clean" : "needs a look"}`,
+        const comparable = report.exercised_runs > 0;
+        const sent = await deliver({
+          subject: `Model comparison, ${role}: ${!comparable ? "no tool exercised both models" : report.ok ? "clean" : "needs a look"}`,
           body: summarizeForBus(report),
           severity: "warning",
         }, { env });
+        if (!sent) {
+          // Keep the claim and count an attempt: a later day retries, at most COMPARE_MAX_ATTEMPTS times.
+          await ledger.fail(key, "bus delivery failed");
+          break;
+        }
+        await ledger.finish(key, verdictLine(report));
+        outcome.compared = role;
       } catch (error) {
         await ledger.fail(key, error instanceof Error ? error.message : String(error));
         logError("model-updates-compare-failed", error, { role });
