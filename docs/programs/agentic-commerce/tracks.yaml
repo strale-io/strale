@@ -1,0 +1,39 @@
+schema_version: 1
+program: agentic-commerce
+program_status: active
+updated: 2026-12-21
+tracks:
+  - id: T1
+    title: "T1: Six research lanes in parallel (L1 to L6)"
+    status: active
+    gate: none
+    depends_on: []
+    owner: session
+    next_action: "Lanes L1 standards, L2 rules, L3 merchant, L4 buyer-agent, L5 trust, L6 market run in parallel child sessions, each on branch claude/agentic-commerce-<lane> with one docs/research/2026-12-21-agentic-commerce-<lane>.md file, per the lane rules in PROGRAM.md. The master session reviews and merges each lane's PR."
+    resume_file: docs/programs/agentic-commerce/PROGRAM.md
+    exit:
+      - "All six lane research files are merged, each with research:check passing and an independent source spot-check."
+    evidence: []
+  - id: T2
+    title: "T2: Synthesis - one scorecard, a ranked shortlist and cheap tests"
+    status: queued
+    gate: none
+    depends_on: [T1]
+    owner: session
+    next_action: "Starts when T1 is done. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/<date>-agentic-commerce-synthesis.md (the date it is written) and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
+    resume_file: docs/programs/agentic-commerce/PROGRAM.md
+    exit:
+      - "The synthesis is merged and the shortlist has been sent to Petter with the question of which candidates to test."
+    evidence: []
+  - id: T3
+    title: "T3: Cheap validation of the top candidates"
+    status: founder_gated
+    blocker: "Petter picks which T2 shortlist candidates to test; cite the handoff or decision that records his choice before starting."
+    gate: none
+    depends_on: [T2]
+    owner: session
+    next_action: "Once Petter has picked from the T2 shortlist: run the cheap tests T2 proposes, inside existing authority (no spend beyond the envelope, no public claims, no outreach without Petter)."
+    resume_file: docs/programs/agentic-commerce/PROGRAM.md
+    exit:
+      - "Each top candidate has a test result and a build, drop or wait recommendation."
+    evidence: []
