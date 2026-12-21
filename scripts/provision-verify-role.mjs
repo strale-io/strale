@@ -61,6 +61,7 @@ const BWS_PROJECT = "strale";
 const ALLOWED = [
   ["capabilities", "the tool catalogue. Mostly public via /v1/capabilities; the rest (cost_class, quota_cap, deactivation_reason, invisible rows) is internal commercial data, not customer data."],
   ["capability_budget_counters", "integer counters per capability, no payload."],
+  ["ai_spend_daily", "one row per UTC day: the day and the AI spend so far in cents. No payload, no customer data."],
   ["capability_limitations", "published limitation text, already public via /v1/public/ops."],
   ["solutions", "the public solution catalogue."],
   ["solution_steps", "authored bundle wiring written at onboarding. input_map maps field NAMES and is never written from a request."],
