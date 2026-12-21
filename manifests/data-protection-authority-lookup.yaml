@@ -32,7 +32,9 @@ output_schema:
     website:
       type: string
     complaint_url:
-      type: string
+      type:
+        - string
+        - "null"
     contact_email:
       type: string
     authority_name:
@@ -54,10 +56,10 @@ test_fixtures:
         operator: not_null
         reliability: guaranteed
   health_check_input:
-    country_code: US
+    country_code: SE
 output_field_reliability:
   website: guaranteed
-  complaint_url: guaranteed
+  complaint_url: common
   contact_email: guaranteed
   authority_name: guaranteed
 limitations:
@@ -68,6 +70,11 @@ limitations:
     workaround: >-
       For German entities, map the company's registered state to the corresponding Landesdatenschutzbeauftragter via
       datenschutz.de
+  - title: Country must match exactly; complaint_url can be null
+    text: >-
+      The country is matched by exact ISO code or exact country name; partial names no longer match. complaint_url is null where the authority's complaint page was found gone (HTTP 404) on 2026-12-21 and no replacement was confirmed; use `website` then. Contact details were refreshed from the EDPB members page for CY, HR, IE (address), IS, LI, NL, PL, PT, SE, SK, CZ, LV, ES, HU and EE; other entries were not re-checked in that pass.
+    category: freshness
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

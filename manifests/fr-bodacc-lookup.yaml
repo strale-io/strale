@@ -132,6 +132,11 @@ limitations:
     category: accuracy
     severity: warning
     workaround: Read most_recent_insolvency.judgment_nature and judgment_date to determine current status.
+  - title: Insolvency count is separate from the display limit
+    text: >-
+      insolvency_count and has_insolvency_filing come from a dedicated query on collective procedures, not from the announcements returned in the `announcements` list (capped by `limit`). The detail of most_recent_insolvency is taken from the newest 100 collective announcements.
+    category: accuracy
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -89,6 +89,22 @@ limitations:
     category: freshness
     severity: info
     workaround: Monitor the EU AI Office website for delegated acts and amendments to Regulation (EU) 2024/1689
+  - title: Keyword matching on English text only
+    text: >-
+      Classification matches English keywords in the description. Descriptions in other languages, or that avoid the listed terms, can come out as minimal or limited risk when a higher class applies. A minimal-risk result is not a finding that no obligations apply.
+    category: accuracy
+    severity: warning
+    workaround: Describe the system in English using its intended purpose, and review with counsel
+  - title: Annex I product-safety rules are not modelled
+    text: >-
+      Systems that are safety components of products under Annex I Union harmonisation legislation (machinery, medical devices, toys, vehicles and similar) are not classified. Only Article 5 prohibitions, Annex III areas and Article 50 transparency are covered.
+    category: accuracy
+    severity: warning
+  - title: Article 5(1)(d) depends on facts a description may not show
+    text: >-
+      Predictive policing is classed as prohibited when the description names it. The prohibition covers assessing natural persons based solely on profiling or personality traits; whether a given system falls under it, or under the exception for support of human assessment based on objective facts, needs legal review.
+    category: accuracy
+    severity: warning
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
