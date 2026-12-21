@@ -18,3 +18,6 @@ next_action: Pre-merge review and prod check that the four vendor_accounts rows 
 ## Evidence
 - Fail before (base sources, new tests): archive/receipts/2026-12-21-test-run-vendor-answers-fail-before.json
 - Pass after: archive/receipts/2026-12-21-test-run-vendor-answers-pass-after.json
+
+## Follow-up (master review)
+A plain-fetch vendor (cobalt, einsearch, sec-api, openapi) is now blocked only after 3 key refusals within 15 minutes (in-memory count); the first only alerts. The openapi token endpoint is alert-only, never blocks. Receipts: archive/receipts/2026-12-21-test-run-vendor-key-refusal-fail-before.json and ...-pass-after.json.
