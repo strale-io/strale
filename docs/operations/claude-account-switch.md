@@ -50,4 +50,4 @@ The Codex dispatcher and the master takeover are wow-core's procedure (takeover 
 These need Petter's PC or an operator and do not move with a Claude account:
 - The PC-only Bitwarden project and `BWS_WRITE_TOKEN` (storing a key that arrived by email).
 - The operator database URL: the CEO dashboard, the commercial pack and `npm run vendor:status` read production tables, so a cloud session skips and lists them (see DAILY-RUN.md).
-- Sending mail, which stays as set in accounts-and-email.md.
+- Sending mail: no session sends; Petter sends from the drafts (DEC-20261221-A).

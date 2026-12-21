@@ -61,20 +61,20 @@ Every email that is drafted or sent for Strale gets a row in `docs/company/OUTBO
 - the date it was sent (empty while it is a `draft`);
 - the date to follow up by.
 
-The local session that sends an email owns it until it is closed. After that, the daily run owns it.
+The session that drafts an email owns it until it is closed. After that, the daily run owns it.
 
 ## Inbox monitoring
 
 This runs in any session whose account has the Microsoft 365 connector (DAILY-RUN.md, step A2): it reads and writes drafts, and never sends (DEC-20261221-A). A session without the connector skips the step in one line.
 
-1. **Send any `draft` rows**, after a last check that the text is still right.
+1. **Confirm sent rows.** Check Sent Items (Microsoft 365 `outlook_email_search`) for each `draft` row; where Petter has sent it, move the row to `awaiting_reply` and fill the sent date. Leave the rest as drafts and remind him in the brief.
 2. **Search the inbox, Junk Email included,** for replies to every row whose status is `awaiting_reply`. Junk matters: the datacircle.dev and probe402 threads both sat there unseen for weeks.
 3. **Sweep the inbox and Junk** for new mail since the last run that concerns Strale's tools, sources, vendors, registries, accounts or listings. Ignore marketing and resellers.
 4. **When a reply arrives:**
    - record it on the row: date, outcome, next step;
    - act on it if the action is within delegated authority;
    - otherwise put it to Petter through the decision queue or the brief.
-5. **When a follow-up date passes without a reply:** send one polite follow-up if the matter is still open, and set the next date. After two follow-ups with no reply, put it to Petter.
+5. **When a follow-up date passes without a reply:** draft one polite follow-up in his Outlook if the matter is still open, and set the next date. After two follow-ups with no reply, put it to Petter.
 6. **When a matter is finished:** close the row (`status: closed`, with the outcome).
 
 ## Working from any Claude account
