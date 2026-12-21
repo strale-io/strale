@@ -20,7 +20,7 @@ const executor = (slug: string) =>
   readFileSync(join(ROOT, "apps", "api", "src", "capabilities", `${slug}.ts`), "utf8");
 
 // Words that claim a network call, a vendor directory or a carrier API.
-const OVERSTATING = /\b(HTTP fetch|fetch|portals?|directory)\b/i;
+const OVERSTATING = /\b(HTTP fetch|fetch|API|APIs|portals?|directory)\b/i;
 
 describe("block 0167: narrowed data-source labels", () => {
   it("is registered, with a run policy", () => {
@@ -35,12 +35,10 @@ describe("block 0167: narrowed data-source labels", () => {
         expect(src).not.toMatch(/\bfetch\s*\(|safeFetch|axios|https?\.request|node:(dns|net|tls|https?)/);
       });
 
-      it("executor makes no network call or labels itself an AI call", () => {
-        const src = executor(fix.slug);
-        if (/anthropic/i.test(src)) {
-          expect(fix.newText).toMatch(/Anthropic/);
-          expect(fix.newText).not.toMatch(/^Algorithmic/i);
-        }
+      it("an executor that calls Anthropic is labelled as an AI call, never Algorithmic", () => {
+        const callsAnthropic = /createAnthropicClient|anthropic-client/.test(executor(fix.slug));
+        expect(/^AI model \(Anthropic API\)/.test(fix.newText)).toBe(callsAnthropic);
+        if (callsAnthropic) expect(fix.oldText).toMatch(/^Algorithmic/);
       });
 
       it("manifest label equals the block's new text and no longer overstates", () => {
@@ -48,7 +46,10 @@ describe("block 0167: narrowed data-source labels", () => {
         expect(label).toBe(fix.newText);
         expect(label).not.toBe(fix.oldText);
         // "(not the SWIFT BIC directory)" and "(no carrier lookup)" are denials, not claims.
-        const withoutDenials = label.replace(/\((?:not|no)[^)]*\)/gi, "");
+        // An AI-call label legitimately names the "Anthropic API"; only that phrase is allowed.
+        const withoutDenials = label
+          .replace(/\((?:not|no)[^)]*\)/gi, "")
+          .replace(/\(Anthropic API\)/g, "");
         expect(withoutDenials).not.toMatch(OVERSTATING);
       });
     });
