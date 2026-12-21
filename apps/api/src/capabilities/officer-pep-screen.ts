@@ -75,7 +75,7 @@ function safeBirthDate(raw: unknown): OfficerEntry["date_of_birth"] {
   try {
     return parseBirthDate(raw, "date_of_birth") ?? null;
   } catch {
-    // A registry date in another shape narrows nothing; screen without it.
+    // degraded-ok: a local date parse, not a vendor call. A registry date in another shape is dropped, the person is still screened by name, and birth_date_filter reads null in the result.
     return null;
   }
 }
