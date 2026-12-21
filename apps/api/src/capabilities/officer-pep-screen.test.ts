@@ -1,0 +1,177 @@
+/**
+ * Audit item 3, part two (2026-12-21): PEP screening of a company's officers.
+ * The KYB bundles screened the company name against a PEP list, which can
+ * never match. officer-pep-screen screens the people on the registry's officer
+ * list instead: persons only, up to five, directors first, nothing silently
+ * dropped, and a vendor failure never reads as a clean screen.
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { getExecutor } from "./index.js";
+import { MAX_SCREENED, selectOfficers } from "./officer-pep-screen.js";
+
+const savedKey = process.env.DILISENSE_API_KEY;
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
+}
+
+let screened: Array<{ name: string | null; dob: string | null }> = [];
+function stubDilisense(pepNames: string[] = [], status = 200) {
+  screened = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string | URL) => {
+      const u = new URL(String(url));
+      const name = u.searchParams.get("names");
+      screened.push({ name, dob: u.searchParams.get("dob") });
+      if (status !== 200) return json({ error: "x" }, status);
+      const found = name && pepNames.includes(name)
+        ? [{ name, source_id: "dilisense_pep", source_type: "PEP", pep_type: "member_of_parliament", positions: ["MP"], citizenship: ["NO"] }]
+        : [];
+      return json({ found_records: found });
+    }),
+  );
+}
+
+async function run(input: Record<string, unknown>) {
+  const exec = getExecutor("officer-pep-screen");
+  if (!exec) throw new Error("officer-pep-screen not registered");
+  return exec(input);
+}
+
+beforeEach(() => {
+  process.env.DILISENSE_API_KEY = "test-dilisense";
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  if (savedKey === undefined) delete process.env.DILISENSE_API_KEY;
+  else process.env.DILISENSE_API_KEY = savedKey;
+});
+
+describe("selectOfficers: who on the list is screened", () => {
+  it("reads every registry shape the KYB bundles pass", () => {
+    const { screen } = selectOfficers([
+      // NO / UK / AT / ES legal_representatives objects
+      { type: "person", name: "Kari Nordmann", role: "Daglig leder", date_of_birth: "1970-01-31" },
+      // DE directors objects
+      { name: "Max Mustermann", role: "Geschäftsführer" },
+      // FR / GR "Name (Role)" strings
+      "Jean Dupont (Président)",
+    ]);
+    expect(screen.map((o) => o.name)).toEqual(["Kari Nordmann", "Max Mustermann", "Jean Dupont"]);
+    expect(screen[2].role).toBe("Président");
+    expect(screen[0].date_of_birth).toEqual({ iso: "1970-01-31", dilisense: "31/01/1970" });
+  });
+
+  it("leaves out organisations, by registry type or legal form, and says so", () => {
+    const { screen, skipped } = selectOfficers([
+      { type: "organisation", name: "Revisjon AS", role: "Revisor" },
+      { type: "person", name: "Ola Nordmann", role: "Styreleder" },
+      "Acme Holdings Ltd (corporate-director)",
+      "Big Auditors GmbH",
+    ]);
+    expect(screen.map((o) => o.name)).toEqual(["Ola Nordmann"]);
+    expect(skipped.map((s) => [s.name, s.reason])).toEqual([
+      ["Revisjon AS", "organisation"],
+      ["Acme Holdings Ltd", "organisation"],
+      ["Big Auditors GmbH", "organisation"],
+    ]);
+  });
+
+  it("turns Companies House 'SURNAME, Given' into natural order and drops duplicates", () => {
+    const { screen, skipped } = selectOfficers([
+      { type: "person", name: "SMITH, John Paul", role: "director" },
+      { type: "person", name: "John Paul SMITH", role: "secretary" },
+    ]);
+    expect(screen.map((o) => o.name)).toEqual(["John Paul SMITH"]);
+    expect(skipped).toEqual([{ name: "John Paul SMITH", role: "secretary", reason: "duplicate" }]);
+  });
+
+  it("drops an entry that is only a role, as French legal-person directors render", () => {
+    const { screen, skipped } = selectOfficers([" (Commissaire aux comptes titulaire)", "Marie Curie (Gérant)"]);
+    expect(screen.map((o) => o.name)).toEqual(["Marie Curie"]);
+    expect(skipped[0].reason).toBe("no_name");
+  });
+
+  it("screens directors before other roles and reports everyone past the limit", () => {
+    const list = [
+      "Person One (Secretary)",
+      "Person Two (Prokurist)",
+      ...Array.from({ length: 6 }, (_, i) => `Director Number${i} (Director)`),
+    ];
+    const { screen, skipped } = selectOfficers(list);
+    expect(screen).toHaveLength(MAX_SCREENED);
+    expect(screen.every((o) => o.role === "Director")).toBe(true);
+    expect(skipped.filter((s) => s.reason === "over_limit").map((s) => s.name)).toEqual([
+      "Director Number5",
+      "Person One",
+      "Person Two",
+    ]);
+  });
+
+  it("screens without a registry date of birth it cannot read, rather than refusing", () => {
+    const { screen } = selectOfficers([{ name: "Kari Nordmann", date_of_birth: "31.01.1970" }]);
+    expect(screen[0].date_of_birth).toBeNull();
+  });
+});
+
+describe("officer-pep-screen executor", () => {
+  it("screens each selected person once and names the PEPs", async () => {
+    stubDilisense(["Ola Nordmann"]);
+    const result = await run({
+      officers: [
+        { type: "person", name: "Ola Nordmann", role: "Styreleder" },
+        { type: "person", name: "Kari Nordmann", role: "Daglig leder", date_of_birth: "1970-01-31" },
+        { type: "organisation", name: "Revisjon AS", role: "Revisor" },
+      ],
+      country: "no",
+    });
+    expect(screened).toEqual([
+      { name: "Ola Nordmann", dob: null },
+      { name: "Kari Nordmann", dob: "31/01/1970" },
+    ]);
+    const out = result.output as Record<string, any>;
+    expect(out.any_pep).toBe(true);
+    expect(out.pep_officers).toEqual(["Ola Nordmann"]);
+    expect(out.screened_count).toBe(2);
+    expect(out.officers_received).toBe(3);
+    expect(out.skipped_count).toBe(1);
+    expect(out.country_filter).toBe("NO");
+    expect(out.country_filter_applied).toBe(false);
+    expect(out.results[0].matches[0]).toMatchObject({ classification: "member_of_parliament", positions: ["MP"] });
+  });
+
+  it("never calls the vendor more than the limit, however long the list", async () => {
+    stubDilisense();
+    await run({ officers: Array.from({ length: 40 }, (_, i) => `Board Member${i} (Board member)`) });
+    expect(screened).toHaveLength(MAX_SCREENED);
+  });
+
+  it("refuses, before any vendor call, a missing list or one with no person on it", async () => {
+    stubDilisense();
+    await expect(run({})).rejects.toThrow(/'officers' is required/);
+    await expect(run({ officers: [] })).rejects.toThrow(/'officers' is required/);
+    await expect(run({ officers: ["Acme Holdings Ltd (corporate-director)"] })).rejects.toThrow(/no person to screen/);
+    expect(screened).toHaveLength(0);
+  });
+
+  it("fails the whole call when any one screen fails, so a partial screen never reads as clean", async () => {
+    stubDilisense([], 503);
+    await expect(run({ officers: ["Ola Nordmann (Styreleder)", "Kari Nordmann (Daglig leder)"] })).rejects.toThrow(
+      /unavailable: HTTP 503/,
+    );
+  });
+
+  it("fails on an answer without a record list instead of reporting no match", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json({ total_hits: 0 })));
+    await expect(run({ officers: ["Ola Nordmann"] })).rejects.toThrow(/no found_records list/);
+  });
+
+  it("accepts the bundle field names legal_representatives and directors", async () => {
+    stubDilisense();
+    await run({ legal_representatives: [{ type: "person", name: "Ola Nordmann" }] });
+    await run({ directors: ["Jean Dupont (Président)"] });
+    expect(screened.map((s) => s.name)).toEqual(["Ola Nordmann", "Jean Dupont"]);
+  });
+});

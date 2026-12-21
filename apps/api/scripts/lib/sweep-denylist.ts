@@ -10,6 +10,7 @@ export const SWEEP_DENYLIST = new Map<string, string>([
   ["us-sec-filings-extended", "€0.25/call, paired with the Cobalt stack"],
   ["uk-cop-check", "Pay.UK CoP via eSortcode — metered scheme access"],
   ["pep-check", "Dilisense — informal Starter-tier grace, do not burn quota"],
+  ["officer-pep-screen", "Dilisense — same, up to 5 calls per run"],
   ["sanctions-check", "Dilisense — same"],
   ["adverse-media-check", "Dilisense — same"],
 ]);

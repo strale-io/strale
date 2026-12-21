@@ -1,0 +1,207 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "5dba9ca12e796c4b7e5721714866aefb6c73df75"
+  },
+  "at": "2026-12-21T03:38:32.009Z",
+  "inputs": "apps/api/src/capabilities/officer-pep-screen.test.ts",
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 12,
+    "numPassedTests": 12,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797824311114,
+    "success": true
+  },
+  "topic": "officer-pep-screen",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 12,
+    "numPassedTests": 12,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797824311114,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened reads every registry shape the KYB bundles pass",
+            "status": "passed",
+            "title": "reads every registry shape the KYB bundles pass",
+            "duration": 2.8831969999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened leaves out organisations, by registry type or legal form, and says so",
+            "status": "passed",
+            "title": "leaves out organisations, by registry type or legal form, and says so",
+            "duration": 0.5645690000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "status": "passed",
+            "title": "turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "duration": 0.3696989999999687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened drops an entry that is only a role, as French legal-person directors render",
+            "status": "passed",
+            "title": "drops an entry that is only a role, as French legal-person directors render",
+            "duration": 0.25149899999996705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens directors before other roles and reports everyone past the limit",
+            "status": "passed",
+            "title": "screens directors before other roles and reports everyone past the limit",
+            "duration": 0.7878430000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens without a registry date of birth it cannot read, rather than refusing",
+            "status": "passed",
+            "title": "screens without a registry date of birth it cannot read, rather than refusing",
+            "duration": 0.3065129999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor screens each selected person once and names the PEPs",
+            "status": "passed",
+            "title": "screens each selected person once and names the PEPs",
+            "duration": 16.400701000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor never calls the vendor more than the limit, however long the list",
+            "status": "passed",
+            "title": "never calls the vendor more than the limit, however long the list",
+            "duration": 1.6046609999999646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor refuses, before any vendor call, a missing list or one with no person on it",
+            "status": "passed",
+            "title": "refuses, before any vendor call, a missing list or one with no person on it",
+            "duration": 1.806797999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "status": "passed",
+            "title": "fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "duration": 5.333374000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails on an answer without a record list instead of reporting no match",
+            "status": "passed",
+            "title": "fails on an answer without a record list instead of reporting no match",
+            "duration": 1.6266480000000456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor accepts the bundle field names legal_representatives and directors",
+            "status": "passed",
+            "title": "accepts the bundle field names legal_representatives and directors",
+            "duration": 1.297439000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797824311792,
+        "endTime": 1797824311825.2974,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/capabilities/officer-pep-screen.test.ts"
+      }
+    ]
+  }
+}

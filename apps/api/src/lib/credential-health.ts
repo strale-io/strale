@@ -34,7 +34,7 @@ const CREDENTIAL_REGISTRY: CredentialEntry[] = [
   {
     provider: "dilisense",
     envVar: "DILISENSE_API_KEY",
-    capabilities: ["sanctions-check", "pep-check", "adverse-media-check"],
+    capabilities: ["sanctions-check", "pep-check", "officer-pep-screen", "adverse-media-check"],
     // NOTE: all three have Claude Haiku or graceful fallbacks if key is missing.
     // aml-risk-score is pure algorithmic — doesn't call dilisense.
   },
