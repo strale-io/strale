@@ -41,6 +41,30 @@ const KEEP_CAPS = new Set([
   "ABN", "VAT", "IBAN", "JWT", "BIC", "EIN", "UUID", "RDAP", "WHOIS", "ISO", "SSRF", "CORS", "OCR", "LLM", "TLD", "CNAME", "MX", "NS", "SPF", "DMARC", "DKIM",
 ]);
 
+
+/**
+ * The only lower-case words a published signature may contain. Anything else
+ * (a company, a repo, a single-label host, a person, a token) becomes "#", so a
+ * word we did not anticipate can never reach the bus. Add words here only when
+ * they are our own wording or generic error vocabulary.
+ */
+const VOCAB = new Set(`
+a an the and or but not no nor of to in on at by for from with without as into onto over under than then so if is are was were be been being it its this that these those there here
+can could may might must should shall will would cannot can't couldn't won't didn't doesn't don't isn't aren't wasn't
+could not unable failed fail fails failure failures error errors invalid missing required unsupported unexpected unknown empty too large long short big small many few more most less least only any all some each every other another same different
+fetch fetching fetched request requests response responses read reading parse parsing parsed extract extraction extracted resolve resolving resolved lookup look up find found finding match matched matches matching returned return returns result results
+reach reached reaching access accessible accessing connect connected connection connecting refused reset closed timed timeout timeouts time out exceeded exceed limit limits rate limited blocked blocks block site sites page pages target
+public private direct valid validate validation format formatted form shape supported support provide provided providing include included including contain contained contains
+url urls link links domain domains host hosts hostname name names address addresses record records entry entries entity company companies person people user users account accounts file files image images photo content type types media body data field fields value values parameter parameters input inputs output outputs property properties key keys token tokens number numbers id ids code codes country countries city street postal zip state number registry register registered registration database source sources provider providers service services upstream downstream server servers api repo repository path query text word words character characters byte bytes size length empty null undefined object array string list item items
+check checked checking verify verified try again later retry retried retrying wait please ensure make sure use using used try trying
+response status http https dns ssl tls cert certificate expired self signed redirect redirects redirected redirecting loop robots txt policy rules rule allowed disallowed disallow forbidden unauthorized denied permission permissions authentication authorized unavailable available temporarily down busy overloaded
+json html pdf xml csv png jpeg jpg gif webp svg pixel pixels
+answer answers model readable text encoded decode decoded decoding encoding base base64 binary document documents page
+line lines message messages one two three four five six seven eight nine ten first second third last next previous
+which what when where who how why while during after before until within between about above below also both either neither whether has have had does do did done get got set sent send
+private ip internal loopback reserved range resolved resolution resolves nothing none exist exists existing exist's longer
+`.split(/\s+/).filter(Boolean));
+
 /**
  * Reduce one raw error string to a signature safe to publish.
  *
@@ -77,17 +101,16 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
 
   // keep our wording up to the first colon
   s = s.split(":")[0]!;
-  // words that can be identifiers: digits mixed in, or an unexpected capitalised token
+  // allowlist: only our own vocabulary survives; every other word is "#"
   s = s
     .split(/\s+/)
     .filter(Boolean)
     .map((w) => {
       const bare = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
       if (!bare) return "";
-      if (/\d/.test(bare)) return /^\d{1,2}$/.test(bare) ? bare : "#";
-      if (/^[A-Z]{3,}$/.test(bare) && !KEEP_CAPS.has(bare)) return "#";
-      if (/[a-z]/.test(bare) && /[A-Z]/.test(bare.slice(1))) return "#";
-      if (bare.length > 24) return "#";
+      if (/^\d{1,2}$/.test(bare)) return bare;
+      if (KEEP_CAPS.has(bare)) return bare;
+      if (!VOCAB.has(bare.toLowerCase().replace(/['’]s$/, ""))) return "#";
       return w.replace(/[^A-Za-z0-9'’().,;!?-]/g, "");
     })
     .filter(Boolean)

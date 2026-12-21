@@ -4,7 +4,7 @@ import { buildFailureDigest, normalizeErrorSignature, renderFailureDigest, SIGNA
 /** Strings that must never survive normalisation, whatever the message around them says. */
 const SECRETS = [
   "acme-secret-corp.example", "customer-site.io", "10.20.30.40", "jane.doe@example.com", "SE5567037486",
-  "Volvo Cars Corporation", "Storgatan 12", "sk_live_abc123", "2001:db8::ff00:42", "/private/path/file.pdf",
+  "Volvo Cars Corporation", "Storgatan 12", "acme-gmbh", "bigcustomer", "intranet", "octocatsecret", "Anna", "Svensson", "jsmith", "Volvo", "Acme", "sk_live_abc123", "2001:db8::ff00:42", "/private/path/file.pdf",
 ];
 
 const NASTY: string[] = [
@@ -24,6 +24,15 @@ const NASTY: string[] = [
   "Invalid token sk_live_abc123 rejected",
   "No DNS records found for \"acme-secret-corp.example\". Domain may not exist.",
   "Could not geocode Storgatan 12 Stockholm Sweden",
+  "ENOTFOUND acme-gmbh",
+  "getaddrinfo ENOTFOUND bigcustomer",
+  "fetch failed: getaddrinfo ENOTFOUND intranet",
+  "Could not access repo octocat/secret-repo. It may be private.",
+  "Entity Acme not found in registry",
+  "Company Volvo not found",
+  "Person Anna Svensson matched no records",
+  "User not found jsmith",
+  "lookup failed Acme",
 ];
 
 describe("normalizeErrorSignature — privacy boundary", () => {
