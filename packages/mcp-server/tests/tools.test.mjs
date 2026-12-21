@@ -101,6 +101,21 @@ test('strale_execute without a catalogue reroutes a slug /v1/do names as a solut
   assert.deepEqual(paths,['/v1/do','/v1/solutions/kyb-essentials-se/execute']);
   assert.equal(JSON.parse(res.content[0].text).output.status,'partial');
 });
+test('a 400 from /v1/do is not retried at the solution route unless details.solution_slug names the same slug',async t=>{
+  for(const details of [{solution_slug:'kyb-complete-se'},{},undefined]){
+    const handlers={};
+    registerStraleTools({registerTool:(name,_c,h)=>{handlers[name]=h;}},[],[],{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:200});
+    const paths=[];
+    const mock=t.mock.method(globalThis,'fetch',async(url)=>{
+      paths.push(new URL(url).pathname);
+      return Response.json({error_code:'invalid_request',message:'bad input',...(details===undefined?{}:{details})},{status:400});
+    });
+    const res=await handlers.strale_execute({slug:'kyb-essentials-se',inputs:{org_number:'1'}});
+    mock.mock.restore();
+    assert.deepEqual(paths,['/v1/do'],`no retry for details=${JSON.stringify(details)}`);
+    assert.equal(res.isError,true);
+  }
+});
 test('strale_web3_assurance is listed only when the endpoint is switched on, and ping counts what was registered',async()=>{
   const list=(opts)=>{const tools={};registerStraleTools({registerTool:(name,c,h)=>{tools[name]={c,h};}},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,...opts});return tools;};
   const off=list({});

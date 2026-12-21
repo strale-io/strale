@@ -166,6 +166,8 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 | `strale_balance` | Yes | Returns your wallet balance in EUR cents and EUR. |
 | `strale_transaction` | No* | Returns a past execution record by transaction ID. *Anonymous free-tier lookups return redacted metadata only. Authenticated callers can read their own retained inputs, outputs, provenance and error details; paid transaction lookup requires authentication. |
 
+The local stdio server does not offer `strale_web3_assurance`; the hosted `/mcp` lists it only when it is enabled on the server.
+
 Search uses the same pricing fields for ordinary search, category filters and local fallback results. `price_formatted` is the display version of `price_cents`; the older `price` field remains as a compatibility alias. Use `is_free_tier` to identify tools that run without payment. Anonymous free-tier calls remain subject to the monthly per-IP allowance. Bundle prices are integer EUR cents, or `null` when unavailable.
 
 ## Trust Data
