@@ -244,3 +244,22 @@ describe("step references that named fields their source never returned", () => 
       .toBe("danish-company-data");
   });
 });
+
+describe("PEP screening targets people (audit item 3, 2026-12-21)", () => {
+  it("no bundle feeds a company name to pep-check", () => {
+    const offenders = SOLUTIONS.flatMap((s) =>
+      s.steps
+        .filter((st) => st.capabilitySlug === "pep-check")
+        .filter((st) => Object.values(st.inputMap).some((v) => /company_name|\.company$/.test(String(v))))
+        .map((st) => `${s.slug}: ${JSON.stringify(st.inputMap)}`),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it("a bundle that names a PEP check in its copy has a pep-check step", () => {
+    const claims = SOLUTIONS.filter((s) =>
+      /\bPEP\b|politically exposed/i.test([s.description, s.longDescription, s.agentDescription].join(" ")),
+    ).filter((s) => !s.steps.some((st) => st.capabilitySlug === "pep-check"));
+    expect(claims.map((s) => s.slug)).toEqual([]);
+  });
+});

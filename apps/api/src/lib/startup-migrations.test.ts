@@ -1547,6 +1547,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0158_autoTopupSettings",
       "runMigration0159_correctPepCheckAccuracyLimitation",
       "runMigration0160_publishScreeningSchemas",
+      "runMigration0161_dropCompanyNamePepSteps",
     ]);
   });
 });
@@ -2486,7 +2487,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(160);
+    expect(Math.max(...numbers)).toBe(161);
   });
 });
 
