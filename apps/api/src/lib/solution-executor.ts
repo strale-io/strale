@@ -524,9 +524,12 @@ export async function executeSolution(
         // (a solution advertising 14 steps audited 13 with no gap marker).
         stepResults[step.capabilitySlug] = {
           unavailable: true,
-          // Distinguished because the two mean different things for BILLING.
-          // A capability we withheld is our decision, not partial delivery.
-          ...(servable ? {} : { platform_withheld: true }),
+          // Withheld either way, for BILLING: a step we cannot run is our
+          // gap, not partial delivery. Google round-2 report 10: a servable
+          // step with no deployed executor used to omit this flag, so the
+          // bundle billed with that component missing; a step we did not
+          // deploy is as much Strale's decision as one we quarantined.
+          platform_withheld: true,
           reason: servable
             ? "capability unavailable (not deployed) — this step did not run"
             : "capability was withheld by Strale (quarantined or deactivated) — this step did not run",

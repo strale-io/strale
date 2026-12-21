@@ -60,6 +60,20 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(result?.failures).toEqual([{ capability_slug: "test-llm", details: expect.objectContaining({ retryable: false, error: "executor unavailable" }) }]);
   });
 
+  it("a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 10)", async () => {
+    state.noExecutor = true;
+    const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
+    expect(result?.steps["test-llm"]).toMatchObject({ unavailable: true, platform_withheld: true });
+    const { aggregateSolutionOutcome, outcomeFromOutput } = await import("./execution-outcome.js");
+    // Alongside a step that did deliver: before the fix this bundle billed in full.
+    const outcome = aggregateSolutionOutcome([
+      outcomeFromOutput("other-step", { answer: "delivered" }),
+      outcomeFromOutput("test-llm", result!.steps["test-llm"]),
+    ]);
+    expect(outcome.billable).toBe(false);
+    expect(outcome.fault).toBe("strale");
+  });
+
   it("a step the guarded executor refuses advises no retry", async () => {
     vi.mocked(assertGuardedAllow).mockRejectedValueOnce(new CapabilityInvocationRefusedError("test-llm", "paid" as never, "customer_paid"));
     const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
