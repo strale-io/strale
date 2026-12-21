@@ -136,7 +136,7 @@ const latestDescriptions = new Map([...PUBLIC_DESCRIPTIONS_0124, ...UNLISTED_DES
 // Tools delisted after blocks 0123/0124 froze their copy. Their manifests gain
 // the "Currently unavailable. " prefix that public-descriptions.test.ts
 // requires of every DEACTIVATED slug; the frozen block data does not change.
-const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup"]);
+const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup"]);
 // Descriptions narrowed in a manifest after blocks 0123/0124 froze their copy.
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
@@ -1555,6 +1555,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0164_x402IntentChainCheck",
       "runMigration0166_aiSpendDaily",
       "runMigration0167_narrowDataSourceLabels",
+      "runMigration0168_deactivateVendorTermsTools",
     ]);
   });
 });
@@ -2495,7 +2496,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(167);
+    expect(Math.max(...numbers)).toBe(168);
   });
 });
 
