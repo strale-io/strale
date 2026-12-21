@@ -18,7 +18,8 @@ function companiesHouseFailure(endpoint: "search" | "insolvency", status: number
 /** A Companies House request; a thrown fetch (timeout, network) is an upstream outage, not a raw error. */
 async function chFetch(upstream: string, url: string, init: RequestInit): Promise<Response> {
   try {
-    return await fetch(url, init);
+    // Every caller passes its own signal; this default only guards a future caller that forgets.
+    return await fetch(url, { signal: AbortSignal.timeout(15_000), ...init });
   } catch (err) {
     throw fetchUnavailable(upstream, err);
   }

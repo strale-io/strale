@@ -203,8 +203,13 @@ describe("insolvency-check", () => {
     expect(() => assertBillableOutput("insolvency-check", output)).not.toThrow();
   });
 
-  it("a 404 from the insolvency endpoint is still 'no proceedings'", async () => {
-    searchThen(() => json({ items: [{ company_number: "01234567" }] }));
+  it("a 404 from the insolvency endpoint of an existing company is still 'no proceedings'", async () => {
+    // Companies House also answers 404 for an unknown number, so the executor
+    // reads the company profile first; here the company exists.
+    fetchMock.mockImplementation(async (url: string) =>
+      url.includes("/search/companies") ? json({ items: [{ company_number: "01234567" }] })
+        : url.endsWith("/insolvency") ? status(404)
+        : json({ company_number: "01234567", company_status: "active" }));
     const exec = await load("insolvency-check", "./insolvency-check.js");
     const { output } = await exec({ company_name: "Example Ltd", country_code: "GB" });
     expect(output).toMatchObject({ company_number: "01234567", has_insolvency_proceedings: false, proceedings: [] });
