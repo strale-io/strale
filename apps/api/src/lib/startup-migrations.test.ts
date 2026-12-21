@@ -1548,6 +1548,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0159_correctPepCheckAccuracyLimitation",
       "runMigration0160_publishScreeningSchemas",
       "runMigration0161_dropCompanyNamePepSteps",
+      "runMigration0162_kybOfficerPepScreen",
     ]);
   });
 });
@@ -2448,8 +2449,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // is not hypothetical.
     // Exact on the block's own id, or on one of block 0132's two named
     // retirement keys (exact keys, written by the build that removed the SQS
-    // fields).
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT)\}/g)];
+    // fields), or block 0162's exact listing key (its once-only listing of
+    // officer-pep-screen inside an every_boot block).
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2487,7 +2489,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(161);
+    expect(Math.max(...numbers)).toBe(162);
   });
 });
 

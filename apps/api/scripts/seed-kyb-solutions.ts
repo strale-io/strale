@@ -46,6 +46,28 @@ interface Country {
   exampleId: string;
 }
 
+/**
+ * Where each registry capability returns the company's officers, for the
+ * officer-pep-screen step (audit item 3, 2026-12-21). Countries absent here
+ * return no officer list, so their bundle screens only a contact_name given.
+ */
+const OFFICER_LIST_FIELD: Record<string, string> = {
+  no: "legal_representatives",
+  uk: "legal_representatives",
+  at: "legal_representatives",
+  es: "legal_representatives",
+  de: "directors",
+  fr: "directors",
+  gr: "directors",
+};
+
+/** The PEP clause of KYB Complete copy: who is actually screened. */
+function pepScreeningPhrase(c: { code: string }): string {
+  return OFFICER_LIST_FIELD[c.code]
+    ? "PEP screening of up to 5 company officers and of any contact person you name"
+    : "PEP screening of a contact person you name";
+}
+
 const COUNTRIES: Country[] = [
   { code: "se", name: "Sweden", adjective: "Swedish", companyDataSlug: "swedish-company-data", isEU: true, geography: "nordic", inputField: "org_number", inputLabel: "Swedish organization number", exampleId: "556703-7485" },
   { code: "no", name: "Norway", adjective: "Norwegian", companyDataSlug: "norwegian-company-data", isEU: true, geography: "nordic", inputField: "org_number", inputLabel: "Norwegian org number (9 digits)", exampleId: "984851006" },
@@ -280,6 +302,22 @@ function buildKybComplete(c: Country): SolutionDef {
     inputMap: { entity_name: "$steps[0].company_name" },
   });
 
+  // PEP screening of the company's own officers, where the registry lists
+  // them (audit item 3, 2026-12-21). It runs with the digital-presence group,
+  // not group 2: alongside sanctions, PEP and adverse media it would put
+  // about nine Dilisense calls in flight at once. Production carries this
+  // step from startup block 0162; keep the two in step.
+  const officerField = OFFICER_LIST_FIELD[c.code];
+  if (officerField) {
+    steps.push({
+      capabilitySlug: "officer-pep-screen",
+      stepOrder: stepOrder++,
+      canParallel: true,
+      parallelGroup: 3,
+      inputMap: { officers: `$steps[0].${officerField}` },
+    });
+  }
+
   // Group 4: Digital presence (parallel)
   steps.push({
     capabilitySlug: "domain-reputation",
@@ -370,8 +408,8 @@ function buildKybComplete(c: Country): SolutionDef {
     slug: `kyb-complete-${c.code}`,
     name: `KYB Complete — ${c.name}`,
     marketingName: `KYB Complete — ${c.name}`,
-    description: `Comprehensive verification of ${companyPhrase(c)}. Full compliance check including registry verification, sanctions screening, PEP screening, adverse media search, digital presence analysis, and a plain-language risk narrative.`,
-    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: official registry lookup, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, PEP screening, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation${
+    description: `Comprehensive verification of ${companyPhrase(c)}. Full compliance check including registry verification, sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, digital presence analysis, and a plain-language risk narrative.`,
+    longDescription: `Performs ${checkCount} automated checks for ${c.adjective} companies: official registry lookup, ${c.isEU ? "VAT validation (registry-derived or caller-provided), " : ""}LEI check, GLEIF L2 UBO supplement (parent ownership for LEI-bearing entities), sanctions screening, ${pepScreeningPhrase(c)}, adverse media search, domain reputation, WHOIS, SSL, DNS, and email validation${
       c.code === "fr" ? " plus BODACC commercial-registry and insolvency events" :
       c.code === "no" ? " plus Brreg bankruptcy / dissolution detail" :
       c.code === "uk" ? " plus Companies House insolvency cases" : ""
@@ -379,7 +417,7 @@ function buildKybComplete(c: Country): SolutionDef {
     agentDescription: `comprehensive ${c.name.toLowerCase()} company check, full kyb ${c.code}, deep ${c.name.toLowerCase()} verification, compliance check ${c.code}, due diligence ${c.name.toLowerCase()}`,
     category: "compliance-verification",
     priceCents: 250,
-    componentSumCents: c.isEU ? 170 : 150,
+    componentSumCents: (c.isEU ? 170 : 150) + (OFFICER_LIST_FIELD[c.code] ? 25 : 0),
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: c.geography,
