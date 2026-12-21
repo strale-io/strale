@@ -28,6 +28,8 @@ described above, where it still exists, is one more runner, not the authority:
 it also sets `last_run`, and a session that finds a run already in flight (an
 open PR or today's operating record) does not start a second one.
 
+The weekly failed-calls check (digest on the bus, fix our-side causes, re-check the access rules) is a separate row, `weekly-failed-calls`; its procedure is the last section of [fetch-access-rules-review.md](../operations/fetch-access-rules-review.md).
+
 ---
 
 ## The one structural rule
