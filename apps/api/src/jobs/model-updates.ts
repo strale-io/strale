@@ -46,7 +46,7 @@ const MODELS_URL = "https://api.anthropic.com/v1/models";
 export const COMPARE_MAX_COST_CENTS = 50;
 /** One comparison's wall-clock budget; the coordinator's own ceiling is 15 minutes. */
 export const COMPARE_MAX_MS = 10 * 60 * 1000;
-/** A comparison that errors is tried again on later days, at most this many times. */
+/** A claim is retried on later days; each retry and each failure counts one, so a comparison runs at most about this many times in total, never more than four. */
 export const COMPARE_MAX_ATTEMPTS = 3;
 /** The job_schedule.job_name column is varchar(64). */
 const MAX_KEY = 64;
@@ -265,7 +265,8 @@ export async function runModelUpdatesOnce(deps: ModelUpdatesDeps = {}): Promise<
       const candidate = MODEL_CANDIDATES[role];
       if (!candidate) continue;
       const key = keyFor("cmp", role, candidate.entry.id);
-      if (!key || !(await ledger.claim(key))) continue;
+      if (!key) { logWarn("model-updates-key-too-long", `ledger key for role ${role} is over 64 characters; not compared`); continue; }
+      if (!(await ledger.claim(key))) continue;
       try {
         const report = await (deps.compare ?? ((r) => compareRole({ role: r, maxCostCents: COMPARE_MAX_COST_CENTS, maxMs: COMPARE_MAX_MS })))(role);
         const comparable = report.exercised_runs > 0;
@@ -279,8 +280,9 @@ export async function runModelUpdatesOnce(deps: ModelUpdatesDeps = {}): Promise<
           await ledger.fail(key, "bus delivery failed");
           break;
         }
-        await ledger.finish(key, verdictLine(report));
         outcome.compared = role;
+        // The post is out; a ledger error here must not send the comparison round again.
+        try { await ledger.finish(key, verdictLine(report)); } catch (error) { logError("model-updates-ledger-finish-failed", error, { key }); }
       } catch (error) {
         await ledger.fail(key, error instanceof Error ? error.message : String(error));
         logError("model-updates-compare-failed", error, { role });
