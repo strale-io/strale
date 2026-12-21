@@ -7,6 +7,9 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 const alertOnce = vi.fn().mockResolvedValue(true);
 vi.mock("./alert-once.js", () => ({ alertOnce: (...a: unknown[]) => alertOnce(...a) }));
 
+const { warnMock } = vi.hoisted(() => ({ warnMock: vi.fn() }));
+vi.mock("./log.js", async (importOriginal) => ({ ...(await importOriginal<typeof import("./log.js")>()), logWarn: warnMock }));
+
 const executed: unknown[] = [];
 vi.mock("../db/index.js", () => ({
   getDb: () => ({
@@ -46,6 +49,7 @@ const BIG_USAGE = { input_tokens: 1_000_000, output_tokens: 0 };
 let clock = Date.parse("2026-12-21T10:00:00Z");
 beforeEach(() => {
   alertOnce.mockClear();
+  warnMock.mockClear();
   executed.length = 0;
   clock = Date.parse("2026-12-21T10:00:00Z");
   delete process.env.AI_DAILY_SPEND_CAP_CENTS;
@@ -113,6 +117,20 @@ describe("assertAiSpendAllowed", () => {
     await expect(assertAiSpendAllowed()).resolves.toBeUndefined();
     for (let i = 0; i < 6; i++) recordAiSpend(MODELS.capability_default.id, BIG_USAGE);
     await expect(assertAiSpendAllowed()).rejects.toBeInstanceOf(CapabilityRefusalError);
+  });
+});
+
+describe("recordAiSpend unpriced warning", () => {
+  it("warns once for an unpriced model that reports tokens, and stays silent without usage", () => {
+    const { store } = memoryStore(0);
+    configureAiSpendBreakerForTest({ store, now: () => clock });
+    recordAiSpend("unpriced-model-x", undefined);
+    expect(warnMock).not.toHaveBeenCalledWith("ai-spend-unpriced", expect.anything());
+    recordAiSpend("unpriced-model-x", { input_tokens: 10, output_tokens: 5 });
+    recordAiSpend("unpriced-model-x", { input_tokens: 10, output_tokens: 5 });
+    const calls = warnMock.mock.calls.filter((c) => c[0] === "ai-spend-unpriced");
+    expect(calls).toHaveLength(1);
+    expect(store.add).not.toHaveBeenCalled();
   });
 });
 

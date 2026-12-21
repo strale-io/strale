@@ -25,7 +25,8 @@ const answer = (v: unknown) => create.mockResolvedValueOnce({ stop_reason: "end_
 describe("digest analysis", () => {
   beforeEach(() => {
     create.mockReset();
-    alertOnce.mockClear();
+    alertOnce.mockReset();
+    alertOnce.mockImplementation(async () => true);
     resetDigestFallbackCount();
     process.env.ANTHROPIC_API_KEY = "test-key";
   });
@@ -49,7 +50,6 @@ describe("digest analysis", () => {
     await analyzeDigest(data);
     answer("not json");
     await expect(analyzeDigest(data)).resolves.toBeDefined();
-    alertOnce.mockImplementation(async () => true);
   });
 
   it("accepts a valid answer and fills defaults", async () => {

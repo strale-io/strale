@@ -109,6 +109,7 @@ let store: AiSpendStore = dbStore;
 let now: () => number = () => Date.now();
 let state: State | null = null;
 let lastStoreWarnAt = -Infinity;
+const warnedUnpriced = new Set<string>();
 
 /** Test hook: swap the store and clock, and forget cached state. */
 export function configureAiSpendBreakerForTest(opts: { store?: AiSpendStore; now?: () => number } = {}): void {
@@ -116,6 +117,7 @@ export function configureAiSpendBreakerForTest(opts: { store?: AiSpendStore; now
   now = opts.now ?? (() => Date.now());
   state = null;
   lastStoreWarnAt = -Infinity;
+  warnedUnpriced.clear();
 }
 
 function utcDay(ms: number): string {
@@ -184,7 +186,8 @@ export function recordAiSpend(model: string, usage: Record<string, unknown> | un
     if (dollars === null) {
       // An unpriced model or a response without token counts cannot be costed;
       // say so rather than letting it pass the cap unseen.
-      if (usage && typeof usage.input_tokens === "number") {
+      if (usage && typeof usage.input_tokens === "number" && !warnedUnpriced.has(model)) {
+        warnedUnpriced.add(model);
         logWarn("ai-spend-unpriced", `AI spend not counted: no price for model ${model}`);
       }
       return;
