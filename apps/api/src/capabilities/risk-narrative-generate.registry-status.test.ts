@@ -30,7 +30,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     "french-company-data": ["closed"],
     "german-company-data": ["terminated"],
     "swedish-company-data": ["deregistered"],
-    "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration"],
+    "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration", "removed"],
     "estonian-company-data": ["in_liquidation", "deleted", "in_bankruptcy"],
     "lithuanian-company-data": ["Išregistruotas"],
     "irish-company-data": ["Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis", "Struck Off", "Liquidation", "Liquidation(Receivership)", "Liquidation stayed", "Liquidation (UK)", "Strike Off Listed", "Ceased", "Ceased IRL", "Administration", "Administration (UK)", "Examinership", "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion", "De-Registered ICAV", "De-Registered Investment Company", "InActive",
@@ -182,7 +182,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     expect(fallback.output.flags).toEqual([]);
     expect(fallback.output.passed_checks).toEqual([slug.replace(/-/g, " ")]);
     vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
-    messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0 }) }], model: "synthetic" } as never);
+    messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks: [] }) }], model: "synthetic" } as never);
     const ai = await getDirectExecutor("risk-narrative-generate")!({ check_results: checkResults, context: "kyb" });
     expect(messageCreate).toHaveBeenCalledOnce();
     expect(ai.provenance.source).toBe("claude-sonnet");
@@ -211,7 +211,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
   });
   it("unrecognised registry statuses still reach AI synthesis when a key is available", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
-    messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0 }) }], model: "synthetic" } as never);
+    messageCreate.mockResolvedValueOnce({ content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found in the sources consulted.", flags: [], passed_checks: [] }) }], model: "synthetic" } as never);
     const { provenance } = await getDirectExecutor("risk-narrative-generate")!({
       check_results: { "irish-company-data": { status: "unrecognised" } }, context: "kyb",
     });

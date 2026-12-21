@@ -1,0 +1,588 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "ca53c9fceea00fa6e20737129fa7ad6e066dfc51"
+  },
+  "at": "2026-12-21T12:13:32.452Z",
+  "inputs": "apps/api/src/capabilities/us-carrier-check.test.ts, apps/api/src/lib/free-upstreams.test.ts",
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797855211476,
+    "success": true
+  },
+  "topic": "us-carrier-check",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 43,
+    "numPassedTests": 43,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797855211476,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts an active carrier with active motor-carrier authority may haul",
+            "status": "passed",
+            "title": "an active carrier with active motor-carrier authority may haul",
+            "duration": 27.850367000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts an unknown USDOT number is an answer (exists: false), not an error",
+            "status": "passed",
+            "title": "an unknown USDOT number is an answer (exists: false), not an error",
+            "duration": 1.1834089999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts an inactive census record is not active and may not haul",
+            "status": "passed",
+            "title": "an inactive census record is not active and may not haul",
+            "duration": 1.2655640000000403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts an open out-of-service order overrides census-active (RR TRUCKING 3071582)",
+            "status": "passed",
+            "title": "an open out-of-service order overrides census-active (RR TRUCKING 3071582)",
+            "duration": 0.9391429999999445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts an out-of-service order overrides even an active authority",
+            "status": "passed",
+            "title": "an out-of-service order overrides even an active authority",
+            "duration": 0.6793669999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts a rescinded order is history, not in force",
+            "status": "passed",
+            "title": "a rescinded order is history, not in force",
+            "duration": 0.6321770000000697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts a private carrier with no authority gets a reason, not 'not allowed'",
+            "status": "passed",
+            "title": "a private carrier with no authority gets a reason, not 'not allowed'",
+            "duration": 0.5932689999999639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts a for-hire interstate carrier with no authority on file may not haul for hire",
+            "status": "passed",
+            "title": "a for-hire interstate carrier with no authority on file may not haul for hire",
+            "duration": 0.5326380000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts broker-only authority does not let a carrier haul",
+            "status": "passed",
+            "title": "broker-only authority does not let a carrier haul",
+            "duration": 0.8896760000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts falls back to the full-history dataset only when the current one has no row",
+            "status": "passed",
+            "title": "falls back to the full-history dataset only when the current one has no row",
+            "duration": 1.0258509999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts names a carrier from its authority record when the census has none yet",
+            "status": "passed",
+            "title": "names a carrier from its authority record when the census has none yet",
+            "duration": 0.5850980000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check verdicts"
+            ],
+            "fullName": "us-carrier-check verdicts quotes the USDOT number as text for the Motus and out-of-service datasets, a number for the census",
+            "status": "passed",
+            "title": "quotes the USDOT number as text for the Motus and out-of-service datasets, a number for the census",
+            "duration": 0.49748699999997825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check docket and name lookups"
+            ],
+            "fullName": "us-carrier-check docket and name lookups resolves a docket number to its USDOT number and gives a verdict",
+            "status": "passed",
+            "title": "resolves a docket number to its USDOT number and gives a verdict",
+            "duration": 1.077019000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check docket and name lookups"
+            ],
+            "fullName": "us-carrier-check docket and name lookups an unknown docket is exists: false when every source answered",
+            "status": "passed",
+            "title": "an unknown docket is exists: false when every source answered",
+            "duration": 0.5910949999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check docket and name lookups"
+            ],
+            "fullName": "us-carrier-check docket and name lookups an unknown docket with a failed source is unavailable, not a negative",
+            "status": "passed",
+            "title": "an unknown docket with a failed source is unavailable, not a negative",
+            "duration": 0.9743460000000823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check docket and name lookups"
+            ],
+            "fullName": "us-carrier-check docket and name lookups a name search returns candidates, not a verdict",
+            "status": "passed",
+            "title": "a name search returns candidates, not a verdict",
+            "duration": 0.7405840000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check docket and name lookups"
+            ],
+            "fullName": "us-carrier-check docket and name lookups a name with SoQL wildcards and quotes cannot widen or break the query",
+            "status": "passed",
+            "title": "a name with SoQL wildcards and quotes cannot widen or break the query",
+            "duration": 0.3628929999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {} without calling upstream",
+            "status": "passed",
+            "title": "refuses {} without calling upstream",
+            "duration": 0.7293359999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"usdot_number\":\"abc\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"usdot_number\":\"abc\"} without calling upstream",
+            "duration": 0.21908499999995001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"usdot_number\":\"0\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"usdot_number\":\"0\"} without calling upstream",
+            "duration": 0.16147700000010445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"usdot_number\":\"123456789\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"usdot_number\":\"123456789\"} without calling upstream",
+            "duration": 0.12364100000002054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"docket_number\":\"XX12\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"docket_number\":\"XX12\"} without calling upstream",
+            "duration": 0.28496400000005906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"company_name\":\"a!\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"company_name\":\"a!\"} without calling upstream",
+            "duration": 0.39806099999998423,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"company_name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"company_name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"} without calling upstream",
+            "duration": 0.35819900000001326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"company_name\":\"Acme\",\"state\":\"Texas\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"company_name\":\"Acme\",\"state\":\"Texas\"} without calling upstream",
+            "duration": 0.28086500000006254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation refuses {\"company_name\":\"Acme\",\"limit\":\"many\"} without calling upstream",
+            "status": "passed",
+            "title": "refuses {\"company_name\":\"Acme\",\"limit\":\"many\"} without calling upstream",
+            "duration": 0.40243899999995847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation caller-input refusals are not counted against the capability",
+            "status": "passed",
+            "title": "caller-input refusals are not counted against the capability",
+            "duration": 0.3689960000000383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check input validation"
+            ],
+            "fullName": "us-carrier-check input validation normalises common USDOT and docket spellings",
+            "status": "passed",
+            "title": "normalises common USDOT and docket spellings",
+            "duration": 0.40722200000004705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check personal data"
+            ],
+            "fullName": "us-carrier-check personal data never returns officer names, e-mail, phone, cell phone, fax or street address",
+            "status": "passed",
+            "title": "never returns officer names, e-mail, phone, cell phone, fax or street address",
+            "duration": 0.6532910000000811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check personal data"
+            ],
+            "fullName": "us-carrier-check personal data does not ask the census for those fields",
+            "status": "passed",
+            "title": "does not ask the census for those fields",
+            "duration": 0.6320849999999609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check personal data"
+            ],
+            "fullName": "us-carrier-check personal data returns a sole trader's legal name as the register publishes it",
+            "status": "passed",
+            "title": "returns a sole trader's legal name as the register publishes it",
+            "duration": 0.10092299999996612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check upstream failures"
+            ],
+            "fullName": "us-carrier-check upstream failures a 429 from the keyless pool is a retryable upstream condition, unbilled",
+            "status": "passed",
+            "title": "a 429 from the keyless pool is a retryable upstream condition, unbilled",
+            "duration": 0.5861320000000205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check upstream failures"
+            ],
+            "fullName": "us-carrier-check upstream failures a failed census leg is never read as 'no record'",
+            "status": "passed",
+            "title": "a failed census leg is never read as 'no record'",
+            "duration": 0.42352500000004056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check upstream failures"
+            ],
+            "fullName": "us-carrier-check upstream failures a failed full-history leg matters only when the current dataset is empty",
+            "status": "passed",
+            "title": "a failed full-history leg matters only when the current dataset is empty",
+            "duration": 0.6447480000000496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check upstream failures"
+            ],
+            "fullName": "us-carrier-check upstream failures a network error or a non-list reply is unavailable",
+            "status": "passed",
+            "title": "a network error or a non-list reply is unavailable",
+            "duration": 0.6054299999999557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check helpers"
+            ],
+            "fullName": "us-carrier-check helpers classifies authority types",
+            "status": "passed",
+            "title": "classifies authority types",
+            "duration": 0.14268200000003617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-carrier-check helpers"
+            ],
+            "fullName": "us-carrier-check helpers records with only inactive authority are not allowed to haul",
+            "status": "passed",
+            "title": "records with only inactive authority are not allowed to haul",
+            "duration": 2.8296269999999595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797855212198,
+        "endTime": 1797855212249.8296,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a11630a749da4824e/apps/api/src/capabilities/us-carrier-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "FREE_UPSTREAMS"
+            ],
+            "fullName": "FREE_UPSTREAMS lists only capabilities that would otherwise record an unmetered upstream",
+            "status": "passed",
+            "title": "lists only capabilities that would otherwise record an unmetered upstream",
+            "duration": 308.496384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FREE_UPSTREAMS"
+            ],
+            "fullName": "FREE_UPSTREAMS lists no slug whose executor reaches a paid, unmetered upstream",
+            "status": "passed",
+            "title": "lists no slug whose executor reaches a paid, unmetered upstream",
+            "duration": 5.610188999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FREE_UPSTREAMS"
+            ],
+            "fullName": "FREE_UPSTREAMS the guard catches known paid upstreams (so the check above is not hollow)",
+            "status": "passed",
+            "title": "the guard catches known paid upstreams (so the check above is not hollow)",
+            "duration": 0.738646000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "getExecutor cost for a free upstream"
+            ],
+            "fullName": "getExecutor cost for a free upstream records a known zero with the source named",
+            "status": "passed",
+            "title": "records a known zero with the source named",
+            "duration": 1.3346609999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "getExecutor cost for a free upstream"
+            ],
+            "fullName": "getExecutor cost for a free upstream keeps an unlisted upstream unknown",
+            "status": "passed",
+            "title": "keeps an unlisted upstream unknown",
+            "duration": 0.740444000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "getExecutor cost for a free upstream"
+            ],
+            "fullName": "getExecutor cost for a free upstream a metered step with an unknown price still makes the call unknown",
+            "status": "passed",
+            "title": "a metered step with an unknown price still makes the call unknown",
+            "duration": 0.43724299999996674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797855211816,
+        "endTime": 1797855212134.4373,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a11630a749da4824e/apps/api/src/lib/free-upstreams.test.ts"
+      }
+    ]
+  }
+}

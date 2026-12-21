@@ -211,7 +211,21 @@ function highestSeverity(vulns: OsvVuln[]): OsvSeverity {
   return vulns.map(osvSeverity).sort((a, b) => SEVERITY_ORDER[b] - SEVERITY_ORDER[a])[0] ?? "unknown";
 }
 
+/** Only the first MAX_DEPENDENCIES entries are audited; say so when the file has more. */
+function truncationFields(declared: number, audited: number) {
+  return {
+    declared_dependencies: declared,
+    audited_dependencies: audited,
+    truncated: declared > audited,
+    ...(declared > audited
+      ? { truncation_note: `Only the first ${audited} of ${declared} declared dependencies were audited; the other ${declared - audited} were not checked.` }
+      : {}),
+  };
+}
+
 // ─── npm audit ──────────────────────────────────────────────────────────────
+
+const MAX_DEPENDENCIES = 50;
 
 async function auditNpm(packageJsonStr: string) {
   const pkg = JSON.parse(packageJsonStr);
@@ -220,7 +234,9 @@ async function auditNpm(packageJsonStr: string) {
     ...(pkg.devDependencies ?? {}),
   };
 
-  const depNames = Object.keys(allDeps).slice(0, 50);
+  const declaredNames = Object.keys(allDeps);
+  const depNames = declaredNames.slice(0, MAX_DEPENDENCIES);
+  const truncation = truncationFields(declaredNames.length, depNames.length);
 
   // Fetch version info from npm registry
   const registryResults = await Promise.all(
@@ -299,6 +315,7 @@ async function auditNpm(packageJsonStr: string) {
     output: {
       ecosystem: "npm",
       total_dependencies: depNames.length,
+      ...truncation,
       outdated_count: outdated.length,
       deprecated_count: deprecated.length,
       vulnerable_count: vulnerable.length,
@@ -335,10 +352,12 @@ async function auditPypi(requirementsStr: string) {
     .map((l) => l.trim())
     .filter((l) => l && !l.startsWith("#") && !l.startsWith("-"));
 
-  const deps = lines.slice(0, 50).map((line) => {
+  const deps = lines.slice(0, MAX_DEPENDENCIES).map((line) => {
     const match = line.match(/^([a-zA-Z0-9_.-]+)\s*(?:[=<>!~]+\s*(.+))?/);
     return { name: match?.[1] ?? line, version: match?.[2]?.trim() ?? null };
   });
+
+  const truncation = truncationFields(lines.length, deps.length);
 
   const registryResults = await Promise.all(
     deps.map(async (dep) => {
@@ -408,6 +427,7 @@ async function auditPypi(requirementsStr: string) {
     output: {
       ecosystem: "pypi",
       total_dependencies: deps.length,
+      ...truncation,
       outdated_count: outdated.length,
       vulnerable_count: vulnerable.length,
       total_vulnerabilities: totalVulns,

@@ -13,6 +13,7 @@
 // Roles are named by WHAT they're for, not by vendor/tier, so a future
 // model swap (or vendor swap) only ever touches this file.
 import { createHash } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 
 export interface ModelEntry {
   /** Exact id passed to the vendor SDK/API. */
@@ -33,15 +34,15 @@ export interface ModelEntry {
 }
 
 export interface ModelRequestSettings {
-  /** Sent as `thinking` when the call sets none. `disabled` keeps an older model's no-thinking behaviour on a model that thinks by default. */
-  thinking?: { type: "disabled" } | { type: "adaptive" };
+  /** Sent as `thinking` when the call sets none. `disabled` keeps an older model's no-thinking behaviour on a model that thinks by default; Sonnet 5.5 rejects `disabled`, so it uses `between_tools` (no up-front thinking). */
+  thinking?: { type: "disabled" } | { type: "adaptive" } | { type: "between_tools" };
   /** The model rejects `temperature`, `top_p` and `top_k`: they are dropped before the request. */
   drop_sampling?: boolean;
   /** `max_tokens` is multiplied by this and rounded up: a tokenizer that spends more tokens on the same text needs a larger budget for the same output. */
   max_tokens_scale?: number;
 }
 
-export const MODELS = {
+const BASE_MODELS = {
   /**
    * The default model for AI-generation / extraction / classification
    * capabilities (transparency_tag ai_generated or mixed) — roughly 90
@@ -87,14 +88,14 @@ export const MODELS = {
 
   /** Model used by the daily CEO/ops digest's synthesis step. */
   digest: {
-    id: "claude-sonnet-4-20250514",
-    pinned_at: "2026-04-01",
-    decision: "unrecorded",
+    id: "claude-sonnet-4-6",
+    pinned_at: "2026-12-21",
+    decision: "DEC-20261221-A: the previous id was retired; repointed to the current Sonnet already used by capability_reasoning",
     purpose: "Synthesizes the daily digest narrative from the day's operating signals (apps/api/src/lib/daily-digest/analyze.ts).",
   },
 } as const satisfies Record<string, ModelEntry>;
 
-export type ModelRole = keyof typeof MODELS;
+export type ModelRole = keyof typeof BASE_MODELS;
 
 /**
  * sha256 hex digest of a system-prompt string. Capabilities that build a
@@ -113,7 +114,7 @@ export interface TokenPrice {
   long_prompt?: { threshold: number; input: number; output: number; cache_write_5m: number; cache_write_1h: number; cache_read: number };
 }
 const PRICE_SOURCE = "https://platform.claude.com/docs/en/about-claude/pricing";
-export const MODEL_PRICES: Record<ModelRole, TokenPrice> = {
+const BASE_MODEL_PRICES: Record<ModelRole, TokenPrice> = {
   capability_default: { input: 1, output: 5, cache_write_5m: 1.25, cache_write_1h: 2, cache_read: 0.10, pinned_at: "2026-10-27", source: PRICE_SOURCE },
   capability_reasoning: { input: 3, output: 15, cache_write_5m: 3.75, cache_write_1h: 6, cache_read: 0.30, pinned_at: "2026-10-27", source: PRICE_SOURCE },
   digest: { input: 3, output: 15, cache_write_5m: 3.75, cache_write_1h: 6, cache_read: 0.30, pinned_at: "2026-10-27", source: PRICE_SOURCE },
@@ -121,9 +122,48 @@ export const MODEL_PRICES: Record<ModelRole, TokenPrice> = {
     long_prompt: { threshold: 100_000, input: 0.50, output: 2.50, cache_write_5m: 0.625, cache_write_1h: 1, cache_read: 0.05 } },
 };
 
+
+// ---------------------------------------------------------------------------
+// Per-context override. The model-updates comparison job runs a role's
+// capabilities on a candidate inside production. Swapping the shared MODELS
+// object would change what concurrent customer calls see, so the override is
+// carried by AsyncLocalStorage: inside withModelOverride the role's entry and
+// price resolve to the candidate; everywhere else they resolve to the real
+// values. Callers keep reading MODELS.<role>.id and MODEL_PRICES.<role>
+// unchanged.
+// ---------------------------------------------------------------------------
+type Overrides = Partial<Record<ModelRole, ModelCandidate>>;
+const overrideStore = new AsyncLocalStorage<Overrides>();
+
+/** Run `fn` with `role` resolving to `candidate` for this async context only. */
+export function withModelOverride<T>(role: ModelRole, candidate: ModelCandidate, fn: () => Promise<T>): Promise<T> {
+  return overrideStore.run({ ...overrideStore.getStore(), [role]: candidate }, fn);
+}
+
+function overlay<T extends object>(role: ModelRole, base: T, pick: (c: ModelCandidate) => object): T {
+  return new Proxy(base, {
+    get(target, prop, receiver) {
+      const o = overrideStore.getStore()?.[role];
+      return o ? Reflect.get(pick(o), prop) : Reflect.get(target, prop, receiver);
+    },
+    has(target, prop) {
+      const o = overrideStore.getStore()?.[role];
+      return o ? prop in pick(o) : prop in target;
+    },
+  });
+}
+
+export const MODELS = Object.fromEntries(
+  (Object.keys(BASE_MODELS) as ModelRole[]).map((r) => [r, overlay(r, BASE_MODELS[r], (c) => c.entry)]),
+) as typeof BASE_MODELS;
+
+export const MODEL_PRICES = Object.fromEntries(
+  (Object.keys(BASE_MODEL_PRICES) as ModelRole[]).map((r) => [r, overlay(r, BASE_MODEL_PRICES[r], (c) => c.price)]),
+) as Record<ModelRole, TokenPrice>;
+
 /**
  * A proposed replacement for a role. It is not used by production code:
- * apps/api/scripts/compare-models.ts runs a role's capabilities on the
+ * apps/api/src/lib/model-compare.ts (the compare-models.ts script and the model-updates job) runs a role's capabilities on the
  * current entry and on the candidate, and the candidate is promoted into
  * MODELS (and MODEL_PRICES) only after that comparison holds up.
  */
@@ -131,6 +171,8 @@ export interface ModelCandidate {
   entry: ModelEntry;
   price: TokenPrice;
 }
+
+const SONNET_5_5_PRICE: TokenPrice = { input: 2, output: 10, cache_write_5m: 2.5, cache_write_1h: 4, cache_read: 0.10, pinned_at: "2026-12-21", source: PRICE_SOURCE };
 
 export const MODEL_CANDIDATES: Partial<Record<ModelRole, ModelCandidate>> = {
   capability_default: {
@@ -150,5 +192,33 @@ export const MODEL_CANDIDATES: Partial<Record<ModelRole, ModelCandidate>> = {
       settings: { thinking: { type: "disabled" }, drop_sampling: true, max_tokens_scale: 1.3 },
     },
     price: { ...MODEL_PRICES.search_rank },
+  },
+
+  // Sonnet 5.5, for the two Sonnet roles. Sources, read 2026-12-21:
+  //   price  https://platform.claude.com/docs/en/about-claude/pricing
+  //   shape  https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide
+  // The guide: thinking is on by default and `{type:"disabled"}` returns a
+  // 400, so `between_tools` (no up-front thinking) is the way to keep Sonnet
+  // 4.6's no-thinking behaviour; `temperature`, `top_p` and `top_k` return a
+  // 400; the tokenizer spends about 30% more tokens on the same text.
+  capability_reasoning: {
+    entry: {
+      id: "claude-sonnet-5-5",
+      pinned_at: "2026-12-21",
+      decision: "unrecorded",
+      purpose: "Higher-reasoning model for structured-findings-to-narrative synthesis (risk-narrative-generate): Sonnet 5.5.",
+      settings: { thinking: { type: "between_tools" }, drop_sampling: true, max_tokens_scale: 1.3 },
+    },
+    price: SONNET_5_5_PRICE,
+  },
+  digest: {
+    entry: {
+      id: "claude-sonnet-5-5",
+      pinned_at: "2026-12-21",
+      decision: "unrecorded",
+      purpose: "Synthesizes the daily digest narrative from the day's operating signals: Sonnet 5.5.",
+      settings: { thinking: { type: "between_tools" }, drop_sampling: true, max_tokens_scale: 1.3 },
+    },
+    price: SONNET_5_5_PRICE,
   },
 };

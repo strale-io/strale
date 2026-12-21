@@ -1,0 +1,311 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f149cb4a1c5ba20548d139c8833f6dabe1af7dfb"
+  },
+  "at": "2026-12-21T09:15:23.404Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/282729427132/scratchpad/c.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797844522184,
+    "success": true
+  },
+  "topic": "ai-tools-hardening-rereview-fixes",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797844522184,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed allows a request while today's spend is under the cap",
+            "status": "passed",
+            "title": "allows a request while today's spend is under the cap",
+            "duration": 3.4524300000000494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "status": "passed",
+            "title": "refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "duration": 3.535618999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the refusal is health-neutral and not filed as an upstream or internal fault",
+            "status": "passed",
+            "title": "the refusal is health-neutral and not filed as an upstream or internal fault",
+            "duration": 4.0682990000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the cap can be raised by env without a deploy; bad values fall back",
+            "status": "passed",
+            "title": "the cap can be raised by env without a deploy; bad values fall back",
+            "duration": 0.4615489999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed a new UTC day starts from zero",
+            "status": "passed",
+            "title": "a new UTC day starts from zero",
+            "duration": 0.8958330000000387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed fails open when the store is down, and still counts this process's own spend",
+            "status": "passed",
+            "title": "fails open when the store is down, and still counts this process's own spend",
+            "duration": 3.3463030000000344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "status": "passed",
+            "title": "writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "duration": 0.9020990000000211,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend alerts at 50% and 80% once each, as warnings",
+            "status": "passed",
+            "title": "alerts at 50% and 80% once each, as warnings",
+            "duration": 11.87843399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend ignores a missing or unknown usage block without throwing",
+            "status": "passed",
+            "title": "ignores a missing or unknown usage block without throwing",
+            "duration": 1.6914729999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) never sends a Date to the SQL bind encoder",
+            "status": "passed",
+            "title": "never sends a Date to the SQL bind encoder",
+            "duration": 11.873783000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) reads the cache at most once per window",
+            "status": "passed",
+            "title": "reads the cache at most once per window",
+            "duration": 0.40004400000009355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797844522832,
+        "endTime": 1797844522875.4001,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/ai-spend-breaker.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Anthropic client is wrapped by the daily AI spend breaker"
+            ],
+            "fullName": "Anthropic client is wrapped by the daily AI spend breaker does not reach the SDK once the cap is reached",
+            "status": "passed",
+            "title": "does not reach the SDK once the cap is reached",
+            "duration": 3.200597000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Anthropic client is wrapped by the daily AI spend breaker"
+            ],
+            "fullName": "Anthropic client is wrapped by the daily AI spend breaker records spend after a successful response",
+            "status": "passed",
+            "title": "records spend after a successful response",
+            "duration": 4.754653000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797844523079,
+        "endTime": 1797844523086.7546,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/anthropic-client.breaker-wiring.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis runs on a current model, not the retired one",
+            "status": "passed",
+            "title": "runs on a current model, not the retired one",
+            "duration": 2.9381290000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis tells the model nothing false about revenue stage",
+            "status": "passed",
+            "title": "tells the model nothing false about revenue stage",
+            "duration": 7.763185000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis still returns the fallback when the double-fallback alert itself throws",
+            "status": "passed",
+            "title": "still returns the fallback when the double-fallback alert itself throws",
+            "duration": 7.897872000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis accepts a valid answer and fills defaults",
+            "status": "passed",
+            "title": "accepts a valid answer and fills defaults",
+            "duration": 1.248529000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis rejects wrong shapes without echoing model text",
+            "status": "passed",
+            "title": "rejects wrong shapes without echoing model text",
+            "duration": 3.861878000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis alerts only on the second fallback in a row, and a good run resets it",
+            "status": "passed",
+            "title": "alerts only on the second fallback in a row, and a good run resets it",
+            "duration": 3.475223999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797844523056,
+        "endTime": 1797844523083.4753,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/daily-digest/analyze.test.ts"
+      }
+    ]
+  }
+}

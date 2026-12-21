@@ -152,7 +152,7 @@ export function removalNotice(removal: ContentRemoval, piiDays: number): { title
 }
 
 export type AuditOutcome =
-  | { kind: "record"; audit: AuditRecord; removal: ContentRemoval | null }
+  | { kind: "record"; audit: AuditRecord; removal: ContentRemoval | null; transactionStatus: string | null }
   | { kind: "pending" }
   | { kind: "expired" }
   | { kind: "not_found" }
@@ -165,7 +165,7 @@ export type AuditOutcome =
  * failure (503) or any other error is "could not be loaded", which makes no claim about deletion.
  */
 export function auditOutcome(status: number, body: unknown): AuditOutcome {
-  const b = (body ?? {}) as { audit?: AuditRecord; status?: string; content_redacted?: unknown; deletion_reason?: unknown };
+  const b = (body ?? {}) as { audit?: AuditRecord; status?: string; transaction_status?: unknown; content_redacted?: unknown; deletion_reason?: unknown };
   if (status === 202 || (status >= 200 && status < 300 && b.status === "pending")) return { kind: "pending" };
   if (status === 410) return { kind: "expired" };
   if (status === 404) return { kind: "not_found" };
@@ -177,10 +177,22 @@ export function auditOutcome(status: number, body: unknown): AuditOutcome {
         ? { reason: typeof b.deletion_reason === "string" ? b.deletion_reason : null }
         : null;
     return b.audit && Array.isArray(b.audit.steps) && b.audit.steps.length > 0
-      ? { kind: "record", audit: b.audit, removal }
+      ? { kind: "record", audit: b.audit, removal, transactionStatus: typeof b.transaction_status === "string" ? b.transaction_status : null }
       : { kind: "not_found" };
   }
   return { kind: "unavailable" };
+}
+
+/**
+ * The result line of § 1, from the execution status GET /v1/audit/:id returns beside the record
+ * (`completed`, `failed`, `executing`). Only a completed run reads "Completed"; a failed one says
+ * so, and an answer without a status claims nothing.
+ */
+export function resultLabel(isCapability: boolean, transactionStatus: string | null): { text: string; ok: boolean } {
+  if (transactionStatus === "completed") return { text: isCapability ? "Completed" : "All steps completed", ok: true };
+  if (transactionStatus === "failed") return { text: "Failed", ok: false };
+  if (transactionStatus === "executing") return { text: "Still running", ok: false };
+  return { text: "Status not recorded", ok: false };
 }
 
 /** A data-source link only when it is http(s); anything else (javascript:, data:) renders as text. */

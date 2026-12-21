@@ -133,7 +133,17 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
   });
 
   const announcements = results.map(mapResult);
-  const insolvencyAnnouncements = announcements.filter((a) => a.family === "collective");
+
+  // The insolvency signal comes from its own query, filtered on the family and
+  // not capped by the display `limit`; otherwise an old collective procedure
+  // older than the newest `limit` announcements would read as "none".
+  const insolvencyQuery = await bodaccQuery({
+    limit: "100",
+    where: [...whereParts, `familleavis="collective"`].join(" AND "),
+    order_by: "dateparution desc",
+  });
+  const insolvencyAnnouncements = insolvencyQuery.results.map(mapResult).filter((a) => a.family === "collective");
+  const insolvencyTotal = insolvencyQuery.total_count;
   const mostRecentInsolvency = insolvencyAnnouncements[0] ?? null;
   const mostRecentAny = announcements[0] ?? null;
 
@@ -141,8 +151,8 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
     output: {
       siren,
       total_announcements: total_count,
-      insolvency_count: insolvencyAnnouncements.length,
-      has_insolvency_filing: insolvencyAnnouncements.length > 0,
+      insolvency_count: insolvencyTotal,
+      has_insolvency_filing: insolvencyTotal > 0,
       most_recent_announcement_date: mostRecentAny?.date ?? null,
       most_recent_insolvency: mostRecentInsolvency
         ? {

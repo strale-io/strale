@@ -8,7 +8,7 @@ import CodeBlock from "../../components/CodeBlock.astro";
 import InputsTable from "../../components/tool/InputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
 import { getSiteData, toolBySlug } from "../../lib/site-data.ts";
-import { formatEur, formatUsd, plural } from "../../lib/format.ts";
+import { formatEur, formatUsd, metaDescription, plural } from "../../lib/format.ts";
 import { solutionSnippets } from "../../lib/snippets.ts";
 import { TRANSPARENCY } from "../../lib/describe.ts";
 
@@ -28,9 +28,11 @@ const x402 = data.x402.solutions.find((x) => x.slug === slug) ?? null;
 // The bundle's own published example input; later steps take their inputs from earlier steps' results.
 const inputs: Record<string, unknown> = solution.detail?.example_input ?? {};
 const limitations = data.solutionLimitations.get(slug) ?? [];
+// Two bundles can share one name (the DeFi pair); the slug tells their page titles apart.
+const pageTitle = data.solutions.some((s) => s.slug !== slug && s.name === solution.name) ? `${solution.name} (${slug})` : solution.name;
 const transparency = solution.transparency_tag ? TRANSPARENCY[solution.transparency_tag] : undefined;
 ---
-<Base title={solution.name} current="tools" description={solution.description.slice(0, 160)}>
+<Base title={pageTitle} current="tools" description={metaDescription(solution.description)}>
   <article>
     <header class="tool-head">
       <div class="container stack">

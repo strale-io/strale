@@ -110,6 +110,13 @@ limitations:
     text: UK checks require access to the Companies House API and are unavailable if that connection is not configured.
     category: dependency
     severity: info
+  - title: Unknown company numbers are reported as not found
+    text: >-
+      Companies House answers 404 on the insolvency endpoint both for a company with no insolvency history and for a
+      number that does not exist. The check confirms the company profile first: an unknown number returns found false
+      (no has_insolvency_proceedings field), never a clean no-insolvency answer.
+    category: accuracy
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

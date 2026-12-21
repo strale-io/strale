@@ -82,6 +82,11 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
     if (!codes.includes(m[1]!)) codes.push(m[1]!);
   }
 
+  // An SDK error reads `400 {...}`: a bare leading status, no "HTTP" before it.
+  for (const m of s.matchAll(/^\s*([1-5]\d\d)\s+[{[]/g)) {
+    if (!codes.includes(m[1]!)) codes.push(m[1]!);
+  }
+
   s = s
     // quoted strings and JSON fragments: whatever sits between the marks is input
     .replace(/"[^"]*"|“[^”]*”|'[^']*'|‘[^’]*’|`[^`]*`/g, " ")

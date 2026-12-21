@@ -34,12 +34,11 @@ const metaTools = [
   ["strale_execute", `Runs a tool by slug with its inputs. Takes an optional max_price_cents, default ${MCP_DEFAULT_MAX_PRICE_CENTS} (${formatEur(MCP_DEFAULT_MAX_PRICE_CENTS)}).`, "Free tools: no. Paid tools: yes"],
   ["strale_execute_batch", "Runs one paid tool over up to 100 inputs in one call, with one quote. Failed and unstarted items are not charged. Not in the Claude connector yet.", "Yes"],
   ["strale_getting_started", "Lists the free tools with example inputs, and the ways to pay.", "No"],
-  ["strale_trust_profile", "Returns a tool’s last test, test history, limitations and source.", "No"],
+  ["strale_trust_profile", "Returns a tool’s trust badge, whether it has been tested, when it was last tested and its pass rate.", "No"],
   ["strale_methodology", "Returns how Strale tests tools and keeps audit records.", "No"],
   ["strale_transaction", "Returns a past call by transaction ID.", "Paid calls: yes"],
   ["strale_balance", "Returns your wallet balance in euro cents.", "Yes"],
   ["strale_ping", "Checks that the server is up and reports its version and tool counts.", "No"],
-  ["strale_web3_assurance", "Checks an on-chain counterparty (wallet, contract, token, protocol or bridge) in one call.", "See the tool’s page"],
 ];
 
 const toc = [
@@ -131,7 +130,7 @@ const toc = [
     <ol class="steps">
       <li>
         <h3 class="t-subhead">Get a key</h3>
-        <p class="t-body"><a class="link" href="/signup">Sign up</a> for an API key. New accounts start with a small trial balance.</p>
+        <p class="t-body"><a class="link" href="/signup">Sign up</a> for an API key. New accounts can start with a small trial balance.</p>
       </li>
       <li>
         <h3 class="t-subhead">Add it to the config</h3>

@@ -117,7 +117,7 @@ async function lookupViaCbeApi(
   return {
     company_name: company.denomination ?? company.denomination_with_legal_form,
     registration_number: company.cbe_number_formatted ?? formatKbo(company.cbe_number),
-    status: company.status ?? "active",
+    status: company.status ?? null,
     business_type: company.juridical_form ?? null,
     address:
       addr?.full_address ||

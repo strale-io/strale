@@ -108,6 +108,12 @@ limitations:
     workaround: >-
       Verify requirements with the destination country's immigration authority or a qualified immigration lawyer before
       filing
+  - title: Short-stay waiver applies to Schengen destinations only
+    text: >-
+      The visa-free short-stay list is applied only when the destination is a Schengen state. For other destinations (for example Ireland, Cyprus, Brazil) no visa-free claim is made and permit_type is 'national_rules_check'; visa_required is then true as a conservative default, not a finding.
+    category: accuracy
+    severity: warning
+    workaround: Check the destination's immigration authority for short-stay entry rules
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -22,7 +22,7 @@ const many = panels.length > 1;
   </div>
   {panels.map((p, i) => (
     <div role={many ? "tabpanel" : undefined} id={`${id}-panel-${i}`} aria-labelledby={many ? `${id}-tab-${i}` : undefined} hidden={i > 0}>
-      <pre tabindex="0"><code set:html={highlight(p.code, p.lang ?? "plain")} /></pre>
+      <pre tabindex="0"><code set:html={p.code.includes("@") ? `<!--email_off-->${highlight(p.code, p.lang ?? "plain")}<!--/email_off-->` : highlight(p.code, p.lang ?? "plain")} /></pre>
     </div>
   ))}
   <span class="visually-hidden" role="status" data-copy-status></span>

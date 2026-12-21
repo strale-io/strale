@@ -133,7 +133,7 @@ test_fixtures:
 output_field_reliability:
   company_name: guaranteed
   registration_number: guaranteed
-  status: guaranteed
+  status: common
   business_type: guaranteed
   address: common
   registration_date: common

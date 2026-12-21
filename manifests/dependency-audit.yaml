@@ -126,6 +126,10 @@ output_field_reliability:
   dependencies.version_source: rare
   outdated_count: guaranteed
 limitations:
+  - title: Only the first 50 dependencies are audited
+    text: A file declaring more than 50 dependencies is audited for the first 50 only. The output sets truncated to true and reports declared_dependencies, audited_dependencies and a truncation_note; the remaining dependencies are not checked.
+    category: coverage
+    severity: warning
   - title: Advisory severity may be unknown
     text: Severity is read from the advisory's own rating or its CVSS 3.x vector; an advisory with neither (including CVSS 4.0-only advisories) is reported as unknown.
     category: accuracy

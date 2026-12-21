@@ -73,7 +73,15 @@ async function callUidCh(parsed: ParsedVat): Promise<VatProviderResult> {
 
   // ValidateVatNumberResponse > ValidateVatNumberResult is a boolean.
   const result = extractTag(xml, "ValidateVatNumberResult");
-  const valid = result?.toLowerCase() === "true";
+  // A missing or non-boolean result is an unparseable upstream answer, not
+  // "invalid": throw so the call is not billed.
+  const normalised = result?.trim().toLowerCase();
+  if (normalised !== "true" && normalised !== "false") {
+    throw new Error(
+      "Swiss UID register returned an answer that could not be read (no ValidateVatNumberResult). Nothing was charged; try again later.",
+    );
+  }
+  const valid = normalised === "true";
 
   // The public ValidateVatNumber endpoint only returns a boolean. To get the
   // company name + address we'd need the GetByUID call, which on the public

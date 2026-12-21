@@ -144,8 +144,8 @@ output_field_reliability:
 limitations:
   - title: Some website sources are unsupported
     text: >-
-      Trustpilot, Glassdoor, LinkedIn, Google Search, Google Patents, Reddit and the major social
-      platforms (Facebook, Instagram, X) are not supported and return a policy error before the page
+      Trustpilot, Glassdoor, LinkedIn, Google Search, Google Patents, Reddit, Amazon, Ticketmaster,
+      Equasis and the major social platforms (Facebook, Instagram, X) are not supported and return a policy error before the page
       is read. Repeating the same request does not return content.
     category: coverage
     severity: warning

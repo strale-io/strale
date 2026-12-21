@@ -145,6 +145,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
   ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
+  // PR #1205: polish-company-data never searched by company name; the claim went.
+  ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1551,6 +1553,8 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0162_kybOfficerPepScreen",
       "runMigration0163_descriptionsOneTruth",
       "runMigration0164_x402IntentChainCheck",
+      "runMigration0166_aiSpendDaily",
+      "runMigration0167_narrowDataSourceLabels",
     ]);
   });
 });
@@ -2491,7 +2495,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(164);
+    expect(Math.max(...numbers)).toBe(167);
   });
 });
 

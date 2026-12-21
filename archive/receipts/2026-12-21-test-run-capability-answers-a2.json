@@ -1,0 +1,269 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "23f5ba3175018dfe115412bdd05f1a237ac51ad7"
+  },
+  "at": "2026-12-21T13:21:53.150Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/a2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 17,
+    "numPassedTests": 17,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797859311803,
+    "success": true
+  },
+  "topic": "capability-answers-a2",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 17,
+    "numPassedTests": 17,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797859311803,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "phone-type-detect uses the build that carries number types"
+            ],
+            "fullName": "phone-type-detect uses the build that carries number types classifies a Swedish mobile number instead of 'unknown'",
+            "status": "passed",
+            "title": "classifies a Swedish mobile number instead of 'unknown'",
+            "duration": 196.814864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dependency-audit says when it audited only the first 50"
+            ],
+            "fullName": "dependency-audit says when it audited only the first 50 flags truncation for a package.json with 55 dependencies",
+            "status": "passed",
+            "title": "flags truncation for a package.json with 55 dependencies",
+            "duration": 41.95709900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dependency-audit says when it audited only the first 50"
+            ],
+            "fullName": "dependency-audit says when it audited only the first 50 reports truncated false when everything was audited",
+            "status": "passed",
+            "title": "reports truncated false when everything was audited",
+            "duration": 4.924506999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-validate CH path throws on an unreadable answer"
+            ],
+            "fullName": "vat-validate CH path throws on an unreadable answer throws instead of returning valid:false when the result tag is missing",
+            "status": "passed",
+            "title": "throws instead of returning valid:false when the result tag is missing",
+            "duration": 6.121712000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vat-validate CH path throws on an unreadable answer"
+            ],
+            "fullName": "vat-validate CH path throws on an unreadable answer still returns valid:false for an explicit false",
+            "status": "passed",
+            "title": "still returns valid:false for an explicit false",
+            "duration": 1.9505949999999643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "mx-lookup reads DMARC from _dmarc.<domain>"
+            ],
+            "fullName": "mx-lookup reads DMARC from _dmarc.<domain> returns the record published at _dmarc and ignores the apex",
+            "status": "passed",
+            "title": "returns the record published at _dmarc and ignores the apex",
+            "duration": 11.149586999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents invoice-extract: base64 PDF becomes a document block with application/pdf",
+            "status": "passed",
+            "title": "invoice-extract: base64 PDF becomes a document block with application/pdf",
+            "duration": 75.95689999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents resume-parse: base64 PDF becomes a document block with application/pdf",
+            "status": "passed",
+            "title": "resume-parse: base64 PDF becomes a document block with application/pdf",
+            "duration": 9.442373000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract and resume-parse send PDFs as documents"
+            ],
+            "fullName": "invoice-extract and resume-parse send PDFs as documents invoice-extract: a PNG stays an image",
+            "status": "passed",
+            "title": "invoice-extract: a PNG stays an image",
+            "duration": 8.377623000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt reports an empty result as not found"
+            ],
+            "fullName": "us-company-data-cobalt reports an empty result as not found {results: []} gives found:false",
+            "status": "passed",
+            "title": "{results: []} gives found:false",
+            "duration": 9.814428999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt reports an empty result as not found"
+            ],
+            "fullName": "us-company-data-cobalt reports an empty result as not found [] gives found:false",
+            "status": "passed",
+            "title": "[] gives found:false",
+            "duration": 3.40295900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data-cobalt reports an empty result as not found"
+            ],
+            "fullName": "us-company-data-cobalt reports an empty result as not found prefers the exact-name match over the first row",
+            "status": "passed",
+            "title": "prefers the exact-name match over the first row",
+            "duration": 2.987124999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data does not invent an active status"
+            ],
+            "fullName": "belgian-company-data does not invent an active status returns status null when the upstream sends none",
+            "status": "passed",
+            "title": "returns status null when the upstream sends none",
+            "duration": 12.724509000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "polish-company-data refuses names, as its manifest now says"
+            ],
+            "fullName": "polish-company-data refuses names, as its manifest now says throws for a company name and the manifest asks only for the KRS number",
+            "status": "passed",
+            "title": "throws for a company name and the manifest asks only for the KRS number",
+            "duration": 10.417733999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain does not echo an ignored timezone as applied"
+            ],
+            "fullName": "cron-explain does not echo an ignored timezone as applied reports UTC and that the requested timezone was not applied",
+            "status": "passed",
+            "title": "reports UTC and that the requested timezone was not applied",
+            "duration": 15.134547999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cron-explain does not echo an ignored timezone as applied"
+            ],
+            "fullName": "cron-explain does not echo an ignored timezone as applied adds nothing extra when no timezone was requested",
+            "status": "passed",
+            "title": "adds nothing extra when no timezone was requested",
+            "duration": 7.029882000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "youtube-summarize returns no invented timestamps"
+            ],
+            "fullName": "youtube-summarize returns no invented timestamps drops timestamps_of_interest even if the model returns them",
+            "status": "passed",
+            "title": "drops timestamps_of_interest even if the model returns them",
+            "duration": 458.59652100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859312002,
+        "endTime": 1797859312879.5964,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-acfe7e653b83ee00d/apps/api/src/capabilities/capability-answers-a2.test.ts"
+      }
+    ]
+  }
+}

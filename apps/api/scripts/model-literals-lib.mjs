@@ -167,7 +167,7 @@ const FIELD_RE = /(\w+):\s*"([^"]*)"/g;
 export function checkRegistryEntries(root) {
   const findings = [];
   const source = loadModelsSource(root);
-  const objectMatch = source.match(/export const MODELS = \{([\s\S]*?)\} as const satisfies/);
+  const objectMatch = source.match(/(?:export )?const (?:BASE_)?MODELS = \{([\s\S]*?)\} as const satisfies/);
   if (!objectMatch) {
     findings.push({
       code: "REGISTRY_UNPARSEABLE",
@@ -212,7 +212,35 @@ export function checkRegistryEntries(root) {
   return findings;
 }
 
+/**
+ * REGISTRY_CANDIDATE_INCOMPLETE findings: every MODEL_CANDIDATES role must
+ * carry `settings` (how the model's request differs) and a `price`, so a
+ * candidate can be compared, costed and later promoted without guessing.
+ * A candidate block is split on its two-space-indented `role: {` keys.
+ */
+export function checkCandidateEntries(root) {
+  const findings = [];
+  const source = loadModelsSource(root);
+  const m = source.match(/export const MODEL_CANDIDATES[^=]*= \{([\s\S]*?)\n\};/);
+  if (!m) return findings; // no candidates declared is fine
+  const parts = m[1].split(/\n  (?=\w+: \{)/);
+  for (const part of parts) {
+    const role = part.match(/^\s*(\w+): \{/);
+    if (!role) continue;
+    for (const needed of ["entry:", "settings:", "price:"]) {
+      if (!part.includes(needed)) {
+        findings.push({
+          code: "REGISTRY_CANDIDATE_INCOMPLETE",
+          file: MODELS_PATH,
+          detail: `MODEL_CANDIDATES.${role[1]} has no ${needed.replace(":", "")}`,
+        });
+      }
+    }
+  }
+  return findings;
+}
+
 export function checkAllModels(root) {
-  const findings = [...checkLiterals(root), ...checkRegistryEntries(root)];
+  const findings = [...checkLiterals(root), ...checkRegistryEntries(root), ...checkCandidateEntries(root)];
   return { findings, scannedFileCount: scanTargets(root).length };
 }

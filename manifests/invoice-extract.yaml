@@ -18,6 +18,10 @@ input_schema:
     base64:
       type: string
       description: Base64-encoded invoice file
+    task:
+      type: string
+      maxLength: 500
+      description: Optional short hint for the reader, for example that the invoice is in Swedish
 output_schema:
   type: object
   example:

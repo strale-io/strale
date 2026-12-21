@@ -1,0 +1,33 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1ebf6de00f9367385002420ee14efb8e06e6f47f"
+  },
+  "at": "2026-12-21T13:21:05.676Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r.json"
+  },
+  "summary": {
+    "kind": "test-run",
+    "at": "2026-12-21T13:30:00Z",
+    "inputs": "apps/web node:test files: functional-pages, guides, editorial, machine-readable",
+    "topic": "website-claims"
+  },
+  "topic": "website-claims",
+  "raw": {
+    "kind": "test-run",
+    "produced_by": {
+      "script": "node --test apps/web/test/{functional-pages,guides,editorial,machine-readable}.test.ts",
+      "commit": "1ebf6de00f9367385002420ee14efb8e06e6f47f"
+    },
+    "at": "2026-12-21T13:30:00Z",
+    "inputs": "apps/web node:test files: functional-pages, guides, editorial, machine-readable",
+    "summary": {
+      "tests": 63,
+      "passed": 63,
+      "failed": 0
+    },
+    "topic": "website-claims"
+  }
+}

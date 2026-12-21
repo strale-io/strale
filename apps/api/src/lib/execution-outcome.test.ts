@@ -323,3 +323,40 @@ describe("a blocked call never moves money, whichever side blocked it (failed-ca
     expect(outcome.counts_against_capability).toBe(false);
   });
 });
+
+describe("own Anthropic account state is health-neutral", () => {
+  it.each([
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+  ])("does not count against the capability: %s", (message) => {
+    const outcome = outcomeFromError(new Error(message));
+    expect(outcome.counts_against_capability).toBe(false);
+    expect(outcome.fault).toBe("strale");
+    expect(outcome.billable).toBe(false);
+  });
+});
+
+describe("provider-side failures that stay counted", () => {
+  it("a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault", () => {
+    const outcome = outcomeFromError(new Error("Vendor rejected the API key (HTTP 401)"));
+    expect(outcome.counts_against_capability).toBe(true);
+    expect(outcome.fault).toBe("provider");
+  });
+
+  it("an Anthropic 529 overload is retryable and counted", () => {
+    const outcome = outcomeFromError(new Error('529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'));
+    expect(outcome.retryable).toBe(true);
+    expect(outcome.counts_against_capability).toBe(true);
+  });
+
+  it("the taxonomy and outcomeFromError agree that own-account errors do not count", async () => {
+    const { classifyTransactionFailure, countsAgainstCapability } = await import("./transaction-failure-taxonomy.js");
+    for (const message of [
+      '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+      '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+    ]) {
+      expect(countsAgainstCapability(classifyTransactionFailure(message))).toBe(false);
+      expect(outcomeFromError(new Error(message)).counts_against_capability).toBe(false);
+    }
+  });
+});

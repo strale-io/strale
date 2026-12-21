@@ -154,7 +154,7 @@ describe("failures are errors, not empty results", () => {
   it("a network failure rejects, not an empty list", async () => {
     safeFetchMock.mockRejectedValue(new TypeError("fetch failed"));
     const err = await failure();
-    expect((err as Error).message).toMatch(/fetch failed/);
+    expect((err as Error).message).toMatch(/network error/);
   });
 
   it("an empty page is an error", async () => {

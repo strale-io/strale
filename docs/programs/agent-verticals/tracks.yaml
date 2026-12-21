@@ -5,22 +5,23 @@ updated: 2026-12-21
 tracks:
   - id: T1
     title: "T1: Screen sectors beyond retail on one scorecard"
-    status: active
+    status: done
     gate: none
     depends_on: []
     owner: session
-    next_action: "One child session screens the sectors listed in PROGRAM.md (and any it finds evidence for) on the PROGRAM.md scorecard and writes docs/research/<date>-agent-verticals-screen.md with a ranked table and a recommended three or four sectors for deep dives. The master reviews and merges it, picks the T2 sectors and tells Petter."
-    resume_file: docs/programs/agent-verticals/PROGRAM.md
+    next_action: "Done. The screen merged in strale-io/strale PR 1171 (fc29eaca) and named four sectors for T2: procurement and supplier checks, agents buying services for themselves, trade and logistics, and public tenders."
+    resume_file: docs/research/2026-12-21-agent-verticals-screen.md
     exit:
       - "The screen is merged with research:check passing and an independent source spot-check, and the T2 sectors are named in this file."
-    evidence: []
+    evidence:
+      - docs/research/2026-12-21-agent-verticals-screen.md
   - id: T2
     title: "T2: Deep dives on the chosen sectors"
-    status: queued
+    status: active
     gate: none
     depends_on: [T1]
     owner: session
-    next_action: "One child session per chosen sector, in parallel, each writing docs/research/<date>-agent-verticals-<sector>.md with the agentic-commerce lane structure (answer first, findings, opportunities table, rejected ideas, open questions)."
+    next_action: "All four deep dives are written, waiting to merge one at a time (each merge regenerates docs/research/README.md): procurement PR 1172, agent buying PR 1173, trade PR 1174, tenders PR 1175. The master merges them in that order, each only after an independent reviewer verdict is recorded on its PR, after the four agentic-commerce lane PRs 1168, 1167, 1165 and 1166, then marks this track done with the four files as evidence."
     resume_file: docs/programs/agent-verticals/PROGRAM.md
     exit:
       - "Every chosen sector's deep dive is merged with research:check passing and an independent source spot-check."
@@ -31,7 +32,7 @@ tracks:
     gate: none
     depends_on: [T2]
     owner: session
-    next_action: "Compares the deep-dive sectors with each other and with the agentic-commerce T2 shortlist on one scorecard; writes docs/research/<date>-agent-verticals-synthesis.md, adds the shortlist to docs/company/IDEAS.md, and sends Petter one batch of what needs him."
+    next_action: "Written in PR 1177 and reviewed twice by a fresh read-only agent (seven items). The master session sent the shortlist to Petter in its chat on 2026-12-21 with the decisions it needs, including: build only the US carrier check after its free test, and block three sites). Petter answered \"Yes to all of them\" the same day (DEC-20261221-B, docs/strategy/2026-12-21-founder-approvals.md): the three blocks are in the ToS blocklist; the carrier check's free test (FMCSA attribution notice, data.transportation.gov terms, ten census records) passed and its build is in progress on branch claude/us-carrier-check. After the blocklist PR deploys, correct the production test rows of product-reviews-extract and return-policy-extract, which still point at Amazon with onboard.ts --backfill --discover on each manifest, not sync-known-answer-fixtures.ts: the committed product-reviews assertions expect rating, pros and cons that the new test page does not carry, so they must be rewritten from real output. Then confirm the rows read the new pages. The return-policy test on strale.io/terms tries nine standard policy paths first, so each run costs ten page renders; switch it to a page whose path contains refund if Strale gets one. PR 1177 merges last, after every lane PR, because its sources are the lane files. Then mark this done. Original brief: compares the deep-dive sectors with each other and with the agentic-commerce T2 shortlist on one scorecard; writes docs/research/<date>-agent-verticals-synthesis.md, adds the shortlist to docs/company/IDEAS.md, and sends Petter one batch of what needs him."
     resume_file: docs/programs/agent-verticals/PROGRAM.md
     exit:
       - "The synthesis is merged and the shortlist has been sent to Petter."

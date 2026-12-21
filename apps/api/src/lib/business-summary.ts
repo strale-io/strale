@@ -187,6 +187,7 @@ const FAILURE_CLASS_TEXT: Record<TransactionFailureClass, string> = {
   config: "a missing key or setting on our side",
   timeout: "timed out",
   upstream: "the data source failed or was unavailable",
+  own_account: "our own AI account (credit or key)",
   internal: "a defect in our code",
   unclassified: "cause not recognised yet",
 };
