@@ -211,7 +211,7 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     expect(failedRows.every((t) => t.priceCents === PRICE)).toBe(true);
   }, 60_000);
 
-  it("fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 10)", async () => {
+  it("fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)", async () => {
     const { walletId, userId, apiKey } = await seed(1000);
     const res = await batch(apiKey, { inputs: [{ probe: "a" }, { probe: "files" }], max_total_price_cents: 50 });
     expect(res.status).toBe(200);

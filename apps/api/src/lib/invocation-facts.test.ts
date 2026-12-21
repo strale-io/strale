@@ -215,7 +215,7 @@ describe("the floor can see a capability that only runs inside solutions", () =>
     // unconditionally.
     const body = readFileSync(join(SRC, "lib/solution-executor.ts"), "utf8");
     // "deliver" is the file-output refusal after the executor returned
-    // (Google round-2 report 10): a rail gap, so ours, not the provider's.
+    // (Google round-2 report 07): a rail gap, so ours, not the provider's.
     expect(body).toContain('let phase: "input" | "executor" | "deliver" | "enrich" = "input";');
     expect(body).toContain('phase = "executor";');
     expect(body).toContain('phase = "deliver";');

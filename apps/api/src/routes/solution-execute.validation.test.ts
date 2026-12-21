@@ -1,5 +1,5 @@
 /**
- * Google round-2 report 10: the wallet solution rail must refuse bad inputs
+ * Google round-2 report 07: the wallet solution rail must refuse bad inputs
  * and a nonsense max_price_cents with a 400, before any reservation or charge,
  * the way the x402 solution route and /v1/do already do.
  */

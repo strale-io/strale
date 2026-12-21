@@ -526,7 +526,7 @@ export async function executeSolution(
         stepResults[step.capabilitySlug] = {
           unavailable: true,
           // Withheld either way, for BILLING: a step we cannot run is our
-          // gap, not partial delivery. Google round-2 report 10: a servable
+          // gap, not partial delivery. Google round-2 report 07: a servable
           // step with no deployed executor used to omit this flag, so the
           // bundle billed with that component missing; a step we did not
           // deploy is as much Strale's decision as one we quarantined.
@@ -621,7 +621,7 @@ export async function executeSolution(
         const result = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
-        // Google round-2 report 10: a step that returns files cannot deliver
+        // Google round-2 report 07: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
         // guard /v1/do and x402 apply. Thrown into the catch below, which
         // marks the step withheld rather than failed: the gap is the rail's,

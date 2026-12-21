@@ -60,7 +60,7 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(result?.failures).toEqual([{ capability_slug: "test-llm", details: expect.objectContaining({ retryable: false, error: "executor unavailable" }) }]);
   });
 
-  it("a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 10)", async () => {
+  it("a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)", async () => {
     state.noExecutor = true;
     const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
     expect(result?.steps["test-llm"]).toMatchObject({ unavailable: true, platform_withheld: true });
@@ -74,7 +74,7 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(outcome.fault).toBe("strale");
   });
 
-  it("a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 10)", async () => {
+  it("a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)", async () => {
     state.executor.mockResolvedValueOnce({
       output: { answer: "see attachment" }, provenance: { source: "test" },
       files: [{ name: "report.pdf", content_type: "application/pdf", data: Buffer.from("x") }],

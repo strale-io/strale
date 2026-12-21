@@ -103,7 +103,7 @@ solutionExecuteRoute.post(
     }
 
     // Optional on this route, but a value that is sent must mean something.
-    // Google round-2 report 10: 0, a negative, NaN or a string silently became
+    // Google round-2 report 07: 0, a negative, NaN or a string silently became
     // "no budget", so a caller who asked for a ceiling ran uncapped. Same 400
     // as /v1/do.
     const rawMaxPrice = body.max_price_cents;
@@ -145,7 +145,7 @@ solutionExecuteRoute.post(
     }
 
     // ── 2b. Input validation (before any reservation or charge) ────────
-    // Google round-2 report 10: the x402 solution route refuses inputs that
+    // Google round-2 report 07: the x402 solution route refuses inputs that
     // do not match the bundle's schema with a 400 and no charge; this rail ran
     // them into executeSolution, billed, and surfaced whichever step failed.
     // Same two validators, in the same order, as that route.

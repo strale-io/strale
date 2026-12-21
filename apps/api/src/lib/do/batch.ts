@@ -368,7 +368,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
     if (Date.now() >= deadline) throw new ExecutionTimeoutError(itemBudgetMs);
     assertBillableOutput(capability.slug, capResult.output);
-    // Google round-2 report 10: same guard /v1/do and x402 apply. A batch item
+    // Google round-2 report 07: same guard /v1/do and x402 apply. A batch item
     // is a sync call, so files would be dropped while the item is captured.
     // Throwing here lands in the catch below: item failed, hold released.
     assertNoFilesOffAsyncPath(capability.slug, capResult.files);
