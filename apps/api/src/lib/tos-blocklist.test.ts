@@ -164,6 +164,17 @@ describe("Amazon, Ticketmaster and Equasis (DEC-20261221-B)", () => {
     // Official API hosts stay reachable (DEC-20261023-A preferred lane).
     expect(findProhibitedTarget("https://app.ticketmaster.com/discovery/v2/events.json")).toBeNull();
     expect(findProhibitedTarget("https://developer.ticketmaster.com/products-and-docs/")).toBeNull();
+    // Only those two exact hosts are exempt, not other labels or markets.
+    for (const host of [
+      "www.app.ticketmaster.com",
+      "app.www.ticketmaster.com",
+      "shop.app.ticketmaster.com",
+      "app.ticketmaster.co.uk",
+      "developer.ticketmaster.de",
+      "apptest.ticketmaster.com",
+    ]) {
+      expect(findProhibitedTarget(`https://${host}/`)?.site).toBe("Ticketmaster");
+    }
   });
 
   it("REGRESSION: blocks equasis.org", () => {

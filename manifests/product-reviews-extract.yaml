@@ -21,21 +21,24 @@ input_schema:
         (Trustpilot, Glassdoor, LinkedIn, Amazon) are rejected without being fetched.
 # Example reconciled to the DB-canonical value on 2026-08-05 (captured from a
 # real --discover run). On 2026-12-21 Amazon joined the ToS blocklist
-# (DEC-20261221-B), so the example and fixtures moved to an IKEA product page;
-# rating and review count are the page's published values that day, and the
-# fixture's known answer needs a --backfill --discover run to re-verify.
+# (DEC-20261221-B), so the example and fixtures moved to a product page on
+# webscraper.io's e-commerce test site, which exists for scraping tests and
+# which its robots.txt allows. The example below is illustrative, written from
+# that page's published values on 2026-12-21 (14 reviews, 3 stars, no review
+# texts); the fixture's known answer needs a --backfill --discover run to
+# re-verify.
 output_schema:
   type: object
   example:
-    url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
-    source: ikea.com
+    url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
+    source: webscraper.io
     common_cons: null
     common_pros: null
-    product_name: BILLY Bookcase, white
-    review_count: 2175
-    average_rating: 4.5
+    product_name: Asus VivoBook X441NA-GA190
+    review_count: 14
+    average_rating: 3
     recent_reviews: []
-    sentiment_summary: No customer reviews available on this product page
+    sentiment_summary: The page shows a 3-star average from 14 reviews but no review texts
     rating_distribution:
       1_star: null
       2_star: null
@@ -64,7 +67,7 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
+      url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
     expected_fields:
       - field: common_cons
         operator: not_null
@@ -99,7 +102,7 @@ test_fixtures:
         reliability: guaranteed
         value: number
   health_check_input:
-    url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
+    url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
 output_field_reliability:
   common_cons: guaranteed
   common_pros: guaranteed
@@ -109,7 +112,7 @@ output_field_reliability:
 limitations:
   - title: Some review sources are unsupported
     text: >-
-      Trustpilot, Glassdoor and LinkedIn pages are not supported and return a policy error before the
+      Trustpilot, Glassdoor, LinkedIn and Amazon pages are not supported and return a policy error before the
       page is read. Repeating the same request does not return review data.
     category: coverage
     severity: warning

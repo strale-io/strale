@@ -90,11 +90,11 @@ export const AMAZON_STORE_HOST_RE = /^(?:(?:www|smile|m)\.)?amazon\.[a-z]{2,3}(?
  * Ticketmaster in every market: `ticketmaster.com`, `www.ticketmaster.co.uk`,
  * `ticketmaster.de`. Bounded the same way as {@link GOOGLE_HOST_RE}, except
  * that the official Discovery API (`app.ticketmaster.com`) and the developer
- * portal (`developer.ticketmaster.com`) are not matched: an official API is the
- * preferred lane of DEC-20261023-A.
+ * portal (`developer.ticketmaster.com`) are not matched, and only those two
+ * exact hosts: an official API is the preferred lane of DEC-20261023-A.
  */
 export const TICKETMASTER_HOST_RE =
-  /^(?:(?!app\.|developer\.)[a-z0-9-]+\.)*ticketmaster\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
+  /^(?!(?:app|developer)\.ticketmaster\.com$)(?:[a-z0-9-]+\.)*ticketmaster\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
 
 export const PROHIBITED_TARGETS: readonly ProhibitedTarget[] = [
   {
