@@ -64,8 +64,11 @@ limitations:
   - title: >-
       Classification requires certified confirmation
     text: >-
-      AI-based classification guidance — official dangerous goods classification requires certified testing and
-      documentation
+      Reference guidance from a fixed lookup table, not a replacement for the regulations (49 CFR 172.101, ADR, IMDG,
+      IATA DGR). It covers a subset of UN numbers, mostly checked against the US Hazardous Materials Table, and
+      does not apply mode-specific, quantity or variation rules. Packing groups, limited-quantity eligibility and
+      ERG guide numbers can differ by mode and edition (ERG numbers are not verified against the ERG). Official
+      classification requires certified testing and documentation
     category: accuracy
     severity: warning
     workaround: Use as a preliminary screen and confirm the UN number and packing group with your certified DG adviser

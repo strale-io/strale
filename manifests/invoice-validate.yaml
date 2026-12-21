@@ -32,17 +32,20 @@ output_schema:
         issue: Required field 'vendor_name' is missing.
       - field: vendor_address
         issue: Required field 'vendor_address' is missing.
+      - field: buyer_name
+        issue: Required field 'buyer_name' is missing.
+      - field: buyer_address
+        issue: Required field 'buyer_address' is missing.
       - field: line_items
         issue: Required field 'line_items' is missing.
       - field: amounts
         issue: Required field 'amounts' is missing.
     warnings:
-      - field: buyer_name
-        issue: Recommended field 'buyer_name' is missing for full EU compliance.
       - field: buyer_vat
-        issue: Recommended field 'buyer_vat' is missing for full EU compliance.
-      - field: buyer_address
-        issue: Recommended field 'buyer_address' is missing for full EU compliance.
+        issue: >-
+          Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT
+          number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply
+          of goods.
       - field: due_date
         issue: Recommended field 'due_date' is missing for full EU compliance.
       - field: currency

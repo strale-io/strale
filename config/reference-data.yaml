@@ -149,12 +149,12 @@ datasets:
       - invoice-validate
     active: true
     holds: Mandatory invoice particulars used for the compliance verdict
-    source: null
+    source: Directive 2006/112/EC Art. 226, Publications Office copy (OJ L 347, 11.12.2006)
     recheck_against: VAT Directive 2006/112/EC Art. 226 (EUR-Lex); ViDA e-invoicing changes
     trigger: On VAT Directive amendment (ViDA 2030 timeline); annually
-    as_of: null
+    as_of: 2026-12-21
+    evidence: "Art. 226 read 2026-12-21 at https://publications.europa.eu/resource/celex/32006L0112 (EUR-Lex returned no body); customer name and address (point 5) are required, customer VAT id (point 4) only in the reverse-charge and intra-Community cases"
     review_days: 90
-    first_review_by: 2026-12-15
   - id: dangerous-goods-classify-dangerous-goods
     harm: A
     file: apps/api/src/capabilities/dangerous-goods-classify.ts
@@ -163,7 +163,8 @@ datasets:
       - dangerous-goods-classify
     active: true
     holds: UN numbers, shipping names, classes, packing groups
-    source: null
+    source: 49 CFR 172.101 Hazardous Materials Table (eCFR, as of 2026-12-17)
+    note: "2026-12-21: all entries compared with eCFR 172.101; UN0012, UN1050, UN1448, UN1490, UN2790, UN3101, UN1613, UN1845, UN3499, UN3268, UN2590 and UN1987 corrected. Not yet reconciled, so no as_of: UN1300 and UN1863 packing group (repo III, eCFR lists I), UN3373 label, UN2908/UN2910/UN2911 labels, UN3480 wording, ERG guide numbers, ADR/IATA differences."
     recheck_against: UN Model Regulations (UNECE), ADR, IATA DGR
     trigger: Biennially (UN Model Regs revision; ADR odd years 1 Jan)
     as_of: null
@@ -205,12 +206,12 @@ datasets:
       - package-security-audit
     active: true
     holds: SPDX ids treated as copyleft
-    source: null
+    source: SPDX License List (licenses.json, isOsiApproved flag; lib/spdx-osi.ts)
     recheck_against: SPDX License List
     trigger: Quarterly
-    as_of: null
+    as_of: 2026-12-21
+    evidence: "SPDX license-list-data json/licenses.json read 2026-12-21 (list version 4103e93); OSI flag now read from it, -or-later ids added to the copyleft set"
     review_days: 90
-    first_review_by: 2026-12-15
   - id: uk-cop-check-cop-code-to-status
     harm: A
     file: apps/api/src/capabilities/uk-cop-check.ts
@@ -233,7 +234,8 @@ datasets:
       - risk-narrative-generate
     active: true
     holds: Registry status codes treated as non-active, and their phrases
-    source: executor file:line refs (internal)
+    source: executor file:line refs (internal); uk-company-data checked 2026-12-21 against Companies House api-enumerations constants.yml (company_status 'removed' added)
+    note: "Only the UK list was re-checked against its source on 2026-12-21. Canada (Active - ... pending statuses) and Belgium were not verifiable from here and are unchanged, so no as_of."
     recheck_against: Each national business register's status codelist
     trigger: When an upstream register changes its codelist; quarterly
     as_of: null

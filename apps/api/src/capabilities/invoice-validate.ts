@@ -81,21 +81,26 @@ interface InvoiceData {
   [key: string]: unknown;
 }
 
-// EU invoice required fields per directive 2006/112/EC
-const EU_REQUIRED_FIELDS = [
+// EU invoice required fields per Directive 2006/112/EC Art. 226: (1) date, (2) sequential number,
+// (3) supplier VAT id, (5) full name and address of the taxable person AND of the customer.
+// Read 2026-12-21 from the Publications Office copy of the Directive (OJ L 347, 11.12.2006),
+// https://publications.europa.eu/resource/celex/32006L0112 (EUR-Lex itself would not serve the text).
+// The customer's VAT id (point 4) is mandatory only where the customer is liable for the VAT or
+// receives an intra-Community supply, so buyer_vat stays recommended, with a note.
+export const EU_REQUIRED_FIELDS = [
   "invoice_number",
   "invoice_date",
   "vendor_vat",
   "vendor_name",
   "vendor_address",
+  "buyer_name",
+  "buyer_address",
   "line_items",
   "amounts",
 ] as const;
 
 const EU_RECOMMENDED_FIELDS = [
-  "buyer_name",
   "buyer_vat",
-  "buyer_address",
   "due_date",
   "currency",
 ] as const;
@@ -141,7 +146,9 @@ registerCapability("invoice-validate", async (input: CapabilityInput) => {
     if (value === undefined || value === null || value === "") {
       warnings.push({
         field,
-        issue: `Recommended field '${field}' is missing for full EU compliance.`,
+        issue: field === "buyer_vat"
+          ? "Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply of goods."
+          : `Recommended field '${field}' is missing for full EU compliance.`,
       });
     }
   }
