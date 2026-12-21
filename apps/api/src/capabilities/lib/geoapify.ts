@@ -20,6 +20,7 @@
  * error built here quotes the URL, so the key cannot reach a message or a log.
  */
 import { fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../../lib/upstream-result.js";
+import { readJsonWithLimit } from "../../lib/resource-limits.js";
 
 export const GEOAPIFY_UPSTREAM = "Geoapify Geocoding API";
 export const GEOAPIFY_SOURCE = "geoapify";
@@ -133,7 +134,7 @@ export async function geoapifySearch(
 
   let body: unknown;
   try {
-    body = await res.json();
+    body = await readJsonWithLimit(res);
   } catch (err) {
     throw fetchUnavailable(GEOAPIFY_UPSTREAM, err);
   }

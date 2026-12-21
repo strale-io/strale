@@ -212,7 +212,7 @@ registerCapability("address-geocode", async (input: CapabilityInput) => {
  */
 async function geocodeWithGeoapify(address: string, apiKey: string) {
   if (address.length < 2) {
-    throw inputRefusal("'address' must be at least 2 characters.", "address", "Send a full address or place name, such as 'Drottninggatan 1, Stockholm, Sweden'.");
+    throw inputRefusal("'address' must be at least 2 characters.", "address", "Send 'address' as a full address or place name, such as Drottninggatan 1, Stockholm, Sweden.");
   }
   const cacheKey = `geoapify:${normalizeCacheKey(address)}`;
   const hit = geocodeCache.get(cacheKey);

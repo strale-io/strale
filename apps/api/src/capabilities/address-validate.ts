@@ -164,7 +164,7 @@ function geoapifyMatchType(r: GeoapifyResult): string {
  */
 async function validateWithGeoapify(address: string, countryCode: string | undefined, apiKey: string) {
   if (address.length < 2) {
-    throw inputRefusal("'address' must be at least 2 characters.", "address", "Send a full postal address, such as '10 Downing Street, London, UK'.");
+    throw inputRefusal("'address' must be at least 2 characters.", "address", "Send 'address' as a full postal address, such as 10 Downing Street, London, UK.");
   }
   if (address.length > 500) {
     throw inputRefusal("'address' must be 500 characters or fewer.", "address", "Send 'address' as one line of at most 500 characters, not a document.");
