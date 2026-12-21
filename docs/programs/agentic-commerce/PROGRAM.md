@@ -22,8 +22,8 @@ That page's summary is AI-written; its claims are leads for L6 to verify, not
 facts. The episode mentions an open standard for agentic commerce started at
 MIT; L1 must identify it from a primary source or report that it could not.
 
-This program is research. It creates no authority, commits no spend and builds
-nothing. Its output is evidence in `docs/research/` and a ranked shortlist of
+This program is research. It creates no authority, builds nothing and commits
+no spend beyond the existing weekly envelope (T3's tests only). Its output is evidence in `docs/research/` and a ranked shortlist of
 capabilities. Anything it recommends building goes to Petter as a decision first
 when it touches product direction, spend or public claims; otherwise it enters
 the normal build queue under the Capability Onboarding Protocol.
@@ -78,15 +78,15 @@ choice is recorded in a handoff or decision cited in tracks.yaml.
   lane, as the rule words it: access behind a login or paywall, or through
   fake or borrowed accounts; getting around blocks; harvesting or reselling
   people data, whether Strale collects it or buys it from a vendor (lawful
-  AML/KYB screening and registry-published officer facts excepted); platforms
+  AML/KYB screening and registry-published officer and owner facts excepted); platforms
   that forbid automated access and enforce it, listed in
   `apps/api/src/lib/tos-blocklist.ts`, and their data bought from a vendor
   (except the platform's own licensed API or SERP data); commercial
   aggregators and credit-data sites, even per call; resale against vendor
-  terms; media as content. For every site or platform an idea depends on, the
-  lane checks whether it forbids and enforces against automated or agent
-  access; if it does, the idea is rejected or goes to Petter as a candidate
-  for the blocklist.
+  terms; media as content. For an idea that reads a named site per call (not a
+  customer-directed single fetch), the lane checks whether that site forbids
+  and enforces against automated or agent access; if it does, the idea is
+  rejected and the site is flagged as a blocklist candidate.
 - Customer-data boundary (DEC-20260815-A): no outreach derived from Strale's
   transaction evidence; Strale's own telemetry may give anonymous product
   insight only; named prospects come only from public research or from
