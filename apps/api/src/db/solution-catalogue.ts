@@ -59,6 +59,27 @@ export interface SolutionDef {
 
 
 /**
+ * Bundles taken off sale because a core step is a deactivated tool (listed in
+ * capabilities/auto-register.ts DEACTIVATED). The definitions stay above as the
+ * record of what each one was; startup block 0171 switches the live rows off
+ * and writes this reason. Relist only after rebuilding the bundle on tools
+ * that are switched on. `solution-catalogue.integrity.test.ts` fails if a
+ * bundle that calls a deactivated tool is not named here.
+ */
+export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
+  "web3-token-safety":
+    "delisted 2026-12-21 (block 0171): its core steps token-security-check and wallet-risk-score are deactivated tools (GoPlus licence, vendor-terms audit batch 2); the bundle cannot do what it describes. Relist only after a rebuild on tools that are switched on.",
+  "web3-pre-tx-gate":
+    "delisted 2026-12-21 (block 0171): three of its five steps, wallet-risk-score, token-security-check and approval-security-check, are deactivated tools (GoPlus licence, vendor-terms audit batch 2); the bundle cannot give the go/no-go it describes. Relist only after a rebuild on tools that are switched on.",
+  "web3-dapp-trust":
+    "delisted 2026-12-21 (block 0171): its core step phishing-site-check is a deactivated tool (GoPlus licence, vendor-terms audit batch 2) and the bundle is sold as phishing detection. Relist only after a rebuild on tools that are switched on.",
+  "web3-pre-trade":
+    "delisted 2026-12-21 (block 0171): three of its six steps, crypto-price, token-security-check and wallet-risk-score, are deactivated tools (CoinGecko plan, GoPlus licence); it was already taken down on 2026-09-06 and 2026-09-10 when they were deactivated. Relist only after a rebuild on tools that are switched on.",
+  "keyword-scout":
+    "delisted 2026-12-21 (block 0171): its core step keyword-suggest is a deactivated tool (undocumented Google endpoint, vendor-terms audit 2026-09-06); there is no compliant reactivation without a licensed keyword-data vendor.",
+};
+
+/**
  * Exported so the definitions can be validated without running the seed.
  *
  * Until 2026-08-16 this module both declared the catalogue AND seeded it on
@@ -817,7 +838,8 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: true,
         parallelGroup: 1,
-        inputMap: { domain: "$input.domain" },
+        // ssl-certificate-chain takes `host` (its manifest requires it); a `domain` key was ignored.
+        inputMap: { host: "$input.domain" },
       },
       {
         capabilitySlug: "email-deliverability-check",
@@ -844,7 +866,7 @@ export const SOLUTIONS: SolutionDef[] = [
     description:
       "Classify your AI system's risk level under the EU AI Act. Risk classification, obligations, and supervisory authority.",
     longDescription:
-      "Analyzes your AI system description against EU AI Act risk categories, identifies matched articles and specific obligations, looks up the relevant national supervisory authority, and checks for prior enforcement actions in your sector. Use before deploying any AI system in the EU.",
+      "Analyzes your AI system description against EU AI Act risk categories, identifies matched articles and specific obligations, and looks up the relevant national supervisory authority. Use before deploying any AI system in the EU.",
     agentDescription:
       "EU AI Act classification, is my AI system high risk, AI compliance check, what are my AI Act obligations, EU AI regulation check, AI risk assessment Europe",
     category: "legal-regulatory",
@@ -868,7 +890,6 @@ export const SOLUTIONS: SolutionDef[] = [
           type: "string",
           description: "ISO 3166-1 alpha-2 country code",
         },
-        company: { type: "string" },
       },
       required: ["description", "deployment_country"],
     },
@@ -876,7 +897,6 @@ export const SOLUTIONS: SolutionDef[] = [
       description:
         "AI system that triages patient symptoms and recommends urgency level for GP appointments",
       deployment_country: "SE",
-      company: "Kry",
     },
     exampleOutput: {
       risk_level: "high",
@@ -887,7 +907,6 @@ export const SOLUTIONS: SolutionDef[] = [
         "Data governance",
       ],
       supervisory_authority: { name: "IMY", country: "SE" },
-      prior_enforcement: [],
     },
     steps: [
       {
@@ -905,13 +924,6 @@ export const SOLUTIONS: SolutionDef[] = [
         canParallel: true,
         parallelGroup: 1,
         inputMap: { country_code: "$input.deployment_country" },
-      },
-      {
-        capabilitySlug: "gdpr-fine-lookup",
-        stepOrder: 3,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { company: "$input.company" },
       },
     ],
   },
@@ -1398,9 +1410,9 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Company Intelligence for SDR",
     marketingName: "Company Intelligence for SDR Agents",
     description:
-      "Everything your SDR agent needs to decide whether to pursue a company: filing events, news sentiment, officers, tech stack, email patterns, social presence, domain age, and hiring signals. One call, 9 steps.",
+      "Everything your SDR agent needs to decide whether to pursue a company: filing events, news sentiment, tech stack, email patterns, social presence, domain age, and hiring signals. One call, 8 steps.",
     longDescription:
-      "The complete company research package for AI SDR agents. Given a company name and domain, returns: recent filing events (SEC/Companies House), news sentiment from global media, company officers and directors from public records, technology stack detection, email pattern discovery, social media presence across 11 platforms, domain registration age and registrar (WHOIS, for domains under common TLDs), and hiring activity from job boards. Replaces the manual process of querying 9+ APIs separately.",
+      "The complete company research package for AI SDR agents. Given a company name and domain, returns: recent filing events (SEC/Companies House), news sentiment from global media, technology stack detection, email pattern discovery, social media presence across 11 platforms, domain registration age and registrar (WHOIS, for domains under common TLDs), and hiring activity from job boards. Replaces the manual process of querying 8+ APIs separately.",
     agentDescription:
       "research this company for outreach, SDR company intelligence, should I pursue this company, company research for sales, prospect company analysis, pre-outreach research, is this company worth targeting",
     category: "sales-outreach",
@@ -1438,7 +1450,6 @@ export const SOLUTIONS: SolutionDef[] = [
       filing_events: [{ date: "2026-03-15", type: "financial_results" }],
       news: { articles: 5, sentiment: "positive" },
       tech_stack: ["Next.js", "Nginx", "Google Analytics"],
-      officers: [{ name: "John Collison", role: "President" }],
       email_pattern: "first.last@stripe.com",
     },
     steps: [
@@ -1457,31 +1468,24 @@ export const SOLUTIONS: SolutionDef[] = [
         parallelGroup: 1,
         inputMap: { company_name: "$input.company_name", timespan: "14d" },
       },
-      {
-        capabilitySlug: "officer-search",
-        stepOrder: 3,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { company_name: "$input.company_name", country: "$input.country" },
-      },
       // Parallel group 2: Domain-based signals (need domain input)
       {
         capabilitySlug: "tech-stack-detect",
-        stepOrder: 4,
+        stepOrder: 3,
         canParallel: true,
         parallelGroup: 2,
         inputMap: { domain: "$input.domain" },
       },
       {
         capabilitySlug: "email-pattern-discover",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 2,
         inputMap: { domain: "$input.domain" },
       },
       {
         capabilitySlug: "domain-reputation",
-        stepOrder: 6,
+        stepOrder: 5,
         canParallel: true,
         parallelGroup: 2,
         inputMap: { domain: "$input.domain" },
@@ -1489,21 +1493,21 @@ export const SOLUTIONS: SolutionDef[] = [
       // Parallel group 3: Hiring + social + domain age
       {
         capabilitySlug: "job-board-search",
-        stepOrder: 7,
+        stepOrder: 6,
         canParallel: true,
         parallelGroup: 3,
         inputMap: { query: "$input.company_name" },
       },
       {
         capabilitySlug: "social-profile-check",
-        stepOrder: 8,
+        stepOrder: 7,
         canParallel: true,
         parallelGroup: 3,
         inputMap: { username: "$input.company_name" },
       },
       {
         capabilitySlug: "whois-lookup",
-        stepOrder: 9,
+        stepOrder: 8,
         canParallel: true,
         parallelGroup: 3,
         inputMap: { domain: "$input.domain" },
@@ -1792,8 +1796,8 @@ export const SOLUTIONS: SolutionDef[] = [
     agentDescription:
       "process invoice, extract invoice data, verify invoice VAT IBAN, AP automation, accounts payable processing, invoice validation pipeline",
     category: "data-research",
-    priceCents: 50,
-    componentSumCents: 23,
+    priceCents: 83,
+    componentSumCents: 59,
     valueTier: "verification",
     maintenanceLevel: "low",
     geography: "eu-global",
@@ -1803,13 +1807,13 @@ export const SOLUTIONS: SolutionDef[] = [
     inputSchema: {
       type: "object",
       properties: {
-        text: { type: "string", description: "Invoice text or OCR output" },
+        url: { type: "string", description: "URL of the invoice image or PDF to extract" },
         target_currency: { type: "string", description: "Convert amounts to this currency (optional)" },
       },
-      required: ["text"],
+      required: ["url"],
     },
     exampleInput: {
-      text: "Invoice #2024-001\nFrom: Acme Ltd, VAT: GB123456789\nIBAN: GB82WEST12345698765432\nTotal: €1,250.00",
+      url: "https://example.com/invoices/2024-001.pdf",
       target_currency: "SEK",
     },
     exampleOutput: {
@@ -1824,7 +1828,7 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: false,
         parallelGroup: null,
-        inputMap: { text: "$input.text" },
+        inputMap: { url: "$input.url" },
       },
       {
         capabilitySlug: "vat-validate",
@@ -1859,7 +1863,7 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Vendor Onboarding Check",
     marketingName: "Vendor Onboarding Check",
     description:
-      "Everything a procurement agent needs to onboard a new vendor: company verification, VAT validation, bank account verification, sanctions screening, and address validation. One call replaces a 45-minute manual check.",
+      "Everything a procurement agent needs to onboard a new Swedish vendor: company verification, VAT validation, bank account verification, sanctions screening, and address validation. One call replaces a 45-minute manual check.",
     longDescription:
       "Runs five verification steps: (1) fetches company registry data, (2-5) validates VAT number, verifies IBAN, screens against sanctions lists, and validates the vendor address — all in parallel after the initial company lookup.",
     agentDescription:
@@ -1869,7 +1873,7 @@ export const SOLUTIONS: SolutionDef[] = [
     componentSumCents: 104,
     valueTier: "compliance",
     maintenanceLevel: "low",
-    geography: "eu-global",
+    geography: "nordic",
     targetAudience: "Procurement teams, vendor management, supply chain compliance",
     transparencyTag: "mixed",
     extendsWith: ["beneficial-ownership-lookup", "insolvency-check", "domain-age-check"],
@@ -1877,14 +1881,14 @@ export const SOLUTIONS: SolutionDef[] = [
       type: "object",
       properties: {
         company_name: { type: "string", description: "Vendor company name" },
-        country_code: { type: "string", description: "Vendor country code" },
+        org_number: { type: "string", description: "Vendor Swedish organization number (e.g. 556012-5790)" },
         vat_number: { type: "string", description: "Vendor VAT number (optional)" },
         iban: { type: "string", description: "Vendor bank IBAN (optional)" },
         address: { type: "string", description: "Vendor address (optional)" },
       },
-      required: ["company_name", "country_code"],
+      required: ["company_name", "org_number"],
     },
-    exampleInput: { company_name: "Volvo AB", country_code: "SE", vat_number: "SE556012573201", iban: "SE3550000000054910000003" },
+    exampleInput: { company_name: "Volvo AB", org_number: "556012-5790", vat_number: "SE556012579001", iban: "SE3550000000054910000003" },
     exampleOutput: {
       company: { name: "Volvo AB", status: "active" },
       vat_valid: true,
@@ -1898,7 +1902,7 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: false,
         parallelGroup: null,
-        inputMap: { org_number: "$input.company_name" },
+        inputMap: { org_number: "$input.org_number" },
       },
       {
         capabilitySlug: "vat-validate",
@@ -2254,11 +2258,11 @@ export const SOLUTIONS: SolutionDef[] = [
     slug: "web3-counterparty-dd",
     name: "Web3 Counterparty Due Diligence",
     marketingName: "Web3 Counterparty Due Diligence",
-    description: "Full compliance check on a wallet address before transacting. Combines on-chain risk scoring with off-chain entity compliance — wallet risk, wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan.",
+    description: "Full compliance check on a wallet address before transacting. Combines on-chain wallet checks with off-chain entity compliance — wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan.",
     agentDescription: "web3 counterparty due diligence, wallet kyc, wallet compliance check, defi counterparty risk, on-chain aml, wallet sanctions check, crypto counterparty screening",
     category: "web3",
-    priceCents: 15,
-    componentSumCents: 12,
+    priceCents: 86,
+    componentSumCents: 49,
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: "global",
@@ -2276,12 +2280,11 @@ export const SOLUTIONS: SolutionDef[] = [
     },
     exampleInput: { wallet_address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", entity_name: "Vitalik Buterin", chain_id: "1" },
     steps: [
-      { capabilitySlug: "wallet-risk-score", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "wallet-age-check", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "ens-reverse-lookup", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address" } },
-      { capabilitySlug: "sanctions-check", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
-      { capabilitySlug: "pep-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
-      { capabilitySlug: "adverse-media-check", stepOrder: 6, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
+      { capabilitySlug: "wallet-age-check", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
+      { capabilitySlug: "ens-reverse-lookup", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address" } },
+      { capabilitySlug: "sanctions-check", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
+      { capabilitySlug: "pep-check", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
+      { capabilitySlug: "adverse-media-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { name: "$input.entity_name" } },
     ],
   },
   {
@@ -2388,8 +2391,8 @@ export const SOLUTIONS: SolutionDef[] = [
     description: "Full health snapshot of any DeFi protocol. TVL, fee revenue, stablecoin exposure, plus infrastructure trust assessment. Answers: is this protocol real AND healthy?",
     agentDescription: "protocol health check, defi protocol analysis, tvl check, protocol revenue, is this protocol healthy, defi due diligence, yield farming research",
     category: "web3",
-    priceCents: 8,
-    componentSumCents: 8,
+    priceCents: 18,
+    componentSumCents: 14,
     valueTier: "data-lookup",
     maintenanceLevel: "low",
     geography: "global",
@@ -2452,11 +2455,11 @@ export const SOLUTIONS: SolutionDef[] = [
     slug: "web3-wallet-snapshot",
     name: "Web3 Wallet Portfolio Snapshot",
     marketingName: "Web3 Wallet Portfolio Snapshot",
-    description: "Understand any wallet before acting. Balance, recent transactions, age, ENS identity, and current market prices — the quickest way to size up a wallet.",
+    description: "Understand any wallet before acting. Balance, recent transactions, age and ENS identity — the quickest way to size up a wallet.",
     agentDescription: "wallet snapshot, wallet portfolio, wallet analysis, wallet balance check, wallet history, wallet identity, wallet age check",
     category: "web3",
-    priceCents: 5,
-    componentSumCents: 5,
+    priceCents: 10,
+    componentSumCents: 8,
     valueTier: "data-lookup",
     maintenanceLevel: "low",
     geography: "global",
@@ -2477,7 +2480,6 @@ export const SOLUTIONS: SolutionDef[] = [
       { capabilitySlug: "wallet-transactions-lookup", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id", limit: "10" } },
       { capabilitySlug: "wallet-age-check", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
       { capabilitySlug: "ens-reverse-lookup", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address" } },
-      { capabilitySlug: "crypto-price", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { coin: "ethereum" } },
     ],
   },
   {
@@ -2487,8 +2489,8 @@ export const SOLUTIONS: SolutionDef[] = [
     description: "Before interacting with a crypto service provider, verify they're licensed under EU MiCA regulation. Checks the ESMA register of authorized CASPs, the non-compliant entity list, sanctions status, and domain reputation.",
     agentDescription: "vasp compliance, mica check, casp verification, crypto exchange license check, eu crypto regulation, vasp authorization, exchange compliance",
     category: "web3",
-    priceCents: 10,
-    componentSumCents: 8,
+    priceCents: 51,
+    componentSumCents: 29,
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: "eu",
@@ -2515,7 +2517,7 @@ export const SOLUTIONS: SolutionDef[] = [
     slug: "web3-wallet-identity",
     name: "Web3 Wallet Identity Resolution",
     marketingName: "Web3 Wallet Identity Resolution",
-    description: "Given a wallet address, discover everything knowable about the entity behind it. Starts with ENS reverse lookup to find a human-readable name, then assesses risk, age, and holdings. The entry point to the full compliance pipeline.",
+    description: "Given a wallet address, discover everything knowable about the entity behind it. Starts with ENS reverse lookup to find a human-readable name, then assesses age and holdings. The entry point to the full compliance pipeline.",
     agentDescription: "wallet identity, who owns this wallet, wallet deanonymization, wallet reputation, wallet kyc, ens lookup, wallet profiling",
     category: "web3",
     priceCents: 10,
@@ -2537,9 +2539,8 @@ export const SOLUTIONS: SolutionDef[] = [
     exampleInput: { wallet_address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", chain_id: "1" },
     steps: [
       { capabilitySlug: "ens-reverse-lookup", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address" } },
-      { capabilitySlug: "wallet-risk-score", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "wallet-age-check", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "wallet-balance-lookup", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
+      { capabilitySlug: "wallet-age-check", stepOrder: 2, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
+      { capabilitySlug: "wallet-balance-lookup", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.wallet_address", chain_id: "$input.chain_id" } },
     ],
   },
 
@@ -2571,7 +2572,7 @@ export const SOLUTIONS: SolutionDef[] = [
         huisnummer: { type: "string", description: "House number" },
         city: { type: "string", description: "Municipality name (e.g. 'Amsterdam') — used for CBS stats" },
       },
-      required: ["city"],
+      required: ["postcode", "huisnummer", "city"],
     },
     exampleInput: { postcode: "1012JS", huisnummer: "1", city: "Amsterdam" },
     exampleOutput: {
@@ -2674,7 +2675,7 @@ export const SOLUTIONS: SolutionDef[] = [
         // bundles; this bundle has no external sales, so nothing regressed.
         canParallel: true,
         parallelGroup: 2,
-        inputMap: { licenses: "$steps[0].license.spdx", use_case: "$input.use_case" },
+        inputMap: { licenses: "$steps[0].license.spdx_list", use_case: "$input.use_case" },
       },
     ],
   },
