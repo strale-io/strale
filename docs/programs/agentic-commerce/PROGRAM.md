@@ -13,9 +13,14 @@ Petter, 2026-12-21: "i would like to explore if there are opportunities for
 strale to ride on this trend. i would like to set up a very thorough research
 program to explore multiple directions to find opportunities in agentic retail
 commerce for capabilities to build and make available." The trigger was the
-Marknaden podcast episode "AI-agenter som shoppar: Vad står på spel?" with Erik
-Wikander, founder of Wilgot, on agents that shop, the open standards emerging for
-it and the new demands on companies that sell online.
+Marknaden podcast episode "AI-agenter som shoppar: Vad står på spel?" (December
+2026) with Erik Wikander of Wilgot, on agents that shop, the open standards
+emerging for it and the new demands on companies that sell online (episode page,
+read 2026-12-21:
+https://www.borskollen.se/podcasts/marknaden/ai-agenter-som-shoppar-vad-star-pa-spel-med-erik-wikander-pa-fran-wilgot-ai).
+That page's summary is AI-written; its claims are leads for L6 to verify, not
+facts. The episode mentions an open standard for agentic commerce started at
+MIT; L1 must identify it from a primary source or report that it could not.
 
 This program is research. It creates no authority, commits no spend and builds
 nothing. Its output is evidence in `docs/research/` and a ranked shortlist of
@@ -38,11 +43,12 @@ Read [tracks.yaml](tracks.yaml). T1 runs six research lanes in parallel, each
 in its own child session and its own pull request, each ending in one
 `docs/research/2026-12-21-agentic-commerce-<lane>.md` file. T2, the synthesis,
 starts when all six have merged. T3, cheap validation of the top candidates,
-starts after Petter has seen T2.
+waits for Petter to pick which candidates to test from the T2 shortlist; that
+choice is recorded in a handoff or decision cited in tracks.yaml.
 
 | Lane (T1) | What it answers |
 |---|---|
-| L1 standards | What the emerging standards (agent checkout, agent payments, product feeds, agent identity, the MIT-linked open standard) require of merchants and of agents, and which of those requirements a tool can check or supply. |
+| L1 standards | What the emerging standards (agent checkout, agent payments, product feeds, agent identity, and the open standard the episode says was started at MIT) require of merchants and of agents, and which of those requirements a tool can check or supply. |
 | L2 rules | What laws and rules (EU and Sweden first, then UK and US) put on companies selling to or through agents, as concrete checkable obligations. |
 | L3 merchant | What merchants must do to be found and bought from by agents, who sells them help today, at what price, and which parts are a per-call tool or a monitor. |
 | L4 buyer-agent | What a shopping agent needs to know at the moment of choice (is this shop real, what does it cost landed, can it be returned, is the product safe) and which of that Strale can answer. |
@@ -52,7 +58,7 @@ starts after Petter has seen T2.
 | Track | What it does |
 |---|---|
 | T2 synthesis | Ranks every candidate from L1 to L6 on one scorecard and proposes a shortlist, bundles, monitors and cheap tests. |
-| T3 validation | Cheap tests of the top candidates, after Petter has seen T2. |
+| T3 validation | Cheap tests of the candidates Petter picks from the T2 shortlist. |
 
 ## Rules for every lane
 
@@ -66,11 +72,22 @@ starts after Petter has seen T2.
 - Read only: no sign-ups, no emails, no forms, no posts, no paid tools, no
   contact with anyone.
 - Every capability idea names its data source and its lane under
-  DEC-20261023-A (never / allowed with checks / preferred). Ideas in the never
-  lane (scraping aggregators, getting round blocks, harvesting personal data)
-  are listed as rejected with the reason, not proposed.
-- No idea may use Strale's own transaction evidence for outreach
-  (DEC-20260815-A).
+  DEC-20261023-A (never / allowed with checks / preferred; full conditions in
+  `docs/strategy/2026-10-23-data-access-risk-rule-proposal.md`). Ideas in the
+  never lane are listed as rejected with the reason, not proposed. The never
+  lane is: logins or fake accounts; getting around blocks; harvesting people
+  data for resale (AML/KYB screening excepted); platforms litigating against
+  access like Strale's; commercial aggregators, even per call; resale against
+  vendor terms; media as content. Retail has live platform-versus-agent
+  disputes, so each lane checks the litigation item for every target it names.
+- Customer-data boundary (DEC-20260815-A): no outreach derived from Strale's
+  transaction evidence; Strale's own telemetry may give anonymous product
+  insight only; named prospects come only from public research or from
+  customers who registered; a payment is not a relationship.
+- A compliance-specific product idea (L2, L5) stays behind the
+  customer-discovery gate of DEC-20260812-A (affirmed by DEC-20261023-B). A
+  data service Strale would build itself must meet the engineering bar of
+  DEC-20260428-B. Lanes name which ideas these apply to.
 - Each lane ends with an "Opportunities for Strale" table: the tool or monitor,
   who calls it, the job it does, the data source and its lane, build size
   (S/M/L), the price that would fit, demand evidence, who already offers it,

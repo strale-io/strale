@@ -20,18 +20,19 @@ tracks:
     gate: none
     depends_on: [T1]
     owner: session
-    next_action: "Starts when T1 is done. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/2026-12-21-agentic-commerce-synthesis.md and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
+    next_action: "Starts when T1 is done. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/<date>-agentic-commerce-synthesis.md (the date it is written) and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
-      - "The synthesis is merged and Petter has seen the shortlist."
+      - "The synthesis is merged and the shortlist has been sent to Petter with the question of which candidates to test."
     evidence: []
   - id: T3
     title: "T3: Cheap validation of the top candidates"
-    status: queued
+    status: founder_gated
+    blocker: "Petter picks which T2 shortlist candidates to test; cite the handoff or decision that records his choice before starting."
     gate: none
     depends_on: [T2]
     owner: session
-    next_action: "After Petter has seen T2: run the cheap tests T2 proposes, inside existing authority (no spend beyond the envelope, no public claims, no outreach without Petter)."
+    next_action: "Once Petter has picked from the T2 shortlist: run the cheap tests T2 proposes, inside existing authority (no spend beyond the envelope, no public claims, no outreach without Petter)."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
       - "Each top candidate has a test result and a build, drop or wait recommendation."
