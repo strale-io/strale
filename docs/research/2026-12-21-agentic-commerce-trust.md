@@ -200,6 +200,10 @@ This lane overlaps with L3 (merchant), L4 (buyer agent) and L6 (market) on the m
 
 **Provenance.** The Börskollen episode summary was AI-written and is treated as a lead only; no finding above relies on it alone.
 
+## Pricing note (master clarification, applied 2026-12-21)
+
+The €0.02 to €1.00 band was not a filter, and no idea was shrunk to fit it. Prices above €1.00 are **above current band (founder decision)**: the top of the operator check range (up to €1.50) and the merchant trust bundle (up to €1.50). Internal comparables from the live catalogue (2026-12-21): `vendor-onboard` €1.50, `vendor-risk-assess` €1.80, `kyb-essentials-*` €1.50, `kyb-complete-*` €2.50. Suggested: operator check €1.50 and bundle €1.50 to €2.50 when it adds the sanctions and company parts, because it replaces several €0.02 to €0.20 calls and sits at the existing KYB price points. A monthly monitor bundle could be priced per run (€0.25) or as a capped monthly spend. External market comparables for agent-vetting prices were not found in this research: **unknown**, and a cheap test is open question 4.
+
 ## Reviewer notes applied (2026-12-21)
 
 - Lane guards added after independent review: any single page fetch (merchant bundle, monitor, signature-directory fetch) honours robots.txt, uses an honest user agent and stops at blocks; the operator check returns registry data as published and builds no profile of a sole trader; the wallet check is screening only, with no resale or profiling of individuals' wallets.
