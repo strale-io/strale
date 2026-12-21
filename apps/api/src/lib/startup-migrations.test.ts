@@ -1553,6 +1553,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0164_x402IntentChainCheck",
       "runMigration0166_aiSpendDaily",
       "runMigration0167_narrowDataSourceLabels",
+      "runMigration0169_publishComplianceTexts",
     ]);
   });
 });
@@ -2493,7 +2494,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(167);
+    expect(Math.max(...numbers)).toBe(169);
   });
 });
 

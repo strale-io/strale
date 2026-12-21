@@ -132,13 +132,13 @@ output_schema:
       type: string
     source:
       type: string
+      enum:
+        - dilisense
+        - serper
     unresolved_source_links:
       type: integer
     link_resolution_attempted:
       type: boolean
-      enum:
-        - dilisense
-        - serper
     fallback_reason:
       type:
         - string
