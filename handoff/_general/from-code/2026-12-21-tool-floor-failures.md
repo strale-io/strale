@@ -10,7 +10,8 @@ Intent: Diagnose and fix the four algorithmic tools that fell below the 85% corr
 - eurostat-data, entity-resolve: same frozen-assertion family, inferred from the 2026-10-30 handoff. NOT verified, since their failure reasons are not public and I have no DB access. Both are non-visible, validating.
 
 ## Evidence
-- archive/receipts/2026-12-21-test-run-tool-floor-failures.json
+- archive/receipts/2026-12-21-test-run-tool-floor-failures.json (first run)
+- archive/receipts/2026-12-21-test-run-tool-floor-failures-round2.json (after review: timestamp-by-value branch removed)
 - Fail before, pass after: 4 new tests failed on unfixed source, all pass on fixed.
 
 ## Not verified

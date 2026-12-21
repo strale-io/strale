@@ -92,8 +92,9 @@ export function isCheckEnforced(
 
 /**
  * Whether a stored `equals` expectation froze a value the vendor or the clock
- * changes: a clock-stamp field (`as_of`, `accessed_at`, `updated`, ...), a full
- * ISO timestamp, or a vendor release stamp such as `2026-10-21.0`. Early
+ * changes: a clock-stamp field (`as_of`, `accessed_at`, `updated`, ...) or a vendor
+ * release stamp such as `2026-10-21.0`. A timestamp-shaped value on any other
+ * field is NOT matched: fixed certificate dates are legitimate assertions. Early
  * discovery runs stored such values as `equals`, and they failed the day the
  * value moved (places-search `overture_release`, eurostat-data and
  * entity-resolve `as_of`). The runner holds these to presence instead. A bare
@@ -106,7 +107,7 @@ export function isFrozenClockValue(field: string, expected: unknown): boolean {
     return true;
   }
   if (typeof expected !== "string") return false;
-  return /^\d{4}-\d{2}-\d{2}\.\d+$/.test(expected) || /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(expected);
+  return /^\d{4}-\d{2}-\d{2}\.\d+$/.test(expected);
 }
 
 /** The runner's evaluation of one known-answer check against an output. */

@@ -90,6 +90,11 @@ describe("runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)", ()
     }
   });
 
+  it("still enforces a fixed ISO timestamp on a non-clock field (certificate dates)", () => {
+    const check = { field: "registration_date", operator: "equals", value: "2018-03-15T14:26:04.877" } as const;
+    expect(runKnownAnswerCheck(check, { registration_date: "2019-01-01T00:00:00" }).passed).toBe(false);
+  });
+
   it("still enforces equals on ordinary fields, plain dates included", () => {
     expect(runKnownAnswerCheck({ field: "status", operator: "equals", value: "active" }, { status: "closed" }).passed).toBe(false);
     expect(runKnownAnswerCheck({ field: "date", operator: "equals", value: "2024-03-01" }, { date: "2024-03-02" }).passed).toBe(false);
