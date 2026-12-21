@@ -126,3 +126,11 @@ describe("delivery", () => {
     expect(msg).not.toMatch(/WARNING|CRITICAL/);
   });
 });
+
+describe("normalizeErrorSignature — SDK errors that open with a bare status", () => {
+  it("lifts the status from `400 {...}` instead of collapsing to a bare #", () => {
+    const out = normalizeErrorSignature('400 {"type":"error","error":{"message":"anything"}}');
+    expect(out).toContain("[HTTP 400]");
+    expect(out).not.toContain("anything");
+  });
+});
