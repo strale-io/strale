@@ -4,89 +4,34 @@ program_status: active
 updated: 2026-12-21
 tracks:
   - id: T1
-    title: "T1: Standards and protocols for agent shopping"
+    title: "T1: Six research lanes in parallel (L1 to L6)"
     status: active
     gate: none
     depends_on: []
     owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-standards). Output: docs/research/2026-12-21-agentic-commerce-standards.md, per the lane rules in PROGRAM.md."
+    next_action: "Lanes L1 standards, L2 rules, L3 merchant, L4 buyer-agent, L5 trust, L6 market run in parallel child sessions, each on branch claude/agentic-commerce-<lane> with one docs/research/2026-12-21-agentic-commerce-<lane>.md file, per the lane rules in PROGRAM.md. The master session reviews and merges each lane's PR."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
+      - "All six lane research files are merged, each with research:check passing and an independent source spot-check."
     evidence: []
   - id: T2
-    title: "T2: Rules and obligations for selling to and through agents"
-    status: active
-    gate: none
-    depends_on: []
-    owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-rules). Output: docs/research/2026-12-21-agentic-commerce-rules.md, per the lane rules in PROGRAM.md."
-    resume_file: docs/programs/agentic-commerce/PROGRAM.md
-    exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
-    evidence: []
-  - id: T3
-    title: "T3: The merchant side - getting found and bought from by agents"
-    status: active
-    gate: none
-    depends_on: []
-    owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-merchant). Output: docs/research/2026-12-21-agentic-commerce-merchant.md, per the lane rules in PROGRAM.md."
-    resume_file: docs/programs/agentic-commerce/PROGRAM.md
-    exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
-    evidence: []
-  - id: T4
-    title: "T4: The shopping-agent side - what an agent needs at the moment of choice"
-    status: active
-    gate: none
-    depends_on: []
-    owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-buyer-agent). Output: docs/research/2026-12-21-agentic-commerce-buyer-agent.md, per the lane rules in PROGRAM.md."
-    resume_file: docs/programs/agentic-commerce/PROGRAM.md
-    exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
-    evidence: []
-  - id: T5
-    title: "T5: Payments, agent identity and trust"
-    status: active
-    gate: none
-    depends_on: []
-    owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-trust). Output: docs/research/2026-12-21-agentic-commerce-trust.md, per the lane rules in PROGRAM.md."
-    resume_file: docs/programs/agentic-commerce/PROGRAM.md
-    exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
-    evidence: []
-  - id: T6
-    title: "T6: Market, demand and competitors"
-    status: active
-    gate: none
-    depends_on: []
-    owner: session
-    next_action: "Research lane in a child session (branch claude/agentic-commerce-market). Output: docs/research/2026-12-21-agentic-commerce-market.md, per the lane rules in PROGRAM.md."
-    resume_file: docs/programs/agentic-commerce/PROGRAM.md
-    exit:
-      - "The research file is merged with research:check passing and an independent source spot-check."
-    evidence: []
-  - id: T7
-    title: "T7: Synthesis - one scorecard, a ranked shortlist and cheap tests"
+    title: "T2: Synthesis - one scorecard, a ranked shortlist and cheap tests"
     status: queued
     gate: none
-    depends_on: [T1, T2, T3, T4, T5, T6]
+    depends_on: [T1]
     owner: session
-    next_action: "Starts when T1 to T6 have merged. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/2026-12-21-agentic-commerce-synthesis.md and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
+    next_action: "Starts when T1 is done. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/2026-12-21-agentic-commerce-synthesis.md and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
       - "The synthesis is merged and Petter has seen the shortlist."
     evidence: []
-  - id: T8
-    title: "T8: Cheap validation of the top candidates"
+  - id: T3
+    title: "T3: Cheap validation of the top candidates"
     status: queued
     gate: none
-    depends_on: [T7]
+    depends_on: [T2]
     owner: session
-    next_action: "After Petter has seen T7: run the cheap tests T7 proposes, inside existing authority (no spend beyond the envelope, no public claims, no outreach without Petter)."
+    next_action: "After Petter has seen T2: run the cheap tests T2 proposes, inside existing authority (no spend beyond the envelope, no public claims, no outreach without Petter)."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
       - "Each top candidate has a test result and a build, drop or wait recommendation."

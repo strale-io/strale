@@ -34,22 +34,25 @@ recurring monitor (DEC-20261220-B), from data Strale may lawfully use
 
 ## Resume here
 
-Read [tracks.yaml](tracks.yaml). T1 to T6 are research lanes that run in
-parallel, each in its own child session and its own pull request, each ending in
-one `docs/research/2026-12-21-agentic-commerce-<topic>.md` file. T7, the
-synthesis, starts when all six have merged. T8, cheap validation of the top
-candidates, starts after Petter has seen T7.
+Read [tracks.yaml](tracks.yaml). T1 runs six research lanes in parallel, each
+in its own child session and its own pull request, each ending in one
+`docs/research/2026-12-21-agentic-commerce-<lane>.md` file. T2, the synthesis,
+starts when all six have merged. T3, cheap validation of the top candidates,
+starts after Petter has seen T2.
 
-| Track | Lane | What it answers |
-|---|---|---|
-| T1 | Standards and protocols | What the emerging standards (agent checkout, agent payments, product feeds, agent identity, the MIT-linked open standard) require of merchants and of agents, and which of those requirements a tool can check or supply. |
-| T2 | Rules and obligations | What laws and rules (EU and Sweden first, then UK and US) put on companies selling to or through agents, as concrete checkable obligations. |
-| T3 | The merchant side | What merchants must do to be found and bought from by agents, who sells them help today, at what price, and which parts are a per-call tool or a monitor. |
-| T4 | The shopping-agent side | What a shopping agent needs to know at the moment of choice (is this shop real, what does it cost landed, can it be returned, is the product safe) and which of that Strale can answer. |
-| T5 | Payments, identity and trust | Agent identity, mandates, fraud and chargebacks, x402 in retail, and the verification jobs that sit between agent, merchant and payment network. |
-| T6 | Market, demand and competitors | Adoption and demand evidence, who pays for tools, the Nordic scene (Wilgot and others), and who already sells tools to shopping agents. |
-| T7 | Synthesis | Ranks every candidate from T1 to T6 on one scorecard and proposes a shortlist, bundles, monitors and cheap tests. |
-| T8 | Validation | Cheap tests of the top candidates, after Petter has seen T7. |
+| Lane (T1) | What it answers |
+|---|---|
+| L1 standards | What the emerging standards (agent checkout, agent payments, product feeds, agent identity, the MIT-linked open standard) require of merchants and of agents, and which of those requirements a tool can check or supply. |
+| L2 rules | What laws and rules (EU and Sweden first, then UK and US) put on companies selling to or through agents, as concrete checkable obligations. |
+| L3 merchant | What merchants must do to be found and bought from by agents, who sells them help today, at what price, and which parts are a per-call tool or a monitor. |
+| L4 buyer-agent | What a shopping agent needs to know at the moment of choice (is this shop real, what does it cost landed, can it be returned, is the product safe) and which of that Strale can answer. |
+| L5 trust | Agent identity, mandates, fraud and chargebacks, x402 in retail, and the verification jobs that sit between agent, merchant and payment network. |
+| L6 market | Adoption and demand evidence, who pays for tools, the Nordic scene (Wilgot and others), and who already sells tools to shopping agents. |
+
+| Track | What it does |
+|---|---|
+| T2 synthesis | Ranks every candidate from L1 to L6 on one scorecard and proposes a shortlist, bundles, monitors and cheap tests. |
+| T3 validation | Cheap tests of the top candidates, after Petter has seen T2. |
 
 ## Rules for every lane
 
@@ -75,4 +78,4 @@ candidates, starts after Petter has seen T7.
   /v1/solutions) already covers part of it.
 - One research file per lane, front matter per
   `docs/research/research.schema.json`, `npm run research:check` passing.
-  Ideas stay in the research file; T7 alone writes to docs/company/IDEAS.md.
+  Ideas stay in the research file; T2 alone writes to docs/company/IDEAS.md.
