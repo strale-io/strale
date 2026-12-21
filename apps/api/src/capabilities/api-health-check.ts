@@ -1,5 +1,7 @@
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { UrlValidationError } from "../lib/url-validator.js";
+import { ssrfBlocked } from "../lib/upstream-result.js";
 import { safeFetch, type SafeFetchOptions } from "../lib/safe-fetch.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
@@ -16,7 +18,15 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   const body = input.body;
   const expectedStatus = (input.expected_status as number) ?? undefined;
   const expectedSchema = (input.expected_schema as Record<string, unknown>) ?? undefined;
-  const timeout = Math.min((input.timeout as number) ?? 10000, 30000);
+  const timeoutRaw = input.timeout ?? 10000;
+  if (typeof timeoutRaw !== "number" || !Number.isFinite(timeoutRaw) || timeoutRaw < 100 || timeoutRaw > 30000) {
+    throw inputRefusal(
+      "'timeout' must be a number of milliseconds between 100 and 30000.",
+      "timeout",
+      "Send timeout as milliseconds between 100 and 30000, or omit it for 10000.",
+    );
+  }
+  const timeout = timeoutRaw;
 
   const fullUrl = url.startsWith("http") ? url : `https://${url}`;
 
@@ -84,6 +94,9 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     }
   } catch (err) {
     if (isCapabilityRefusal(err)) throw err;
+    // An SSRF/URL refusal is a bad input, not an unhealthy endpoint: throw so
+    // it is never a billed is_healthy:false (failure-billing audit, 2026-12-21).
+    if (err instanceof UrlValidationError || ssrfBlocked(err)) throw err;
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {
       output: {

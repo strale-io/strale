@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readStringArray } from "../lib/capability-input.js";
+import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 
 /**
  * Country economic indicators — World Bank Indicators (WDI) API. Official,
@@ -60,16 +61,33 @@ async function fetchIndicator(
   }
 
   const url = `${WB_API}/country/${encodeURIComponent(countryCode)}/indicator/${indicatorCode}?${params.toString()}`;
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!response.ok) {
-    return { value: null, year: null, unavailable_reason: `HTTP ${response.status}` };
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(10000),
+    });
+  } catch (err) {
+    throw fetchUnavailable("World Bank API", err);
   }
 
-  const data = (await response.json()) as any;
+  // Only a 400/404 can be about the caller's country or indicator. Any other
+  // non-OK status (5xx, 429, 401/403) is the World Bank failing, and must not
+  // be reported later as "verify the ISO country code" (failure-billing audit,
+  // 2026-12-21): it throws, so the call is not billed.
+  if (!response.ok) {
+    if (response.status === 400 || response.status === 404) {
+      return { value: null, year: null, unavailable_reason: `HTTP ${response.status}` };
+    }
+    throw httpUnavailable("World Bank API", response.status);
+  }
+
+  let data: any;
+  try {
+    data = await response.json();
+  } catch (err) {
+    throw fetchUnavailable("World Bank API", err);
+  }
 
   // World Bank returns a single-element array with a `message` on invalid
   // country/indicator combinations, and a two-element [meta, values] array
