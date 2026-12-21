@@ -11,12 +11,13 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 60 (58 topics with a current answer, 1 historical).
+Total files: 61 (59 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
+| agent-verticals-procurement | [2026-12-21-agent-verticals-procurement.md](2026-12-21-agent-verticals-procurement.md) | Which checkable facts and recurring jobs in business purchasing, supplier onboarding and accounts payable would AI agents pay Strale for per call, and which Strale tools, bundles or monitors fit? | 2026-12-21 | 0 |
 | agent-verticals-screen | [2026-12-21-agent-verticals-screen.md](2026-12-21-agent-verticals-screen.md) | Outside online shopping, which sectors show AI agents acting or paying for someone now, which of them need facts Strale can lawfully supply per call or as a paid monitor, and which three or four deserve a deep dive? | 2026-12-21 | 0 |
 | agentic-commerce-buyer-agent | [2026-12-21-agentic-commerce-buyer-agent.md](2026-12-21-agentic-commerce-buyer-agent.md) | When an AI agent shops for someone, what must it check before paying, and which of those checks would it pay a Strale tool for per call? | 2026-12-21 | 0 |
 | agentic-commerce-market | [2026-12-21-agentic-commerce-market.md](2026-12-21-agentic-commerce-market.md) | How big and how real is agentic retail commerce in December 2026, who are the players and who already sells tools into it, and where is there room for a small per-call tool library like Strale? | 2026-12-21 | 0 |
