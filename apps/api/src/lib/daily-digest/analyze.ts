@@ -31,6 +31,23 @@ const FALLBACK: DigestAnalysis = {
   bottleneck: null,
 };
 
+/**
+ * Signup addresses are personal data and the prompt goes to a third-party
+ * processor: send domains and counts only ("2 gmail.com, 1 acme.se"), never the
+ * local part.
+ */
+export function signupDomainSummary(emails: readonly string[]): string {
+  const counts = new Map<string, number>();
+  for (const e of emails) {
+    const at = e.lastIndexOf("@");
+    const domain = at >= 0 ? e.slice(at + 1).toLowerCase().replace(/[^a-z0-9.-]/g, "") : "";
+    const key = domain || "unknown";
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  if (counts.size === 0) return "";
+  return ` — domains: ${[...counts].map(([d, n]) => `${n} ${d}`).join(", ")}`;
+}
+
 function buildPrompt(data: DigestData): string {
   const pa = data.platformActivity;
   const ph = data.platformHealth;
@@ -49,7 +66,7 @@ CONTEXT ABOUT STRALE:
 - Website: strale.io (on Cloudflare Pages). Beacon: scan.strale.io (on Vercel). API: api.strale.io (on Railway).
 
 PLATFORM ACTIVITY (last 24h):
-- New signups: ${pa.signups.count} (delta: ${pa.signups.delta})${pa.signups.emails.length > 0 ? ` — ${pa.signups.emails.join(", ")}` : ""}
+- New signups: ${pa.signups.count} (delta: ${pa.signups.delta})${signupDomainSummary(pa.signups.emails)}
 - API calls: ${pa.apiCalls.total} (delta: ${pa.apiCalls.delta})
 - Unique active users: ${pa.uniqueUsers.count}
 - Transactions: ${pa.transactions.count}

@@ -404,3 +404,17 @@ describe("durable production-override records — the emitted query", () => {
   });
 
 });
+
+describe("digest_snapshots retention (signup addresses in old rows)", () => {
+  it("deletes past 30 days, LIMIT-paginated, with an ISO-string cutoff", async () => {
+    captured.length = 0;
+    const { DIGEST_SNAPSHOT_RETENTION_DAYS } = await import("./data-retention.js");
+    expect(DIGEST_SNAPSHOT_RETENTION_DAYS).toBe(30);
+    await cleanupOldTestData();
+    const idx = statements().findIndex((t) => /DELETE FROM digest_snapshots/.test(t));
+    expect(idx).toBeGreaterThan(-1);
+    expect(statements()[idx]).toMatch(/created_at < \$?.*::timestamptz/);
+    expect(statements()[idx]).toMatch(/LIMIT/);
+    for (const p of captured[idx]!.params) expect(p instanceof Date || Buffer.isBuffer(p)).toBe(false);
+  });
+});

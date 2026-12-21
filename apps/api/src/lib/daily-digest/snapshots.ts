@@ -25,7 +25,23 @@ export async function getYesterdaySnapshot(): Promise<Partial<Scoreboard> | null
   }
 }
 
-export async function saveSnapshot(data: DigestData): Promise<void> {
+/**
+ * What is stored for tomorrow's delta. Only the scoreboard is ever read back
+ * (getYesterdaySnapshot); the signup addresses are personal data that account
+ * closure does not reach, so they are not kept — the founder gets them in the
+ * email, the table gets counts.
+ */
+export function snapshotForStorage(data: DigestData): DigestData {
+  const signups = data.platformActivity?.signups;
+  if (!signups) return data;
+  return {
+    ...data,
+    platformActivity: { ...data.platformActivity, signups: { ...signups, emails: [], internalEmails: [] } },
+  };
+}
+
+export async function saveSnapshot(full: DigestData): Promise<void> {
+  const data = snapshotForStorage(full);
   const db = getDb();
   const today = new Date().toISOString().slice(0, 10);
 

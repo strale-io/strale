@@ -194,6 +194,34 @@ describe("chargeClaimed", () => {
     expect(patches.at(-1)).toMatchObject({ enabled: false, chargeKey: null, attemptStartedAt: null, lastStatus: "failed", lastError: "insufficient_funds" });
   });
 
+  it("forgets the saved card on a decline and detaches it at Stripe, as DELETE does (Terms)", async () => {
+    const { db, patches } = fakeDb();
+    const detach = vi.fn(async () => ({}));
+    const create = vi.fn(async () => {
+      throw Object.assign(new Error("Your card was declined."), { type: "StripeCardError", code: "card_declined", decline_code: "insufficient_funds" });
+    });
+    const stripe = { paymentIntents: { create }, paymentMethods: { detach } } as never;
+    expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
+    expect(patches.at(-1)).toMatchObject({ enabled: false, stripePaymentMethodId: null, cardBrand: null, cardLast4: null });
+    expect(detach).toHaveBeenCalledWith(CLAIM.paymentMethodId);
+  });
+
+  it("forgets the card when a settled PaymentIntent turns out not to have succeeded", async () => {
+    const { db, patches } = fakeDb();
+    const detach = vi.fn(async () => ({}));
+    await settleIntent(db, CLAIM.userId, { id: "pi_x", status: "requires_action", payment_method: "pm_seen", amount_received: 0, currency: "eur", metadata: meta } as never, { paymentMethods: { detach } } as never);
+    expect(patches.at(-1)).toMatchObject({ enabled: false, stripePaymentMethodId: null, cardLast4: null });
+    expect(detach).toHaveBeenCalledWith("pm_seen");
+  });
+
+  it("still forgets the card on our side when Stripe's detach fails", async () => {
+    const { db, patches } = fakeDb();
+    const detach = vi.fn(async () => { throw new Error("stripe down"); });
+    const stripe = { paymentIntents: { create: vi.fn(async () => ({ id: "pi_y", status: "requires_action", amount_received: 0, currency: "eur", metadata: meta })) }, paymentMethods: { detach } } as never;
+    expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
+    expect(patches.at(-1)).toMatchObject({ stripePaymentMethodId: null });
+  });
+
   it("switches auto top-up off when Stripe refuses the request itself (customer or card gone), instead of retrying forever", async () => {
     const { db, patches } = fakeDb();
     const { stripe, create } = stripeReturning(() => {

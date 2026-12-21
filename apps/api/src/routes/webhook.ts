@@ -310,7 +310,7 @@ webhookRoute.post("/stripe", async (c) => {
     const pi = event.data.object as Stripe.PaymentIntent;
     const userId = pi.metadata?.user_id;
     if (pi.metadata?.kind === AUTO_TOPUP_KIND && userId) {
-      await settleIntent(getDb(), userId, pi);
+      await settleIntent(getDb(), userId, pi, stripe);
     }
   }
 

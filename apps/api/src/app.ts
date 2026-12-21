@@ -55,7 +55,7 @@ import {
   isSolutionScopedPath,
 } from "./lib/public-ops-visibility.js";
 import { aiCatalogRoute } from "./routes/ai-catalog.js";
-import { logError } from "./lib/log.js";
+import { logError, describeError } from "./lib/log.js";
 import { skillRoute } from "./routes/skill.js";
 import { llmsTxtRoute } from "./routes/llms-txt.js";
 import { recordDiscoveryHit } from "./lib/attribution.js";
@@ -193,15 +193,17 @@ app.onError((err, c) => {
   }
   const { error_class, pg_code } = classifyError(err);
   const reqLog = (c.get("log" as any) as { error?: (...args: unknown[]) => void } | undefined);
+  // A failed drizzle query's message carries the bind values (customer data).
+  const safeDesc = describeError(err);
   const logCtx = {
     label: "unhandled",
     error_class,
     ...(pg_code ? { pg_code } : {}),
-    err_name: err.name,
-    err_message: err.message,
+    err_name: safeDesc.name,
+    err_message: safeDesc.message,
     method: c.req.method,
     path: c.req.path,
-    stack: err.stack,
+    stack: safeDesc.stack,
   };
   if (reqLog?.error) {
     reqLog.error(logCtx, "[unhandled]");
