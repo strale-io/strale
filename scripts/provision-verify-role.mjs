@@ -168,6 +168,7 @@ const EXCLUDED = [
   ["oauth_clients", "registered client identities."],
   ["oauth_grants", "which key holds which grant."],
   ["wallet_transactions", "Stripe session ids and free-text descriptions tied to a paying customer."],
+  ["ai_spend_daily", "operating spend counter with no customer data; withheld by default because nothing needs it from the verify role."],
   ["wallet_reservations", "api_key_id and user_id attribute work to a customer key, exactly as batch_orders does, plus a free-text terminal_reason."],
   ["batch_orders", "api_key_id, so it attributes work to a customer key."],
   ["test_results", "actual_output — piggyback rows are fed verbatim from real customer traffic."],

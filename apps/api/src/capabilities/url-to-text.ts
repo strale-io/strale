@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { toFetchUrl } from "../lib/target-input.js";
+import { assertNotBlockStatus } from "../lib/site-access.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { validateUrl } from "../lib/url-validator.js";
@@ -27,7 +29,7 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
   const response = await safeFetch(fullUrl, {
@@ -43,6 +45,9 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
     // Nothing below reads the body (#434). Cancel it rather than leaving
     // it to pin the keep-alive connection until GC.
     await discardBody(response, "url-to-text: non-2xx");
+    // A 401/403/407/429 is the site refusing automated access: the target's
+    // rule, not a fault of ours (and not a bad address).
+    assertNotBlockStatus(fullUrl, response.status);
     throw new Error(`HTTP ${response.status} from ${fullUrl}.`);
   }
   // A PDF or other binary body decoded as text is not a page's text, and its

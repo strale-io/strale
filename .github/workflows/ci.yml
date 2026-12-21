@@ -462,7 +462,7 @@ jobs:
       # shrink; see apps/api/scripts/check-test-typecheck.mjs.
       # CODE (tsc over apps/api test files).
       - if: needs.classify.outputs.docs_only == 'false'
-        run: node apps/api/scripts/check-test-typecheck.mjs
+        run: node scripts/ci/run-without-docs-reads.mjs node apps/api/scripts/check-test-typecheck.mjs
       - if: needs.classify.outputs.docs_only == 'false'
         run: node scripts/ci/run-without-docs-reads.mjs node --test apps/api/scripts/check-test-typecheck.test.mjs
       # Codex review follow-up (2026-08-17, same PR as the T2.1 typecheck
@@ -715,6 +715,9 @@ jobs:
       - run: npm run vendor-terms:test
       - run: npm run vendors:check
       - run: npm run vendors:test
+      # Claude routines (scheduled tasks as data): schema, no ids or account names.
+      - run: npm run routines:check
+      - run: npm run routines:test
       # Reference-data register (robustness R2): the register agrees with the
       # code's *_AS_OF constants. Never fails on elapsed time; due rows are
       # reported by weekly-drift.yml.

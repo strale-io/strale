@@ -559,6 +559,7 @@ async function maybeFireThresholdAlerts(
           `by our testing, and it is working. Repeats within ${ALERT_COOLDOWN_DAYS} days are logged\n` +
           `but not emailed.`,
         severity: threshold === 80 ? "warning" : "info",
+        busOnly: true, // our own test harness using a vendor allowance: a signal, not an email
         db, signal: scope.signal,
       },
     );

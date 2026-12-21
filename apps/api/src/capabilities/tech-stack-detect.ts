@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { assertTargetAllowed } from "./lib/tos-blocklist.js";
@@ -52,7 +53,7 @@ registerCapability("tech-stack-detect", async (input: CapabilityInput) => {
   if (!rawTarget || rawTarget.length < 3) {
     throw new Error("Provide 'url' (e.g. https://stripe.com) or 'domain' (e.g. stripe.com) to detect the technology stack.");
   }
-  const target = rawTarget.startsWith("http") ? rawTarget : `https://${rawTarget}`;
+  const target = toFetchUrl(rawTarget);
 
   // Per-source ToS policy (P1 review H1, 2026-08-12): the tos-blocklist
   // header documents this exact capability serving 19 linkedin.com fetches
