@@ -75,11 +75,18 @@ choice is recorded in a handoff or decision cited in tracks.yaml.
   DEC-20261023-A (never / allowed with checks / preferred; full conditions in
   `docs/strategy/2026-10-23-data-access-risk-rule-proposal.md`). Ideas in the
   never lane are listed as rejected with the reason, not proposed. The never
-  lane is: logins or fake accounts; getting around blocks; harvesting people
-  data for resale (AML/KYB screening excepted); platforms litigating against
-  access like Strale's; commercial aggregators, even per call; resale against
-  vendor terms; media as content. Retail has live platform-versus-agent
-  disputes, so each lane checks the litigation item for every target it names.
+  lane, as the rule words it: access behind a login or paywall, or through
+  fake or borrowed accounts; getting around blocks; harvesting or reselling
+  people data, whether Strale collects it or buys it from a vendor (lawful
+  AML/KYB screening and registry-published officer facts excepted); platforms
+  that forbid automated access and enforce it, listed in
+  `apps/api/src/lib/tos-blocklist.ts`, and their data bought from a vendor
+  (except the platform's own licensed API or SERP data); commercial
+  aggregators and credit-data sites, even per call; resale against vendor
+  terms; media as content. For every site or platform an idea depends on, the
+  lane checks whether it forbids and enforces against automated or agent
+  access; if it does, the idea is rejected or goes to Petter as a candidate
+  for the blocklist.
 - Customer-data boundary (DEC-20260815-A): no outreach derived from Strale's
   transaction evidence; Strale's own telemetry may give anonymous product
   insight only; named prospects come only from public research or from
