@@ -11,12 +11,13 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 61 (59 topics with a current answer, 1 historical).
+Total files: 62 (60 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
+| agent-verticals-agent-buying | [2026-12-21-agent-verticals-agent-buying.md](2026-12-21-agent-verticals-agent-buying.md) | How big is the market for AI agents buying tools, APIs and data per call today, what do those agents check before paying a tool they have never used, and which Strale tools or monitors would get called, by whom, at what price? | 2026-12-21 | 0 |
 | agent-verticals-procurement | [2026-12-21-agent-verticals-procurement.md](2026-12-21-agent-verticals-procurement.md) | Which checkable facts and recurring jobs in business purchasing, supplier onboarding and accounts payable would AI agents pay Strale for per call, and which Strale tools, bundles or monitors fit? | 2026-12-21 | 0 |
 | agent-verticals-screen | [2026-12-21-agent-verticals-screen.md](2026-12-21-agent-verticals-screen.md) | Outside online shopping, which sectors show AI agents acting or paying for someone now, which of them need facts Strale can lawfully supply per call or as a paid monitor, and which three or four deserve a deep dive? | 2026-12-21 | 0 |
 | agentic-commerce-buyer-agent | [2026-12-21-agentic-commerce-buyer-agent.md](2026-12-21-agentic-commerce-buyer-agent.md) | When an AI agent shops for someone, what must it check before paying, and which of those checks would it pay a Strale tool for per call? | 2026-12-21 | 0 |
