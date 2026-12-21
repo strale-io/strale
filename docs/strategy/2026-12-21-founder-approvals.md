@@ -1,0 +1,22 @@
+# Founder approvals, 2026-12-21 (DEC-20261221-B)
+
+On 2026-12-21 the Strale master session (session_01CR5YPsyHpCgqVKcS7bGmQt) listed
+what was waiting on Petter, with a recommendation for each, and asked: "Should I go
+ahead with the trucking check, the three blocks and the four one-word items?" Petter
+replied in session: **"Yes to all of them"**.
+
+This file records what that approved. It is the decision record cited as
+DEC-20261221-B by the ToS blocklist entries below.
+
+| # | Approved | Where it lands | Status |
+|---|---|---|---|
+| 1 | Build the US carrier check (FMCSA register: does the carrier exist, is it active, may it haul), €0.05 a call, **only after its free test passes**. The other company-data items on the agent-verticals shortlist (weekly supplier re-check, "who runs this shop", tender winner check) stay held by DEC-20261220-B until a buyer appears. | Shortlist item 2 in `docs/research/2026-12-21-agent-verticals-synthesis.md`. The test: read the FMCSA attribution notice and the data.transportation.gov terms, pull ten Company Census records, and check that one record answers "exists, active, may haul" and that the terms allow reuse. The build follows the Capability Onboarding Protocol (DEC-20260320-B) on the keyless census file. The optional QCMobile API key needs a Login.gov account in Petter's name and is not part of this approval. | Free test next. |
+| 2 | Add amazon.com, Ticketmaster and equasis.org to the ToS blocklist, applying the DEC-20261023-A never lane. | `apps/api/src/lib/tos-blocklist.ts`: Amazon's storefronts in every market plus `amzn.to` and `amzn.eu` (Amazon is suing an AI shopping agent over automated access: Amazon v. Perplexity, 2026); Ticketmaster in every market; `equasis.org`. Amazon's documentation hosts (`aws.amazon.com`, `docs.aws.amazon.com`, `developer.amazon.com`) and `amazonaws.com` stay reachable. | Done in the PR that adds this file. |
+| 3 | "Go" on the Access2Markets terms question (DQ-48). | OUTBOX row `a2m-terms-confirmation`. The recipient is the Commission's Access2Markets contact form, not an email address, so under DEC-20261221-A Petter submits it himself with the drafted text. | DQ-48 answered; waiting for Petter to submit the form. |
+| 4 | Close DQ-33. | `docs/company/DECISION-QUEUE.md`. | Closed. |
+| 5 | Confirm DEC-20261024-A item 2 (T7 re-scoped small: ship the production readers with deploy verification, drop the parity, coverage and closure proofs) and item 5 (the infrastructure window for the review's steps 1–5). For the stale branches in strale-io/strale PR 687, keep none. | DEC-20261024-A's "Petter to confirm" on items 2 and 5 is now met; item 4 (daily-run cadence) is unchanged by this. Deleting remote branches is denied to sessions, so the 687 branches stay until Petter or a permitted route removes them. | Recorded. |
+| 6 | Approve audio transcription: self-hosted, so audio reaches no third party; PII classification `approval_required`; transcripts follow the 90-day content redaction. | Built by a lane on the async-jobs path, through the Capability Onboarding Protocol. | Approved; build to be dispatched. |
+
+Not part of this approval, still waiting on Petter: signing the Dilisense DPA and the
+Privacy page text, the 24 compliance texts in strale-io/strale PR 747, and the choice of
+a second geocoder for `address-geocode` (a spend decision; options with prices to come).

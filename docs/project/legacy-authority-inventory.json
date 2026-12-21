@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "a70664ff79b82699ff2f4c82853a6bae3d52d3b2c7084562fe405b704ffea116",
+      "sha256": "19b01cedc62a54747843056ce36255b09277d9f2149b6fedd761cf8b5f5fe067",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "4ab81e5a4a8121e58e86f273fd04cd78c24f68793b4356975a9d5153d898f8d5",
+      "sha256": "ca0b60f88983218e544ab8242438be89c9e696c6cf264836478d25df70c2ad71",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "6a38d00a759049e4d743d434586ad5243c5717775cb1a18fcf4161d4fd703530",
+      "sha256": "6ee384957f34476865eb2871a79c783da8d28e8e3b8c1dc8f94df6c121ae0e9d",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -352,6 +352,7 @@
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-19-growth-decisions.md",
+        "docs/strategy/2026-12-21-founder-approvals.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
@@ -379,7 +380,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d5834b8a60303989a0da2afebed2c378ea5a776068cc1f83769ddfe73347682f",
+      "sha256": "6a369cc8c65b45b855763ef6ecf214393c2d299eac3d03aa17625606ac458b48",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -400,6 +401,7 @@
         "design/tokens/active.json",
         "design/tokens/candidates/open-flow.json",
         "docs/README.md",
+        "docs/company/DECISION-QUEUE.md",
         "docs/company/OUTBOX.yaml",
         "docs/company/drafts/distribution/06-third-party-fixes/README.md",
         "docs/design/2026-10-29-x402-batch-payment.md",
@@ -408,6 +410,7 @@
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/plan/BASELINE-2026-11-11.md",
         "docs/programs/GROWTH-READINESS.md",
+        "docs/programs/agent-verticals/tracks.yaml",
         "docs/programs/agentic-commerce/PROGRAM.md",
         "docs/programs/brand-website/SWITCH-OVER-READINESS.md",
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",

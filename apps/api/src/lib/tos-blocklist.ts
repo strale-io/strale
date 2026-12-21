@@ -77,6 +77,21 @@ export interface ProhibitedTarget {
  */
 export const GOOGLE_HOST_RE = /^(?:[a-z0-9-]+\.)*google\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
 
+/**
+ * Amazon's shopping storefronts in every market: `amazon.com`, `amazon.de`,
+ * `www.amazon.co.uk`, `smile.amazon.com`, `m.amazon.in`. Only the storefront
+ * prefixes are matched, on purpose: `aws.amazon.com`, `docs.aws.amazon.com`
+ * and `developer.amazon.com` are documentation, not the store, and
+ * `amazonaws.com` is never matched (the label must be exactly `amazon`).
+ */
+export const AMAZON_STORE_HOST_RE = /^(?:(?:www|smile|m)\.)?amazon\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
+
+/**
+ * Ticketmaster in every market: `ticketmaster.com`, `www.ticketmaster.co.uk`,
+ * `ticketmaster.de`. Bounded the same way as {@link GOOGLE_HOST_RE}.
+ */
+export const TICKETMASTER_HOST_RE = /^(?:[a-z0-9-]+\.)*ticketmaster\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
+
 export const PROHIBITED_TARGETS: readonly ProhibitedTarget[] = [
   {
     host: "trustpilot.com",
@@ -199,6 +214,50 @@ export const PROHIBITED_TARGETS: readonly ProhibitedTarget[] = [
     site: "North Data",
     decision: "DEC-20261023-A",
     alternatives: "Use the company-data capability for the company's country, which reads its official register.",
+  },  // DEC-20261221-B (Petter, 2026-12-21: "Yes to all of them"), applying the
+  // DEC-20261023-A never lane. Amazon is suing an AI shopping agent over
+  // automated access (Amazon v. Perplexity, N.D. Cal. and 9th Cir., 2026), so
+  // it is a litigating platform (item 4). Ticketmaster's terms forbid
+  // automated access to its sites. Equasis' terms rule out robots and reuse
+  // of its data. Sources: docs/research/2026-12-21-agentic-commerce-synthesis.md
+  // and docs/research/2026-12-21-agent-verticals-synthesis.md.
+  {
+    hostRe: AMAZON_STORE_HOST_RE,
+    testHost: "www.amazon.de",
+    host: "amazon.<market>",
+    site: "Amazon",
+    decision: "DEC-20261221-B",
+    alternatives:
+      "Use the seller's own product page, or a product-data capability backed by a licensed feed.",
+  },
+  {
+    host: "amzn.to",
+    site: "Amazon",
+    decision: "DEC-20261221-B",
+    alternatives:
+      "Use the seller's own product page, or a product-data capability backed by a licensed feed.",
+  },
+  {
+    host: "amzn.eu",
+    site: "Amazon",
+    decision: "DEC-20261221-B",
+    alternatives:
+      "Use the seller's own product page, or a product-data capability backed by a licensed feed.",
+  },
+  {
+    hostRe: TICKETMASTER_HOST_RE,
+    testHost: "www.ticketmaster.co.uk",
+    host: "ticketmaster.<market>",
+    site: "Ticketmaster",
+    decision: "DEC-20261221-B",
+    alternatives: "Use the event organiser's or venue's own website instead.",
+  },
+  {
+    host: "equasis.org",
+    site: "Equasis",
+    decision: "DEC-20261221-B",
+    alternatives:
+      "Use the flag state's or classification society's own published ship register instead.",
   },
 ];
 

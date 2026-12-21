@@ -117,6 +117,55 @@ describe("Reddit (DEC-20261023-A never lane, item 4)", () => {
   });
 });
 
+describe("Amazon, Ticketmaster and Equasis (DEC-20261221-B)", () => {
+  it("REGRESSION: blocks Amazon's storefronts in every market and its short links", () => {
+    for (const url of [
+      "https://www.amazon.com/dp/B000000000",
+      "amazon.com/s?k=kettle",
+      "https://www.amazon.de/dp/B000000000",
+      "https://www.amazon.co.uk/gp/product/B0",
+      "https://www.amazon.co.jp/dp/B0",
+      "https://www.amazon.com.au/dp/B0",
+      "https://smile.amazon.com/dp/B0",
+      "https://m.amazon.in/dp/B0",
+      "https://amzn.to/3abcd",
+      "https://amzn.eu/d/abc",
+    ]) {
+      expect(findProhibitedTarget(url)?.site, url).toBe("Amazon");
+    }
+  });
+
+  it("leaves Amazon's documentation hosts and AWS storage alone", () => {
+    for (const url of [
+      "https://aws.amazon.com/s3/",
+      "https://docs.aws.amazon.com/lambda/",
+      "https://developer.amazon.com/docs",
+      "https://bucket.s3.amazonaws.com/file.json",
+      "https://notamazon.com/",
+      "https://amazon.com.example.org/",
+    ]) {
+      expect(findProhibitedTarget(url), url).toBeNull();
+    }
+  });
+
+  it("REGRESSION: blocks Ticketmaster in every market", () => {
+    for (const url of [
+      "https://www.ticketmaster.com/event/abc",
+      "https://www.ticketmaster.co.uk/event/abc",
+      "https://www.ticketmaster.de/event/abc",
+      "ticketmaster.se",
+    ]) {
+      expect(findProhibitedTarget(url)?.site, url).toBe("Ticketmaster");
+    }
+    expect(findProhibitedTarget("https://ticketmaster.com.example.org/")).toBeNull();
+  });
+
+  it("REGRESSION: blocks equasis.org", () => {
+    expect(findProhibitedTarget("https://www.equasis.org/EquasisWeb/public/HomePage")?.site).toBe("Equasis");
+    expect(() => assertTargetAllowed("https://www.equasis.org/")).toThrow(TOS_REFUSAL_MARKER);
+  });
+});
+
 describe("assertTargetAllowed", () => {
   it("passes an allowed target through silently", () => {
     expect(() => assertTargetAllowed("https://www.consumerlab.com/primaforce/")).not.toThrow();

@@ -14,7 +14,9 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-48** · `your_call` · owner Petter · raised 2026-11-07 · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
+**DQ-48** · `answered` · owner Petter · raised 2026-11-07 · answered 2026-12-21 (go) · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
+
+*Answered 2026-12-21:* Petter said go ("Yes to all of them", recorded in `docs/strategy/2026-12-21-founder-approvals.md`, DEC-20261221-B). The recipient is the Access2Markets contact form, so Petter submits the drafted text from OUTBOX row `a2m-terms-confirmation` himself (DEC-20261221-A); the row moves to `awaiting_reply` once he has.
 
 Under the data-access rule (DEC-20261023-A), a per-call read of a public source needs terms that permit it. On 2026-11-07 the weekly robots check showed `customs-duty-lookup`'s first source, the EU TARIC pages, is closed to automated readers. PR #974 moved the tool to Access2Markets, the Commission's trade portal, which robots.txt allows.
 
@@ -511,7 +513,8 @@ overall red is real findings, not the password: that one drift and six
 einSearch.IO / 1099 line, Crunchbase Enterprise, D&B Direct+). Both are
 working items for the next morning run, not decisions.
 
-**DQ-33** · `your_call` · owner Petter · raised 2026-09-12T06:30Z · no deadline — **six company registries are being health-checked with a test input we already know is wrong, and correcting it is a database write I cannot make**
+**DQ-33** · `answered` · owner Petter · raised 2026-09-12T06:30Z · answered 2026-12-21 · closed 2026-12-21 — **six company registries are being health-checked with a test input we already know is wrong, and correcting it is a database write I cannot make**
+*Closed 2026-12-21:* Petter closed it ("Yes to all of them" to "close DQ-33", recorded in `docs/strategy/2026-12-21-founder-approvals.md`, DEC-20261221-B). All six registries were already corrected; nothing is left to do.
 Six of our company-registry services are judged every day by a check that uses
 a lookup value that does not work. The right values are already written down in
 this repository — in one case since 12 August — but nothing ever copied them
