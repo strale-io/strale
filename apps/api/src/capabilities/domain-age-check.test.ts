@@ -397,3 +397,29 @@ describe("domain-age-check registries that publish no creation date", () => {
     expect(result.output).toMatchObject({ risk_indicator: "unknown", note: "Domain is not registered according to the registry WHOIS service" });
   });
 });
+
+describe("domain-age-check input forms (failed-calls review, 2026-12-21)", () => {
+  // Before the fix only the scheme and path were stripped, so every one of these
+  // reached the TLD lookup as something other than "com" and was refused as an
+  // unsupported TLD — a caller-input failure on a perfectly good domain.
+  it.each([
+    "https://www.Example.COM/path?x=1",
+    "www.Example.com.",
+    "example.com:443",
+    "HTTPS://user@example.com:8443/#top",
+    "  EXAMPLE.com/  ",
+  ])("treats %s as example.com", async (typed) => {
+    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({
+      events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }],
+    }));
+    const result = await execute({ domain: typed });
+    expect(result.provenance).toMatchObject({ source: "rdap" });
+    expect(String(state.fetch.mock.calls[1]?.[0])).toContain("/domain/example.com");
+  });
+
+  it("reads 'url' when 'domain' is empty", async () => {
+    state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(rdap({ events: [{ eventAction: "registration", eventDate: "2025-01-02T00:00:00Z" }] }));
+    const result = await execute({ domain: "", url: "https://example.com/" });
+    expect(result.provenance).toMatchObject({ source: "rdap" });
+  });
+});
