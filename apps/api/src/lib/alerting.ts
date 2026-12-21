@@ -16,7 +16,7 @@
 
 import { Resend } from "resend";
 import { log, logError, logWarn } from "./log.js";
-import { deliverToBusInBackground } from "./alert-bus.js";
+import { deliverToBus, deliverToBusInBackground } from "./alert-bus.js";
 
 let _resend: Resend | null = null;
 
@@ -124,12 +124,101 @@ export function suppressionReason(
   return null;
 }
 
-export async function sendAlert(opts: {
+/**
+ * Who can act on an alert (2026-12-21 routing).
+ *
+ * - `agent` (default): a Claude session can fix it, or at least read it. Goes
+ *   to the agent bus first; email only as the fallback and, if it stays
+ *   unfixed, as one escalation (see alert-once.ts).
+ * - `founder`: only Petter can act (an unpaid vendor invoice, a spend cap that
+ *   needs new money, a legal or terms notice). Straight to email.
+ */
+export type AlertAudience = "agent" | "founder";
+
+/** `bus_first` (default) or `all` (every warning and critical is also emailed, as before 2026-12-21). */
+export function alertEmailMode(env: NodeJS.ProcessEnv = process.env): "bus_first" | "all" {
+  const raw = env === process.env ? process.env.ALERT_EMAIL_MODE : env.ALERT_EMAIL_MODE;
+  const mode = raw?.trim().toLowerCase();
+  if (mode && mode !== "all" && mode !== "bus_first") {
+    logWarn("alert-email-mode-unknown", `ALERT_EMAIL_MODE="${mode.slice(0, 20)}" is not bus_first or all; using all (the safe side)`);
+    return "all"; // a mistyped kill switch must fail towards more email, never less
+  }
+  return mode === "all" ? "all" : "bus_first";
+}
+
+export type AlertDelivery = {
+  /** True when the alert reached the bus or an inbox. */
+  delivered: boolean;
+  channel: "bus" | "email" | "none";
+  busPosted: boolean;
+  emailed: boolean;
+};
+
+export async function sendAlert(opts: AlertOptions): Promise<boolean> {
+  return (await sendAlertDetailed(opts)).delivered;
+}
+
+export type AlertOptions = {
   subject: string;
   body: string;
   severity: "info" | "warning" | "critical";
-}): Promise<boolean> {
+  /** Default "agent". */
+  audience?: AlertAudience;
+  /**
+   * Signal for sessions only: posted to the bus and never emailed (unless
+   * ALERT_EMAIL_MODE=all). If the bus is off or fails it is logged, not
+   * emailed; it is a signal, not something Petter acts on.
+   */
+  busOnly?: boolean;
+};
+
+/** Send the email itself. Returns true only when Resend accepted it. */
+async function emailAlert(fullSubject: string, body: string, meta: Record<string, unknown>): Promise<boolean> {
+  const resend = getResend();
+  if (!resend) {
+    logWarn("alerting-no-api-key", "RESEND_API_KEY missing; would have sent alert", meta);
+    return false;
+  }
+  const recipients = getRecipients();
+  try {
+    const { error } = await resend.emails.send({
+      from: "Strale Alerts <noreply@strale.io>",
+      to: recipients,
+      subject: fullSubject,
+      text: body,
+    });
+    if (error) {
+      logError(
+        "alerting-send-failed",
+        new Error(`Resend rejected the email: ${error.message ?? JSON.stringify(error)}`),
+        { ...meta, recipients_count: recipients.length, resend_error_name: error.name },
+      );
+      return false;
+    }
+    log.info({ label: "alerting-sent", ...meta, recipients_count: recipients.length }, "alerting-sent");
+    return true;
+  } catch (err) {
+    logError("alerting-send-failed", err, { ...meta, recipients_count: recipients.length });
+    return false;
+  }
+}
+
+/**
+ * The one email that tells Petter an alert has been open for hours with no
+ * session fixing it. Same isolation gates as sendAlert. Returns whether it left.
+ */
+export async function sendEscalationEmail(opts: { subject: string; body: string }): Promise<boolean> {
+  const reason = suppressionReason();
+  if (reason) {
+    log.info({ label: "alerting-suppressed", severity: "critical", subject: opts.subject, reason }, "alerting-suppressed");
+    return false;
+  }
+  return emailAlert(`[Strale NEEDS YOU] ${opts.subject}`, opts.body, { severity: "critical", subject: opts.subject, escalation: true });
+}
+
+export async function sendAlertDetailed(opts: AlertOptions): Promise<AlertDelivery> {
   const { subject, body, severity } = opts;
+  const none: AlertDelivery = { delivered: false, channel: "none", busPosted: false, emailed: false };
 
   // ── Alert isolation (incident 2026-08-22: STARVE-SET-1) ───────────────────
   //
@@ -171,7 +260,7 @@ export async function sendAlert(opts: {
       { label: "alerting-suppressed", severity, subject, reason },
       "alerting-suppressed (set ALERT_ALLOW_IN_TEST=true, or unset ALERT_SUPPRESS, to send)",
     );
-    return false;
+    return none;
   }
 
   // Alert fatigue (incident 2026-08-14): a CRITICAL "x402 settlement volume
@@ -186,46 +275,43 @@ export async function sendAlert(opts: {
       { label: "alerting-info-suppressed", severity, subject },
       "alerting-info-suppressed (logged, not emailed — see daily digest)",
     );
-    return false;
+    return none;
   }
 
-  // Second channel (incident 2026-10-28: a CRITICAL sat unseen in the inbox
-  // for 14 hours). Fire-and-forget: the delivery never throws and is not
-  // awaited, so a slow or failing GitHub cannot delay or fail the email.
+  // Routing (2026-12-21). The bus is the account-agnostic route to whichever
+  // Claude session holds the lease, so a warning or critical goes there first
+  // and Petter's inbox only gets what a session cannot fix. A failed bus never
+  // means a lost alert: off, misconfigured, failed or timed out all fall back
+  // to email. The post is awaited (bounded by the bus timeout) so the answer
+  // decides the route; deliverToBus never throws.
   // It sits after both gates above, so tests never reach it, and INFO is
   // email-only even when ALERT_INFO_EMAIL restores it.
-  if (severity !== "info") deliverToBusInBackground({ subject, body, severity });
+  const meta = { severity, subject };
+  const audience: AlertAudience = opts.audience ?? "agent";
+  const modeAll = alertEmailMode() === "all";
 
-  const resend = getResend();
-  if (!resend) {
-    logWarn("alerting-no-api-key", "RESEND_API_KEY missing; would have sent alert", { severity, subject });
-    return false;
+  if (severity === "info") {
+    const emailed = await emailAlert(`[Strale ${severity.toUpperCase()}] ${subject}`, body, meta);
+    return { delivered: emailed, channel: emailed ? "email" : "none", busPosted: false, emailed };
   }
 
-  const recipients = getRecipients();
-
-  try {
-    const { error } = await resend.emails.send({
-      from: "Strale Alerts <noreply@strale.io>",
-      to: recipients,
-      subject: `[Strale ${severity.toUpperCase()}] ${subject}`,
-      text: body,
-    });
-    if (error) {
-      logError(
-        "alerting-send-failed",
-        new Error(`Resend rejected the email: ${error.message ?? JSON.stringify(error)}`),
-        { severity, subject, recipients_count: recipients.length, resend_error_name: error.name },
-      );
-      return false;
-    }
-    log.info(
-      { label: "alerting-sent", severity, subject, recipients_count: recipients.length },
-      "alerting-sent",
-    );
-    return true;
-  } catch (err) {
-    logError("alerting-send-failed", err, { severity, subject, recipients_count: recipients.length });
-    return false;
+  // Founder-only alerts go straight to email. They are still posted to the bus
+  // in the background so a session can see them, but nothing waits on it.
+  if (audience === "founder") {
+    deliverToBusInBackground({ subject, body, severity });
+    const emailed = await emailAlert(`[Strale ${severity.toUpperCase()}] ${subject}`, body, meta);
+    return { delivered: emailed, channel: emailed ? "email" : "none", busPosted: false, emailed };
   }
+
+  const busPosted = await deliverToBus({ subject, body, severity });
+  if (busPosted && !modeAll) {
+    return { delivered: true, channel: "bus", busPosted: true, emailed: false };
+  }
+  if (!busPosted && opts.busOnly && !modeAll) {
+    logWarn("alert-bus-only-undelivered", "bus-only alert was not delivered to the bus and is not emailed", meta);
+    return none;
+  }
+  const emailed = await emailAlert(`[Strale ${severity.toUpperCase()}] ${subject}`, body, meta);
+  if (emailed) return { delivered: true, channel: busPosted ? "bus" : "email", busPosted, emailed: true };
+  return { delivered: busPosted, channel: busPosted ? "bus" : "none", busPosted, emailed: false };
 }

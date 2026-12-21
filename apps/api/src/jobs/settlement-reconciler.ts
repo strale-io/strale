@@ -41,8 +41,14 @@ import {
   countEscalated,
   escalateIntent,
   findAbandonedIntents,
+  markFailed,
   markRecordedBySettlement,
+  markSettledFromChain,
+  recordChainCheck,
 } from "../lib/x402-settlement-intent.js";
+import { checkAuthorizationOnChain } from "../lib/x402-chain-status.js";
+import { eurCentsToUsdcAtomic } from "../lib/x402-gateway.js";
+import { finalizeExpiredX402Claim } from "../lib/x402-payment-claims.js";
 import { capabilities, x402OrphanSettlements } from "../db/schema.js";
 
 /**
@@ -57,6 +63,10 @@ const ALERT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 
 /** Bounded per tick — DEC-20260504-B. */
 const BATCH_SIZE = 25;
+/** Chain lookups per tick (each is up to ~4 RPC calls with 5s timeouts). The rest wait for the next tick. */
+export const CHAIN_LOOKUPS_PER_TICK = 10;
+/** After this many inconclusive chain checks (~5 min apart, so about an hour) hand the row to a person. */
+export const MAX_CHAIN_CHECKS = 12;
 const TICK_INTERVAL_MS = 60_000;
 const STARTUP_DELAY_MS = 60_000;
 
@@ -69,7 +79,30 @@ export interface ReconcileSettlementsSummary {
   recovered: number;
   /** Interrupted mid-facilitator. Cannot be resolved from our side. */
   escalated: number;
+  /** Chain said the authorization was spent: handled as settled (row recovered). */
+  chainSettled: number;
+  /** Chain said the authorization expired unspent: intent failed, claim closed, nothing charged. */
+  chainFailed: number;
+  /** Chain could not say yet; re-checked on a later tick. */
+  chainPending: number;
+  /** Not looked up this tick because the per-tick lookup cap was reached. */
+  chainDeferred: number;
   failed: number;
+}
+
+/**
+ * The least USDC (atomic units) that counts as "paid us" for an intent. The
+ * priceUsd column holds four decimals, so it can sit a hair above the exact
+ * amount the payer signed; allow that rounding (100 atomic = $0.0001).
+ */
+export function minPaidAtomic(intent: { priceCents: number; priceUsd: string | null }): bigint {
+  const exactRaw = BigInt(eurCentsToUsdcAtomic(intent.priceCents));
+  // Never below one atomic unit: a zero or negative floor would accept any transfer.
+  const exact = exactRaw > 0n ? exactRaw : 1n;
+  if (intent.priceUsd == null || !(Number(intent.priceUsd) > 0)) return exact;
+  const fromUsd = BigInt(Math.floor(Number(intent.priceUsd) * 1_000_000)) - 100n;
+  const low = fromUsd < exact ? fromUsd : exact;
+  return low > 0n ? low : 1n;
 }
 
 export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSummary> {
@@ -80,8 +113,13 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
     discharged: 0,
     recovered: 0,
     escalated: 0,
+    chainSettled: 0,
+    chainFailed: 0,
+    chainPending: 0,
+    chainDeferred: 0,
     failed: 0,
   };
+  let chainLookups = 0;
 
   // Cross-replica: one sweeper at a time, so the batch bound means what it says
   // rather than being multiplied by the replica count. Transaction-scoped like
@@ -101,8 +139,90 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
   {
     summary.examined = abandoned.length;
 
-    for (const intent of abandoned) {
+    for (const found of abandoned) {
+      let intent = found;
       try {
+        if (intent.state === "settling" && !intent.settlementId) {
+          const ref =
+            intent.payerAddress && intent.authorizationNonce && intent.authorizationValidBefore
+              ? {
+                  payerAddress: intent.payerAddress,
+                  nonce: intent.authorizationNonce,
+                  validBefore: intent.authorizationValidBefore,
+                  openedAt: intent.createdAt,
+                  minAtomic: minPaidAtomic(intent),
+                }
+              : null;
+          if (ref) {
+            if (chainLookups >= CHAIN_LOOKUPS_PER_TICK) {
+              // Untouched on purpose: still stale, picked up next tick.
+              summary.chainDeferred += 1;
+              continue;
+            }
+            chainLookups += 1;
+            const verdict = await checkAuthorizationOnChain(ref);
+            if (verdict.kind === "spent") {
+              // Money moved. Treat exactly like a facilitator answer we lost:
+              // fall through to the settled-without-row recovery below.
+              const ok = await markSettledFromChain(db, {
+                intentId: intent.id,
+                settlementId: verdict.settlementId,
+              });
+              if (!ok) {
+                // Could not move the row (a duplicate settlement id, a row that
+                // moved on, a swallowed error). Count the lookup and escalate at
+                // the limit so the row cannot stay the oldest and eat the chain
+                // lookups of every later tick.
+                summary.failed += 1;
+                const n = await recordChainCheck(db, intent.id);
+                if (n !== null && n >= MAX_CHAIN_CHECKS) {
+                  await escalateIntent(
+                    db,
+                    intent.id,
+                    `chain says settled but the intent could not be updated after ${n} attempts`,
+                  );
+                  summary.escalated += 1;
+                }
+                continue;
+              }
+              intent = { ...intent, state: "settled", settlementId: verdict.settlementId };
+              summary.chainSettled += 1;
+            } else if (verdict.kind === "expired_unspent") {
+              const failedNow = await markFailed(db, {
+                intentId: intent.id,
+                reason: "authorization expired unspent (verified on-chain)",
+              });
+              // Only release the claim if THIS call moved the intent. If a live
+              // request already moved it on, its claim is not ours to close.
+              if (failedNow) {
+                await finalizeExpiredX402Claim(db, intent.paymentHash);
+                summary.chainFailed += 1;
+              }
+              continue;
+            } else if (verdict.kind === "spent_elsewhere") {
+              // The payer's authorization was spent, but not to us. No money
+              // reached us, so this is never recorded as paid and the claim is
+              // not freed (the output was delivered). A person looks.
+              await escalateIntent(db, intent.id, `${verdict.reason} (tx ${verdict.settlementId})`);
+              summary.escalated += 1;
+              continue;
+            } else {
+              // pending / unknown / spent_unlocated: never guess about money.
+              const n = await recordChainCheck(db, intent.id);
+              if (n !== null && n >= MAX_CHAIN_CHECKS) {
+                await escalateIntent(
+                  db,
+                  intent.id,
+                  `chain check inconclusive after ${n} attempts (${verdict.kind})`,
+                );
+                summary.escalated += 1;
+              } else {
+                summary.chainPending += 1;
+              }
+              continue;
+            }
+          }
+        }
         if (intent.state === "settling" || !intent.settlementId) {
           // The unresolvable class: the process died during the facilitator
           // call, so only the chain knows whether USDC moved. We still refuse
@@ -279,11 +399,12 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
       subject: `${escalatedBacklog} x402 settlement(s) need a manual on-chain check`,
       body:
         `${escalatedBacklog} settlement intent(s) are in state 'escalated'. Each was ` +
-        `interrupted during the facilitator call, so we cannot tell from our side whether ` +
-        `the USDC moved. Query:
+        `interrupted during the facilitator call and the automatic on-chain check either ` +
+        `could not run (no authorization data) or stayed inconclusive, so we cannot tell ` +
+        `whether the USDC moved. Query:
 
 ` +
-        `  SELECT id, slug, payment_hash, price_cents, escalated_at
+        `  SELECT id, slug, payment_hash, price_cents, escalated_at, failure_reason
 ` +
         `  FROM x402_settlement_intents WHERE state = 'escalated' ORDER BY escalated_at;
 
@@ -306,15 +427,26 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
   return summary;
 }
 
+let tickRunning = false;
+
+/** One scheduled tick; skipped when the previous one is still working so slow chain lookups cannot pile up. */
+async function scheduledTick(): Promise<void> {
+  if (tickRunning) return;
+  tickRunning = true;
+  try {
+    await reconcileSettlementsOnce();
+  } catch (err) {
+    logError("settlement-reconcile-tick-failed", err);
+  } finally {
+    tickRunning = false;
+  }
+}
+
 export function startSettlementReconciler(): void {
   setTimeout(() => {
-    void reconcileSettlementsOnce().catch((err) =>
-      logError("settlement-reconcile-tick-failed", err),
-    );
+    void scheduledTick();
     setInterval(() => {
-      void reconcileSettlementsOnce().catch((err) =>
-        logError("settlement-reconcile-tick-failed", err),
-      );
+      void scheduledTick();
     }, TICK_INTERVAL_MS).unref?.();
   }, STARTUP_DELAY_MS).unref?.();
 }

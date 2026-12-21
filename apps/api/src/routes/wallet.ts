@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { eq, desc } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { wallets, walletTransactions } from "../db/schema.js";
+import * as walletService from "../lib/wallet-service.js";
 import { getStripe } from "../lib/stripe.js";
 import { authMiddleware, requirePrimaryKey } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
@@ -209,17 +210,18 @@ walletRoute.get("/balance", async (c) => {
   const user = c.get("user");
   const db = getDb();
 
-  const [wallet] = await db
-    .select({ balanceCents: wallets.balanceCents })
-    .from(wallets)
-    .where(eq(wallets.userId, user.id))
-    .limit(1);
-
-  const balance = wallet?.balanceCents ?? 0;
-  c.header("X-Credits-Remaining", String(balance));
+  // One snapshot: the raw ledger balance, what open holds have set aside, and
+  // the difference — what the customer can actually spend right now.
+  const snap = await walletService.readWalletSnapshot(db, user.id);
+  const balance = snap?.balanceCents ?? 0;
+  const held = snap?.heldCents ?? 0;
+  const available = snap?.availableCents ?? 0;
+  c.header("X-Credits-Remaining", String(available));
   c.header("X-Credits-Currency", "EUR");
   return c.json({
     balance_cents: balance,
+    available_cents: available,
+    held_cents: held,
     currency: "EUR",
   });
 });

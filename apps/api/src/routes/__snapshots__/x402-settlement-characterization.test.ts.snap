@@ -11,12 +11,15 @@ exports[`H7b capability settlement characterization > a thrown facilitator call 
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "text/plain; charset=UTF-8",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -65,12 +68,15 @@ exports[`H7b capability settlement characterization > ambiguous settlement prese
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -121,13 +127,16 @@ exports[`H7b capability settlement characterization > confirmed decline: no sett
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "declined",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -177,7 +186,7 @@ exports[`H7b capability settlement characterization > failed execution never ope
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [],
@@ -270,13 +279,16 @@ exports[`H7b capability settlement characterization > intent settlement write fa
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -389,7 +401,7 @@ exports[`H7b capability settlement characterization > intent write failure preve
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "text/plain; charset=UTF-8",
   },
   "intents": [],
@@ -437,13 +449,16 @@ exports[`H7b capability settlement characterization > mark-recorded failure pres
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -545,13 +560,16 @@ exports[`H7b capability settlement characterization > post-settlement transactio
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -648,12 +666,15 @@ exports[`H7b capability settlement characterization > same payment replay preser
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -755,13 +776,16 @@ exports[`H7b capability settlement characterization > success: intent commits be
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -861,13 +885,16 @@ exports[`H7b capability settlement characterization > valid result without settl
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "settlement returned invalid",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -967,7 +994,10 @@ exports[`H7b do settlement characterization > a thrown facilitator call preserve
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1027,7 +1057,10 @@ exports[`H7b do settlement characterization > ambiguous settlement preserves cur
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1087,8 +1120,11 @@ exports[`H7b do settlement characterization > confirmed decline: no settlement i
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "declined",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1256,7 +1292,10 @@ exports[`H7b do settlement characterization > intent settlement write failure ca
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1498,7 +1537,10 @@ exports[`H7b do settlement characterization > mark-recorded failure preserves th
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1620,7 +1662,10 @@ exports[`H7b do settlement characterization > post-settlement transaction write 
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1767,7 +1812,10 @@ exports[`H7b do settlement characterization > same payment replay preserves exec
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -1889,7 +1937,10 @@ exports[`H7b do settlement characterization > success: intent commits before the
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -2009,8 +2060,11 @@ exports[`H7b do settlement characterization > valid result without settlement id
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "settlement returned invalid",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": null,
@@ -2123,12 +2177,15 @@ exports[`H7b solution settlement characterization > a thrown facilitator call pr
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "text/plain; charset=UTF-8",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2177,12 +2234,15 @@ exports[`H7b solution settlement characterization > ambiguous settlement preserv
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2233,13 +2293,16 @@ exports[`H7b solution settlement characterization > confirmed decline: no settle
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "declined",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2289,7 +2352,7 @@ exports[`H7b solution settlement characterization > failed execution never opens
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [],
@@ -2361,13 +2424,16 @@ exports[`H7b solution settlement characterization > intent settlement write fail
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2461,7 +2527,7 @@ exports[`H7b solution settlement characterization > intent write failure prevent
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "text/plain; charset=UTF-8",
   },
   "intents": [],
@@ -2509,13 +2575,16 @@ exports[`H7b solution settlement characterization > mark-recorded failure preser
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2598,13 +2667,16 @@ exports[`H7b solution settlement characterization > post-settlement transaction 
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2697,12 +2769,15 @@ exports[`H7b solution settlement characterization > same payment replay preserve
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2785,13 +2860,16 @@ exports[`H7b solution settlement characterization > success: intent commits befo
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
     "x-payment-response": "eyJzdWNjZXNzIjp0cnVlLCJ0cmFuc2FjdGlvbiI6InNldHRsZWQtcGF5bWVudCIsIm5ldHdvcmsiOiJiYXNlLXNlcG9saWEifQ==",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",
@@ -2872,13 +2950,16 @@ exports[`H7b solution settlement characterization > valid result without settlem
   ],
   "headers": {
     "access-control-allow-origin": "*",
-    "access-control-expose-headers": "Payment-Required,X-Payment-Response",
+    "access-control-expose-headers": "PAYMENT-REQUIRED,PAYMENT-RESPONSE,X-PAYMENT-RESPONSE",
     "content-type": "application/json",
   },
   "intents": [
     {
+      "authorizationNonce": null,
+      "authorizationValidBefore": null,
       "failureReason": "settlement returned invalid",
       "id": "intent",
+      "payerAddress": null,
       "paymentHash": "same-payment-hash",
       "priceCents": 5,
       "priceUsd": "0.0540",

@@ -712,6 +712,15 @@ export const x402SettlementIntents = pgTable(
     settlementId: text("settlement_id"),
     transactionId: uuid("transaction_id"),
     failureReason: text("failure_reason"),
+    // Block 0164: what the reconciler needs to ask the chain whether this
+    // authorization was spent. Null on intents opened before the block and on
+    // payloads that are not a plain EIP-3009 authorization; those keep the
+    // old path (a person checks).
+    payerAddress: text("payer_address"),
+    authorizationNonce: text("authorization_nonce"),
+    authorizationValidBefore: timestamp("authorization_valid_before", { withTimezone: true }),
+    chainChecks: integer("chain_checks").notNull().default(0),
+    lastChainCheckAt: timestamp("last_chain_check_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
