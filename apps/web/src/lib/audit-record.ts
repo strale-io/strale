@@ -130,8 +130,29 @@ export function entityPath(a: Pick<AuditRecord, "type" | "entity_slug">): string
   return a.type === "capability" ? `/tools/${a.entity_slug}` : `/solutions/${a.entity_slug}`;
 }
 
+/** Why a record's content was removed, as the API's deletion_reason names it (null when unrecorded). */
+export interface ContentRemoval {
+  reason: string | null;
+}
+
+/**
+ * The page's own words for a record whose content was removed. Only the retention rule's reason
+ * gets the "after N days" wording; an erasure or account closure can come on day one.
+ */
+export function removalNotice(removal: ContentRemoval, piiDays: number): { title: string; body: string } {
+  const what =
+    "The input, output, data provenance and step details are gone, so the input fingerprint and latencies below describe what remains, not what was sent. The record itself and its place in the audit chain are intact.";
+  if (removal.reason === "content_retention_purge") {
+    return { title: `Content cleared after ${piiDays} days`, body: `Strale keeps the content of a call for ${piiDays} days, then removes it. ${what}` };
+  }
+  if (removal.reason === "user_request" || removal.reason === "account_closure_erasure") {
+    return { title: "Content removed at the customer's request", body: `The customer asked for this call's content to be erased, or closed their account. ${what}` };
+  }
+  return { title: "Content removed", body: `This call's content has been removed. ${what}` };
+}
+
 export type AuditOutcome =
-  | { kind: "record"; audit: AuditRecord }
+  | { kind: "record"; audit: AuditRecord; removal: ContentRemoval | null }
   | { kind: "pending" }
   | { kind: "expired" }
   | { kind: "not_found" }
@@ -144,12 +165,20 @@ export type AuditOutcome =
  * failure (503) or any other error is "could not be loaded", which makes no claim about deletion.
  */
 export function auditOutcome(status: number, body: unknown): AuditOutcome {
-  const b = (body ?? {}) as { audit?: AuditRecord; status?: string };
+  const b = (body ?? {}) as { audit?: AuditRecord; status?: string; content_redacted?: unknown; deletion_reason?: unknown };
   if (status === 202 || (status >= 200 && status < 300 && b.status === "pending")) return { kind: "pending" };
   if (status === 410) return { kind: "expired" };
   if (status === 404) return { kind: "not_found" };
   if (status >= 200 && status < 300) {
-    return b.audit && Array.isArray(b.audit.steps) && b.audit.steps.length > 0 ? { kind: "record", audit: b.audit } : { kind: "not_found" };
+    // content_redacted: the row's content was removed (the retention rule, an erasure request or an
+    // account closure). The record is still drawn, with the page's own notice saying which.
+    const removal =
+      b.content_redacted === true
+        ? { reason: typeof b.deletion_reason === "string" ? b.deletion_reason : null }
+        : null;
+    return b.audit && Array.isArray(b.audit.steps) && b.audit.steps.length > 0
+      ? { kind: "record", audit: b.audit, removal }
+      : { kind: "not_found" };
   }
   return { kind: "unavailable" };
 }

@@ -391,3 +391,23 @@ describe("isErasureReason — the tally and the prose must agree", () => {
     expect(unclassified).toEqual([]);
   });
 });
+
+// The signed-in verify (GET /v1/transactions/:id/verify) classified its target
+// on deletedAt alone, so a customer's own row past the 90-day content
+// redaction (redactedAt set, deletedAt null) re-hashed its emptied content and
+// answered verified:false, hash_valid:false. Both surfaces now share one rule.
+describe("isRowRedacted: one redaction rule for every verify surface", () => {
+  it("treats a row with only redactedAt set (90-day content redaction) as redacted", async () => {
+    const { isRowRedacted } = await import("./verify.js");
+    expect(isRowRedacted({ deletedAt: null, redactedAt: new Date("2026-12-01T00:00:00Z") })).toBe(true);
+    expect(isRowRedacted({ deletedAt: new Date("2026-12-01T00:00:00Z"), redactedAt: null })).toBe(true);
+    expect(isRowRedacted({ deletedAt: null, redactedAt: null })).toBe(false);
+    expect(isRowRedacted({ deletedAt: null })).toBe(false);
+  });
+
+  it("the signed-in verify route classifies its target with isRowRedacted", () => {
+    const src = readFileSync(resolve(__dirname, "transactions.ts"), "utf8");
+    expect(src).toMatch(/const targetRedacted = isRowRedacted\(txn\);/);
+    expect(src).not.toMatch(/targetRedacted = txn\.deletedAt != null;/);
+  });
+});

@@ -36,6 +36,7 @@ import {
   type ComplianceProfile,
 } from "../lib/compliance-profile.js";
 import { isTransactionId } from "../lib/transaction-id.js";
+import { isRowRedacted, redactionReasonText } from "./verify.js";
 import type { AppEnv } from "../types.js";
 
 export const auditRoute = new Hono<AppEnv>();
@@ -408,6 +409,30 @@ function buildGdprBlock(
   }
 }
 
+/**
+ * Top-level fields that tell the reader this record's content was removed.
+ * Empty when the row still holds its content. Uses the verify surfaces' rule
+ * and reason text, so /v1/audit and /v1/verify say the same thing.
+ */
+export function contentRedactionFields(row: {
+  deletedAt: Date | null;
+  redactedAt: Date | null;
+  deletionReason: string | null;
+}): Record<string, unknown> {
+  if (!isRowRedacted(row)) return {};
+  const reason = row.deletionReason ?? null;
+  return {
+    content_redacted: true,
+    content_redacted_at: (row.redactedAt ?? row.deletedAt)?.toISOString() ?? null,
+    deletion_reason: reason,
+    content_redaction_notice:
+      redactionReasonText(reason) +
+      " The input fingerprint and step latencies in this record describe what remains after that " +
+      "removal, not what was sent. " +
+      "GET /v1/verify/:id reports this row as redacted.",
+  };
+}
+
 auditRoute.get("/:transactionId", async (c) => {
   const transactionId = c.req.param("transactionId");
   const token = c.req.query("token");
@@ -477,6 +502,9 @@ auditRoute.get("/:transactionId", async (c) => {
       provenance: transactions.provenance,
       transparencyMarker: transactions.transparencyMarker,
       dataJurisdiction: transactions.dataJurisdiction,
+      deletedAt: transactions.deletedAt,
+      redactedAt: transactions.redactedAt,
+      deletionReason: transactions.deletionReason,
     })
     .from(transactions)
     .where(and(eq(transactions.id, transactionId), isNull(transactions.deletedAt)))
@@ -607,6 +635,11 @@ auditRoute.get("/:transactionId", async (c) => {
       : isExcluded
         ? "excluded"
         : "hashed",
+    // The 90-day content redaction empties input, output, provenance and the
+    // stored audit trail but leaves the row readable, so a redacted row used to
+    // be served here as if its emptied input were what the customer sent.
+    // Kept outside `audit` so the frontend AuditRecord shape is unchanged.
+    ...contentRedactionFields(txn),
     ...(isExcluded
       ? {
           excluded_disclaimer:
