@@ -14,3 +14,7 @@ Intent: Audit Phase 1 item 1.3 — paid vendor answers are shape-checked, probes
 - The four new vendors have no `vendor_capability_dependencies` rows, so a refusal alerts and marks the row but does not suspend capabilities.
 
 next_action: Pre-merge review and prod check that the four vendor_accounts rows exist after deploy.
+
+## Evidence
+- Fail before (base sources, new tests): archive/receipts/2026-12-21-test-run-vendor-answers-fail-before.json
+- Pass after: archive/receipts/2026-12-21-test-run-vendor-answers-pass-after.json

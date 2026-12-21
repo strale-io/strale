@@ -1,0 +1,1316 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "2fc9700341ddb7028474ab9792646a70915d347a"
+  },
+  "at": "2026-12-21T07:32:52.127Z",
+  "inputs": "apps/api/src/capabilities/vendor-answer-shape.test.ts apps/api/src/lib/vendor-key-refusal-alert.test.ts apps/api/src/lib/upstream-map-single-source.test.ts apps/api/src/lib/dependency-manifest-probes.test.ts apps/api/src/lib/upstream-health-gate.test.ts apps/api/src/lib/vendor-control-tower-state.test.ts apps/api/src/capabilities/sanctions-pep-screening.test.ts apps/api/src/capabilities/officer-pep-screen.test.ts",
+  "summary": {
+    "numTotalTestSuites": 30,
+    "numPassedTestSuites": 30,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 99,
+    "numPassedTests": 99,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797838362028,
+    "success": true
+  },
+  "topic": "vendor-answers-pass-after",
+  "raw": {
+    "numTotalTestSuites": 30,
+    "numPassedTestSuites": 30,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 99,
+    "numPassedTests": 99,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797838362028,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened reads every registry shape the KYB bundles pass",
+            "status": "passed",
+            "title": "reads every registry shape the KYB bundles pass",
+            "duration": 4.180756999999858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened leaves out organisations, by registry type or legal form, and says so",
+            "status": "passed",
+            "title": "leaves out organisations, by registry type or legal form, and says so",
+            "duration": 0.7935740000000351,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "status": "passed",
+            "title": "turns Companies House 'SURNAME, Given' into natural order and drops duplicates",
+            "duration": 0.4077800000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened drops an entry that is only a role, as French legal-person directors render",
+            "status": "passed",
+            "title": "drops an entry that is only a role, as French legal-person directors render",
+            "duration": 0.4608539999999266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens directors before other roles and reports everyone past the limit",
+            "status": "passed",
+            "title": "screens directors before other roles and reports everyone past the limit",
+            "duration": 1.2241140000000996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened recognises a comma-separated company name before reordering it",
+            "status": "passed",
+            "title": "recognises a comma-separated company name before reordering it",
+            "duration": 0.34383600000001024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens a person whose surname is also a short legal form",
+            "status": "passed",
+            "title": "screens a person whose surname is also a short legal form",
+            "duration": 0.21377499999994143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened puts managing directors first in the Nordic, Baltic, Central European and Greek role names",
+            "status": "passed",
+            "title": "puts managing directors first in the Nordic, Baltic, Central European and Greek role names",
+            "duration": 0.9504289999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened keeps two people of the same name with different known birth dates",
+            "status": "passed",
+            "title": "keeps two people of the same name with different known birth dates",
+            "duration": 0.6220339999999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens an undated namesake after a dated one, but not a dated one after an undated one",
+            "status": "passed",
+            "title": "screens an undated namesake after a dated one, but not a dated one after an undated one",
+            "duration": 0.48268400000006295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened keeps the director role when one person is listed as secretary and director",
+            "status": "passed",
+            "title": "keeps the director role when one person is listed as secretary and director",
+            "duration": 1.424113000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened does not take an indirect owner for a director",
+            "status": "passed",
+            "title": "does not take an indirect owner for a director",
+            "duration": 0.26419800000007854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened counts entries past the read limit instead of dropping them silently",
+            "status": "passed",
+            "title": "counts entries past the read limit instead of dropping them silently",
+            "duration": 4.466544999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "selectOfficers: who on the list is screened"
+            ],
+            "fullName": "selectOfficers: who on the list is screened screens without a registry date of birth it cannot read, rather than refusing",
+            "status": "passed",
+            "title": "screens without a registry date of birth it cannot read, rather than refusing",
+            "duration": 0.5006069999999454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor screens each selected person once and names the PEPs",
+            "status": "passed",
+            "title": "screens each selected person once and names the PEPs",
+            "duration": 30.31911100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor never claims full coverage when an entry had no name it could read",
+            "status": "passed",
+            "title": "never claims full coverage when an entry had no name it could read",
+            "duration": 1.122616999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor says a screen with people left out is not complete, even with no match",
+            "status": "passed",
+            "title": "says a screen with people left out is not complete, even with no match",
+            "duration": 1.820020999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor never calls the vendor more than the limit, however long the list",
+            "status": "passed",
+            "title": "never calls the vendor more than the limit, however long the list",
+            "duration": 2.1255499999999756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor refuses, before any vendor call, a missing list or one with no person on it",
+            "status": "passed",
+            "title": "refuses, before any vendor call, a missing list or one with no person on it",
+            "duration": 1.7925129999998717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "status": "passed",
+            "title": "fails the whole call when any one screen fails, so a partial screen never reads as clean",
+            "duration": 11.713285999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor fails on an answer without a record list instead of reporting no match",
+            "status": "passed",
+            "title": "fails on an answer without a record list instead of reporting no match",
+            "duration": 8.80927500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen executor"
+            ],
+            "fullName": "officer-pep-screen executor accepts the bundle field names legal_representatives and directors",
+            "status": "passed",
+            "title": "accepts the bundle field names legal_representatives and directors",
+            "duration": 1.2991569999999228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363272,
+        "endTime": 1797838363348.299,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/officer-pep-screen.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to does not read name particles or short surnames as legal forms",
+            "status": "passed",
+            "title": "does not read name particles or short surnames as legal forms",
+            "duration": 5.539315999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to screens a name ending in a written legal form as a company",
+            "status": "passed",
+            "title": "screens a name ending in a written legal form as a company",
+            "duration": 0.6997639999999592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to screens a name without a legal form, or set in capitals, both ways",
+            "status": "passed",
+            "title": "screens a name without a legal form, or set in capitals, both ways",
+            "duration": 0.3351789999999255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenAs: which endpoints a name goes to"
+            ],
+            "fullName": "screenAs: which endpoints a name goes to follows an explicit entity_type and refuses an unknown one",
+            "status": "passed",
+            "title": "follows an explicit entity_type and refuses an unknown one",
+            "duration": 1.1739370000000235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseBirthDate"
+            ],
+            "fullName": "parseBirthDate converts YYYY-MM-DD for Dilisense",
+            "status": "passed",
+            "title": "converts YYYY-MM-DD for Dilisense",
+            "duration": 0.4495010000000548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseBirthDate"
+            ],
+            "fullName": "parseBirthDate refuses other shapes and impossible dates instead of dropping them",
+            "status": "passed",
+            "title": "refuses other shapes and impossible dates instead of dropping them",
+            "duration": 0.5631490000000667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check queries both endpoints for an untyped name and merges the matches",
+            "status": "passed",
+            "title": "queries both endpoints for an untyped name and merges the matches",
+            "duration": 29.965390999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check keeps two different listed people who share a name on one list",
+            "status": "passed",
+            "title": "keeps two different listed people who share a name on one list",
+            "duration": 1.0670909999998912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check interleaves the sides so company hits are listed beside many person hits",
+            "status": "passed",
+            "title": "interleaves the sides so company hits are listed beside many person hits",
+            "duration": 1.7033550000001014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check fails, unbilled, when the vendor answers without a record list",
+            "status": "passed",
+            "title": "fails, unbilled, when the vendor answers without a record list",
+            "duration": 13.705316000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check reports no birth-date filter when only company records were screened",
+            "status": "passed",
+            "title": "reports no birth-date filter when only company records were screened",
+            "duration": 1.0209160000001702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check names the field that held the bad date",
+            "status": "passed",
+            "title": "names the field that held the bad date",
+            "duration": 1.771537999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check queries only the company endpoint for a name with a legal form",
+            "status": "passed",
+            "title": "queries only the company endpoint for a name with a legal form",
+            "duration": 1.6702829999999267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check sends a person's name with a lower-case particle to the person endpoint",
+            "status": "passed",
+            "title": "sends a person's name with a lower-case particle to the person endpoint",
+            "duration": 1.7201430000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check refuses a birth date it cannot use, before any vendor call",
+            "status": "passed",
+            "title": "refuses a birth date it cannot use, before any vendor call",
+            "duration": 0.5082199999999375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check says the country is not applied and when the list was cut",
+            "status": "passed",
+            "title": "says the country is not applied and when the list was cut",
+            "duration": 1.2837240000001202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check fails the whole call when one side fails, rather than report half a screen",
+            "status": "passed",
+            "title": "fails the whole call when one side fails, rather than report half a screen",
+            "duration": 1.2809149999998226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check refuses a birth date it cannot use, before any vendor call",
+            "status": "passed",
+            "title": "refuses a birth date it cannot use, before any vendor call",
+            "duration": 0.7535789999999452,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check passes a valid date, marks the country unapplied and flags truncation",
+            "status": "passed",
+            "title": "passes a valid date, marks the country unapplied and flags truncation",
+            "duration": 1.341993999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363276,
+        "endTime": 1797838363343.342,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/sanctions-pep-screening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check throws a classified, unbilled upstream error when records lack the fields it reads",
+            "status": "passed",
+            "title": "throws a classified, unbilled upstream error when records lack the fields it reads",
+            "duration": 47.66562399999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check"
+            ],
+            "fullName": "sanctions-check treats a body that is not JSON as a format change, not a crash",
+            "status": "passed",
+            "title": "treats a body that is not JSON as a format change, not a crash",
+            "duration": 2.4705630000000838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check throws a classified, unbilled upstream error when records lack the fields it reads",
+            "status": "passed",
+            "title": "throws a classified, unbilled upstream error when records lack the fields it reads",
+            "duration": 2.733921999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pep-check"
+            ],
+            "fullName": "pep-check treats a body that is not JSON as a format change, not a crash",
+            "status": "passed",
+            "title": "treats a body that is not JSON as a format change, not a crash",
+            "duration": 1.3862570000001142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen throws a classified, unbilled upstream error when records lack the fields it reads",
+            "status": "passed",
+            "title": "throws a classified, unbilled upstream error when records lack the fields it reads",
+            "duration": 12.670643999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen treats a body that is not JSON as a format change, not a crash",
+            "status": "passed",
+            "title": "treats a body that is not JSON as a format change, not a crash",
+            "duration": 4.823362000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "adverse-media-check"
+            ],
+            "fullName": "adverse-media-check throws a classified, unbilled upstream error when records lack the fields it reads",
+            "status": "passed",
+            "title": "throws a classified, unbilled upstream error when records lack the fields it reads",
+            "duration": 3.915027000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "adverse-media-check"
+            ],
+            "fullName": "adverse-media-check treats a body that is not JSON as a format change, not a crash",
+            "status": "passed",
+            "title": "treats a body that is not JSON as a format change, not a crash",
+            "duration": 5.772101000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the check does not reject an ordinary answer"
+            ],
+            "fullName": "the check does not reject an ordinary answer keeps a clean sanctions screen and tolerates extra fields",
+            "status": "passed",
+            "title": "keeps a clean sanctions screen and tolerates extra fields",
+            "duration": 8.079009000000042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363305,
+        "endTime": 1797838363395.079,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/vendor-answer-shape.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "zero-cost probe expectations match what the vendor actually answers"
+            ],
+            "fullName": "zero-cost probe expectations match what the vendor actually answers accepts sec-api.io's unauthenticated 200 on its root",
+            "status": "passed",
+            "title": "accepts sec-api.io's unauthenticated 200 on its root",
+            "duration": 2.9213470000000257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards usgs-earthquake probe waits at least as long as its tool (12000 ms)",
+            "status": "passed",
+            "title": "usgs-earthquake probe waits at least as long as its tool (12000 ms)",
+            "duration": 0.5709329999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards hn-algolia probe waits at least as long as its tool (8000 ms)",
+            "status": "passed",
+            "title": "hn-algolia probe waits at least as long as its tool (8000 ms)",
+            "duration": 0.2511700000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards sudreg probe waits at least as long as its tool (15000 ms)",
+            "status": "passed",
+            "title": "sudreg probe waits at least as long as its tool (15000 ms)",
+            "duration": 0.15614099999999098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards arxiv probe waits at least as long as its tool (15000 ms)",
+            "status": "passed",
+            "title": "arxiv probe waits at least as long as its tool (15000 ms)",
+            "duration": 0.270165999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards vies probe waits at least as long as its tool (15000 ms)",
+            "status": "passed",
+            "title": "vies probe waits at least as long as its tool (15000 ms)",
+            "duration": 0.14435100000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a probe does not give up sooner than the tool it guards"
+            ],
+            "fullName": "a probe does not give up sooner than the tool it guards still reads VIES's tool timeout from where it lives",
+            "status": "passed",
+            "title": "still reads VIES's tool timeout from where it lives",
+            "duration": 0.3245249999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metered free APIs are probed with a call that costs nothing"
+            ],
+            "fullName": "metered free APIs are probed with a call that costs nothing probes OpenAlex with a single-record lookup, not a metered search or list",
+            "status": "passed",
+            "title": "probes OpenAlex with a single-record lookup, not a metered search or list",
+            "duration": 0.4415609999999788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metered free APIs are probed with a call that costs nothing"
+            ],
+            "fullName": "metered free APIs are probed with a call that costs nothing lists every capability that calls OpenAlex, so its outages skip and count them",
+            "status": "passed",
+            "title": "lists every capability that calls OpenAlex, so its outages skip and count them",
+            "duration": 1.3147029999999802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it lists no other provider whose probe accepts 404",
+            "status": "passed",
+            "title": "lists no other provider whose probe accepts 404",
+            "duration": 0.46120399999998085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it dilisense probe rejects 404",
+            "status": "passed",
+            "title": "dilisense probe rejects 404",
+            "duration": 0.36241300000000365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it cobalt-intelligence probe rejects 404",
+            "status": "passed",
+            "title": "cobalt-intelligence probe rejects 404",
+            "duration": 0.15641600000000722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it sec-api-io probe rejects 404",
+            "status": "passed",
+            "title": "sec-api-io probe rejects 404",
+            "duration": 0.17142499999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it browserless probe rejects 404",
+            "status": "passed",
+            "title": "browserless probe rejects 404",
+            "duration": 0.1809470000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a 404 does not count as healthy unless the vendor really answers it"
+            ],
+            "fullName": "a 404 does not count as healthy unless the vendor really answers it keeps 401 as proof of reachability for skipAuth probes (Principle A)",
+            "status": "passed",
+            "title": "keeps 401 as proof of reachability for skipAuth probes (Principle A)",
+            "duration": 0.19442399999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363880,
+        "endTime": 1797838363888.1943,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/dependency-manifest-probes.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "getBrowserlessDependentSlugs — manifest-driven, not capability_type"
+            ],
+            "fullName": "getBrowserlessDependentSlugs — manifest-driven, not capability_type queries the DB for exactly the candidate slugs from dependency-manifest.ts's browserless provider, filtered to isActive",
+            "status": "passed",
+            "title": "queries the DB for exactly the candidate slugs from dependency-manifest.ts's browserless provider, filtered to isActive",
+            "duration": 3.9507280000000264,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "getBrowserlessDependentSlugs — manifest-driven, not capability_type"
+            ],
+            "fullName": "getBrowserlessDependentSlugs — manifest-driven, not capability_type short-circuits with no DB call when the browserless provider has no curated capabilities",
+            "status": "passed",
+            "title": "short-circuits with no DB call when the browserless provider has no curated capabilities",
+            "duration": 0.48658100000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "getBrowserlessDependentSlugs — manifest-driven, not capability_type"
+            ],
+            "fullName": "getBrowserlessDependentSlugs — manifest-driven, not capability_type returns [] when no browserless provider is registered (retired/removed)",
+            "status": "passed",
+            "title": "returns [] when no browserless provider is registered (retired/removed)",
+            "duration": 0.42013199999996687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "refreshUpstreamMapping — wires browserless slugs, not capability_type='scraping' rows"
+            ],
+            "fullName": "refreshUpstreamMapping — wires browserless slugs, not capability_type='scraping' rows maps only the manifest-curated + active browserless slugs to the 'browserless' upstream",
+            "status": "passed",
+            "title": "maps only the manifest-curated + active browserless slugs to the 'browserless' upstream",
+            "duration": 0.9033210000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls"
+            ],
+            "fullName": "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls Browserless down → returns 'browserless' for a browserless-dependent capability",
+            "status": "passed",
+            "title": "Browserless down → returns 'browserless' for a browserless-dependent capability",
+            "duration": 0.5544940000000906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls"
+            ],
+            "fullName": "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls Browserless up → returns null (runs normally)",
+            "status": "passed",
+            "title": "Browserless up → returns null (runs normally)",
+            "duration": 0.42159700000001976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls"
+            ],
+            "fullName": "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls dependency never probed yet → fails open (returns null, treated as healthy)",
+            "status": "passed",
+            "title": "dependency never probed yet → fails open (returns null, treated as healthy)",
+            "duration": 0.34048600000005536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls"
+            ],
+            "fullName": "findUnhealthyUpstream — the skip gate test-runner.ts's per-suite loop calls non-Browserless capability → never skipped by this gate regardless of Browserless health",
+            "status": "passed",
+            "title": "non-Browserless capability → never skipped by this gate regardless of Browserless health",
+            "duration": 0.41605600000002596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838364412,
+        "endTime": 1797838364420.416,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/upstream-health-gate.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "upstream to capability map (one source)"
+            ],
+            "fullName": "upstream to capability map (one source) gates VIES only for the capability that calls VIES",
+            "status": "passed",
+            "title": "gates VIES only for the capability that calls VIES",
+            "duration": 5.545538000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream to capability map (one source)"
+            ],
+            "fullName": "upstream to capability map (one source) covers every Alchemy-backed capability",
+            "status": "passed",
+            "title": "covers every Alchemy-backed capability",
+            "duration": 1.5457059999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "upstream to capability map (one source)"
+            ],
+            "fullName": "upstream to capability map (one source) keeps the Dilisense family, including the fallback-served adverse media",
+            "status": "passed",
+            "title": "keeps the Dilisense family, including the fallback-served adverse media",
+            "duration": 0.7862130000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363646,
+        "endTime": 1797838363653.7861,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/upstream-map-single-source.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity withdraws both required capabilities and every dependent solution",
+            "status": "passed",
+            "title": "withdraws both required capabilities and every dependent solution",
+            "duration": 6.692217000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity records a second blocker when a solution is already vendor-disabled",
+            "status": "passed",
+            "title": "records a second blocker when a solution is already vendor-disabled",
+            "duration": 0.9065130000000181,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity keeps customer traffic blocked instead of using it as a recovery probe",
+            "status": "passed",
+            "title": "keeps customer traffic blocked instead of using it as a recovery probe",
+            "duration": 1.1038160000000516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity stores only a one-way key fingerprint when an unprobeable vendor rejects auth",
+            "status": "passed",
+            "title": "stores only a one-way key fingerprint when an unprobeable vendor rejects auth",
+            "duration": 1.4096060000000534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity re-arms a changed credential without spending a synthetic vendor call",
+            "status": "passed",
+            "title": "re-arms a changed credential without spending a synthetic vendor call",
+            "duration": 1.043354000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity fingerprints a legacy auth error without pretending the key changed",
+            "status": "passed",
+            "title": "fingerprints a legacy auth error without pretending the key changed",
+            "duration": 0.7815070000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity runs a zero-credit eSortcode canary and completes only its exact lease",
+            "status": "passed",
+            "title": "runs a zero-credit eSortcode canary and completes only its exact lease",
+            "duration": 17.10936300000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity does not schedule billable Serper or Dilisense synthetic recovery calls",
+            "status": "passed",
+            "title": "does not schedule billable Serper or Dilisense synthetic recovery calls",
+            "duration": 0.9498590000000604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity never treats eSortcode's zero-credit test as balance recovery",
+            "status": "passed",
+            "title": "never treats eSortcode's zero-credit test as balance recovery",
+            "duration": 0.8765670000000227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity reclassifies an auth canary's ZeroCredits response as exhausted",
+            "status": "passed",
+            "title": "reclassifies an auth canary's ZeroCredits response as exhausted",
+            "duration": 4.734606999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity does not restore when recovery completion loses its lease compare-and-set",
+            "status": "passed",
+            "title": "does not restore when recovery completion loses its lease compare-and-set",
+            "duration": 0.9357380000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity restores capability and solution state only while the tower marker still matches",
+            "status": "passed",
+            "title": "restores capability and solution state only while the tower marker still matches",
+            "duration": 1.2060500000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity does not restore OpenRegister with only 0 usable credits",
+            "status": "passed",
+            "title": "does not restore OpenRegister with only 0 usable credits",
+            "duration": 0.4134000000000242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity does not restore OpenRegister with only 1 usable credits",
+            "status": "passed",
+            "title": "does not restore OpenRegister with only 1 usable credits",
+            "duration": 0.25156299999991916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity does not restore OpenRegister with only 10 usable credits",
+            "status": "passed",
+            "title": "does not restore OpenRegister with only 10 usable credits",
+            "duration": 0.18043699999998353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity uses the first provider's original state and clears all overlapping solution blockers",
+            "status": "passed",
+            "title": "uses the first provider's original state and clears all overlapping solution blockers",
+            "duration": 0.5802390000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity"
+            ],
+            "fullName": "vendor suspension serving-state integrity records counters only for ledger vendors but clears transient status after any success",
+            "status": "passed",
+            "title": "records counters only for ledger vendors but clears transient status after any success",
+            "duration": 0.42300999999997657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity",
+              "Browserless balance applicability"
+            ],
+            "fullName": "vendor suspension serving-state integrity Browserless balance applicability does not ask the browserless.io account about a self-hosted endpoint",
+            "status": "passed",
+            "title": "does not ask the browserless.io account about a self-hosted endpoint",
+            "duration": 1.7881700000000365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "vendor suspension serving-state integrity",
+              "Browserless balance applicability"
+            ],
+            "fullName": "vendor suspension serving-state integrity Browserless balance applicability still reads the account when production serves from browserless.io",
+            "status": "passed",
+            "title": "still reads the account when production serves from browserless.io",
+            "duration": 1.1589969999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838364047,
+        "endTime": 1797838364090.159,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/vendor-control-tower-state.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "first refused key per paid vendor raises one alert"
+            ],
+            "fullName": "first refused key per paid vendor raises one alert HTTP 401 alerts, even when the vendor has no vendor_accounts row",
+            "status": "passed",
+            "title": "HTTP 401 alerts, even when the vendor has no vendor_accounts row",
+            "duration": 3.714207999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "first refused key per paid vendor raises one alert"
+            ],
+            "fullName": "first refused key per paid vendor raises one alert HTTP 403 alerts, even when the vendor has no vendor_accounts row",
+            "status": "passed",
+            "title": "HTTP 403 alerts, even when the vendor has no vendor_accounts row",
+            "duration": 0.6550639999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "first refused key per paid vendor raises one alert"
+            ],
+            "fullName": "first refused key per paid vendor raises one alert does not alert for statuses that are not a refused key",
+            "status": "passed",
+            "title": "does not alert for statuses that are not a refused key",
+            "duration": 0.4807569999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "first refused key per paid vendor raises one alert"
+            ],
+            "fullName": "first refused key per paid vendor raises one alert reportVendorKeyRefusal ignores other statuses and never throws",
+            "status": "passed",
+            "title": "reportVendorKeyRefusal ignores other statuses and never throws",
+            "duration": 3.4927210000000173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838363822,
+        "endTime": 1797838363830.4927,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/vendor-key-refusal-alert.test.ts"
+      }
+    ]
+  }
+}
