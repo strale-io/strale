@@ -110,17 +110,20 @@ export const CAPABILITY_OUTPUT_CONTRACTS: Record<string, OutputContract> = {
       query: { type: "string" },
       matches: { type: "array" },
       total_matches: { type: "integer" },
+      match: { type: "object" },
       error: { type: "string" },
     },
     reliability: {
       query: "guaranteed",
       matches: "guaranteed",
       total_matches: "guaranteed",
+      match: "common",
       error: "rare",
     },
     note:
       "class/un_number/packing_group/marine_pollutant/proper_shipping_name are per-result " +
-      "fields inside `matches[]`, never top-level. The three envelope fields are always " +
+      "fields inside `matches[]`, never top-level. A single hit also repeats its entry as `match` " +
+      "(round-2 fix: `matches`/`total_matches` are now present for one hit too). The three envelope fields are always " +
       "present, so all three stay guaranteed and Gate 2 keeps full strength. `total_matches: 0` " +
       "is not an empty value, so a genuine no-match still passes; an executor that stopped " +
       "returning `matches` entirely would still fail.",

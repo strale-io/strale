@@ -71,6 +71,9 @@ output_schema:
         - array
         - "null"
       description: Current board members / representation-entitled persons (UR officers dataset); null when the officers query failed
+    officers_unavailable:
+      type: boolean
+      description: true when the officers query failed on this call (legal_representatives is then null, not an empty list)
     total_legal_representatives:
       type:
         - integer
@@ -184,6 +187,7 @@ output_field_reliability:
   # and "lookup failed" are different KYB answers.
   legal_representatives: common
   total_legal_representatives: common
+  officers_unavailable: guaranteed
   tier_2_available: guaranteed
   tier_2_available_reason: guaranteed
   ubo_availability: guaranteed

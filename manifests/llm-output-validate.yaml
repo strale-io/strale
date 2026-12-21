@@ -11,12 +11,21 @@ price_cents: 5
 is_free_tier: false
 input_schema:
   type: object
-  required:
-    - llm_output
+  # The executor reads llm_output, or the aliases output / task.
+  anyOf:
+    - required: [llm_output]
+    - required: [output]
+    - required: [task]
   properties:
     llm_output:
       type: string
       description: Raw LLM output string
+    output:
+      type: string
+      description: Alias for llm_output
+    schema:
+      type: object
+      description: Alias for expected_schema
     strict_mode:
       type: boolean
     expected_schema:
@@ -82,7 +91,7 @@ test_fixtures:
         operator: not_null
         reliability: common
   health_check_input:
-    output: "{\"name\": \"Alice\", \"age\": 30}"
+    llm_output: "{\"name\": \"Alice\", \"age\": 30}"
     expected_schema:
       type: object
       properties:

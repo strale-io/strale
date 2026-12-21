@@ -70,6 +70,11 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
     ),
   ]);
 
+  // A CBS leg that answered non-2xx is "unavailable", not "empty": the call is
+  // still billed when the other leg has data, so the output must say which half
+  // is missing (same `*_unavailable` marker as citation-graph).
+  const salePricesUnavailable = !priceResp.ok;
+  const housingStockUnavailable = !stockResp.ok;
   let salePrices: Array<Record<string, unknown>> = [];
   if (priceResp.ok) {
     const data = (await priceResp.json()) as Record<string, unknown>;
@@ -86,6 +91,9 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
       .slice(0, 3);
   }
 
+  if (salePricesUnavailable && housingStockUnavailable) {
+    throw new Error(`CBS data is temporarily unavailable for municipality '${resolvedCode}' (HTTP ${priceResp.status} / ${stockResp.status}). Retry later.`);
+  }
   if (salePrices.length === 0 && housingStock.length === 0) {
     throw new Error(`No housing data found for municipality '${resolvedCode}'.`);
   }
@@ -122,6 +130,8 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
             rental: stockData.Huurwoningen_3 != null ? Number(stockData.Huurwoningen_3) : null,
           }
         : null,
+      sale_prices_unavailable: salePricesUnavailable,
+      housing_stock_unavailable: housingStockUnavailable,
       currency: "EUR",
       data_level: "municipality",
       note: "Regional statistics from CBS / Kadaster. Sale prices are annual averages.",

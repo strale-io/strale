@@ -279,10 +279,16 @@ registerCapability("dangerous-goods-classify", async (input: CapabilityInput) =>
   });
 
   if (matches.length === 1) {
+    // One envelope for every hit count: `matches`/`total_matches` are always
+    // present (the manifest guarantees them); `match` stays for callers that
+    // read the single-hit shape.
+    const only = enrichMatch(matches[0]);
     return {
       output: {
         query: raw,
-        match: enrichMatch(matches[0]),
+        match: only,
+        matches: [only],
+        total_matches: 1,
       },
       provenance: {
         source: "algorithmic",

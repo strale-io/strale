@@ -152,6 +152,9 @@ export function isConnectorExcluded(slug: string, category?: string | null): boo
 /** The page where a person tops up a wallet (apps/web/src/pages/topup.astro). */
 export const TOPUP_PAGE_URL = "https://strale.io/topup";
 
+/** GET /v1/suggest/typeahead returns at most this many results and has no offset. */
+const TYPEAHEAD_PAGE = 10;
+
 /** POST /v1/do/batch takes at most this many inputs (apps/api/src/lib/do/batch.ts). */
 export const BATCH_MAX_ITEMS = 100;
 
@@ -1122,9 +1125,13 @@ export function registerStraleTools(
       // ─── Try the /v1/suggest/typeahead endpoint first ────────────────
       // It has smarter ranking, solution deduplication, and geography awareness.
       // Fall back to local keyword matching if the API is unreachable.
-      if (!category) {
+      // The typeahead endpoint returns at most TYPEAHEAD_PAGE (10) results and has
+      // no offset, so it can only serve the first page. A later page (offset >= 10)
+      // would be an empty slice of those 10; it is answered from the local
+      // catalogue instead, which paginates the whole list.
+      if (!category && skip < TYPEAHEAD_PAGE) {
         try {
-          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=10`;
+          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=${TYPEAHEAD_PAGE}`;
           const resp = await fetch(url, {
             headers: { Accept: "application/json" },
             signal: AbortSignal.timeout(5000),

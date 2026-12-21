@@ -81,3 +81,30 @@ for (const connector of [false,true]) {
     assert.match(search,/monthly.*allowance/);
   });
 }
+
+// Round-2 report: strale_search asked the typeahead for 10 and sliced by offset,
+// so any offset >= 10 returned []. A later page now comes from the catalogue.
+test('search offset past the typeahead page still returns results from the catalogue', async t => {
+  const many = Array.from({length: 25}, (_, i) => ({
+    slug: `fixture-many-${i}`, name: `Fixture many ${i}`, description: 'Fixture many',
+    category: 'fixture', price_cents: 5, is_free_tier: false, input_schema: null,
+  }));
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(String(url));
+    return Response.json({results: many.slice(0, 10).map(c => ({...c, type: 'capability', price_cents: null})), total: 25});
+  });
+  const result = new Map();
+  registerStraleTools({registerTool: (name, config, call) => result.set(name, {config, call})}, many, [],
+    {baseUrl: 'https://fixture.invalid', apiKey: '', maxPriceCents: 200, connector: false});
+  const search = result.get('strale_search').call;
+  const first = parsed(await search({query: 'fixture many'}));
+  assert.equal(first.results.length, 10);
+  assert.equal(first.has_more, true);
+  const second = parsed(await search({query: 'fixture many', offset: 10}));
+  assert.equal(second.offset, 10);
+  assert.equal(second.results.length, 15);
+  assert.equal(second.results[0].slug, 'fixture-many-10');
+  assert.equal(second.has_more, false);
+  assert.equal(calls.length, 1, 'only the first page is asked of the typeahead');
+});

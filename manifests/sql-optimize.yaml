@@ -39,14 +39,20 @@ output_schema:
     index_recommendations:
       - CREATE INDEX idx_orders_status_created_at ON orders (status, created_at);
   properties:
-    improvements:
-      type: array
     optimized_sql:
       type: string
+    changes_made:
+      type: array
     estimated_improvement:
       type: string
     index_recommendations:
       type: array
+    explanation:
+      type: string
+    dialect:
+      type: string
+    original_sql:
+      type: string
 data_source: Claude API (SQL query optimization)
 data_source_type: api
 transparency_tag: ai_generated
@@ -86,10 +92,15 @@ test_fixtures:
   health_check_input:
     sql: SELECT * FROM users WHERE id = 1
 output_field_reliability:
-  improvements: guaranteed
+  # dialect and original_sql are set by the executor; the rest is the model's
+  # JSON answer.
   optimized_sql: guaranteed
+  dialect: guaranteed
+  original_sql: guaranteed
   estimated_improvement: guaranteed
   index_recommendations: guaranteed
+  changes_made: common
+  explanation: common
 limitations:
   - title: Performance gains depend on your database
     text: >-

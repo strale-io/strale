@@ -36,11 +36,15 @@ output_schema:
   properties:
     orm:
       type: string
-    migration_up:
+    migration:
       type: string
-    migration_down:
+    up_sql:
+      type: string
+    down_sql:
       type: string
     breaking_changes:
+      type: array
+    warnings:
       type: array
 data_source: Claude API (database schema migration generation)
 data_source_type: api
@@ -86,9 +90,12 @@ test_fixtures:
     desired_schema: users(id INT PRIMARY KEY, name TEXT NOT NULL, email TEXT UNIQUE, age INT, created_at TIMESTAMP DEFAULT NOW())
 output_field_reliability:
   orm: guaranteed
-  migration_up: guaranteed
-  migration_down: guaranteed
+  # `orm` is set by the executor; the rest is the model's JSON answer.
+  migration: common
+  up_sql: common
+  down_sql: common
   breaking_changes: guaranteed
+  warnings: common
 limitations:
   - title: Destructive migrations require review before use
     text: >-

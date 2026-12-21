@@ -41,6 +41,12 @@ output_schema:
       type: object
     housing_stock:
       type: object
+    sale_prices_unavailable:
+      type: boolean
+      description: true when the CBS sale-price call failed (sale_prices is then empty, not zero sales)
+    housing_stock_unavailable:
+      type: boolean
+      description: true when the CBS housing-stock call failed (housing_stock is then null)
     currency:
       type: string
 data_source: CBS OpenData (83625NED + 82900NED)
@@ -88,6 +94,8 @@ output_field_reliability:
   municipality_code: guaranteed
   sale_prices: guaranteed
   housing_stock: common
+  sale_prices_unavailable: guaranteed
+  housing_stock_unavailable: guaranteed
   currency: guaranteed
   data_level: guaranteed
   note: guaranteed
