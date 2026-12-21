@@ -11,12 +11,13 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 53 (51 topics with a current answer, 1 historical).
+Total files: 54 (52 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
+| agent-builder-tool-demand | [2026-12-21-agent-builder-tool-demand.md](2026-12-21-agent-builder-tool-demand.md) | What external tools and data lookups are AI agent builders publicly asking for across major agent frameworks, MCP, Hacker News, and x402/Coinbase developer channels, how does Strale's manifest catalogue compare, and which five missing official-API or licensed-data tools are most worth building at €0.02–€1.00 per call? | 2026-12-21 | 0 |
 | at-compass-manz-vendor-diligence | [2026-05-06-compass-manz-at-vendor-diligence.md](2026-05-06-compass-manz-at-vendor-diligence.md) | Which Austrian BMJ-licensed Verrechnungsstelle should Strale re-engage for Firmenbuch data access: Compass HF Data, Manz, or a third candidate? | 2026-05-06 | 0 |
 | at-registry-build-path-verify | [2026-05-07-at-registry-build-path-verify.md](2026-05-07-at-registry-build-path-verify.md) | Does the chosen AT registry data path (Compass HF Data primary plus Openapi cheap-tier) still hold up under a fresh technical-viability probe? | 2026-05-07 | 0 |
 | be-kbo-open-data-ingest-spec | [2026-04-29-be-kbo-open-data-ingest-spec.md](2026-04-29-be-kbo-open-data-ingest-spec.md) | What is the design and registration spec for first-party ingest of the Belgian FPS Economy KBO Open Data feed? | 2026-04-29 | 0 |
