@@ -248,6 +248,8 @@ async function main() {
 
   const { startBusinessSummary } = await import("./lib/business-summary.js");
   startBusinessSummary();
+  const { startFailureDigest } = await import("./lib/failure-digest.js");
+  startFailureDigest();
 
   const { startTestScheduler } = await import("./jobs/test-scheduler.js");
 
@@ -259,6 +261,9 @@ async function main() {
   // marker, so a capability whose hook failed kept zero test suites forever.
   const { startOnboardingRetry } = await import("./jobs/onboarding-retry.js");
   startOnboardingRetry();
+
+  const { startModelUpdates } = await import("./jobs/model-updates.js");
+  startModelUpdates();
 
   const { startInvariantChecker } = await import("./jobs/invariant-checker.js");
   startInvariantChecker();

@@ -1,4 +1,5 @@
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import {
   MAX_PAGESPEED_REPORT_BYTES,
@@ -30,7 +31,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   assertTargetAllowed(rawUrl);
   if (!rawUrl) throw new Error("'url' is required. Provide a URL to test page speed.");
 
-  const url = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const url = toFetchUrl(rawUrl);
   const strategy = ((input.strategy as string) ?? "mobile").trim().toLowerCase();
   if (strategy !== "mobile" && strategy !== "desktop") {
     throw new Error("'strategy' must be 'mobile' or 'desktop'.");
@@ -69,7 +70,10 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
     // Naming the caller's field fixes both halves: the breaker and the floor
     // both read it as caller input, and the caller gets an actionable sentence
     // instead of 300 characters of vendor JSON.
-    if (err.includes("FAILED_DOCUMENT_REQUEST")) {
+    // ERRORED_DOCUMENT_REQUEST (the page answered with an error status) and
+    // DNS_FAILURE (the name does not resolve) are the same story: the page the
+    // caller named could not be loaded.
+    if (/FAILED_DOCUMENT_REQUEST|ERRORED_DOCUMENT_REQUEST|DNS_FAILURE/.test(err)) {
       throw new Error(
         `'url' must be a page PageSpeed Insights can load. Lighthouse could not fetch ${url} — ` +
           `it may be down, blocking automated visitors, behind authentication, or redirecting in a loop.`,

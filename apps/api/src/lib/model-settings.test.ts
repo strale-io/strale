@@ -70,6 +70,31 @@ describe("the capability_default candidate", () => {
   });
 });
 
+describe("the Sonnet 5.5 candidates", () => {
+  for (const role of ["capability_reasoning", "digest"] as const) {
+    const candidate = MODEL_CANDIDATES[role]!;
+    it(`${role} turns up-front thinking off with between_tools and drops sampling`, () => {
+      expect(candidate.entry.id).toBe("claude-sonnet-5-5");
+      expect(candidate.entry.settings).toEqual({ thinking: { type: "between_tools" }, drop_sampling: true, max_tokens_scale: 1.3 });
+    });
+    it(`${role} is priced with a source and date`, () => {
+      expect(candidate.price).toMatchObject({ input: 2, output: 10, cache_write_5m: 2.5, cache_write_1h: 4, cache_read: 0.1, pinned_at: "2026-12-21" });
+      expect(candidate.price.source).toMatch(/^https:\/\//);
+    });
+  }
+  it("the client sends the candidate's settings for its id and strips temperature", async () => {
+    const { withModelOverride } = await import("./models.js");
+    const c = MODEL_CANDIDATES.capability_reasoning!;
+    messageCreate.mockResolvedValueOnce({ content: [], usage: { input_tokens: 1, output_tokens: 1 } });
+    await withModelOverride("capability_reasoning", c, () =>
+      createAnthropicClient({ apiKey: "test" }).messages.create(base({ model: c.entry.id, temperature: 0 })));
+    const sent = messageCreate.mock.calls.at(-1)![0] as Params;
+    expect(sent.thinking).toEqual({ type: "between_tools" });
+    expect(sent).not.toHaveProperty("temperature");
+    expect(sent.max_tokens).toBe(130);
+  });
+});
+
 describe("settings are per model id, so roles sharing an id must agree", () => {
   it("every role that uses a model id carries the same settings", () => {
     const byId = new Map<string, string>();

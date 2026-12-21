@@ -6,6 +6,8 @@ import {
   UNATTRIBUTED,
   type TransactionFailureClass,
 } from "./transaction-failure-taxonomy.js";
+import { assertTargetAllowed } from "./tos-blocklist.js";
+import { siteAccessRefusal } from "./site-access.js";
 
 /**
  * Every string in this file was taken verbatim from `transactions.error` in
@@ -488,5 +490,77 @@ describe("the default is a shortfall, not an accusation (F1 step 4)", () => {
     // which the gap gets found and fixed from the census.
     expect(classOf("Registry returned an internal server error")).not.toBe("internal");
     expect(classOf("Registry returned an internal server error")).toBe("unclassified");
+  });
+});
+
+describe("blocked is split by whose rule stopped the call (failed-calls review, 2026-12-21)", () => {
+  // Both messages are built by the real code paths, so a reworded marker fails here.
+  it("our ToS blocklist is policy_blocked", () => {
+    let message = "";
+    try { assertTargetAllowed("https://www.reddit.com/r/test"); } catch (e) { message = (e as Error).message; }
+    expect(message).not.toBe("");
+    expect(classOf(message)).toBe("policy_blocked");
+  });
+
+  it("the target site's 403, challenge or robots is target_blocked", () => {
+    const http = siteAccessRefusal("https://site.test/a", { kind: "http", status: 403 }).message;
+    const challenge = siteAccessRefusal("https://site.test/a", { kind: "challenge" }).message;
+    const robots = siteAccessRefusal("https://site.test/a", { kind: "robots_disallow" }).message;
+    for (const m of [http, challenge, robots]) expect(classOf(m)).toBe("target_blocked");
+  });
+
+  it("neither counts against the capability, and neither is a shortfall", () => {
+    for (const cls of ["target_blocked", "policy_blocked"] as const) {
+      expect(CALLER_ATTRIBUTABLE.has(cls)).toBe(true);
+      expect(countsAgainstCapability(cls)).toBe(false);
+      expect(UNATTRIBUTED.has(cls)).toBe(false);
+    }
+  });
+
+  it("NEGATIVE CONTROL: a site 5xx and a Strale-chosen source being down stay upstream", () => {
+    expect(classOf("The target site (site.test) returned a server error (HTTP 503).")).toBe("upstream");
+    expect(classOf("Source unavailable to Strale: provider refused")).toBe("upstream");
+  });
+});
+
+describe("the Anthropic SDK's own error text is our account's state (failed-calls review, 2026-12-21)", () => {
+  const credit = '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}';
+  const key = '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}';
+  const busy = '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}';
+
+  it("an empty credit balance and a refused key are our own account, not counted", () => {
+    expect(classOf(credit)).toBe("own_account");
+    expect(classOf(key)).toBe("own_account");
+  });
+
+  it("an overloaded model is upstream", () => {
+    expect(classOf(busy)).toBe("upstream");
+  });
+
+  it("NEGATIVE CONTROL: a vendor payload that merely names an auth error is not our config", () => {
+    expect(classOf("Upstream unavailable: vendor said authentication_error for your account")).not.toBe("config");
+  });
+
+  it("NEGATIVE CONTROL: the bare word overloaded is not upstream", () => {
+    expect(classOf("method is overloaded for these argument types")).not.toBe("upstream");
+  });
+
+  it("NEGATIVE CONTROL: a caller's malformed request is still not config", () => {
+    expect(classOf("400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages: text content blocks must be non-empty\"}}")).not.toBe("config");
+  });
+});
+
+describe("the caller's own page answering a client error is a bad address (failed-calls review, 2026-12-21)", () => {
+  it("a 404 or 400 from the caller's site is caller_input, even worded as unavailable", () => {
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 404, a client error status, so there was no page to read.")).toBe("caller_input");
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 400, a client error status, so there was no page to read.")).toBe("caller_input");
+    expect(classOf("Upstream unavailable: website site.test: URL did not answer (ENOTFOUND): its host name does not resolve.")).toBe("caller_input");
+  });
+  it("NEGATIVE CONTROL: the site failing or limiting us stays upstream", () => {
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 503, a server error on the site itself; retry later.")).toBe("upstream");
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 429, a client error status, so there was no page to read.")).toBe("upstream");
+    for (const code of [401, 403, 407, 408]) {
+      expect(classOf(`Upstream unavailable: website site.test: URL returned HTTP ${code}, a client error status, so there was no page to read.`)).not.toBe("caller_input");
+    }
   });
 });
