@@ -68,7 +68,7 @@ If you need only the raw entity record and are happy to write a Brreg client, ca
 ## Limits
 
 - **Sole proprietorships are not covered.** Enkeltpersonforetak are not included. Query Brønnøysundregistrene directly for that entity type.
-- **Financial figures can be up to 12 months old.** They come from annual reports. Check Brreg's accounts register for the latest filing if freshness matters.
+- **Financial figures are not returned.** The answer covers the entity and its roles. For accounts, query Brreg's accounts register.
 
 ## Questions
 

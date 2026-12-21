@@ -37,6 +37,6 @@ for call in result.tool_calls:
 
 The answer has an `overall_score`, a `checks` object with the raw data for each signal, a flat `issues` list and `prioritized_fixes`, each with a high, medium or low priority. That gives your agent a ranked list of improvements instead of a pass or fail.
 
-The tool's results include a language-model step, so wording can vary between runs. Its performance signal comes from the HTTP response, not from a full browser timing run: use [Page Speed Test](/tools/page-speed-test) when you need Core Web Vitals. Backlinks and domain authority are not assessed.
+The checks are rule-based, with no language-model step. Its performance signal comes from the HTTP response, not from a full browser timing run: use [Page Speed Test](/tools/page-speed-test) when you need Core Web Vitals. Backlinks and domain authority are not assessed.
 
 `bind_tools` only lets the model propose a call. To have the model read the result and answer in words, put the same tools in one of LangChain's agent loops.

@@ -48,11 +48,11 @@ const states = [
         </div>
       </header>
 
-      <div class="notice notice-success">
+      <div class="notice notice-success" data-record-banner>
         <svg class="icon" aria-hidden="true"><use href="#i-success" /></svg>
         <div class="stack-tight">
           <p class="notice-title">Compliance record</p>
-          <p class="meta"><code data-f="transaction_id"></code><span aria-hidden="true">·</span><span data-f="timestamp"></span><span aria-hidden="true">·</span><span class="tag badge-success">Completed</span></p>
+          <p class="meta"><code data-f="transaction_id"></code><span aria-hidden="true">·</span><span data-f="timestamp"></span><span aria-hidden="true">·</span><span class="tag badge-success" data-f="status_tag">Completed</span></p>
           <p class="t-small muted fingerprint">Input fingerprint: <code data-f="input_fingerprint"></code></p>
         </div>
       </div>
@@ -181,6 +181,7 @@ const states = [
   /* The script shows one state at a time with `hidden`; a class's display must not undo it. */
   [hidden] { display: none !important; }
   .warn, .record :global(svg.warn) { color: var(--warning); }
+  .facts dd.bad { color: var(--danger); }
   .ok, .record :global(svg.ok) { color: var(--success); }
   .record :global(svg.bad) { color: var(--danger); }
   .skeleton.block { height: calc(var(--space-160) + var(--space-96)); }
@@ -196,7 +197,7 @@ const states = [
   @media (min-width: 768px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); } .facts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .facts.one { grid-template-columns: minmax(0, 1fr); } }
   .facts > div { display: grid; gap: var(--space-4); align-content: start; }
   .facts dd { margin: 0; overflow-wrap: anywhere; }
-  .facts dd.ok, .schema { display: flex; gap: var(--space-4); align-items: center; }
+  .facts dd.ok, .facts dd.bad, .schema { display: flex; gap: var(--space-4); align-items: center; }
   .schema.is-ok { color: var(--success); }
   .schema.is-off { color: var(--text-muted); }
   .between { display: flex; gap: var(--space-16); align-items: flex-start; justify-content: space-between; }
