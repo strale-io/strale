@@ -6,6 +6,10 @@ question: When an AI agent shops for someone, what must it check before paying, 
 date: 2026-12-21
 status: current
 sources:
+  - https://apivoid.com/api/site-trustworthiness/
+  - https://zonos.com/docs/landed-cost/guarantee/pricing
+  - https://www.maxmind.com/en/solutions/minfraud-services/pricing
+  - https://betterstack.com/pricing
   - https://api.strale.io/v1/capabilities
   - https://api.strale.io/v1/solutions
   - https://github.com/agentic-commerce-protocol/agentic-commerce-protocol
@@ -159,7 +163,7 @@ The never lane (DEC-20261023-A, item 4) rules out platforms that forbid automate
 
 ## 3. Opportunities for Strale
 
-Lanes under DEC-20261023-A: **P** preferred (official API, licensed data, statutory registry), **A** allowed with checks, **N** never. Prices sit inside the €0.02–€1.00 band. "Demand evidence" is what I actually found; "none found" means none.
+Lanes under DEC-20261023-A: **P** preferred (official API, licensed data, statutory registry), **A** allowed with checks, **N** never. Prices in the table are my first guesses from Strale's cost to serve, not market-derived; the pricing note after the table sets them against market comparables, and the €0.02–€1.00 band is not treated as a limit (master clarification, 2026-12-21). "Demand evidence" is what I actually found; "none found" means none.
 
 | Tool or monitor | Who calls it | The job | Data source + lane | Build | Price that fits | Demand evidence | Who already offers it | Strale overlap |
 |---|---|---|---|---|---|---|---|---|
@@ -186,6 +190,19 @@ Lanes under DEC-20261023-A: **P** preferred (official API, licensed data, statut
 | GTIN validator, energy-label lookup | No | No (computation / live read) |
 | Supplier check for procurement | **Yes: KYB and vendor-risk are compliance products**; already built, sold under the existing track | Not applicable (existing tools) |
 
+### Pricing note: market comparables (master clarification: the band is not a filter)
+
+Search-result figures only (2026-12-21, standard web search; vendor pages not opened, so verify before quoting). No comparable is a shopping-agent product.
+
+| Idea | Comparable prices found | What it implies | Suggested price |
+|---|---|---|---|
+| Merchant check | [APIVoid Site Trustworthiness API](https://apivoid.com/api/site-trustworthiness/) 0.85 credits per query (credit price not seen); Apify [Product Scam Risk Checker](https://apify.com/trovevault/product-scam-risk-checker) from $1.70 per 1,000 URLs; general fraud APIs [IPQS](https://www.ipqs.com/plans) $0.004–0.010 and [MaxMind minFraud](https://www.maxmind.com/en/solutions/minfraud-services/pricing) $0.005–0.020 per query | A bare URL risk score sells for fractions of a cent. Only the legal-entity match, registry and VAT evidence is differentiated, so price the verdict for that, not the score | €0.15–0.40 stands; below it you gain nothing, above it the cheap scores undercut you. Unproven that anyone pays it |
+| Landed cost | [Zonos](https://zonos.com/docs/landed-cost/guarantee/pricing): $2 per order plus 10% of duties, taxes and fees, with a liability guarantee | Market pays per order, and for a guarantee. A calculator with no guarantee is worth much less | €0.10–0.30 for the calculation. A guaranteed landed-cost product is above the band's thinking and above current band (founder decision) only if Strale takes liability, which I do not recommend |
+| Merchant re-check monitor | [UptimeRobot](https://uptimerobot.com/) from about $7 a month for a solo plan (third-party listing), [Better Stack](https://betterstack.com/pricing) about $29 per license a month (vendor page via search); free tiers of 10 to 50 monitors | Uptime monitoring is a commodity with free tiers, but it does not check company status or sanctions. A per-shop weekly check is a different job | €0.10 per weekly run per shop (about €0.40 a month) is in band. Charging for a monthly bundle of 50 shops at about €15–25 would be **above current band (founder decision)**; no evidence yet that anyone pays it |
+| Recall check, returns check, GTIN, energy label | No paid per-call comparable found | Free portals are the substitute | Keep the table prices |
+
+Not found: any paid per-call comparable for a full pre-purchase shop audit or an outcome-priced bundle. If a bundle (merchant check plus recall plus landed cost) were sold as one outcome, I would test €1–2 against a landing page, **above current band (founder decision)**, because I have no evidence of willingness to pay.
+
 ## 4. Rejected ideas
 
 | Idea | Why rejected |
@@ -210,7 +227,7 @@ Lanes under DEC-20261023-A: **P** preferred (official API, licensed data, statut
 5. **Does EPREL have a documented public API and what are its terms?** Read the EPREL developer page. Free.
 6. **What do Perplexity, Amazon, Klarna and PayPal actually run?** My searches returned nothing usable. One further extended search each, using their own announcement pages.
 7. **Is a website-to-company match accurate enough?** Cheap test: take 30 real shop URLs across SE, DE, UK and NL, run the existing tools by hand, and count how many resolve to the right registry entry from the imprint alone. This is the make-or-break accuracy question for the merchant check.
-8. **Will a buyer pay €0.15–0.40 per shop check?** A price-page or landing test measured in signups is cheaper than building; that belongs to T3.
+8. **Will a buyer pay €0.15–0.40 per shop check, or more for a bundle?** A price-page or landing test measured in signups is cheaper than building; that belongs to T3.
 
 ## 6. Limits of this file
 
