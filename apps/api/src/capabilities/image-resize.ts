@@ -10,6 +10,7 @@ import {
   assertEnum,
   assertQuality,
   assertEffectiveGeometryWithinLimit,
+  assertInputImageFormatAccepted,
   assertInputPixelsWithinLimit,
   assertOutputGeometryWithinLimit,
   checkedBase64,
@@ -106,6 +107,7 @@ registerCapability("image-resize", async (input: CapabilityInput) => {
   } catch (err) {
     throw asPixelLimitRefusal(err, sourceField);
   }
+  assertInputImageFormatAccepted(sourceMeta.format, sourceField);
   assertInputPixelsWithinLimit(sourceMeta.width, sourceMeta.height, sourceField);
 
   // Process with Sharp

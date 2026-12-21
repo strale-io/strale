@@ -292,8 +292,15 @@ export async function normaliseImage(data: Buffer, page = 0): Promise<Buffer> {
 export async function imagePageCount(data: Buffer): Promise<number> {
   try {
     const meta = await sharp(data, { limitInputPixels: IMAGE_MAX_INPUT_PIXELS }).metadata();
+    // sharp also decodes SVG and HEIF/AVIF; refuse them from the header, before any decode.
+    if (!meta.format || !["png", "jpeg", "webp", "tiff"].includes(meta.format)) {
+      throw new OcrInputError(
+        `'url' or 'base64' must be a PDF or a PNG, JPEG, WebP or TIFF image (detected: ${meta.format ?? "unknown"}).`,
+      );
+    }
     return meta.pages && meta.pages > 1 ? meta.pages : 1;
   } catch (err) {
+    if (err instanceof OcrInputError) throw err;
     throw new OcrInputError(
       `'url' or 'base64' must be a PDF or a PNG, JPEG, WebP or TIFF image (${(err as Error).message.slice(0, 120)}).`,
     );
