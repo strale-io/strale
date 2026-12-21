@@ -138,7 +138,11 @@ export type AlertAudience = "agent" | "founder";
 /** `bus_first` (default) or `all` (every warning and critical is also emailed, as before 2026-12-21). */
 export function alertEmailMode(env: NodeJS.ProcessEnv = process.env): "bus_first" | "all" {
   const raw = env === process.env ? process.env.ALERT_EMAIL_MODE : env.ALERT_EMAIL_MODE;
-  return raw?.trim().toLowerCase() === "all" ? "all" : "bus_first";
+  const mode = raw?.trim().toLowerCase();
+  if (mode && mode !== "all" && mode !== "bus_first") {
+    logWarn("alert-email-mode-unknown", `ALERT_EMAIL_MODE="${mode.slice(0, 20)}" is not bus_first or all; using bus_first`);
+  }
+  return mode === "all" ? "all" : "bus_first";
 }
 
 export type AlertDelivery = {

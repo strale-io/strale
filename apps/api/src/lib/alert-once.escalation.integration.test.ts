@@ -133,4 +133,28 @@ describeMaybe("alert escalation against a real database", () => {
     await alertOnce(k, HOUR, opts);
     expect(escalationEmail).toHaveBeenCalledTimes(2);
   });
+
+  /** n bus deliveries of the key, one every `stepMs`, the newest `stepMs` ago. */
+  const seed = (k: string, n: number, stepMs: number) => client`
+    INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, created_at)
+    SELECT 'alert_sent', NULL, 0, 'seed', ${client.json({ alert_key: k, severity: "critical", subject: "s", sent: true, channel: "bus" })},
+           now() - make_interval(secs => i * ${stepMs / 1000})
+      FROM generate_series(1, ${n}) AS i`;
+
+  it("a key firing every few minutes still escalates (the old 200-row cap hid the start of the episode)", async () => {
+    const k = key();
+    await seed(k, 300, 2 * 60 * 1000); // ~10h of firings, 2 minutes apart
+    await alertOnce(k, 60 * 1000, opts);
+    expect(escalationEmail).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not re-escalate an episode that was escalated, however many rows follow", async () => {
+    const k = key();
+    await seed(k, 250, 2 * 60 * 1000);
+    await alertOnce(k, 60 * 1000, opts);
+    expect(escalationEmail).toHaveBeenCalledTimes(1);
+    await seed(k, 250, 60 * 1000); // plenty of newer rows push the escalation row far down the list
+    await alertOnce(k, 60 * 1000, opts);
+    expect(escalationEmail).toHaveBeenCalledTimes(1);
+  });
 });

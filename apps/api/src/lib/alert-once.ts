@@ -40,7 +40,7 @@ export const FAILED_SEND_LIMIT = 3;
  * when FAILED_SEND_LIMIT sends have failed inside the window. Rows written
  * before 2026-12-20 have no `sent` flag and count as delivered.
  */
-async function recentlyAlerted(key: string, cooldownMs: number, db: Database | undefined, signal?: AbortSignal): Promise<boolean> {
+async function recentlyAlerted(key: string, cooldownMs: number, db: Database | undefined, signal?: AbortSignal, retryForever = false): Promise<boolean> {
   try {
     const seconds = Math.max(1, Math.round(cooldownMs / 1000));
     const retrySeconds = Math.max(1, Math.round(Math.min(FAILED_SEND_RETRY_MS, cooldownMs) / 1000));
@@ -57,7 +57,7 @@ async function recentlyAlerted(key: string, cooldownMs: number, db: Database | u
     `)) as unknown as Array<{ delivered: number; failed_recent: number; failed: number }>;
     const row = rows[0];
     if (!row) return false;
-    return Number(row.delivered) > 0 || Number(row.failed_recent) > 0 || Number(row.failed) >= FAILED_SEND_LIMIT;
+    return Number(row.delivered) > 0 || Number(row.failed_recent) > 0 || (!retryForever && Number(row.failed) >= FAILED_SEND_LIMIT);
   } catch (err) {
     signal?.throwIfAborted();
     // Fail open — see the module note.
@@ -108,26 +108,35 @@ export async function findEscalationSince(
   nowMs: number = Date.now(),
 ): Promise<Date | null> {
   try {
+    // The latest escalation is read on its own, with no row limit, so a busy
+    // key cannot push it out of view and re-escalate.
+    const esc = (await (db ?? getDb()).execute(sql`
+      SELECT max(created_at) AS at FROM health_monitor_events
+       WHERE event_type = ${ESCALATED_EVENT_TYPE} AND details->>'alert_key' = ${key}
+    `)) as unknown as Array<{ at: Date | string | null }>;
+    const escalatedAt = esc[0]?.at ? new Date(esc[0].at).getTime() : null;
     const rows = (await (db ?? getDb()).execute(sql`
-      SELECT event_type, created_at, details->>'channel' AS channel,
+      SELECT created_at, details->>'channel' AS channel,
              COALESCE((details->>'sent')::boolean, true) AS sent
         FROM health_monitor_events
-       WHERE event_type IN (${EVENT_TYPE}, ${ESCALATED_EVENT_TYPE})
+       WHERE event_type = ${EVENT_TYPE}
          AND details->>'alert_key' = ${key}
-         AND created_at > now() - interval '14 days'
+         AND created_at > ${new Date(escalatedAt ?? nowMs - 14 * 24 * 3_600_000).toISOString()}::timestamptz
        ORDER BY created_at DESC
-       LIMIT 200
-    `)) as unknown as Array<{ event_type: string; created_at: Date | string; channel: string | null; sent: boolean }>;
+       LIMIT 5000
+    `)) as unknown as Array<{ created_at: Date | string; channel: string | null; sent: boolean }>;
     const gapMs = Math.max(2 * cooldownMs, MIN_EPISODE_GAP_MS);
     let newer = nowMs;
     let firstBus: number | null = null;
+    let brokeOnGap = false;
     for (const r of rows) {
       const at = new Date(r.created_at).getTime();
-      if (newer - at > gapMs) break; // a quiet spell ends the episode
+      if (newer - at > gapMs) { brokeOnGap = true; break; } // a quiet spell ends the episode
       newer = at;
-      if (r.event_type === ESCALATED_EVENT_TYPE) return null; // already told Petter
-      if (r.event_type === EVENT_TYPE && r.sent && r.channel === "bus") firstBus = at;
+      if (r.sent && r.channel === "bus") firstBus = at;
     }
+    // The run of firings reaches back to an escalation: Petter was already told.
+    if (escalatedAt !== null && !brokeOnGap && newer - escalatedAt <= gapMs) return null;
     if (firstBus === null || nowMs - firstBus < ESCALATE_AFTER_MS) return null;
     return new Date(firstBus);
   } catch (err) {
@@ -191,7 +200,10 @@ export async function alertOnce(
 ): Promise<boolean> {
   opts.signal?.throwIfAborted();
   const db = opts.db;
-  if (await recentlyAlerted(key, cooldownMs, db, opts.signal)) {
+  // A bus-only signal costs nothing to retry (no email), and it must not be
+  // dropped because the bus was down for a while, so it keeps retrying every
+  // FAILED_SEND_RETRY_MS instead of stopping at FAILED_SEND_LIMIT.
+  if (await recentlyAlerted(key, cooldownMs, db, opts.signal, opts.busOnly === true)) {
     log.info(
       { label: "alert-suppressed-cooldown", alert_key: key, severity: opts.severity },
       "alert-suppressed-cooldown",

@@ -306,6 +306,12 @@ export function digestWindowStart(now: Date, lastWindowEnd: Date | null): Date {
   return new Date(Math.max(lastWindowEnd.getTime(), now.getTime() - MAX_WINDOW_MS));
 }
 
+/** The merged morning email needs email configured and a recipient; otherwise the digest keeps its own path. */
+async function morningEmailCanSend(): Promise<boolean> {
+  const { isEmailConfigured } = await import("./digest-sender.js");
+  return isEmailConfigured() && Boolean(process.env.HEALTH_DIGEST_EMAIL);
+}
+
 /**
  * Build the summary for the period since the previous one (normally the 24
  * hours before `now`) and send it, unless nothing went down — then no email at
@@ -333,7 +339,7 @@ export async function sendExternalOutageDigest(
   // Bus-first mode folds this summary into the one morning email
   // (business-summary.ts). It is still recorded, so the schedule and the
   // heartbeat see the run; ALERT_EMAIL_MODE=all restores the separate email.
-  if (alertEmailMode() !== "all") {
+  if (alertEmailMode() !== "all" && (await morningEmailCanSend())) {
     await recordRun(false, "merged_into_morning_summary", summaries, windowStart, windowEnd);
     return { sent: false, reason: "merged_into_morning_summary", subject, html, summaries };
   }

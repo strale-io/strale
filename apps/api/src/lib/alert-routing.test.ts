@@ -174,18 +174,19 @@ describe("alert routing", () => {
     expect(sendMock.mock.calls[0][0].subject).toBe("[Strale NEEDS YOU] Thing is down");
   });
 
-  it("the fatal-startup page still delivers: bus ok posts it, bus down emails it", async () => {
-    const page = { subject: "API failed to start", body: "boom", severity: "critical" as const };
+  it("a founder-audience critical (the fatal-startup page) is emailed even when the bus is up", async () => {
+    const page = { subject: "API failed to start", body: "boom", severity: "critical" as const, audience: "founder" as const };
     Object.assign(process.env, BUS_ENV);
     vi.stubGlobal("fetch", fakeGithub());
     let mod = await load();
     await expect(mod.sendAlert(page)).resolves.toBe(true);
-    expect(sendMock).not.toHaveBeenCalled();
+    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(sendMock.mock.calls[0][0].subject).toBe("[Strale CRITICAL] API failed to start");
 
+    sendMock.mockClear();
     vi.stubGlobal("fetch", fakeGithub({ commentStatus: 500 }));
     mod = await load();
     await expect(mod.sendAlert(page)).resolves.toBe(true);
     expect(sendMock).toHaveBeenCalledTimes(1);
-    expect(sendMock.mock.calls[0][0].subject).toBe("[Strale CRITICAL] API failed to start");
   });
 });

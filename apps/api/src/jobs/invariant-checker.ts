@@ -1068,6 +1068,8 @@ async function checkSuspendedCapabilityTTL(): Promise<{ healed: number; alerts: 
         subject: `Capability auto-deactivated: ${cap.slug}`,
         body: `${cap.slug} was auto-deactivated after ${Math.floor(daysSuspended)} days suspended.\n\nReason: ${reason}\nDependent solutions have been cascade-deactivated.`,
         severity: "critical",
+        // Sent directly (no alertOnce, so no escalation) and a revenue-relevant state change.
+        audience: "founder",
       });
       alerts++;
 

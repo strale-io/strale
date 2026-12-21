@@ -95,6 +95,17 @@ describeMaybe("alertOnce cooldown against a real database", () => {
     expect(sendAlert).toHaveBeenCalledTimes(3);
   });
 
+  it("keeps retrying a bus-only signal past the three-failure limit (no email to spam, so no reason to stop)", async () => {
+    const key = newKey();
+    sendResults.push(false, false, false, false, true);
+    for (let i = 0; i < 4; i++) {
+      expect(await alertOnce(key, DAY, { ...opts, busOnly: true })).toBe(false);
+      await age(key, 31 * 60 * 1000 * (i + 1));
+    }
+    expect(await alertOnce(key, DAY, { ...opts, busOnly: true })).toBe(true);
+    expect(sendAlert).toHaveBeenCalledTimes(5);
+  });
+
   it("treats rows written before the sent flag existed as delivered", async () => {
     const key = newKey();
     await client`

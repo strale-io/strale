@@ -16,3 +16,6 @@ Intent: build bus-first alert routing, so alerts reach sessions on the agent bus
 - Petter sets `BUS_GITHUB_TOKEN` and `BUS_REPO` in Railway; until then every alert still emails.
 - After deploy: boot log `alert-bus.enabled`; a bus-only alert shows on the channel with no email.
 - Open: situation emails in `intelligent-alerts.ts` still go straight to email (not changed).
+
+## Review round 1 fixes
+A fresh read-only reviewer found one blocker and four should-fix items; all addressed in the follow-up commit. Fatal-startup page and capability auto-deactivated are now founder-only (always email); bus-only signals retry every 30 min until delivered; the escalation lookup reads the latest escalation separately with no 200-row cap; the outage digest keeps its own email when the morning email cannot send; unknown `ALERT_EMAIL_MODE` values log a warning. Receipt: `archive/receipts/2026-12-21-test-run-alert-routing-review-fixes.json`.

@@ -455,6 +455,8 @@ main().catch(async (err) => {
       const emailed = sendAlert({
         subject: "API failed to start",
         severity: "critical",
+        // A dead API cannot escalate a bus post later, so this one always emails.
+        audience: "founder",
         body:
           `Strale API startup aborted with a fatal error. Railway restarts it per the ` +
           `service restart policy (default: up to 10 times), then the service stays ` +

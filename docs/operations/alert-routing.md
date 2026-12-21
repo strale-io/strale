@@ -9,7 +9,7 @@ account can handle them. His email carries only what no session can fix.
 |---|---|
 | Warning or critical, for sessions (default, `audience: "agent"`) | **Bus** channel `strale-planning`. If the bus is off, misconfigured, slow or failing, **email instead**. A failed bus never loses an alert. |
 | Founder-only (`audience: "founder"`) | **Email straight away** (and a copy on the bus). |
-| Signal for sessions only (`busOnly: true`) | **Bus only.** Never emailed, never escalated. Without bus settings it is logged and retried, not emailed. |
+| Signal for sessions only (`busOnly: true`) | **Bus only.** Never emailed, never escalated. Without bus settings, or when the bus is down, it is logged and retried every 30 minutes until it lands (or its cooldown ends); never emailed. |
 | Info | Log only (unless `ALERT_INFO_EMAIL=true`). |
 | Bus delivered, same key still firing 4 hours or more after its first bus delivery in the episode | **One email**, subject starts `[Strale NEEDS YOU]`: what is wrong, since when, no session fixed it. |
 
@@ -17,6 +17,13 @@ An episode is a run of firings of one key, each within max(2 x cooldown, 8 h) of
 Escalation is recorded in the same ledger (`health_monitor_events`, `alert_escalated`), so
 it is sent once per episode, also across restarts and replicas. A failed escalation email
 is retried at the next firing.
+
+Escalation only covers alerts sent through `alertOnce` (a key with a cooldown). A few
+callers send directly with `sendAlert` (no key, so no escalation): the free-tier
+capability breaker and the piggyback monitor are bus-first with no escalation; the
+fatal-startup page and "capability auto-deactivated" are founder-only, so they always
+email. A dead API cannot escalate its own bus post, which is why the startup page is
+founder-only.
 
 Founder-only means only Petter can fix it: an unpaid vendor invoice or empty vendor
 balance, the Anthropic credit balance, a spend cap that needs new money, a dispute or
@@ -36,7 +43,9 @@ then every alert still emails, exactly as before.
 3. **One morning email** (from 08:00 Stockholm time): revenue first, then "Needs you"
    (founder-only alerts and escalations of the last 24 hours, or "Nothing needs you
    today"), then outside data sources that had outages. This replaces the separate
-   business summary and outside-data-sources emails.
+   business summary and outside-data-sources emails. If email or `HEALTH_DIGEST_EMAIL`
+   is not set up, the outside-data-sources summary keeps its own path instead of being
+   dropped.
 4. Everything when the bus is off or failing.
 
 ## How any master session handles bus alerts

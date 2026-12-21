@@ -23,6 +23,9 @@ const FOUNDER: Array<[string, string]> = [
   ["routes/dispute.ts", "disputeRoute"],
   ["routes/webhook.ts", "closed account"],
   ["routes/webhook.ts", "Card payment disputed"],
+  // A dead API cannot escalate a bus post, so the startup page always emails.
+  ["index.ts", "API failed to start"],
+  ["jobs/invariant-checker.ts", "Capability auto-deactivated"],
 ];
 const BUS_ONLY: Array<[string, string]> = [
   ["capabilities/guarded-executor.ts", "our own test harness using a vendor allowance"],
@@ -35,6 +38,10 @@ describe("alert audience classification", () => {
     const src = read(file);
     expect(src).toContain(marker.startsWith("disputeRoute") ? "audience: \"founder\"" : marker);
     expect(src).toMatch(/audience: "founder"/);
+    if (marker === "API failed to start" || marker === "Capability auto-deactivated") {
+      const at = src.indexOf(marker);
+      expect(src.slice(at, at + 1200)).toMatch(/audience: "founder"/);
+    }
   });
   it.each(BUS_ONLY)("%s: %s is bus-only", (file, marker) => {
     expect(callAround(read(file), marker) + read(file).slice(read(file).indexOf(marker) - 300, read(file).indexOf(marker))).toMatch(/busOnly: true/);
