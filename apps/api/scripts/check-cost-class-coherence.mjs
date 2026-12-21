@@ -91,6 +91,7 @@ import { requireInputs } from "../../../scripts/require-inputs.mjs";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import yaml from "js-yaml";
+import { invalidCostClass } from "./lib/manifest-lint-rules.mjs";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../../../");
 const MANIFESTS_DIR = join(REPO_ROOT, "manifests");
@@ -244,6 +245,14 @@ for (const manifestFile of requireInputs(readdirSync(MANIFESTS_DIR).filter((name
     continue;
   }
   if (!manifest || typeof manifest !== "object" || !manifest.slug) continue;
+  // Enum gate (2026-12-21 audit #10): nine manifests carried the retired
+  // value `paid_per_call`, which the DB CHECK rejects, so they stayed
+  // unclassified. An unknown value is a violation; an absent one is not.
+  const badClass = invalidCostClass(manifest);
+  if (badClass) {
+    violations.push({ slug: manifest.slug, declared: manifest.cost_class, allowed: [], reason: badClass });
+    continue;
+  }
   if (!manifest.cost_class) continue; // unclassified caps not in scope
 
   const executorPath = join(CAPABILITIES_DIR, `${manifest.slug}.ts`);

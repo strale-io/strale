@@ -1511,44 +1511,61 @@ export async function executeAsync({ c, db, user, capability, executor, executio
   // Callers store the URL; it resolves the moment the worker hashes the
   // row. Polling /v1/transactions/:id is no longer required to discover
   // the URL.
-  const shareable = getShareableUrl(transactionId);
   return c.json(
-    {
-      result: {
-        transaction_id: transactionId,
-        status: "executing",
-        capability_used: capability.slug,
-        price_cents: capability.priceCents,
-        wallet_balance_cents: balanceAfter,
-        poll_url: `/v1/transactions/${transactionId}`,
-      },
-      meta: {
-        ...(callbackUrl
-          ? {
-              callback: {
-                registered: true,
-                signature_header: "Strale-Signature",
-                secret_url: "/v1/jobs/webhook-secret",
-              },
-            }
-          : {}),
-        // The audit body is not yet available (background execution still
-        // running) — but the URL that will serve the eventual audit IS
-        // available now. The /v1/audit/:id endpoint will return 202 +
-        // Retry-After while the row's compliance_hash_state is 'pending';
-        // the same URL becomes successful once the worker finalises the
-        // chain link. Callers should store this URL and poll the audit
-        // endpoint with it (or the polling URL below) to resolve.
-        audit: {
-          status: "pending",
-          shareable_url: shareable.url,
-          shareable_url_expires_at: shareable.expiresAt,
-          poll_url: `/v1/transactions/${transactionId}`,
-        },
-      },
-    },
+    buildAsyncAcceptedBody({
+      transactionId,
+      capabilitySlug: capability.slug,
+      priceCents: capability.priceCents,
+      balanceAfter,
+      hasCallback: callbackUrl !== null,
+    }),
     202,
   );
+}
+
+/**
+ * The body of the 202 answer for a run that continues in the background.
+ * Kept as one pure function so the OpenAPI spec for POST /v1/do can be
+ * checked against exactly what is sent (see openapi-async-contract.test.ts).
+ */
+export function buildAsyncAcceptedBody(args: {
+  transactionId: string;
+  capabilitySlug: string;
+  priceCents: number;
+  balanceAfter: number;
+  hasCallback: boolean;
+}) {
+  const { transactionId } = args;
+  const shareable = getShareableUrl(transactionId);
+  return {
+    result: {
+      transaction_id: transactionId,
+      status: "executing" as const,
+      capability_used: args.capabilitySlug,
+      price_cents: args.priceCents,
+      wallet_balance_cents: args.balanceAfter,
+      poll_url: `/v1/transactions/${transactionId}`,
+    },
+    meta: {
+      ...(args.hasCallback
+        ? {
+            callback: {
+              registered: true,
+              signature_header: "Strale-Signature",
+              secret_url: "/v1/jobs/webhook-secret",
+            },
+          }
+        : {}),
+      // The audit body is not yet available (background execution still
+      // running), but the URL that will serve the eventual audit is.
+      audit: {
+        status: "pending" as const,
+        shareable_url: shareable.url,
+        shareable_url_expires_at: shareable.expiresAt,
+        poll_url: `/v1/transactions/${transactionId}`,
+      },
+    },
+  };
 }
 
 type ExecuteInBackgroundOptions = {

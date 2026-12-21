@@ -1,4 +1,5 @@
 import type { EcosystemMetrics, Scoreboard } from "./types.js";
+import { STRALE_SITE_URL } from "../user-agent.js";
 
 const GITHUB_REPOS = ["strale", "strale-frontend", "strale-beacon", "strale-examples"];
 const NPM_PACKAGES = ["strale-mcp", "straleio", "strale-semantic-kernel"];
@@ -96,7 +97,7 @@ async function fetchPypiDownloads(): Promise<EcosystemMetrics["pypiDownloads"]> 
   for (const pkg of PYPI_PACKAGES) {
     try {
       const resp = await fetch(`https://pypistats.org/api/packages/${pkg}/recent`, {
-        headers: { "User-Agent": "strale-digest/1.0 (+https://strale.dev)" },
+        headers: { "User-Agent": `strale-digest/1.0 (+${STRALE_SITE_URL})` },
         signal: AbortSignal.timeout(10000),
       });
       if (resp.status === 429) {

@@ -22,26 +22,38 @@ output_schema:
   example:
     severity: warning
     root_cause: >-
-      The trace input 'test_value' is not a valid AI agent execution log. It lacks essential components including:
-      timestamped steps, tool invocations, agent reasoning, state transitions, or error messages. Cannot analyze
-      execution flow without structured trace data.
-    step_count: 0
-    failure_type: none
-    trace_length: 10
-    failure_point: Trace input validation - insufficient execution data provided
-    steps_summary: []
+      The agent called the same search tool five times with near-identical queries and never changed its approach after
+      empty results, so it burned its step budget without progress.
+    step_count: 8
+    failure_type: loop
+    trace_length: 1840
+    failure_point: 'Steps 3 to 7: repeated ''search_documents'' calls returning zero results'
+    steps_summary:
+      - step: 1
+        action: Read the user's question and plan two lookups
+        status: success
+      - step: 2
+        action: Call search_documents with the full question
+        status: warning
+      - step: 3
+        action: Retry search_documents with a reworded query
+        status: warning
+      - step: 7
+        action: Retry search_documents a fifth time
+        status: failure
+      - step: 8
+        action: Stop at the step limit without an answer
+        status: failure
     suggested_fix: >-
-      Provide a complete agent execution trace with: (1) timestamped sequential steps, (2) agent thoughts/reasoning, (3)
-      tool names and parameters, (4) tool outputs/responses, (5) any error messages or exceptions, (6) final state or
-      outcome
+      Add a rule that after two empty results the agent must change tools or ask the user a clarifying question, and cap
+      identical tool calls at two per task.
     patterns_detected:
-      - insufficient_trace_data
-      - missing_execution_steps
-      - cannot_analyze_without_structured_log
+      - loop_detected
+      - excessive_retries
     token_usage_breakdown:
-      total: 97
-      estimated_input_tokens: 12
-      estimated_output_tokens: 85
+      total: 2150
+      estimated_input_tokens: 1600
+      estimated_output_tokens: 550
   properties:
     root_cause:
       type: string

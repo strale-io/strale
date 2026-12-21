@@ -2,7 +2,7 @@ slug: hungarian-company-data
 name: Hungarian Company Data
 description: "Look up Hungarian company identity and registration details by HU-format VAT number. Hyphenated company numbers are not accepted."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 16
 is_free_tier: false
 avg_latency_ms: 2200
