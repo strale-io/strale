@@ -63,7 +63,7 @@ describe("web-extract output-truncation handling", () => {
 
   const exec = () => getDirectExecutor("web-extract")!;
 
-  it("requests a 16000 max_tokens budget (raised from 4000)", async () => {
+  it("requests a 4000 max_tokens budget (audit item 1.2: lowered again from 16000)", async () => {
     messagesCreate.mockResolvedValueOnce({
       stop_reason: "end_turn",
       content: [{ type: "text", text: '{"headline":"hi"}' }],
@@ -72,7 +72,7 @@ describe("web-extract output-truncation handling", () => {
     await exec()({ url: "https://example.com/roster", extract: "every member name" });
 
     expect(messagesCreate).toHaveBeenCalledExactlyOnceWith(
-      expect.objectContaining({ max_tokens: 16000 }),
+      expect.objectContaining({ max_tokens: 4000 }),
       expect.objectContaining({ maxRetries: 0, timeout: expect.any(Number) }),
     );
   });
@@ -147,5 +147,33 @@ describe("web-extract output-truncation handling", () => {
     const result = await exec()({ url: "https://example.com/roster", extract: "headline and count" });
 
     expect(result.output.data).toMatchObject({ headline: "Example roster", count: 3 });
+  });
+
+  // Audit item 1.2 regression tests (fail before: 'extract' was unbounded, the
+  // page was not fenced, and the parse error echoed model text).
+  it("refuses an over-long 'extract' instruction before fetching or calling the model", async () => {
+    const err = await exec()({ url: "https://example.com/roster", extract: "x".repeat(2001) }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CapabilityRefusalError);
+    expect(fetchRenderedHtml).not.toHaveBeenCalled();
+    expect(messagesCreate).not.toHaveBeenCalled();
+  });
+
+  it("fences the page as data and sends a system prompt", async () => {
+    messagesCreate.mockResolvedValueOnce({ stop_reason: "end_turn", content: [{ type: "text", text: '{"a":1}' }] });
+    await exec()({ url: "https://example.com/roster", extract: "names" });
+    const body = messagesCreate.mock.calls[0][0];
+    expect(body.system).toContain("untrusted");
+    expect(body.messages[0].content).toContain('<untrusted_data label="page">');
+    expect(body.messages[0].content).toContain("Extraction request: names");
+  });
+
+  it("does not put raw model text in the parse-failure error, and still classifies it as ours", async () => {
+    messagesCreate.mockResolvedValueOnce({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: "SECRET-MODEL-TEXT no json here" }],
+    });
+    const err = (await exec()({ url: "https://example.com/roster", extract: "names" }).catch((e: unknown) => e)) as Error;
+    expect(err.message).not.toContain("SECRET-MODEL-TEXT");
+    expect(classifyTransactionFailure(err.message)).toBe("internal");
   });
 });

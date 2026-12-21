@@ -101,6 +101,15 @@
   set_in:
     - none
   cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
+- name: ALERT_EMAIL_MODE
+  purpose: "Alert routing kill switch. 'bus_first' (default): warnings and criticals go to the agent bus and are emailed only if the bus is off or fails, or as one escalation after 4 hours, or when founder-only. 'all': every warning and critical is also emailed (the behaviour before 2026-12-21)."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Optional; unset means bus_first. Set to 'all' in Railway to restore emailing everything."
 - name: ALERT_RECIPIENTS
   purpose: Comma-separated override for who receives operational alert emails (defaults to petter@strale.io).
   provider: internal
@@ -1024,6 +1033,15 @@
   set_in:
     - none
   cost_note: "In-memory per-process counter; resets on restart and multiplies across replicas. Requests beyond this cap use keyword search."
+- name: AI_DAILY_SPEND_CAP_CENTS
+  purpose: Daily cap, in euro cents, on the estimated cost of all Anthropic requests; above it AI tools refuse unbilled until the UTC day rolls over. Defaults to 500 (about EUR 35 a week, inside the EUR 50 a week envelope).
+  provider: internal
+  holder: local-only
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Optional override of the built-in default. Raising it is a spend decision for Petter. Zero or an invalid value falls back to the default. Counted in the ai_spend_daily table, shared across replicas."
 - name: SERPER_API_KEY
   purpose: Serper.dev (Google Search API) key — google-search capability, and the fallback path for adverse-media-check when Dilisense doesn't cover a query.
   provider: Serper.dev
@@ -1370,6 +1388,15 @@
   set_in:
     - none
   cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
+- name: X402_CHAIN_RPC_URL
+  purpose: "Read-only public JSON-RPC endpoint for the x402 chain (Base) used by the settlement reconciler to ask USDC whether a payer's authorization was spent (eth_call authorizationState, eth_getLogs). Non-secret; unset falls back to the public Base endpoint for X402_NETWORK. No paid vendor; set it only to point at a different public or self-run node."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: https://mainnet.base.org
 - name: X402_CHALLENGE_VERSION
   purpose: Which x402 challenge/response protocol version (1 or 2) the gateway advertises — a config switch so the version bump takes effect without a code change.
   provider: internal

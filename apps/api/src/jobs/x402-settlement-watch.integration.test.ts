@@ -18,12 +18,17 @@ import { useTestDatabase } from "../test-support/integration-db.js";
 type Database = import("../db/index.js").Database;
 
 const sent: Array<{ subject: string; body: string; severity: string }> = [];
-vi.mock("../lib/alerting.js", () => ({
-  sendAlert: vi.fn(async (opts: { subject: string; body: string; severity: string }) => {
+vi.mock("../lib/alerting.js", () => {
+  const record = async (opts: { subject: string; body: string; severity: string }) => {
     sent.push(opts);
-    return true;
-  }),
-}));
+    return { delivered: true, channel: "email", busPosted: false, emailed: true };
+  };
+  return {
+    sendAlert: vi.fn(async (opts: { subject: string; body: string; severity: string }) => (await record(opts)).delivered),
+    sendAlertDetailed: vi.fn(record),
+    sendEscalationEmail: vi.fn(async () => true),
+  };
+});
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;

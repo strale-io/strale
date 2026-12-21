@@ -182,6 +182,17 @@ export const autoTopupSettings = pgTable("auto_topup_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── ai_spend_daily ─────────────────────────────────────────────────────────
+// One row per UTC day: the estimated euro-cent cost of every Anthropic request
+// Strale made that day. Read before, and added to after, each request by the
+// daily AI spend breaker (lib/ai-spend-breaker.ts). Created by startup-migration
+// block 0166.
+export const aiSpendDaily = pgTable("ai_spend_daily", {
+  day: date("day").primaryKey(),
+  costCents: decimal("cost_cents", { precision: 14, scale: 4 }).notNull().default("0"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ─── wallet_transactions ────────────────────────────────────────────────────
 // ─── WP11: trial entitlement ledger ─────────────────────────────────────────
 //
@@ -712,6 +723,15 @@ export const x402SettlementIntents = pgTable(
     settlementId: text("settlement_id"),
     transactionId: uuid("transaction_id"),
     failureReason: text("failure_reason"),
+    // Block 0164: what the reconciler needs to ask the chain whether this
+    // authorization was spent. Null on intents opened before the block and on
+    // payloads that are not a plain EIP-3009 authorization; those keep the
+    // old path (a person checks).
+    payerAddress: text("payer_address"),
+    authorizationNonce: text("authorization_nonce"),
+    authorizationValidBefore: timestamp("authorization_valid_before", { withTimezone: true }),
+    chainChecks: integer("chain_checks").notNull().default(0),
+    lastChainCheckAt: timestamp("last_chain_check_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

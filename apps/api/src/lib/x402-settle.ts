@@ -1,5 +1,5 @@
 import { getDb } from "../db/index.js";
-import { settleX402Payment, type X402VerifiedPayment } from "./x402-gateway.js";
+import { extractChainAuthorization, settleX402Payment, type X402VerifiedPayment } from "./x402-gateway.js";
 import { openClaimedX402Intent } from "./x402-payment-claims.js";
 import * as settlementIntent from "./x402-settlement-intent.js";
 
@@ -28,7 +28,11 @@ export async function settleX402Execution(options: {
   // window between it succeeding and the row landing is the one place on the
   // platform where a crash costs a customer money with no record at all.
   const intent = paymentHash
-    ? await openClaimedX402Intent(policy.claimId!, { paymentHash, ...options.intent })
+    ? await openClaimedX402Intent(policy.claimId!, {
+        paymentHash,
+        ...options.intent,
+        authorization: extractChainAuthorization(verified),
+      })
     : null;
 
   // A thrown facilitator call is ambiguous: never reopen its authorization.

@@ -184,7 +184,7 @@ describe("url-to-markdown", () => {
     fetchRenderedHtml.mockRejectedValue(siteAccessRefusal("https://site.test/a", { kind: "http", status: 403 }));
     const err = (await run("url-to-markdown", { url: "https://site.test/a" })) as Error;
     expect(isCapabilityRefusal(err)).toBe(true);
-    expect(classifyTransactionFailure(err.message)).toBe("tos_policy");
+    expect(classifyTransactionFailure(err.message)).toBe("target_blocked");
   });
 
   it("sends the Strale user agent", async () => {

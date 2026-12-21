@@ -2,6 +2,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { resolve4, resolve6, resolveMx, resolveNs, resolveTxt, resolveCname } from "node:dns/promises";
 import { dnsOrEmpty } from "../lib/upstream-result.js";
+import { toBareHost } from "../lib/target-input.js";
 
 // F-0-006 Bucket C: pure DNS resolution on a user-supplied hostname. No
 // HTTP fetch; no socket open to the resolved IP. `node:dns` does not
@@ -10,13 +11,19 @@ import { dnsOrEmpty } from "../lib/upstream-result.js";
 // unnecessary here.
 
 registerCapability("dns-lookup", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.hostname as string) ?? "").trim().toLowerCase();
+  // First non-empty value: `??` stopped at an empty 'domain' and never read 'hostname'.
+  const domain = [input.domain, input.hostname, input.host, input.url, input.task]
+    .find((v): v is string => typeof v === "string" && v.trim() !== "")?.trim() ?? "";
   if (!domain) {
     throw inputRefusal("'domain' is required. Provide a domain name (e.g. example.com).", "domain", "Send 'domain' as a DNS hostname such as example.com.");
   }
 
-  // Strip protocol and path if provided
-  const cleaned = domain.replace(/^https?:\/\//, "").replace(/\/.*$/, "").replace(/^www\./, "");
+  // Strip scheme (any case), credentials, path, query, fragment, port, trailing
+  // dots and a leading www. — "https://www.Example.COM.:443/x?y" is example.com.
+  const cleaned = toBareHost(domain);
+  if (!cleaned || !/^[a-z0-9_]([a-z0-9_.-]*[a-z0-9_])?$/.test(cleaned)) {
+    throw inputRefusal("'domain' must be a hostname such as example.com.", "domain", "Send 'domain' as a DNS hostname such as example.com, without spaces or a path.");
+  }
 
   const results: Record<string, unknown> = { domain: cleaned };
 

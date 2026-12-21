@@ -4,6 +4,7 @@ import { EUR_USD_RATE } from "./currency.js";
 import { log, logError } from "./log.js";
 import { MODELS, type ModelEntry, type ModelRequestSettings } from "./models.js";
 import { assertPaidCallAllowed } from "./paid-call-guard.js";
+import { assertAiSpendAllowed, recordAiSpend } from "./ai-spend-breaker.js";
 import { currentCallCost, withCallCost, snapshotCallCost, noteUnknownCost, recordLlmUsage, remainingCallMs, startLlmRequest } from "./call-cost.js";
 
 const ANTHROPIC_CREDIT_ALERT_KEY = "anthropic-credit-exhausted";
@@ -48,6 +49,7 @@ function notifyIfCreditExhausted(error: unknown, model: string): void {
     lastCreditAlertAtMs = now;
     void alertOnce(ANTHROPIC_CREDIT_ALERT_KEY, ANTHROPIC_CREDIT_ALERT_COOLDOWN_MS, {
       severity: "critical",
+      audience: "founder", // only new money fixes it
       subject: "Anthropic API credit balance exhausted — LLM-backed tools failing",
       body: [
         `An Anthropic API request (model: ${model}) failed because the Anthropic credit balance is too low.`,
@@ -88,7 +90,7 @@ export function applyModelSettings(
 ): Anthropic.Messages.MessageCreateParamsNonStreaming {
   if (!settings) return params;
   const next = { ...params };
-  if (settings.thinking && next.thinking === undefined) next.thinking = settings.thinking;
+  if (settings.thinking && next.thinking === undefined) next.thinking = settings.thinking as Anthropic.Messages.MessageCreateParamsNonStreaming["thinking"]; // `between_tools` is newer than the SDK's type
   if (settings.drop_sampling) {
     delete next.temperature;
     delete next.top_p;
@@ -114,23 +116,35 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
     assertPaidCallAllowed("anthropic");
     if (params.stream) throw new Error("Streaming cost recording is not supported");
     const timeout = remainingCallMs(Math.min(options?.timeout ?? Infinity, requestOptions?.timeout ?? options?.timeout ?? 30_000));
+    // Daily AI spend breaker (ai-spend-breaker.ts): refuses, unbilled, once the
+    // day's estimated AI spend has reached the cap. Async because the shared
+    // total is read from the database (cached), so it runs before the request.
+    // The request is counted as in flight from the moment of the call, before
+    // the (async) breaker check, so a cost snapshot taken meanwhile is unknown.
     const settled = startLlmRequest();
-    try { return create(params, { ...requestOptions, timeout, maxRetries: 0 }).then((response) => {
+    const run = () => {
+      try { return create(params, { ...requestOptions, timeout, maxRetries: 0 }).then((response) => {
+        settled();
+        observeCost(() => recordLlmUsage(params.model, response.usage as unknown as Record<string, unknown>));
+        recordAiSpend(params.model, response.usage as unknown as Record<string, unknown>);
+        return response;
+      }, (error: unknown) => {
+        settled();
+        notifyIfCreditExhausted(error, params.model);
+        // A timeout/disconnect can follow billable generation without a usage response.
+        observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
+        throw error;
+      }); } catch (error) {
+        settled();
+        notifyIfCreditExhausted(error, params.model);
+        observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
+        throw error;
+      }
+    };
+    return assertAiSpendAllowed().then(run, (error: unknown) => {
       settled();
-      observeCost(() => recordLlmUsage(params.model, response.usage as unknown as Record<string, unknown>));
-      return response;
-    }, (error: unknown) => {
-      settled();
-      notifyIfCreditExhausted(error, params.model);
-      // A timeout/disconnect can follow billable generation without a usage response.
-      observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
       throw error;
-    }); } catch (error) {
-      settled();
-      notifyIfCreditExhausted(error, params.model);
-      observeCost(() => noteUnknownCost("anthropic_failed_attempt_usage_unavailable"));
-      throw error;
-    }
+    });
   }) as typeof client.messages.create;
   return client;
 }
