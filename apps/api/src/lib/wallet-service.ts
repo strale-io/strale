@@ -140,6 +140,35 @@ export async function lockWalletForUser(
   return { ...wallet, balanceCents: wallet.balanceCents - Number(held?.cents ?? 0) };
 }
 
+/**
+ * One consistent view of what a customer has and what they can spend.
+ * `balanceCents` is the ledger figure, `heldCents` is what open sync holds have
+ * set aside for calls still running, and `availableCents` is the difference —
+ * the number a "can I afford this" check must use. A single statement, so the
+ * three figures come from the same snapshot. Lockless: for display and
+ * pre-checks only; the spend itself re-checks under the row lock.
+ */
+export interface WalletSnapshot {
+  balanceCents: number;
+  heldCents: number;
+  availableCents: number;
+}
+
+export async function readWalletSnapshot(
+  tx: WalletTx,
+  userId: string,
+): Promise<WalletSnapshot | null> {
+  const [row] = await tx.execute(sql`SELECT w.balance_cents::int AS balance,
+      COALESCE((SELECT SUM(r.amount_cents) FROM wallet_reservations r
+        WHERE r.wallet_id = w.id AND r.mode = 'hold'
+          AND r.state IN ('reserved', 'executing')), 0)::int AS held
+    FROM wallets w WHERE w.user_id = ${userId} LIMIT 1`);
+  if (!row) return null;
+  const balanceCents = Number(row.balance);
+  const heldCents = Number(row.held);
+  return { balanceCents, heldCents, availableCents: balanceCents - heldCents };
+}
+
 /** Read a balance without locking. For display and pre-checks only. */
 export async function readBalance(
   tx: WalletTx,

@@ -1399,6 +1399,20 @@
         "capabilities.updated_at"
       ],
       "sha256": "181854c807b2aec43d1e56fc9942b47b415660e4bfa8a4e529140fa19fce3200"
+    },
+    {
+      "id": "M107",
+      "function": "runMigration0164_x402IntentChainCheck",
+      "title": "X402 Intent Chain Check",
+      "added": "2026-12-21",
+      "columns_written": [
+        "x402_settlement_intents.authorization_nonce",
+        "x402_settlement_intents.authorization_valid_before",
+        "x402_settlement_intents.chain_checks",
+        "x402_settlement_intents.last_chain_check_at",
+        "x402_settlement_intents.payer_address"
+      ],
+      "sha256": "9812dc3e9c46776cee8b1db33b92a8d7dea03b273d25c9d13dddf7d819b250b1"
     }
   ],
   "known_overlaps": [
