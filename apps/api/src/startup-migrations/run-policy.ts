@@ -134,4 +134,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0163_descriptionsOneTruth: { policy: "every_boot", reason: "returns normally when its target rows are not present yet; classes are filled only where cost_class IS NULL and each example is replaced only while it still reads like a failure, so a re-run never overwrites a later good example or a deliberate class" },
   runMigration0164_x402IntentChainCheck: { policy: "once", reason: "five ADD COLUMN IF NOT EXISTS statements; every column is one schema validation checks, so a dropped one fails boot loudly" },
   runMigration0166_aiSpendDaily: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
+  runMigration0167_narrowDataSourceLabels: { policy: "every_boot", reason: "returns normally when its rows are not present yet; each UPDATE is guarded on the exact old label, so a re-run writes 0 rows and never overwrites a later edit" },
 };

@@ -51,7 +51,7 @@ output_schema:
       type: object
     redacted_text:
       type: string
-data_source: Algorithmic (regex pattern matching + NLP entity recognition)
+data_source: "AI model (Anthropic API) identifies personal data in the submitted text; the text is sent to Anthropic for processing"
 data_source_type: api
 transparency_tag: ai_generated
 freshness_category: computed
@@ -91,7 +91,7 @@ limitations:
   - title: Submitted text is retained for 90 days
     text: >-
       Submitted text, including any sensitive identifiers it contains, is stored unredacted in the
-      transaction record for 90 days before clearing. Processing sends the text to no third party, and
+      transaction record for 90 days before clearing. Processing sends the text to Anthropic, the AI provider that finds the personal data, and
       the returned output is redacted; the stored input remains unchanged during retention.
     category: privacy
     severity: warning

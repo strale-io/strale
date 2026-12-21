@@ -40,7 +40,7 @@ output_schema:
       type: string
     is_head_office:
       type: boolean
-data_source: SWIFT/BIC directory (bank identification)
+data_source: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: computed
