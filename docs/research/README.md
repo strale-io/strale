@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 54 (52 topics with a current answer, 1 historical).
+Total files: 55 (53 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -53,6 +53,7 @@ Total files: 54 (52 topics with a current answer, 1 historical).
 | payee-assurance-build-vs-buy | [2026-04-28-payee-assurance-build-vs-buy.md](2026-04-28-payee-assurance-build-vs-buy.md) | Which Payee Assurance legs should Strale buy from a vendor PAYG versus build or ingest directly? | 2026-04-28 | 0 |
 | payee-assurance-pricing-benchmark | [2026-04-28-payee-assurance-apples-to-apples-benchmark.md](2026-04-28-payee-assurance-apples-to-apples-benchmark.md) | What is the correct per-call price anchor for Payee Assurance v1 when benchmarked only against genuinely comparable multi-leg competitor APIs? | 2026-04-28 | 1 |
 | payee-assurance-two-tier-pricing | [2026-04-22-payee-assurance-two-tier-pricing.md](2026-04-22-payee-assurance-two-tier-pricing.md) | Should Payee Assurance charge as a two-tier (onboarding plus monitoring) product or a single flat per-call price? | 2026-04-22 | 0 |
+| procurement-supplier-change-monitor | [2026-12-21-procurement-supplier-change-monitor.md](2026-12-21-procurement-supplier-change-monitor.md) | Is there real, reachable demand for a Strale supplier-change monitor in procurement and accounts payable, given agent B2B purchasing, e-invoicing mandates and the tools Strale already sells? | 2026-12-21 | 0 |
 | pt-registry-build-path-verify | [2026-05-07-pt-registry-build-path-verify.md](2026-05-07-pt-registry-build-path-verify.md) | Does the chosen PT registry data path (publicacoes.mj.pt parser plus Certidao Permanente) still hold up under a fresh technical-viability probe? | 2026-05-07 | 0 |
 | quiet-material-pattern-references | [2026-09-05-quiet-material-pattern-references.md](2026-09-05-quiet-material-pattern-references.md) | Which interaction and composition references help complete the retained Quiet Material system? | 2026-09-05 | 0 |
 | reference-data-inventory | [2026-11-06-reference-data-inventory.md](2026-11-06-reference-data-inventory.md) | Which reference datasets are hard-coded into Strale's tools, where does each come from, how old is it, how much harm would a stale copy do, and are the most harmful ones current? | 2026-11-06 | 0 |
