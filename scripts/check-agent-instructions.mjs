@@ -35,6 +35,29 @@ export const UNROUTED = Object.freeze({
 // Both files are loaded into every session. Detail belongs in the mapped files.
 export const MAX_BYTES = Object.freeze({ "AGENTS.md": 12_000, "CLAUDE.md": 2_000 });
 
+// Scripts and hooks that enforce these rules. The rules rely on them, so losing
+// one must be a visible, reviewed change to this list.
+export const ENFORCERS = Object.freeze([
+  ".claude/settings.json", ".githooks/pre-commit", ".githooks/pre-push",
+  "apps/api/scripts/onboard.ts", "apps/api/scripts/validate-capability.ts", "apps/api/scripts/smoke-test.ts",
+  "apps/api/scripts/check-framework-packages.mjs", "apps/api/scripts/check-migration-ledger.mjs",
+  "apps/api/scripts/check-model-literals.mjs", "apps/api/scripts/check-platform-facts-drift.ts",
+  "apps/api/src/lib/charter-authorization-binding.test.ts", "apps/api/src/lib/dependency-manifest.ts",
+  "apps/api/src/lib/production-authority.ts", "apps/api/src/lib/test-runner.ts",
+  "scripts/check-claims.mjs", "scripts/check-design.mjs", "scripts/check-env.mjs", "scripts/check-program-tracks.mjs",
+  "scripts/check-receipts.mjs", "scripts/check-research.mjs", "scripts/check-scheduled-reachability.mjs",
+  "scripts/guard-tree-integrity.mjs", "scripts/guard-worktree-isolation.mjs", "scripts/handoff/handoff-check.mjs",
+]);
+
+export const MIN_RULES = 10;
+export const MIN_RULE_BYTES = 500;
+// Multi-step protocols: well below their real size, far above a stub.
+export const MIN_REQUIRED_BYTES = 2_000;
+export const MIN_DECISIONS = 40;
+
+// The rule text itself, without front matter, title and the "moved from" note.
+const bodyOf = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, "").split("\n").filter((l) => !/^(# |>)/.test(l)).join("\n").trim();
+
 export function checkAgentInstructions(root) {
   const findings = [];
   const add = (code, path, detail) => findings.push({ code, path, detail });
@@ -63,6 +86,23 @@ export function checkAgentInstructions(root) {
     const path = name.includes("/") || existsSync(resolve(root, name)) ? name : `${PROTOCOLS_DIR}/${name}`;
     if (!existsSync(resolve(root, path))) add("ROUTE_BROKEN", "AGENTS.md", `${name} does not exist (looked for ${path})`);
   }
+  // Every other file or folder AGENTS.md names, in the table or not. Patterns
+  // (`packages/*`, `<program>`) are not paths; bare .ts names are in lib.
+  for (const m of agents.matchAll(/`([\w.@/-]+)`/g)) {
+    const name = m[1];
+    if (named.has(name) || !(/\.(md|ts|mjs|json|ya?ml)$/.test(name) || /^(apps|archive|config|design|docs|handoff|packages|scripts|\.claude|\.agents)\//.test(name))) continue;
+    if (![name, `${PROTOCOLS_DIR}/${name}`, `apps/api/src/lib/${name}`].some((p) => existsSync(resolve(root, p)))) add("ROUTE_BROKEN", "AGENTS.md", `${name} does not exist`);
+  }
+  for (const m of agents.matchAll(/`([\w-]+)` skill\b/g)) {
+    for (const dir of [".claude/skills", ".agents/skills"]) {
+      if (!existsSync(resolve(root, dir, m[1], "SKILL.md"))) add("ROUTE_BROKEN", "AGENTS.md", `skill ${m[1]} is missing from ${dir}`);
+    }
+  }
+  const rules = (agents.split("## Rules that always apply\n")[1] ?? "").split("\n## ")[0].match(/^\d+\. /gm) ?? [];
+  if (rules.length < MIN_RULES) add("RULES_MISSING", "AGENTS.md", `"Rules that always apply" has ${rules.length} rules, expected at least ${MIN_RULES}`);
+  const decisions = (read("docs/decisions/ACTIVE.md") ?? "").match(/^- (\*\*)?DEC-/gm) ?? [];
+  if (decisions.length < MIN_DECISIONS) add("DECISIONS_MISSING", "docs/decisions/ACTIVE.md", `lists ${decisions.length} decisions, expected at least ${MIN_DECISIONS}`);
+  for (const path of ENFORCERS) if (!existsSync(resolve(root, path))) add("ENFORCER_MISSING", path, "a rule relies on it; restore it, or change ENFORCERS in review");
 
   for (const [id, file] of REQUIRED_PROTOCOLS) {
     if (!rows.some((row) => row.includes(id) && row.includes(`\`${file}\``))) {
@@ -80,6 +120,9 @@ export function checkAgentInstructions(root) {
     if (!named.has(file) && !agents.includes(`\`${file}\``) && !Object.hasOwn(UNROUTED, file)) {
       add("PROTOCOL_UNROUTED", `${PROTOCOLS_DIR}/${file}`, "AGENTS.md does not point to it");
     }
+    const min = REQUIRED_PROTOCOLS.some(([, f]) => f === file) ? MIN_REQUIRED_BYTES : MIN_RULE_BYTES;
+    const bytes = Buffer.byteLength(bodyOf(read(`${PROTOCOLS_DIR}/${file}`)));
+    if (file !== "README.md" && bytes < min) add("RULE_TEXT_LOST", `${PROTOCOLS_DIR}/${file}`, `only ${bytes} bytes of rule text, expected at least ${min}`);
     if (/^authority_active: false$/m.test(read(`${PROTOCOLS_DIR}/${file}`))) {
       add("PROTOCOL_INACTIVE", `${PROTOCOLS_DIR}/${file}`, "files here are the authoritative text");
     }

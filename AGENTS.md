@@ -25,11 +25,17 @@ flagship (DEC-20261023-B).
    - **You decide:** every technical question. Never ask Petter to settle one.
    - **Petter's standing yes covers:** merging your own reviewed work once the gates
      pass, turning services on or off, prices within €0.02–€1.00, refunds, retries,
-     quarantine, promotion, delisting, and spending within €50 a week.
+     quarantine, promotion, delisting (never a service that earns money), and spending
+     within €50 a week.
    - **Only Petter decides:** spending beyond that or any new recurring cost; anything
-     legally binding; one-way public acts; prices outside the band; claims a regulator
-     would read; new capabilities outside an approved plan. DEC-20261027-B grants
-     limited exceptions for publishing and pricing.
+     legally binding, vendor and licence commitments included; switching off something that
+     earns money; one-way or outward-facing public acts (publishing packages, directory
+     submissions, vendor contact, social posts); prices outside the band; new public claims;
+     new capabilities outside an approved plan; compliance data services under
+     DEC-20260428-B; legal or grey-zone judgment. DEC-20261027-B and DEC-20261027-C grant
+     limited exceptions.
+   - **If it is unclear, it is his.** Treat it as `approval_required`; silence is never a
+     yes. The charter and the decisions win over this summary.
    - Being right is not permission. An `approval_required` item stays in his queue until
      he moves it. Production writes go through `apps/api/src/lib/production-authority.ts`.
      A missing permission is a stop, not something to work around.
@@ -80,7 +86,7 @@ its steps are mandatory even when the request doesn't mention them.
 | Fix a bulk job that has been failing silently (retention, archival, reconciliation, cleanup) | `BULK_OPERATION_DEPLOY.md` (DEC-20260504-B) |
 | Add code that relies on a migration, env var, build step, startup hook or scheduled job | `DEPLOY_MECHANISM_VERIFICATION.md` (DEC-20260504-C) |
 | Touch a `*-strale` package, publish metadata, or a pull request outside `strale-io` | `DISTRIBUTION_PR_INTEGRITY.md`, `DISTRIBUTION_PR_PREFLIGHT.md` (DEC-20260422-A) |
-| Publish a package | the two files above and `docs/release/npm-publishing.md` |
+| Publish a package | the two files above, and `docs/release/npm-publishing.md` or `docs/release/pypi-publishing.md` |
 | Switch a vendor | `vendor-switch` skill |
 | Add a health probe or paid upstream call, or schedule a test | `TEST_INFRASTRUCTURE_COST_PRINCIPLES.md` |
 | Work on test scheduling, free tier, x402 or KYB solutions | `CAPABILITIES_AND_QUALITY.md` |
@@ -94,14 +100,17 @@ its steps are mandatory even when the request doesn't mention them.
 | Prepare a sign-up, handle a key, or draft email | `docs/operations/accounts-and-email.md` |
 | Write research or record an idea | `RESEARCH_AND_IDEAS.md` |
 | Resume a longer program | `PROGRAM_REGISTER.md`, then `docs/programs/README.md` |
-| Read or write Notion, or close a session | `NOTION_AND_SESSION_CLOSE.md` |
+| Start or close a session, or read or write Notion | `NOTION_AND_SESSION_CLOSE.md` |
 | File a report or add a file at the repo root | `REPORT_FILING.md` |
-| Look up or supersede a decision | `docs/decisions/ACTIVE.md`, then `docs/decisions/records/` |
+| Look up a decision | `docs/decisions/ACTIVE.md`; full text is where the entry points, or in Notion's Decisions DB (`docs/decisions/records/` holds inactive copies) |
+| Supersede or contradict a decision | the Contradiction Protocol in `.claude/PROTOCOL.md`, and `NOTION_AND_SESSION_CLOSE.md` |
 | Do the daily run or write the CEO brief | `docs/company/DAILY-RUN.md` |
 
 ## How a session runs
 
-1. **Orient.** Read the active track's `next_action` and `resume_file` in
+1. **Orient.** Say in one sentence what the session is for, and whether it is Quick or Full
+   (new features, decisions or more than two hours). `NOTION_AND_SESSION_CLOSE.md` lists what
+   to read for each, pending notes in `handoff/_general/from-chat/` included. Read the active track's `next_action` and `resume_file` in
    `docs/programs/<program>/tracks.yaml`. Claude Code prints this at the start; Codex runs
    `npm run handoff:orient`.
 2. **Work** in a worktree named `strale-wt-<track>`, on a `type/kebab-name` branch cut from

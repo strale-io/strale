@@ -18,3 +18,4 @@ Where each part of the old `CLAUDE.md` went:
 
 Changed wording in moved text: two references in `ACTIVE.md` to the Review routing section now point
 here, and the last sentence of `REPORT_FILING.md` no longer calls `AGENTS.md` a copy of `CLAUDE.md`.
+The pipeline file points to `MANIFEST_TEMPLATE.md` instead of repeating the template.

@@ -19,13 +19,6 @@ generated: true
 > **M2 CANDIDATE — NOT ACTIVE PROJECT AUTHORITY.**
 > Review this candidate in place. Existing `AGENTS.md`, `CLAUDE.md`, and Notion-backed workflows remain in force until M4 cutover.
 
-Every full protocol body linked below is itself an inactive mirror (`authority_active: false`); `CLAUDE.md` remains the sole authority for the mirrored rows and `docs/company/CHARTER.md` for production authority. This router is not mandatory startup context until the founder-gated M4 cutover activates it.
-
-**PARTIAL GENERATED VIEW.** Generated from `docs/project/protocol-coverage.yaml`
-by `scripts/protocol-coverage-lib.mjs` (`npm run context:generate`); checked
-for drift by `npm run protocols:coverage`. Do not hand-edit this file --
-change the manifest and regenerate.
-
 | Trigger | Protocol | Full body |
 |---|---|---|
 | A commit introduces or substantially modifies a code path in response to a cert-audit finding (Y-, A-, B-, RED-, MED-, CRIT-, F-AUDIT- numbered), or touches a wallet transaction, audit-trail builder, chain-integrity primitive, spend-cap check, or idempotency check. | [Audit-Follow-up Test Coverage Protocol (DEC-20260504-A)](../governance/protocols/AUDIT_FOLLOWUP_TEST_COVERAGE.md) | `docs/governance/protocols/AUDIT_FOLLOWUP_TEST_COVERAGE.md` |
@@ -41,7 +34,7 @@ change the manifest and regenerate.
 | Any code path that checks or constructs write-credential authority for a production mutation, or that reasons about SYSTEM_ACTING, FOUNDER_DECISION, or AUTHORIZATION_UNAVAILABLE status. | [Production authority (DEC-20260822-B)](../company/CHARTER.md) | `docs/company/CHARTER.md` |
 | A session starts or resumes multi-batch work tracked in docs/programs/, or needs to find where a program's next bounded task is recorded. | [Program register — where multi-batch work resumes](../governance/protocols/PROGRAM_REGISTER.md) | `docs/governance/protocols/PROGRAM_REGISTER.md` |
 | A session writes up a research finding or a product idea and needs to decide between docs/research/ and docs/company/IDEAS.md. | [Research and ideas — where each one lives](../governance/protocols/RESEARCH_AND_IDEAS.md) | `docs/governance/protocols/RESEARCH_AND_IDEAS.md` |
-| A session needs to know which reviewer performs a required independent review of its work, or whether a batch that would have gone to Codex must be recorded in the review backlog. | [Review routing](../governance/protocols/REVIEW_ROUTING.md) | `docs/governance/protocols/REVIEW_ROUTING.md` |
+| A session needs to know which reviewer performs a required independent review of its work, or whether a batch that would have gone to Codex must be recorded in the review backlog. | [Review routing](../../archive/sessions/2026-12-21-entrypoints-before-contract-cut/REVIEW_ROUTING.md) | `archive/sessions/2026-12-21-entrypoints-before-contract-cut/REVIEW_ROUTING.md` |
 | A capability scores poorly under a future routing-engine signal and a session is deciding how to respond. | [Scoring Integrity (retired with the SQS engine — DEC-20260503-B)](../governance/protocols/SCORING_INTEGRITY_RETIRED.md) | `docs/governance/protocols/SCORING_INTEGRITY_RETIRED.md` |
 | Every session, both tools, at start (orient via docs/programs/README.md and the active track) and before stopping (the handoff gate must pass). | [Session contract (both tools, every session)](../governance/protocols/SESSION_CONTRACT.md) | `docs/governance/protocols/SESSION_CONTRACT.md` |
 | Any session or agent works in this checkout at all; before branch- switching or a git-history-editing command in a non-isolated worktree. | [Shared-Checkout Rule (concurrency safety)](../governance/protocols/SHARED_CHECKOUT_RULE.md) | `docs/governance/protocols/SHARED_CHECKOUT_RULE.md` |

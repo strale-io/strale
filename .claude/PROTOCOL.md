@@ -605,11 +605,11 @@ When a new decision contradicts an existing one:
    - New Decision entry with rationale for change
    - Old Decision marked `superseded` with link to new one
    - Journal entry documenting the contradiction and resolution
-5. **Update CLAUDE.md** — if the superseded decision was listed in the Active Decisions section, update it immediately. Don't wait for the monthly integrity check.
+5. **Update `docs/decisions/ACTIVE.md`** — if the superseded decision is listed there, update it immediately. Don't wait for the monthly integrity check.
 
 **Claude cannot silently supersede a decision.** Ever.
 
-**Active Decisions Reference:** Maintain a short list of the 10–20 most important active decisions in the project's `CLAUDE.md` or Project Home page. This catches the most likely contradiction scenarios without requiring a full Notion search every time. Refresh this list:
+**Active Decisions Reference:** Maintain a short list of the 10–20 most important active decisions in `docs/decisions/ACTIVE.md` or on the Project Home page. This catches the most likely contradiction scenarios without requiring a full Notion search every time. Refresh this list:
 - At the end of any session that creates decisions
 - Immediately when the Contradiction Protocol is invoked (step 5 above)
 - During periodic integrity checks (as a catch-up)

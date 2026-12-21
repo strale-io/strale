@@ -8,9 +8,10 @@ moved_at: 2026-12-21
 
 # Adding New Capabilities (MANDATORY PIPELINE)
 
-> **Authoritative text.** Moved verbatim from `CLAUDE.md` when the entrypoints were
+> **Authoritative text.** Moved from `CLAUDE.md` when the entrypoints were
 > shortened (DEC-20261024-A step 3, DEC-20261221-D). Change it here; the reading map in
 > `AGENTS.md` sends sessions to this file.
+> The template that followed is now in `MANIFEST_TEMPLATE.md`; the rest is unchanged.
 
 **All new capabilities MUST go through the manifest-driven pipeline.** (The historical seed.ts file was deleted in PR #79; it duplicated manifest content and only generated 2 of 5 required test types via its onboarding hook. The canonical pipeline is `apps/api/scripts/onboard.ts` — it generates all 5 test types and is the only sanctioned path for capability creation.)
 
@@ -32,7 +33,7 @@ The `/onboard-capability` skill (`.claude/skills/onboard-capability/SKILL.md`) w
    - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
    - `test_fixtures.health_check_input` — simple input that always works
    - `limitations` — at least 1 (every capability has limitations)
-   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see the template below).**
+   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see `MANIFEST_TEMPLATE.md`).**
 
 4. **Run the pipeline with --discover:**
    `cd apps/api && npx tsx scripts/onboard.ts --discover --manifest ../../manifests/{slug}.yaml`
@@ -81,14 +82,6 @@ Only `guaranteed` fields are used in known_answer test assertions. This prevents
 
 Everything else is auto-generated. This is how the platform scales to third-party providers.
 
-#### Quick reference — manifest template:
-```yaml
-slug: "example-capability"
-name: "Example Capability"
-description: "What it does (50-160 chars for SEO)"
-category: "validation"
-price_cents: 5
-data_source: "Example API"
-data_source_type: "api"  # api | scrape | computed | reference
-transparency_tag: "algorithmic"  # algorithmic | ai_generated | mixed
-freshness_category: "live-fetch"  # live-fetch | reference-data | computed
+#### Manifest template
+
+The full template is in `MANIFEST_TEMPLATE.md`.

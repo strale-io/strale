@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "cf43570c8ef3da254f467a9acf4e5b12d230fdac6e910fc31d88fce4d7c8a10b",
+      "sha256": "514a1c035343ccb0883b9a2602f77425f00409f90f58e813d5caf3e0357a4c25",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -88,11 +88,8 @@
         "config/scheduled-mechanisms.yaml",
         "config/vendors.yaml",
         "context7.json",
-        "docs/company/CHARTER.md",
         "docs/company/DECISION-QUEUE.md",
         "docs/company/LESSONS.md",
-        "docs/lanes/codex/admin-wallet-credit-brief.md",
-        "docs/lanes/codex/nordic-statistics-brief.md",
         "docs/lanes/codex/ops-read-money-checks-brief.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
@@ -102,7 +99,6 @@
         "docs/programs/codex-review-backlog.yaml",
         "docs/programs/cto-readiness/PROGRAM.md",
         "docs/programs/cto-readiness/tracks.yaml",
-        "docs/programs/promise-audit/PROGRAM.md",
         "docs/release/directory-submissions/README.md",
         "docs/remediation/FABLE-REAUDIT.md",
         "docs/remediation/REMEDIATION-LEDGER.md",
@@ -149,11 +145,12 @@
     {
       "path": ".claude/PROTOCOL.md",
       "owner_area": "claude-workflow",
-      "sha256": "8027fe97a80e4244728416a776083c6c4d2ea5983264a77e3b1afdb6c60bca06",
+      "sha256": "b67e5dca8e45385230f8fb842f19f4496b5e4fc53d87f2c693a771cb1e5d072a",
       "detected_references": [
         ".claude/BUILD.md",
         ".claude/DISPATCH.yaml",
         ".claude/RUNBOOK.md",
+        "AGENTS.md",
         "docs/strategy/2026-08-31-notion-consumer-migration-inventory.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
         "scripts/m2-closure-register-lib.mjs"
@@ -237,7 +234,9 @@
         "docs/programs/cto-readiness/tracks.yaml",
         "docs/strategy/2026-08-31-repo-native-operating-model-migration.md",
         "docs/strategy/2026-09-10-m3-vendor-state-model.md",
+        "scripts/agent-instructions.test.mjs",
         "scripts/candidates.test.mjs",
+        "scripts/check-agent-instructions.mjs",
         "scripts/m2-closure-register-lib.mjs"
       ]
     },
@@ -256,7 +255,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "c4cd63709db572de7ba0e6b9dd96154f47a5aa8d4a52b1a4557ec0702608bba0",
+      "sha256": "581c8b8e49b81653ba4bf635dbd248c40ff471d275448b7a990fe5e72e8cebbd",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -347,6 +346,7 @@
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
         "packages/zapier-strale/test/app.test.js",
+        "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
         "scripts/check-vendor-terms.mjs",
@@ -602,6 +602,7 @@
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",
         "scripts/candidates.test.mjs",
+        "scripts/check-agent-instructions.mjs",
         "scripts/check-receipts.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
         "scripts/ci/run-without-docs-reads.mjs",

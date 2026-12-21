@@ -751,8 +751,10 @@ jobs:
       - run: npm run candidates:test
       # Agent instructions (DEC-20261221-D): CLAUDE.md imports AGENTS.md, the
       # reading map in AGENTS.md reaches every rule in
-      # docs/governance/protocols/, every file it names exists, and both files
-      # stay short. Runs on docs-only pull requests too, since those are the
+      # docs/governance/protocols/, the files and skills it names exist, no
+      # rule file, rules section or decision list is emptied, and the scripts
+      # that enforce the rules are still there. Both files must stay short.
+      # Runs on docs-only pull requests too, since those are the
       # ones that edit these files. Replaces protocols:check and
       # protocols:coverage, which compared rule copies with CLAUDE.md.
       - run: npm run instructions:check
