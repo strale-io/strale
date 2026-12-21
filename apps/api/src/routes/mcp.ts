@@ -46,6 +46,7 @@ import {
 import { authenticateApiKey } from "../lib/api-keys.js";
 import { readBearer } from "../lib/bearer-placeholder.js";
 import { clientIpFromHeaders } from "../lib/client-ip.js";
+import { web3AssuranceEnabled } from "../web3-assurance/enabled.js";
 
 // ─── Config ─────────────────────────────────────────────────────────────────
 
@@ -354,6 +355,8 @@ async function handleStatelessRequest(
     version: readPackageVersion(),
     src: venueSrc,
     connector,
+    // Listed only when POST /v1/web3-assurance is switched on.
+    web3Assurance: web3AssuranceEnabled(),
     onFunnelEvent: (event: McpFunnelEvent) => {
       recordDiscoveryHit(funnelEventEndpoint(event, funnelPrefix(entry, connector)), headerReader, { ip: clientIp ?? undefined, src: venueSrc });
     },

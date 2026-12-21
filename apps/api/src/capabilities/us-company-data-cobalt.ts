@@ -92,7 +92,24 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
 
   const data = (await res.json()) as any;
   // Cobalt typically returns a results array; first match is canonical
-  const result = Array.isArray(data) ? data[0] : data.results?.[0] ?? data;
+  // An empty results array (or empty top-level array) means no match, never
+  // "the envelope itself is the entity". When several come back, prefer an
+  // exact (case-insensitive) name match over the vendor's first row.
+  const candidates: any[] | null = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.results)
+      ? data.results
+      : null;
+  let result: any;
+  if (candidates) {
+    const wanted = companyName.trim().toLowerCase();
+    result =
+      (wanted
+        ? candidates.find((c) => String(c?.title ?? c?.businessName ?? c?.name ?? "").trim().toLowerCase() === wanted)
+        : undefined) ?? candidates[0];
+  } else {
+    result = data;
+  }
 
   if (!result) {
     return {

@@ -30,15 +30,26 @@ registerCapability("resume-parse", async (input: CapabilityInput) => {
     // #412: normalised, measured, and refused-if-oversized in one step; the
     // returned string is the one that was measured — sniffed and sent as-is.
     const base64 = checkedBase64(rawBase64, MAX_DECODED_DOCUMENT_BYTES);
-    // Use vision for image-based resumes
-    const mediaType = base64.startsWith("/9j") ? "image/jpeg" : "image/png";
-    messages.push({
-      role: "user",
-      content: [
-        { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
-        { type: "text", text: EXTRACT_PROMPT },
-      ],
-    });
+    if (base64.startsWith("JVBER")) {
+      // %PDF- magic: send as a document, not an image.
+      messages.push({
+        role: "user",
+        content: [
+          { type: "document", source: { type: "base64", media_type: "application/pdf", data: base64 } },
+          { type: "text", text: EXTRACT_PROMPT },
+        ],
+      });
+    } else {
+      // Use vision for image-based resumes
+      const mediaType = base64.startsWith("/9j") ? "image/jpeg" : "image/png";
+      messages.push({
+        role: "user",
+        content: [
+          { type: "image", source: { type: "base64", media_type: mediaType, data: base64 } },
+          { type: "text", text: EXTRACT_PROMPT },
+        ],
+      });
+    }
   } else if (pdfUrl) {
     // F-0-006: safeFetch guards SSRF when fetching a user-supplied PDF URL.
     const res = await safeFetch(pdfUrl, { signal: AbortSignal.timeout(15000) });

@@ -19,6 +19,7 @@ import {
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { looksLikeJsChallenge } from "./lib/web-provider.js";
 import type Anthropic from "@anthropic-ai/sdk";
+import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 
@@ -78,15 +79,15 @@ Return JSON:
   "summary": "3-5 sentence summary",
   "key_points": ["main takeaways"],
   "topics": ["topic categories"],
-  "timestamps_of_interest": [
-    {"time": "MM:SS", "topic": "what's discussed"}
-  ],
   "sentiment": "informative/entertaining/educational/promotional/opinion",
   "recommended_for": "who would benefit from watching"
 }`,
     truncationGuidance: "This video's transcript produced more content than fits in one call.",
     parseFailureError: () => new Error("Failed to summarize video."),
   });
+  // The transcript is fetched as plain text with its timings stripped, so any
+  // timestamp the model produced would be invented. Never return them.
+  delete (output as Record<string, unknown>).timestamps_of_interest;
   output.video_id = videoId;
   output.video_url = `https://www.youtube.com/watch?v=${videoId}`;
   output.transcript_length = transcript.length;
@@ -165,7 +166,11 @@ async function fetchTranscript(videoId: string): Promise<string | null> {
     try {
       const html = await fetchRenderedHtml(ytUrl, { source: "strale" });
       if (html.includes('"captions"') || html.includes('captionTracks')) pageHtml = html;
-    } catch { /* both failed */ }
+    } catch (err) {
+      // The renderer failing says nothing about the video: throw so the call
+      // is unbilled instead of reporting "no captions" (failure-billing audit).
+      throw fetchUnavailable("Browserless renderer", err);
+    }
   }
 
   if (!pageHtml) return null;
@@ -181,7 +186,11 @@ async function fetchTranscript(videoId: string): Promise<string | null> {
   const captionUrl = urlMatch[1].replace(/\\u0026/g, "&");
   // unguarded-fetch-ok: captionUrl regex-constrained to youtube.com/api/timedtext
   const captionRes = await fetch(captionUrl, { signal: AbortSignal.timeout(10000) });
-  if (!captionRes.ok) return null;
+  if (!captionRes.ok) {
+    await discardBody(captionRes, `youtube timedtext HTTP ${captionRes.status}`);
+    if (captionRes.status === 404) return null;
+    throw httpUnavailable("YouTube caption track", captionRes.status);
+  }
 
   const xml = await readTextWithLimit(
     captionRes,

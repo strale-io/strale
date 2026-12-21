@@ -41,7 +41,7 @@ curl -X POST https://api.strale.io/v1/do \
 ```bash
 curl -X POST https://api.strale.io/v1/do \
   -H "Content-Type: application/json" \
-  -d '{"capability_slug": "json-repair", "inputs": {"json_string": "{name: \"test\", missing: true,}"}}'
+  -d '{"capability_slug": "json-repair", "inputs": {"json": "{name: \"test\", missing: true,}"}}'
 ```
 
 ## Paid capabilities (API key required)
@@ -52,55 +52,75 @@ Set your API key as an environment variable:
 export STRALE_API_KEY=sk_live_your_key_here
 ```
 
+Every call made with an API key must send `max_price_cents`: the most you
+will pay for that call, in EUR cents, between 1 and 2000. A call whose tool
+costs more is refused before anything is charged.
+
 ### Python
 
 ```python
 import os
-from straleio import Strale
+from straleio import DoRequest, Strale
 
 s = Strale(api_key=os.environ["STRALE_API_KEY"])
 
 # Execute a capability by slug
-result = s.do(capability_slug="vat-validate", inputs={"vat_number": "SE556703748501"})
-print(result.output)
-# {"valid": True, "country_code": "SE", "company_name": "Spotify AB"}
+result = s.do(DoRequest(
+    capability_slug="vat-validate",
+    inputs={"vat_number": "SE556703748501"},
+    max_price_cents=10,
+))
+print(result.output)      # valid, vat_number, company_name, country_code, company_address
 print(result.provenance)  # data source and timestamp
 
-# Run a multi-step solution
-kyb = s.do(solution="kyb-essentials-se", input={"org_number": "5591674668"})
-print(kyb.output)
-
-# Dry run (preview cost without executing)
-preview = s.dry_run(task="look up Swedish company Klarna")
-print(preview.matched_capability)  # "swedish-company-data"
-print(preview.price_cents)         # 80
+# Dry run: which capability a task matches and what it costs, without running it
+preview = s.do(DoRequest(
+    task="look up Swedish company Klarna",
+    max_price_cents=100,
+    dry_run=True,
+))
+print(preview.would_execute)  # the matched capability slug
+print(preview.price_cents)
 ```
 
 ### TypeScript
 
 ```typescript
-import { Strale } from 'straleio';
+import { Strale, type DryRunResponse } from "straleio";
 
-const s = new Strale({ apiKey: process.env.STRALE_API_KEY });
+const s = new Strale({ apiKey: process.env.STRALE_API_KEY! });
 
 // Execute a capability by slug
 const result = await s.do({
-  capabilitySlug: 'vat-validate',
-  inputs: { vat_number: 'SE556703748501' },
+  capability_slug: "vat-validate",
+  inputs: { vat_number: "SE556703748501" },
+  max_price_cents: 10,
 });
 console.log(result.output);
 console.log(result.provenance);
 
-// Run a multi-step solution
-const kyb = await s.do({
-  solution: 'kyb-essentials-se',
-  input: { org_number: '5591674668' },
-});
+// Dry run: which capability a task matches and what it costs, without running it.
+// do() returns a DryRunResponse when dry_run is true; the current typings
+// resolve to DoResponse, hence the cast.
+const preview = (await s.do({
+  task: "look up Swedish company Klarna",
+  max_price_cents: 100,
+  dry_run: true,
+})) as unknown as DryRunResponse;
+console.log(preview.would_execute); // the matched capability slug
+console.log(preview.price_cents);
+```
 
-// Dry run
-const preview = await s.dryRun({ task: 'look up Swedish company Klarna' });
-console.log(preview.matched_capability); // "swedish-company-data"
-console.log(preview.price_cents);        // 80
+### Solutions (multi-step bundles)
+
+The SDKs run single capabilities. Run a bundled solution over HTTP; its
+`GET /v1/solutions/{slug}` lists its price and inputs.
+
+```bash
+curl -X POST https://api.strale.io/v1/solutions/kyb-essentials-se/execute \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $STRALE_API_KEY" \
+  -d '{"inputs": {"org_number": "5591674668"}, "max_price_cents": 200}'
 ```
 
 ### Direct HTTP (any language)
@@ -109,7 +129,7 @@ console.log(preview.price_cents);        // 80
 curl -X POST https://api.strale.io/v1/do \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer $STRALE_API_KEY" \
-  -d '{"capability_slug": "swedish-company-data", "inputs": {"query": "5591674668"}}'
+  -d '{"capability_slug": "swedish-company-data", "inputs": {"org_number": "5591674668"}, "max_price_cents": 10}'
 ```
 
 ## MCP Server (for AI coding agents)

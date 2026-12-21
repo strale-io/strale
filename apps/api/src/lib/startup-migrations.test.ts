@@ -136,7 +136,7 @@ const latestDescriptions = new Map([...PUBLIC_DESCRIPTIONS_0124, ...UNLISTED_DES
 // Tools delisted after blocks 0123/0124 froze their copy. Their manifests gain
 // the "Currently unavailable. " prefix that public-descriptions.test.ts
 // requires of every DEACTIVATED slug; the frozen block data does not change.
-const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup"]);
+const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup"]);
 // Descriptions narrowed in a manifest after blocks 0123/0124 froze their copy.
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
@@ -145,6 +145,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).
   ["country-trade-data", "Get a country's trade figures: World Bank totals where available, else 2023 estimates, plus 2023 product and partner estimates."],
+  // PR #1205: polish-company-data never searched by company name; the claim went.
+  ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1553,6 +1555,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0164_x402IntentChainCheck",
       "runMigration0166_aiSpendDaily",
       "runMigration0167_narrowDataSourceLabels",
+      "runMigration0168_deactivateVendorTermsTools",
       "runMigration0169_publishComplianceTexts",
     ]);
   });

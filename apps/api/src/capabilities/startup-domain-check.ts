@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import * as dns from "node:dns/promises";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { dnsUnavailable, fetchUnavailable, httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { safeFetch } from "../lib/safe-fetch.js";
 import { getRdapBase, lookupRdapDomain } from "../lib/rdap/domain.js";
 
 // A wrong "available" is the worst answer this tool can give: a founder may
@@ -51,9 +52,13 @@ registerCapability("startup-domain-check", async (input: CapabilityInput) => {
       } else if (!available) {
         // Try to detect what's there
         try {
-          const res = await fetch(`https://${domain}`, {
-            method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(5000),
+          // safeFetch checks the address of every redirect hop; a raw
+          // redirect:"follow" would let a registered domain bounce the probe
+          // to an internal address (executor safety audit, 2026-12-21).
+          const res = await safeFetch(`https://${domain}`, {
+            method: "HEAD", purpose: "availability_probe", signal: AbortSignal.timeout(5000),
           });
+          await res.body?.cancel();
           currentOwner = res.url !== `https://${domain}` && res.url !== `https://${domain}/`
             ? `Redirects to ${res.url}` : `Active website (HTTP ${res.status})`;
         } catch {
@@ -173,9 +178,8 @@ async function isDomainAvailable(domain: string, ext: string): Promise<DomainAva
 async function checkUrl(url: string, label: string): Promise<boolean> {
   let res: Response;
   try {
-    res = await fetch(url, {
-      method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(5000),
-      headers: { "User-Agent": "Strale/1.0" },
+    res = await safeFetch(url, {
+      method: "HEAD", purpose: "availability_probe", signal: AbortSignal.timeout(5000),
     });
   } catch (err) {
     throw fetchUnavailable(label, err);

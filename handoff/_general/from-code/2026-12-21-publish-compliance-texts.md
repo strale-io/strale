@@ -2,7 +2,7 @@ Intent: publish the approved manifest text of the report-only (compliance-catego
 
 Done (branch `claude/publish-compliance-texts`, draft PR):
 - Re-derived what differs on 2026-12-21: the sync's own `textPayload` per manifest against the public `GET /v1/capabilities/<slug>` and `GET /v1/public/ops/limitations/capabilities/<slug>`. No database read.
-- Block 0169 publishes limitations for 13 slugs, output_schema for adverse-media-check, gdpr-website-check and no-bankruptcy-check, and output_field_reliability for adverse-media-check and no-bankruptcy-check. Constants are frozen, run policy once, IS DISTINCT FROM guards, no updated_at. Registered in BLOCKS, run policy and the ledger (M110, known_overlaps notes added).
+- Block 0169 publishes limitations for 13 slugs, output_schema for adverse-media-check, gdpr-website-check and no-bankruptcy-check, and output_field_reliability for adverse-media-check and no-bankruptcy-check. Constants are frozen, run policy once, IS DISTINCT FROM guards, no updated_at. Registered in BLOCKS, run policy and the ledger (M111 after the merge with block 0168, which took M110; known_overlaps notes added).
 - Fixed adverse-media-check.yaml: #877 had left `source`'s enum [dilisense, serper] on the boolean `link_resolution_attempted`.
 - Receipts: archive/receipts/2026-12-21-test-run-publish-compliance-texts-before.json (fails: wrong constant, block not registered), archive/receipts/2026-12-21-test-run-publish-compliance-texts-after.json, archive/receipts/2026-12-21-test-run-publish-compliance-texts-startup-migrations.json.
 

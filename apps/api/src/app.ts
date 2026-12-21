@@ -270,13 +270,14 @@ const restrictedCors = cors({
     return "";
   },
   allowMethods: ["GET", "POST", "OPTIONS"],
-  allowHeaders: ["Authorization", "Content-Type", "Idempotency-Key", "Strale-Version", "X-Source", "X-Capability"],
+  allowHeaders: ["Authorization", "Content-Type", "Idempotency-Key", "Strale-Version", "X-Source", "X-Capability", "X-Strale-Client"],
 });
 
 const publicCors = cors({
   origin: "*",
   allowMethods: ["GET", "OPTIONS"],
-  allowHeaders: ["Content-Type"],
+  // X-Strale-Client: the attribution header every Strale client sends.
+  allowHeaders: ["Content-Type", "X-Strale-Client"],
 });
 
 // x402 payment gateway — payment IS the auth. One shared policy (lib/x402-cors)

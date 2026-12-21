@@ -3,7 +3,7 @@
 
 slug: ticker-lookup
 name: "Ticker Lookup"
-description: "Find a company's stock ticker by name: symbol, exchange and security type."
+description: "Currently unavailable. Find a company's stock ticker by name: symbol, exchange and security type."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none

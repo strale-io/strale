@@ -115,6 +115,14 @@ export interface StraleClientOptions {
    * instructions to call further tools.
    */
   connector?: boolean;
+  /**
+   * Register strale_web3_assurance. Off unless set: POST /v1/web3-assurance
+   * answers 503 unless the API runs with WEB3_ASSURANCE_ENABLED=true
+   * (apps/api/src/web3-assurance/enabled.ts), so a listed tool would be a
+   * dead end. The hosted /mcp passes the API's own switch; the stdio server
+   * cannot know it and leaves the tool out.
+   */
+  web3Assurance?: boolean;
 }
 
 // Crypto tools the connector leaves out: every web3 tool plus the crypto
@@ -465,15 +473,34 @@ export async function executeCapability(
     }
   }
 
-  const { data, status } = await stralePost<Record<string, unknown>>(
-    "/v1/do",
-    {
-      capability_slug: slug,
-      inputs,
-      max_price_cents: opts.maxPriceCents,
-    },
-    opts,
-  );
+  // A bundle runs at its own route: POST /v1/do answers a solution slug with
+  // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
+  const isSolution = context?.isSolution === true;
+  const { data, status } = isSolution
+    ? await stralePost<Record<string, unknown>>(
+        `/v1/solutions/${encodeURIComponent(slug)}/execute`,
+        { inputs, max_price_cents: opts.maxPriceCents },
+        opts,
+      )
+    : await stralePost<Record<string, unknown>>(
+        "/v1/do",
+        {
+          capability_slug: slug,
+          inputs,
+          max_price_cents: opts.maxPriceCents,
+        },
+        opts,
+      );
+
+  // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
+  // as a solution and charges nothing. Run it at the bundle route instead.
+  if (
+    !isSolution &&
+    status === 400 &&
+    (data as any)?.details?.solution_slug === slug
+  ) {
+    return executeCapability(slug, inputs, opts, capabilities, { ...context, isSolution: true });
+  }
 
   if (status === 202) {
     const txId = (data as any).result?.transaction_id ?? (data as any).transaction_id;
@@ -553,7 +580,20 @@ export async function executeCapability(
   // Support both new nested (result/meta) and legacy flat response shapes
   const r = (data as any).result ?? data;
   const m = (data as any).meta ?? data;
-  const output = r.output ?? (data as any).output ?? data;
+  // A bundle answers with per-step results rather than one output
+  // (apps/api/src/routes/solution-execute.ts); its status says whether every
+  // step ran ("completed"), some failed ("partial") or none did ("failed").
+  const output = isSolution
+    ? {
+        solution_slug: r.solution_slug ?? slug,
+        status: r.status,
+        steps: r.steps,
+        ...(r.step_count != null ? { step_count: r.step_count } : {}),
+        ...(r.errors ? { errors: r.errors } : {}),
+        ...(r.details ? { details: r.details } : {}),
+        ...(r.gated ? { gated: r.gated } : {}),
+      }
+    : r.output ?? (data as any).output ?? data;
   const meta: Record<string, unknown> = {};
   if (r.price_cents != null) meta.price_cents = r.price_cents;
   if (r.latency_ms != null) meta.latency_ms = r.latency_ms;
@@ -569,8 +609,10 @@ export async function executeCapability(
 
   // Next-steps guidance on every successful execution
   const nextSteps = context?.nextSteps ?? [
-    `Transaction ID recorded. Call strale_transaction with id "${r.transaction_id ?? ""}" to retrieve the full audit record.`,
-    `Call strale_trust_profile with slug "${slug}" to see how this source is tested and evidenced.`,
+    `Transaction ID recorded. Call strale_transaction with transaction_id "${r.transaction_id ?? ""}" to retrieve the full audit record.`,
+    isSolution
+      ? `Call strale_trust_profile with slug "${slug}" and type "solution" to see how this bundle is tested.`
+      : `Call strale_trust_profile with slug "${slug}" to see how this source is tested and evidenced.`,
     "Call strale_search to find related capabilities.",
   ];
   if (nextSteps.length > 0 && !opts.connector) meta.next_steps = nextSteps;
@@ -765,6 +807,15 @@ function searchPricing(
 
 // ─── Register all tools on an McpServer ─────────────────────────────────────
 
+/** How many tools registerStraleTools registers for these options. */
+export function registeredToolCount(opts: Pick<StraleClientOptions, "connector" | "web3Assurance">): number {
+  // ping, getting_started, execute, search, balance, methodology,
+  // trust_profile, transaction; plus execute_batch and, when switched on,
+  // web3_assurance outside the connector.
+  if (opts.connector) return 8;
+  return 9 + (opts.web3Assurance === true ? 1 : 0);
+}
+
 export function registerStraleTools(
   server: McpServer,
   capabilities: Capability[],
@@ -798,9 +849,12 @@ export function registerStraleTools(
     {
       title: "Check connection",
       annotations: ann("Check connection", { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false }),
+      // Answered from memory, without calling the API: it shows the MCP
+      // server is running and how much of the catalogue it loaded at start,
+      // not that the API can be reached now.
       description: opts.connector
-        ? "Checks that the Strale API is reachable. Returns server status, version, tool count, capability count, solution count and a timestamp. No account needed."
-        : "Checks that the Strale API is reachable and the MCP server is running. Call this before a series of capability executions to verify connectivity, or when troubleshooting connection issues. Returns server status, version, tool count, capability count, solution count, and a timestamp. No API key required.",
+        ? "Checks that this MCP server is running. Returns server status, version, tool count, the number of tools and bundles loaded at start, and a timestamp. It does not call the Strale API. No account needed."
+        : "Checks that the MCP server is running. Returns server status, version, tool count, the number of capabilities and solutions loaded from the Strale API at start, and a timestamp. It does not call the API, so it does not show the API is reachable now; zero capabilities means the catalogue failed to load at start. No API key required.",
       inputSchema: z.object({}),
     },
     async () => {
@@ -812,7 +866,7 @@ export function registerStraleTools(
               status: "ok",
               server: "strale-mcp",
               version: opts.version ?? "unknown",
-              tools_registered: opts.connector ? 8 : 10, // UPDATE if tools are added/removed
+              tools_registered: registeredToolCount(opts), // UPDATE if tools are added/removed
               capabilities_available: capabilities.length,
               solutions_available: solutions.length,
               timestamp: new Date().toISOString(),
@@ -1574,8 +1628,8 @@ Public methodology: https://strale.io/security`;
 
   // Web3 Assurance — on-chain counterparty assurance (sister product to Payee Assurance).
   // Not in the Claude connector: the directory does not generally allow
-  // cryptocurrency software.
-  if (opts.connector) return;
+  // cryptocurrency software. Elsewhere only when the endpoint is switched on.
+  if (opts.connector || opts.web3Assurance !== true) return;
   server.registerTool(
     "strale_web3_assurance",
     {

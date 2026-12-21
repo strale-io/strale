@@ -29,10 +29,15 @@ pip install straleio
 ```
 
 ```python
-from straleio import Strale
+from straleio import DoRequest, Strale
 
 strale = Strale(api_key="sk_live_...")
-result = strale.execute("iban-validate", {"iban": "DE89370400440532013000"})
+result = strale.do(DoRequest(
+    capability_slug="iban-validate",
+    inputs={"iban": "DE89370400440532013000"},
+    max_price_cents=5,  # most you will pay for this call, in EUR cents
+))
+print(result.output)
 ```
 
 ### For the three frameworks with genuine integration packages

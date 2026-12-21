@@ -77,6 +77,7 @@
         "apps/api/src/lib/solution-gate.test.ts",
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
+        "apps/api/src/lib/startup-migration-0168.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",
@@ -265,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "1e0314613cf296ecd345d4d5f12216a867b21367173114c11eaece583bac3815",
+      "sha256": "a17ff836ce52efd28420719fc11a32b25bdea7013e6e10ea7d78c2b0a07c8920",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -348,6 +349,7 @@
         "docs/research/2026-11-06-customer-promise-inventory.md",
         "docs/research/2026-11-06-distribution-listings-audit.md",
         "docs/research/2026-11-06-reference-data-inventory.md",
+        "docs/research/2026-12-21-agent-verticals-synthesis.md",
         "docs/research/2026-12-21-agentic-commerce-rules.md",
         "docs/strategy/2026-08-31-repo-native-operating-model-migration.md",
         "docs/strategy/2026-09-10-m3-vendor-state-model.md",
@@ -382,13 +384,14 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "71e64aa9b225c8a4e984d4639c8f29271815dc2a187738924cb05dcc019ace70",
+      "sha256": "8945b5658bd495e67d88117a2bee4516babba197e549a2b3b293237dfe1e8b9e",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
+        "apps/api/src/capabilities/auto-register.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
         "apps/api/src/lib/pricing-constants.ts",
@@ -396,6 +399,7 @@
         "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
+        "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",

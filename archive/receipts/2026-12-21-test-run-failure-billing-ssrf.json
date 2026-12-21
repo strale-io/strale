@@ -1,0 +1,509 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "704d8b75939d2925197653011081f48b3df8ed64"
+  },
+  "at": "2026-12-21T13:26:55.277Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fbs.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 18,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 31,
+    "numPassedTests": 31,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797859612361,
+    "success": true
+  },
+  "topic": "failure-billing-ssrf",
+  "raw": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 18,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 31,
+    "numPassedTests": 31,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797859612361,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs throws, rather than returning is_healthy:false, for a private address",
+            "status": "passed",
+            "title": "throws, rather than returning is_healthy:false, for a private address",
+            "duration": 5.0116820000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout -1 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout -1 up front as an input refusal",
+            "duration": 0.7317879999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 0 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 0 up front as an input refusal",
+            "duration": 0.22846400000003086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 5 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 5 up front as an input refusal",
+            "duration": 0.1434330000000159,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout 31000 up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout 31000 up front as an input refusal",
+            "duration": 0.386353999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout NaN up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout NaN up front as an input refusal",
+            "duration": 0.2651730000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check inputs"
+            ],
+            "fullName": "api-health-check inputs rejects timeout abc up front as an input refusal",
+            "status": "passed",
+            "title": "rejects timeout abc up front as an input refusal",
+            "duration": 0.15248400000001539,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859614467,
+        "endTime": 1797859614477.2651,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/api-health-check.input.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "company-enrich renderer failures"
+            ],
+            "fullName": "company-enrich renderer failures throws an upstream error on a Browserless 502, not 'Verify the domain is correct'",
+            "status": "passed",
+            "title": "throws an upstream error on a Browserless 502, not 'Verify the domain is correct'",
+            "duration": 4.300180999999839,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "company-enrich renderer failures"
+            ],
+            "fullName": "company-enrich renderer failures throws an upstream error when Browserless cannot be reached",
+            "status": "passed",
+            "title": "throws an upstream error when Browserless cannot be reached",
+            "duration": 4.138611999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859614606,
+        "endTime": 1797859614614.1387,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/company-enrich.renderer.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "country-economic-indicators upstream failures"
+            ],
+            "fullName": "country-economic-indicators upstream failures throws an upstream error on a World Bank 503",
+            "status": "passed",
+            "title": "throws an upstream error on a World Bank 503",
+            "duration": 21.96904599999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators upstream failures"
+            ],
+            "fullName": "country-economic-indicators upstream failures throws an upstream error when the network fails",
+            "status": "passed",
+            "title": "throws an upstream error when the network fails",
+            "duration": 1.9246089999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "country-economic-indicators upstream failures"
+            ],
+            "fullName": "country-economic-indicators upstream failures still blames the country code when the World Bank answers that it has no data",
+            "status": "passed",
+            "title": "still blames the country code when the World Bank answers that it has no data",
+            "duration": 4.889280999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859612978,
+        "endTime": 1797859613006.8892,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/country-economic-indicators.upstream.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "html-to-pdf html mode"
+            ],
+            "fullName": "html-to-pdf html mode asks the renderer to reject every non-inline request and disable scripts",
+            "status": "passed",
+            "title": "asks the renderer to reject every non-inline request and disable scripts",
+            "duration": 22.59001699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859614090,
+        "endTime": 1797859614112.59,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/html-to-pdf.subresources.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "social-post-generate page fetch failures"
+            ],
+            "fullName": "social-post-generate page fetch failures rethrows an SSRF/URL refusal and never calls the model",
+            "status": "passed",
+            "title": "rethrows an SSRF/URL refusal and never calls the model",
+            "duration": 3.2250980000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate page fetch failures"
+            ],
+            "fullName": "social-post-generate page fetch failures throws an unbilled upstream error on a 5xx page and never calls the model",
+            "status": "passed",
+            "title": "throws an unbilled upstream error on a 5xx page and never calls the model",
+            "duration": 2.3520910000000868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate page fetch failures"
+            ],
+            "fullName": "social-post-generate page fetch failures throws on a network failure and never calls the model",
+            "status": "passed",
+            "title": "throws on a network failure and never calls the model",
+            "duration": 0.6464989999999489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859614986,
+        "endTime": 1797859614992.6465,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/social-post-generate.upstream.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "startup-domain-check outbound probes"
+            ],
+            "fullName": "startup-domain-check outbound probes sends the owner probe and the handle probes through safeFetch",
+            "status": "passed",
+            "title": "sends the owner probe and the handle probes through safeFetch",
+            "duration": 4.141052000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup-domain-check outbound probes"
+            ],
+            "fullName": "startup-domain-check outbound probes never passes redirect: follow to the network",
+            "status": "passed",
+            "title": "never passes redirect: follow to the network",
+            "duration": 0.731839999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859614845,
+        "endTime": 1797859614849.732,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/startup-domain-check.ssrf.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling turns a 400 about the sort code into a structured input refusal, not a billed no_match",
+            "status": "passed",
+            "title": "turns a 400 about the sort code into a structured input refusal, not a billed no_match",
+            "duration": 19.64142000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling treats a 400 that names no caller field as an unbilled upstream error without echoing the vendor",
+            "status": "passed",
+            "title": "treats a 400 that names no caller field as an unbilled upstream error without echoing the vendor",
+            "duration": 1.401267999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling does not echo a vendor body on other non-OK statuses",
+            "status": "passed",
+            "title": "does not echo a vendor body on other non-OK statuses",
+            "duration": 0.9540080000000444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling maps BUSINESS_ACCOUNT_NAME_MATCHED to close_match",
+            "status": "passed",
+            "title": "maps BUSINESS_ACCOUNT_NAME_MATCHED to close_match",
+            "duration": 1.0162259999999605,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling maps PERSONAL_ACCOUNT_NAME_MATCHED to close_match",
+            "status": "passed",
+            "title": "maps PERSONAL_ACCOUNT_NAME_MATCHED to close_match",
+            "duration": 0.6742670000000999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-cop-check failure handling"
+            ],
+            "fullName": "uk-cop-check failure handling keeps MATCHED as match",
+            "status": "passed",
+            "title": "keeps MATCHED as match",
+            "duration": 0.5462029999999913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859612976,
+        "endTime": 1797859613000.5461,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/uk-cop-check.errors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "uk-filing-events name search"
+            ],
+            "fullName": "uk-filing-events name search throws an unbilled upstream error on HTTP 500, not 'no company found'",
+            "status": "passed",
+            "title": "throws an unbilled upstream error on HTTP 500, not 'no company found'",
+            "duration": 15.141265999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events name search"
+            ],
+            "fullName": "uk-filing-events name search throws an unbilled upstream error on HTTP 503, not 'no company found'",
+            "status": "passed",
+            "title": "throws an unbilled upstream error on HTTP 503, not 'no company found'",
+            "duration": 0.5475730000000567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events name search"
+            ],
+            "fullName": "uk-filing-events name search throws an unbilled upstream error on HTTP 429, not 'no company found'",
+            "status": "passed",
+            "title": "throws an unbilled upstream error on HTTP 429, not 'no company found'",
+            "duration": 0.3965409999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events name search"
+            ],
+            "fullName": "uk-filing-events name search throws an unbilled upstream error on HTTP 401, not 'no company found'",
+            "status": "passed",
+            "title": "throws an unbilled upstream error on HTTP 401, not 'no company found'",
+            "duration": 0.5677339999999731,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uk-filing-events name search"
+            ],
+            "fullName": "uk-filing-events name search still reports a 404 search as no company found",
+            "status": "passed",
+            "title": "still reports a 404 search as no company found",
+            "duration": 1.2010040000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859612983,
+        "endTime": 1797859613000.201,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/uk-filing-events.upstream.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "youtube-summarize upstream failures"
+            ],
+            "fullName": "youtube-summarize upstream failures throws an upstream error when the direct page has no captions and the renderer fails",
+            "status": "passed",
+            "title": "throws an upstream error when the direct page has no captions and the renderer fails",
+            "duration": 15.423787999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "youtube-summarize upstream failures"
+            ],
+            "fullName": "youtube-summarize upstream failures throws an upstream error when the caption track answers 503",
+            "status": "passed",
+            "title": "throws an upstream error when the caption track answers 503",
+            "duration": 2.4657880000000887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859613977,
+        "endTime": 1797859613995.4658,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad4ec589e44e3c833/apps/api/src/capabilities/youtube-summarize.upstream.test.ts"
+      }
+    ]
+  }
+}

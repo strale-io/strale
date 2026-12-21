@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { httpUnavailable } from "../lib/upstream-result.js";
 import { pickByName } from "../lib/company-name-match.js";
 
 /**
@@ -36,7 +37,10 @@ async function searchCompany(query: string, apiKey: string): Promise<{ number: s
     },
     signal: AbortSignal.timeout(10000),
   });
-  if (!resp.ok) return null;
+  // Only a 404 means "no such company". Any other non-OK status (401/403,
+  // 429, 5xx) is Companies House failing, never an absent company.
+  if (resp.status === 404) return null;
+  if (!resp.ok) throw httpUnavailable("Companies House search", resp.status);
   const data = await resp.json() as any;
   const items: any[] = Array.isArray(data?.items) ? data.items : [];
   if (items.length === 0) return null;
