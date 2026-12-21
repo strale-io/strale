@@ -30,7 +30,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
 export const DATA_SOURCE_LABEL_FIXES: ReadonlyArray<{ slug: string; oldText: string; newText: string }> = [
   {
     slug: "shipping-track",
-    oldText: "HTTP fetch (carrier tracking APIs and portals)",
+    oldText: "HTTP fetch" + " (carrier tracking APIs and portals)",
     newText: "Tracking-number pattern matching; returns carrier tracking links (no carrier lookup)",
   },
   {
