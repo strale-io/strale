@@ -39,3 +39,10 @@ test("duplicate ids are refused", () => {
   const d = good(); d.routines.push({ ...d.routines[0] });
   assert.equal(checkRoutinesDoc(d, schema)[0].code, "DUPLICATE_ID");
 });
+test("prompt constraints hold", () => {
+  const { doc } = checkRoutines();
+  const by = Object.fromEntries(doc.routines.map((r) => [r.id, r.prompt]));
+  const h = by["strale-master-health-check"], d = by["strale-daily-run"];
+  for (const t of ["never send", "lease --check", "nothing flagged"]) assert.ok(h.includes(t), t);
+  for (const t of ["no database connection", "never send", "never fake"]) assert.ok(d.includes(t), t);
+});

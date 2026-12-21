@@ -27,7 +27,7 @@ Check: the environment's settings list the two hosts under network secrets, and 
 
 | Connector | Used for | Skipped without it |
 |---|---|---|
-| Microsoft 365 (mail read, draft) | Production-alert mail fallback, the inbox sweep, drafts | Both are skipped in one line; no mail is sent either way. Sending rules are in [accounts-and-email.md](accounts-and-email.md) and are unchanged. |
+| Microsoft 365 (mail read, draft; sending stays with the one Strale inbox routine, DEC-20261027-C) | Production-alert mail fallback, the inbox sweep, drafts | Both are skipped in one line; no mail is sent either way. Sending rules are in [accounts-and-email.md](accounts-and-email.md) and are unchanged. |
 | Railway | Deploy status and logs | Production deploy checks use `/health` only |
 | Notion | The Notion-backed workflows that are still authoritative before cutover | Those steps are logged `[BACKFILL]` |
 | GitHub link | Pushes, PRs, CI | Nothing works; the account must be linked and the Claude GitHub App installed on `strale-io/strale` |
