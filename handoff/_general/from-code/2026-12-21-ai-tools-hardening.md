@@ -8,7 +8,7 @@ Intent: Phase 1 audit item 1.2, "AI tools hardened" (branch claude/audit-p1-ai-t
 - Ratchet test lists the direct model callers not yet migrated; it can only shrink.
 
 ## Evidence
-- After: `archive/receipts/2026-12-21-test-run-ai-tools-hardening-after.json` (513 passed, 0 failed).
+- After: `archive/receipts/2026-12-21-test-run-ai-tools-hardening-after.json, then 2026-12-21-test-run-ai-tools-hardening-after-ci-fixes.json after the CI fixes` (513 passed, 0 failed).
 - Before-fix: `archive/receipts/2026-12-21-test-run-ai-tools-hardening-before-fix.json` (new tests against origin/main sources: 32 failed).
 - Block 0166 checked by hand on a local Postgres 17: created, idempotent on rerun, spend row written. The repo's startup-migrations integration test file could not run locally (its beforeAll expects a pre-built schema); CI will run it.
 

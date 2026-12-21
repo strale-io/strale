@@ -38,7 +38,7 @@ registerCapability("web-extract", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'extract' must be ${WEB_EXTRACT_MAX_INSTRUCTION_CHARS} characters or less (got ${extract.length}).`,
       "extract",
-      "Describe the data you want in a sentence or two, for example 'product names and prices'.",
+      "Send 'extract' as a sentence or two describing the data you want, for example product names and prices.",
     );
   }
 

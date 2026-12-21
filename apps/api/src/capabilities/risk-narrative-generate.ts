@@ -434,7 +434,7 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
     throw inputRefusal(
       `'check_results' must be ${RISK_NARRATIVE_MAX_INPUT_CHARS} characters or less when serialised (got ${serialisedChecks.length}).`,
       "check_results",
-      "Send only the check results you want assessed, without raw page or document text.",
+      "Send 'check_results' with only the results you want assessed, without raw page or document text.",
     );
   }
 

@@ -162,7 +162,7 @@ registerCapability("invoice-extract", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'task' must be ${INVOICE_EXTRACT_MAX_TASK_CHARS} characters or less (got ${task.length}).`,
       "task",
-      "Use 'task' for a short hint such as 'the invoice is in Swedish'.",
+      "Send 'task' as a short hint, for example that the invoice is in Swedish.",
     );
   }
 

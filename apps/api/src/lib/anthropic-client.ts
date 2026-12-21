@@ -118,8 +118,10 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
     // Daily AI spend breaker (ai-spend-breaker.ts): refuses, unbilled, once the
     // day's estimated AI spend has reached the cap. Async because the shared
     // total is read from the database (cached), so it runs before the request.
+    // The request is counted as in flight from the moment of the call, before
+    // the (async) breaker check, so a cost snapshot taken meanwhile is unknown.
+    const settled = startLlmRequest();
     const run = () => {
-      const settled = startLlmRequest();
       try { return create(params, { ...requestOptions, timeout, maxRetries: 0 }).then((response) => {
         settled();
         observeCost(() => recordLlmUsage(params.model, response.usage as unknown as Record<string, unknown>));
@@ -138,7 +140,10 @@ export function createAnthropicClient(options: ConstructorParameters<typeof Anth
         throw error;
       }
     };
-    return assertAiSpendAllowed().then(run);
+    return assertAiSpendAllowed().then(run, (error: unknown) => {
+      settled();
+      throw error;
+    });
   }) as typeof client.messages.create;
   return client;
 }

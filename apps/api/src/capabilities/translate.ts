@@ -32,7 +32,7 @@ registerCapability("translate", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'text' must be ${TRANSLATE_MAX_CHARS} characters or less (got ${text.length}).`,
       "text",
-      "Send the text in several shorter calls.",
+      "Send 'text' in several shorter calls.",
     );
   }
 
