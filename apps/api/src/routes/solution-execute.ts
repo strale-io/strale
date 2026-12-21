@@ -36,6 +36,8 @@ import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
 import { keyCapError } from "../lib/api-keys.js";
 import { spendCapWouldExceed } from "./do.js";
+import { validateDispatchInput } from "../lib/input-validation.js";
+import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
@@ -100,10 +102,25 @@ solutionExecuteRoute.post(
       );
     }
 
+    // Optional on this route, but a value that is sent must mean something.
+    // Google round-2 report 10: 0, a negative, NaN or a string silently became
+    // "no budget", so a caller who asked for a ceiling ran uncapped. Same 400
+    // as /v1/do.
+    const rawMaxPrice = body.max_price_cents;
+    if (
+      rawMaxPrice !== undefined &&
+      rawMaxPrice !== null &&
+      (typeof rawMaxPrice !== "number" || !Number.isFinite(rawMaxPrice) || rawMaxPrice <= 0)
+    ) {
+      return c.json(
+        apiError("invalid_request", "'max_price_cents' must be a positive integer when sent.", {
+          fix: "Send 'max_price_cents' as a positive integer number of cents, or leave it out.",
+        }),
+        400,
+      );
+    }
     const maxPriceCents: number | undefined =
-      typeof body.max_price_cents === "number" && body.max_price_cents > 0
-        ? Math.round(body.max_price_cents)
-        : undefined;
+      typeof rawMaxPrice === "number" ? Math.round(rawMaxPrice) : undefined;
 
     // ── 2. Look up solution ───────────────────────────────────────────
     const [sol] = await db
@@ -114,6 +131,7 @@ solutionExecuteRoute.post(
         priceCents: solutions.priceCents,
         isActive: solutions.isActive,
         transparencyTag: solutions.transparencyTag,
+        inputSchema: solutions.inputSchema,
       })
       .from(solutions)
       .where(eq(solutions.slug, slug))
@@ -123,6 +141,31 @@ solutionExecuteRoute.post(
       return c.json(
         apiError("not_found", `Solution '${slug}' not found.`),
         404,
+      );
+    }
+
+    // ── 2b. Input validation (before any reservation or charge) ────────
+    // Google round-2 report 10: the x402 solution route refuses inputs that
+    // do not match the bundle's schema with a 400 and no charge; this rail ran
+    // them into executeSolution, billed, and surfaced whichever step failed.
+    // Same two validators, in the same order, as that route.
+    const solSchema = (sol.inputSchema ?? null) as Record<string, unknown> | null;
+    const dispatchFailure = validateDispatchInput(sol.slug, "wallet", solSchema, inputs);
+    if (dispatchFailure) {
+      return c.json(dispatchFailure, dispatchFailure.error_code === "capability_unavailable" ? 503 : 400);
+    }
+    const inputCheck = validateX402Input(inputs as Record<string, unknown>, solSchema);
+    if (!inputCheck.ok) {
+      return c.json(
+        apiError("invalid_request", inputCheck.error ?? "Inputs do not match the solution input schema.", {
+          fix: "Send 'inputs' matching the solution's input_schema (see GET /v1/solutions/" + sol.slug + ").",
+          ...(Array.isArray(solSchema?.required) ? { required_fields: solSchema.required } : {}),
+          ...(solSchema?.anyOf ? { any_of: solSchema.anyOf } : {}),
+          ...(solSchema?.oneOf ? { one_of: solSchema.oneOf } : {}),
+          input_schema: solSchema,
+          charged: false,
+        }),
+        400,
       );
     }
 
