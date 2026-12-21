@@ -433,8 +433,8 @@ threads:
       Moving address-geocode and address-validate off the public Nominatim instance, whose usage
       policy forbids reselling results (DQ-49; vendor-terms record "Geoapify"). Petter sets
       GEOAPIFY_API_KEY in Railway after the reply.
-    sent:
-    sent_by:
+    sent: 2026-12-21
+    sent_by: petter
     follow_up_by: 2026-12-29
-    status: draft
-    note: Drafted 2026-12-21 in petter@strale.io's Outlook; Petter sends it. Geoapify's terms (read 2026-12-21) grant a non-sublicensable licence and do not address per-call resale or storage.
+    status: sent
+    note: Drafted 2026-12-21 in petter@strale.io's Outlook; Petter sent it the same day. Geoapify's terms (read 2026-12-21) grant a non-sublicensable licence and do not address per-call resale or storage.
