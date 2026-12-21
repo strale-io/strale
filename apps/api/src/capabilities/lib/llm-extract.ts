@@ -38,9 +38,18 @@
  * message would silently reclassify existing failures.
  */
 import type Anthropic from "@anthropic-ai/sdk";
-import { CapabilityRefusalError } from "../../lib/capability-refusal.js";
+import { CapabilityRefusalError, inputRefusal } from "../../lib/capability-refusal.js";
 import { extractJsonObject } from "./llm-json.js";
 import { messageText } from "../../lib/llm-response.js";
+import type { z } from "zod";
+import { buildSystemPrompt, validateLlmOutput } from "./llm-structured.js";
+
+/**
+ * Backstop on the size of one model prompt (about 75k tokens). Tools with a
+ * tighter limit of their own refuse first; this catches every other caller
+ * that forwards customer text unbounded, before any model spend (Principle B).
+ */
+export const LLM_MAX_PROMPT_CHARS = 300_000;
 
 export interface ExtractJsonWithLlmArgs {
   /** Caller-constructed client — keeps API-key/env handling in the executor. */
@@ -81,16 +90,43 @@ export interface ExtractJsonWithLlmArgs {
    * keeps taxonomy classification exactly where it was before migration.
    */
   parseFailureError: (responseText: string) => Error;
+  /**
+   * Task-specific rules appended to the shared system prompt (see
+   * llm-structured.ts). Every call gets the shared system prompt, which tells
+   * the model that fenced customer text is data; this adds the job itself.
+   */
+  system?: string;
+  /**
+   * Zod schema the parsed object must satisfy. A mismatch throws
+   * `LlmOutputShapeError` (unbilled, our fault, no raw model text). Omit it
+   * for callers not yet migrated; they get the unchecked object as before.
+   */
+  schema?: z.ZodTypeAny;
 }
 
+export async function extractJsonWithLlm<T = Record<string, unknown>>(
+  args: ExtractJsonWithLlmArgs & { schema?: z.ZodType<T, z.ZodTypeDef, unknown> },
+): Promise<T>;
 export async function extractJsonWithLlm(
   args: ExtractJsonWithLlmArgs,
-): Promise<Record<string, unknown>> {
-  const { client, model, maxTokens, prompt, truncationGuidance, parseFailureError, temperature } = args;
+): Promise<Record<string, unknown>>;
+export async function extractJsonWithLlm(
+  args: ExtractJsonWithLlmArgs,
+): Promise<unknown> {
+  const { client, model, maxTokens, prompt, truncationGuidance, parseFailureError, temperature, system, schema } = args;
+
+  if (prompt.length > LLM_MAX_PROMPT_CHARS) {
+    throw inputRefusal(
+      `Input too large for one call: ${prompt.length} characters, the limit is ${LLM_MAX_PROMPT_CHARS}.`,
+      "input",
+      "Send a shorter input, or split it into several calls.",
+    );
+  }
 
   const response = await client.messages.create({
     model,
     max_tokens: maxTokens,
+    system: buildSystemPrompt(system),
     // Spread rather than `temperature: temperature` so an unset field sends
     // no key at all — the request body stays identical to the pre-field era
     // for the ~70 callers that do not pass one.
@@ -120,5 +156,5 @@ export async function extractJsonWithLlm(
     throw parseFailureError(responseText);
   }
 
-  return parsed;
+  return schema ? validateLlmOutput(schema, parsed) : parsed;
 }

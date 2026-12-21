@@ -154,6 +154,7 @@ import { runMigration0161_dropCompanyNamePepSteps } from "../startup-migrations/
 import { runMigration0162_kybOfficerPepScreen } from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
 import { runMigration0163_descriptionsOneTruth } from "../startup-migrations/blocks/0163-descriptions-one-truth.js";
 import { runMigration0164_x402IntentChainCheck } from "../startup-migrations/blocks/0164-x402-intent-chain-check.js";
+import { runMigration0166_aiSpendDaily } from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -269,6 +270,7 @@ export * from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js"
 export * from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
 export * from "../startup-migrations/blocks/0163-descriptions-one-truth.js";
 export * from "../startup-migrations/blocks/0164-x402-intent-chain-check.js";
+export * from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -385,6 +387,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0162_kybOfficerPepScreen,
   runMigration0163_descriptionsOneTruth,
   runMigration0164_x402IntentChainCheck,
+  runMigration0166_aiSpendDaily,
 ];
 
 /**
