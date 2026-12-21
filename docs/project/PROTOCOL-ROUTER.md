@@ -12,6 +12,9 @@ generated: true
 
 # Protocol Router (Candidate)
 
+> **Frozen 2026-12-21; no longer generated.** Kept because the closed M2 register cites it.
+> Use the reading map in `AGENTS.md` (DEC-20261221-D).
+
 > [!CAUTION]
 > **M2 CANDIDATE — NOT ACTIVE PROJECT AUTHORITY.**
 > Review this candidate in place. Existing `AGENTS.md`, `CLAUDE.md`, and Notion-backed workflows remain in force until M4 cutover.

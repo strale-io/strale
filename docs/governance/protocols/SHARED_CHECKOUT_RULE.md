@@ -1,27 +1,16 @@
 ---
-status: candidate
-authority_active: false
-source: CLAUDE.md
-source_heading: "Shared-Checkout Rule (concurrency safety)"
+status: active
+authority_active: true
+adopted_by: DEC-20261221-D
+moved_from: "CLAUDE.md heading: Shared-Checkout Rule (concurrency safety)"
+moved_at: 2026-12-21
 ---
 
 # Shared-Checkout Rule (concurrency safety)
 
-> [!CAUTION]
-> **INACTIVE MIRROR: CLAUDE.md REMAINS THE AUTHORITY UNTIL M4.**
-> This file is a byte-identical copy of the protocol's section in `CLAUDE.md`,
-> extracted so the coverage manifest and future protocol router can reference
-> a full-body path (T6 M3 batch 6b). It carries no authority of its own and
-> must never be edited on its own: any change belongs in `CLAUDE.md` first,
-> then re-extracted here. `npm run protocols:check` fails if the two copies
-> diverge.
-
-> [!NOTE]
-> The "Worktree node_modules Hazard" section that follows this one in
-> `CLAUDE.md` is a separate rule and is not part of this mirror.
-
-<!-- BEGIN VERBATIM FROM CLAUDE.md -->
-### Shared-Checkout Rule (concurrency safety)
+> **Authoritative text.** Moved verbatim from `CLAUDE.md` when the entrypoints were
+> shortened (DEC-20261024-A step 3, DEC-20261221-D). Change it here; the reading map in
+> `AGENTS.md` sends sessions to this file.
 
 **This checkout is shared.** Several Claude Code sessions and background agents
 run against the same working tree at once. Git branch switching is not
@@ -65,4 +54,3 @@ wired as a PostToolUse/Bash hook in `.claude/settings.json` (tracked since
 T3 alongside the session hooks; machine-local additions go in the ignored
 `settings.local.json`). It only ever restores tracked-and-deleted paths, so it
 cannot discard work. It is a safety net, not a substitute for rule 1.
-<!-- END VERBATIM FROM CLAUDE.md -->
