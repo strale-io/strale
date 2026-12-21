@@ -6,7 +6,7 @@ import { validateUrl } from "../lib/url-validator.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertPlainPreflightAllowed, assertRenderedTargetAllowed } from "./lib/web-provider.js";
-import { UpstreamUnavailableError, targetUnavailable } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { logWarn } from "../lib/log.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_SCREENSHOT_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
@@ -183,7 +183,14 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
     // codes: those can be a site refusing us and stay plain errors. A
     // saturated renderer also says "Navigation timeout", so that case is
     // filed as the target's too (the trade-off for not billing a blank page).
-    if (/Navigation timeout/.test(err)) throw targetUnavailable(`website ${new URL(fullUrl).hostname}`, 408);
+    // Not retryable: a second Browserless session would outlive the call budget.
+    if (/Navigation timeout/.test(err)) {
+      throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page did not finish loading within 25 seconds.", {
+        code: "navigation",
+        retryable: false,
+        targetFault: true,
+      });
+    }
     if (/net::ERR_(?:NAME_NOT_RESOLVED|CONNECTION_REFUSED|CONNECTION_TIMED_OUT|CONNECTION_RESET|ADDRESS_UNREACHABLE|CERT_[A-Z_]+|SSL_[A-Z_]+)/.test(err)) {
       throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: the site did not answer the rendering service.", {
         code: "navigation",

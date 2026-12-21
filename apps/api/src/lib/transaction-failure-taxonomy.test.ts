@@ -559,5 +559,8 @@ describe("the caller's own page answering a client error is a bad address (faile
   it("NEGATIVE CONTROL: the site failing or limiting us stays upstream", () => {
     expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 503, a server error on the site itself; retry later.")).toBe("upstream");
     expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 429, a client error status, so there was no page to read.")).toBe("upstream");
+    for (const code of [401, 403, 407, 408]) {
+      expect(classOf(`Upstream unavailable: website site.test: URL returned HTTP ${code}, a client error status, so there was no page to read.`)).not.toBe("caller_input");
+    }
   });
 });

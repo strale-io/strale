@@ -216,6 +216,8 @@ describe("executor v1 fallback", () => {
     const err = await exec({ url: "https://example.com/", wait_for: "3" }).catch((e: unknown) => e);
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    // Never retried: a second Browserless session would outlive the call budget.
+    expect((err as UpstreamUnavailableError).retryable).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 

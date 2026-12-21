@@ -323,3 +323,15 @@ describe("a blocked call never moves money, whichever side blocked it (failed-ca
     expect(outcome.counts_against_capability).toBe(false);
   });
 });
+
+describe("own Anthropic account state is health-neutral", () => {
+  it.each([
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+  ])("does not count against the capability: %s", (message) => {
+    const outcome = outcomeFromError(new Error(message));
+    expect(outcome.counts_against_capability).toBe(false);
+    expect(outcome.fault).toBe("strale");
+    expect(outcome.billable).toBe(false);
+  });
+});

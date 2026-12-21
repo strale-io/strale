@@ -62,7 +62,16 @@ describe.each(SLUGS)("%s: the caller's page failing is the target's", (slug) => 
     safeFetchMock.mockRejectedValue(Object.assign(new TypeError("fetch failed"), { cause: Object.assign(new Error("reset"), { code: "ECONNRESET" }) }));
     const err = await failure(slug);
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    expect(outcomeFromError(err).counts_against_capability).toBe(false);
     expect(outcomeFromError(err).billable).toBe(false);
+  });
+
+  it.each([401, 407, 429])("NEGATIVE CONTROL: HTTP %i stays a refusal, not a target fault, and is not retried", async (status) => {
+    safeFetchMock.mockResolvedValue(new Response("nope", { status }));
+    const err = await failure(slug);
+    expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+    expect(safeFetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("a host name that does not resolve is a target fault", async () => {
