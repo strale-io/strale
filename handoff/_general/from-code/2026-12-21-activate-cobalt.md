@@ -61,3 +61,4 @@ Branch `claude/activate-cobalt-us-company-data`, draft PR (number in the PR list
 3. **Key whitespace.** `COBALT_API_KEY` is trimmed before use.
 
 Done: main merged and the block renumbered to M113; the price_cents overlap note now states the first listing's exact match.
+- CI follow-up: x402-eligibility.guard.test.ts lists 0170 as a reviewed one-time lifecycle write (like 0111/0112).
