@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatPL } from "../lib/vat-derivation.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 // Polish company data via KRS API — FREE, no auth
 const KRS_API = "https://api-krs.ms.gov.pl/api/krs";
@@ -27,7 +28,7 @@ async function fetchByKrs(krsNumber: string): Promise<Record<string, unknown>> {
   // Try P register (companies) first
   const url = `${KRS_API}/OdpisPelny/${krsNumber}?rejestr=P&format=json`;
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     signal: AbortSignal.timeout(15000),
   });
 
@@ -39,7 +40,7 @@ async function fetchByKrs(krsNumber: string): Promise<Record<string, unknown>> {
     // Try S register (entrepreneurs/associations) as fallback
     const url2 = `${KRS_API}/OdpisPelny/${krsNumber}?rejestr=S&format=json`;
     const r2 = await fetch(url2, {
-      headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+      headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
       signal: AbortSignal.timeout(15000),
     });
     if (r2.status === 404) {

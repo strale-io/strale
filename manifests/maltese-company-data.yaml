@@ -2,7 +2,7 @@ slug: maltese-company-data
 name: Maltese Company Data
 description: "Look up Maltese company details by MT-format VAT number. Some registered companies are missing; C-prefix company numbers are not accepted."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 16
 is_free_tier: false
 avg_latency_ms: 2200

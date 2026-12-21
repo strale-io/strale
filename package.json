@@ -41,6 +41,8 @@
     "refdata:test": "node --test scripts/reference-data.test.mjs",
     "vendors:check": "node scripts/check-vendors.mjs",
     "vendors:test": "node --test scripts/vendors.test.mjs",
+    "routines:check": "node scripts/check-claude-routines.mjs",
+    "routines:test": "node --test scripts/claude-routines.test.mjs",
     "vendors:view": "node scripts/generate-vendor-view.mjs",
     "digest:shadow": "npx tsx scripts/digest-shadow.mjs",
     "digest:shadow:test": "node --test scripts/digest-repo-native.test.mjs",
@@ -70,7 +72,7 @@
     "migrations:check": "node apps/api/scripts/check-migration-ledger.mjs",
     "migrations:test": "node --test apps/api/scripts/migration-ledger.test.mjs",
     "handoff:check": "node scripts/handoff/handoff-check.mjs",
-    "handoff:test": "node --test scripts/handoff/handoff-check.test.mjs scripts/handoff/regenerate-indexes.test.mjs scripts/handoff/recurring.test.mjs",
+    "handoff:test": "node --test scripts/handoff/handoff-check.test.mjs scripts/handoff/regenerate-indexes.test.mjs scripts/handoff/recurring.test.mjs scripts/handoff/orient-account.test.mjs",
     "handoff:orient": "node scripts/handoff/orient.mjs",
     "handoff:baseline": "node scripts/handoff/handoff-check.mjs baseline",
     "hooks:install": "node scripts/handoff/install-hooks.mjs",
@@ -82,7 +84,7 @@
   },
   "license": "MIT",
   "engines": {
-    "node": ">=20.0.0"
+    "node": ">=22.0.0"
   },
   "dependencies": {
     "bech32": "^2.0.0",

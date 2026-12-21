@@ -20,8 +20,8 @@ for (const [name, change] of [
 ]) test(`rejects ${name}`, async () => {
   await assert.rejects(probe({ ...opts, fetchFn: fetcher(change) }));
 });
-test("fails beyond the 30-second CI window", async () => {
-  await assert.rejects(probe({ ...opts, now: () => 30_001, fetchFn: fetcher() }), /30000ms/);
+test("fails beyond the 20-second CI window", async () => {
+  await assert.rejects(probe({ ...opts, now: () => 20_001, fetchFn: fetcher() }), /20000ms/);
 });
 test("does not poll deep health while waiting for listen (avoids its rate limit)", async () => {
   let t = 0;

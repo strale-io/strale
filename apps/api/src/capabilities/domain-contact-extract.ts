@@ -8,6 +8,7 @@ import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-res
 import { looksLikeJsChallenge } from "./lib/web-provider.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { ROLE_PREFIXES } from "./email-validate.js";
+import { straleCapabilityUserAgent } from "../lib/user-agent.js";
 
 /**
  * Domain Contact Extract — organisation-level public contact channels.
@@ -38,7 +39,7 @@ import { ROLE_PREFIXES } from "./email-validate.js";
  */
 
 const USER_AGENT =
-  "StraleBot/1.0 (+https://strale.dev/capabilities/domain-contact-extract; organisation contact lookup)";
+  straleCapabilityUserAgent("domain-contact-extract", "organisation contact lookup");
 const FETCH_TIMEOUT_MS = 10_000;
 
 // ReDoS-safe. The previous form was

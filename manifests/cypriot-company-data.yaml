@@ -2,7 +2,7 @@ slug: cypriot-company-data
 name: Cypriot Company Data
 description: "Look up a Cypriot company by VAT or company number. Director details from DRCOR are available only for C-prefix company numbers."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 16
 is_free_tier: false
 avg_latency_ms: 2200

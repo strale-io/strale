@@ -21,18 +21,39 @@ output_schema:
   type: object
   example:
     summary: >-
-      Unable to extract meaningful meeting notes. The transcript contains only a test value with no actual meeting
-      content, attendees, decisions, or discussion points.
-    sentiment: unclear
-    word_count: 1
-    action_items: []
-    meeting_type: other
-    decisions_made: []
-    follow_up_needed: []
-    questions_raised: []
-    transcript_length: 10
-    attendees_mentioned: []
-    key_discussion_points: []
+      Weekly product planning meeting. The team agreed to ship the new onboarding flow on 12 March, moved the reporting
+      redesign to next quarter, and assigned follow-ups on pricing copy and a customer interview round.
+    sentiment: productive
+    word_count: 412
+    action_items:
+      - owner: Maria
+        deadline: '2026-03-05'
+        priority: high
+        description: Finish the pricing page copy
+      - owner: Jonas
+        deadline: null
+        priority: medium
+        description: Schedule five customer interviews about onboarding
+    meeting_type: planning
+    decisions_made:
+      - context: Design capacity is limited this quarter
+        decision: Move the reporting redesign to Q3
+      - context: Beta feedback was positive
+        decision: Release the new onboarding flow on 12 March
+    follow_up_needed:
+      - Confirm launch date with support
+      - Share interview findings at the next meeting
+    questions_raised:
+      - Should the free trial be shortened from 14 to 7 days?
+    transcript_length: 2380
+    attendees_mentioned:
+      - Maria
+      - Jonas
+      - Priya
+    key_discussion_points:
+      - Onboarding flow launch
+      - Reporting redesign timing
+      - Free trial length
   properties:
     summary:
       type: string

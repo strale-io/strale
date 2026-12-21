@@ -93,6 +93,13 @@ if (existsSync(refdataFile)) {
   } catch (error) { lines.push(`Reference data: register could not be read (${String(error.message).split("\n")[0]})`); }
 }
 
+// Account setup (docs/operations/claude-account-switch.md): which per-account
+// environment variables are missing here, by name only. Never prints a value.
+try {
+  const { accountSetupLines } = await import("./orient-account.mjs");
+  lines.push(...accountSetupLines(process.env, root));
+} catch (error) { lines.push(`Account setup: could not be checked (${String(error.message).split("\n")[0]})`); }
+
 const stateDir = join(root, ".claude", "state", "handoff");
 for (const provider of ["codex", "claude"]) {
   const last = join(stateDir, `last-${provider}.json`);

@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { MAX_C2PA_MEDIA_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
 import { logWarn } from "../lib/log.js";
+import { STRALE_SITE_URL } from "../lib/user-agent.js";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
@@ -127,7 +128,7 @@ registerCapability("c2pa-inspect", async (input: CapabilityInput) => {
 
   const resp = await safeFetch(url, {
     headers: {
-      "User-Agent": "Strale/1.0 (c2pa-inspect; https://strale.dev)",
+      "User-Agent": `Strale/1.0 (c2pa-inspect; ${STRALE_SITE_URL})`,
       Accept: "image/*",
     },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),

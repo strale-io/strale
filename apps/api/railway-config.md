@@ -41,10 +41,9 @@ Key vars:
 
 ### Build configuration
 
-- Build command: `npm run build`
-- Start command: `node apps/api/dist/index.js`
-- Health check: `GET /health`
-- Dockerfile: `apps/api/Dockerfile`
+- Image: the root `Dockerfile` (multi-stage, Node 22, starts as root so the OCR step can drop its children to the `strale-ocr` user). There is no `apps/api/Dockerfile`. `railway.json` sets the builder to Dockerfile; the deploy build log must show a Dockerfile build, not Railpack.
+- Start command: `node apps/api/dist/index.js` (the Dockerfile `CMD`)
+- Health check: `GET /health/ready` (database reachable, writes nothing), 300 s window. Set by `railway.json` at the repo root, which overrides the dashboard values. `/health/deep` (writes a probe row, 6 calls per minute per IP) is for operators and the CI boot probe only.
 
 ---
 
@@ -57,6 +56,8 @@ of the 2026-05-04 chromium bug fix (commit `4b13d32` Phase 2 instrumentation;
 this section's update is Phase 3 (Harden)).
 
 ### Why v1 (and not v2)
+
+Note 2026-12-21: the earlier "revisit by 2026-08-06" has passed with no outcome recorded. Moving to v2's paid tier is a spend decision, so it is left unchanged and stays with the founder.
 
 Browserless v2 OSS tier filters per-request launch flags through an
 undocumented allowlist at the launch handler. Of the 4 flags Strale's

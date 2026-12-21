@@ -12,6 +12,9 @@ import { computePlatformFacts } from "../lib/platform-facts.js";
 import { logError } from "../lib/log.js";
 import { getDb } from "../db/index.js";
 import { getServableFreeTierCapabilities } from "../lib/free-tier.js";
+import { capabilities } from "../db/schema.js";
+import { isServableCapability } from "../lib/x402-eligibility.js";
+import { and, eq, gt } from "drizzle-orm";
 
 export const welcomeRoute = new Hono();
 
@@ -105,7 +108,7 @@ const WELCOME_TEMPLATE = {
     wallet_based: true,
     credit_card_required: false,
     trial_credits_eur: 2.0,
-    range: "\u20ac0.02 \u2013 \u20ac0.50 per capability execution",
+    // The price range is live in pricing_endpoint; a literal here went stale.
     pricing_endpoint: "https://api.strale.io/v1/pricing",
     pricing_page: "https://strale.io/pricing",
     capabilities_with_prices: "https://api.strale.io/v1/capabilities",
@@ -327,12 +330,10 @@ const PRICING = {
     {
       "@type": "AggregateOffer",
       priceCurrency: "EUR",
-      lowPrice: "0.02",
-      highPrice: "0.50",
-      offerCount: 250,
-      description:
-        "Pay-per-use. \u20ac0.02\u2013\u20ac0.50 per capability execution.",
-    },
+      // lowPrice, highPrice, offerCount and the range text are filled per
+      // request from the catalogue by buildPricing(); no literal lives here.
+      description: "Pay-per-use, priced per capability execution.",
+    } as Record<string, unknown>,
   ],
   model: "pay-per-use",
   currency: "EUR",
@@ -341,11 +342,8 @@ const PRICING = {
   credit_card_required: false,
   description:
     "Pay only for what you use. A first-time email address receives \u20ac2.00 in trial credits instantly \u2014 no credit card required. No payment method needed to start.",
-  price_range: {
-    min_cents: 2,
-    max_cents: 50,
-    description: "\u20ac0.02 \u2013 \u20ac0.50 per capability execution",
-  },
+  // Filled per request from the catalogue (buildPricing); null when unknown.
+  price_range: null as null | { min_cents: number; max_cents: number; description: string },
   top_up: {
     minimum_eur: 10,
     suggested_amounts_eur: [10, 25, 50, 100],
@@ -361,23 +359,82 @@ const PRICING = {
   pricing_page: "https://strale.io/pricing",
 };
 
+const eur = (cents: number) => `\u20ac${(cents / 100).toFixed(2)}`;
+
+export interface CatalogueRange {
+  minCents: number;
+  maxCents: number;
+  count: number;
+}
+
 /**
- * Pricing payload with the free-tier list resolved against what the platform
- * will actually serve. A DB failure degrades to an empty list rather than to a
- * stale literal: advertising nothing is recoverable, advertising a capability
- * we refuse is the bug this replaced.
+ * Lowest and highest list price, and the count, over the capabilities the
+ * platform will actually serve (same predicate as the free-tier list). A tool
+ * that is deactivated or hidden must not set the advertised maximum.
+ */
+export function catalogueRange(
+  rows: Array<{ priceCents: number; isActive: boolean; visible: boolean; lifecycleState: string }>,
+): CatalogueRange | null {
+  const servable = rows.filter((r) => isServableCapability(r) && r.priceCents > 0);
+  if (servable.length === 0) return null;
+  const prices = servable.map((r) => r.priceCents);
+  return { minCents: Math.min(...prices), maxCents: Math.max(...prices), count: servable.length };
+}
+
+export function applyCatalogueRange(pricing: typeof PRICING, range: CatalogueRange | null): typeof PRICING {
+  if (!range) return pricing;
+  const text = `${eur(range.minCents)}\u2013${eur(range.maxCents)}`;
+  return {
+    ...pricing,
+    offers: pricing.offers.map((o) =>
+      o["@type"] === "AggregateOffer"
+        ? {
+            ...o,
+            lowPrice: (range.minCents / 100).toFixed(2),
+            highPrice: (range.maxCents / 100).toFixed(2),
+            offerCount: range.count,
+            description: `Pay-per-use. ${text} per capability execution.`,
+          }
+        : o,
+    ),
+    price_range: {
+      min_cents: range.minCents,
+      max_cents: range.maxCents,
+      description: `${text} per capability execution`,
+    },
+  };
+}
+
+/**
+ * Pricing payload with the free-tier list and the price range resolved against
+ * what the platform will actually serve. A DB failure degrades to an empty list
+ * and no range rather than to a stale literal: advertising nothing is
+ * recoverable, advertising a capability we refuse is the bug this replaced.
  */
 async function buildPricing(): Promise<typeof PRICING> {
   try {
-    const free = await getServableFreeTierCapabilities(getDb());
-    return {
-      ...PRICING,
-      free_capabilities: free.map((c) => ({
-        slug: c.slug,
-        price_cents: c.priceCents,
-        description: c.description,
-      })),
-    };
+    const db = getDb();
+    const free = await getServableFreeTierCapabilities(db);
+    const rows = await db
+      .select({
+        priceCents: capabilities.priceCents,
+        isActive: capabilities.isActive,
+        visible: capabilities.visible,
+        lifecycleState: capabilities.lifecycleState,
+      })
+      .from(capabilities)
+      .where(and(eq(capabilities.isActive, true), gt(capabilities.priceCents, 0)));
+    return applyCatalogueRange(
+      {
+        ...PRICING,
+        free_capabilities: free.map((c) => ({
+          slug: c.slug,
+          price_cents: c.priceCents,
+          description: c.description,
+        })),
+      },
+      catalogueRange(rows),
+    );
   } catch (err) {
     logError("pricing-free-tier-failed", err);
     return PRICING;

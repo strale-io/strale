@@ -57,8 +57,8 @@ spending inside the €50/week envelope.
    *Narrowed again 2026-10-27 by DEC-20261027-C, as loosened by Petter the same
    day:* a session fills a sign-up form up to its final button once Petter has
    said go for it; Petter clicks it, accepts the terms and does any 2FA. Mail is
-   sent and watched by one Strale inbox routine (until it exists, the local
-   morning session); other sessions draft.
+   drafted by sessions into Petter's Outlook and sent by Petter
+   (DEC-20261221-A); sessions watch the inbox.
 3. **One-way public acts.** Publishing a package version that cannot be
    unpublished, submitting to a directory that does not accept removal, or a
    first public statement in a channel we have never used. *Narrowed
