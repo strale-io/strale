@@ -1547,6 +1547,7 @@ export async function checkFixtureInputDrift(): Promise<{ alerts: number; checke
   // checkPartialQuarantineState above; the health-monitor event above is
   // written on every run regardless of the cooldown.
   await alertOnce("invariant-fixture-input-drift", 24 * 60 * 60 * 1000, {
+    busOnly: true, // a repair for a session (onboard.ts --backfill), not a decision for Petter
     subject: `${findings.length} dependency_health suite(s) drifted from their manifest fixture`,
     body:
       `${findings.map((f) => f.slug).join(", ")}: each suite's stored input differs from its ` +

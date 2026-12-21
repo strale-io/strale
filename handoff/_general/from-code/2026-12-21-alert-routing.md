@@ -1,0 +1,18 @@
+Intent: build bus-first alert routing, so alerts reach sessions on the agent bus and only what no session can fix reaches Petter's email.
+
+## What changed
+- `sendAlert` posts warning/critical alerts to the bus and waits for the result. Bus ok: no email. Bus off, misconfigured, slow or failing: email, as before.
+- A key delivered to the bus that is still firing 4 hours or more after its first bus delivery gets one `[Strale NEEDS YOU]` email. State lives in the existing `health_monitor_events` ledger; no migration.
+- `audience: "founder"` alerts go straight to email (vendor balance, Anthropic credit, GDPR dispute, Stripe dispute, closed-account payment). `busOnly: true` alerts never email (customer gone quiet, test-budget thresholds, dependency_health drift).
+- One morning email: revenue first, then "Needs you", then outside data sources. The separate outage email is recorded but not sent in bus-first mode.
+- Kill switch `ALERT_EMAIL_MODE=all` restores today's behaviour.
+- Rule and session procedure: `docs/operations/alert-routing.md`.
+
+## Evidence
+- Receipt: `archive/receipts/2026-12-21-test-run-alert-routing.json` (168 tests, including the real-Postgres escalation suite).
+- New tests failed before the change (19 failed against the old routing files) and pass after.
+
+## Next
+- Petter sets `BUS_GITHUB_TOKEN` and `BUS_REPO` in Railway; until then every alert still emails.
+- After deploy: boot log `alert-bus.enabled`; a bus-only alert shows on the channel with no email.
+- Open: situation emails in `intelligent-alerts.ts` still go straight to email (not changed).

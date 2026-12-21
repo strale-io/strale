@@ -101,6 +101,15 @@
   set_in:
     - none
   cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
+- name: ALERT_EMAIL_MODE
+  purpose: "Alert routing kill switch. 'bus_first' (default): warnings and criticals go to the agent bus and are emailed only if the bus is off or fails, or as one escalation after 4 hours, or when founder-only. 'all': every warning and critical is also emailed (the behaviour before 2026-12-21)."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Optional; unset means bus_first. Set to 'all' in Railway to restore emailing everything."
 - name: ALERT_RECIPIENTS
   purpose: Comma-separated override for who receives operational alert emails (defaults to petter@strale.io).
   provider: internal

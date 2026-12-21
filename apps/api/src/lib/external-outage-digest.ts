@@ -24,6 +24,7 @@ import { getProvider } from "./dependency-manifest.js";
 import { DEPENDENCY_CONTEXT } from "./situation-assessment.js";
 import { logHealthEvent } from "./health-monitor.js";
 import { log, logWarn } from "./log.js";
+import { alertEmailMode } from "./alerting.js";
 
 // ─── Classification ─────────────────────────────────────────────────────────
 
@@ -172,6 +173,24 @@ function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
+/** The outage lists alone, for the combined morning email. */
+export function renderOutageSections(summaries: DependencyOutageSummary[]): string {
+  const down = summaries.filter((s) => s.stillDown);
+  const recovered = summaries.filter((s) => !s.stillDown);
+  const item = (s: DependencyOutageSummary): string => {
+    const times = s.outages === 1 ? "1 outage" : `${s.outages} outages`;
+    const parts = [`${times}, ${formatDuration(s.downMinutes)} down in total`];
+    if (s.outages > 1) parts.push(`longest ${formatDuration(s.longestMinutes)}`);
+    if (s.stillDown && s.downSince) {
+      parts.push(`down since ${s.downSinceIsLowerBound ? "before " : ""}${formatSwedishTime(s.downSince)}`);
+    }
+    return `<li><strong>${escapeHtml(s.displayName)}</strong> — ${escapeHtml(parts.join("; "))}</li>`;
+  };
+  const section = (title: string, list: DependencyOutageSummary[]): string =>
+    list.length === 0 ? "" : `<h3>${title}</h3><ul>${list.map(item).join("")}</ul>`;
+  return `${section("Still down now", down)}${section("Had outages, back now", recovered)}`;
+}
+
 export function renderExternalOutageDigest(
   summaries: DependencyOutageSummary[],
   windowStart: Date,
@@ -253,7 +272,7 @@ export async function loadProbeRows(windowStart: Date, windowEnd: Date): Promise
 
 export interface ExternalOutageDigestResult {
   sent: boolean;
-  reason: "sent" | "nothing_to_report" | "email_not_configured" | "preview";
+  reason: "sent" | "nothing_to_report" | "email_not_configured" | "preview" | "merged_into_morning_summary";
   subject: string | null;
   html: string | null;
   summaries: DependencyOutageSummary[];
@@ -310,6 +329,14 @@ export async function sendExternalOutageDigest(
 
   const { subject, html } = renderExternalOutageDigest(summaries, windowStart, windowEnd);
   if (opts.previewOnly) return { sent: false, reason: "preview", subject, html, summaries };
+
+  // Bus-first mode folds this summary into the one morning email
+  // (business-summary.ts). It is still recorded, so the schedule and the
+  // heartbeat see the run; ALERT_EMAIL_MODE=all restores the separate email.
+  if (alertEmailMode() !== "all") {
+    await recordRun(false, "merged_into_morning_summary", summaries, windowStart, windowEnd);
+    return { sent: false, reason: "merged_into_morning_summary", subject, html, summaries };
+  }
 
   const { sendDigestEmail, isEmailConfigured } = await import("./digest-sender.js");
   if (!isEmailConfigured()) {

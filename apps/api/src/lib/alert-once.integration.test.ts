@@ -11,7 +11,11 @@ import { useTestDatabase } from "../test-support/integration-db.js";
 
 const sendResults: boolean[] = [];
 vi.mock("./alerting.js", () => ({
-  sendAlert: vi.fn(async () => sendResults.shift() ?? true),
+  sendAlertDetailed: vi.fn(async () => {
+    const delivered = sendResults.shift() ?? true;
+    return { delivered, channel: delivered ? "email" : "none", busPosted: false, emailed: delivered };
+  }),
+  sendEscalationEmail: vi.fn(async () => true),
 }));
 
 const DATABASE_URL_TEST = useTestDatabase();
@@ -27,7 +31,7 @@ describeMaybe("alertOnce cooldown against a real database", () => {
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 2 });
     ({ alertOnce } = await import("./alert-once.js"));
-    sendAlert = (await import("./alerting.js")).sendAlert as unknown as ReturnType<typeof vi.fn>;
+    sendAlert = (await import("./alerting.js")).sendAlertDetailed as unknown as ReturnType<typeof vi.fn>;
   });
 
   afterEach(async () => {

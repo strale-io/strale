@@ -6,6 +6,7 @@ import { discreteWeeks, growth, payerFacts, startOfIsoWeek, type DiscreteWeek } 
 import { revenueCents, topSellers } from "./metrics/metrics.js";
 import { externalCustomers } from "./metrics/populations.js";
 import type { Window } from "./metrics/types.js";
+import { collectMorningExtras, renderNeedsYou, renderOutageBlock, type MorningExtras } from "./morning-email.js";
 import { isEmailConfigured, preparePrivateDigestEmail, sendPrivateDigestEmail, type PrivateDigestEnvelope } from "./digest-sender.js";
 import { registerJobSync } from "./job-coordinator.js";
 import { classifyTransactionFailure, type TransactionFailureClass } from "./transaction-failure-taxonomy.js";
@@ -201,7 +202,7 @@ function renderFailures(f: FailureBreakdown): string {
   }<p>Causes come from the error text, which is not included here.</p>`;
 }
 
-export function renderBusinessSummary(summary: BusinessSummary): { subject: string; html: string } {
+export function renderBusinessSummary(summary: BusinessSummary, extras: MorningExtras | null = null): { subject: string; html: string } {
   const row = (label: string, value: string) => `<tr><th align="left">${escape(label)}</th><td>${escape(value)}</td></tr>`;
   const period = (title: string, p: PeriodSummary, repeats: boolean) => `<h2>${title}</h2><p>${escape(localTime(p.from))} to ${escape(localTime(p.to))} (Stockholm time; UTC accounting boundary).</p><table>${
     row("Revenue from completed calls", euro(p.revenue_cents)) + row("Distinct paying identities", count(p.payers)) +
@@ -220,12 +221,13 @@ export function renderBusinessSummary(summary: BusinessSummary): { subject: stri
     : `Completed week starting ${latest.startsOn}: ${euro(latest.cashCents)} paid in cash${billedNote(latest)}, compared with ${euro(prior.cashCents)} in cash${billedNote(prior)} for the week starting ${prior.startsOn}. ` +
       (summary.growth.kind === "flat" ? "Cash revenue was unchanged." : `Cash revenue ${summary.growth.kind === "rising" ? "increased" : "decreased"} compared with the prior completed week.`);
   return {
-    subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}`,
-    html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p><h2>Previous day's activity</h2><table>${
+    subject: `Strale business summary — ${summary.report_day}: ${euro(summary.daily.revenue_cents)}` +
+      (extras && extras.needsYou.length > 0 ? ` — ${extras.needsYou.length} need${extras.needsYou.length === 1 ? "s" : ""} you` : ""),
+    html: `<main><h1>Strale daily business summary</h1>${period("Previous complete day", summary.daily, false)}${period("Last completed week", summary.last_completed_week, true)}<p>${escape(trend)} The current partial week is excluded.</p>${extras ? renderNeedsYou(extras.needsYou) : ""}<h2>Previous day's activity</h2><table>${
       row("Completed paid calls", String(a.completed_paid_calls)) + row("Failed attempts at a priced tool", String(a.failed_priced_attempts)) +
       row("Completed calls with x402 settlement", String(a.settled_x402_calls)) + row("Revenue on those x402 calls", euro(a.settled_x402_revenue_cents)) +
       row("Completed anonymous free calls", String(a.anonymous_free_calls)) + row("Distinct anonymous free IP hashes", String(a.anonymous_free_ip_hashes))
-    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul>${renderFailures(summary.failures_7d)}<p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
+    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul>${renderFailures(summary.failures_7d)}${extras ? renderOutageBlock(extras) : ""}<p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
   };
 }
 
@@ -241,7 +243,7 @@ async function preparedEmail(day: string, now: Date): Promise<{ message: Private
     if (prepared?.sent_at) return null;
     if (prepared) return prepared.payload;
     const summary = await withDatabase(db, () => collectBusinessSummary(day));
-    const rendered = renderBusinessSummary(summary);
+    const rendered = renderBusinessSummary(summary, await collectMorningExtras(now));
     const email = { message: preparePrivateDigestEmail(rendered.html, rendered.subject), prepared_at: now.toISOString() };
     await db.insert(businessSummaryDeliveries).values({ reportDay: day, payload: email });
     return email;

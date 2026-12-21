@@ -95,3 +95,9 @@ A session never raises that use as "not allowed" again unless a recorded
 `reopen_only_if` event has happened. It cites the event and its evidence,
 records the superseding decision, and archives the new evidence in a new file
 under `vendor-permissions/`. Earlier evidence files are never edited.
+
+## Alert email
+
+Production alerts go to the agent bus first and reach Petter's email only when no
+session can fix them, or when the bus is down. Rule, kill switch and how sessions handle
+bus alerts: `docs/operations/alert-routing.md`.

@@ -19,10 +19,16 @@
 
 import { sql } from "drizzle-orm";
 import { getDb, type Database } from "../db/index.js";
-import { sendAlert } from "./alerting.js";
+import { sendAlertDetailed, sendEscalationEmail, type AlertAudience, type AlertDelivery } from "./alerting.js";
 import { log, logError } from "./log.js";
 
 const EVENT_TYPE = "alert_sent";
+const ESCALATED_EVENT_TYPE = "alert_escalated";
+
+/** An alert still firing this long after its first bus delivery gets one email to Petter. */
+export const ESCALATE_AFTER_MS = 4 * 60 * 60 * 1000;
+/** Two firings further apart than max(2 x cooldown, this) are separate episodes. */
+const MIN_EPISODE_GAP_MS = 8 * 60 * 60 * 1000;
 
 /** A failed send is retried after this long, at most FAILED_SEND_LIMIT times per cooldown window. */
 export const FAILED_SEND_RETRY_MS = 30 * 60 * 1000;
@@ -60,7 +66,15 @@ async function recentlyAlerted(key: string, cooldownMs: number, db: Database | u
   }
 }
 
-async function recordAlert(key: string, subject: string, severity: string, sent: boolean, db: Database | undefined): Promise<void> {
+async function recordAlert(
+  key: string,
+  subject: string,
+  severity: string,
+  sent: boolean,
+  db: Database | undefined,
+  channel: AlertDelivery["channel"] = "email",
+  audience: AlertAudience = "agent",
+): Promise<void> {
   try {
     await (db ?? getDb()).execute(sql`
       INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)
@@ -69,11 +83,87 @@ async function recordAlert(key: string, subject: string, severity: string, sent:
         NULL,
         0,
         ${`${sent ? "alert sent" : "alert send failed"}: ${subject}`.slice(0, 500)},
-        ${JSON.stringify({ alert_key: key, severity, subject, sent })}::jsonb
+        ${JSON.stringify({ alert_key: key, severity, subject, sent, channel, audience })}::jsonb
       )
     `);
   } catch (err) {
     logError("alert-once-record-failed", err, { alert_key: key });
+  }
+}
+
+/**
+ * Since when has this key been firing, if it has been firing long enough to
+ * need Petter? Null when it has not, when it was never delivered to the bus
+ * (rows written before 2026-12-21 carry no channel and do not count), or when
+ * this episode was already escalated.
+ *
+ * An episode is a run of delivered firings of the key, each within
+ * max(2 x cooldown, 8h) of the next. It starts at the oldest bus delivery in
+ * that run. The ledger is the only state: no new table.
+ */
+export async function findEscalationSince(
+  key: string,
+  cooldownMs: number,
+  db: Database | undefined,
+  nowMs: number = Date.now(),
+): Promise<Date | null> {
+  try {
+    const rows = (await (db ?? getDb()).execute(sql`
+      SELECT event_type, created_at, details->>'channel' AS channel,
+             COALESCE((details->>'sent')::boolean, true) AS sent
+        FROM health_monitor_events
+       WHERE event_type IN (${EVENT_TYPE}, ${ESCALATED_EVENT_TYPE})
+         AND details->>'alert_key' = ${key}
+         AND created_at > now() - interval '14 days'
+       ORDER BY created_at DESC
+       LIMIT 200
+    `)) as unknown as Array<{ event_type: string; created_at: Date | string; channel: string | null; sent: boolean }>;
+    const gapMs = Math.max(2 * cooldownMs, MIN_EPISODE_GAP_MS);
+    let newer = nowMs;
+    let firstBus: number | null = null;
+    for (const r of rows) {
+      const at = new Date(r.created_at).getTime();
+      if (newer - at > gapMs) break; // a quiet spell ends the episode
+      newer = at;
+      if (r.event_type === ESCALATED_EVENT_TYPE) return null; // already told Petter
+      if (r.event_type === EVENT_TYPE && r.sent && r.channel === "bus") firstBus = at;
+    }
+    if (firstBus === null || nowMs - firstBus < ESCALATE_AFTER_MS) return null;
+    return new Date(firstBus);
+  } catch (err) {
+    // Fail quiet: a missed escalation is a smaller failure than an email storm,
+    // and the alert itself was already delivered to the bus.
+    logError("alert-once-escalation-check-failed", err, { alert_key: key });
+    return null;
+  }
+}
+
+function stockholm(d: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Stockholm", dateStyle: "short", timeStyle: "short" }).format(d);
+}
+
+/** One "[Strale NEEDS YOU]" email for a key that has stayed open, recorded so it is never sent twice per episode. */
+async function escalate(
+  key: string,
+  since: Date,
+  opts: { subject: string; body: string },
+  db: Database | undefined,
+): Promise<void> {
+  const hours = Math.floor((Date.now() - since.getTime()) / 3_600_000);
+  const body =
+    `This has been going on since ${stockholm(since)} (Stockholm time), about ${hours} hours. ` +
+    `It was posted to the agent bus when it started and is still firing, so no session has fixed it.\n\n` +
+    `What is wrong: ${opts.subject}\n\n${opts.body}`;
+  const emailed = await sendEscalationEmail({ subject: opts.subject, body });
+  if (!emailed) return; // not recorded, so the next firing tries again
+  try {
+    await (db ?? getDb()).execute(sql`
+      INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)
+      VALUES (${ESCALATED_EVENT_TYPE}, NULL, 0, ${`alert escalated to the founder: ${opts.subject}`.slice(0, 500)},
+              ${JSON.stringify({ alert_key: key, subject: opts.subject, since: since.toISOString() })}::jsonb)
+    `);
+  } catch (err) {
+    logError("alert-once-escalation-record-failed", err, { alert_key: key });
   }
 }
 
@@ -87,7 +177,17 @@ async function recordAlert(key: string, subject: string, severity: string, sent:
 export async function alertOnce(
   key: string,
   cooldownMs: number,
-  opts: { subject: string; body: string; severity: "info" | "warning" | "critical"; db?: Database; signal?: AbortSignal },
+  opts: {
+    subject: string;
+    body: string;
+    severity: "info" | "warning" | "critical";
+    /** See sendAlert. "founder" alerts go straight to email and never escalate. */
+    audience?: AlertAudience;
+    /** Signal for sessions only: never emailed, never escalated. See sendAlert. */
+    busOnly?: boolean;
+    db?: Database;
+    signal?: AbortSignal;
+  },
 ): Promise<boolean> {
   opts.signal?.throwIfAborted();
   const db = opts.db;
@@ -100,13 +200,32 @@ export async function alertOnce(
   }
 
   opts.signal?.throwIfAborted();
-  const sent = await sendAlert({ subject: opts.subject, body: opts.body, severity: opts.severity });
+  const delivery = await sendAlertDetailed({
+    subject: opts.subject,
+    body: opts.body,
+    severity: opts.severity,
+    audience: opts.audience,
+    busOnly: opts.busOnly,
+  });
+  const sent = delivery.delivered;
   opts.signal?.throwIfAborted();
+  // Looked up only for a firing that went to the bus only, and before this
+  // firing is recorded, so "first bus delivery" is an earlier row.
+  const escalationSince =
+    delivery.channel === "bus" && !delivery.emailed &&
+    opts.severity !== "info" && opts.audience !== "founder" && !opts.busOnly
+      ? await findEscalationSince(key, cooldownMs, db)
+      : null;
   // Every attempt is recorded with its result. A delivered alert holds the key
   // for the whole cooldown; a failed one only for FAILED_SEND_RETRY_MS, so a
   // short email outage no longer swallows the alert for 6-24 hours, and after
   // FAILED_SEND_LIMIT failures the key waits out the window instead of
   // retrying every tick (and re-paging in a burst once email recovers).
-  await recordAlert(key, opts.subject, opts.severity, sent, db);
+  await recordAlert(key, opts.subject, opts.severity, sent, db, delivery.channel, opts.audience ?? "agent");
+  // Only when this firing went to the bus: a firing that fell back to email
+  // already reached Petter.
+  if (escalationSince) {
+    await escalate(key, escalationSince, opts, db);
+  }
   return sent;
 }
