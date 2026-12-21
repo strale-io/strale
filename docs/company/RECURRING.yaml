@@ -86,6 +86,15 @@ jobs:
     where: apps/api/src/lib/business-summary.ts
     note: Hourly durable check; one private summary per Stockholm date from 08:00. Acceptance still requires production delivery, parity with commercial-brief and five successful days in seven.
 
+  - id: model-updates
+    title: Model updates — read the bus posts, promote a cleanly compared candidate
+    runs_as: due-list
+    cadence_days: 7
+    last_run: 2026-12-21
+    evidence: handoff/_general/from-code/2026-12-21-model-update-loop.md
+    procedure: docs/operations/model-updates.md
+    note: Detection and comparison run daily inside the API (job model-updates); this row is the promotion step.
+
   - id: weekly-drift
     title: Weekly drift sweep (platform facts, manifests, output schemas, reference data due for a source check)
     runs_as: github-action

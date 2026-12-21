@@ -245,6 +245,9 @@ async function main() {
   const { startOnboardingRetry } = await import("./jobs/onboarding-retry.js");
   startOnboardingRetry();
 
+  const { startModelUpdates } = await import("./jobs/model-updates.js");
+  startModelUpdates();
+
   const { startInvariantChecker } = await import("./jobs/invariant-checker.js");
   startInvariantChecker();
 

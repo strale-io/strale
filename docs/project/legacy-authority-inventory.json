@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "ff81396629ea33caebba143e3481002ecc53b537d3f4cf32800793b7d796da60",
+      "sha256": "1538e7a13f17b15022131b1cf27cb57ecec081b6a6597fa39dac588ee424ad62",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -309,6 +309,7 @@
         "docs/operations/accounts-and-email.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
+        "docs/operations/model-updates.md",
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/vendor-permissions/2026-10-27-serper.md",
         "docs/operations/weekly-revenue-checks.md",

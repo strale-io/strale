@@ -73,6 +73,10 @@ list below is the minimum the run must be able to answer.
 
 Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261027-C this step runs only in the one Strale inbox routine, the only session with the Microsoft 365 connector switched on; until that routine exists and a probe confirms no other session sees the connector, the local "Strale checkin morning" session on the PC runs it. It sends any rows other sessions left as `draft`. Any other run skips A2 in one line and carries on.
 
+**A3. Model updates.** The API job `model-updates` posts to the agent bus when a
+newer Claude model exists or a candidate has been compared. Promotion rules:
+`docs/operations/model-updates.md` (the `model-updates` row in RECURRING.yaml).
+
 **B. Overnight health.** First run the Vendor Control Tower report
 (`cd apps/api && npm run vendor:status`, production read-only). Treat every
 `CRITICAL`, `WARNING`, stale balance reading, prepaid-credit expiry, inventory

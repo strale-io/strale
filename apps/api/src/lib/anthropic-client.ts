@@ -88,7 +88,7 @@ export function applyModelSettings(
 ): Anthropic.Messages.MessageCreateParamsNonStreaming {
   if (!settings) return params;
   const next = { ...params };
-  if (settings.thinking && next.thinking === undefined) next.thinking = settings.thinking;
+  if (settings.thinking && next.thinking === undefined) next.thinking = settings.thinking as Anthropic.Messages.MessageCreateParamsNonStreaming["thinking"]; // `between_tools` is newer than the SDK's type
   if (settings.drop_sampling) {
     delete next.temperature;
     delete next.top_p;
