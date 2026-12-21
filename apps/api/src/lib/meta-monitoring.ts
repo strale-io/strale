@@ -15,6 +15,8 @@ import { and, eq, desc, sql, inArray, lt, lte, isNull } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, solutions, testSuites, testResults, healthMonitorEvents } from "../db/schema.js";
 import { logHealthEvent } from "./health-monitor.js";
+import { alertOnce } from "./alert-once.js";
+import { logError } from "./log.js";
 import type { LifecycleState } from "./lifecycle.js";
 import {
   checkChainPendingBacklog,
@@ -860,6 +862,10 @@ export async function checkCapabilityStaleness(): Promise<MetaCheckResult> {
         FROM capabilities c
         INNER JOIN test_suites ts
           ON ts.capability_slug = c.slug AND ts.active = true
+         -- Only suites the scheduler runs. Paid capabilities are not tested on
+         -- a schedule (DEC-20260503-B), so counting them made this check
+         -- critical for good; once it pages, that would be a daily email.
+         AND ts.scheduled_testing_eligible = true
         WHERE c.is_active = true
         GROUP BY c.slug, c.last_tested_at
       )
@@ -1028,7 +1034,42 @@ async function runScheduled(
     }
   }
   await _logSummary(schedule, results);
+  await pageCriticalFailures(results);
   return results;
+}
+
+/** Checks that already page through their own path. */
+const PAGED_ELSEWHERE: ReadonlySet<string> = new Set([
+  "scheduler_heartbeat", // evaluateAndAlert in checkSchedulerHeartbeat
+]);
+const META_PAGE_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * A failed critical check reaches a person, at most once a day per check.
+ * Until 2026-12-20 a critical result was written only into the summary row
+ * (tier 3), so a stalled audit chain or a broken free tier was seen only by
+ * someone reading health_monitor_events.
+ */
+export async function pageCriticalFailures(
+  results: MetaCheckResult[],
+  page: typeof alertOnce = alertOnce,
+): Promise<number> {
+  let paged = 0;
+  for (const r of results) {
+    if (r.passed || r.severity !== "critical" || PAGED_ELSEWHERE.has(r.check)) continue;
+    const affected = r.affected?.length ? `\nAffected (${r.affected.length}): ${r.affected.slice(0, 20).join(", ")}` : "";
+    try {
+      const sent = await page(`meta-monitoring:${r.check}`, META_PAGE_COOLDOWN_MS, {
+        subject: `Strale monitoring: ${r.check} failed`,
+        body: `The ${r.check} check failed.\n${r.details}${affected}\n\nThis repeats at most once a day while the check keeps failing.`,
+        severity: "critical",
+      });
+      if (sent) paged++;
+    } catch (err) {
+      logError("meta-monitoring-page-failed", err, { check: r.check });
+    }
+  }
+  return paged;
 }
 
 /** Hourly checks: scheduler heartbeat + capability staleness */

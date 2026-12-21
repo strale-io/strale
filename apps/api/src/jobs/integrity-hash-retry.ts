@@ -47,6 +47,7 @@ import {
 } from "../lib/integrity-hash.js";
 import { log, logError, logWarn } from "../lib/log.js";
 import { logHealthEvent } from "../lib/health-monitor.js";
+import { alertOnce } from "../lib/alert-once.js";
 import { isShuttingDown } from "../lib/shutdown.js";
 
 const INTERVAL_MS = 30_000;               // how often to wake
@@ -94,6 +95,7 @@ async function runOnce(): Promise<void> {
   // pg_advisory_unlock needed (which is what broke the session-scoped
   // pattern on a pooled connection).
   let successful = true;
+  let receiptBlockedToPage = 0;
   try {
     await db.transaction(async (tx) => {
       const [lock] = await tx.execute(
@@ -218,6 +220,9 @@ async function runOnce(): Promise<void> {
           actionTaken: "alert",
           details: { count: receiptBlockedCount, stale_warn_ms: STALE_WARN_MS },
         }).catch(() => undefined);
+        // Paged after the transaction commits: an email send must never hold
+        // the chain lock open (idle_in_transaction_session_timeout is 60s).
+        receiptBlockedToPage = receiptBlockedCount;
       }
 
       if (pending.length === 0) return;
@@ -439,6 +444,17 @@ async function runOnce(): Promise<void> {
     if (successful) markJobSuccess("integrity-hash-retry");
   } catch (err) {
     logError("integrity-hash-retry-batch-failed", err);
+  }
+  if (receiptBlockedToPage > 0) {
+    // The health row says "alert"; until 2026-12-20 nothing was sent.
+    await alertOnce("integrity-hash-receipt-blocked", 24 * 60 * 60 * 1000, {
+      subject: `${receiptBlockedToPage} transaction(s) kept out of the audit chain by a pending receipt`,
+      body:
+        `${receiptBlockedToPage} transactions have waited more than ${Math.round(STALE_WARN_MS / 60000)} minutes ` +
+        "for their receipt to settle, and they cannot be added to the integrity-hash chain until it does. " +
+        "Their audit records stay pending meanwhile. Check the receipt pipeline.",
+      severity: "critical",
+    }).catch(() => false);
   }
 }
 

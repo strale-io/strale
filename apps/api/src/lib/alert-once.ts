@@ -24,19 +24,34 @@ import { log, logError } from "./log.js";
 
 const EVENT_TYPE = "alert_sent";
 
-/** Has this alert key been sent inside the cooldown window? */
+/** A failed send is retried after this long, at most FAILED_SEND_LIMIT times per cooldown window. */
+export const FAILED_SEND_RETRY_MS = 30 * 60 * 1000;
+export const FAILED_SEND_LIMIT = 3;
+
+/**
+ * Should this alert key be held back? Yes when it was delivered inside the
+ * cooldown window, when a send failed in the last FAILED_SEND_RETRY_MS, or
+ * when FAILED_SEND_LIMIT sends have failed inside the window. Rows written
+ * before 2026-12-20 have no `sent` flag and count as delivered.
+ */
 async function recentlyAlerted(key: string, cooldownMs: number, db: Database | undefined, signal?: AbortSignal): Promise<boolean> {
   try {
     const seconds = Math.max(1, Math.round(cooldownMs / 1000));
-    const rows = await (db ?? getDb()).execute(sql`
-      SELECT 1
+    const retrySeconds = Math.max(1, Math.round(Math.min(FAILED_SEND_RETRY_MS, cooldownMs) / 1000));
+    const rows = (await (db ?? getDb()).execute(sql`
+      SELECT
+        count(*) FILTER (WHERE COALESCE((details->>'sent')::boolean, true))::int AS delivered,
+        count(*) FILTER (WHERE NOT COALESCE((details->>'sent')::boolean, true)
+                           AND created_at > now() - make_interval(secs => ${retrySeconds}))::int AS failed_recent,
+        count(*) FILTER (WHERE NOT COALESCE((details->>'sent')::boolean, true))::int AS failed
         FROM health_monitor_events
        WHERE event_type = ${EVENT_TYPE}
          AND details->>'alert_key' = ${key}
          AND created_at > now() - make_interval(secs => ${seconds})
-       LIMIT 1
-    `);
-    return (rows as unknown as unknown[]).length > 0;
+    `)) as unknown as Array<{ delivered: number; failed_recent: number; failed: number }>;
+    const row = rows[0];
+    if (!row) return false;
+    return Number(row.delivered) > 0 || Number(row.failed_recent) > 0 || Number(row.failed) >= FAILED_SEND_LIMIT;
   } catch (err) {
     signal?.throwIfAborted();
     // Fail open — see the module note.
@@ -45,7 +60,7 @@ async function recentlyAlerted(key: string, cooldownMs: number, db: Database | u
   }
 }
 
-async function recordAlert(key: string, subject: string, severity: string, db: Database | undefined): Promise<void> {
+async function recordAlert(key: string, subject: string, severity: string, sent: boolean, db: Database | undefined): Promise<void> {
   try {
     await (db ?? getDb()).execute(sql`
       INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)
@@ -53,8 +68,8 @@ async function recordAlert(key: string, subject: string, severity: string, db: D
         ${EVENT_TYPE},
         NULL,
         0,
-        ${`alert sent: ${subject}`.slice(0, 500)},
-        ${JSON.stringify({ alert_key: key, severity, subject })}::jsonb
+        ${`${sent ? "alert sent" : "alert send failed"}: ${subject}`.slice(0, 500)},
+        ${JSON.stringify({ alert_key: key, severity, subject, sent })}::jsonb
       )
     `);
   } catch (err) {
@@ -87,8 +102,11 @@ export async function alertOnce(
   opts.signal?.throwIfAborted();
   const sent = await sendAlert({ subject: opts.subject, body: opts.body, severity: opts.severity });
   opts.signal?.throwIfAborted();
-  // Record on attempt, not only on success: a Resend outage would otherwise
-  // let every subsequent tick retry the send and re-page once it recovers.
-  await recordAlert(key, opts.subject, opts.severity, db);
+  // Every attempt is recorded with its result. A delivered alert holds the key
+  // for the whole cooldown; a failed one only for FAILED_SEND_RETRY_MS, so a
+  // short email outage no longer swallows the alert for 6-24 hours, and after
+  // FAILED_SEND_LIMIT failures the key waits out the window instead of
+  // retrying every tick (and re-paging in a burst once email recovers).
+  await recordAlert(key, opts.subject, opts.severity, sent, db);
   return sent;
 }
