@@ -178,8 +178,10 @@ limitations:
     text: >-
       company_name is matched against the SEC's company ticker index (company_tickers.json), which lists only
       registrants with an exchange ticker. Funds, private companies and other filers without one are not found by
-      name. Matching is exact, then ignoring case, punctuation and legal suffixes; nicknames and former names do
-      not match, and a name shared by several filers is refused with candidates rather than guessed.
+      name. Matching is exact, then ignoring case, punctuation and one trailing legal form (Inc, Co, LLC and
+      similar); name_match says which. A "close" match ignored the legal form, so a separate unlisted filer whose
+      name differs only by that form resolves to the listed company. Nicknames and former names do not match, and
+      a name shared by several filers is refused with candidates rather than guessed.
     category: coverage
     severity: info
     workaround: Pass cik for filers without a ticker, or retry with a cik from the refusal's candidates.
