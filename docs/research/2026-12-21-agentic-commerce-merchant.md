@@ -376,6 +376,46 @@ public pages that stops at blocks, honours robots.txt and uses an honest user
 agent. Build size S (days), M (1-2 weeks), L (longer). Prices are
 hypotheses.
 
+**Pricing note (master clarification, 2026-12-21).** The €0.02-€1.00 band is
+not a filter here. Prices above are what I think the market tolerates, and
+none was shrunk to fit. Comparables: prompt-tracking subscriptions cost about
+$29-$495 a month (section 2.2); free scanners cost nothing (section 2.6). A
+full-store audit across many product pages, or a monthly monitor billed as a
+bundle (say 30 daily runs at €0.15, about €4.50, up to €15-€30 for a large
+shop with many product URLs), is **above the current per-call band (founder
+decision)** if sold as one price. My suggestion: keep per-call prices as listed
+and sell larger audits as many per-URL calls, so no single call passes €1.00.
+That keeps the band; it is a packaging choice, not a verdict that the band is
+right.
+
+**Gates that apply to these ideas** (master addendum):
+
+| Idea | Compliance-specific, behind customer-discovery gate (DEC-20260812-A, DEC-20261023-B)? | Data service Strale builds itself, needs DEC-20260428-B bar? |
+|---|---|---|
+| product-markup-check, price-consistency-check, shop-policy-extract, ai-crawler-access-check, bundle, monitor | No. These are web-quality tools, not compliance | No. They read the caller's own public pages and compute; no dataset is held |
+| feed-validate | No | No (computes on a caller's file; no dataset) |
+| shop-policy-extract | Borderline: it reads return and privacy pages but gives no legal verdict. Keep it factual ("found, links, matches markup"); a legal-sufficiency verdict would be compliance-specific and gated | No |
+| ai-answer-brand-check | No | No, provided results are returned per call and not stored as a dataset; a stored brand-visibility dataset would need review |
+| Checkout test, Merchant API diagnostics | No | No; both deferred |
+
+Customer-data boundary (DEC-20260815-A): none of these may use Strale's own
+call logs to pick or contact shops. Telemetry may give anonymous product
+insight only.
+
+**Platform disputes (master addendum).** Retail has live platform-versus-agent
+fights. Amazon sued Perplexity in November 2025 over its Comet shopping agent;
+a district court granted a preliminary injunction in March 2026, the Ninth
+Circuit later reversed it, and a later district ruling narrowed but did not end
+the case (secondary news, not checked against court records:
+https://www.geekwire.com/2026/judge-blocks-perplexitys-ai-bot-from-shopping-on-amazon-in-early-test-of-agentic-commerce/,
+https://www.mediapost.com/publications/article/419778/perplexity-cant-shake-amazon-wargames-suit.html).
+Consequence: every idea above reads **the shop's own public site on the
+caller's request**, never a marketplace such as Amazon. Any idea that needs
+agent access to a marketplace or a platform that forbids and enforces against
+automated access is rejected (section 5). Amazon is not in
+`apps/api/src/lib/tos-blocklist.ts`; I flag it as a **blocklist candidate**
+for the master to decide. I did not check other retail platforms' enforcement.
+
 | Tool or monitor | Who calls it | The job | Data source + lane | Build | Price that fits | Demand evidence | Who already offers it | Strale overlap |
 |---|---|---|---|---|---|---|---|---|
 | `product-markup-check` (Product/Offer JSON-LD validity against Google's merchant-listing rules, incl. GTIN check digit, shipping and return markup) | Shop's agent, agency, platform app | Return the exact missing or invalid fields on a product URL | The shop's own public page; computed GTIN check. **Allowed with checks** (single fetch) | S | €0.05-€0.10 | Google's docs list required fields; no sales evidence found | Google Rich Results Test (free); free agent scanners | `meta-extract` already returns JSON-LD; this adds validation |
@@ -404,6 +444,7 @@ if the API terms allow reselling.
 | Automating ChatGPT, Gemini or Perplexity apps to read how a brand is named | OpenAI's consumer terms ban programmatic extraction of output; others similar | never (DEC-20261023-A: logins or fake accounts; resale against vendor terms) |
 | Testing a shop's bot rules by sending requests pretending to be GPTBot or another AI crawler | Impersonation and testing blocks; it also evades the very control the shop set | never |
 | Scraping Google results for rank or "AI Overview" capture | Google treats automated Search scraping as a violation (secondary); also on Strale's own never list for Google | never |
+| Any agent-style access (browse, add to cart, read prices) on Amazon or another marketplace that forbids and enforces against agent access | Amazon is litigating against agent access (see section 4); never-lane item on platforms that forbid and actively enforce; Amazon is a blocklist candidate, not yet on the list | never |
 | Scraping commercial aggregators (allabolag, northdata) even per call, or review platforms and competitor shop catalogues for price benchmarks | Commercial aggregators are never, even per call, under DEC-20261023-A; review platforms and competitor catalogues are bulk crawling and ToS-gated | never |
 | A generic "AI readiness score" as the headline product | Free scanners already give this; score has no evidence of causing sales | not a lane issue; commercial |
 | Pay-per-crawl brokering for shops | Cloudflare's programme is closed beta and Cloudflare is merchant of record; no room for a third party | not built |
