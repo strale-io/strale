@@ -415,6 +415,7 @@
         "docs/research/2026-10-29-registercheck-coverage-comparison.md",
         "docs/research/2026-10-29-transcription-and-bulk-ocr-vendors.md",
         "docs/research/2026-11-06-distribution-listings-audit.md",
+        "docs/research/2026-12-21-agent-verticals-screen.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
