@@ -1,4 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal, type CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { httpUnavailable } from "../lib/upstream-result.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
 /**
@@ -48,8 +50,11 @@ const COP_CODE_TO_STATUS: Record<string, StraleStatus> = {
   MATCHED: "match",
   NOT_MATCHED: "no_match",
   CLOSE_MATCH: "close_match",
-  BUSINESS_ACCOUNT_NAME_MATCHED: "match",
-  PERSONAL_ACCOUNT_NAME_MATCHED: "match",
+  // The name matched but the account is of the other type (business vs
+  // personal). eSortcode's action for both is "Confirm with the payer before
+  // proceeding", which is CONFIRM, so close_match, never a clean match.
+  BUSINESS_ACCOUNT_NAME_MATCHED: "close_match",
+  PERSONAL_ACCOUNT_NAME_MATCHED: "close_match",
   BUSINESS_ACCOUNT_CLOSE_MATCH: "close_match",
   PERSONAL_ACCOUNT_CLOSE_MATCH: "close_match",
   ACCOUNT_DOES_NOT_EXIST: "no_account",
@@ -60,6 +65,51 @@ const COP_CODE_TO_STATUS: Record<string, StraleStatus> = {
   NOT_ENROLLED: "cannot_be_checked",
   SECONDARY_ACCOUNT_ID_NOT_FOUND: "cannot_be_checked",
 };
+
+/**
+ * The input refusal for a vendor 400 about a caller field, from the vendor's
+ * message. The message is only read, never returned. Null when it names none
+ * of them. Each refusal is spelled out literally so its fix text is checked
+ * (actionable-errors-round2.test.ts).
+ */
+function vendor400Refusal(message: string): CapabilityRefusalError | null {
+  if (/sort ?code/i.test(message)) {
+    return inputRefusal(
+      "'sort_code' must be a value eSortcode accepts for a UK sort code.",
+      "sort_code",
+      "Send 'sort_code' as the 6-digit sort code of the payee's bank.",
+    );
+  }
+  if (/account ?number/i.test(message)) {
+    return inputRefusal(
+      "'account_number' must be a value eSortcode accepts for a UK account number.",
+      "account_number",
+      "Send 'account_number' as the payee's 8-digit account number.",
+    );
+  }
+  if (/secondary/i.test(message)) {
+    return inputRefusal(
+      "'secondary_account_id' must be a value eSortcode accepts for a secondary account id.",
+      "secondary_account_id",
+      "Send 'secondary_account_id' as the building society roll number, or omit it.",
+    );
+  }
+  if (/account ?type/i.test(message)) {
+    return inputRefusal(
+      "'account_type' must be a value eSortcode accepts for an account type.",
+      "account_type",
+      "Send 'account_type' as PERSONAL or BUSINESS.",
+    );
+  }
+  if (/name/i.test(message)) {
+    return inputRefusal(
+      "'account_holder_name' must be a value eSortcode accepts for a payee name.",
+      "account_holder_name",
+      "Send 'account_holder_name' as the payee's name as registered with their bank.",
+    );
+  }
+  return null;
+}
 
 function normalizeSortCode(input: string): string {
   return input.replace(/[\s-]/g, "");
@@ -133,40 +183,21 @@ registerCapability("uk-cop-check", async (input: CapabilityInput) => {
     if (/license.*not support/i.test(msg)) {
       throw new Error("eSortcode key does not have a CoP licence. Use the CoP master key from the dashboard, not the Credits master key.");
     }
-    throw new Error(`eSortcode 403: ${msg}`);
+    throw httpUnavailable("eSortcode CoP", 403);
   }
   if (res.status === 400) {
+    // A 400 is not a verdict on the payee: never a billed "no_match", and the
+    // vendor's text is never echoed. When the vendor's message points at a
+    // field the caller supplied it is a structured input error; any other 400
+    // is the request we built, so it is an unbilled upstream error.
     const body = (await res.json().catch(() => ({}))) as { message?: string };
-    return {
-      output: {
-        match_status: "no_match" as StraleStatus,
-        cop_code: null,
-        cop_description: body.message ?? "Bad request",
-        cop_advice: null,
-        account_holder_name_provided: accountHolderName,
-        returned_name: null,
-        modulus_check_valid: null,
-        bank_name: null,
-        bic: null,
-        sort_code: sortCode,
-        account_number_last4: accountNumberRaw.slice(-4),
-        account_type: accountType,
-        secondary_account_id: secondaryAccountId || null,
-        test_outcome_used: testOutcome || null,
-        checked_at: new Date().toISOString(),
-        data_source: "Pay.UK Confirmation of Payee scheme via eSortcode",
-      },
-      provenance: {
-        source: "wsp.esortcode.com",
-        fetched_at: new Date().toISOString(),
-        acquisition_method: "vendor_api" as const,
-        upstream_vendor: "esortcode",
-      },
-    };
+    const refusal = vendor400Refusal(body.message ?? "");
+    if (refusal) throw refusal;
+    throw httpUnavailable("eSortcode CoP", 400);
   }
   if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`eSortcode returned HTTP ${res.status}: ${body.slice(0, 200)}`);
+    await res.body?.cancel();
+    throw httpUnavailable("eSortcode CoP", res.status);
   }
 
   const data = (await res.json()) as {

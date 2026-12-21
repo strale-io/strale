@@ -89,7 +89,7 @@
     "capabilities/token-security-check.ts": 1,
     "capabilities/uk-companies-house-officers.ts": 2,
     "capabilities/uk-company-data.ts": 3,
-    "capabilities/uk-cop-check.ts": 4,
+    "capabilities/uk-cop-check.ts": 3,
     "capabilities/uk-disqualified-director-check.ts": 2,
     "capabilities/uk-filing-events.ts": 3,
     "capabilities/uk-gazette-notice-search.ts": 1,

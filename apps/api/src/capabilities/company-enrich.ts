@@ -5,6 +5,7 @@ import { assertTargetAllowed } from "../lib/tos-blocklist.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
@@ -261,7 +262,9 @@ async function scrapeUrl(url: string): Promise<string> {
   const { buildBrowserlessRequestUrl } = await import("../lib/browserless-launch.js");
   const contentUrl = buildBrowserlessRequestUrl(browserlessUrl, "/content", browserlessKey);
   // unguarded-fetch-ok: our Browserless endpoint; caller URL gated by assertTargetAllowed above
-  const response = await browserlessFetch(contentUrl, {
+  let response: Response;
+  try {
+  response = await browserlessFetch(contentUrl, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -272,8 +275,15 @@ async function scrapeUrl(url: string): Promise<string> {
     }),
     signal: AbortSignal.timeout(30000),
   });
+  } catch (err) {
+    // A renderer that cannot be reached is not a bad domain: unbilled error.
+    throw fetchUnavailable("Browserless renderer", err);
+  }
 
-  if (!response.ok) return "";
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw httpUnavailable("Browserless renderer", response.status);
+  }
 
   // Browserless reports the target's own status and final URL; a block or a
   // robots-disallowed redirect ends the call (see lib/site-access.ts).

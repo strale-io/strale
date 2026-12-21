@@ -107,6 +107,9 @@ const EXPECTED_CALLS: Record<string, number> = {
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
   "screenshot-url.ts": 0,
+  // Files the page it was asked to write about as the target's when it does
+  // not answer (failure-billing audit, 2026-12-21); its one fetch accepts */*.
+  "social-post-generate.ts": 1,
   "tech-stack-detect.ts": 1,
   "url-to-markdown.ts": 1,
   "url-to-text.ts": 1,
