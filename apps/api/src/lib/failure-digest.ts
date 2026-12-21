@@ -94,8 +94,6 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
     .replace(/\b[0-9a-f]{0,4}(?::[0-9a-f]{0,4}){2,7}\b/gi, " ")
     .replace(/(?:[a-z0-9_-]+\.)+[a-z]{2,}\b/gi, " ")
     .replace(/(?:^|\s)[~.]?\/\S+/g, " ")
-    // the subject of a lookup verb, quoted or not, is the caller's
-    .replace(/\b(?:fetch(?:ing)?|resolve|resolving|find|finding|lookup|look up|reach|access|connect to|geocode|parse|read)\s+(?!the\b|a\b|an\b|any\b|this\b|that\b|robots\b)\S+/gi, (m) => m.split(/\s+/)[0]! + " ")
     // cut where an echoed subject starts
     .replace(/\s(?:matching|named|called|for|from|at|about|containing|with value|against)\b.*$/i, "");
 
