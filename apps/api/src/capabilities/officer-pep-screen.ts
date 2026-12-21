@@ -3,7 +3,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { logError } from "../lib/log.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
-import { MAX_LISTED_MATCHES, hasLegalForm, parseBirthDate } from "./lib/screening-input.js";
+import { MAX_LISTED_MATCHES, NEVER_A_NAME, hasLegalForm, parseBirthDate } from "./lib/screening-input.js";
+import { readJsonWithLimit } from "../lib/resource-limits.js";
 
 /**
  * PEP screening of a company's officers (audit item 3, part two, 2026-12-21).
@@ -16,11 +17,14 @@ import { MAX_LISTED_MATCHES, hasLegalForm, parseBirthDate } from "./lib/screenin
  *
  * What it does with the list, in order:
  * - drops entries the registry marks as an organisation, and names that end
- *   in a legal form (a corporate director or auditor);
+ *   in an unambiguous legal form (a corporate director or auditor). A short
+ *   form that is also a surname (SA, AS, AG ...) does not drop a name: a
+ *   wasted screen costs less than an unscreened person;
  * - strips a trailing " (Role)" and turns "SURNAME, Given" into "Given SURNAME";
  * - drops duplicates (same name, case and accents ignored);
  * - puts directors, board members and managers ahead of other roles;
- * - screens the first MAX_SCREENED and reports every one it left out, and why.
+ * - screens the first MAX_SCREENED and reports every one it left out, and why,
+ *   and says in all_people_screened whether anyone was left unscreened.
  *
  * Any vendor failure fails the whole call, unbilled: a partial screen must not
  * read as a clean one.
@@ -28,7 +32,9 @@ import { MAX_LISTED_MATCHES, hasLegalForm, parseBirthDate } from "./lib/screenin
 
 const DILISENSE_API = "https://api.dilisense.com/v1/checkIndividual";
 export const MAX_SCREENED = 5;
-const MAX_INPUT_ENTRIES = 200;
+/** Entries past this are not read; they are counted in not_read_count. */
+export const MAX_INPUT_ENTRIES = 500;
+const CALL_TIMEOUT_MS = 10_000;
 
 export type OfficerEntry = {
   name: string;
@@ -40,10 +46,20 @@ export type SkippedOfficer = { name: string; role: string | null; reason: "organ
 
 const ROLE_SUFFIX = /\s*\(([^()]*)\)\s*$/;
 const PRIORITY_ROLE =
-  /direct|dagl|daglig|leder|styre|board|chair|geschäftsf|geschaftsf|vorstand|vorsitz|administrador|consejer|presiden|président|directeur|gérant|gerant|manag|ceo|chief|διευθ|πρόεδρ|προεδρ|διαχειρ/i;
+  /direct|direkt|dagl|leder|styre|styrels|board|chair|geschäftsf|geschaftsf|vorstand|vorsitz|administrador|consejer|presiden|président|directeur|gérant|gerant|manag|ceo|chief|zarząd|zarzad|prezes|jednatel|juhat|johtaja|hallitu|amministrat|bestuur|διευθ|πρόεδρ|προεδρ|διαχειρ|μέλος|μελος/i;
 
 function normaliseKey(name: string): string {
   return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/**
+ * True when a name ends in a legal form that is never a surname. A 2-3 letter
+ * form that is also a family name (SA, AS, AG, SE ...) is left to screening.
+ */
+function isClearlyOrganisation(name: string): boolean {
+  if (!hasLegalForm(name)) return false;
+  const last = name.trim().split(/\s+/).pop()!.replace(/,$/, "").replace(/\.$/, "");
+  return !(/^[A-Za-z]{2,3}$/.test(last) && !NEVER_A_NAME.has(last));
 }
 
 /** "SMITH, John Paul" -> "John Paul SMITH". Any other shape is kept as is. */
@@ -68,10 +84,12 @@ function safeBirthDate(raw: unknown): OfficerEntry["date_of_birth"] {
  * Turn the registry's officer list into the people to screen, and the
  * entries left out. Pure; exported for tests.
  */
-export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skipped: SkippedOfficer[] } {
+export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skipped: SkippedOfficer[]; notReadCount: number } {
   const skipped: SkippedOfficer[] = [];
   const candidates: Array<OfficerEntry & { priority: number; index: number }> = [];
-  const seen = new Set<string>();
+  // Name key -> birth dates seen ("" for none). Same name and same or unknown
+  // date is one person; two known, different dates are two people.
+  const seen = new Map<string, Set<string>>();
 
   raw.slice(0, MAX_INPUT_ENTRIES).forEach((entry, index) => {
     let name = "";
@@ -95,26 +113,32 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
       if (!role && suffix[1].trim()) role = suffix[1].trim();
       name = name.slice(0, suffix.index).trim();
     }
-    name = naturalOrder(name).replace(/\s+/g, " ").trim();
+    // Checked before reordering too: "Acme, Inc." must not become "Inc. Acme".
+    const asGiven = name.replace(/\s+/g, " ").trim();
+    name = naturalOrder(asGiven).replace(/\s+/g, " ").trim();
 
     if (name.length < 2) {
       skipped.push({ name, role, reason: "no_name" });
       return;
     }
-    if (markedOrg || hasLegalForm(name)) {
+    if (markedOrg || isClearlyOrganisation(asGiven) || isClearlyOrganisation(name)) {
       skipped.push({ name, role, reason: "organisation" });
       return;
     }
+    const birth = safeBirthDate(dob);
     const key = normaliseKey(name);
-    if (seen.has(key)) {
+    const dates = seen.get(key);
+    const date = birth?.iso ?? "";
+    if (dates && (date === "" || dates.has("") || dates.has(date))) {
       skipped.push({ name, role, reason: "duplicate" });
       return;
     }
-    seen.add(key);
+    if (dates) dates.add(date);
+    else seen.set(key, new Set([date]));
     candidates.push({
       name,
       role,
-      date_of_birth: safeBirthDate(dob),
+      date_of_birth: birth,
       priority: role && PRIORITY_ROLE.test(role) ? 0 : 1,
       index,
     });
@@ -123,7 +147,7 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
   candidates.sort((a, b) => a.priority - b.priority || a.index - b.index);
   const screen = candidates.slice(0, MAX_SCREENED).map(({ name, role, date_of_birth }) => ({ name, role, date_of_birth }));
   for (const c of candidates.slice(MAX_SCREENED)) skipped.push({ name: c.name, role: c.role, reason: "over_limit" });
-  return { screen, skipped };
+  return { screen, skipped, notReadCount: Math.max(0, raw.length - MAX_INPUT_ENTRIES) };
 }
 
 type DilisenseRecord = {
@@ -141,7 +165,7 @@ async function screenOne(officer: OfficerEntry, key: string) {
   if (officer.date_of_birth) params.set("dob", officer.date_of_birth.dilisense);
   const res = await meteredVendorFetch("dilisense", `${DILISENSE_API}?${params}`, {
     headers: { "x-api-key": key },
-    signal: AbortSignal.timeout(15000),
+    signal: AbortSignal.timeout(CALL_TIMEOUT_MS),
   });
   if (!res.ok) {
     const status = res.status;
@@ -150,7 +174,7 @@ async function screenOne(officer: OfficerEntry, key: string) {
     }
     throw new Error(`Dilisense screening API unavailable: HTTP ${status}`);
   }
-  const data = (await res.json()) as { found_records?: DilisenseRecord[] };
+  const data = await readJsonWithLimit<{ found_records?: DilisenseRecord[] }>(res);
   if (!Array.isArray(data.found_records)) {
     throw new Error("Dilisense screening API unavailable: answer had no found_records list");
   }
@@ -174,16 +198,18 @@ async function screenOne(officer: OfficerEntry, key: string) {
 }
 
 registerCapability("officer-pep-screen", async (input: CapabilityInput) => {
-  const raw = input.officers ?? input.legal_representatives ?? input.directors;
-  if (!Array.isArray(raw) || raw.length === 0) {
+  const raw = [input.officers, input.legal_representatives, input.directors].find(
+    (v): v is unknown[] => Array.isArray(v) && v.length > 0,
+  );
+  if (!raw) {
     throw inputRefusal(
       "'officers' is required: a list of the company's officers.",
       "officers",
-      "Send 'officers' as a list of names, or of objects with 'name' (and optionally 'role', 'type' and 'date_of_birth' as YYYY-MM-DD).",
+      "Send 'officers' as a list of names, or of objects with a name (and optionally a role, a type and a date of birth as YYYY-MM-DD).",
     );
   }
 
-  const { screen, skipped } = selectOfficers(raw);
+  const { screen, skipped, notReadCount } = selectOfficers(raw);
   const country = typeof input.country === "string" && input.country.trim() ? input.country.trim().toUpperCase() : null;
 
   if (screen.length === 0) {
@@ -200,17 +226,23 @@ registerCapability("officer-pep-screen", async (input: CapabilityInput) => {
   }
 
   try {
-    // One at a time: the vendor counts calls against a monthly quota and the
-    // list is at most MAX_SCREENED long.
-    const results = [];
-    for (const officer of screen) results.push(await screenOne(officer, key));
+    // In parallel, as sanctions-check does: at most MAX_SCREENED calls, so the
+    // whole screen stays inside the sync execution window. Quota use is the
+    // same either way, and any one failure still fails the call.
+    const results = await Promise.all(screen.map((officer) => screenOne(officer, key)));
     const pepOfficers = results.filter((r) => r.is_pep).map((r) => r.name);
+    // People left unscreened: over the limit, or past the entries read.
+    // Organisations, duplicates and empty names are not people left out.
+    const unscreenedPeople = skipped.filter((s) => s.reason === "over_limit").length + notReadCount;
     return {
       output: {
         any_pep: pepOfficers.length > 0,
+        all_people_screened: unscreenedPeople === 0,
+        unscreened_count: unscreenedPeople,
         pep_officers: pepOfficers,
         screened_count: results.length,
         officers_received: raw.length,
+        not_read_count: notReadCount,
         screen_limit: MAX_SCREENED,
         skipped_count: skipped.length,
         skipped,

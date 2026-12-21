@@ -7,7 +7,7 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { getExecutor } from "./index.js";
-import { MAX_SCREENED, selectOfficers } from "./officer-pep-screen.js";
+import { MAX_INPUT_ENTRIES, MAX_SCREENED, selectOfficers } from "./officer-pep-screen.js";
 
 const savedKey = process.env.DILISENSE_API_KEY;
 
@@ -110,6 +110,41 @@ describe("selectOfficers: who on the list is screened", () => {
     ]);
   });
 
+  it("recognises a comma-separated company name before reordering it", () => {
+    const { screen, skipped } = selectOfficers(["Acme, Inc.", "Example Holdings, Ltd", "Ola Nordmann"]);
+    expect(screen.map((o) => o.name)).toEqual(["Ola Nordmann"]);
+    expect(skipped.map((s) => s.reason)).toEqual(["organisation", "organisation"]);
+  });
+
+  it("screens a person whose surname is also a short legal form", () => {
+    const { screen } = selectOfficers(["Nguyen Van SA (Director)", "Lee Min AS"]);
+    expect(screen.map((o) => o.name)).toEqual(["Nguyen Van SA", "Lee Min AS"]);
+  });
+
+  it("puts managing directors first in the Nordic, Baltic, Central European and Greek role names", () => {
+    for (const role of ["Direktør", "Verkställande direktör", "juhatuse liige", "jednatel", "Prezes zarządu", "toimitusjohtaja", "Amministratore unico", "Bestuurder", "Μέλος Δ.Σ."]) {
+      const list = [...Array.from({ length: 5 }, (_, i) => `Auditor Person${i} (Revisor)`), `Real Boss (${role})`];
+      expect(selectOfficers(list).screen[0].name, role).toBe("Real Boss");
+    }
+  });
+
+  it("keeps two people of the same name with different known birth dates", () => {
+    const { screen, skipped } = selectOfficers([
+      { name: "Kari Nordmann", date_of_birth: "1970-01-31" },
+      { name: "Kari Nordmann", date_of_birth: "1985-06-02" },
+      { name: "Kari Nordmann" },
+    ]);
+    expect(screen).toHaveLength(2);
+    expect(skipped.map((s) => s.reason)).toEqual(["duplicate"]);
+  });
+
+  it("counts entries past the read limit instead of dropping them silently", () => {
+    const list = [...Array.from({ length: MAX_INPUT_ENTRIES }, (_, i) => `Secretary Person${i} (Secretary)`), "Real Boss (Director)"];
+    const { notReadCount, skipped } = selectOfficers(list);
+    expect(notReadCount).toBe(1);
+    expect(skipped.filter((s) => s.reason === "over_limit")).toHaveLength(MAX_INPUT_ENTRIES - MAX_SCREENED);
+  });
+
   it("screens without a registry date of birth it cannot read, rather than refusing", () => {
     const { screen } = selectOfficers([{ name: "Kari Nordmann", date_of_birth: "31.01.1970" }]);
     expect(screen[0].date_of_birth).toBeNull();
@@ -140,6 +175,16 @@ describe("officer-pep-screen executor", () => {
     expect(out.country_filter).toBe("NO");
     expect(out.country_filter_applied).toBe(false);
     expect(out.results[0].matches[0]).toMatchObject({ classification: "member_of_parliament", positions: ["MP"] });
+    expect(out.all_people_screened).toBe(true);
+    expect(out.unscreened_count).toBe(0);
+  });
+
+  it("says a screen with people left out is not complete, even with no match", async () => {
+    stubDilisense();
+    const out = (await run({ officers: Array.from({ length: 7 }, (_, i) => `Board Member${i} (Board member)`) })).output as Record<string, any>;
+    expect(out.any_pep).toBe(false);
+    expect(out.all_people_screened).toBe(false);
+    expect(out.unscreened_count).toBe(2);
   });
 
   it("never calls the vendor more than the limit, however long the list", async () => {
@@ -172,6 +217,7 @@ describe("officer-pep-screen executor", () => {
     stubDilisense();
     await run({ legal_representatives: [{ type: "person", name: "Ola Nordmann" }] });
     await run({ directors: ["Jean Dupont (Président)"] });
-    expect(screened.map((s) => s.name)).toEqual(["Ola Nordmann", "Jean Dupont"]);
+    await run({ officers: [], legal_representatives: [{ type: "person", name: "Kari Nordmann" }] });
+    expect(screened.map((s) => s.name)).toEqual(["Ola Nordmann", "Jean Dupont", "Kari Nordmann"]);
   });
 });

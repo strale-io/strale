@@ -5,6 +5,7 @@ category: compliance
 cost_class: paid_prepaid
 quota_window: none
 price_cents: 25
+avg_latency_ms: 2500
 is_free_tier: false
 input_schema:
   type: object
@@ -37,9 +38,12 @@ output_schema:
   type: object
   example:
     any_pep: false
+    all_people_screened: true
+    unscreened_count: 0
     pep_officers: []
     screened_count: 2
     officers_received: 3
+    not_read_count: 0
     screen_limit: 5
     skipped_count: 1
     skipped:
@@ -70,6 +74,7 @@ output_schema:
         - "EU C/2023/724 — public functions defining PEPs in each Member State"
         - "Politicians"
         - "Relatives and close associates (RCAs)"
+      freshness_note: "Dilisense states PEP coverage of 230+ geopolitical territories in 12 categories, updated once a day by default and more often for highly important PEPs, and describes EU PEPs by the C/2023/724 public-function lists. Per-list timestamps are not exposed by the screening API."
       source_catalog_url: "https://dilisense.com/en/sources/politically-exposed-persons-list"
       version: null
       last_updated_at: null
@@ -78,6 +83,14 @@ output_schema:
   properties:
     any_pep:
       type: boolean
+      description: "True when at least one screened officer has a potential PEP match. False is not clearance when all_people_screened is false."
+    all_people_screened:
+      type: boolean
+      description: "False when people on the list were left unscreened (over the 5-person limit, or past the entries read)."
+    unscreened_count:
+      type: integer
+    not_read_count:
+      type: integer
     pep_officers:
       type: array
     screened_count:
@@ -129,6 +142,25 @@ output_schema:
             type: boolean
           matches:
             type: array
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                entity_id:
+                  type: string
+                classification:
+                  type:
+                    - string
+                    - "null"
+                positions:
+                  type: array
+                countries:
+                  type: array
+                last_updated_at:
+                  type:
+                    - string
+                    - "null"
     country_filter:
       type:
         - string
@@ -180,6 +212,9 @@ test_fixtures:
       - "EXEMPLE PREMIER DIRIGEANT (Administrateur)"
 output_field_reliability:
   any_pep: guaranteed
+  all_people_screened: guaranteed
+  unscreened_count: guaranteed
+  not_read_count: guaranteed
   pep_officers: guaranteed
   screened_count: guaranteed
   officers_received: guaranteed
@@ -196,16 +231,18 @@ limitations:
   - title: At most 5 officers are screened
     text: >-
       The first 5 people on the list are screened, with directors, board members and managers taken
-      before other roles. Everyone left out is listed in skipped with the reason over_limit. Screen
-      them one by one with pep-check when every officer must be covered.
+      before other roles. Everyone left out is listed in skipped with the reason over_limit, and
+      all_people_screened is then false. Only the first 500 entries of a list are read; any beyond are
+      counted in not_read_count. Screen the rest one by one with pep-check when every officer must be covered.
     category: coverage
     severity: warning
     workaround: Call pep-check for each officer listed in skipped.
   - title: Organisations are recognised by registry type or legal form
     text: >-
       An entry is treated as an organisation, and not screened, when the registry marks it as one or
-      its name ends in a legal form such as Ltd, GmbH or AB. A company named without a legal form is
-      screened as if it were a person, and a person whose surname looks like a legal form may be left out.
+      its name ends in a legal form that is never a surname, such as Ltd, GmbH or Oyj. Short forms that
+      are also surnames (SA, AS, AG and the like) do not exclude a name, so a company named that way, or
+      without any legal form, is screened as if it were a person and uses one of the 5 places.
     category: accuracy
     severity: info
     workaround: Check the skipped list, and screen any person in it with pep-check.
