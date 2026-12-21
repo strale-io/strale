@@ -15,7 +15,7 @@ Intent: audit item 3, part two, PR B — add officer-pep-screen to the seven KYB
 - A skipped officer step (registry lists nobody) is counted as a failed check by the algorithmic fallback narrative, as every skipped step already is (domain checks without a domain, for example).
 
 ## Evidence
-- Receipts: archive/receipts/2026-12-21-test-run-kyb-officer-pep-wiring.json (block 0162 against Postgres 17, executor skip, fallback narrative, startup-migrations pins).
+- Receipts: archive/receipts/2026-12-21-test-run-kyb-officer-pep-wiring.json (first pass) and archive/receipts/2026-12-21-test-run-kyb-officer-pep-listing.json (after review, 263 passed) (block 0162 against Postgres 17, executor skip, fallback narrative, startup-migrations pins).
 - Fail-before: the executor skip test and two of the four narrative tests fail without their fixes; the listing and quarantine tests fail on the block without the listing, and the recovery test fails while the unpark ran only for a servable capability.
 
 ## Next
