@@ -184,7 +184,9 @@ export function recordAiSpend(model: string, usage: Record<string, unknown> | un
     if (dollars === null) {
       // An unpriced model or a response without token counts cannot be costed;
       // say so rather than letting it pass the cap unseen.
-      logWarn("ai-spend-unpriced", `AI spend not counted: no price or usage for model ${model}`);
+      if (usage && typeof usage.input_tokens === "number") {
+        logWarn("ai-spend-unpriced", `AI spend not counted: no price for model ${model}`);
+      }
       return;
     }
     if (dollars <= 0) return;
