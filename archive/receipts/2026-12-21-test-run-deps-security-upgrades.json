@@ -1,0 +1,30 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "059e25b84e3f6f8819a789d66cc69c51d685fd71"
+  },
+  "at": "2026-12-21T13:23:26.463Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/deps-receipt.json"
+  },
+  "summary": {
+    "test_files": 4,
+    "tests_passed": 28,
+    "tests_failed": 0
+  },
+  "topic": "deps-security-upgrades",
+  "raw": {
+    "files": [
+      "image-resize.input-format",
+      "ocr engine.input-format",
+      "internal-auth",
+      "mcp"
+    ],
+    "summary": {
+      "test_files": 4,
+      "passed": true,
+      "note": "image-resize.input-format 3, engine.input-format 2, internal-auth 12, mcp 11 tests passed"
+    }
+  }
+}
