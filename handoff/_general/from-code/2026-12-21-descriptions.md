@@ -11,7 +11,7 @@ Intent: Audit Phase 1, item 1.4 "One truth for descriptions" — make what we te
 - Already fixed on main: sanctions-check price in lib/do/upgrade.ts (#31).
 
 ## Evidence
-See the receipts under archive/receipts/ named `*-test-run-descriptions.json`.
+Test run (11 files, 672 tests, all passing): archive/receipts/2026-12-21-test-run-descriptions.json
 
 ## Not verified
 - Block 0163 SQL was tested through a recording executor, not against a real Postgres.
