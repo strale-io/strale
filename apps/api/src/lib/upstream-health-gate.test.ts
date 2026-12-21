@@ -38,6 +38,9 @@ vi.mock("./dependency-manifest.js", () => ({
   getActiveProviders: (...args: unknown[]) => mockGetActiveProviders(...args),
   getCuratedProviderCapabilities: (providerName: string) =>
     mockGetActiveProviders().find((p: { name: string }) => p.name === providerName)?.capabilities ?? [],
+  // The fixed upstream map has its own test (upstream-map-single-source.test.ts);
+  // here only the browserless wiring is under test.
+  getManifestUpstreamSlugs: () => ({}),
 }));
 
 // Queue of rows returned by successive `.where()` calls against the

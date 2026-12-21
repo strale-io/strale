@@ -148,9 +148,9 @@ describe("sanctions-check", () => {
 
   it("fails, unbilled, when the vendor answers without a record list", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ status: "ok" })));
-    await expect(run({ name: "Rosneft", entity_type: "company" })).rejects.toThrow(/no found_records/);
+    await expect(run({ name: "Rosneft", entity_type: "company" })).rejects.toThrow(/Upstream unavailable: dilisense: .*found_records/);
     vi.stubGlobal("fetch", vi.fn(async () => json({ status: "ok" })));
-    await expect(getExecutor("pep-check")!({ name: "Jane Doe" })).rejects.toThrow(/no found_records/);
+    await expect(getExecutor("pep-check")!({ name: "Jane Doe" })).rejects.toThrow(/Upstream unavailable: dilisense: .*found_records/);
   });
 
   it("reports no birth-date filter when only company records were screened", async () => {

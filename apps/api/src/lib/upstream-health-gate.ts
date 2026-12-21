@@ -19,7 +19,7 @@ import { logError } from "./log.js";
 import { getDb } from "../db/index.js";
 import { capabilities } from "../db/schema.js";
 import { fireAndForget } from "./fire-and-forget.js";
-import { getCuratedProviderCapabilities } from "./dependency-manifest.js";
+import { getCuratedProviderCapabilities, getManifestUpstreamSlugs } from "./dependency-manifest.js";
 
 // ─── Upstream health state ──────────────────────────────────────────────────
 
@@ -46,14 +46,8 @@ const CACHE_TTL_MS = 5 * 60 * 1000;
 let _capabilityUpstreamMap: Map<string, string[]> = new Map();
 let _cacheExpiry = 0;
 
-// Fixed mappings for capabilities that depend on specific APIs (not derivable from capability_type)
-const FIXED_UPSTREAM_SLUGS: Record<string, string[]> = {
-  vies: ["vat-validate", "eori-validate", "vat-format-validate"],
-  dilisense: ["sanctions-check", "pep-check", "officer-pep-screen", "adverse-media-check"],
-  gleif: ["lei-lookup"],
-  brreg: ["norwegian-company-data"],
-  "alchemy-eth": ["ens-resolve", "ens-reverse-lookup"],
-};
+// Fixed mappings come from dependency-manifest.ts (getManifestUpstreamSlugs),
+// the one hand-kept list; event-triggers.ts and interrupt-sender.ts read it too.
 
 /**
  * Capabilities that genuinely require Browserless with no working fallback —
@@ -149,7 +143,7 @@ export async function refreshUpstreamMapping(): Promise<void> {
     }
 
     // Add fixed mappings
-    for (const [upstream, slugs] of Object.entries(FIXED_UPSTREAM_SLUGS)) {
+    for (const [upstream, slugs] of Object.entries(getManifestUpstreamSlugs())) {
       for (const slug of slugs) {
         const existing = newMap.get(slug) ?? [];
         if (!existing.includes(upstream)) existing.push(upstream);

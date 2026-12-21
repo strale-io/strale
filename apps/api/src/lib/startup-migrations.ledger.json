@@ -1387,6 +1387,26 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "8cf3fb4022a234e29e8c819949eb576c6a2e3d1f5380c21b7234328ee7994f27"
+    },
+    {
+      "id": "M106",
+      "function": "runMigration0165_seedVendorAccountsPaidCompanyData",
+      "title": "vendor_accounts rows for four paid vendors",
+      "added": "2026-12-21",
+      "columns_written": [
+        "vendor_accounts.billing_model",
+        "vendor_accounts.currency",
+        "vendor_accounts.display_name",
+        "vendor_accounts.metadata",
+        "vendor_accounts.monitor_mode",
+        "vendor_accounts.payment_method",
+        "vendor_accounts.plan_name",
+        "vendor_accounts.provider_name",
+        "vendor_accounts.status",
+        "vendor_accounts.status_reason",
+        "vendor_accounts.usage_unit"
+      ],
+      "sha256": "e821007787f621eab628fa412bb628d791258479c0efb8313ebf48e4948e139b"
     }
   ],
   "known_overlaps": [
@@ -1998,9 +2018,10 @@
       "column": "vendor_accounts.metadata",
       "blocks": [
         "M040",
-        "M090"
+        "M090",
+        "M106"
       ],
-      "note": "Not a fight (2026-11-06): M040 (block 0111, every boot) writes vendor_accounts only through INSERT ... ON CONFLICT (provider_name) DO NOTHING, so it seeds a missing row and never rewrites an existing one. M090 (block 0147, run once) is a single UPDATE of the serper row guarded on the May pack's expiry 2026-11-08; after it runs the guard no longer matches and M040 cannot touch the row."
+      "note": "Not a fight (2026-11-06): M040 (block 0111, every boot) writes vendor_accounts only through INSERT ... ON CONFLICT (provider_name) DO NOTHING, so it seeds a missing row and never rewrites an existing one. M090 (block 0147, run once) is a single UPDATE of the serper row guarded on the May pack's expiry 2026-11-08; after it runs the guard no longer matches and M040 cannot touch the row. | M106 (block 0165) only inserts four new provider rows with ON CONFLICT DO NOTHING and never touches rows another block wrote."
     },
     {
       "column": "vendor_accounts.remaining_units",
@@ -2119,6 +2140,86 @@
         "M105"
       ],
       "note": "M104 (0161, 2026-12-21, audit item 3) takes pep-check's 5 cents off only kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, once (run policy once), guarded on each exact old description. M105 (0162, 2026-12-21, audit item 3) writes only the kyb-complete bundles, every boot, each write guarded on the substring \"sanctions screening, PEP screening, adverse\" that the same run replaces, so it writes each bundle at most once and a re-run cannot repeat or undo itself. It adds officer-pep-screen's 25 cents only to kyb-complete-no, -uk, -at, -es, -de, -fr and -gr, in the run that inserts that step. The slugs are disjoint, so they cannot fight."
+    },
+    {
+      "column": "vendor_accounts.status",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.status_reason",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.usage_unit",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.billing_model",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.currency",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.display_name",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.monitor_mode",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.payment_method",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.plan_name",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
+    },
+    {
+      "column": "vendor_accounts.provider_name",
+      "blocks": [
+        "M040",
+        "M106"
+      ],
+      "note": "Block 0165 only INSERTs four new provider rows (cobalt, einsearch, sec-api, openapi) with ON CONFLICT (provider_name) DO NOTHING. Block 0111 (M040) inserts a disjoint set of providers (openregister, browserless, serper, dilisense, anthropic, cdp, esortcode). Neither updates the other's rows, so they cannot fight each other on boot."
     }
   ]
 }

@@ -1,5 +1,15 @@
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { z } from "zod";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { reportVendorKeyRefusal } from "../lib/vendor-control-tower.js";
+
+// Cobalt answers with a list of matches or one match object; `results`, when
+// present, must be a list. Field names inside a match are read defensively.
+const cobaltAnswerSchema = z.union([
+  z.array(z.unknown()),
+  z.object({ results: z.array(z.unknown()).nullish() }).passthrough(),
+]);
 
 /**
  * US company registry lookup via Cobalt Intelligence (50-state Secretary
@@ -63,6 +73,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
   });
 
   if (res.status === 401 || res.status === 403) {
+    await reportVendorKeyRefusal("cobalt", res.status);
     throw new Error(`Cobalt rejected the API key (HTTP ${res.status}). Verify COBALT_API_KEY.`);
   }
   if (res.status === 404) {
@@ -90,7 +101,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     throw new Error(`Cobalt returned HTTP ${res.status}: ${body.slice(0, 200)}`);
   }
 
-  const data = (await res.json()) as any;
+  const data = (await readVendorAnswer("cobalt", "us-company-data-cobalt", cobaltAnswerSchema, res)) as any;
   // Cobalt typically returns a results array; first match is canonical
   const result = Array.isArray(data) ? data[0] : data.results?.[0] ?? data;
 

@@ -78,3 +78,33 @@ describe("metered free APIs are probed with a call that costs nothing", () => {
     );
   });
 });
+
+/**
+ * Audit item 1.3 (#13): a 404 from a fixed probe path means the probe reached
+ * the wrong place (moved or retired endpoint), so it is not "healthy". These
+ * providers are the ones whose real unauthenticated answer IS a 404, observed
+ * with curl and no credentials on 2026-12-21; each is a known blind spot, not
+ * a statement that 404 is good.
+ */
+describe("a 404 does not count as healthy unless the vendor really answers it", () => {
+  const VENDOR_ANSWERS_404 = new Set([
+    "nta-houjin",    // static root of the register API answers 404
+    "einsearch",     // answers 404 to every unauthenticated path
+    "esortcode",     // answers 404 to an unauthenticated /uk/v1/cop
+  ]);
+
+  it("lists no other provider whose probe accepts 404", () => {
+    const accepting = PROVIDERS.filter((p) => p.healthProbe.healthyStatuses.includes(404)).map((p) => p.name);
+    expect(accepting.filter((n) => !VENDOR_ANSWERS_404.has(n))).toEqual([]);
+  });
+
+  it.each(["dilisense", "cobalt-intelligence", "sec-api-io", "browserless"])("%s probe rejects 404", (name) => {
+    expect(PROVIDERS.find((p) => p.name === name)?.healthProbe.healthyStatuses).not.toContain(404);
+  });
+
+  it("keeps 401 as proof of reachability for skipAuth probes (Principle A)", () => {
+    const dilisense = PROVIDERS.find((p) => p.name === "dilisense")!;
+    expect(dilisense.healthProbe.skipAuth).toBe(true);
+    expect(dilisense.healthProbe.healthyStatuses).toContain(401);
+  });
+});

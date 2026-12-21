@@ -2,6 +2,8 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { logError } from "../lib/log.js";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { dilisenseScreeningSchema } from "./lib/dilisense-answer.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
 import { MAX_LISTED_MATCHES, parseBirthDate } from "./lib/screening-input.js";
 
@@ -50,22 +52,9 @@ registerCapability("pep-check", async (input: CapabilityInput) => {
       throw new Error(`Dilisense screening API unavailable: HTTP ${status}`);
     }
 
-    const data = (await res.json()) as {
-      found_records?: Array<{
-        name: string;
-        source_type: string;
-        source_id: string;
-        pep_type?: string;
-        positions?: string[];
-        citizenship?: string[];
-        last_updated?: string;
-      }>;
-    };
-
-    // A 200 without a record list is not a clean screen: fail, unbilled.
-    if (!Array.isArray(data.found_records)) {
-      throw new Error("Dilisense screening API unavailable: answer had no found_records list");
-    }
+    // The answer is checked before it is read: a changed format fails the call,
+    // unbilled and alerted, rather than reading as a clean screen.
+    const data = await readVendorAnswer("dilisense", "pep-check", dilisenseScreeningSchema, res);
     const pepRecords = data.found_records.filter((r) => r.source_type === "PEP");
     return {
       output: {

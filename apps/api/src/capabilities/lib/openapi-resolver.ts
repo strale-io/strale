@@ -28,6 +28,7 @@
 
 import { assertPaidCallAllowed } from "../../lib/paid-call-guard.js";
 import { log } from "../../lib/log.js";
+import { reportVendorKeyRefusal } from "../../lib/vendor-control-tower.js";
 
 export type OpenapiProduct =
   | "ww-top"
@@ -90,6 +91,7 @@ async function issueToken(scope: string): Promise<string> {
     signal: AbortSignal.timeout(10_000),
   });
   if (!r.ok) {
+    await reportVendorKeyRefusal("openapi", r.status);
     const body = await r.text().catch(() => "");
     throw new Error(
       `Openapi token endpoint returned HTTP ${r.status}: ${body.slice(0, 200)}`,
@@ -705,6 +707,7 @@ export async function executeOpenapiCapability(
         );
       }
 
+      if (r.status === 401 && attempt > 1) await reportVendorKeyRefusal("openapi", r.status);
       if (r.status === 401 && attempt === 1) {
         tokenCache.delete(product.scope);
         log.info(

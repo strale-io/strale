@@ -241,7 +241,7 @@ describe("officer-pep-screen executor", () => {
 
   it("fails on an answer without a record list instead of reporting no match", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json({ total_hits: 0 })));
-    await expect(run({ officers: ["Ola Nordmann"] })).rejects.toThrow(/no found_records list/);
+    await expect(run({ officers: ["Ola Nordmann"] })).rejects.toThrow(/Upstream unavailable: dilisense: .*found_records/);
   });
 
   it("accepts the bundle field names legal_representatives and directors", async () => {

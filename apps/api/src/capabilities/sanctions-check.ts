@@ -2,6 +2,8 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import { logError } from "../lib/log.js";
+import { readVendorAnswer } from "../lib/vendor-answer-shape.js";
+import { dilisenseScreeningSchema } from "./lib/dilisense-answer.js";
 import { DILISENSE_SANCTIONS_LISTS_QUERIED } from "./lib/dilisense-sources.js";
 import { MAX_LISTED_MATCHES, parseBirthDate, screenAs, type ScreenAs } from "./lib/screening-input.js";
 
@@ -20,8 +22,8 @@ type DilisenseRecord = {
   name: string;
   source_id: string;
   source_type: string;
-  sanction_details?: string[];
-  citizenship?: string[];
+  sanction_details?: string[] | null;
+  citizenship?: string[] | null;
   last_updated?: string;
 };
 
@@ -59,12 +61,10 @@ registerCapability("sanctions-check", async (input: CapabilityInput) => {
       }
       throw new Error(`Dilisense screening API unavailable: HTTP ${status}`);
     }
-    const data = (await res.json()) as { found_records?: unknown };
-    // A 200 without a record list is not a clean screen: fail, unbilled.
-    if (!Array.isArray(data.found_records)) {
-      throw new Error("Dilisense screening API unavailable: answer had no found_records list");
-    }
-    return (data.found_records as DilisenseRecord[]).filter((r) => r.source_type === "SANCTION");
+    // The answer is checked before it is read: a changed format fails the call,
+    // unbilled and alerted, rather than reading as a clean screen.
+    const data = await readVendorAnswer("dilisense", "sanctions-check", dilisenseScreeningSchema, res);
+    return data.found_records.filter((r) => r.source_type === "SANCTION") as DilisenseRecord[];
   }
 
   try {

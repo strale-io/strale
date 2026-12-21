@@ -128,9 +128,12 @@ export const PROVIDERS: DependencyProvider[] = [
     healthProbe: {
       // Reachability only; rendering a synthetic page consumes account units.
       // Authenticated allowance/health comes from the zero-cost account API.
+      // 404 is deliberately not healthy: a cloud account answers an
+      // unauthenticated GET / with 401 (checked 2026-12-21), so a 404 means the
+      // probe reached the wrong place.
       path: "/",
       method: "GET",
-      healthyStatuses: [200, 401, 403, 404],
+      healthyStatuses: [200, 401, 403],
       timeoutMs: 5000,
       skipAuth: true,
     },
@@ -260,7 +263,10 @@ export const PROVIDERS: DependencyProvider[] = [
       // consuming API quota. skipAuth omits the x-api-key header.
       path: "/v1/checkIndividual?names=connectivity_probe",
       method: "GET",
-      healthyStatuses: [200, 400, 401, 404],
+      // Dilisense answers this unauthenticated GET with 401 (checked
+      // 2026-12-21). 400 and 404 are not accepted: they would mean the path
+      // moved or the answer changed, which should surface as unhealthy.
+      healthyStatuses: [200, 401],
       timeoutMs: 5000,
       skipAuth: true,
     },
@@ -339,7 +345,8 @@ export const PROVIDERS: DependencyProvider[] = [
     authType: "api-key-header",
     envVar: "COBALT_API_KEY",
     authHeader: "x-api-key",
-    healthProbe: { path: "/v1/search", method: "GET", healthyStatuses: [400, 401, 403, 404], timeoutMs: 5000, skipAuth: true },
+    // Cobalt answers an unauthenticated GET here with 403 (checked 2026-12-21); 404 would mean the path moved.
+    healthProbe: { path: "/v1/search", method: "GET", healthyStatuses: [400, 401, 403], timeoutMs: 5000, skipAuth: true },
     capabilities: ["us-company-data-cobalt"],
     tier: "paid",
   },
@@ -366,7 +373,7 @@ export const PROVIDERS: DependencyProvider[] = [
     // sec-api.io answers an unauthenticated GET / with 200 (checked
     // 2026-09-11). Without 200 here the probe logged "Unexpected HTTP 200" and
     // raised "sec-api-io is not responding" every hour against a live service.
-    healthProbe: { path: "/", method: "GET", healthyStatuses: [200, 400, 401, 403, 404], timeoutMs: 5000, skipAuth: true },
+    healthProbe: { path: "/", method: "GET", healthyStatuses: [200, 401, 403], timeoutMs: 5000, skipAuth: true },
     capabilities: ["us-sec-filings-extended"],
     tier: "paid",
   },
@@ -787,6 +794,7 @@ export const PROVIDERS: DependencyProvider[] = [
     capabilities: [
       "ens-resolve", "ens-reverse-lookup",
       "gas-price-check", "wallet-balance-lookup", "wallet-transactions-lookup", "wallet-age-check",
+      "contract-verify-check",
     ],
     tier: "free",
   },
@@ -874,4 +882,32 @@ export function hasMissingRequiredCredential(slug: string): boolean {
  */
 export function getCuratedProviderCapabilities(providerName: string): string[] {
   return getActiveProviders().find((p) => p.name === providerName)?.capabilities ?? [];
+}
+
+/**
+ * Upstreams whose dependent capabilities are listed by hand in this manifest
+ * and nowhere else. Browserless and Anthropic are not here: their dependents
+ * come from the database (see upstream-health-gate.ts).
+ */
+export const MANIFEST_GATED_UPSTREAMS = ["vies", "dilisense", "gleif", "brreg", "alchemy-eth"] as const;
+
+/**
+ * Upstream name to the capabilities a failing probe of it should hold back.
+ * The one source for the test runner's gate, the event triggers and the
+ * outage email's "affected" list, which each used to carry their own copy
+ * (and had drifted: VIES was gated for the algorithmic vat-format-validate and
+ * for eori-validate, which calls a different EC service; the Alchemy list
+ * stopped at the two ENS tools).
+ *
+ * A provider's `fallbackCapabilities` are included: they degrade rather than
+ * fail, but their tests still read a dead primary as noise.
+ */
+export function getManifestUpstreamSlugs(): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  for (const name of MANIFEST_GATED_UPSTREAMS) {
+    const provider = getActiveProviders().find((p) => p.name === name);
+    if (!provider) continue;
+    out[name] = [...new Set([...provider.capabilities, ...(provider.fallbackCapabilities ?? [])])];
+  }
+  return out;
 }

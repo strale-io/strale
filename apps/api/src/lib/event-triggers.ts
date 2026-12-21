@@ -22,6 +22,7 @@ import {
   getBrowserlessDependentSlugs,
 } from "./upstream-health-gate.js";
 import { log, logError } from "./log.js";
+import { getManifestUpstreamSlugs } from "./dependency-manifest.js";
 
 // ─── Rate limiter ────────────────────────────────────────────────────────────
 
@@ -81,13 +82,8 @@ async function getDependencyCapabilities(dependencyName: string): Promise<string
       .where(and(eq(capabilities.capabilityType, "ai_assisted"), eq(capabilities.isActive, true)));
     slugs = rows.map((r) => r.slug);
   } else {
-    // Fixed mappings for specific APIs (small lists, safe to hardcode)
-    const FIXED: Record<string, string[]> = {
-      vies: ["vat-validate", "eori-validate", "vat-format-validate"],
-      dilisense: ["sanctions-check", "pep-check", "officer-pep-screen", "adverse-media-check"],
-      gleif: ["lei-lookup"],
-      brreg: ["norwegian-company-data"],
-    };
+    // Fixed mappings come from dependency-manifest.ts, the one hand-kept list.
+    const FIXED = getManifestUpstreamSlugs();
     slugs = FIXED[dependencyName] ?? [];
   }
 
