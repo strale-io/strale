@@ -26,6 +26,11 @@ input_schema:
       type: object
     expected_status:
       type: integer
+    timeout:
+      type: integer
+      minimum: 100
+      maximum: 30000
+      description: Optional. Request timeout in milliseconds, 100 to 30000. Defaults to 10000.
 output_schema:
   type: object
   example:

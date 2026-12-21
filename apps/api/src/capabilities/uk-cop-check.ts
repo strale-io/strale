@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { inputRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal, type CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { httpUnavailable } from "../lib/upstream-result.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
@@ -67,15 +67,47 @@ const COP_CODE_TO_STATUS: Record<string, StraleStatus> = {
 };
 
 /**
- * Which caller field a vendor 400 is about, from the vendor's message. The
- * message is only read, never returned. Null when it names none of them.
+ * The input refusal for a vendor 400 about a caller field, from the vendor's
+ * message. The message is only read, never returned. Null when it names none
+ * of them. Each refusal is spelled out literally so its fix text is checked
+ * (actionable-errors-round2.test.ts).
  */
-function vendor400Field(message: string): { input: string; label: string; fix: string } | null {
-  if (/sort ?code/i.test(message)) return { input: "sort_code", label: "a UK sort code", fix: "Send the 6-digit sort code of the payee's bank." };
-  if (/account ?number/i.test(message)) return { input: "account_number", label: "a UK account number", fix: "Send the payee's 8-digit account number." };
-  if (/secondary/i.test(message)) return { input: "secondary_account_id", label: "a secondary account id", fix: "Omit secondary_account_id, or send the building society roll number." };
-  if (/account ?type/i.test(message)) return { input: "account_type", label: "an account type", fix: "Send account_type as PERSONAL or BUSINESS." };
-  if (/name/i.test(message)) return { input: "account_holder_name", label: "a payee name", fix: "Send the payee's name as registered with their bank." };
+function vendor400Refusal(message: string): CapabilityRefusalError | null {
+  if (/sort ?code/i.test(message)) {
+    return inputRefusal(
+      "'sort_code' must be a value eSortcode accepts for a UK sort code.",
+      "sort_code",
+      "Send 'sort_code' as the 6-digit sort code of the payee's bank.",
+    );
+  }
+  if (/account ?number/i.test(message)) {
+    return inputRefusal(
+      "'account_number' must be a value eSortcode accepts for a UK account number.",
+      "account_number",
+      "Send 'account_number' as the payee's 8-digit account number.",
+    );
+  }
+  if (/secondary/i.test(message)) {
+    return inputRefusal(
+      "'secondary_account_id' must be a value eSortcode accepts for a secondary account id.",
+      "secondary_account_id",
+      "Send 'secondary_account_id' as the building society roll number, or omit it.",
+    );
+  }
+  if (/account ?type/i.test(message)) {
+    return inputRefusal(
+      "'account_type' must be a value eSortcode accepts for an account type.",
+      "account_type",
+      "Send 'account_type' as PERSONAL or BUSINESS.",
+    );
+  }
+  if (/name/i.test(message)) {
+    return inputRefusal(
+      "'account_holder_name' must be a value eSortcode accepts for a payee name.",
+      "account_holder_name",
+      "Send 'account_holder_name' as the payee's name as registered with their bank.",
+    );
+  }
   return null;
 }
 
@@ -159,14 +191,8 @@ registerCapability("uk-cop-check", async (input: CapabilityInput) => {
     // field the caller supplied it is a structured input error; any other 400
     // is the request we built, so it is an unbilled upstream error.
     const body = (await res.json().catch(() => ({}))) as { message?: string };
-    const field = vendor400Field(body.message ?? "");
-    if (field) {
-      throw inputRefusal(
-        `'${field.input}' must be a value eSortcode accepts for ${field.label}.`,
-        field.input,
-        field.fix,
-      );
-    }
+    const refusal = vendor400Refusal(body.message ?? "");
+    if (refusal) throw refusal;
     throw httpUnavailable("eSortcode CoP", 400);
   }
   if (!res.ok) {

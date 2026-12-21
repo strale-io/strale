@@ -23,7 +23,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
     throw inputRefusal(
       "'timeout' must be a number of milliseconds between 100 and 30000.",
       "timeout",
-      "Send timeout as milliseconds between 100 and 30000, or omit it for 10000.",
+      "Send 'timeout' as milliseconds between 100 and 30000, or omit it for 10000.",
     );
   }
   const timeout = timeoutRaw;
