@@ -146,18 +146,23 @@ describe("sendAlert with bus delivery", () => {
     expect(sendMock).not.toHaveBeenCalled();
   });
 
-  it("sends the email without waiting for a bus call that hangs", async () => {
-    Object.assign(process.env, FAKE_ENV, { ALERT_ALLOW_IN_TEST: "true", RESEND_API_KEY: "re_test_key" });
-    const hanging = vi.fn(() => new Promise<Response>(() => {}));
-    vi.stubGlobal("fetch", hanging);
-    sendMock.mockResolvedValueOnce({ data: { id: "email_1" }, error: null });
-    const { alerting } = await freshModules();
+  it("falls back to the email when a bus call hangs past its deadline", async () => {
+    vi.useFakeTimers();
+    try {
+      Object.assign(process.env, FAKE_ENV, { ALERT_ALLOW_IN_TEST: "true", RESEND_API_KEY: "re_test_key" });
+      const hanging = vi.fn(() => new Promise<Response>(() => {}));
+      vi.stubGlobal("fetch", hanging);
+      sendMock.mockResolvedValueOnce({ data: { id: "email_1" }, error: null });
+      const { alerting, bus } = await freshModules();
 
-    const started = Date.now();
-    await expect(alerting.sendAlert({ subject: "s", body: "b", severity: "critical" })).resolves.toBe(true);
-    expect(Date.now() - started).toBeLessThan(1_000);
-    expect(sendMock).toHaveBeenCalledTimes(1);
-    expect(hanging).toHaveBeenCalled(); // the bus was attempted, not skipped
+      const pending = alerting.sendAlert({ subject: "s", body: "b", severity: "critical" });
+      await vi.advanceTimersByTimeAsync(bus.BUS_DEADLINE_MS + 10);
+      await expect(pending).resolves.toBe(true);
+      expect(sendMock).toHaveBeenCalledTimes(1);
+      expect(hanging).toHaveBeenCalled(); // the bus was attempted, not skipped
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("sends the email when the bus call fails", async () => {

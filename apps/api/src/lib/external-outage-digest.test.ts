@@ -146,7 +146,31 @@ describe("sendExternalOutageDigest", () => {
     expect(healthEvents[0]).toMatchObject({ eventType: "external_outage_digest", details: { sent: false } });
   });
 
-  it("sends one email covering every source that went down", async () => {
+  it("bus-first with no morning-email recipient: keeps its own email so the outages are not dropped", async () => {
+    delete process.env.HEALTH_DIGEST_EMAIL;
+    probeRows = [
+      { dependency: "vies", created_at: min(5).toISOString(), healthy: false },
+      { dependency: "vies", created_at: min(6).toISOString(), healthy: false },
+    ];
+    const result = await sendExternalOutageDigest(END);
+    expect(result.sent).toBe(true);
+    expect(sentEmails).toHaveLength(1);
+  });
+
+  it("bus-first (default): records the run but sends no separate email; the morning summary carries it", async () => {
+    process.env.HEALTH_DIGEST_EMAIL = "x@example.test";
+    probeRows = [
+      { dependency: "vies", created_at: min(5).toISOString(), healthy: false },
+      { dependency: "vies", created_at: min(6).toISOString(), healthy: false },
+    ];
+    const result = await sendExternalOutageDigest(END);
+    expect(result).toMatchObject({ sent: false, reason: "merged_into_morning_summary" });
+    expect(sentEmails).toHaveLength(0);
+    expect(healthEvents[0]).toMatchObject({ eventType: "external_outage_digest", details: { sent: false, reason: "merged_into_morning_summary" } });
+  });
+
+  it("ALERT_EMAIL_MODE=all: sends one email covering every source that went down", async () => {
+    process.env.ALERT_EMAIL_MODE = "all";
     probeRows = [
       { dependency: "vies", created_at: min(5).toISOString(), healthy: false },
       { dependency: "vies", created_at: min(6).toISOString(), healthy: false },
@@ -160,6 +184,7 @@ describe("sendExternalOutageDigest", () => {
     expect(sentEmails[0].html).toContain("VIES");
     expect(sentEmails[0].html).toContain("NVD");
     expect(healthEvents[0]).toMatchObject({ eventType: "external_outage_digest", details: { sent: true } });
+    delete process.env.ALERT_EMAIL_MODE;
   });
 
   it("previews without sending", async () => {

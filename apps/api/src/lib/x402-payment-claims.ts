@@ -140,3 +140,20 @@ export function x402PaymentBoundElsewhere(
 ): boolean {
   return (row.capabilityId ?? null) !== work.capabilityId || (row.solutionSlug ?? null) !== work.solutionSlug;
 }
+
+/**
+ * The reconciler learned from the chain that this payment's authorization
+ * expired unspent, so nothing was charged. Finalize the pre-execution claim
+ * the way `releaseX402Claim(executionStarted=true)` does: failed, hash slot
+ * freed, still auditable. Returns how many claim rows were closed (0 or 1).
+ */
+export async function finalizeExpiredX402Claim(tx: WalletTx, paymentHash: string): Promise<number> {
+  const rows = await tx.update(transactions).set({
+    x402PaymentHash: null, status: "failed", complianceHashState: "pending",
+    error: "Payment authorization expired unspent (verified on-chain); nothing was charged",
+    completedAt: new Date(),
+  }).where(and(eq(transactions.x402PaymentHash, paymentHash),
+    eq(transactions.status, "executing"), isNull(transactions.x402SettlementId)))
+    .returning({ id: transactions.id });
+  return rows.length;
+}

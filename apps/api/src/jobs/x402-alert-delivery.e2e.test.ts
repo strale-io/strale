@@ -116,7 +116,7 @@ describe("x402 volume watch, end to end to delivery", () => {
     expect(statements.some((s) => s.includes("INSERT INTO health_monitor_events"))).toBe(true);
   });
 
-  it("bus set: the same CRITICAL also lands on channel strale-planning in bus format", async () => {
+  it("bus set: the CRITICAL lands on channel strale-planning in bus format and is NOT emailed", async () => {
     const { fetchImpl, comments } = fakeGithub();
     vi.stubGlobal("fetch", fetchImpl);
     process.env.BUS_GITHUB_TOKEN = "github_pat_fake";
@@ -125,7 +125,7 @@ describe("x402 volume watch, end to end to delivery", () => {
     await watch.checkX402SettlementVolume({ db: fakeDb(BROAD).db });
     await bus.settleBusDeliveries();
 
-    expect(sendMock).toHaveBeenCalledTimes(1);
+    expect(sendMock).not.toHaveBeenCalled(); // bus first: delivered there, no email
     expect(comments).toHaveLength(1);
     const [, sender, text] = BUS_FORMAT.exec(comments[0]) ?? [];
     expect(sender).toBe("strale-alerts");
@@ -133,7 +133,7 @@ describe("x402 volume watch, end to end to delivery", () => {
     expect(text).toContain("X402_CHALLENGE_VERSION=1");
   });
 
-  it("bus set: one buyer pausing is a WARNING on both channels, not a critical", async () => {
+  it("bus set: one buyer pausing is a WARNING on the bus only, not a critical", async () => {
     const { fetchImpl, comments } = fakeGithub();
     vi.stubGlobal("fetch", fetchImpl);
     process.env.BUS_GITHUB_TOKEN = "github_pat_fake";
@@ -143,7 +143,8 @@ describe("x402 volume watch, end to end to delivery", () => {
     await bus.settleBusDeliveries();
 
     expect(verdict.kind).toBe("concentrated");
-    expect(sendMock.mock.calls[0][0].subject).toMatch(/^\[Strale WARNING\] x402 volume down to 30 in 24h .*top buyer \(77% of baseline\)/);
+    expect(sendMock).not.toHaveBeenCalled();
+    expect(comments[0]).toMatch(/\[Strale WARNING\] x402 volume down to 30 in 24h .*top buyer \(77% of baseline\)/);
     expect(comments).toHaveLength(1);
     expect(comments[0]).toMatch(/^From strale-alerts:\n\n\[Strale WARNING\]/);
   });

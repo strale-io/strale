@@ -1,0 +1,38 @@
+schema_version: 1
+program: agent-verticals
+program_status: active
+updated: 2026-12-21
+tracks:
+  - id: T1
+    title: "T1: Screen sectors beyond retail on one scorecard"
+    status: active
+    gate: none
+    depends_on: []
+    owner: session
+    next_action: "One child session screens the sectors listed in PROGRAM.md (and any it finds evidence for) on the PROGRAM.md scorecard and writes docs/research/<date>-agent-verticals-screen.md with a ranked table and a recommended three or four sectors for deep dives. The master reviews and merges it, picks the T2 sectors and tells Petter."
+    resume_file: docs/programs/agent-verticals/PROGRAM.md
+    exit:
+      - "The screen is merged with research:check passing and an independent source spot-check, and the T2 sectors are named in this file."
+    evidence: []
+  - id: T2
+    title: "T2: Deep dives on the chosen sectors"
+    status: queued
+    gate: none
+    depends_on: [T1]
+    owner: session
+    next_action: "One child session per chosen sector, in parallel, each writing docs/research/<date>-agent-verticals-<sector>.md with the agentic-commerce lane structure (answer first, findings, opportunities table, rejected ideas, open questions)."
+    resume_file: docs/programs/agent-verticals/PROGRAM.md
+    exit:
+      - "Every chosen sector's deep dive is merged with research:check passing and an independent source spot-check."
+    evidence: []
+  - id: T3
+    title: "T3: Cross-sector synthesis with the retail shortlist"
+    status: queued
+    gate: none
+    depends_on: [T2]
+    owner: session
+    next_action: "Compares the deep-dive sectors with each other and with the agentic-commerce T2 shortlist on one scorecard; writes docs/research/<date>-agent-verticals-synthesis.md, adds the shortlist to docs/company/IDEAS.md, and sends Petter one batch of what needs him."
+    resume_file: docs/programs/agent-verticals/PROGRAM.md
+    exit:
+      - "The synthesis is merged and the shortlist has been sent to Petter."
+    evidence: []

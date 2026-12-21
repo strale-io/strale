@@ -1550,6 +1550,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0161_dropCompanyNamePepSteps",
       "runMigration0162_kybOfficerPepScreen",
       "runMigration0163_descriptionsOneTruth",
+      "runMigration0164_x402IntentChainCheck",
       "runMigration0166_aiSpendDaily",
     ]);
   });
