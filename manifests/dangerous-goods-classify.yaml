@@ -67,7 +67,7 @@ limitations:
       Reference guidance from a fixed lookup table, not a replacement for the regulations (49 CFR 172.101, ADR, IMDG,
       IATA DGR). It covers a subset of UN numbers, mostly checked against the US Hazardous Materials Table, and
       does not apply mode-specific, quantity or variation rules. Packing groups, limited-quantity eligibility and
-      ERG guide numbers can differ by mode and edition (ERG numbers are not verified against the ERG). Official
+      ERG guide numbers can differ by mode and edition (the ERG guide numbers for UN0012 114, UN0005 112, UN1448 141, UN1050 125, UN2790 153 and UN2789 132 are not taken from the eCFR, which carries no ERG numbers, and have not been checked against an ERG edition). Official
       classification requires certified testing and documentation
     category: accuracy
     severity: warning
