@@ -403,15 +403,26 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
   return summary;
 }
 
+let tickRunning = false;
+
+/** One scheduled tick; skipped when the previous one is still working so slow chain lookups cannot pile up. */
+async function scheduledTick(): Promise<void> {
+  if (tickRunning) return;
+  tickRunning = true;
+  try {
+    await reconcileSettlementsOnce();
+  } catch (err) {
+    logError("settlement-reconcile-tick-failed", err);
+  } finally {
+    tickRunning = false;
+  }
+}
+
 export function startSettlementReconciler(): void {
   setTimeout(() => {
-    void reconcileSettlementsOnce().catch((err) =>
-      logError("settlement-reconcile-tick-failed", err),
-    );
+    void scheduledTick();
     setInterval(() => {
-      void reconcileSettlementsOnce().catch((err) =>
-        logError("settlement-reconcile-tick-failed", err),
-      );
+      void scheduledTick();
     }, TICK_INTERVAL_MS).unref?.();
   }, STARTUP_DELAY_MS).unref?.();
 }
