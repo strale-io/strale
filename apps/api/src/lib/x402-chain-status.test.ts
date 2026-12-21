@@ -1,0 +1,106 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { checkAuthorizationOnChain } from "./x402-chain-status.js";
+
+const PAYER = "0x" + "ab".repeat(20);
+const NONCE = "0x" + "cd".repeat(32);
+const TX = "0x" + "ef".repeat(32);
+const SPENT = "0x" + "0".repeat(63) + "1";
+const UNSPENT = "0x" + "0".repeat(64);
+
+type Handler = (params: unknown[]) => unknown;
+
+/** Fake JSON-RPC node: no network. */
+function fakeNode(handlers: Record<string, Handler>) {
+  const calls: string[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (_url: string, init: { body: string }) => {
+      const { method, params } = JSON.parse(init.body);
+      calls.push(method);
+      const h = handlers[method];
+      if (!h) return new Response(JSON.stringify({ error: { message: "no handler " + method } }));
+      const result = h(params);
+      return new Response(JSON.stringify({ result }));
+    }),
+  );
+  return calls;
+}
+
+const ref = (over: Partial<Parameters<typeof checkAuthorizationOnChain>[0]> = {}) => ({
+  payerAddress: PAYER,
+  nonce: NONCE,
+  validBefore: new Date(Date.now() + 3600_000),
+  openedAt: new Date(Date.now() - 600_000),
+  ...over,
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe("checkAuthorizationOnChain", () => {
+  it("spent + AuthorizationUsed log -> spent with the transaction hash", async () => {
+    fakeNode({
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x64",
+      eth_getLogs: () => [{ transactionHash: TX.toUpperCase().replace("0X", "0x") }],
+    });
+    expect(await checkAuthorizationOnChain(ref())).toEqual({ kind: "spent", settlementId: TX });
+  });
+
+  it("spent but no log found -> spent_unlocated (cancelled looks the same; never money moved)", async () => {
+    fakeNode({ eth_call: () => SPENT, eth_blockNumber: () => "0x64", eth_getLogs: () => [] });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_unlocated");
+  });
+
+  it("unspent and chain clock past validBefore -> expired_unspent", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    fakeNode({
+      eth_call: () => UNSPENT,
+      eth_getBlockByNumber: () => ({ timestamp: "0x" + now.toString(16) }),
+    });
+    const v = await checkAuthorizationOnChain(ref({ validBefore: new Date((now - 3600) * 1000) }));
+    expect(v.kind).toBe("expired_unspent");
+  });
+
+  it("unspent and still valid -> pending", async () => {
+    const now = Math.floor(Date.now() / 1000);
+    fakeNode({
+      eth_call: () => UNSPENT,
+      eth_getBlockByNumber: () => ({ timestamp: "0x" + now.toString(16) }),
+    });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("pending");
+  });
+
+  it("expiry is judged on the chain clock, not ours", async () => {
+    // Our clock says expired; the chain says an hour earlier. Must stay pending.
+    const chainNow = Math.floor(Date.now() / 1000) - 7200;
+    fakeNode({
+      eth_call: () => UNSPENT,
+      eth_getBlockByNumber: () => ({ timestamp: "0x" + chainNow.toString(16) }),
+    });
+    const v = await checkAuthorizationOnChain(ref({ validBefore: new Date(Date.now() - 3600_000) }));
+    expect(v.kind).toBe("pending");
+  });
+
+  it("RPC failure -> unknown, never throws", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("network down"); }));
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("unknown");
+  });
+
+  it("malformed stored authorization -> unknown without any RPC call", async () => {
+    const calls = fakeNode({});
+    const v = await checkAuthorizationOnChain(ref({ nonce: "0x1234" }));
+    expect(v.kind).toBe("unknown");
+    expect(calls).toEqual([]);
+  });
+
+  it("bounds the log search to a fixed number of chunks", async () => {
+    let logCalls = 0;
+    fakeNode({
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x" + (50_000_000).toString(16),
+      eth_getLogs: () => { logCalls += 1; return []; },
+    });
+    await checkAuthorizationOnChain(ref({ openedAt: new Date(Date.now() - 30 * 86400_000) }));
+    expect(logCalls).toBeLessThanOrEqual(3);
+  });
+});

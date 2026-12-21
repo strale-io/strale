@@ -62,6 +62,11 @@ const USDC_CONTRACTS: Record<string, string> = {
 
 const USDC_ADDRESS = USDC_CONTRACTS[NETWORK] ?? USDC_CONTRACTS["base-sepolia"];
 
+/** The network and USDC contract this process settles on. Read-only view for the chain check. */
+export function x402ChainTarget(): { network: string; usdcAddress: string } {
+  return { network: NETWORK, usdcAddress: USDC_ADDRESS };
+}
+
 /** Whether x402 is configured (wallet address set). */
 export function isX402Configured(): boolean {
   return WALLET_ADDRESS.length > 0;
@@ -643,6 +648,30 @@ export function extractPayerAddress(verified: X402VerifiedPayment): string | nul
   const auth = inner?.authorization as Record<string, unknown> | undefined;
   const from = auth?.from;
   return typeof from === "string" && from.startsWith("0x") ? from : null;
+}
+
+/**
+ * What the reconciler needs to ask the chain whether this payment was spent:
+ * payer, nonce and the authorization's expiry. Only a plain EIP-3009 payload
+ * qualifies (the only shape USDC's `authorizationState` can answer for);
+ * anything else returns null and keeps the older "a person checks" path.
+ */
+export function extractChainAuthorization(
+  verified: X402VerifiedPayment,
+): { payerAddress: string; nonce: string; validBefore: Date } | null {
+  const outer = verified?.payload as Record<string, unknown> | undefined;
+  const inner = outer?.payload as Record<string, unknown> | undefined;
+  if (!inner || Object.keys(inner).sort().join(",") !== "authorization,signature") return null;
+  const auth = inner.authorization as Record<string, unknown> | undefined;
+  const from = auth?.from;
+  const nonce = auth?.nonce;
+  const validBefore = auth?.validBefore;
+  if (typeof from !== "string" || !EVM_ADDRESS.test(from)) return null;
+  if (typeof nonce !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(nonce)) return null;
+  if (typeof validBefore !== "string" && typeof validBefore !== "number") return null;
+  const seconds = Number(validBefore);
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 4_102_444_800) return null;
+  return { payerAddress: from.toLowerCase(), nonce: nonce.toLowerCase(), validBefore: new Date(seconds * 1000) };
 }
 
 /**

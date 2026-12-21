@@ -1387,6 +1387,20 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "8cf3fb4022a234e29e8c819949eb576c6a2e3d1f5380c21b7234328ee7994f27"
+    },
+    {
+      "id": "M106",
+      "function": "runMigration0164_x402IntentChainCheck",
+      "title": "X402 Intent Chain Check",
+      "added": "2026-12-21",
+      "columns_written": [
+        "x402_settlement_intents.authorization_nonce",
+        "x402_settlement_intents.authorization_valid_before",
+        "x402_settlement_intents.chain_checks",
+        "x402_settlement_intents.last_chain_check_at",
+        "x402_settlement_intents.payer_address"
+      ],
+      "sha256": "9812dc3e9c46776cee8b1db33b92a8d7dea03b273d25c9d13dddf7d819b250b1"
     }
   ],
   "known_overlaps": [
