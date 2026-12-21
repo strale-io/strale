@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError, httpUnavailable } from "../lib/upstream-result.js";
 
 /**
  * MF ČR — Unreliable VAT payer + published bank accounts lookup.
@@ -167,18 +167,28 @@ registerCapability("cz-unreliable-vat-payer", async (input: CapabilityInput) => 
     throw new Error(`'${raw}' is not a valid Czech DIČ format (expected 'CZ' + 8-10 digits, or bare IČO).`);
   }
 
-  const resp = await fetch(MFCR_SOAP_ENDPOINT, {
-    method: "POST",
-    headers: {
-      "Content-Type": "text/xml; charset=utf-8",
-      SOAPAction: '"http://adis.mfcr.cz/rozhraniCRPDPH/getStatusNespolehlivyPlatceRozsireny"',
-    },
-    body: buildRequest(dic),
-    signal: AbortSignal.timeout(15000),
-  });
+  let resp: Response;
+  try {
+    resp = await fetch(MFCR_SOAP_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Content-Type": "text/xml; charset=utf-8",
+        SOAPAction: '"http://adis.mfcr.cz/rozhraniCRPDPH/getStatusNespolehlivyPlatceRozsireny"',
+      },
+      body: buildRequest(dic),
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (err) {
+    // A bare "fetch failed" is classified unclassified, so it counted against
+    // the tool's correctness floor. A network failure is the upstream's.
+    throw new UpstreamUnavailableError(MFCR_SERVICE, "the register could not be reached (network error); retry shortly.", {
+      cause: err,
+      retryable: true,
+    });
+  }
 
   if (!resp.ok) {
-    throw new Error(`MF ČR unreliable-VAT SOAP returned HTTP ${resp.status}`);
+    throw httpUnavailable(MFCR_SERVICE, resp.status);
   }
 
   const xml = await resp.text();

@@ -1,0 +1,288 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "8c6c17914eeec86526009414432bece8f0b93178"
+  },
+  "at": "2026-12-21T07:43:24.638Z",
+  "inputs": "apps/api/src/capabilities/cz-unreliable-vat-payer.test.ts apps/api/src/lib/known-answer-checks.test.ts",
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 18,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797839003517,
+    "success": true
+  },
+  "topic": "tool-floor-failures",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 18,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797839003517,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer reports an unknown DIČ (NENALEZEN) as not registered",
+            "status": "passed",
+            "title": "reports an unknown DIČ (NENALEZEN) as not registered",
+            "duration": 21.27733599999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer reports a reliable payer with its published account",
+            "status": "passed",
+            "title": "reports a reliable payer with its published account",
+            "duration": 1.2129059999999754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer throws, unbilled, when the reply carries no status",
+            "status": "passed",
+            "title": "throws, unbilled, when the reply carries no status",
+            "duration": 1.73265600000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer throws when an OK reply carries no payer status",
+            "status": "passed",
+            "title": "throws when an OK reply carries no payer status",
+            "duration": 1.7383049999999685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer throws, rather than reporting a reliable payer, when the reliability flag is missing",
+            "status": "passed",
+            "title": "throws, rather than reporting a reliable payer, when the reliability flag is missing",
+            "duration": 0.8508479999999281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer still throws on a non-zero status code",
+            "status": "passed",
+            "title": "still throws on a non-zero status code",
+            "duration": 0.6215679999999111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer reports a network failure as upstream-unavailable, not a bare fetch error",
+            "status": "passed",
+            "title": "reports a network failure as upstream-unavailable, not a bare fetch error",
+            "duration": 1.2035789999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cz-unreliable-vat-payer"
+            ],
+            "fullName": "cz-unreliable-vat-payer reports an HTTP 503 from the register as upstream-unavailable",
+            "status": "passed",
+            "title": "reports an HTTP 503 from the register as upstream-unavailable",
+            "duration": 1.2097170000000688,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839004376,
+        "endTime": 1797839004406.2097,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/cz-unreliable-vat-payer.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "expectedFieldsToChecks"
+            ],
+            "fullName": "expectedFieldsToChecks copies field, operator, value and values, and drops reliability",
+            "status": "passed",
+            "title": "copies field, operator, value and values, and drops reliability",
+            "duration": 2.7527669999999773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "expectedFieldsToChecks"
+            ],
+            "fullName": "expectedFieldsToChecks keeps falsy values — false and 0 are answers, not absences",
+            "status": "passed",
+            "title": "keeps falsy values — false and 0 are answers, not absences",
+            "duration": 0.39757099999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diffChecks"
+            ],
+            "fullName": "diffChecks names the fields a resync stops asserting, and the new ones",
+            "status": "passed",
+            "title": "names the fields a resync stops asserting, and the new ones",
+            "duration": 0.7396640000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diffChecks"
+            ],
+            "fullName": "diffChecks reports a field checked differently as changed, not as a drop",
+            "status": "passed",
+            "title": "reports a field checked differently as changed, not as a drop",
+            "duration": 0.4746780000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "diffChecks"
+            ],
+            "fullName": "diffChecks reads any current shape without throwing",
+            "status": "passed",
+            "title": "reads any current shape without throwing",
+            "duration": 0.7220249999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one mapping, both writers"
+            ],
+            "fullName": "one mapping, both writers src/lib/onboarding-pipeline.ts calls the shared mapping and keeps no private copy",
+            "status": "passed",
+            "title": "src/lib/onboarding-pipeline.ts calls the shared mapping and keeps no private copy",
+            "duration": 1.0082030000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one mapping, both writers"
+            ],
+            "fullName": "one mapping, both writers scripts/sync-known-answer-fixtures.ts calls the shared mapping and keeps no private copy",
+            "status": "passed",
+            "title": "scripts/sync-known-answer-fixtures.ts calls the shared mapping and keeps no private copy",
+            "duration": 0.2983000000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)"
+            ],
+            "fullName": "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21) holds a frozen vendor release stamp to presence, not to its old value",
+            "status": "passed",
+            "title": "holds a frozen vendor release stamp to presence, not to its old value",
+            "duration": 0.6602910000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)"
+            ],
+            "fullName": "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21) does the same for a frozen as_of / accessed_at / updated stamp",
+            "status": "passed",
+            "title": "does the same for a frozen as_of / accessed_at / updated stamp",
+            "duration": 0.5285630000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)"
+            ],
+            "fullName": "runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21) still enforces equals on ordinary fields, plain dates included",
+            "status": "passed",
+            "title": "still enforces equals on ordinary fields, plain dates included",
+            "duration": 0.46171800000001895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839003751,
+        "endTime": 1797839003759.5286,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/known-answer-checks.test.ts"
+      }
+    ]
+  }
+}

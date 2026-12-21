@@ -1,0 +1,408 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "29ca7771185a675ca15950b0095d20303b3b20da"
+  },
+  "at": "2026-12-21T07:49:11.041Z",
+  "inputs": "health-ready, startup-migrations-lock, health-deep, admin-apply-migrations tests",
+  "summary": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 27,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797839283487,
+    "success": true
+  },
+  "topic": "deploy-safety-round2",
+  "raw": {
+    "numTotalTestSuites": 11,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 27,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797839283487,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — auth gate"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — auth gate returns 401 without Authorization header (and does not call runStartupMigrations)",
+            "status": "passed",
+            "title": "returns 401 without Authorization header (and does not call runStartupMigrations)",
+            "duration": 4962.3366590000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — auth gate"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — auth gate returns 401 with wrong admin secret (and does not call runStartupMigrations)",
+            "status": "passed",
+            "title": "returns 401 with wrong admin secret (and does not call runStartupMigrations)",
+            "duration": 2.5065930000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — success path"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — success path delegates to runStartupMigrations exactly once and returns the per-block summary",
+            "status": "passed",
+            "title": "delegates to runStartupMigrations exactly once and returns the per-block summary",
+            "duration": 4.183596999999281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — success path"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — success path response shape is the canonical per-block summary; no inline duplication detectable",
+            "status": "passed",
+            "title": "response shape is the canonical per-block summary; no inline duplication detectable",
+            "duration": 4.059526000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — failure-aborts semantics"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — failure-aborts semantics returns 500 with error message when runStartupMigrations throws (no silent partial success)",
+            "status": "passed",
+            "title": "returns 500 with error message when runStartupMigrations throws (no silent partial success)",
+            "duration": 5.4266469999993205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/internal/tests/admin/apply-migrations — failure-aborts semantics"
+            ],
+            "fullName": "POST /v1/internal/tests/admin/apply-migrations — failure-aborts semantics converts non-Error throws to a string in the response (defensive)",
+            "status": "passed",
+            "title": "converts non-Error throws to a string in the response (defensive)",
+            "duration": 1.0951199999999517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839283843,
+        "endTime": 1797839288823.0952,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/admin-apply-migrations.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /health/deep"
+            ],
+            "fullName": "GET /health/deep returns 200 with write_path=ok when the DB probe succeeds",
+            "status": "passed",
+            "title": "returns 200 with write_path=ok when the DB probe succeeds",
+            "duration": 9.580864999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /health/deep"
+            ],
+            "fullName": "GET /health/deep returns 503 with write_path=failed when the DB probe throws",
+            "status": "passed",
+            "title": "returns 503 with write_path=failed when the DB probe throws",
+            "duration": 1.9463459999997212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /health/deep"
+            ],
+            "fullName": "GET /health/deep deletes the probe row it inserted (WP7: it used to leak one per call)",
+            "status": "passed",
+            "title": "deletes the probe row it inserted (WP7: it used to leak one per call)",
+            "duration": 1.1547899999995934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839288793,
+        "endTime": 1797839288806.1548,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/health-deep.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /health/ready"
+            ],
+            "fullName": "GET /health/ready returns 200 with one read-only statement and no transaction",
+            "status": "passed",
+            "title": "returns 200 with one read-only statement and no transaction",
+            "duration": 10.741664000000128,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /health/ready"
+            ],
+            "fullName": "GET /health/ready returns 503 when the database does not answer, without leaking the error",
+            "status": "passed",
+            "title": "returns 503 when the database does not answer, without leaking the error",
+            "duration": 22.31954599999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /health/ready"
+            ],
+            "fullName": "GET /health/ready does not 429 a healthy boot polled every few seconds (/health/deep would)",
+            "status": "passed",
+            "title": "does not 429 a healthy boot polled every few seconds (/health/deep would)",
+            "duration": 20.05855199999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /health/ready"
+            ],
+            "fullName": "GET /health/ready railway.json points the deploy healthcheck at a route the app serves",
+            "status": "passed",
+            "title": "railway.json points the deploy healthcheck at a route the app serves",
+            "duration": 1.2315470000003188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839288794,
+        "endTime": 1797839288848.2314,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/health-ready.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock serializes concurrent runners, then visits every idempotent block again",
+            "status": "passed",
+            "title": "serializes concurrent runners, then visits every idempotent block again",
+            "duration": 19.214154000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock keeps polling for the lock across the whole wait, then refuses to boot, running no block",
+            "status": "passed",
+            "title": "keeps polling for the lock across the whole wait, then refuses to boot, running no block",
+            "duration": 76.72513299999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock unlocks and closes the reserved session when a migration throws",
+            "status": "passed",
+            "title": "unlocks and closes the reserved session when a migration throws",
+            "duration": 7.1787319999998545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock keeps Date and Buffer out of SQL bindings across real migration blocks",
+            "status": "passed",
+            "title": "keeps Date and Buffer out of SQL bindings across real migration blocks",
+            "duration": 38.18832199999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention retries wrapped 55P03, then succeeds",
+            "status": "passed",
+            "title": "retries wrapped 55P03, then succeeds",
+            "duration": 9.476010999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention retries wrapped 40P01, then succeeds",
+            "status": "passed",
+            "title": "retries wrapped 40P01, then succeeds",
+            "duration": 15.329977000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention does not retry a non-lock error and logs the underlying cause",
+            "status": "passed",
+            "title": "does not retry a non-lock error and logs the underlying cause",
+            "duration": 3.511502999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention exhausts retries and propagates the original error",
+            "status": "passed",
+            "title": "exhausts retries and propagates the original error",
+            "duration": 3.1327479999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention shares the retry budget across blocks but always gives a first attempt the full wait",
+            "status": "passed",
+            "title": "shares the retry budget across blocks but always gives a first attempt the full wait",
+            "duration": 5.5532590000000255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention keeps the stack for non-database fatal errors and names the failing block",
+            "status": "passed",
+            "title": "keeps the stack for non-database fatal errors and names the failing block",
+            "duration": 3.769316000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention executes on the reserved session and passes the original pool to concurrent blocks",
+            "status": "passed",
+            "title": "executes on the reserved session and passes the original pool to concurrent blocks",
+            "duration": 3.425547999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "charges successful retries against the shared contention budget",
+            "status": "passed",
+            "title": "charges successful retries against the shared contention budget",
+            "duration": 3.2618660000000546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "closes the runner pool on reset failure and preserves original 42P01",
+            "status": "passed",
+            "title": "closes the runner pool on reset failure and preserves original 42P01",
+            "duration": 3.6554170000001704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "closes the runner pool on reset failure and preserves original 55P03",
+            "status": "passed",
+            "title": "closes the runner pool on reset failure and preserves original 55P03",
+            "duration": 3.3301359999998112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839289958,
+        "endTime": 1797839290154.33,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/startup-migrations-lock.test.ts"
+      }
+    ]
+  }
+}

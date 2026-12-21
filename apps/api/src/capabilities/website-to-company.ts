@@ -27,7 +27,7 @@ const TLD_TO_COUNTRY: Record<string, string> = {
   ca: "CA", us: "US",
 };
 
-const COUNTRY_TO_CAPABILITY: Record<string, { slug: string; inputField: string }> = {
+export const COUNTRY_TO_CAPABILITY: Record<string, { slug: string; inputField: string }> = {
   SE: { slug: "swedish-company-data", inputField: "org_number" },
   NO: { slug: "norwegian-company-data", inputField: "org_number" },
   DK: { slug: "danish-company-data", inputField: "cvr_number" },
@@ -47,7 +47,11 @@ const COUNTRY_TO_CAPABILITY: Record<string, { slug: string; inputField: string }
   LV: { slug: "latvian-company-data", inputField: "reg_number" },
   LT: { slug: "lithuanian-company-data", inputField: "company_code" },
   GB: { slug: "uk-company-data", inputField: "company_number" },
-  AU: { slug: "australian-company-data", inputField: "abn" },
+  // AU is deliberately absent. It used to route to "australian-company-data",
+  // deactivated 2026-04-29 as a duplicate of au-company-data. au-company-data
+  // looks up an 11-digit ABN only and cannot search by company name, and this
+  // step passes the name extracted from the website, so routing AU there would
+  // fail every time. AU domains fall back to WHOIS-only, honestly.
   BR: { slug: "brazilian-company-data", inputField: "cnpj" },
   JP: { slug: "japanese-company-data", inputField: "corporate_number" },
   US: { slug: "us-company-data", inputField: "company" },

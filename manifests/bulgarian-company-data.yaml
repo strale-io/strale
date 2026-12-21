@@ -2,7 +2,7 @@ slug: bulgarian-company-data
 name: Bulgarian Company Data
 description: "Look up Bulgarian company identity and registration details by UIC or EIK. Director details are not included."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 16
 is_free_tier: false
 avg_latency_ms: 2200
