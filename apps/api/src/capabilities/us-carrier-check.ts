@@ -206,7 +206,8 @@ function present(v: unknown): boolean {
 
 /** "USDOT 239039", "DOT#239039", 239039, "00239039" → "239039". */
 export function normalizeUsdot(raw: unknown): string {
-  if (typeof raw === "number" && raw < 0) {
+  // A leading minus with no DOT/US prefix is a negative number, not a separator.
+  if ((typeof raw === "number" && raw < 0) || (typeof raw === "string" && raw.trim().startsWith("-"))) {
     throw new Error("'usdot_number' must be a USDOT number of up to 8 digits, such as 239039.");
   }
   const text = typeof raw === "number" && Number.isFinite(raw) ? String(Math.trunc(raw)) : typeof raw === "string" ? raw : "";

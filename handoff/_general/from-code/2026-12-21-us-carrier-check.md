@@ -22,19 +22,21 @@ Intent: build the us-carrier-check capability (US motor carrier verdict from FMC
 
 - **exists** is true when the USDOT number is in the census, the authority data or the out-of-service data. An unknown number is `exists: false`, an answer and not an error.
 - **active** means census status A and no out-of-service order in force. It is null when there is no census row yet.
+- **Changed after review (5cb1b436 and the commit after it):** a "Mexico Domiciled Private Motor Carrier" authority is its own class, `private_carrier`, and never counts as for-hire: an active one gives `may_haul: null`, `for_hire_authority: none_active` and a reason saying it covers the carrier's own goods only. When an order is in force beside an active carrier authority, a reason says the sources disagree and to confirm with FMCSA. A docket lookup throws `UpstreamUnavailableError` when Motus found nothing and a Motus leg failed, instead of falling back to the census. A negative USDOT number, as a number or a string, is refused.
 - **may_haul** means an *active motor-carrier* authority and no order in force.
   - This narrows the brief's "≥1 active Motus authority". A broker or freight-forwarder authority only lets the holder arrange transport, so broker-only gives `false` with a reason (`for_hire_authority: broker_or_forwarder_only`).
   - Private, exempt and intrastate-only carriers with no authority get `may_haul: null` and a reason saying FMCSA authority is not needed for them.
   - A census-classified interstate for-hire carrier with no authority on file gets `false`.
 - **An order is in force** while its `rescind_date` is empty. An order in force overrides census-active and active authority; this is the RR TRUCKING 3071582 case.
 - **Lookups by docket and name:**
-  - An MC/MX/FF docket resolves through Motus, or the census when Motus has nothing, to one verdict. When the docket maps to several USDOT numbers, the result is candidates.
+  - An MC/MX/FF docket resolves through Motus, or the census when Motus has nothing and every Motus leg answered, to one verdict. When the docket maps to several USDOT numbers, the result is candidates.
   - A company name always returns candidates, never a verdict.
 - **Personal data:** the census `$select` is an allow-list, so officer names, e-mail, phone, cell phone, fax and street address are never requested or returned. A sole trader's legal name is returned as published.
 - **Upstream failures:** every leg the verdict reads must answer. Otherwise the call throws `UpstreamUnavailableError`, which is unbilled. A 429 from the shared keyless pool is retryable.
 
 ## Evidence
 
+- Tests after the review fixes: `archive/receipts/2026-12-21-test-run-us-carrier-check-review-fixes.json`. The earlier receipt below is from before them.
 - Tests: `archive/receipts/2026-12-21-test-run-us-carrier-check.json` covers the executor tests and the free-upstreams test. A mutation check also ran: when out-of-service orders are ignored, or a phone field is let through, the OOS and PII tests fail.
 - Checks, offline structure validation and the live known answer: `archive/receipts/2026-12-21-check-us-carrier-check-onboarding.json`. The live run used USDOT 239039 (FedEx Freight), made 4 upstream calls and took 299 ms. It returned:
   - exists true, active true, may_haul true;

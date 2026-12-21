@@ -501,6 +501,8 @@ describe("us-carrier-check input validation", () => {
 
   it("refuses a negative USDOT number", () => {
     expect(() => normalizeUsdot(-239039)).toThrow(/USDOT number/);
+    expect(() => normalizeUsdot("-239039")).toThrow(/USDOT number/);
+    expect(() => normalizeUsdot(" - 239039")).toThrow(/USDOT number/);
   });
 
   it("normalises common USDOT and docket spellings", () => {

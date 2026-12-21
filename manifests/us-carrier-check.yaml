@@ -141,6 +141,7 @@ output_schema:
         - none_active
         - none_on_file
         - null
+      description: "active: an active for-hire motor-carrier authority. broker_or_forwarder_only: only a broker or freight-forwarder authority is active. none_active: authority is on file but none of it is active for-hire carriage; a holder of an active private-carrier authority reads none_active. none_on_file: no authority on file. Null in candidates mode."
     reasons:
       type: array
       items:
