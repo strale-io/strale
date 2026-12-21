@@ -56,6 +56,7 @@ const groups: Array<{ reason: string; routes: string[] }> = [
   ] },
   { reason: "Admin-authenticated operations, excluded from the public API contract.", routes: [
     "GET /v1/admin/stats",
+    "GET /v1/demand-signals",
     "GET /v1/admin/users",
     "GET /v1/admin/wallet-health",
     "GET /v1/admin/request-analytics",

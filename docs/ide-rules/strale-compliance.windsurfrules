@@ -22,7 +22,8 @@ const res = await fetch("https://api.strale.io/v1/do", {
     inputs: { iban: userProvidedIban },
   }),
 });
-const { output } = await res.json();
+const { result } = await res.json();
+const output = result.output;
 ```
 
 ```python

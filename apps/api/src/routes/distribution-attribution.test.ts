@@ -129,10 +129,13 @@ describe("MCP distribution contracts", () => {
     const refusal = await executeCapability("paid-fixture", {}, {baseUrl:"https://example.test",apiKey:"",maxPriceCents:100,src:"mcp-registry"});
     expect(new URL(JSON.parse(refusal.content[0].text).pay_per_call.endpoint).searchParams.get("src")).toBe("mcp-registry");
   });
-  it("all tools have titles and honest wallet-aware annotations", () => {
+  // strale_web3_assurance is listed only when the API's web3-assurance switch
+  // is on (routes/mcp.ts passes web3AssuranceEnabled()); otherwise nine tools.
+  it.each([[undefined, 9], [true, 10]])("all tools have titles and honest wallet-aware annotations (web3Assurance %s)", (web3Assurance, count) => {
     const tools: {name:string;config:any}[]=[];
-    registerStraleTools({registerTool:(name:string, config:any) => tools.push({name,config})} as any, [], [], {baseUrl:"https://example.test",apiKey:"",maxPriceCents:100});
-    expect(tools).toHaveLength(10);
+    registerStraleTools({registerTool:(name:string, config:any) => tools.push({name,config})} as any, [], [], {baseUrl:"https://example.test",apiKey:"",maxPriceCents:100,web3Assurance});
+    expect(tools).toHaveLength(count);
+    expect(tools.some(({name}) => name === "strale_web3_assurance")).toBe(web3Assurance === true);
     const spends = new Set(["strale_execute","strale_execute_batch"]);
     expect(tools.filter(({name}) => spends.has(name))).toHaveLength(2);
     for (const {name,config} of tools) {

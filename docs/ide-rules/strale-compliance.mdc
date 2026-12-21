@@ -37,8 +37,9 @@ const res = await fetch("https://api.strale.io/v1/do?src=llms-txt", {
     inputs: { iban: userProvidedIban },
   }),
 });
-const { output } = await res.json();
-// output: { valid, country, bank_name, bic, check_digits, ... }
+const { result } = await res.json();
+const output = result.output;
+// output: { valid, country_code, bank_code, ... }
 ```
 
 ```python
@@ -48,7 +49,7 @@ resp = httpx.post("https://api.strale.io/v1/do?src=llms-txt", json={
     "capability_slug": "iban-validate",
     "inputs": {"iban": user_provided_iban},
 })
-result = resp.json()["output"]
+result = resp.json()["result"]["output"]
 ```
 
 Also free (no API key): `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`.
@@ -65,17 +66,20 @@ Also free (no API key): `email-validate`, `dns-lookup`, `json-repair`, `url-to-m
 
 ```typescript
 // Requires STRALE_API_KEY in env
-const strale = new Strale({ apiKey: process.env.STRALE_API_KEY });
+import { Strale } from "straleio";
+const strale = new Strale({ apiKey: process.env.STRALE_API_KEY! });
 
 const pepResult = await strale.do({
-  capabilitySlug: "pep-check",
+  capability_slug: "pep-check",
   inputs: { name: "Anders Andersson", country: "SE" },
+  max_price_cents: 10, // most you will pay for this call, in EUR cents
 });
-// pepResult.output includes match details + provenance (source, timestamp)
+// pepResult.output holds the match details; pepResult.provenance the source and timestamp
 
 const adverseMedia = await strale.do({
-  capabilitySlug: "adverse-media-check",
+  capability_slug: "adverse-media-check",
   inputs: { name: "Anders Andersson", country: "SE" },
+  max_price_cents: 30,
 });
 ```
 
@@ -89,13 +93,14 @@ const adverseMedia = await strale.do({
 - ALWAYS store the data source and retrieval timestamp alongside the result.
 
 ```typescript
-// Company lookup across 27 country registries
+// Company lookup from the official registry (one capability per country)
 const company = await strale.do({
-  capabilitySlug: "swedish-company-data",
-  inputs: { query: "5591674668" },
+  capability_slug: "swedish-company-data",
+  inputs: { org_number: "5591674668" },
+  max_price_cents: 10,
 });
-// company.output includes structured data + provenance
-// company.output.provenance: { source: "allabolag.se", fetched_at: "..." }
+// company.output holds the structured registry data
+// company.provenance: { source: "Bolagsverket ...", fetched_at: "..." }
 ```
 
 ## API Key and Credential Safety

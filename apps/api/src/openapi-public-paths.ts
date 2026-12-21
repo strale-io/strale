@@ -4,7 +4,6 @@ const endpoints: Array<[string, string, string]> = [
   ["get", "/v1/capabilities/health", "Read capability health summary"],
   ["get", "/v1/transactions/{id}/verify", "Verify a transaction integrity chain"],
   ["post", "/v1/signup", "Create an agent account with an email address"],
-  ["get", "/v1/demand-signals", "Read unmet demand signals"],
   ["get", "/v1/demand-signals/categories", "Read demand signal categories"],
   ["post", "/v1/solutions/{slug}/execute", "Execute a solution"],
   ["get", "/v1/web3-assurance/methodology", "Read Web3 assurance methodology"],
@@ -46,6 +45,13 @@ for (const path of ["/v1/public/ops/trust/capabilities/batch", "/v1/public/ops/t
   const operation = additionalPublicPaths[path].get as { parameters: unknown[] };
   operation.parameters.push({ name: "slugs", in: "query", required: true, description: "Comma-separated slugs (maximum 100).", schema: { type: "string" } });
 }
+// GET /v1/capabilities/health runs authMiddleware (routes/capabilities.ts).
+(additionalPublicPaths["/v1/capabilities/health"].get as Record<string, unknown>).security = [{ BearerAuth: [] }];
+// The handler answers 400 invalid_request without ?dependency= (routes/internal-tests.ts).
+(additionalPublicPaths["/v1/public/ops/tests/dependency-health/history"].get as { parameters: unknown[] }).parameters.push(
+  { name: "dependency", in: "query", required: true, description: "Dependency name, e.g. vies.", schema: { type: "string" } },
+  { name: "days", in: "query", required: false, description: "Window in days (1 to 90, default 7).", schema: { type: "integer", minimum: 1, maximum: 90, default: 7 } },
+);
 const signup = additionalPublicPaths["/v1/signup"].post as Record<string, unknown>;
 signup.requestBody = { required: true, content: { "application/json": { schema: {
   type: "object", required: ["email"], properties: { email: { type: "string", format: "email" }, name: { type: "string" } },
