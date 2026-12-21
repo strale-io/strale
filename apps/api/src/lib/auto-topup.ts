@@ -322,9 +322,66 @@ function resolve(db: any, userId: string, chargeKey: string | null, patch: Recor
   });
 }
 
-function switchOff(db: any, userId: string, chargeKey: string | null, reason: string): Promise<void> {
+/** Where a switched-off account's card is detached at Stripe; both optional so a caller without Stripe still forgets the card. */
+interface CardDetach { stripe?: Pick<Stripe, "paymentMethods">; paymentMethodId?: string | null }
+
+/**
+ * Switch off after a failure and forget the card, like DELETE /auto-topup
+ * (disableAutoTopUp): the Terms say declining or switching off removes the
+ * saved card. Our side forgets it in the same write that releases the attempt;
+ * the Stripe detach is best effort afterwards.
+ */
+async function switchOff(db: any, userId: string, chargeKey: string | null, reason: string, card: CardDetach = {}): Promise<void> {
   log.warn({ label: "auto-topup-switched-off", user_id: userId, reason }, "auto-topup-switched-off");
-  return resolve(db, userId, chargeKey, { enabled: false, lastStatus: "failed", lastError: reason.slice(0, 200) });
+  const failed = card.paymentMethodId ?? null;
+  // Forget the card only if it is still the one that failed: saveAutoTopUpCard
+  // leaves an in-flight charge_key alone, so a card saved mid-attempt must
+  // survive this attempt's late failure.
+  // Same test for the switch-off itself: a newer card on file is not the
+  // failed one, so it stays enabled and keeps its status. A row with no card
+  // is switched off as before.
+  const onFailedCard = (failedValue: unknown, col: unknown) =>
+    failed === null ? failedValue
+      : sql`CASE WHEN ${autoTopupSettings.stripePaymentMethodId} IS NULL OR ${autoTopupSettings.stripePaymentMethodId} = ${failed} THEN ${typeof failedValue === "boolean" ? sql.raw(String(failedValue)) : failedValue} ELSE ${col} END`;
+  const keepUnlessFailed = (col: unknown) =>
+    failed === null ? col : sql`CASE WHEN ${autoTopupSettings.stripePaymentMethodId} = ${failed} THEN NULL ELSE ${col} END`;
+  const patch = {
+    attemptStartedAt: null, chargeKey: null, chargeCustomerId: null, chargeClaimedAt: null, pendingPaymentIntentId: null,
+    enabled: onFailedCard(false, autoTopupSettings.enabled),
+    lastStatus: onFailedCard("failed", autoTopupSettings.lastStatus),
+    lastError: onFailedCard(reason.slice(0, 200), autoTopupSettings.lastError),
+    stripePaymentMethodId: keepUnlessFailed(autoTopupSettings.stripePaymentMethodId),
+    cardBrand: keepUnlessFailed(autoTopupSettings.cardBrand),
+    cardLast4: keepUnlessFailed(autoTopupSettings.cardLast4),
+  };
+  if (!chargeKey) return;
+  const rows: Array<{ pm: string | null }> = await db
+    .update(autoTopupSettings)
+    .set({ ...patch, updatedAt: sql`now()` })
+    .where(and(eq(autoTopupSettings.userId, userId), eq(autoTopupSettings.chargeKey, chargeKey)))
+    .returning({ pm: autoTopupSettings.stripePaymentMethodId });
+  // Detach only if a row changed and the write cleared the failed card (a card
+  // still on file afterwards is a different, newer one).
+  if (rows.length > 0 && rows[0]!.pm === null) await detachCard(card, userId);
+}
+
+async function detachCard(card: CardDetach, userId: string): Promise<void> {
+  if (!card.stripe || !card.paymentMethodId) return;
+  // Never throws: the card is already forgotten here, and a failed detach must
+  // not turn a resolved switch-off into a retry of the charge.
+  try {
+    await card.stripe.paymentMethods.detach(card.paymentMethodId);
+  } catch (err) {
+    logError("auto-topup-detach-failed", err, { user_id: userId });
+  }
+}
+
+function intentPaymentMethodId(pi: IntentLike): string | null {
+  const idOf = (pm: unknown): string | null =>
+    typeof pm === "string" ? pm : typeof (pm as { id?: unknown } | null | undefined)?.id === "string" ? (pm as { id: string }).id : null;
+  // A failed intent has payment_method nulled; Stripe keeps the card on the error.
+  return idOf((pi as { payment_method?: unknown }).payment_method)
+    ?? idOf((pi as { last_payment_error?: { payment_method?: unknown } | null }).last_payment_error?.payment_method);
 }
 
 type IntentLike = Pick<Stripe.PaymentIntent, "id" | "status" | "amount_received" | "currency" | "metadata"> & {
@@ -336,7 +393,7 @@ type IntentLike = Pick<Stripe.PaymentIntent, "id" | "status" | "amount_received"
  * stale-attempt recovery and the webhook's `payment_intent.succeeded`. The
  * attempt it belongs to is the `charge_key` in its metadata.
  */
-export async function settleIntent(db: any, userId: string, pi: IntentLike): Promise<"credited" | "duplicate" | "pending" | "failed" | "uncredited"> {
+export async function settleIntent(db: any, userId: string, pi: IntentLike, stripe?: Pick<Stripe, "paymentMethods">, knownPaymentMethodId?: string | null): Promise<"credited" | "duplicate" | "pending" | "failed" | "uncredited"> {
   const chargeKey = typeof pi.metadata?.charge_key === "string" ? pi.metadata.charge_key : null;
   if (pi.status === "processing") {
     await updateAttempt(db, userId, chargeKey, { pendingPaymentIntentId: pi.id, attemptStartedAt: null });
@@ -349,7 +406,7 @@ export async function settleIntent(db: any, userId: string, pi: IntentLike): Pro
   }
   if (pi.status !== "succeeded") {
     const code = pi.last_payment_error?.decline_code ?? pi.last_payment_error?.code ?? pi.status;
-    await switchOff(db, userId, chargeKey, String(code));
+    await switchOff(db, userId, chargeKey, String(code), { stripe, paymentMethodId: intentPaymentMethodId(pi) ?? knownPaymentMethodId ?? null });
     return "failed";
   }
 
@@ -492,7 +549,7 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
     const refusal = cardRefusal(err);
     if (refusal) {
       try {
-        await switchOff(db, claim.userId, claim.chargeKey, refusal.code);
+        await switchOff(db, claim.userId, claim.chargeKey, refusal.code, { stripe, paymentMethodId: claim.paymentMethodId });
       } catch (dbErr) {
         logError("auto-topup-switch-off-error", dbErr, { user_id: claim.userId });
         return "retry";
@@ -503,7 +560,7 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
     if (permanent) {
       logError("auto-topup-charge-refused", err, { user_id: claim.userId });
       try {
-        await switchOff(db, claim.userId, claim.chargeKey, permanent);
+        await switchOff(db, claim.userId, claim.chargeKey, permanent, { stripe, paymentMethodId: claim.paymentMethodId });
       } catch (dbErr) {
         logError("auto-topup-switch-off-error", dbErr, { user_id: claim.userId });
         return "retry";
@@ -516,7 +573,7 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
     return "retry";
   }
   try {
-    return await settleIntent(db, claim.userId, pi);
+    return await settleIntent(db, claim.userId, pi, stripe, claim.paymentMethodId);
   } catch (err) {
     // Stripe charged; our write failed. The key stays, and recovery (or the
     // webhook) settles the PaymentIntent later. Crediting is idempotent.
@@ -581,7 +638,7 @@ export async function recoverStaleCharges(db: any, stripe: Stripe, limit = AUTO_
       }
       const pi = await findIntentByKey(stripe, customerId, claimedEpoch, chargeKey);
       if (pi) {
-        const settled = await settleIntent(db, userId, pi);
+        const settled = await settleIntent(db, userId, pi, stripe);
         if (settled === "pending" && pi.status === "requires_confirmation") {
           // Still held. A charge that never gets past confirmation would be
           // re-read after every lease, forever: say so once it is old.
@@ -630,7 +687,7 @@ export async function reconcilePending(db: any, stripe: Stripe, limit = AUTO_TOP
   for (const row of rows) {
     try {
       const pi = await stripe.paymentIntents.retrieve(row.pending_payment_intent_id);
-      const outcome = await settleIntent(db, String(row.user_id), pi);
+      const outcome = await settleIntent(db, String(row.user_id), pi, stripe);
       if (outcome !== "pending") settled++;
     } catch (err) {
       logError("auto-topup-reconcile-error", err, { user_id: row.user_id });

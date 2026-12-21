@@ -205,6 +205,14 @@ async function purgeTransactions(cutoff: Date): Promise<number> {
  */
 export const INVOCATION_FACT_RETENTION_DAYS = 180;
 
+/**
+ * `digest_snapshots`: one row a day, read back only for the latest day's
+ * scoreboard delta. Rows written before 2026-12-21 also hold the day's signup
+ * email addresses, which account closure does not reach, so they are not kept
+ * for long. Newer rows carry counts only (daily-digest/snapshots.ts).
+ */
+export const DIGEST_SNAPSHOT_RETENTION_DAYS = 30;
+
 /** Ordinary operational events in `health_monitor_events`. */
 export const HEALTH_EVENT_RETENTION_DAYS = 180;
 
@@ -317,6 +325,28 @@ export const DURABLE_OVERRIDE_ROW = sql`(human_override AND event_type IN (${sql
  * have in mind. Grep the literal, including raw `INSERT INTO
  * health_monitor_events`, not just `logHealthEvent`.
  */
+
+/** Bounded, LIMIT-paginated delete (DEC-20260504-B); the table holds ~1 row a day. */
+async function purgeDigestSnapshots(cutoff: Date): Promise<number> {
+  const db = getDb();
+  let deleted = 0;
+  let batches = 0;
+  while (true) {
+    const result = await db.execute(sql`
+      DELETE FROM digest_snapshots
+      WHERE id IN (
+        SELECT id FROM digest_snapshots
+        WHERE created_at < ${cutoff.toISOString()}::timestamptz
+        LIMIT ${BATCH_SIZE}
+      )
+    `);
+    const count = affected(result);
+    deleted += count;
+    if (count < BATCH_SIZE || ++batches >= MAX_BATCHES_PER_RUN) break;
+    await new Promise((r) => setTimeout(r, BATCH_DELAY_MS));
+  }
+  return deleted;
+}
 
 async function purgeCapabilityInvocations(factCutoff: Date): Promise<number> {
   const db = getDb();
@@ -624,9 +654,14 @@ export async function cleanupOldTestData(): Promise<void> {
   invocationCutoff.setDate(invocationCutoff.getDate() - INVOCATION_FACT_RETENTION_DAYS);
   const invocationFactsDeleted = await purgeCapabilityInvocations(invocationCutoff);
 
+  const digestCutoff = new Date(now);
+  digestCutoff.setDate(digestCutoff.getDate() - DIGEST_SNAPSHOT_RETENTION_DAYS);
+  const digestSnapshotsDeleted = await purgeDigestSnapshots(digestCutoff);
+
   log.info(
     {
       label: "retention-cleanup-done",
+      digest_snapshots_deleted: digestSnapshotsDeleted,
       test_results_deleted: testResultsDeleted,
       transaction_quality_deleted: txQualityDeleted,
       transactions_redacted: txRedacted,

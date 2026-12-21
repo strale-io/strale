@@ -19,6 +19,8 @@
  * module sees exactly what stdout sees.
  */
 
+import { scrubDeep } from "./log-scrub.js";
+
 const LEVEL_LABELS: Record<number, string> = { 10: "trace", 20: "debug", 30: "info", 40: "warn", 50: "error", 60: "fatal" };
 
 /** Better Stack ingesting hosts. Anything else is refused so a mis-set var cannot send logs elsewhere. */
@@ -75,7 +77,10 @@ function toEvent(line: string): string | null {
   try {
     const row = JSON.parse(line) as Record<string, unknown>;
     const { time, level, ...rest } = row;
-    const event: Record<string, unknown> = { dt: typeof time === "number" ? new Date(time).toISOString() : time, ...rest };
+    // Defence in depth: the line was redacted by log.ts, but a producer that
+    // writes to the destination directly (or a pattern added later) must not
+    // ship an unscrubbed value off the box.
+    const event: Record<string, unknown> = { dt: typeof time === "number" ? new Date(time).toISOString() : time, ...(scrubDeep(rest) as Record<string, unknown>) };
     event.level = typeof level === "number" ? (LEVEL_LABELS[level] ?? String(level)) : level;
     return JSON.stringify(event);
   } catch {

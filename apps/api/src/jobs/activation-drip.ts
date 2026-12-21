@@ -13,7 +13,7 @@ import { noteJobFailure } from "../lib/job-run-context.js";
  *   3: Activation complete (set by transaction hook, not this job)
  */
 
-import { sql, eq, and, lt, isNull } from "drizzle-orm";
+import { sql, eq, and, lt, isNull, notLike } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { users } from "../db/schema.js";
 import { randomUUID } from "node:crypto";
@@ -27,7 +27,7 @@ const ADVISORY_LOCK_ID = 20260402; // unique lock ID for this job
 
 let _running = false;
 
-async function runActivationDrip(): Promise<void> {
+export async function runActivationDrip(): Promise<void> {
   const db = getDb();
   const runId = randomUUID();
   const jobLog = log.child({ job: "activation-drip", job_run_id: runId });
@@ -58,6 +58,9 @@ async function runActivationDrip(): Promise<void> {
         and(
           eq(users.activationEmailStage, 0),
           isNull(users.activationCompletedAt),
+          // Closed accounts are anonymised to redacted-<id>@deleted.local; never mail them.
+          isNull(users.deletedAt),
+          notLike(users.email, "%@deleted.local"),
           lt(users.createdAt, twoDaysAgo),
         ),
       );
@@ -85,6 +88,9 @@ async function runActivationDrip(): Promise<void> {
         and(
           eq(users.activationEmailStage, 1),
           isNull(users.activationCompletedAt),
+          // Closed accounts are anonymised to redacted-<id>@deleted.local; never mail them.
+          isNull(users.deletedAt),
+          notLike(users.email, "%@deleted.local"),
           lt(users.createdAt, fiveDaysAgo),
         ),
       );
