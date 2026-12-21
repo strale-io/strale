@@ -63,7 +63,7 @@ function isGenericSchema(schema: Record<string, unknown>): boolean {
  *
  * @example
  * ```ts
- * import { createStralePlugin } from "@strale/semantic-kernel";
+ * import { createStralePlugin } from "strale-semantic-kernel";
  *
  * const plugin = await createStralePlugin({ apiKey: "sk_live_..." });
  * kernel.addPlugin(plugin);

@@ -75,7 +75,7 @@ URL:    https://api.strale.io/mcp?src=npm-readme
 Auth:   Authorization: Bearer sk_live_your_key_here
 ```
 
-> **Note:** `strale_ping`, `strale_search`, `strale_methodology`, and `strale_trust_profile` work without an API key. `strale_execute` and `strale_balance` require authentication.
+> **Note:** `strale_ping`, `strale_getting_started`, `strale_search`, `strale_methodology`, and `strale_trust_profile` work without an API key. `strale_execute` runs free-tier capabilities without one; paid capabilities and solutions need an API key (or an x402 payment), and `strale_balance` and `strale_execute_batch` require authentication.
 
 #### Option B: Local (stdio transport)
 
@@ -156,18 +156,17 @@ Before your agent pays for any external API call, use `paid-api-preflight` to ve
 
 | Tool | Auth Required | Description |
 |------|:---:|-------------|
-| `strale_ping` | No | Health check. Returns server status, tool count, and capability count. |
+| `strale_ping` | No | Checks the MCP server is running. Returns server status, tool count, and the capability and solution counts loaded at start. It makes no API call, so it does not show the API is reachable right now. |
 | `strale_getting_started` | No | Onboarding guide. Returns free capabilities available without an API key, usage steps, and signup link. |
 | `strale_search` | No | Search capabilities and bundles by keyword or category. Returns input fields where available, geography, the price per call in `price_cents` (free-tier capabilities shown as 0; `null` only when the price is unknown, which does not mean free) and an explicit `is_free_tier` flag for capabilities. |
-| `strale_execute` | No* | Execute any capability by slug. Returns output data, cost, latency, and data provenance. *Free-tier capabilities work without an API key. |
+| `strale_execute` | No* | Execute any capability or solution by slug. Returns output data, cost, latency, and data provenance; a solution returns its per-step results. *Free-tier capabilities work without an API key; solutions need an API key or an x402 payment. |
 | `strale_execute_batch` | Yes | Runs one paid capability over up to 100 inputs in one request, with one quote. Every input is validated first; completed items are charged, failed and unstarted items are not. Takes `max_total_price_cents`, an optional `idempotency_key` and `dry_run`. Not offered by the Claude connector. |
 | `strale_methodology` | No | Explains testing modes, source context and transaction retrieval. |
 | `strale_trust_profile` | No | Reads current public test results for a tool or bundle: badge, tested flag, recent pass rate and last-tested time where available. Use the catalogue for inputs, limitations and sources. |
 | `strale_balance` | Yes | Returns your wallet balance in EUR cents and EUR. |
-| `strale_web3_assurance` | Yes | Checks on-chain counterparty signals; requires an API key. |
 | `strale_transaction` | No* | Returns a past execution record by transaction ID. *Anonymous free-tier lookups return redacted metadata only. Authenticated callers can read their own retained inputs, outputs, provenance and error details; paid transaction lookup requires authentication. |
 
-Search uses the same pricing fields for ordinary search, category filters and local fallback results. `price_formatted` is the display version of `price_cents`; the older `price` field remains as a compatibility alias. Capability discovery omits individual prices, so use `is_free_tier` to identify tools that run without payment. Anonymous free-tier calls remain subject to the monthly per-IP allowance. Bundle prices are integer EUR cents, or `null` when unavailable.
+Search uses the same pricing fields for ordinary search, category filters and local fallback results. `price_formatted` is the display version of `price_cents`; the older `price` field remains as a compatibility alias. Use `is_free_tier` to identify tools that run without payment. Anonymous free-tier calls remain subject to the monthly per-IP allowance. Bundle prices are integer EUR cents, or `null` when unavailable.
 
 ## Trust Data
 
@@ -186,7 +185,8 @@ Agent: strale_search(query: "kyb essentials sweden")
 → Returns: kyb-essentials-se | €1.50 | 4 checks
 
 Agent: strale_execute(slug: "kyb-essentials-se", inputs: { org_number: "5591674668" })
-→ Returns: { checks: { company_exists: true, sanctions_clear: true, ... }, disclaimer: {...} }
+→ Returns: { output: { solution_slug: "kyb-essentials-se", status: "completed", steps: { ... }, step_count: 4 },
+             price_cents: 150, transaction_id: "..." }
 ```
 
 ## Try It
@@ -235,9 +235,9 @@ npm run dev --workspace=packages/mcp-server
 ## How it works
 
 1. Server starts and fetches capabilities, solutions, and trust data from the Strale API
-2. The meta-tools are registered: ping, getting_started, search, execute, methodology, trust_profile, balance, transaction, web3_assurance
+2. The meta-tools are registered: ping, getting_started, search, execute, execute_batch, methodology, trust_profile, balance, transaction
 3. Agents use `strale_search` to discover capabilities with input requirements and pricing
-4. `strale_execute` sends `POST /v1/do` with `capability_slug` and `inputs`
+4. `strale_execute` sends `POST /v1/do` with `capability_slug` and `inputs` for a capability, and `POST /v1/solutions/{slug}/execute` with `inputs` for a solution
 5. The response (output, price, latency, provenance) is returned as structured text
 6. Async capabilities (>10s) return a transaction ID for polling
 7. Errors (insufficient balance, degraded capability, etc.) are returned with helpful messages

@@ -1,0 +1,99 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a53e199455461c72b76b540a61d697f9c924b134"
+  },
+  "at": "2026-12-21T13:27:38.257Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/apidocs-receipt.json"
+  },
+  "summary": {
+    "passed": 147,
+    "failed": 0,
+    "fail_before_verified": 3
+  },
+  "topic": "api-docs-mcp",
+  "raw": {
+    "suites": [
+      {
+        "name": "strale-mcp node --test",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "name": "sdk-typescript node --test",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "name": "apps/api vitest api-cors + x402-cors",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "name": "apps/api vitest openapi/public-ops/suggest/agent-surfaces/demand-signals/withdrawn-claims",
+        "passed": 48,
+        "failed": 0
+      },
+      {
+        "name": "apps/api vitest mcp-connector, mcp, mcp-entry-points, mcp-agent-friendliness, mcp-conversion",
+        "passed": 64,
+        "failed": 0
+      }
+    ],
+    "fail_before": [
+      "strale-mcp old tools.ts: 8 pass 3 fail",
+      "sdk old client.ts: timeout test fails",
+      "api old app.ts: api-cors 2 fail"
+    ],
+    "log": [
+      "== strale-mcp node --test (after build) ==",
+      "  duration_ms: 1.009868",
+      "  type: 'test'",
+      "  ...",
+      "1..21",
+      "# tests 21",
+      "# suites 0",
+      "# pass 21",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 220.761239",
+      "",
+      "== sdk-typescript node --test ==",
+      "  duration_ms: 0.566775",
+      "  type: 'test'",
+      "  ...",
+      "1..10",
+      "# tests 10",
+      "# suites 0",
+      "# pass 10",
+      "# fail 0",
+      "# cancelled 0",
+      "# skipped 0",
+      "# todo 0",
+      "# duration_ms 178.366406",
+      "",
+      "== apps/api vitest: api-cors + x402-cors ==",
+      " Test Files  2 passed (2)",
+      "      Tests  4 passed (4)",
+      "",
+      "== apps/api vitest: openapi-routes, openapi-async-contract, public-ops-allowlist, suggest-search, agent-surfaces, demand-signals-auth, withdrawn-integrity-claims ==",
+      " Test Files  4 passed (4)",
+      "      Tests  41 passed (41)",
+      "      Tests  7 passed (7)",
+      "",
+      "== fail-before ==",
+      "strale-mcp: old src/tools.ts -> 8 pass, 3 fail (solution routing, 400 reroute, web3/ping)",
+      "sdk-typescript: old client.ts -> timeout test fails (StraleError: Network error ... aborted due to timeout)",
+      "apps/api: old app.ts -> api-cors.test.ts 2 failed (x-strale-client not in Access-Control-Allow-Headers)",
+      "",
+      "== other ==",
+      "npx tsc --noEmit -p apps/api: exit 0",
+      "node apps/api/scripts/check-framework-packages.mjs: 6 verified, 4 deprecated skipped, pass",
+      "npm run claims:check: ok"
+    ]
+  }
+}

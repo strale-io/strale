@@ -17,7 +17,7 @@ import type {
   AuditTokenReissueResponse,
   ApiErrorResponse,
 } from "./types.js";
-import { createError, StraleError } from "./errors.js";
+import { createError, StraleError, TimeoutExceededError } from "./errors.js";
 
 /** Unwrap nested { result, meta } response into flat DoResponse for convenience. */
 function unwrapDoResponse(raw: Record<string, unknown>): DoResponse {
@@ -303,12 +303,13 @@ export class Strale {
     try {
       response = await fetch(url, init);
     } catch (err) {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        throw new StraleError(
-          "timeout_exceeded",
-          `Request timed out after ${timeoutMs}ms`,
-          408,
-        );
+      // AbortSignal.timeout() rejects with a "TimeoutError" DOMException;
+      // "AbortError" is kept for runtimes and callers that abort plainly.
+      // Checking only AbortError reported every timeout as a network
+      // failure (execution_failed, status 0).
+      const name = (err as { name?: unknown } | null)?.name;
+      if (name === "TimeoutError" || name === "AbortError") {
+        throw new TimeoutExceededError(`Request timed out after ${timeoutMs}ms`);
       }
       throw new StraleError(
         "execution_failed",
