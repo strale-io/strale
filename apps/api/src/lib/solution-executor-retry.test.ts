@@ -98,3 +98,23 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(result?.errors).toEqual(["test-llm: Invalid email address"]);
   });
 });
+
+// Audit item 3 (2026-12-21): KYB Complete feeds the registry's officer list to
+// officer-pep-screen. A registry that lists nobody returns [], and that step
+// must be skipped like an omitted field, not run and failed (which would mark
+// the whole bundle partial).
+describe("an empty list counts as no input", () => {
+  beforeEach(() => { state.executor.mockReset(); state.noExecutor = false; });
+  it("skips a step whose only input resolved to an empty list", async () => {
+    const result = await executeSolution("test-solution", { text: [] }, { userId: null });
+    expect(state.executor).not.toHaveBeenCalled();
+    expect(result?.steps["test-llm"]).toEqual({ skipped: true, reason: "All required inputs were not provided" });
+    expect(result?.errors).toEqual([]);
+  });
+  it("still runs a step given a non-empty list", async () => {
+    state.executor.mockResolvedValueOnce({ output: { answer: "done" }, provenance: { source: "test" } });
+    const result = await executeSolution("test-solution", { text: ["a"] }, { userId: null });
+    expect(state.executor).toHaveBeenCalledTimes(1);
+    expect(result?.steps["test-llm"]).toEqual({ answer: "done" });
+  });
+});

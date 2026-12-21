@@ -243,7 +243,8 @@ function algorithmicAssessment(
     // - Empty/null result → failed
     const isError = result?.error || result?.skipped;
     const isSanctioned = result?.is_sanctioned === true;
-    const isPep = result?.is_pep === true;
+    // officer-pep-screen reports any_pep over the company's officers.
+    const isPep = result?.is_pep === true || result?.any_pep === true;
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
@@ -280,7 +281,9 @@ function algorithmicAssessment(
       flags.push({
         source_check: checkName,
         severity: "medium",
-        finding: `Politically Exposed Person (PEP) match detected`,
+        finding: result?.any_pep === true
+          ? `A company officer matched a Politically Exposed Person (PEP) list`
+          : `Politically Exposed Person (PEP) match detected`,
         recommendation: "Enhanced due diligence may be required under AML regulations.",
       });
     } else if (isInvalid) {
@@ -308,6 +311,15 @@ function algorithmicAssessment(
         severity: "low",
         finding: `${checkName.replace(/-/g, " ")} returned no data`,
         recommendation: "This may indicate a data gap. Consider manual verification.",
+      });
+    }
+    // officer-pep-screen screens at most a few officers; say when some were not.
+    if (!isError && result?.all_people_screened === false) {
+      flags.push({
+        source_check: checkName,
+        severity: "low",
+        finding: "Not every officer the registry lists was screened for PEP status",
+        recommendation: "Screen the remaining officers with pep-check before relying on this result.",
       });
     }
   }

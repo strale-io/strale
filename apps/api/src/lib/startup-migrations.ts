@@ -151,6 +151,7 @@ import { runMigration0158_autoTopupSettings } from "../startup-migrations/blocks
 import { runMigration0159_correctPepCheckAccuracyLimitation } from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.js";
 import { runMigration0160_publishScreeningSchemas } from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 import { runMigration0161_dropCompanyNamePepSteps } from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
+import { runMigration0162_kybOfficerPepScreen } from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 
@@ -262,6 +263,7 @@ export * from "../startup-migrations/blocks/0158-auto-topup-settings.js";
 export * from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.js";
 export * from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 export * from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
+export * from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -375,6 +377,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0159_correctPepCheckAccuracyLimitation,
   runMigration0160_publishScreeningSchemas,
   runMigration0161_dropCompanyNamePepSteps,
+  runMigration0162_kybOfficerPepScreen,
 ];
 
 /**

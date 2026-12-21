@@ -62,6 +62,14 @@ export function isSuccessfulStepOutput(v: unknown): boolean {
   return true;
 }
 
+/**
+ * True for a resolved step input that carries nothing: null, undefined or an
+ * empty list. A step whose every mapped input is absent is skipped, not run.
+ */
+export function isAbsentStepInput(v: unknown): boolean {
+  return v === null || v === undefined || (Array.isArray(v) && v.length === 0);
+}
+
 // ─── Input reference resolution ─────────────────────────────────────────────
 
 const INPUT_REF = /^\$input\.(.+)$/;
@@ -574,8 +582,11 @@ export async function executeSolution(
 
         // Skip steps where ALL mapped inputs resolved to null (optional
         // fields the caller didn't provide). No point calling a capability
-        // with entirely empty inputs — it would just error.
-        const allNull = Object.values(stepInput).every((v) => v === null || v === undefined);
+        // with entirely empty inputs — it would just error. An empty list
+        // counts as nothing provided too: a registry that lists no officers
+        // returns [] where another omits the field, and the officer screen
+        // in KYB Complete must skip on both rather than fail the bundle.
+        const allNull = Object.values(stepInput).every(isAbsentStepInput);
         if (allNull && Object.keys(stepInput).length > 0) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: "All required inputs were not provided" };
           // F-B-016: index by step position, not append order.
