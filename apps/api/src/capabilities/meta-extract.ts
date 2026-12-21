@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
@@ -11,7 +12,7 @@ registerCapability("meta-extract", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
 
   // The caller's own page. Its failures are the caller's target: unbilled and
   // never counted against this capability; a site that refuses automated

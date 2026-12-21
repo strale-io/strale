@@ -248,6 +248,8 @@ async function main() {
 
   const { startBusinessSummary } = await import("./lib/business-summary.js");
   startBusinessSummary();
+  const { startFailureDigest } = await import("./lib/failure-digest.js");
+  startFailureDigest();
 
   const { startTestScheduler } = await import("./jobs/test-scheduler.js");
 

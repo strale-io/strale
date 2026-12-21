@@ -60,7 +60,8 @@ describe("H6 robots enforcement inside safeFetch", () => {
     const fetch = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
     vi.stubGlobal("fetch", fetch);
     await expect(fetchPage()).rejects.toMatchObject({ block: { kind: "robots_unavailable", status: 503 } });
-    expect(fetch).toHaveBeenCalledTimes(1);
+    // one retry of the robots.txt fetch, never the page
+    expect(fetch).toHaveBeenCalledTimes(2);
   });
   it("robots timeout is bounded and conservative", async () => {
     const fetch = vi.fn().mockImplementation(async (_url, init) => {
@@ -72,7 +73,7 @@ describe("H6 robots enforcement inside safeFetch", () => {
     try {
       await expect(fetchPage()).rejects.toMatchObject({ block: { kind: "robots_unavailable", status: 0 } });
       expect(timeout).toHaveBeenCalledWith(5000);
-      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).toHaveBeenCalledTimes(2); // robots.txt retried once
     } finally { timeout.mockRestore(); }
   });
   it.each(["vendor_api", "direct_api"] as const)("%s skips robots even within a page executor", async method => {

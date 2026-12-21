@@ -75,6 +75,14 @@ jobs:
     procedure: docs/operations/weekly-revenue-checks.md
     note: Record live evidence separately from prepared submissions, unavailable counters and deferred verification. A completed check does not mean all listings are corrected.
 
+  - id: weekly-failed-calls
+    title: Weekly failed paid calls (read the digest, fix our side, re-check the access rules)
+    runs_as: due-list
+    cadence_days: 7
+    last_run: 2026-12-14
+    procedure: docs/operations/fetch-access-rules-review.md
+    note: DEC-20261220-B layer 1. Last_run is set so the first run is due once the digest exists; the first real run records its evidence here. Rule changes that touch DEC-20261023-A go to Petter.
+
   - id: data-source-digest-email
     title: Daily data-source (external outage) summary email
     runs_as: api-job
