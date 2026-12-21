@@ -1,6 +1,6 @@
 slug: sec-edgar-filings
 name: "SEC EDGAR Filings"
-description: "List a US listed company's recent SEC filings by ticker or CIK, with form type, dates, accession numbers, document links, SIC code and business address."
+description: "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."
 category: company-data
 cost_class: free_quota
 quota_window: daily
@@ -16,13 +16,23 @@ input_schema:
   properties:
     ticker:
       type: string
-      description: Exchange ticker symbol, e.g. AAPL (required unless cik is given)
+      description: Exchange ticker symbol, e.g. AAPL (one of ticker, cik or company_name is required)
     cik:
       type: string
-      description: SEC Central Index Key, e.g. 320193 (required unless ticker is given)
+      description: SEC Central Index Key, e.g. 320193 (one of ticker, cik or company_name is required)
+    company_name:
+      type: string
+      description: >-
+        Company name as SEC lists it, e.g. Apple Inc. Matched exactly, then ignoring case, punctuation and
+        legal suffixes such as Inc or Corp. Several matches return the candidates to retry with cik. Used only
+        when ticker and cik are absent.
     form_type:
       type: string
       description: Only return this form type, e.g. 10-K, 10-Q, 8-K, 4, S-1
+    since_date:
+      type: string
+      format: date
+      description: Only return filings filed on or after this date (YYYY-MM-DD)
     limit:
       type: integer
       description: "Filings to return, 1-50. Default: 20"
@@ -31,6 +41,8 @@ input_schema:
         - ticker
     - required:
         - cik
+    - required:
+        - company_name
 output_schema:
   type: object
   example:
@@ -53,6 +65,8 @@ output_schema:
       state_or_country: CA
       zip: "95014"
     form_filter: 10-K
+    since_filter: null
+    matched_by: ticker
     recent_filings_available: 1000
     returned: 1
     filings:
@@ -130,6 +144,8 @@ output_field_reliability:
   filer_category: common
   business_address: common
   form_filter: common
+  since_filter: common
+  matched_by: guaranteed
   recent_filings_available: guaranteed
   returned: guaranteed
   filings: guaranteed
@@ -142,6 +158,13 @@ limitations:
     category: coverage
     severity: info
     workaround: Use edgar_url for the full history, or narrow with form_type.
+  - title: since_date filters only the most recent ~1,000 filings
+    text: >-
+      since_date is applied to the same latest-1,000 window, so for a prolific filer a since_date further back
+      than that window returns fewer filings than EDGAR holds for the period.
+    category: coverage
+    severity: info
+    workaround: Use edgar_url for the full history, or narrow with form_type.
   - title: Ticker lookup covers SEC-registered listed companies only
     text: >-
       Private companies, funds without a ticker and foreign filers without a US listing must be queried by CIK.
@@ -149,6 +172,15 @@ limitations:
     category: coverage
     severity: info
     workaround: Find the CIK on edgar_url's company search and pass cik instead.
+  - title: Name lookup covers only companies with an exchange ticker
+    text: >-
+      company_name is matched against the SEC's company ticker index (company_tickers.json), which lists only
+      registrants with an exchange ticker. Funds, private companies and other filers without one are not found by
+      name. Matching is exact, then ignoring case, punctuation and legal suffixes; nicknames and former names do
+      not match, and a name shared by several filers is refused with candidates rather than guessed.
+    category: coverage
+    severity: info
+    workaround: Pass cik for filers without a ticker, or retry with a cik from the refusal's candidates.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

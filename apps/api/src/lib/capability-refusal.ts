@@ -65,6 +65,8 @@ export interface RefusalCandidate {
   id_field: string;
   /** How the name compared: exact after normalisation, or close. */
   match: "exact" | "close";
+  /** The candidate's exchange ticker, where the source has one (SEC EDGAR). */
+  ticker?: string;
 }
 
 /** At most this many candidates travel on one refusal. */
