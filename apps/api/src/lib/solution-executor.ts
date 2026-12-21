@@ -575,7 +575,7 @@ export async function executeSolution(
       // used to be an unrecorded step failure into a row an armed floor reads.
       // Without this, a bug in our own plumbing counts toward delisting a
       // capability that did nothing wrong.
-      let phase: "input" | "executor" | "enrich" = "input";
+      let phase: "input" | "executor" | "deliver" | "enrich" = "input";
       try {
         // Map solution inputs to step inputs using seed-data syntax
         const stepInput: Record<string, unknown> = {};
@@ -623,31 +623,11 @@ export async function executeSolution(
         });
         // Google round-2 report 10: a step that returns files cannot deliver
         // them inside a bundle (sync path, no job to attach them to). Same
-        // guard /v1/do and x402 apply. Withheld, not failed: the gap is the
-        // rail's, so the bundle is not charged for a component it dropped.
-        try {
-          assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
-        } catch (fileErr) {
-          if (!(fileErr instanceof FileOutputError)) throw fileErr;
-          await recordPaidInvocation({
-            capabilitySlug: step.capabilitySlug,
-            rail: "solution_step",
-            solutionId,
-            userId: actor.userId,
-            latencyMs: Date.now() - stepStartMs,
-            outcome: outcomeFromPlatformFault(fileErr),
-          });
-          stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(fileErr.message, 200)}`);
-          stepFailures.push(stepFailure(step.capabilitySlug, fileErr, { final: true }));
-          stepResults[step.capabilitySlug] = {
-            unavailable: true,
-            platform_withheld: true,
-            reason: "capability returned files, which a solution cannot deliver — this step's output was withheld",
-          };
-          completedSteps[stepIndex.get(step)!] = {};
-          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
-          return;
-        }
+        // guard /v1/do and x402 apply. Thrown into the catch below, which
+        // marks the step withheld rather than failed: the gap is the rail's,
+        // so the bundle is not charged for a component it dropped.
+        phase = "deliver";
+        assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
         const output = enrichCompanyOutput(
@@ -690,6 +670,17 @@ export async function executeSolution(
             phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err),
         });
         stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(msg, 200)}`);
+        if (err instanceof FileOutputError) {
+          stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
+          stepResults[step.capabilitySlug] = {
+            unavailable: true,
+            platform_withheld: true,
+            reason: "capability returned files, which a solution cannot deliver — this step's output was withheld",
+          };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+          return;
+        }
         stepFailures.push(stepFailure(step.capabilitySlug, err));
         stepResults[step.capabilitySlug] = { error: sanitizeFailureReason(msg) };
         // F-B-016: on error, still mark the slot with an error marker so

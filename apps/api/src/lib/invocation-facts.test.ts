@@ -214,8 +214,11 @@ describe("the floor can see a capability that only runs inside solutions", () =>
     // The step loop must choose between them on the phase, not record one
     // unconditionally.
     const body = readFileSync(join(SRC, "lib/solution-executor.ts"), "utf8");
-    expect(body).toContain('let phase: "input" | "executor" | "enrich" = "input";');
+    // "deliver" is the file-output refusal after the executor returned
+    // (Google round-2 report 10): a rail gap, so ours, not the provider's.
+    expect(body).toContain('let phase: "input" | "executor" | "deliver" | "enrich" = "input";');
     expect(body).toContain('phase = "executor";');
+    expect(body).toContain('phase = "deliver";');
     expect(body).toContain('phase = "enrich";');
     expect(body).toContain(
       'phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err)',
