@@ -65,7 +65,7 @@ test, so we learn before we build.
   which your 20 December decision holds until a buyer appears. My
   recommendation: keep that order, run their free tests now, and allow only
   the US carrier check (small, €0.05) once its test passes.
-- **Prices above €1:** about fifteen ideas in the lanes, listed below. None is
+- **Prices above €1:** sixteen ideas in the lanes, listed below. None is
   on the shortlist.
 - **Sites to block:** amazon.com, Ticketmaster and equasis.org. Only you can
   add them.
@@ -73,11 +73,12 @@ test, so we learn before we build.
   checks), a Login.gov key for the US carrier API, SAM.gov (not recommended).
 - **Compliance gate:** every sanctions or screening part (items 3, 4 and 6),
   a wallet sanctions check, the agent operator check, the merchant trust
-  bundle, and the Russian-ownership, bidder-exclusion and trade-counterparty
-  screens.
+  bundle, the seller traceability bundle, the shop compliance audits, and the
+  Russian-ownership, bidder-exclusion and trade-counterparty screens.
 
-**What I can do without you:** item 1, the free tests for all seven, reading
-the US and EU terms, and building items 5 and 7 once their tests pass. Both
+**What I can do without you:** item 1, the free tests for items 1, 5, 6 and
+7 (items 2 and 4 need you to open two pages or name ten shops; item 3's test
+needs the master session's check), reading the US and EU terms, and building items 5 and 7 once their tests pass. Both
 come after the failed-call fixes and web-tool monitors.
 
 ## How this list was made
@@ -154,8 +155,8 @@ Notes:
   `ec.europa.eu/robots.txt` disallows `/taxation_customs/dds2/`, including
   `taric/`.
 - **Ties:** V3 and R1 tie at 16; both are M and reuse existing tools, so the
-  supplier monitor goes first on demand (the procurement sector scored
-  highest in the screen). V4 and R3 tie at 14; V4 is the smaller build.
+  supplier monitor goes first because its sector scored highest in the
+  screen (29). V4 and R3 tie at 14; V4 is the smaller build.
 - **The eighth place** is a three-way tie at 13: R2 (Access2Markets terms
   unread; TARIC closed), V7 (needs Petter's HMRC account) and R4 (its useful
   part, sanctions, is gated, and wallet age is already sold as
@@ -277,7 +278,8 @@ Notes:
   (preferred if its terms permit per-call use; not yet read).
 - **Evidence:** security incidents, and vetting guidance that says to re-scan
   on change. Install-time scanners exist; no hosted re-check found.
-- **Cheap test (Claude session):** the agent-buying lane proposed fetching 30
+- **Cheap test (Claude session):** first read the MCP Registry's terms; if
+  they do not permit this use, there is no test. The agent-buying lane proposed fetching 30
   servers daily for a week. That is a sweep, not a fetch a customer asked
   for, so it is replaced: read the official MCP Registry's public version
   history for 30 servers and count how often they change in a month. This is

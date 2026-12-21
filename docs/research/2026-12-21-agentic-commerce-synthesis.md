@@ -188,8 +188,8 @@ Commission's customs reform page carries a news item dated 7 October 2026:
 Delegated Regulation (EU) 2026/2152 as the act, under the new Union Customs
 Code, Regulation (EU) 2026/2108; the same page lists 2026/2152 under its
 Union handling fee heading and says "The Commission will determine its
-amount in a delegated act". Trade press dates the delegated act 21 September
-2026. The lanes disagreed because the rules lane predates the news item, the
+amount in a delegated act". A date of 21 September 2026 for the delegated act, from
+secondary sources, is **unconfirmed**. The lanes disagreed because the rules lane predates the news item, the
 trade lane left the fee out, and the buyer lane called it per item. **Not
 confirmed:** whether the fee is charged per item or per consignment; the
 EUR-Lex text did not load. A landed-cost tool must state that basis from the
@@ -199,8 +199,9 @@ regulation text before launch.
 
 OpenAI's own pages say it is "moving away from a standalone Instant
 Checkout": purchases complete on the merchant's site or app, and OpenAI
-focuses on product discovery. The ChatGPT release notes carry the shopping
-change on 24 March 2026; press reports date the shift between 6 and 24
+focuses on product discovery. The ChatGPT release notes (cited by the
+standards lane; not re-read here) carry the shopping change on 24 March
+2026; press reports date the shift between 6 and 24
 March. The product feed spec is still published and in use. So: the native
 checkout is retired, the feeds live on. "About a dozen merchants were live"
 comes from secondary sources (Modern Retail, Forrester, Digital Commerce
