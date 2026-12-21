@@ -107,13 +107,17 @@ export async function runMigration0171_repairBrokenBundles(
       const n = Number(res[0]?.deleted ?? 0);
       if (n === 0) skipped.push(`${r.slug}.step:${d.capability}`);
       stepsRemoved += n;
-      // Close the gap. Two passes, never one: see the header. Runs on every
-      // boot of this block for the bundle, only while its numbers are not
-      // 1..n, so a crash between the passes is repaired by the next boot.
+      // Close the gap. Two passes, never one: see the header. Statements commit
+      // one by one (no transaction), so this must resume after a crash between
+      // them: pass 1 negates only positive rows and only while the numbers are
+      // not 1..n; pass 2 runs on every boot and renumbers whatever is negative.
+      // A bundle left all-negative by a crash is therefore finished, not flipped
+      // back to positive with its gap.
       await tx.execute(sql`
         UPDATE solution_steps
            SET step_order = -step_order
          WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug})
+           AND step_order > 0
            AND (SELECT min(step_order) <> 1 OR max(step_order) <> count(*)
                   FROM solution_steps
                  WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug}))

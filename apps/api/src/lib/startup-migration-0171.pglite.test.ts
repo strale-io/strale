@@ -128,6 +128,22 @@ describe("block 0171 against real Postgres", () => {
     expect(result.rows_affected).toBeGreaterThanOrEqual(orders.length - 1);
   }, 60_000);
 
+  it("resumes after a crash between the two passes: an all-negative bundle ends as 1..n", async () => {
+    const db = new PGlite();
+    await db.exec(SCHEMA);
+    await db.exec(`INSERT INTO solutions(slug) VALUES ('web3-wallet-snapshot')`);
+    // What pass 1 leaves when the process dies before pass 2: the dropped step is gone, the rest negated.
+    for (const [cap, o] of [["a", -1], ["c", -3], ["d", -4]] as const) {
+      await db.query(
+        `INSERT INTO solution_steps(solution_id,capability_slug,step_order,input_map) VALUES (1,$1::text,$2::int,'{}')`,
+        [cap, String(o)],
+      );
+    }
+    await runMigration0171_repairBrokenBundles(executorFor(db) as never);
+    const rows = (await db.query<{ step_order: number; capability_slug: string }>(`SELECT step_order, capability_slug FROM solution_steps ORDER BY step_order`)).rows;
+    expect(rows.map((x) => `${x.capability_slug}@${x.step_order}`)).toEqual(["a@1", "c@2", "d@3"]);
+  }, 60_000);
+
   it("applies every repair to rows holding the old values, then a second run changes nothing", async () => {
     const db = new PGlite();
     await db.exec(SCHEMA);

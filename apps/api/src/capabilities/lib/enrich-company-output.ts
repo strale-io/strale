@@ -32,7 +32,7 @@ const COUNTRY_ID_MAP: Record<string, { countryCode: string; idField: string }> =
   // austrian-company-data: Already has eu_vat_ids
 };
 
-/** VAT prefix where it differs from the ISO 3166 code (Greece is EL, not GR). */
+/** VAT prefix where it differs from the ISO 3166 code (Greece is EL, not GR). Dead today: COUNTRY_ID_MAP has no Greek slug. */
 const VAT_PREFIX: Record<string, string> = { GR: "EL" };
 
 /**
