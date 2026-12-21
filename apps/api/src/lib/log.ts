@@ -14,6 +14,7 @@
 
 import pino from "pino";
 import { scrubString } from "./log-scrub.js";
+import { DrizzleQueryError } from "drizzle-orm/errors";
 import { unwrapDbError } from "./db-error.js";
 import { createBetterStackSink, resolveSinkConfig, type LogSink } from "./log-sink.js";
 
@@ -32,9 +33,12 @@ const sensitiveFields = ["authorization", "Authorization", "api_key", "apiKey", 
  * message, no params) before anything is serialised. Other errors pass through.
  */
 export function safeError<T>(err: T): T | Error {
+  if (!(err instanceof Error)) return err;
   const cause = unwrapDbError(err);
-  if (cause === err || !(err instanceof Error)) return err;
-  const inner = cause instanceof Error ? cause : new Error(String(cause));
+  // A DrizzleQueryError always becomes a params-free error, cause or not:
+  // pino would otherwise serialise its enumerable `params`.
+  if (cause === err && !(err instanceof DrizzleQueryError)) return err;
+  const inner = cause instanceof Error && cause !== err ? cause : new Error("query failed");
   const safe = new Error(`db query failed: ${inner.message}`);
   safe.name = inner.name;
   safe.stack = inner.stack;

@@ -333,11 +333,28 @@ interface CardDetach { stripe?: Pick<Stripe, "paymentMethods">; paymentMethodId?
  */
 async function switchOff(db: any, userId: string, chargeKey: string | null, reason: string, card: CardDetach = {}): Promise<void> {
   log.warn({ label: "auto-topup-switched-off", user_id: userId, reason }, "auto-topup-switched-off");
-  await resolve(db, userId, chargeKey, {
+  const failed = card.paymentMethodId ?? null;
+  // Forget the card only if it is still the one that failed: saveAutoTopUpCard
+  // leaves an in-flight charge_key alone, so a card saved mid-attempt must
+  // survive this attempt's late failure.
+  const keepUnlessFailed = (col: unknown) =>
+    failed === null ? col : sql`CASE WHEN ${autoTopupSettings.stripePaymentMethodId} = ${failed} THEN NULL ELSE ${col} END`;
+  const patch = {
+    attemptStartedAt: null, chargeKey: null, chargeCustomerId: null, chargeClaimedAt: null, pendingPaymentIntentId: null,
     enabled: false, lastStatus: "failed", lastError: reason.slice(0, 200),
-    stripePaymentMethodId: null, cardBrand: null, cardLast4: null,
-  });
-  await detachCard(card, userId);
+    stripePaymentMethodId: keepUnlessFailed(autoTopupSettings.stripePaymentMethodId),
+    cardBrand: keepUnlessFailed(autoTopupSettings.cardBrand),
+    cardLast4: keepUnlessFailed(autoTopupSettings.cardLast4),
+  };
+  if (!chargeKey) return;
+  const rows: Array<{ pm: string | null }> = await db
+    .update(autoTopupSettings)
+    .set({ ...patch, updatedAt: sql`now()` })
+    .where(and(eq(autoTopupSettings.userId, userId), eq(autoTopupSettings.chargeKey, chargeKey)))
+    .returning({ pm: autoTopupSettings.stripePaymentMethodId });
+  // Detach only if a row changed and the write cleared the failed card (a card
+  // still on file afterwards is a different, newer one).
+  if (rows.length > 0 && rows[0]!.pm === null) await detachCard(card, userId);
 }
 
 async function detachCard(card: CardDetach, userId: string): Promise<void> {

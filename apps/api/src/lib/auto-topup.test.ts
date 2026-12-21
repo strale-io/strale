@@ -104,7 +104,7 @@ const CLAIM_FOR_SHAPE: ClaimedCharge = {
  * A db double: records every `.update().set()` patch, and answers the
  * pre-charge check (`execute`) with `live` rows.
  */
-function fakeDb(opts: { live?: boolean; executeRows?: unknown[]; failUpdate?: boolean } = {}) {
+function fakeDb(opts: { live?: boolean; executeRows?: unknown[]; failUpdate?: boolean; cardOnFile?: string | null; noRow?: boolean } = {}) {
   const patches: Record<string, unknown>[] = [];
   const db = {
     execute: vi.fn(async () => opts.executeRows ?? (opts.live === false ? [] : [{ ok: 1 }])),
@@ -112,7 +112,10 @@ function fakeDb(opts: { live?: boolean; executeRows?: unknown[]; failUpdate?: bo
       set: (patch: Record<string, unknown>) => {
         if (opts.failUpdate) throw new Error("db down");
         patches.push(patch);
-        return { where: async () => undefined };
+        const done = Promise.resolve(undefined) as Promise<undefined> & { returning: () => Promise<unknown[]> };
+        // `returning` reports the card on file after the write (default: cleared).
+        done.returning = async () => (opts.noRow ? [] : [{ pm: opts.cardOnFile ?? null }]);
+        return { where: () => done };
       },
     }),
   };
@@ -124,7 +127,8 @@ const meta = { charge_key: KEY };
 
 function stripeReturning(impl: () => unknown) {
   const create = vi.fn(async () => impl());
-  return { stripe: { paymentIntents: { create } } as never, create };
+  const detach = vi.fn(async () => ({}));
+  return { stripe: { paymentIntents: { create }, paymentMethods: { detach } } as never, create, detach };
 }
 
 describe("chargeClaimed", () => {
@@ -202,7 +206,8 @@ describe("chargeClaimed", () => {
     });
     const stripe = { paymentIntents: { create }, paymentMethods: { detach } } as never;
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
-    expect(patches.at(-1)).toMatchObject({ enabled: false, stripePaymentMethodId: null, cardBrand: null, cardLast4: null });
+    expect(patches.at(-1)).toMatchObject({ enabled: false });
+    expect(new PgDialect().sqlToQuery(patches.at(-1)!.stripePaymentMethodId as SQL).params).toEqual([CLAIM.paymentMethodId]);
     expect(detach).toHaveBeenCalledWith(CLAIM.paymentMethodId);
   });
 
@@ -210,8 +215,34 @@ describe("chargeClaimed", () => {
     const { db, patches } = fakeDb();
     const detach = vi.fn(async () => ({}));
     await settleIntent(db, CLAIM.userId, { id: "pi_x", status: "requires_action", payment_method: "pm_seen", amount_received: 0, currency: "eur", metadata: meta } as never, { paymentMethods: { detach } } as never);
-    expect(patches.at(-1)).toMatchObject({ enabled: false, stripePaymentMethodId: null, cardLast4: null });
+    expect(patches.at(-1)).toMatchObject({ enabled: false });
     expect(detach).toHaveBeenCalledWith("pm_seen");
+  });
+
+  it("a card saved mid-attempt survives the old attempt's late failure, and is not detached", async () => {
+    const { db, patches } = fakeDb({ cardOnFile: "pm_new" });
+    const { stripe, detach } = stripeReturning(() => {
+      throw Object.assign(new Error("declined"), { type: "StripeCardError", code: "card_declined", decline_code: "insufficient_funds" });
+    });
+    expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
+    const patch = patches.at(-1)!;
+    // The clear is conditional on the failed card, bound as a string, never a literal null.
+    for (const k of ["stripePaymentMethodId", "cardBrand", "cardLast4"]) {
+      expect(patch[k]).not.toBeNull();
+      const q = new PgDialect().sqlToQuery(patch[k] as SQL);
+      expect(q.sql).toMatch(/CASE WHEN .* = \$1 THEN NULL ELSE/);
+      expect(q.params).toEqual([CLAIM.paymentMethodId]);
+    }
+    expect(detach).not.toHaveBeenCalled();
+  });
+
+  it("does not detach when no row changed (the attempt had moved on)", async () => {
+    const { db } = fakeDb({ noRow: true });
+    const { stripe, detach } = stripeReturning(() => {
+      throw Object.assign(new Error("declined"), { type: "StripeCardError", code: "card_declined", decline_code: "x" });
+    });
+    await chargeClaimed(db, stripe, CLAIM);
+    expect(detach).not.toHaveBeenCalled();
   });
 
   it("still forgets the card on our side when Stripe's detach fails", async () => {
@@ -219,7 +250,7 @@ describe("chargeClaimed", () => {
     const detach = vi.fn(async () => { throw new Error("stripe down"); });
     const stripe = { paymentIntents: { create: vi.fn(async () => ({ id: "pi_y", status: "requires_action", amount_received: 0, currency: "eur", metadata: meta })) }, paymentMethods: { detach } } as never;
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
-    expect(patches.at(-1)).toMatchObject({ stripePaymentMethodId: null });
+    expect(patches.at(-1)).toMatchObject({ enabled: false });
   });
 
   it("switches auto top-up off when Stripe refuses the request itself (customer or card gone), instead of retrying forever", async () => {

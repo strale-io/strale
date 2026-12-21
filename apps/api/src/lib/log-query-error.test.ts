@@ -36,6 +36,14 @@ describe("a failed drizzle query never logs its bind values", () => {
     expect(output).toContain("23502");
   });
 
+  it("a DrizzleQueryError with no cause is still reduced (no enumerable params)", () => {
+    const e = new DrizzleQueryError("insert into t values ($1)", [CUSTOMER], undefined as never);
+    let output = "";
+    pino(logOptions, { write: (c: string) => { output += c; } }).error({ err: e }, "x");
+    expect(output).not.toContain(CUSTOMER);
+    expect(JSON.stringify(describeError(e))).not.toContain(CUSTOMER);
+  });
+
   it("describeError (app.onError) drops the params and keeps the Postgres code", () => {
     const d = describeError(failedQuery());
     expect(JSON.stringify(d)).not.toContain(CUSTOMER);
