@@ -185,6 +185,70 @@ describe("with GEOAPIFY_API_KEY set", () => {
     }
   });
 
+  it.each([500, 502, 503])("HTTP %i is an unbilled, retryable upstream failure", async (code) => {
+    for (const run of [geocode, validate]) {
+      fetchMock.mockResolvedValueOnce(json({ statusCode: code, error: "Server Error" }, code));
+      const err = await failure(run({ address: "10 Downing Street, London" }));
+      expect(err.name).toBe("UpstreamUnavailableError");
+      expect(err.retryable).toBe(true);
+      expect(err.message).not.toContain(TEST_KEY);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    }
+  });
+
+  it.each([
+    ["a timeout", () => new DOMException("The operation was aborted due to timeout", "TimeoutError")],
+    ["an abort", () => new DOMException("This operation was aborted", "AbortError")],
+    ["a network error", () => new TypeError("fetch failed")],
+  ])("%s is an unbilled, retryable upstream failure", async (_label, makeError) => {
+    for (const run of [geocode, validate]) {
+      fetchMock.mockRejectedValueOnce(makeError());
+      const err = await failure(run({ address: "10 Downing Street, London" }));
+      expect(err.name).toBe("UpstreamUnavailableError");
+      expect(err.retryable).toBe(true);
+      expect(err.message).not.toContain(TEST_KEY);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    }
+  });
+
+  it.each([
+    ["building", "house"],
+    ["street", "road"],
+    ["city", "city"],
+    ["postcode", "postcode"],
+    ["suburb", "suburb"],
+    ["country", "country"],
+    ["amenity", "amenity"],
+    ["district", "district"],
+  ])("address-geocode reports Geoapify result_type %s as place_type %s, Nominatim's vocabulary", async (resultType, placeType) => {
+    fetchMock.mockResolvedValueOnce(json({ results: [{ ...EIFFEL, result_type: resultType }] }));
+    expect((await geocode({ address: `Eiffel Tower ${resultType}` })).output).toMatchObject({ place_type: placeType });
+  });
+
+  it("address-geocode reports a missing result_type as place_type null", async () => {
+    const { result_type: _omit, ...noType } = EIFFEL;
+    fetchMock.mockResolvedValueOnce(json({ results: [noType] }));
+    expect((await geocode({ address: "Eiffel Tower" })).output).toMatchObject({ place_type: null });
+  });
+
+  it.each([
+    ["gb,ie", "countrycode:gb,ie"],
+    ["GB, IE", "countrycode:gb,ie"],
+    ["gb,", "countrycode:gb"],
+    [" se ", "countrycode:se"],
+  ])("address-validate passes country_code %j to Geoapify as %s", async (countryCode, filter) => {
+    fetchMock.mockResolvedValueOnce(json({ results: [DOWNING] }));
+    await validate({ address: "10 Downing Street, London", country_code: countryCode });
+    expect(requested()[0].searchParams.get("filter")).toBe(filter);
+  });
+
+  it("address-validate accepts an address of exactly 500 characters on Geoapify", async () => {
+    fetchMock.mockResolvedValueOnce(json({ results: [DOWNING] }));
+    const address = "10 Downing Street, London ".padEnd(500, "x");
+    expect((await validate({ address })).output).toMatchObject({ input_address: address });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("a body without results, or a match without coordinates, is an upstream failure, not found:false", async () => {
     fetchMock.mockResolvedValueOnce(json({ features: [] }));
     expect((await failure(geocode({ address: "10 Downing Street" }))).name).toBe("UpstreamUnavailableError");
@@ -199,6 +263,9 @@ describe("with GEOAPIFY_API_KEY set", () => {
     ["address-validate", { address: "   " }],
     ["address-validate", { address: "x" }],
     ["address-validate", { address: "10 Downing Street", country_code: "United Kingdom" }],
+    ["address-validate", { address: "10 Downing Street", country_code: "gb,ireland" }],
+    ["address-validate", { address: "10 Downing Street", country_code: "," }],
+    ["address-validate", { address: "x".repeat(501) }],
   ])("%s refuses %j before any fetch", async (slug, input) => {
     const err = await failure(getDirectExecutor(slug)!(input));
     expect(classifyTransactionFailure(err.message)).toBe("caller_input");

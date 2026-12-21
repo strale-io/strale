@@ -54,6 +54,25 @@ export interface GeoapifyResult {
   bbox?: { lon1?: number; lat1?: number; lon2?: number; lat2?: number };
 }
 
+/**
+ * Geoapify's result_type in the OpenStreetMap vocabulary the Nominatim path
+ * returns as place_type, so callers that branch on it keep working: a
+ * building is Nominatim's "house" and a street its "road" address type.
+ * city, postcode, suburb, county, state and country are spelled the same in
+ * both. Values with no Nominatim equivalent (amenity, district, unknown) pass
+ * through unchanged.
+ */
+const OSM_PLACE_TYPES: Record<string, string> = {
+  building: "house",
+  street: "road",
+};
+
+/** Geoapify's result_type as an OSM-style place_type (see OSM_PLACE_TYPES). */
+export function osmPlaceType(r: GeoapifyResult): string | null {
+  if (typeof r.result_type !== "string" || r.result_type === "") return null;
+  return OSM_PLACE_TYPES[r.result_type] ?? r.result_type;
+}
+
 /** Geoapify match levels coarser than the address asked for. */
 const COARSER_MATCHES = new Set([
   "match_by_street",
@@ -87,15 +106,16 @@ function unparseable(): UpstreamUnavailableError {
 
 /**
  * The best Geoapify match for `text`, or null when Geoapify found nothing.
- * `countryCode` must already be a validated two-letter code.
+ * `countryCodes` must already be validated two-letter lower-case codes; more
+ * than one becomes Geoapify's comma-separated `filter=countrycode:gb,ie`.
  */
 export async function geoapifySearch(
   text: string,
   apiKey: string,
-  options: { countryCode?: string } = {},
+  options: { countryCodes?: string[] } = {},
 ): Promise<GeoapifyResult | null> {
   const params = new URLSearchParams({ text, format: "json", limit: "1", apiKey });
-  if (options.countryCode) params.set("filter", `countrycode:${options.countryCode}`);
+  if (options.countryCodes?.length) params.set("filter", `countrycode:${options.countryCodes.join(",")}`);
 
   let res: Response;
   try {

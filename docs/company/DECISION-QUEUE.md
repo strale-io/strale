@@ -19,13 +19,13 @@ fill the expanded panel.
 *What is established (2026-12-21):*
 - `address-geocode` and `address-validate` call the public Nominatim instance, about 630 paid calls a week. Its usage policy lists "Reselling of geocoding results" and "API resellers" as forbidden uses. You approved moving both tools to Geoapify (KEPTAGO LTD, Paphos, Cyprus) on 2026-12-21.
 - Geoapify's free plan allows commercial use with attribution: "Powered by Geoapify" and the OpenStreetMap credit. Both tools now return those in an `attribution` field. Its terms grant a "non-sublicensable" licence and say nothing about reselling results inside another paid API, or about storing them.
-- The code is merged dark (branch `claude/geoapify-address-tools`): with `GEOAPIFY_API_KEY` unset the tools behave exactly as before; once it is set they use Geoapify, and the Nominatim path is removed in a follow-up.
-- Geoapify resale confirmation requested 2026-12-21 (`docs/company/OUTBOX.yaml` row `geoapify-resale-confirmation`, drafted in Outlook for you to send; follow-up due 2026-12-29).
+- The switch is built on branch `claude/geoapify-address-tools` and takes effect only when `GEOAPIFY_API_KEY` is set: until then the tools behave exactly as before; once it is set they use Geoapify, and the Nominatim path is removed in a follow-up.
+- The email asking Geoapify to confirm resale, to info@geoapify.com, is in your Outlook Drafts for you to send (`docs/company/OUTBOX.yaml` row `geoapify-resale-confirmation`; follow-up due 2026-12-29).
 
 *What waits for you:*
 1. **Send the drafted email** to info@geoapify.com (three questions: per-call resale allowed and on which plan; whether the JSON attribution field is enough on the free plan; whether keeping results 90 days for audit is allowed).
 2. **Set `GEOAPIFY_API_KEY` in Railway** once the reply says yes. The switch takes effect when you set it. If the answer is no, or yes only on a paid plan, it comes back here as a spend or vendor choice.
-3. **Open question, your call:** whether the addresses customers send, which now go to Geoapify, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
+3. **Open question, your call:** whether the addresses customers send, which go to Geoapify once the key is set, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
 
 *My recommendation:* send the email now and set the key as soon as the reply allows it. Every week on Nominatim is another ~630 resold calls against its policy.
 

@@ -166,11 +166,22 @@ async function validateWithGeoapify(address: string, countryCode: string | undef
   if (address.length < 2) {
     throw inputRefusal("'address' must be at least 2 characters.", "address", "Send a full postal address, such as '10 Downing Street, London, UK'.");
   }
-  if (countryCode !== undefined && !/^[a-z]{2}$/.test(countryCode)) {
-    throw inputRefusal("'country_code' must be a two-letter ISO country code.", "country_code", "Send 'country_code' as two letters, such as 'GB', or leave it out.");
+  if (address.length > 500) {
+    throw inputRefusal("'address' must be 500 characters or fewer.", "address", "Send 'address' as one line of at most 500 characters, not a document.");
+  }
+  // One code or a comma-separated list ("gb,ie"), as Nominatim's countrycodes takes.
+  const countryCodes = countryCode === undefined
+    ? undefined
+    : countryCode.split(",").map((c) => c.trim()).filter((c) => c !== "");
+  if (countryCodes !== undefined && (countryCodes.length === 0 || !countryCodes.every((c) => /^[a-z]{2}$/.test(c)))) {
+    throw inputRefusal(
+      "'country_code' must be a two-letter ISO country code, or a comma-separated list of them.",
+      "country_code",
+      "Send 'country_code' as two letters, such as 'GB', or a list such as 'GB,IE', or leave it out.",
+    );
   }
 
-  const r = await geoapifySearch(address, apiKey, { countryCode });
+  const r = await geoapifySearch(address, apiKey, { countryCodes });
   if (!r) {
     return {
       output: {

@@ -9,6 +9,7 @@ import {
   geoapifyKey,
   geoapifySearch,
   isCoarserMatch,
+  osmPlaceType,
 } from "./lib/geoapify.js";
 
 const NOMINATIM_SOURCE = "openstreetmap-nominatim";
@@ -247,7 +248,7 @@ async function geocodeWithGeoapify(address: string, apiKey: string) {
     longitude: r.lon ?? null,
     display_name: r.formatted ?? null,
     bounding_box: boundingBox(r),
-    place_type: r.result_type ?? null,
+    place_type: osmPlaceType(r),
     importance_score: typeof r.rank?.importance === "number" ? r.rank.importance : null,
     found: true,
     ...(isCoarserMatch(r) ? { match_relaxed: true } : {}),
