@@ -97,6 +97,17 @@ describe("checkAuthorizationOnChain", () => {
     expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_elsewhere");
   });
 
+  it("a null receipt (lagging node) is not an answer -> spent_unlocated, never spent_elsewhere", async () => {
+    fakeNode({
+      eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),
+      eth_call: () => SPENT,
+      eth_blockNumber: () => "0x64",
+      eth_getLogs: () => [{ transactionHash: TX }],
+      eth_getTransactionReceipt: () => null,
+    });
+    expect((await checkAuthorizationOnChain(ref())).kind).toBe("spent_unlocated");
+  });
+
   it("a reverted transaction never counts as paid", async () => {
     fakeNode({
       eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),

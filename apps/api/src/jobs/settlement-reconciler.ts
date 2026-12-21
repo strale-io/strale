@@ -95,8 +95,10 @@ export interface ReconcileSettlementsSummary {
  * priceUsd column holds four decimals, so it can sit a hair above the exact
  * amount the payer signed; allow that rounding (100 atomic = $0.0001).
  */
-function minPaidAtomic(intent: { priceCents: number; priceUsd: string | null }): bigint {
-  const exact = BigInt(eurCentsToUsdcAtomic(intent.priceCents));
+export function minPaidAtomic(intent: { priceCents: number; priceUsd: string | null }): bigint {
+  const exactRaw = BigInt(eurCentsToUsdcAtomic(intent.priceCents));
+  // Never below one atomic unit: a zero or negative floor would accept any transfer.
+  const exact = exactRaw > 0n ? exactRaw : 1n;
   if (intent.priceUsd == null || !(Number(intent.priceUsd) > 0)) return exact;
   const fromUsd = BigInt(Math.floor(Number(intent.priceUsd) * 1_000_000)) - 100n;
   const low = fromUsd < exact ? fromUsd : exact;

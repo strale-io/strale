@@ -124,12 +124,16 @@ async function authorizationSpent(payer: string, nonce: string, blockTag: string
  */
 async function paidUs(txHash: string, payer: string, minAtomic: bigint): Promise<boolean> {
   const { usdcAddress, payTo } = x402ChainTarget();
-  if (!addr.test(payTo)) return false;
+  // Our own misconfiguration says nothing about the payment: retry, don't judge.
+  if (!addr.test(payTo)) throw new Error("x402 payTo address is not configured");
   const receipt = await rpc<{ status?: string; logs?: Array<{ address?: string; topics?: string[]; data?: string }> } | null>(
     "eth_getTransactionReceipt",
     [txHash],
   );
-  if (!receipt || receipt.status !== "0x1") return false;
+  // A mined transaction can still read as null on a lagging node. Not an answer.
+  if (!receipt) throw new Error("transaction receipt not available yet");
+  if (receipt.status === "0x0") return false;
+  if (receipt.status !== "0x1") throw new Error(`unexpected receipt status: ${String(receipt.status)}`);
   const pad = (a: string) => "0x" + a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
   let total = 0n;
   for (const log of receipt.logs ?? []) {
