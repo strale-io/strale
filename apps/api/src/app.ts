@@ -45,6 +45,7 @@ import { replyWebhookRoute } from "./routes/reply-webhook.js";
 import { auditRoute } from "./routes/audit.js";
 import { internalOnboardingRoute, onboardingRunRoute } from "./routes/internal-onboarding.js";
 import { publicTrustRoute } from "./routes/public-trust.js";
+import { x402Cors } from "./lib/x402-cors.js";
 import { x402GatewayV2, getX402Manifest, getX402WellKnownResources, getX402OpenApiPaths } from "./routes/x402-gateway-v2.js";
 import { mcpServerCardRoute } from "./routes/mcp-server-card.js";
 import {
@@ -278,8 +279,10 @@ const publicCors = cors({
   allowHeaders: ["Content-Type"],
 });
 
-// x402 payment gateway — permissive CORS handled inside the route itself
-app.use("/x402/*", publicCors);
+// x402 payment gateway — payment IS the auth. One shared policy (lib/x402-cors)
+// so the preflight answered here allows the payment headers; the route file
+// uses the same config for the actual responses.
+app.use("/x402/*", x402Cors());
 
 // WP0 §3 (CR-12): when an X-Payment header is present the wildcard handlers
 // call the external facilitator to verify BEFORE any throttle applied, so an

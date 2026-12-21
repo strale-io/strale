@@ -109,6 +109,7 @@ import { users, wallets, transactions, walletTransactions, walletReservations, f
 
 const mocks = vi.hoisted(() => ({
   outerSelectQueue: [] as unknown[][],
+  snapshotRows: [] as Array<{ balance: number; held: number }>,
   recordedSelects: [] as Array<{ table: unknown; cond: unknown }>,
   outerInserts: [] as Array<{ table: unknown; vals: unknown }>,
   dbTransactionCalls: 0,
@@ -143,6 +144,10 @@ vi.mock("../db/index.js", () => {
       }),
       update: () => ({ set: () => ({ where: async () => [] }) }),
       execute: async (query: any) => {
+        if (new PgDialect().sqlToQuery(query).sql.includes("wallet_reservations r")) {
+          const row = mocks.snapshotRows.shift();
+          return row ? [row] : [];
+        }
         if (new PgDialect().sqlToQuery(query).sql.includes("SET cost_cents")) {
           mocks.costEvents.push("cost-write");
           if (mocks.failCostWrite) throw new Error("cost db unavailable");
@@ -464,6 +469,7 @@ const mockGetExecutor = getExecutor as unknown as ReturnType<typeof vi.fn>;
 
 beforeEach(() => {
   mocks.outerSelectQueue = [];
+  mocks.snapshotRows = [];
   mocks.recordedSelects = [];
   mocks.outerInserts = [];
   mocks.dbTransactionCalls = 0;
@@ -856,7 +862,7 @@ describe("POST /v1/do — dry_run", () => {
     mockMatchCapability.mockResolvedValue({ capability: CAPABILITY_FIXTURE });
     const executorFn = vi.fn();
     mockGetExecutor.mockReturnValue(executorFn);
-    mocks.outerSelectQueue.push([{ balanceCents: 10_000 }]); // dry-run balance fetch
+    mocks.snapshotRows.push({ balance: 10_000, held: 0 }); // dry-run wallet snapshot
 
     const app = makeApp();
     const res = await app.request("/v1/do", {
@@ -877,15 +883,31 @@ describe("POST /v1/do — dry_run", () => {
       would_execute: "test-capability",
       price_cents: CAPABILITY_FIXTURE.priceCents,
       wallet_balance_cents: 10_000,
+      available_cents: 10_000,
+      held_cents: 0,
       wallet_sufficient: true,
     });
 
     expect(executorFn).not.toHaveBeenCalled();
     expect(mocks.dbTransactionCalls).toBe(0);
+  });
 
-    const balanceSelect = mocks.recordedSelects[1];
-    expect(balanceSelect.table).toBe(wallets);
-    expect(whereReferences(balanceSelect.cond, wallets, "user_id", { eq: user.id })).toBe(true);
+  it("dry_run judges sufficiency on what is spendable, not the raw balance", async () => {
+    const user = buildUserRow();
+    mocks.outerSelectQueue.push([user]);
+    mockMatchCapability.mockResolvedValue({ capability: CAPABILITY_FIXTURE });
+    mockGetExecutor.mockReturnValue(vi.fn());
+    // Plenty on the ledger, all of it promised to calls still running.
+    mocks.snapshotRows.push({ balance: 10_000, held: 10_000 });
+
+    const app = makeApp();
+    const res = await app.request("/v1/do", {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ capability_slug: "test-capability", inputs: { value: "x" }, max_price_cents: 100, dry_run: true }),
+    });
+    const body = await res.json();
+    expect(body).toMatchObject({ wallet_balance_cents: 10_000, available_cents: 0, held_cents: 10_000, wallet_sufficient: false });
   });
 });
 
