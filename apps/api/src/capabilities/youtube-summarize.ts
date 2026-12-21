@@ -78,15 +78,15 @@ Return JSON:
   "summary": "3-5 sentence summary",
   "key_points": ["main takeaways"],
   "topics": ["topic categories"],
-  "timestamps_of_interest": [
-    {"time": "MM:SS", "topic": "what's discussed"}
-  ],
   "sentiment": "informative/entertaining/educational/promotional/opinion",
   "recommended_for": "who would benefit from watching"
 }`,
     truncationGuidance: "This video's transcript produced more content than fits in one call.",
     parseFailureError: () => new Error("Failed to summarize video."),
   });
+  // The transcript is fetched as plain text with its timings stripped, so any
+  // timestamp the model produced would be invented. Never return them.
+  delete (output as Record<string, unknown>).timestamps_of_interest;
   output.video_id = videoId;
   output.video_url = `https://www.youtube.com/watch?v=${videoId}`;
   output.transcript_length = transcript.length;

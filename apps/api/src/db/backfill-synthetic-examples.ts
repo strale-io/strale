@@ -207,7 +207,6 @@ const SYNTHETIC_EXAMPLES: Record<string, Record<string, unknown>> = {
     summary: "An explanation of how the Domain Name System resolves domain names to IP addresses, covering root servers, TLD servers, and recursive resolvers.",
     key_points: ["DNS is hierarchical", "Root servers delegate to TLD servers", "Caching reduces lookup time"],
     topics: ["networking", "DNS", "internet infrastructure"],
-    timestamps_of_interest: [{ time: "2:30", topic: "Root server explanation" }],
     sentiment: "educational",
     recommended_for: "Developers learning about networking fundamentals",
     video_id: "uOfonONtIuk",

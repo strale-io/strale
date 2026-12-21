@@ -26,7 +26,7 @@ output_schema:
   type: object
   example:
     is_valid: true
-    timezone: Europe/Stockholm
+    timezone: UTC
     next_runs:
       - "2026-03-09T09:00:00.000Z"
       - "2026-03-10T09:00:00.000Z"
@@ -110,6 +110,10 @@ output_field_reliability:
   explanation: guaranteed
   field_breakdown: guaranteed
 limitations:
+  - title: Times are UTC; timezone is not applied
+    text: Next runs are always computed and returned in UTC. A timezone input is not applied; it is returned as requested_timezone with timezone_applied false and the output timezone stays UTC.
+    category: accuracy
+    severity: warning
   - title: Non-standard cron extensions may be misread
     text: >-
       Explains standard 5-field cron syntax — non-standard extensions (seconds, years, L/W/# operators) may not be fully

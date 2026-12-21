@@ -54,11 +54,11 @@ test_fixtures:
       - field: phone_type
         operator: equals
         reliability: guaranteed
-        value: unknown
+        value: mobile
       - field: is_mobile
         operator: equals
         reliability: guaranteed
-        value: false
+        value: true
       - field: is_landline
         operator: equals
         reliability: guaranteed
@@ -70,7 +70,7 @@ test_fixtures:
       - field: sms_capable
         operator: equals
         reliability: guaranteed
-        value: false
+        value: true
       - field: is_toll_free
         operator: equals
         reliability: guaranteed

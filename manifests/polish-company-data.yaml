@@ -3,7 +3,7 @@
 
 slug: polish-company-data
 name: "Polish Company Data"
-description: "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number or name. Returns name, legal form, address and registration date."
+description: "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -16,7 +16,7 @@ input_schema:
   properties:
     krs_number:
       type: string
-      description: KRS number (10 digits) or company name
+      description: KRS number (10 digits). Company-name search is not supported.
 output_schema:
   type: object
   example:
@@ -129,6 +129,10 @@ output_field_reliability:
   share_capital: guaranteed
   jurisdiction: guaranteed
 limitations:
+  - title: KRS number required, no name search
+    text: Lookup works by 10-digit KRS number only. A company name is refused with an error and the call is not billed.
+    category: coverage
+    severity: warning
   - title: Official registry data access
     text: "Data comes from the official registry's public API under its open-data terms (https://www.gov.pl/web/sprawiedliwosc/ponowne-wykorzystywanie); results carry the registry as their source."
     category: coverage
