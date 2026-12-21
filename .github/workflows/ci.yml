@@ -462,7 +462,7 @@ jobs:
       # shrink; see apps/api/scripts/check-test-typecheck.mjs.
       # CODE (tsc over apps/api test files).
       - if: needs.classify.outputs.docs_only == 'false'
-        run: node apps/api/scripts/check-test-typecheck.mjs
+        run: node scripts/ci/run-without-docs-reads.mjs node apps/api/scripts/check-test-typecheck.mjs
       - if: needs.classify.outputs.docs_only == 'false'
         run: node scripts/ci/run-without-docs-reads.mjs node --test apps/api/scripts/check-test-typecheck.test.mjs
       # Codex review follow-up (2026-08-17, same PR as the T2.1 typecheck
