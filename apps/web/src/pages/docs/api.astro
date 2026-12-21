@@ -117,12 +117,12 @@ const toc = [
 
   <section id="auth" aria-labelledby="auth-title">
     <h2 id="auth-title" class="t-section">Authenticate</h2>
-    <p class="t-body"><a class="link" href="/signup">Sign up</a> for a key. It starts with <code>sk_live_</code> and is shown once, so store it. Send it on every call.</p>
+    <p class="t-body"><a class="link" href="/signup">Sign up</a> for a key. It starts with <code>sk_live_</code>. The page shows it once and your welcome email also contains it, so store it. Send it on every call.</p>
     <CodeBlock id="api-auth" title="Authorization header" panels={[{ label: "Header", lang: "shell", code: "Authorization: Bearer sk_live_your_key_here" }]} />
     <ul class="doc-list t-body">
       <li>A key may send {KEY_REQUESTS_PER_SECOND} requests a second. Past that, calls return <code>rate_limited</code> with a <code>Retry-After</code> header.</li>
       <li><code>GET {API_BASE}/v1/wallet/balance</code> returns <code>balance_cents</code> and <code>currency</code>.</li>
-      <li><code>POST {API_BASE}/v1/auth/api-key</code>, called with your current key, issues a new key and ends the old one.</li>
+      <li><code>POST {API_BASE}/v1/auth/api-key</code>, called with your account’s primary key, issues a new key and ends the old one.</li>
     </ul>
     <h3 class="t-subhead">Add to your balance</h3>
     <p class="t-body">Top up with a card. The call returns a <code>checkout_url</code>; open it to pay. The minimum is {formatEur(MIN_TOPUP_CENTS)}.</p>

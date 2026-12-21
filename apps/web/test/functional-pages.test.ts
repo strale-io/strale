@@ -152,9 +152,9 @@ test("the audit request carries the token and, when the link has one, its expiry
 test("the audit answer decides which state the page shows", () => {
   const audit = { type: "capability", steps: [{ step: 1 }] };
   assert.equal(auditOutcome(200, { audit }).kind, "record");
-  assert.deepEqual(auditOutcome(200, { audit }), { kind: "record", audit, removal: null }, "an untouched record carries no notice");
-  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true, deletion_reason: "content_retention_purge" }), { kind: "record", audit, removal: { reason: "content_retention_purge" } }, "a record emptied by the retention rule says so");
-  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true }), { kind: "record", audit, removal: { reason: null } }, "an unrecorded reason still shows a notice");
+  assert.deepEqual(auditOutcome(200, { audit }), { kind: "record", audit, removal: null, transactionStatus: null }, "an untouched record carries no notice");
+  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true, deletion_reason: "content_retention_purge" }), { kind: "record", audit, removal: { reason: "content_retention_purge" }, transactionStatus: null }, "a record emptied by the retention rule says so");
+  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true }), { kind: "record", audit, removal: { reason: null }, transactionStatus: null }, "an unrecorded reason still shows a notice");
   assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { removal: unknown }).removal, null, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
@@ -289,4 +289,20 @@ test("auto top-up summary says what will happen, or why it stopped", () => {
   );
   assert.match(autoTopUpSummary({ ...base, enabled: false, card: null, last_status: "failed" }), /declined/);
   assert.equal(autoTopUpSummary({ ...base, enabled: false, card: null, last_status: "turned_off" }), "Off.");
+});
+
+test("the record page shows the real execution status, not a fixed Completed", async () => {
+  const { resultLabel } = await import("../src/lib/audit-record.ts");
+  const { metaDescription } = await import("../src/lib/format.ts");
+  assert.deepEqual(resultLabel(true, "completed"), { text: "Completed", ok: true });
+  assert.deepEqual(resultLabel(false, "completed"), { text: "All steps completed", ok: true });
+  assert.deepEqual(resultLabel(true, "failed"), { text: "Failed", ok: false });
+  assert.equal(resultLabel(true, null).ok, false, "no status recorded claims nothing");
+  const page = readFileSync(resolve(repo, "apps/web/src/scripts/audit.ts"), "utf8");
+  assert.ok(!page.includes('fill("step_schema", "Valid")'), "the schema line follows step.schema_valid");
+  const long = "Checks a company against official registers and returns the legal name, status and address for every new customer you onboard this month";
+  const cut = metaDescription(long, 100);
+  assert.ok(cut.length <= 100 && cut.endsWith("…") && long.startsWith(cut.slice(0, -1)));
+  assert.ok(long[cut.length - 1] === " ", "cut at a word boundary");
+  assert.equal(metaDescription("short"), "short");
 });

@@ -21,7 +21,7 @@ const cols = [
       {cols.map((c) => (
         <nav class="footer-col" aria-label={c.title}>
           <h2>{c.title}</h2>
-          <ul>{c.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+          <ul>{c.links.map(([label, href]) => <li>{href.startsWith("mailto:") ? <Fragment set:html={`<!--email_off--><a href="${href}">${label}</a><!--/email_off-->`} /> : <a href={href}>{label}</a>}</li>)}</ul>
         </nav>
       ))}
     </div>

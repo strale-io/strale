@@ -29,3 +29,15 @@ export function plural(n: number, one: string, many = `${one}s`): string {
 export function json(value: unknown): string {
   return JSON.stringify(value, null, 2);
 }
+
+/**
+ * A meta description of at most `max` characters, cut at a word boundary with an ellipsis, never
+ * mid-word. Text that already fits is returned unchanged.
+ */
+export function metaDescription(text: string, max = 160): string {
+  const t = text.replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max - 1);
+  const at = cut.lastIndexOf(" ");
+  return `${(at > 0 ? cut.slice(0, at) : cut).replace(/[\s,;:.\-–—]+$/, "")}…`;
+}
