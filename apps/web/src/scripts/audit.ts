@@ -179,7 +179,10 @@ if (root) {
       .then(async (res) => {
         const body = await res.json().catch(() => null);
         const outcome = auditOutcome(res.status, body);
-        if (outcome.kind === "record") render(outcome.audit);
+        if (outcome.kind === "record") {
+          root!.querySelector<HTMLElement>("[data-content-redacted]")!.hidden = !outcome.contentRedacted;
+          render(outcome.audit);
+        }
         else show(outcome.kind);
       })
       .catch(() => show("unavailable"));

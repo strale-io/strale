@@ -427,7 +427,8 @@ export function contentRedactionFields(row: {
     deletion_reason: reason,
     content_redaction_notice:
       redactionReasonText(reason) +
-      " The input shown in this record is what remains after that removal, not what was sent. " +
+      " The input fingerprint and step latencies in this record describe what remains after that " +
+      "removal, not what was sent. " +
       "GET /v1/verify/:id reports this row as redacted.",
   };
 }

@@ -131,7 +131,7 @@ export function entityPath(a: Pick<AuditRecord, "type" | "entity_slug">): string
 }
 
 export type AuditOutcome =
-  | { kind: "record"; audit: AuditRecord }
+  | { kind: "record"; audit: AuditRecord; contentRedacted: boolean }
   | { kind: "pending" }
   | { kind: "expired" }
   | { kind: "not_found" }
@@ -144,12 +144,16 @@ export type AuditOutcome =
  * failure (503) or any other error is "could not be loaded", which makes no claim about deletion.
  */
 export function auditOutcome(status: number, body: unknown): AuditOutcome {
-  const b = (body ?? {}) as { audit?: AuditRecord; status?: string };
+  const b = (body ?? {}) as { audit?: AuditRecord; status?: string; content_redacted?: unknown };
   if (status === 202 || (status >= 200 && status < 300 && b.status === "pending")) return { kind: "pending" };
   if (status === 410) return { kind: "expired" };
   if (status === 404) return { kind: "not_found" };
   if (status >= 200 && status < 300) {
-    return b.audit && Array.isArray(b.audit.steps) && b.audit.steps.length > 0 ? { kind: "record", audit: b.audit } : { kind: "not_found" };
+    // content_redacted: the 90-day retention rule has emptied this row's input, output and stored
+    // timings. The record is still drawn, with the page's own notice saying so.
+    return b.audit && Array.isArray(b.audit.steps) && b.audit.steps.length > 0
+      ? { kind: "record", audit: b.audit, contentRedacted: b.content_redacted === true }
+      : { kind: "not_found" };
   }
   return { kind: "unavailable" };
 }

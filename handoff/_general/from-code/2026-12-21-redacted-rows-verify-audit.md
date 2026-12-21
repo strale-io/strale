@@ -16,16 +16,28 @@ Audit follow-up (Phase 0 leftovers from the three-report audit, 2026-12-20).
   `deletion_reason` and `content_redaction_notice` when the row is redacted.
   They sit outside `audit`, so the frontend `AuditRecord` shape is unchanged.
 
+## Website
+- The audit-record page (`apps/web/src/pages/audit.astro`) shows its own
+  notice, "Content cleared after 90 days", when the API answers
+  `content_redacted: true` (`auditOutcome` in `apps/web/src/lib/audit-record.ts`
+  carries `contentRedacted`). The page still never shows the API's own words.
+
 ## Evidence
-- New `routes/transactions.verify-redacted.integration.test.ts` (real DB, row
-  redacted with the sweep's own `CUSTOMER_CONTENT_CLEAR_SQL`): 5 tests.
-  Against origin/main 2 fail (verify reports broken; audit has no notice);
-  against the cherry-pick alone 1 fails (no `deletion_reason`); with the full
-  change all pass.
-- Neighbours: verify, audit, transactions unit tests, audit-leak integration
-  and post-deploy-regressions pass; `tsc --noEmit` clean.
+- New `routes/transactions.verify-redacted.integration.test.ts` drives both
+  routes against a real database, the row emptied by the sweep's own
+  `CUSTOMER_CONTENT_CLEAR_SQL`. Before the fix:
+  `archive/receipts/2026-12-21-test-run-verify-redacted-rows-before.json`
+  (2 failing). With the fix, with neighbours:
+  `archive/receipts/2026-12-21-test-run-verify-redacted-rows-after.json`.
+- Website: `apps/web/test/functional-pages.test.ts` gains the
+  `contentRedacted` cases; it fails on the old `auditOutcome` and passes on the
+  new one. `astro check` clean.
+- Fresh read-only reviewer: PASS. Its LOW notes taken: the notice names the
+  input fingerprint and latencies; receipts cited here. Left: signed-in verify
+  still lacks `chain.redacted_by_reason` (older than this change).
 
 ## Next
-- After merge: check `/health` shows the merge commit. No production row can
+- After merge: check `/health` shows the merge commit and the website deploy
+  serves the new notice markup on /audit. No production row can
   be fetched without a customer token, so the live check is the deploy and the
   unchanged public `/v1/verify` on a known row.

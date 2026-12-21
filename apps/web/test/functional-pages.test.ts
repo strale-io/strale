@@ -142,6 +142,9 @@ test("the audit request carries the token and, when the link has one, its expiry
 test("the audit answer decides which state the page shows", () => {
   const audit = { type: "capability", steps: [{ step: 1 }] };
   assert.equal(auditOutcome(200, { audit }).kind, "record");
+  assert.deepEqual(auditOutcome(200, { audit }), { kind: "record", audit, contentRedacted: false }, "an untouched record carries no notice");
+  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true }), { kind: "record", audit, contentRedacted: true }, "a record emptied by the 90-day rule says so");
+  assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { contentRedacted: boolean }).contentRedacted, false, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
   for (const status of [400, 401, 403, 429, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);

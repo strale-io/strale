@@ -1,0 +1,127 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "36bf5e112fa22e25e55d803cdbf3be643d6868dd"
+  },
+  "at": "2026-12-21T02:13:32.947Z",
+  "inputs": "apps/api/src/routes/transactions.verify-redacted.integration.test.ts against origin/main routes (before the fix)",
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 3,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797819206975,
+    "success": false
+  },
+  "topic": "verify-redacted-rows-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 5,
+    "numPassedTests": 3,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797819206975,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces the fixture is real: the redacted row has redacted_at set, deleted_at null and emptied input",
+            "status": "passed",
+            "title": "the fixture is real: the redacted row has redacted_at set, deleted_at null and emptied input",
+            "duration": 29.21906600000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces signed-in verify reports a redacted-only row as redacted, not broken",
+            "status": "failed",
+            "title": "signed-in verify reports a redacted-only row as redacted, not broken",
+            "duration": 27.355575999999928,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale-wt-distribution/apps/api/src/routes/transactions.verify-redacted.integration.test.ts:182:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces signed-in verify still verifies an untouched row",
+            "status": "passed",
+            "title": "signed-in verify still verifies an untouched row",
+            "duration": 11.589696999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces the audit record says its content was removed under the 90-day rule",
+            "status": "failed",
+            "title": "the audit record says its content was removed under the 90-day rule",
+            "duration": 13.549634999999853,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale-wt-distribution/apps/api/src/routes/transactions.verify-redacted.integration.test.ts:205:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces an untouched audit record carries no redaction notice",
+            "status": "passed",
+            "title": "an untouched audit record carries no redaction notice",
+            "duration": 15.047054000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819209614,
+        "endTime": 1797819209710.047,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/routes/transactions.verify-redacted.integration.test.ts"
+      }
+    ]
+  }
+}

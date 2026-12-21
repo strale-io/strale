@@ -1,0 +1,613 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "36bf5e112fa22e25e55d803cdbf3be643d6868dd"
+  },
+  "at": "2026-12-21T02:13:33.081Z",
+  "inputs": "transactions.verify-redacted.integration, verify, audit, transactions, post-deploy-regressions (with the fix)",
+  "summary": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 42,
+    "numPassedTests": 42,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797819198584,
+    "success": true
+  },
+  "topic": "verify-redacted-rows-after",
+  "raw": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 42,
+    "numPassedTests": 42,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797819198584,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "x402 demand signal"
+            ],
+            "fullName": "x402 demand signal separates a slug we do not sell from one that is merely off this rail",
+            "status": "passed",
+            "title": "separates a slug we do not sell from one that is merely off this rail",
+            "duration": 1.2307739999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 demand signal"
+            ],
+            "fullName": "x402 demand signal the known-slug lookup is cached and fails toward the quieter answer",
+            "status": "passed",
+            "title": "the known-slug lookup is cached and fails toward the quieter answer",
+            "duration": 0.2744380000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "verify: redaction prose"
+            ],
+            "fullName": "verify: redaction prose recognises the renamed retention reason in prose, not just in the tally",
+            "status": "passed",
+            "title": "recognises the renamed retention reason in prose, not just in the tally",
+            "duration": 0.19004300000000285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "verify: redaction prose"
+            ],
+            "fullName": "verify: redaction prose explains to a reader that the record itself survived",
+            "status": "passed",
+            "title": "explains to a reader that the record itself survived",
+            "duration": 0.326121999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-retention: the DEC-20260504-B audit note"
+            ],
+            "fullName": "data-retention: the DEC-20260504-B audit note records what the sweep actually did, not only what was predicted",
+            "status": "passed",
+            "title": "records what the sweep actually did, not only what was predicted",
+            "duration": 0.20645700000000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819201442,
+        "endTime": 1797819201444.3262,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/lib/post-deploy-regressions.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "solution rows (multi-step audit_trail.steps[])"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 solution rows (multi-step audit_trail.steps[]) returns map of capabilitySlug → real latencyMs",
+            "status": "passed",
+            "title": "returns map of capabilitySlug → real latencyMs",
+            "duration": 1.1943259999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "solution rows (multi-step audit_trail.steps[])"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 solution rows (multi-step audit_trail.steps[]) CCO #2 regression guard: does NOT fabricate even-division per-step latency",
+            "status": "passed",
+            "title": "CCO #2 regression guard: does NOT fabricate even-division per-step latency",
+            "duration": 0.7070170000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "solution rows (multi-step audit_trail.steps[])"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 solution rows (multi-step audit_trail.steps[]) skips steps with malformed entries",
+            "status": "passed",
+            "title": "skips steps with malformed entries",
+            "duration": 0.19870500000001812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "capability rows (single-step audit_trail with top-level latency_ms)"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 capability rows (single-step audit_trail with top-level latency_ms) returns single __single entry with stored latency_ms",
+            "status": "passed",
+            "title": "returns single __single entry with stored latency_ms",
+            "duration": 0.09759600000001001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "legacy rows (no stored audit_trail)"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 legacy rows (no stored audit_trail) falls back to row-level latencyMs when audit_trail is null",
+            "status": "passed",
+            "title": "falls back to row-level latencyMs when audit_trail is null",
+            "duration": 0.07195999999999003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "legacy rows (no stored audit_trail)"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 legacy rows (no stored audit_trail) returns empty map when both audit_trail and fallback are absent",
+            "status": "passed",
+            "title": "returns empty map when both audit_trail and fallback are absent",
+            "duration": 0.09313399999996363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "legacy rows (no stored audit_trail)"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 legacy rows (no stored audit_trail) returns empty when audit_trail is wrong shape (no steps[], no latency_ms)",
+            "status": "passed",
+            "title": "returns empty when audit_trail is wrong shape (no steps[], no latency_ms)",
+            "duration": 0.11416700000000901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "edge cases"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 edge cases handles empty steps[] gracefully (returns empty map, not crash)",
+            "status": "passed",
+            "title": "handles empty steps[] gracefully (returns empty map, not crash)",
+            "duration": 0.06440700000001698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "edge cases"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 edge cases does not throw on undefined input",
+            "status": "passed",
+            "title": "does not throw on undefined input",
+            "duration": 0.5693059999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "extractStoredStepLatencies — CCO #1 + #2",
+              "edge cases"
+            ],
+            "fullName": "extractStoredStepLatencies — CCO #1 + #2 edge cases does not throw on string input (defensive)",
+            "status": "passed",
+            "title": "does not throw on string input (defensive)",
+            "duration": 0.14202499999998963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819201676,
+        "endTime": 1797819201679.5693,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/routes/audit.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id — F-A-005 redaction"
+            ],
+            "fullName": "GET /v1/transactions/:id — F-A-005 redaction unauth GET on free-tier transaction returns redacted envelope",
+            "status": "passed",
+            "title": "unauth GET on free-tier transaction returns redacted envelope",
+            "duration": 2523.7879070000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/transactions/:id/audit-token — F-A-006 re-issue"
+            ],
+            "fullName": "POST /v1/transactions/:id/audit-token — F-A-006 re-issue returns 401 when Authorization header is absent",
+            "status": "passed",
+            "title": "returns 401 when Authorization header is absent",
+            "duration": 2.3512330000003203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/transactions/:id/audit-token — F-A-006 re-issue"
+            ],
+            "fullName": "POST /v1/transactions/:id/audit-token — F-A-006 re-issue returns 401 for malformed Authorization (not 500, not 400)",
+            "status": "passed",
+            "title": "returns 401 for malformed Authorization (not 500, not 400)",
+            "duration": 2.641892999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819198778,
+        "endTime": 1797819201307.6418,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/routes/transactions.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces the fixture is real: the redacted row has redacted_at set, deleted_at null and emptied input",
+            "status": "passed",
+            "title": "the fixture is real: the redacted row has redacted_at set, deleted_at null and emptied input",
+            "duration": 33.18295599999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces signed-in verify reports a redacted-only row as redacted, not broken",
+            "status": "passed",
+            "title": "signed-in verify reports a redacted-only row as redacted, not broken",
+            "duration": 40.3353460000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces signed-in verify still verifies an untouched row",
+            "status": "passed",
+            "title": "signed-in verify still verifies an untouched row",
+            "duration": 11.056948999999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces the audit record says its content was removed under the 90-day rule",
+            "status": "passed",
+            "title": "the audit record says its content was removed under the 90-day rule",
+            "duration": 16.173725999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "90-day-redacted rows on the verify and audit surfaces"
+            ],
+            "fullName": "90-day-redacted rows on the verify and audit surfaces an untouched audit record carries no redaction notice",
+            "status": "passed",
+            "title": "an untouched audit record carries no redaction notice",
+            "duration": 20.27303099999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819201293,
+        "endTime": 1797819201414.273,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/routes/transactions.verify-redacted.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 chain-walk cap"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 chain-walk cap short chain: returns full walk with truncated: false",
+            "status": "passed",
+            "title": "short chain: returns full walk with truncated: false",
+            "duration": 2383.991429,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 chain-walk cap"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 chain-walk cap long chain: truncated: true with reason 'max_depth_reached (N=20)' at default depth",
+            "status": "passed",
+            "title": "long chain: truncated: true with reason 'max_depth_reached (N=20)' at default depth",
+            "duration": 2.2453599999998914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 chain-walk cap"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 chain-walk cap long chain with ?depth=50: truncated at N=50",
+            "status": "passed",
+            "title": "long chain with ?depth=50: truncated at N=50",
+            "duration": 1.7757430000001477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 chain-walk cap"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 chain-walk cap ?depth=100 clamps to MAX_DEPTH=50",
+            "status": "passed",
+            "title": "?depth=100 clamps to MAX_DEPTH=50",
+            "duration": 1.4963730000004034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 rate limit 10/min per IP"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 rate limit 10/min per IP 11th request within window returns 429 with Retry-After",
+            "status": "passed",
+            "title": "11th request within window returns 429 with Retry-After",
+            "duration": 7.604175999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/verify/:id — F-A-012 rate limit 10/min per IP"
+            ],
+            "fullName": "GET /v1/verify/:id — F-A-012 rate limit 10/min per IP different IP not affected by another IP's limit",
+            "status": "passed",
+            "title": "different IP not affected by another IP's limit",
+            "duration": 17.286375000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'redacted' when deletedAt is set, regardless of hash mismatch",
+            "status": "passed",
+            "title": "classifies as 'redacted' when deletedAt is set, regardless of hash mismatch",
+            "duration": 0.3328979999996591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'redacted' even when hash recomputes correctly (deletedAt is the discriminator)",
+            "status": "passed",
+            "title": "classifies as 'redacted' even when hash recomputes correctly (deletedAt is the discriminator)",
+            "duration": 0.1531079999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'redacted' when only redactedAt is set (90-day content sweep)",
+            "status": "passed",
+            "title": "classifies as 'redacted' when only redactedAt is set (90-day content sweep)",
+            "duration": 0.4769780000001447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify buckets both retention reasons as retention, never as 'other'",
+            "status": "passed",
+            "title": "buckets both retention reasons as retention, never as 'other'",
+            "duration": 0.2784550000001218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'verified' when hash matches and not deleted",
+            "status": "passed",
+            "title": "classifies as 'verified' when hash matches and not deleted",
+            "duration": 0.2250699999999597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'broken' when hash mismatches and not deleted",
+            "status": "passed",
+            "title": "classifies as 'broken' when hash mismatches and not deleted",
+            "duration": 0.39762000000018816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify classifies as 'broken' when stored integrityHash is null (never finalized) and not deleted",
+            "status": "passed",
+            "title": "classifies as 'broken' when stored integrityHash is null (never finalized) and not deleted",
+            "duration": 0.1540740000000369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "classifyChainLink — F-AUDIT-13/16 redacted-aware verify"
+            ],
+            "fullName": "classifyChainLink — F-AUDIT-13/16 redacted-aware verify F-AUDIT-13 regression guard: a deleted row with mismatched hash MUST NOT be classified as 'broken'",
+            "status": "passed",
+            "title": "F-AUDIT-13 regression guard: a deleted row with mismatched hash MUST NOT be classified as 'broken'",
+            "duration": 0.5631570000000465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isErasureReason — the tally and the prose must agree"
+            ],
+            "fullName": "isErasureReason — the tally and the prose must agree counts an account-closure erasure as a customer erasure, not as 'other'",
+            "status": "passed",
+            "title": "counts an account-closure erasure as a customer erasure, not as 'other'",
+            "duration": 0.12946399999964342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isErasureReason — the tally and the prose must agree"
+            ],
+            "fullName": "isErasureReason — the tally and the prose must agree does not swallow retention purges or unknown reasons",
+            "status": "passed",
+            "title": "does not swallow retention purges or unknown reasons",
+            "duration": 0.16716100000030565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isErasureReason — the tally and the prose must agree"
+            ],
+            "fullName": "isErasureReason — the tally and the prose must agree every reason the codebase writes is classified by one of the two predicates",
+            "status": "passed",
+            "title": "every reason the codebase writes is classified by one of the two predicates",
+            "duration": 4.070946000000276,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRowRedacted: one redaction rule for every verify surface"
+            ],
+            "fullName": "isRowRedacted: one redaction rule for every verify surface treats a row with only redactedAt set (90-day content redaction) as redacted",
+            "status": "passed",
+            "title": "treats a row with only redactedAt set (90-day content redaction) as redacted",
+            "duration": 0.3399890000000596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isRowRedacted: one redaction rule for every verify surface"
+            ],
+            "fullName": "isRowRedacted: one redaction rule for every verify surface the signed-in verify route classifies its target with isRowRedacted",
+            "status": "passed",
+            "title": "the signed-in verify route classifies its target with isRowRedacted",
+            "duration": 0.2303690000003371,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797819198918,
+        "endTime": 1797819201345.2305,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/routes/verify.test.ts"
+      }
+    ]
+  }
+}
