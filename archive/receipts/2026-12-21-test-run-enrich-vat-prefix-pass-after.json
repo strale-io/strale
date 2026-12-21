@@ -1,0 +1,254 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6ccc50356b9abffc30482989fc2e9daaf9f17e63"
+  },
+  "at": "2026-12-21T15:17:23.023Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/an/enr-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 15,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797866175870,
+    "success": true
+  },
+  "topic": "enrich-vat-prefix-pass-after",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 15,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797866175870,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers norwegian-company-data deleted survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "norwegian-company-data deleted survives $steps / $all_results / enrichment / outcome",
+            "duration": 2.1985030000000734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers norwegian-company-data compulsory_dissolution survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "norwegian-company-data compulsory_dissolution survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.34241499999995995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers polish-company-data deregistered survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "polish-company-data deregistered survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.256621999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers cz-company-data liquidation survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "cz-company-data liquidation survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.16218499999990854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers cz-company-data insolvency survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "cz-company-data insolvency survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.14297099999998863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers cz-company-data unknown survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "cz-company-data unknown survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.1011199999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers greek-company-data inactive survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "greek-company-data inactive survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.12345300000004045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers finnish-company-data bankrupt survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "finnish-company-data bankrupt survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.30796299999997245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers finnish-company-data restructuring survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "finnish-company-data restructuring survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.325437000000079,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry statuses through shared solution consumers"
+            ],
+            "fullName": "registry statuses through shared solution consumers finnish-company-data pending survives $steps / $all_results / enrichment / outcome",
+            "status": "passed",
+            "title": "finnish-company-data pending survives $steps / $all_results / enrichment / outcome",
+            "duration": 0.14635099999998147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797866176535,
+        "endTime": 1797866176539.3254,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/registry-status.consumers.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix gives a bare Italian vatCode its IT prefix (vat-validate refuses a bare number)",
+            "status": "passed",
+            "title": "gives a bare Italian vatCode its IT prefix (vat-validate refuses a bare number)",
+            "duration": 1.291483999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix gives a bare Portuguese vat_number its PT prefix",
+            "status": "passed",
+            "title": "gives a bare Portuguese vat_number its PT prefix",
+            "duration": 0.2030680000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix leaves an already-prefixed value unchanged and never double-prefixes",
+            "status": "passed",
+            "title": "leaves an already-prefixed value unchanged and never double-prefixes",
+            "duration": 0.22499400000000946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix still derives a vat_number when the executor set none",
+            "status": "passed",
+            "title": "still derives a vat_number when the executor set none",
+            "duration": 0.2357900000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "enrichCompanyOutput vat_number prefix"
+            ],
+            "fullName": "enrichCompanyOutput vat_number prefix leaves non-vat shapes and unmapped capabilities alone",
+            "status": "passed",
+            "title": "leaves non-vat shapes and unmapped capabilities alone",
+            "duration": 0.1099360000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797866176072,
+        "endTime": 1797866176074.1099,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/capabilities/lib/enrich-company-output.test.ts"
+      }
+    ]
+  }
+}

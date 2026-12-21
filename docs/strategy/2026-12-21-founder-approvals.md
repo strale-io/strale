@@ -21,6 +21,34 @@ Not part of this approval, still waiting on Petter: signing the Dilisense DPA an
 Privacy page text, the 24 compliance texts in strale-io/strale PR 747, and the choice of
 a second geocoder for `address-geocode` (a spend decision; options with prices to come).
 
+## Later the same day: three tools switched off (vendor terms)
+
+The master session listed four items for Petter. Items 2 to 4 asked to switch off
+three paid tools whose upstream terms do not permit Strale's use. Under
+DEC-20261023-A that is a never lane item: reselling against vendor terms. Petter
+replied in session: **"2-4 are ok"**. Deactivating revenue earners is
+founder-gated (DEC-20260812-A), and this reply is that approval.
+
+| Tool | Price | Why | Route back |
+|---|---|---|---|
+| `us-sec-filings-extended` | EUR 0.25 | Resells sec-api.io. Its pricing page allows "redistribution and reselling" only on the Enterprise & Institutions plan, and Strale has no sec-api.io plan. | Rebuild on the SEC's own free EDGAR APIs in a later lane, then relist. |
+| `stock-quote` | EUR 0.05 | Calls an undocumented Yahoo Finance endpoint. Yahoo's terms forbid collecting data by automated means and reusing it for any commercial purpose. | Relist only on a licensed market-data source. |
+| `ticker-lookup` | EUR 0.05 | Calls an undocumented Yahoo Finance endpoint (same terms). | Relist only on a licensed source. |
+
+Where it lands:
+
+- All three are in `DEACTIVATED` (`apps/api/src/capabilities/auto-register.ts`).
+- Startup-migration block 0168 records the reasons in the database. It also
+  withholds any solution that has one of the three as a step. No solution in the
+  repository's catalogue does.
+- `vendor-terms.data.json` gains records for sec-api.io and Yahoo Finance,
+  both `prohibited`.
+- `vendor-terms.ts` lists both hosts as prohibited upstreams.
+
+Item 1, Cobalt's price above the EUR 0.02 to 1.00 band: Petter answered that
+Cobalt charges USD 2 a call, so the price has to be above that. The number
+itself is still his to choose. Cobalt is not changed here.
+
 ## Later the same day: Cobalt US company lookups (DEC-20261221-C)
 
 Petter approved in session on 2026-12-21 adding Cobalt Intelligence's US Secretary

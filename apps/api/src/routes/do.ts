@@ -34,6 +34,7 @@ import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Config
 import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
+import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
 
 // F-0-009 Stage 2: integrity hashing moved to jobs/integrity-hash-retry.ts.
@@ -750,7 +751,7 @@ doRoute.post(
   // Detect common mistake: passing the /v1/do body shape as "inputs"
   // e.g., {"capability_slug": "email-validate", "inputs": {"task": "email-validate"}}
   const DO_BODY_KEYS = new Set(["task", "capability_slug", "inputs", "max_price_cents", "dry_run"]);
-  const confusedKeys = Object.keys(executionInput).filter((k) => DO_BODY_KEYS.has(k));
+  const confusedKeys = envelopeKeysIn(executionInput, DO_BODY_KEYS, inputSchema?.properties);
   if (confusedKeys.length > 0 && inputSchema?.properties) {
     const expectedFields = Object.keys(inputSchema.properties);
     const cIp = getClientIp(c);

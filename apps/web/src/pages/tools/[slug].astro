@@ -54,11 +54,11 @@ const paired = !!output && inputValues.length > 0 && inputValues.every((v) => ou
         <nav aria-label="Breadcrumb" class="small"><a class="link" href="/tools">Tools</a> <span aria-hidden="true">/</span> <a class="link" href={`/tools?job=${job.id}`}>{job.label}</a></nav>
         <h1 class="t-campaign">{tool.name}</h1>
         <p class="t-lead">{page?.intro ?? tool.description}</p>
-        {page && <div class="row">
+        <div class="row">
           <a class="btn btn-primary" href={tool.free ? "#try-tool" : toolSignupHref(slug)}>{tool.free ? "Try it without a key" : "Get an API key"}</a>
           <a class="btn btn-secondary" href="#call-title">{tool.free ? "See the API call" : "Already have a key? Copy the call"}</a>
-        </div>}
-        {page && !tool.free && <p class="small muted">{formatEur(tool.price_cents)} per successful call with an API key. After signup, continue with {tool.name}. Review your balance before making a paid call.</p>}
+        </div>
+        {!tool.free && <p class="small muted">{formatEur(tool.price_cents)} per successful call with an API key. After signup, continue with {tool.name}. Review your balance before making a paid call.</p>}
         <div class="row">
           {tool.free && <span class="tag tag-teal">Free to try</span>}
           {tool.x402 && <span class="tag tag-kit">Pay by wallet (x402)</span>}

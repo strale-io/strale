@@ -200,10 +200,10 @@ describe("block 0153: records the reason and withholds every solution with the s
     expect(result.outcome).toMatch(/no change/);
   });
 
-  it("covers every catalogue solution that has the step (ai-act-assess today)", () => {
+  it("covers every catalogue solution that has the step (none today: block 0171 dropped it from ai-act-assess)", () => {
     const withStep = SOLUTIONS.filter((s) => s.steps.some((st) => st.capabilitySlug === "gdpr-fine-lookup")).map((s) => s.slug);
     // The block matches on the step, not on a slug list, so a new bundle is
     // covered too; this pins what the catalogue holds today.
-    expect(withStep).toEqual(["ai-act-assess"]);
+    expect(withStep).toEqual([]);
   });
 });

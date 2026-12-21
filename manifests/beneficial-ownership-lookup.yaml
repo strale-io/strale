@@ -111,6 +111,20 @@ limitations:
       alone.
     category: accuracy
     severity: info
+  - title: PSC data is self-reported by companies to Companies House
+    text: >-
+      PSC data is self-reported by companies to Companies House. Accuracy depends on the filing company; the data is
+      not independently verified.
+    category: accuracy
+    severity: info
+    workaround: Cross-reference with other compliance data sources for high-value due diligence.
+  - title: Companies listed on regulated markets are exempt from PSC filing
+    text: >-
+      Companies listed on regulated markets (for example the London Stock Exchange) are exempt from PSC filing
+      requirements, so they return no beneficial owners here.
+    category: coverage
+    severity: info
+    workaround: For listed companies, check shareholder registers and annual reports instead.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

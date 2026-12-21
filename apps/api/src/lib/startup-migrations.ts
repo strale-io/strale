@@ -156,7 +156,10 @@ import { runMigration0163_descriptionsOneTruth } from "../startup-migrations/blo
 import { runMigration0164_x402IntentChainCheck } from "../startup-migrations/blocks/0164-x402-intent-chain-check.js";
 import { runMigration0166_aiSpendDaily } from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 import { runMigration0167_narrowDataSourceLabels } from "../startup-migrations/blocks/0167-narrow-data-source-labels.js";
+import { runMigration0168_deactivateVendorTermsTools } from "../startup-migrations/blocks/0168-deactivate-vendor-terms-tools.js";
+import { runMigration0169_publishComplianceTexts } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 import { runMigration0170_listCobaltWhenKeyed } from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
+import { runMigration0171_repairBrokenBundles } from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -274,7 +277,10 @@ export * from "../startup-migrations/blocks/0163-descriptions-one-truth.js";
 export * from "../startup-migrations/blocks/0164-x402-intent-chain-check.js";
 export * from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 export * from "../startup-migrations/blocks/0167-narrow-data-source-labels.js";
+export * from "../startup-migrations/blocks/0168-deactivate-vendor-terms-tools.js";
+export * from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 export * from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
+export * from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -393,7 +399,10 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0164_x402IntentChainCheck,
   runMigration0166_aiSpendDaily,
   runMigration0167_narrowDataSourceLabels,
+  runMigration0168_deactivateVendorTermsTools,
+  runMigration0169_publishComplianceTexts,
   runMigration0170_listCobaltWhenKeyed,
+  runMigration0171_repairBrokenBundles,
 ];
 
 /**

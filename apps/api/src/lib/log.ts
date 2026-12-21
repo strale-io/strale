@@ -13,7 +13,12 @@
  */
 
 import pino from "pino";
+import { scrubString } from "./log-scrub.js";
+import { DrizzleQueryError } from "drizzle-orm/errors";
+import { unwrapDbError } from "./db-error.js";
 import { createBetterStackSink, resolveSinkConfig, type LogSink } from "./log-sink.js";
+
+export { scrubString };
 
 /** Shared by stdout and the optional sink: redact before either receives data. */
 const sensitiveFields = ["authorization", "Authorization", "api_key", "apiKey", "token", "tokens", "api_token", "accessToken", "refreshToken", "idToken", "access_token", "refresh_token", "id_token", "password", "x-payment", "X-Payment", "payment-signature", "PAYMENT-SIGNATURE", "paymentSignature", "payment_signature", "signature", "email", "to", "user_email", "recipient", "email_to",
@@ -22,27 +27,34 @@ const sensitiveFields = ["authorization", "Authorization", "api_key", "apiKey", 
   "input", "inputs", "user_input", "capability_input", "body", "request_body", "payload", "payment_payload", "paymentPayload",
   "card", "card_number"];
 /**
- * Values, not keys: a secret or an address inside a message or an error string.
- * Keys catch the structured case; these catch `Error("bad key sk_live_...")`.
+ * drizzle wraps a failed query in DrizzleQueryError, whose message is
+ * `Failed query: <sql>\nparams: <bind values>` — customer inputs and outputs.
+ * Replace the wrapper with the driver error underneath (code, constraint and
+ * message, no params) before anything is serialised. Other errors pass through.
  */
-// Every repeat is bounded: these run synchronously in each log call, and an
-// unbounded `[...]+@` retried from every position is quadratic on a long
-// caller-supplied string (100k chars took ~12 s before the bounds).
-const sensitiveValues: Array<[RegExp, string]> = [
-  [/\bBearer\s+[A-Za-z0-9._~+/=-]{1,4096}/gi, "Bearer [Redacted]"],
-  [/\b(?:sk|rk|whsec)_(?:live|test)_[A-Za-z0-9]{1,256}/g, "[Redacted key]"],
-  [/\beyJ[A-Za-z0-9_-]{1,4096}\.[A-Za-z0-9_-]{1,8192}\.[A-Za-z0-9_-]{1,4096}/g, "[Redacted jwt]"],
-  [/([?&](?:api_key|apikey|key|token|access_token|password|secret|signature|email)=)[^&\s#"']{1,4096}/gi, "$1[Redacted]"],
-  [/[A-Za-z0-9._%+-]{1,64}(?:@|%40)[A-Za-z0-9.-]{1,253}\.[A-Za-z]{2,24}/gi, "[Redacted email]"],
-];
-/** Longer strings are cut before scrubbing so one log call stays cheap. */
-const MAX_LOGGED_STRING = 16_384;
-export function scrubString(text: string): string {
-  const bounded = text.length > MAX_LOGGED_STRING
-    ? `${text.slice(0, MAX_LOGGED_STRING)}…[truncated ${text.length - MAX_LOGGED_STRING} chars]`
-    : text;
-  return sensitiveValues.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), bounded);
+export function safeError<T>(err: T): T | Error {
+  if (!(err instanceof Error)) return err;
+  const cause = unwrapDbError(err);
+  // A DrizzleQueryError always becomes a params-free error, cause or not:
+  // pino would otherwise serialise its enumerable `params`.
+  if (cause === err && !(err instanceof DrizzleQueryError)) return err;
+  const inner = cause instanceof Error && cause !== err ? cause : new Error("query failed");
+  const safe = new Error(`db query failed: ${inner.message}`);
+  safe.name = inner.name;
+  safe.stack = inner.stack;
+  const code = (inner as { code?: unknown }).code;
+  if (typeof code === "string") (safe as Error & { code?: string }).code = code;
+  return safe;
 }
+
+/** Name, message and stack of any thrown value, DB-wrapper-safe. Scrubbing happens at the log boundary. */
+export function describeError(err: unknown): { name: string; message: string; stack?: string } {
+  const e = safeError(err);
+  return e instanceof Error
+    ? { name: e.name, message: e.message, stack: e.stack }
+    : { name: "NonError", message: String(e) };
+}
+
 const secretKeys = new Set(sensitiveFields.map(key => key.toLowerCase()));
 function redactNested(value: unknown, seen = new WeakSet<object>()): unknown {
   if (typeof value === "string") return scrubString(value);
@@ -60,7 +72,7 @@ function redactNested(value: unknown, seen = new WeakSet<object>()): unknown {
       return result;
     }
   }
-  const record = value instanceof Error ? pino.stdSerializers.err(value) : value;
+  const record = value instanceof Error ? pino.stdSerializers.err(safeError(value) as Error) : value;
   const result = Array.isArray(record)
     ? record.map(item => redactNested(item, seen))
     : Object.fromEntries(Object.entries(record).map(([key, item]) => [key,
@@ -83,7 +95,7 @@ export const logOptions: pino.LoggerOptions = {
   hooks: {
     logMethod(args, method) {
       const scrubbed = args.map(arg => (typeof arg === "string" ? scrubString(arg) : arg));
-      if (scrubbed[0] instanceof Error && typeof scrubbed[1] !== "string") scrubbed.splice(1, 0, scrubString(scrubbed[0].message));
+      if (scrubbed[0] instanceof Error && typeof scrubbed[1] !== "string") scrubbed.splice(1, 0, scrubString((safeError(scrubbed[0]) as Error).message));
       method.apply(this, scrubbed as Parameters<typeof method>);
     },
   },
@@ -126,7 +138,7 @@ export function logError(label: string, err: unknown, ctx?: LogContext): void {
   log.error(
     {
       label,
-      err: err instanceof Error ? { message: err.message, stack: err.stack, name: err.name } : err,
+      err: err instanceof Error ? describeError(err) : err,
       ...(ctx ?? {}),
     },
     label,

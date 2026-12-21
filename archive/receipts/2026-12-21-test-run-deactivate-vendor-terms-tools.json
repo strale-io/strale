@@ -1,0 +1,255 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "db10acce6f5f444900aad1440463716dcc9d0455"
+  },
+  "at": "2026-12-21T13:43:29.079Z",
+  "inputs": "apps/api/src/lib/startup-migration-0168.test.ts on claude/deactivate-vendor-terms-tools (after)",
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 16,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797860605865,
+    "success": true
+  },
+  "topic": "deactivate-vendor-terms-tools",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 16,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797860605865,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) us-sec-filings-extended is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "us-sec-filings-extended is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 1.2856380000000627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) stock-quote is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "stock-quote is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.23108099999990372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) ticker-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "passed",
+            "title": "ticker-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.10184000000003834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) names the vendor term that is the problem for each",
+            "status": "passed",
+            "title": "names the vendor term that is the problem for each",
+            "duration": 0.13891400000011345,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) both upstream hosts are prohibited, so no live code path can reach them again unnoticed",
+            "status": "passed",
+            "title": "both upstream hosts are prohibited, so no live code path can reach them again unnoticed",
+            "duration": 1.8537390000001324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) the vendor-terms register records both vendors as prohibited, with the tools that call them",
+            "status": "passed",
+            "title": "the vendor-terms register records both vendors as prohibited, with the tools that call them",
+            "duration": 0.7065300000001571,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) us-sec-filings-extended's manifest says it is unavailable",
+            "status": "passed",
+            "title": "us-sec-filings-extended's manifest says it is unavailable",
+            "duration": 0.19127900000012232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) stock-quote's manifest says it is unavailable",
+            "status": "passed",
+            "title": "stock-quote's manifest says it is unavailable",
+            "duration": 0.0831909999999425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "three vendor-terms tools are switched off (Petter, 2026-12-21)"
+            ],
+            "fullName": "three vendor-terms tools are switched off (Petter, 2026-12-21) ticker-lookup's manifest says it is unavailable",
+            "status": "passed",
+            "title": "ticker-lookup's manifest says it is unavailable",
+            "duration": 0.28656599999999344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps is registered to run at startup, on every boot",
+            "status": "passed",
+            "title": "is registered to run at startup, on every boot",
+            "duration": 0.21075400000017908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps covers exactly the three approved slugs, each with its own reasons",
+            "status": "passed",
+            "title": "covers exactly the three approved slugs, each with its own reasons",
+            "duration": 0.2877140000000509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "status": "passed",
+            "title": "writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "duration": 1.353800000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "status": "passed",
+            "title": "switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "duration": 0.3241130000001249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "status": "passed",
+            "title": "cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "duration": 0.49422499999991487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "status": "passed",
+            "title": "is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "duration": 0.3394330000000991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0168: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0168: records the reasons and withholds every solution with one of the steps no catalogue solution has one of the three as a step today",
+            "status": "passed",
+            "title": "no catalogue solution has one of the three as a step today",
+            "duration": 0.14847499999996217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797860607118,
+        "endTime": 1797860607126.3394,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae7515045c652c833/apps/api/src/lib/startup-migration-0168.test.ts"
+      }
+    ]
+  }
+}

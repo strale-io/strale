@@ -395,6 +395,10 @@ vendors:
         date: 2026-09-10
         decision: unknown
         reason: Initial population from apps/api/src/lib/dependency-manifest.ts PROVIDERS, not retired, non-empty capabilities.
+      - state: held
+        date: 2026-12-21
+        decision: unknown
+        reason: "Its only capability, us-sec-filings-extended, is in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-21: sec-api.io permits resale only on its Enterprise plan. Petter approved switching it off on 2026-12-21, recorded as DEC-20261221-B in docs/strategy/2026-12-21-founder-approvals.md; the tool is to be rebuilt on SEC EDGAR."
     reevaluation_triggers: []
     verification:
       terms:

@@ -118,9 +118,9 @@ const WELCOME_TEMPLATE = {
 
   sdks: {
     typescript: {
-      package: "@petter_lindstrom/strale",
-      install: "npm install @petter_lindstrom/strale",
-      registry: "https://www.npmjs.com/package/@petter_lindstrom/strale",
+      package: "straleio",
+      install: "npm install straleio",
+      registry: "https://www.npmjs.com/package/straleio",
     },
     python: {
       package: "straleio",
@@ -272,7 +272,7 @@ Register via \`POST /v1/auth/register\` with email. Returns an API key immediate
 
 ## SDKs
 
-- TypeScript: \`npm install @petter_lindstrom/strale\`
+- TypeScript: \`npm install straleio\`
 - Python: \`pip install straleio\`
 - MCP: \`npm install strale-mcp\`
 - LangChain: \`pip install langchain-strale\`

@@ -68,3 +68,38 @@ describe("caller-safe registry connection failures", () => {
     expect(fn).toHaveBeenCalledTimes(2);
   });
 });
+
+describe("non-Anthropic HTTP errors (Google round-2 report 04)", () => {
+  class VendorHttpError extends Error {
+    constructor(message: string, public headers?: Headers, public details?: Record<string, unknown>) { super(message); }
+  }
+
+  it("retries an HTTP 500 once, like 502/503/504", async () => {
+    const fn = vi.fn().mockRejectedValueOnce(new Error("Vendor answered HTTP 500")).mockResolvedValue("ok");
+    expect(await withRetry(fn, { baseDelayMs: 0 })).toBe("ok");
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["a Retry-After response header", () => new VendorHttpError("HTTP 429 from vendor", new Headers({ "retry-after": "3" }))],
+    ["a details.retry_after field", () => new VendorHttpError("HTTP 429 from vendor", undefined, { retry_after: "3" })],
+  ])("waits the server's Retry-After from %s, not our 1 s backoff", async (_label, make) => {
+    vi.useFakeTimers();
+    const fn = vi.fn().mockRejectedValueOnce(make()).mockResolvedValue("ok");
+    const pending = withRetry(fn, { baseDelayMs: 1000, maxDelayMs: 1000 });
+    await vi.advanceTimersByTimeAsync(2_999);
+    expect(fn).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await pending).toBe("ok");
+    expect(fn).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives up at once when a vendor asks for longer than the cap", async () => {
+    vi.useFakeTimers();
+    const error = new VendorHttpError("HTTP 429 from vendor", new Headers({ "retry-after": "3600" }));
+    const fn = vi.fn().mockRejectedValue(error);
+    await expect(withRetry(fn)).rejects.toBe(error);
+    expect(fn).toHaveBeenCalledTimes(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+});

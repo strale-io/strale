@@ -1,0 +1,2370 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "16ad6d9d0fcb310a7eef47f7ed711a849ee0b273"
+  },
+  "at": "2026-12-21T15:10:58.353Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 48,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 17,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 185,
+    "numPassedTests": 161,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797865612764,
+    "success": false
+  },
+  "topic": "money-paths-round2-fail-before",
+  "raw": {
+    "numTotalTestSuites": 48,
+    "numPassedTestSuites": 31,
+    "numFailedTestSuites": 17,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 185,
+    "numPassedTests": 161,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797865612764,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "duration": 1.1261120000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "duration": 0.1704639999999813,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "duration": 0.09897599999999329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "duration": 0.1789489999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "duration": 0.1187800000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "duration": 0.07927499999999554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "duration": 0.07837799999998651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "duration": 0.05591400000002977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "duration": 0.21057500000000573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "duration": 0.07252099999999473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "duration": 0.08866299999999683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "duration": 0.06529800000004116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "duration": 0.05409500000001799,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "duration": 0.08864299999999048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "duration": 0.06898200000000543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.035777999999993426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "duration": 0.0336770000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "duration": 0.030846999999994296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.0297130000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "duration": 0.1372100000000387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "duration": 0.04390699999999015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "duration": 0.03810899999996309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "duration": 0.03176100000001725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "duration": 0.04193400000002612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "duration": 0.15660700000000816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "duration": 0.10731399999997393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "duration": 0.10215200000004643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "duration": 0.6316830000000095,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "duration": 0.29866200000003573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "duration": 0.2348140000000285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "duration": 0.1725640000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "duration": 0.051719999999988886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "duration": 0.045454000000006545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "duration": 0.07763999999997395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "failed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 4.566231999999957,
+            "failureMessages": [
+              "AssertionError: expected 'provider_rejected' to be 'provider_unavailable' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/execution-outcome.test.ts:255:35\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "failed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.7147640000000024,
+            "failureMessages": [
+              "AssertionError: expected 'provider_rejected' to be 'provider_unavailable' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/execution-outcome.test.ts:255:35\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "failed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.4041230000000269,
+            "failureMessages": [
+              "AssertionError: expected 'provider_rejected' to be 'provider_unavailable' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/execution-outcome.test.ts:255:35\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "failed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.26266200000003437,
+            "failureMessages": [
+              "AssertionError: expected 'provider_rejected' to be 'provider_unavailable' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/execution-outcome.test.ts:255:35\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "duration": 0.09529500000002145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "duration": 0.05849100000000362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "duration": 1.6342440000000238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "duration": 0.10324599999995598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "duration": 0.09947700000003579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "duration": 0.05755900000002612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "duration": 0.09954399999998031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "duration": 0.08059400000001915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "duration": 0.08424100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "duration": 0.0651030000000219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "duration": 0.04285400000003392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "duration": 0.05666600000000699,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "duration": 0.046099000000026535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "duration": 0.14919100000003027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865616841,
+        "endTime": 1797865616855.1492,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries APIError 408 once then succeeds",
+            "status": "passed",
+            "title": "retries APIError 408 once then succeeds",
+            "duration": 5.087832999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps APIError 408 at two attempts on failure",
+            "status": "passed",
+            "title": "caps APIError 408 at two attempts on failure",
+            "duration": 2.2278009999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries ConflictError 409 once then succeeds",
+            "status": "passed",
+            "title": "retries ConflictError 409 once then succeeds",
+            "duration": 1.709635999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps ConflictError 409 at two attempts on failure",
+            "status": "passed",
+            "title": "caps ConflictError 409 at two attempts on failure",
+            "duration": 1.726017000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries RateLimitError 429 once then succeeds",
+            "status": "passed",
+            "title": "retries RateLimitError 429 once then succeeds",
+            "duration": 1.8045480000000111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps RateLimitError 429 at two attempts on failure",
+            "status": "passed",
+            "title": "caps RateLimitError 429 at two attempts on failure",
+            "duration": 1.7979060000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries InternalServerError 529 once then succeeds",
+            "status": "passed",
+            "title": "retries InternalServerError 529 once then succeeds",
+            "duration": 1.5392039999999838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps InternalServerError 529 at two attempts on failure",
+            "status": "passed",
+            "title": "caps InternalServerError 529 at two attempts on failure",
+            "duration": 1.6116519999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries InternalServerError 503 once then succeeds",
+            "status": "passed",
+            "title": "retries InternalServerError 503 once then succeeds",
+            "duration": 1.9305539999999723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps InternalServerError 503 at two attempts on failure",
+            "status": "passed",
+            "title": "caps InternalServerError 503 at two attempts on failure",
+            "duration": 1.700412999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries APIConnectionError connection once then succeeds",
+            "status": "passed",
+            "title": "retries APIConnectionError connection once then succeeds",
+            "duration": 1.5917689999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps APIConnectionError connection at two attempts on failure",
+            "status": "passed",
+            "title": "caps APIConnectionError connection at two attempts on failure",
+            "duration": 1.5447320000000104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors retries APIConnectionTimeoutError connection once then succeeds",
+            "status": "passed",
+            "title": "retries APIConnectionTimeoutError connection once then succeeds",
+            "duration": 1.5785170000000335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors caps APIConnectionTimeoutError connection at two attempts on failure",
+            "status": "passed",
+            "title": "caps APIConnectionTimeoutError connection at two attempts on failure",
+            "duration": 1.5245800000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors does not retry HTTP 400 even with a misleading transient message",
+            "status": "passed",
+            "title": "does not retry HTTP 400 even with a misleading transient message",
+            "duration": 0.2494289999999637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors does not retry HTTP 401 even with a misleading transient message",
+            "status": "passed",
+            "title": "does not retry HTTP 401 even with a misleading transient message",
+            "duration": 0.29305699999997614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors honours retry-after 2",
+            "status": "passed",
+            "title": "honours retry-after 2",
+            "duration": 2.0450069999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors honours retry-after Mon, 21 Dec 2026 15:07:01 GMT",
+            "status": "passed",
+            "title": "honours retry-after Mon, 21 Dec 2026 15:07:01 GMT",
+            "duration": 0.8894060000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors rejects an hour-long retry-after immediately without a deadline",
+            "status": "passed",
+            "title": "rejects an hour-long retry-after immediately without a deadline",
+            "duration": 0.4903730000000337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "real Anthropic SDK transient errors"
+            ],
+            "fullName": "real Anthropic SDK transient errors does not retry early when retry-after exceeds remaining caller budget",
+            "status": "passed",
+            "title": "does not retry early when retry-after exceeds remaining caller budget",
+            "duration": 0.7983669999999847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "caller-safe registry connection failures"
+            ],
+            "fullName": "caller-safe registry connection failures retries WHOIS registry whois.nic.io failed: connection reset",
+            "status": "passed",
+            "title": "retries WHOIS registry whois.nic.io failed: connection reset",
+            "duration": 1.9664139999999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "caller-safe registry connection failures"
+            ],
+            "fullName": "caller-safe registry connection failures retries WHOIS registry whois.nic.io failed: connection refused",
+            "status": "passed",
+            "title": "retries WHOIS registry whois.nic.io failed: connection refused",
+            "duration": 1.8572110000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "caller-safe registry connection failures"
+            ],
+            "fullName": "caller-safe registry connection failures retries RDAP registry rdap.nic.io failed: no registration event; WHOIS registry whois.nic.io failed: connection reset",
+            "status": "passed",
+            "title": "retries RDAP registry rdap.nic.io failed: no registration event; WHOIS registry whois.nic.io failed: connection reset",
+            "duration": 1.6043510000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "non-Anthropic HTTP errors (Google round-2 report 04)"
+            ],
+            "fullName": "non-Anthropic HTTP errors (Google round-2 report 04) retries an HTTP 500 once, like 502/503/504",
+            "status": "failed",
+            "title": "retries an HTTP 500 once, like 502/503/504",
+            "duration": 2.359389999999962,
+            "failureMessages": [
+              "Error: Vendor answered HTTP 500\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/retry.test.ts:78:46\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "non-Anthropic HTTP errors (Google round-2 report 04)"
+            ],
+            "fullName": "non-Anthropic HTTP errors (Google round-2 report 04) waits the server's Retry-After from a Retry-After response header, not our 1 s backoff",
+            "status": "failed",
+            "title": "waits the server's Retry-After from a Retry-After response header, not our 1 s backoff",
+            "duration": 1.7968649999999684,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/retry.test.ts:91:16\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "non-Anthropic HTTP errors (Google round-2 report 04)"
+            ],
+            "fullName": "non-Anthropic HTTP errors (Google round-2 report 04) waits the server's Retry-After from a details.retry_after field, not our 1 s backoff",
+            "status": "failed",
+            "title": "waits the server's Retry-After from a details.retry_after field, not our 1 s backoff",
+            "duration": 0.8573959999999943,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/retry.test.ts:91:16\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "non-Anthropic HTTP errors (Google round-2 report 04)"
+            ],
+            "fullName": "non-Anthropic HTTP errors (Google round-2 report 04) gives up at once when a vendor asks for longer than the cap",
+            "status": "failed",
+            "title": "gives up at once when a vendor asks for longer than the cap",
+            "duration": 10001.487663,
+            "failureMessages": [
+              "Error: STACK_TRACE_ERROR\n    at task (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1784:27)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1817:16)\n    at Object.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1563:28)\n    at chain (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:599:14)\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/retry.test.ts:97:3\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:40\n    at runWithSuite (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2258:8)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1889:10)\n    at Object.collect (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1893:54)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865613170,
+        "endTime": 1797865623214.4875,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/retry.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step succeeds after one real Anthropic 429",
+            "status": "passed",
+            "title": "a solution step succeeds after one real Anthropic 429",
+            "duration": 16.38466500000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step does not retry a non-transient Anthropic 400",
+            "status": "passed",
+            "title": "a solution step does not retry a non-transient Anthropic 400",
+            "duration": 4.115421000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor advises no retry",
+            "status": "passed",
+            "title": "a step with no deployed executor advises no retry",
+            "duration": 0.6661750000000097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "status": "failed",
+            "title": "a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "duration": 6.404218000000014,
+            "failureMessages": [
+              "AssertionError: expected { unavailable: true, …(1) } to match object { unavailable: true, …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/solution-executor-retry.test.ts:66:39\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "status": "failed",
+            "title": "a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "duration": 1.4906110000000012,
+            "failureMessages": [
+              "AssertionError: expected { answer: 'see attachment' } to match object { unavailable: true, …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/solution-executor-retry.test.ts:83:39\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the guarded executor refuses advises no retry",
+            "status": "passed",
+            "title": "a step the guarded executor refuses advises no retry",
+            "duration": 0.5547090000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a caller's site answering 404 is not retryable",
+            "status": "passed",
+            "title": "a caller's site answering 404 is not retryable",
+            "duration": 0.5529940000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a refusal keeps its exact fix and field",
+            "status": "passed",
+            "title": "a refusal keeps its exact fix and field",
+            "duration": 0.2985649999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a transient failure of the caller's site stays retryable",
+            "status": "passed",
+            "title": "a transient failure of the caller's site stays retryable",
+            "duration": 1.1215020000000209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice an untyped failure keeps the advice it had before",
+            "status": "passed",
+            "title": "an untyped failure keeps the advice it had before",
+            "duration": 0.5777679999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input skips a step whose only input resolved to an empty list",
+            "status": "passed",
+            "title": "skips a step whose only input resolved to an empty list",
+            "duration": 0.27825999999998885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input still runs a step given a non-empty list",
+            "status": "passed",
+            "title": "still runs a step given a non-empty list",
+            "duration": 0.24122299999999086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865615673,
+        "endTime": 1797865615706.2783,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/solution-executor-retry.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "settlement_pending is not a failure"
+            ],
+            "fullName": "settlement_pending is not a failure settleX402Payment reports it as unknown + pending, keeping the broadcast hash",
+            "status": "failed",
+            "title": "settleX402Payment reports it as unknown + pending, keeping the broadcast hash",
+            "duration": 55.01561799999999,
+            "failureMessages": [
+              "AssertionError: expected { valid: false, …(1) } to match object { valid: false, …(3) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/x402-settlement-pending.test.ts:76:15\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settlement_pending is not a failure"
+            ],
+            "fullName": "settlement_pending is not a failure the claim is never released and the intent is left for the reconciler",
+            "status": "failed",
+            "title": "the claim is never released and the intent is left for the reconciler",
+            "duration": 233.66191100000003,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/x402-settlement-pending.test.ts:89:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settlement_pending is not a failure"
+            ],
+            "fullName": "settlement_pending is not a failure a real decline still releases the claim and fails the intent",
+            "status": "passed",
+            "title": "a real decline still releases the claim and fails the intent",
+            "duration": 4.528588000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settlement_pending is not a failure"
+            ],
+            "fullName": "settlement_pending is not a failure isSettlementPending only matches the pending reason",
+            "status": "failed",
+            "title": "isSettlementPending only matches the pending reason",
+            "duration": 1.3744870000000446,
+            "failureMessages": [
+              "TypeError: isSettlementPending is not a function\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/x402-settlement-pending.test.ts:107:12\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865614488,
+        "endTime": 1797865614782.3745,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/x402-settlement-pending.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item charges every item once when all succeed, in input order",
+            "status": "passed",
+            "title": "charges every item once when all succeed, in input order",
+            "duration": 138.773412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item captures only the items that succeeded and releases the rest (DEC-14)",
+            "status": "passed",
+            "title": "captures only the items that succeeded and releases the rest (DEC-14)",
+            "duration": 70.39078299999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "status": "failed",
+            "title": "fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "duration": 46.85620999999992,
+            "failureMessages": [
+              "AssertionError: expected [ 'completed', 'completed' ] to deeply equal [ 'completed', 'failed' ]\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.batch.integration.test.ts:219:52\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "status": "passed",
+            "title": "refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "duration": 11.74769200000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a quote above max_total_price_cents before reserving",
+            "status": "passed",
+            "title": "refuses a quote above max_total_price_cents before reserving",
+            "duration": 10.522195999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when any item is invalid, naming it by index",
+            "status": "passed",
+            "title": "refuses the whole batch when any item is invalid, naming it by index",
+            "duration": 6.587310000000343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts every item against the hourly spend cap",
+            "status": "passed",
+            "title": "counts every item against the hourly spend cap",
+            "duration": 8.913858999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item holds the spend cap for items that have not started yet",
+            "status": "passed",
+            "title": "holds the spend cap for items that have not started yet",
+            "duration": 133.13356299999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item replays a batch for the same Idempotency-Key without charging again",
+            "status": "passed",
+            "title": "replays a batch for the same Idempotency-Key without charging again",
+            "duration": 56.67811800000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the same Idempotency-Key for different inputs",
+            "status": "passed",
+            "title": "refuses the same Idempotency-Key for different inputs",
+            "duration": 38.6010210000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a key already spent on a single call",
+            "status": "passed",
+            "title": "refuses a key already spent on a single call",
+            "duration": 37.193129000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts the whole quote against an additional key's total limit, and debits under that key",
+            "status": "passed",
+            "title": "counts the whole quote against an additional key's total limit, and debits under that key",
+            "duration": 82.19856999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "status": "passed",
+            "title": "releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "duration": 14.127445999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item answers a retry 409 request_in_progress while the first batch's holds are open",
+            "status": "passed",
+            "title": "answers a retry 409 request_in_progress while the first batch's holds are open",
+            "duration": 80.65138799999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item lets only one of two concurrent batches reserve when the wallet funds one",
+            "status": "passed",
+            "title": "lets only one of two concurrent batches reserve when the wallet funds one",
+            "duration": 52.854159999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a single call that reuses a key already spent on a batch",
+            "status": "passed",
+            "title": "refuses a single call that reuses a key already spent on a batch",
+            "duration": 43.42870200000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item leaves holds the reconciler can release when a crash strands them",
+            "status": "passed",
+            "title": "leaves holds the reconciler can release when a crash strands them",
+            "duration": 30.534677999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865615681,
+        "endTime": 1797865616544.5347,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.batch.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do — required NTA credential"
+            ],
+            "fullName": "POST /v1/do — required NTA credential returns capability_unavailable before execution or transaction when the ID is unset",
+            "status": "passed",
+            "title": "returns capability_unavailable before execution or transaction when the ID is unset",
+            "duration": 31.91486400000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — happy path (authenticated, paid capability, sync)"
+            ],
+            "fullName": "POST /v1/do — happy path (authenticated, paid capability, sync) records query src on the paid transaction while executing and debiting the wallet",
+            "status": "passed",
+            "title": "records query src on the paid transaction while executing and debiting the wallet",
+            "duration": 11.431152999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — no matching capability"
+            ],
+            "fullName": "POST /v1/do — no matching capability returns a structured no_matching_capability error and logs to failed_requests",
+            "status": "passed",
+            "title": "returns a structured no_matching_capability error and logs to failed_requests",
+            "duration": 3.5359169999999267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers an anonymous unknown slug with 404 not_found and the closest live slugs, not a 401",
+            "status": "passed",
+            "title": "answers an anonymous unknown slug with 404 not_found and the closest live slugs, not a 401",
+            "duration": 2.789895000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers a hidden paid slug exactly like one that does not exist, never with a payment answer",
+            "status": "passed",
+            "title": "answers a hidden paid slug exactly like one that does not exist, never with a payment answer",
+            "duration": 1.7915570000000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug names a live solution slug as a solution and points at its execute route",
+            "status": "passed",
+            "title": "names a live solution slug as a solution and points at its execute route",
+            "duration": 1.1929760000000442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers an authenticated unknown slug with not_found too",
+            "status": "passed",
+            "title": "answers an authenticated unknown slug with not_found too",
+            "duration": 1.3984199999999873,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug keeps the usual answer for a live slug the request could not use",
+            "status": "passed",
+            "title": "keeps the usual answer for a live slug the request could not use",
+            "duration": 1.604122999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — insufficient balance"
+            ],
+            "fullName": "POST /v1/do — insufficient balance returns 402 insufficient_balance without ever invoking the executor, creating a transaction record, or debiting",
+            "status": "passed",
+            "title": "returns 402 insufficient_balance without ever invoking the executor, creating a transaction record, or debiting",
+            "duration": 2.1501029999999446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — idempotency replay"
+            ],
+            "fullName": "POST /v1/do — idempotency replay returns the stored result for a repeated Idempotency-Key without re-executing or re-matching, scoped to the requesting user",
+            "status": "passed",
+            "title": "returns the stored result for a repeated Idempotency-Key without re-executing or re-matching, scoped to the requesting user",
+            "duration": 2.60961199999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — dry_run"
+            ],
+            "fullName": "POST /v1/do — dry_run reports what would execute without charging or invoking the executor",
+            "status": "passed",
+            "title": "reports what would execute without charging or invoking the executor",
+            "duration": 2.537062999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — dry_run"
+            ],
+            "fullName": "POST /v1/do — dry_run dry_run judges sufficiency on what is spendable, not the raw balance",
+            "status": "passed",
+            "title": "dry_run judges sufficiency on what is spendable, not the raw balance",
+            "duration": 0.9687630000000809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — execution failure shape + DEC-14 ordering"
+            ],
+            "fullName": "POST /v1/do — execution failure shape + DEC-14 ordering returns execution_failed with details.error (no top-level error key) and leaves the wallet untouched",
+            "status": "passed",
+            "title": "returns execution_failed with details.error (no top-level error key) and leaves the wallet untouched",
+            "duration": 9.328989999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — wallet-transaction timeout (postgres 25P03/55P03 via DrizzleQueryError)"
+            ],
+            "fullName": "POST /v1/do — wallet-transaction timeout (postgres 25P03/55P03 via DrizzleQueryError) returns 503 timeout_exceeded, not 500, when the wallet-lock select rejects with a wrapped 55P03",
+            "status": "passed",
+            "title": "returns 503 timeout_exceeded, not 500, when the wallet-lock select rejects with a wrapped 55P03",
+            "duration": 3.2122079999999187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — anonymous, task-based, paid capability"
+            ],
+            "fullName": "POST /v1/do — anonymous, task-based, paid capability quotes a price over x402 instead of 500-ing, and never reaches the executor or the wallet",
+            "status": "passed",
+            "title": "quotes a price over x402 instead of 500-ing, and never reaches the executor or the wallet",
+            "duration": 1.3829889999999523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — anonymous, task-based, paid capability"
+            ],
+            "fullName": "POST /v1/do — anonymous, task-based, paid capability falls back to a 401 that names the free capabilities when the x402 rail is not configured",
+            "status": "passed",
+            "title": "falls back to a 401 that names the free capabilities when the x402 rail is not configured",
+            "duration": 7.868465000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 9.910526000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer <your-key>\"",
+            "duration": 5.229565000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer YOUR_API_KEY\"",
+            "duration": 1.1684939999997823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 0.9962259999999787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer <your-key>\"",
+            "duration": 1.2064769999999498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer YOUR_API_KEY\"",
+            "duration": 0.8462359999998625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 1.6755879999998342,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer <your-key>\"",
+            "duration": 9.650620000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer YOUR_API_KEY\"",
+            "duration": 2.0697139999999763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key still refuses a malformed non-placeholder key",
+            "status": "passed",
+            "title": "still refuses a malformed non-placeholder key",
+            "duration": 0.4724260000000413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — password-strength never persists the password"
+            ],
+            "fullName": "POST /v1/do — password-strength never persists the password success path: executor gets the real password; row, audit hash and fingerprint never do",
+            "status": "passed",
+            "title": "success path: executor gets the real password; row, audit hash and fingerprint never do",
+            "duration": 7.75177900000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — password-strength never persists the password"
+            ],
+            "fullName": "POST /v1/do — password-strength never persists the password failure path: the failure audit's input_hash is of the marker form too",
+            "status": "passed",
+            "title": "failure path: the failure audit's input_hash is of the marker form too",
+            "duration": 3.716233999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "returns exact field advice from a paid executor refusal without billing or changing the code",
+            "status": "passed",
+            "title": "returns exact field advice from a paid executor refusal without billing or changing the code",
+            "duration": 2.5447200000000976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — cost bookkeeping cannot affect settlement"
+            ],
+            "fullName": "POST /v1/do — cost bookkeeping cannot affect settlement writes cost only after debit commit; failing cost=false preserves the paid response",
+            "status": "passed",
+            "title": "writes cost only after debit commit; failing cost=false preserves the paid response",
+            "duration": 3.412008999999898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — cost bookkeeping cannot affect settlement"
+            ],
+            "fullName": "POST /v1/do — cost bookkeeping cannot affect settlement writes cost only after debit commit; failing cost=true preserves the paid response",
+            "status": "passed",
+            "title": "writes cost only after debit commit; failing cost=true preserves the paid response",
+            "duration": 6.8092629999998735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "free-tier: cost failure=false preserves the response without a wallet debit",
+            "status": "passed",
+            "title": "free-tier: cost failure=false preserves the response without a wallet debit",
+            "duration": 4.0782809999998335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "free-tier: cost failure=true preserves the response without a wallet debit",
+            "status": "passed",
+            "title": "free-tier: cost failure=true preserves the response without a wallet debit",
+            "duration": 8.19928200000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path commits a hold before running the executor with no transaction/connection held; captures once with scalar raw binds",
+            "status": "passed",
+            "title": "commits a hold before running the executor with no transaction/connection held; captures once with scalar raw binds",
+            "duration": 4.349468999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects a concurrent over-commit while the first executor is still running",
+            "status": "passed",
+            "title": "rejects a concurrent over-commit while the first executor is still running",
+            "duration": 53.252377000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path counts an open sync reservation against the user hourly cap",
+            "status": "passed",
+            "title": "counts an open sync reservation against the user hourly cap",
+            "duration": 55.27392199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path releases a failed hold without a debit or refund",
+            "status": "passed",
+            "title": "releases a failed hold without a debit or refund",
+            "duration": 2.2216849999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path clamps timeout_seconds 0.01 to 5 seconds at the same H5 deadline and ignores late success",
+            "status": "passed",
+            "title": "clamps timeout_seconds 0.01 to 5 seconds at the same H5 deadline and ignores late success",
+            "duration": 9.088022000000137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path normalizes an executor rejection at the deadline before the watchdog fires, without penalizing health",
+            "status": "passed",
+            "title": "normalizes an executor rejection at the deadline before the watchdog fires, without penalizing health",
+            "duration": 2.533012000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects an excluded legacy idempotency row without replaying its output ({\"solutionSlug\":\"legacy-solution\"})",
+            "status": "passed",
+            "title": "rejects an excluded legacy idempotency row without replaying its output ({\"solutionSlug\":\"legacy-solution\"})",
+            "duration": 1.4628600000000915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects an excluded legacy idempotency row without replaying its output ({\"deletedAt\":\"2026-12-21T15:06:53.985Z\"})",
+            "status": "passed",
+            "title": "rejects an excluded legacy idempotency row without replaying its output ({\"deletedAt\":\"2026-12-21T15:06:53.985Z\"})",
+            "duration": 1.0962039999999433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path a concurrent same-key retry returns retryable 409 without a second executor, before checking available funds",
+            "status": "passed",
+            "title": "a concurrent same-key retry returns retryable 409 without a second executor, before checking available funds",
+            "duration": 54.54857900000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects mismatched concurrent key reuse",
+            "status": "passed",
+            "title": "rejects mismatched concurrent key reuse",
+            "duration": 2.6590960000000905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H4 reconciler releases a stale hold reservation with accurate money wording",
+            "status": "passed",
+            "title": "H4 reconciler releases a stale hold reservation with accurate money wording",
+            "duration": 11.67162099999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H4 reconciler releases a stale debit reservation with accurate money wording",
+            "status": "passed",
+            "title": "H4 reconciler releases a stale debit reservation with accurate money wording",
+            "duration": 0.8873000000000957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 dispatch schema validation before reservation"
+            ],
+            "fullName": "H6 dispatch schema validation before reservation enforce handles a type mismatch before any wallet hold",
+            "status": "passed",
+            "title": "enforce handles a type mismatch before any wallet hold",
+            "duration": 3.7711269999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 dispatch schema validation before reservation"
+            ],
+            "fullName": "H6 dispatch schema validation before reservation report handles a type mismatch before any wallet hold",
+            "status": "passed",
+            "title": "report handles a type mismatch before any wallet hold",
+            "duration": 1.91910699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"foo\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"foo\"} executes twice in report and refuses before hold in enforce",
+            "duration": 3.5605269999998654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"$ref\":\"round2-do-missing\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"$ref\":\"round2-do-missing\"} executes twice in report and refuses before hold in enforce",
+            "duration": 3.449147000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"string\",\"pattern\":\"[\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"string\",\"pattern\":\"[\"} executes twice in report and refuses before hold in enforce",
+            "duration": 5.0274319999998625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}},\"required\":\"a\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}},\"required\":\"a\"} executes twice in report and refuses before hold in enforce",
+            "duration": 3.2314969999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema undefined executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema undefined executes twice in report and refuses before hold in enforce",
+            "duration": 2.9562650000000303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 a 10000-item bad array executes in report with bounded logged paths",
+            "status": "passed",
+            "title": "Round 2 a 10000-item bad array executes in report with bounded logged paths",
+            "duration": 9.314837000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — a declared `task` input (Google round-2 report 01)"
+            ],
+            "fullName": "POST /v1/do — a declared `task` input (Google round-2 report 01) executes when the capability's schema declares `task`",
+            "status": "failed",
+            "title": "executes when the capability's schema declares `task`",
+            "duration": 7.430979999999863,
+            "failureMessages": [
+              "AssertionError: expected 400 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.core.test.ts:1685:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — a declared `task` input (Google round-2 report 01)"
+            ],
+            "fullName": "POST /v1/do — a declared `task` input (Google round-2 report 01) still refuses an undeclared envelope key without executing",
+            "status": "passed",
+            "title": "still refuses an undeclared envelope key without executing",
+            "duration": 0.8415560000000823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865613989,
+        "endTime": 1797865614386.8416,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.core.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute input validation"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute input validation refuses inputs that satisfy none of the schema's alternatives, with no charge",
+            "status": "failed",
+            "title": "refuses inputs that satisfy none of the schema's alternatives, with no charge",
+            "duration": 22.738843999999972,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:61:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute input validation"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute input validation refuses a missing required field, with no charge",
+            "status": "failed",
+            "title": "refuses a missing required field, with no charge",
+            "duration": 2.149088000000006,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:69:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute input validation"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute input validation lets valid inputs through to the wallet step",
+            "status": "passed",
+            "title": "lets valid inputs through to the wallet step",
+            "duration": 1.0504179999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses max_price_cents=0 with 400 invalid_request",
+            "status": "failed",
+            "title": "refuses max_price_cents=0 with 400 invalid_request",
+            "duration": 1.2348139999999717,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:85:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses max_price_cents=-5 with 400 invalid_request",
+            "status": "failed",
+            "title": "refuses max_price_cents=-5 with 400 invalid_request",
+            "duration": 1.2590209999999615,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:85:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses max_price_cents=\"100\" with 400 invalid_request",
+            "status": "failed",
+            "title": "refuses max_price_cents=\"100\" with 400 invalid_request",
+            "duration": 1.1165609999999901,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:85:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses max_price_cents=true with 400 invalid_request",
+            "status": "failed",
+            "title": "refuses max_price_cents=true with 400 invalid_request",
+            "duration": 0.8927390000000059,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:85:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses max_price_cents={} with 400 invalid_request",
+            "status": "failed",
+            "title": "refuses max_price_cents={} with 400 invalid_request",
+            "duration": 0.8611119999999914,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:85:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents refuses a non-finite max_price_cents (1e999 parses to Infinity)",
+            "status": "failed",
+            "title": "refuses a non-finite max_price_cents (1e999 parses to Infinity)",
+            "duration": 1.5804939999999874,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts:95:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/solutions/:slug/execute max_price_cents"
+            ],
+            "fullName": "POST /v1/solutions/:slug/execute max_price_cents an omitted max_price_cents stays optional",
+            "status": "passed",
+            "title": "an omitted max_price_cents stays optional",
+            "duration": 0.8207400000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865615223,
+        "endTime": 1797865615256.8208,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-execute.validation.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "reserveBatch — bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "reserveBatch — bind-parameter shape (DEC-20260504-A) passes no Date or Buffer through tx.execute(sql``) on the reserve path",
+            "status": "passed",
+            "title": "passes no Date or Buffer through tx.execute(sql``) on the reserve path",
+            "duration": 3.2142829999999094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reserveBatch — bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "reserveBatch — bind-parameter shape (DEC-20260504-A) reserves nothing when the balance net of holds cannot fund the quote",
+            "status": "passed",
+            "title": "reserves nothing when the balance net of holds cannot fund the quote",
+            "duration": 0.3999219999999468,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "linkTransaction"
+            ],
+            "fullName": "linkTransaction reports false when no open, unlinked hold matched, so the item must not run",
+            "status": "passed",
+            "title": "reports false when no open, unlinked hold matched, so the item must not run",
+            "duration": 0.26831000000004224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "consumeKeyUnits — rate limits count items"
+            ],
+            "fullName": "consumeKeyUnits — rate limits count items admits batches until their items fill the bucket, all or nothing",
+            "status": "passed",
+            "title": "admits batches until their items fill the bucket, all or nothing",
+            "duration": 0.6443639999999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "consumeKeyUnits — rate limits count items"
+            ],
+            "fullName": "consumeKeyUnits — rate limits count items keeps one-unit behaviour identical to the request limiter",
+            "status": "passed",
+            "title": "keeps one-unit behaviour identical to the request limiter",
+            "duration": 0.15616699999998218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBatchItem"
+            ],
+            "fullName": "validateBatchItem applies the single-call required-field rule to each item",
+            "status": "passed",
+            "title": "applies the single-call required-field rule to each item",
+            "duration": 22.338396999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateBatchItem"
+            ],
+            "fullName": "validateBatchItem accepts an envelope-named key the tool's own schema declares (Google round-2 report 01)",
+            "status": "failed",
+            "title": "accepts an envelope-named key the tool's own schema declares (Google round-2 report 01)",
+            "duration": 5.455355000000054,
+            "failureMessages": [
+              "AssertionError: expected { error_code: 'invalid_request', …(2) } to be null\n    at /home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/do/batch.test.ts:155:67\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBatchFingerprint"
+            ],
+            "fullName": "computeBatchFingerprint binds the key to the slug and every input, in order",
+            "status": "passed",
+            "title": "binds the key to the slug and every input, in order",
+            "duration": 0.8228569999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865616370,
+        "endTime": 1797865616402.8228,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/do/batch.test.ts"
+      }
+    ]
+  }
+}

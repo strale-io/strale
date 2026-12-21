@@ -484,7 +484,15 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     message.includes("econnrefused") ||
     message.includes("enotfound") ||
     message.includes("socket hang up") ||
-    /(?:^|\s)5\d\d\b/.test(message);
+    /(?:^|\s)5\d\d\b/.test(message) ||
+    // Google round-2 report 04: an upstream 429 is the textbook "try again
+    // later", yet it was written retryable:false, so callers and the retry
+    // layer gave up on a call that would have worked a moment later. Still
+    // not billable. "quota" is deliberately absent: an exhausted allowance
+    // does not come back on a retry.
+    /\b429\b/.test(message) ||
+    /rate[\s_-]?limit/.test(message) ||
+    message.includes("too many requests");
 
   return {
     ...base,
@@ -588,8 +596,8 @@ export function aggregateSolutionOutcome(
       output_assessment: null,
       counts_against_capability: false,
       error_message:
-        `${withheld.length} component(s) were withheld by Strale (quarantined or ` +
-        "deactivated); the bundle could not be delivered in full and was not charged",
+        `${withheld.length} component(s) were withheld by Strale (quarantined, ` +
+        "deactivated, not deployed, or not deliverable in a bundle); the bundle could not be delivered in full and was not charged",
       steps_total,
       steps_succeeded,
     };

@@ -245,6 +245,24 @@ describe("error classification drives retry and blame", () => {
     expect(outcome.fault).toBe("provider");
   });
 
+  it.each([
+    "Dilisense API error: HTTP 429",
+    "Serper returned 429 Too Many Requests",
+    "Upstream rate limit exceeded, slow down",
+    "Upstream rate-limited the request",
+  ])("treats an upstream rate limit (%s) as retryable and unbilled (Google round-2 report 04)", (message) => {
+    const outcome = outcomeFromError(new Error(message));
+    expect(outcome.failure_class).toBe("provider_unavailable");
+    expect(outcome.retryable).toBe(true);
+    expect(outcome.billable).toBe(false);
+  });
+
+  it("an exhausted quota is still not retryable", () => {
+    const outcome = outcomeFromError(new Error("Upstream monthly quota exceeded"));
+    expect(outcome.retryable).toBe(false);
+    expect(outcome.billable).toBe(false);
+  });
+
   it("treats a definitive rejection as non-retryable", () => {
     const outcome = outcomeFromError(new Error("Upstream returned 400 Bad Request"));
     expect(outcome.failure_class).toBe("provider_rejected");

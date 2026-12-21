@@ -37,6 +37,9 @@ const DEFAULT_RETRYABLE: RegExp[] = [
   /socket hang up/i,
   /connection (reset|refused)/i,
   /HTTP 429/i,
+  // Consistent with the Anthropic branch below (status >= 500) and with
+  // execution-outcome's 5xx-is-transient rule (Google round-2 report 04).
+  /HTTP 500/i,
   /HTTP 502/i,
   /HTTP 503/i,
   /HTTP 504/i,
@@ -81,6 +84,34 @@ function isRetryable(error: Error, extraPatterns: RegExp[]): boolean {
   return false;
 }
 
+/**
+ * The server's Retry-After, wherever the error carries it.
+ *
+ * Google round-2 report 04: only the Anthropic SDK's APIError was read, so a
+ * vendor 429 that named its wait was retried after our own ~1 s backoff,
+ * usually inside the window the vendor had just asked us to stay out of. Read
+ * the same value from any error that exposes response headers, or a
+ * `retryAfter` / `retry_after` / `retryAfterSeconds` field (on the error or its
+ * `details`). Seconds or an HTTP date, as the header allows.
+ */
+export function retryAfterOf(error: Error): string | null {
+  const e = error as unknown as Record<string, unknown>;
+  const headers = (error instanceof APIError ? error.headers : e.headers) as { get?: unknown } | null | undefined;
+  if (headers && typeof headers.get === "function") {
+    const value = (headers.get as (name: string) => unknown).call(headers, "retry-after");
+    if (typeof value === "string" && value.trim() !== "") return value.trim();
+  }
+  const details = e.details && typeof e.details === "object" ? (e.details as Record<string, unknown>) : {};
+  for (const source of [e, details]) {
+    for (const key of ["retryAfterSeconds", "retryAfter", "retry_after", "retry_after_seconds"]) {
+      const value = source[key];
+      if (typeof value === "number" && Number.isFinite(value)) return String(value);
+      if (typeof value === "string" && value.trim() !== "") return value.trim();
+    }
+  }
+  return null;
+}
+
 export async function withRetry<T>(
   fn: () => Promise<T>,
   options?: RetryOptions,
@@ -111,7 +142,7 @@ export async function withRetry<T>(
       // Compute delay with jitter
       const delay = Math.min(baseDelayMs * Math.pow(2, attempt), maxDelayMs);
       let jitteredDelay = delay + Math.random() * delay * 0.2;
-      const retryAfter = error instanceof APIError ? error.headers?.get("retry-after") : null;
+      const retryAfter = retryAfterOf(error);
       if (retryAfter !== null && retryAfter !== undefined) {
         const seconds = Number(retryAfter);
         const headerDelay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(retryAfter) - Date.now();

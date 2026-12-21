@@ -1,0 +1,391 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "cecc606fd0953ef10b7a5245146da95e07bd37da"
+  },
+  "at": "2026-12-21T14:25:03.854Z",
+  "inputs": "apps/api/src/lib/startup-migration-0169.test.ts, with the block not yet registered (BLOCKS, run policy) and one beneficial-ownership-lookup limitation constant mutated (only -> ONLY)",
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 25,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797863092064,
+    "success": false
+  },
+  "topic": "publish-compliance-texts-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 25,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797863092064,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts publishes the thirteen slugs found to differ, and none of the excluded ones",
+            "status": "passed",
+            "title": "publishes the thirteen slugs found to differ, and none of the excluded ones",
+            "duration": 2.4723820000001524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts adverse-media-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "adverse-media-check: publishes exactly what the manifest text sync would write",
+            "duration": 12.994671000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts beneficial-ownership-lookup: publishes exactly what the manifest text sync would write",
+            "status": "failed",
+            "title": "beneficial-ownership-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 7.434738999999809,
+            "failureMessages": [
+              "AssertionError: expected [ { …(5) }, { …(5) }, { …(5) } ] to deeply equal [ { …(5) }, { …(5) }, { …(5) } ]\n    at /home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/apps/api/src/lib/startup-migration-0169.test.ts:83:29\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts breach-exposure-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "breach-exposure-check: publishes exactly what the manifest text sync would write",
+            "duration": 2.2271149999999125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts eu-regulation-search: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "eu-regulation-search: publishes exactly what the manifest text sync would write",
+            "duration": 1.423827000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts fr-bodacc-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "fr-bodacc-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 1.5775759999999082,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts french-insolvency-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "french-insolvency-check: publishes exactly what the manifest text sync would write",
+            "duration": 1.7178859999999077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gdpr-website-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gdpr-website-check: publishes exactly what the manifest text sync would write",
+            "duration": 1.723756000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gleif-l2-children-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gleif-l2-children-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 2.0294980000001033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts gleif-l2-ubo-lookup: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "gleif-l2-ubo-lookup: publishes exactly what the manifest text sync would write",
+            "duration": 4.658782000000201,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts insolvency-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "insolvency-check: publishes exactly what the manifest text sync would write",
+            "duration": 1.5630160000000615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts no-bankruptcy-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "no-bankruptcy-check: publishes exactly what the manifest text sync would write",
+            "duration": 1.535635000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts risk-narrative-generate: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "risk-narrative-generate: publishes exactly what the manifest text sync would write",
+            "duration": 1.3196020000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts uk-disqualified-director-check: publishes exactly what the manifest text sync would write",
+            "status": "passed",
+            "title": "uk-disqualified-director-check: publishes exactly what the manifest text sync would write",
+            "duration": 2.317729999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts writes output_schema only for the three slugs whose schema differs, and reliability only for two",
+            "status": "passed",
+            "title": "writes output_schema only for the three slugs whose schema differs, and reliability only for two",
+            "duration": 0.2440889999998035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts declares a reliability for every top-level output field where both are published",
+            "status": "passed",
+            "title": "declares a reliability for every top-level output field where both are published",
+            "duration": 0.44910600000002887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts runs one statement per slug, each scoped to its own slug, writing only the listed capability columns",
+            "status": "passed",
+            "title": "runs one statement per slug, each scoped to its own slug, writing only the listed capability columns",
+            "duration": 8.131403000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts never touches the columns the sync owns that already match",
+            "status": "passed",
+            "title": "never touches the columns the sync owns that already match",
+            "duration": 4.342104000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts writes no updated_at and binds only strings, integers and null (DEC-20260504-A)",
+            "status": "passed",
+            "title": "writes no updated_at and binds only strings, integers and null (DEC-20260504-A)",
+            "duration": 11.51593600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts binds every limitation in manifest order, with its index as sort_order",
+            "status": "passed",
+            "title": "binds every limitation in manifest order, with its index as sort_order",
+            "duration": 2.2359559999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts reports the rows it changed, and no change on a second run",
+            "status": "passed",
+            "title": "reports the rows it changed, and no change on a second run",
+            "duration": 2.267236000000139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts is disjoint from M050 where it writes capability columns",
+            "status": "passed",
+            "title": "is disjoint from M050 where it writes capability columns",
+            "duration": 0.2539870000000519,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts names no slug another output_schema, reliability or limitations writer touches (ledger known_overlaps)",
+            "status": "passed",
+            "title": "names no slug another output_schema, reliability or limitations writer touches (ledger known_overlaps)",
+            "duration": 0.3301579999999831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts is registered after block 0167 with run policy once",
+            "status": "failed",
+            "title": "is registered after block 0167 with run policy once",
+            "duration": 0.5776950000001762,
+            "failureMessages": [
+              "AssertionError: expected -1 to be greater than 108\n    at /home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/apps/api/src/lib/startup-migration-0169.test.ts:226:69\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts puts adverse-media-check's source enum back on source, not on the boolean link_resolution_attempted",
+            "status": "passed",
+            "title": "puts adverse-media-check's source enum back on source, not on the boolean link_resolution_attempted",
+            "duration": 0.1443930000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts publishes no-bankruptcy-check's deletion fields with their reliability",
+            "status": "passed",
+            "title": "publishes no-bankruptcy-check's deletion fields with their reliability",
+            "duration": 0.08174799999983406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0169: publish the approved compliance tool texts"
+            ],
+            "fullName": "block 0169: publish the approved compliance tool texts carries the #1207 limitations and the UK-only ownership coverage",
+            "status": "passed",
+            "title": "carries the #1207 limitations and the UK-only ownership coverage",
+            "duration": 0.18952999999987696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797863093435,
+        "endTime": 1797863093511.1895,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa5845e431329d9b4/apps/api/src/lib/startup-migration-0169.test.ts"
+      }
+    ]
+  }
+}

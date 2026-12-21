@@ -1,0 +1,1352 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "fa152605bd7b1a09498d4de68ffc5eaacd9eda59"
+  },
+  "at": "2026-12-21T14:55:26.201Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 26,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 104,
+    "numPassedTests": 104,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797864908775,
+    "success": true
+  },
+  "topic": "privacy-code-round2-card-fix",
+  "raw": {
+    "numTotalTestSuites": 26,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 104,
+    "numPassedTests": 104,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797864908775,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "activation drip skips closed accounts"
+            ],
+            "fullName": "activation drip skips closed accounts both candidate queries exclude deleted_at and the redacted sentinel address",
+            "status": "passed",
+            "title": "both candidate queries exclude deleted_at and the redacted sentinel address",
+            "duration": 3.506349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864910773,
+        "endTime": 1797864910776.5063,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/jobs/activation-drip.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig accepts integers inside the limits",
+            "status": "passed",
+            "title": "accepts integers inside the limits",
+            "duration": 1.5192909999998392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses null",
+            "status": "passed",
+            "title": "refuses null",
+            "duration": 0.22030799999993178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses []",
+            "status": "passed",
+            "title": "refuses []",
+            "duration": 0.09982399999989866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses \"1000\"",
+            "status": "passed",
+            "title": "refuses \"1000\"",
+            "duration": 0.06685099999981503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":1000}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":1000}",
+            "duration": 0.10923400000001493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"amount_cents\":5000}",
+            "status": "passed",
+            "title": "refuses {\"amount_cents\":5000}",
+            "duration": 0.060583999999835214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":499,\"amount_cents\":5000}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":499,\"amount_cents\":5000}",
+            "duration": 0.13141700000005585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":100001,\"amount_cents\":5000}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":100001,\"amount_cents\":5000}",
+            "duration": 0.11481000000003405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":1000,\"amount_cents\":999}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":1000,\"amount_cents\":999}",
+            "duration": 0.22757099999989805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":1000,\"amount_cents\":100001}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":1000,\"amount_cents\":100001}",
+            "duration": 0.08603899999980058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":1000.5,\"amount_cents\":5000}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":1000.5,\"amount_cents\":5000}",
+            "duration": 0.09475900000006732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "parseAutoTopUpConfig"
+            ],
+            "fullName": "parseAutoTopUpConfig refuses {\"threshold_cents\":\"1000\",\"amount_cents\":5000}",
+            "status": "passed",
+            "title": "refuses {\"threshold_cents\":\"1000\",\"amount_cents\":5000}",
+            "duration": 0.04398700000001554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape (DEC-20260504-A)"
+            ],
+            "fullName": "bind shape (DEC-20260504-A) claimSql binds only numbers, compares times on now(), and only claims rows with no attempt in flight",
+            "status": "passed",
+            "title": "claimSql binds only numbers, compares times on now(), and only claims rows with no attempt in flight",
+            "duration": 1.0870089999998527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape (DEC-20260504-A)"
+            ],
+            "fullName": "bind shape (DEC-20260504-A) staleAttemptSql binds only numbers and takes held keys whether or not auto top-up is still on",
+            "status": "passed",
+            "title": "staleAttemptSql binds only numbers and takes held keys whether or not auto top-up is still on",
+            "duration": 0.30482899999992696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape (DEC-20260504-A)"
+            ],
+            "fullName": "bind shape (DEC-20260504-A) stillChargeableSql binds only strings and the lease length, renews the lease, fences off a stale claim and re-checks the balance",
+            "status": "passed",
+            "title": "stillChargeableSql binds only strings and the lease length, renews the lease, fences off a stale claim and re-checks the balance",
+            "duration": 0.3352959999999712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed charges off-session with the claim's key as idempotency key and in metadata, and credits on success",
+            "status": "passed",
+            "title": "charges off-session with the claim's key as idempotency key and in metadata, and credits on success",
+            "duration": 7.433360999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed does not call Stripe when the account was switched off, changed card or closed since the claim",
+            "status": "passed",
+            "title": "does not call Stripe when the account was switched off, changed card or closed since the claim",
+            "duration": 0.40488200000004326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed credits what Stripe collected, not what was asked",
+            "status": "passed",
+            "title": "credits what Stripe collected, not what was asked",
+            "duration": 0.3469239999999445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed keeps the lease and the key when Stripe or the network fails, for recovery to look up",
+            "status": "passed",
+            "title": "keeps the lease and the key when Stripe or the network fails, for recovery to look up",
+            "duration": 11.347565999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed does not throw when our write fails after Stripe charged; the key stays for recovery",
+            "status": "passed",
+            "title": "does not throw when our write fails after Stripe charged; the key stays for recovery",
+            "duration": 1.0663770000001023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed switches auto top-up off on a declined card",
+            "status": "passed",
+            "title": "switches auto top-up off on a declined card",
+            "duration": 0.5190519999998742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed forgets the saved card on a decline and detaches it at Stripe, as DELETE does (Terms)",
+            "status": "passed",
+            "title": "forgets the saved card on a decline and detaches it at Stripe, as DELETE does (Terms)",
+            "duration": 0.6328350000001137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed forgets the card when a settled PaymentIntent turns out not to have succeeded",
+            "status": "passed",
+            "title": "forgets the card when a settled PaymentIntent turns out not to have succeeded",
+            "duration": 0.31138499999997293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed a card saved mid-attempt survives the old attempt's late failure, and is not detached",
+            "status": "passed",
+            "title": "a card saved mid-attempt survives the old attempt's late failure, and is not detached",
+            "duration": 3.0933189999998376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed does not detach when no row changed (the attempt had moved on)",
+            "status": "passed",
+            "title": "does not detach when no row changed (the attempt had moved on)",
+            "duration": 0.5432989999999336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed still forgets the card on our side when Stripe's detach fails",
+            "status": "passed",
+            "title": "still forgets the card on our side when Stripe's detach fails",
+            "duration": 0.2754899999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed switches auto top-up off when Stripe refuses the request itself (customer or card gone), instead of retrying forever",
+            "status": "passed",
+            "title": "switches auto top-up off when Stripe refuses the request itself (customer or card gone), instead of retrying forever",
+            "duration": 6.030064999999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed keeps the key on a rate limit, a key Stripe is still processing, or any other non-400/404: those are not a refusal",
+            "status": "passed",
+            "title": "keeps the key on a rate limit, a key Stripe is still processing, or any other non-400/404: those are not a refusal",
+            "duration": 5.314169999999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed switches auto top-up off when the bank wants the customer present",
+            "status": "passed",
+            "title": "switches auto top-up off when the bank wants the customer present",
+            "duration": 0.38894799999980023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed keeps the key when a lookup sees a charge still being confirmed",
+            "status": "passed",
+            "title": "keeps the key when a lookup sees a charge still being confirmed",
+            "duration": 0.1492399999999634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed parks a processing charge for the next tick to re-read",
+            "status": "passed",
+            "title": "parks a processing charge for the next tick to re-read",
+            "duration": 0.16959700000006706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed pages when a charged card cannot be credited (closed account)",
+            "status": "passed",
+            "title": "pages when a charged card cannot be credited (closed account)",
+            "duration": 0.8008820000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "chargeClaimed"
+            ],
+            "fullName": "chargeClaimed never credits a charge in another currency",
+            "status": "passed",
+            "title": "never credits a charge in another currency",
+            "duration": 0.5345079999999598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settleIntent"
+            ],
+            "fullName": "settleIntent credits a PaymentIntent with no attempt key but changes no settings state",
+            "status": "passed",
+            "title": "credits a PaymentIntent with no attempt key but changes no settings state",
+            "duration": 0.9943670000000111,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recoverStaleCharges"
+            ],
+            "fullName": "recoverStaleCharges settles the PaymentIntent the claim's customer has for the key, from a list, and never creates a new charge",
+            "status": "passed",
+            "title": "settles the PaymentIntent the claim's customer has for the key, from a list, and never creates a new charge",
+            "duration": 1.0189799999998286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recoverStaleCharges"
+            ],
+            "fullName": "recoverStaleCharges releases the key when the customer has no charge with it since the claim",
+            "status": "passed",
+            "title": "releases the key when the customer has no charge with it since the claim",
+            "duration": 1.4448959999999715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recoverStaleCharges"
+            ],
+            "fullName": "recoverStaleCharges keeps the key when the lookup fails, and warns only once the charge has been stuck over an hour",
+            "status": "passed",
+            "title": "keeps the key when the lookup fails, and warns only once the charge has been stuck over an hour",
+            "duration": 0.9030369999998129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recoverStaleCharges"
+            ],
+            "fullName": "recoverStaleCharges keeps a charge stuck before confirmation held, does not count it, and warns once it is old",
+            "status": "passed",
+            "title": "keeps a charge stuck before confirmation held, does not count it, and warns once it is old",
+            "duration": 0.4133600000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recoverStaleCharges"
+            ],
+            "fullName": "recoverStaleCharges keeps a held charge it cannot look up, and alerts, rather than release it",
+            "status": "passed",
+            "title": "keeps a held charge it cannot look up, and alerts, rather than release it",
+            "duration": 0.715190999999777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864910026,
+        "endTime": 1797864910075.715,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/auto-topup.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "retention windows"
+            ],
+            "fullName": "retention windows redacts PII strictly earlier than the compliance skeleton",
+            "status": "passed",
+            "title": "redacts PII strictly earlier than the compliance skeleton",
+            "duration": 1.3134109999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "retention windows"
+            ],
+            "fullName": "retention windows keeps the compliance window at the Colorado AI Act minimum",
+            "status": "passed",
+            "title": "keeps the compliance window at the Colorado AI Act minimum",
+            "duration": 0.27748500000001286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind-parameter shapes (DEC-20260504-A)"
+            ],
+            "fullName": "bind-parameter shapes (DEC-20260504-A) passes no Date, Buffer or plain object to the driver",
+            "status": "passed",
+            "title": "passes no Date, Buffer or plain object to the driver",
+            "duration": 1.648302000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind-parameter shapes (DEC-20260504-A)"
+            ],
+            "fullName": "bind-parameter shapes (DEC-20260504-A) passes cutoffs as ISO strings",
+            "status": "passed",
+            "title": "passes cutoffs as ISO strings",
+            "duration": 8.994146999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope covers every transaction, not only PII-flagged capabilities",
+            "status": "passed",
+            "title": "covers every transaction, not only PII-flagged capabilities",
+            "duration": 0.5551209999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope never touches rows on legal hold",
+            "status": "passed",
+            "title": "never touches rows on legal hold",
+            "duration": 0.21779900000001362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope skips already-redacted rows so a re-run is a no-op",
+            "status": "passed",
+            "title": "skips already-redacted rows so a re-run is a no-op",
+            "duration": 0.2489620000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope the 90-day content sweep never marks a row logically deleted",
+            "status": "passed",
+            "title": "the 90-day content sweep never marks a row logically deleted",
+            "duration": 0.25213300000007166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope the 3-year sweep clears the account link; the 90-day sweep keeps it",
+            "status": "passed",
+            "title": "the 3-year sweep clears the account link; the 90-day sweep keeps it",
+            "duration": 0.40048300000000836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope self-throttles with a LIMIT rather than one unbounded statement",
+            "status": "passed",
+            "title": "self-throttles with a LIMIT rather than one unbounded statement",
+            "duration": 0.1815000000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope marks PII redactions distinguishably from the 3-year sweep",
+            "status": "passed",
+            "title": "marks PII redactions distinguishably from the 3-year sweep",
+            "duration": 0.3438099999999622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope zeroes every PII column, not just input",
+            "status": "passed",
+            "title": "zeroes every PII column, not just input",
+            "duration": 0.22940599999992628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PII sweep selection scope"
+            ],
+            "fullName": "PII sweep selection scope preserves the chain and the Art. 30 skeleton",
+            "status": "passed",
+            "title": "preserves the chain and the Art. 30 skeleton",
+            "duration": 0.16515400000002955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) still self-throttles with a LIMIT (DEC-20260504-B)",
+            "status": "passed",
+            "title": "still self-throttles with a LIMIT (DEC-20260504-B)",
+            "duration": 0.11431800000002568,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) outlive the operational window and reach the compliance one",
+            "status": "passed",
+            "title": "outlive the operational window and reach the compliance one",
+            "duration": 0.047843999999940934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) excludes reply_action, whose details carry an email address and body",
+            "status": "passed",
+            "title": "excludes reply_action, whose details carry an email address and body",
+            "duration": 0.6441579999999476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) excludes lifecycle_transition, which carries admin-supplied free text",
+            "status": "passed",
+            "title": "excludes lifecycle_transition, which carries admin-supplied free text",
+            "duration": 0.10730799999998908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) excludes the proposal_* types, whose copied field has no writer to inspect",
+            "status": "passed",
+            "title": "excludes the proposal_* types, whose copied field has no writer to inspect",
+            "duration": 0.14542299999993702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — constants (do not discriminate)"
+            ],
+            "fullName": "durable production-override records — constants (do not discriminate) admits only the two types with rows in production and every writer read",
+            "status": "passed",
+            "title": "admits only the two types with rows in production and every writer read",
+            "duration": 0.2056320000000369,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — the emitted query"
+            ],
+            "fullName": "durable production-override records — the emitted query the sweep applies two cutoffs to health_monitor_events, not one",
+            "status": "passed",
+            "title": "the sweep applies two cutoffs to health_monitor_events, not one",
+            "duration": 0.24047800000005282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — the emitted query"
+            ],
+            "fullName": "durable production-override records — the emitted query binds the durable window to the compliance window, not to 180 days",
+            "status": "passed",
+            "title": "binds the durable window to the compliance window, not to 180 days",
+            "duration": 0.24822600000004513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — the emitted query"
+            ],
+            "fullName": "durable production-override records — the emitted query passes the event types as bind parameters, never inlined",
+            "status": "passed",
+            "title": "passes the event types as bind parameters, never inlined",
+            "duration": 0.22334299999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — the emitted query"
+            ],
+            "fullName": "durable production-override records — the emitted query requires the human_override flag as well as the type",
+            "status": "passed",
+            "title": "requires the human_override flag as well as the type",
+            "duration": 0.15699499999993805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "durable production-override records — the emitted query"
+            ],
+            "fullName": "durable production-override records — the emitted query names every durable type in the statement's bind parameters",
+            "status": "passed",
+            "title": "names every durable type in the statement's bind parameters",
+            "duration": 0.23209899999994832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest_snapshots retention (signup addresses in old rows)"
+            ],
+            "fullName": "digest_snapshots retention (signup addresses in old rows) deletes past 30 days, LIMIT-paginated, with an ISO-string cutoff",
+            "status": "passed",
+            "title": "deletes past 30 days, LIMIT-paginated, with an ISO-string cutoff",
+            "duration": 1.1180190000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864910308,
+        "endTime": 1797864910327.118,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/data-retention.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values the fixture really carries the params in message and stack",
+            "status": "passed",
+            "title": "the fixture really carries the params in message and stack",
+            "duration": 3.7302179999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values via pino logOptions (the path logError and request loggers use)",
+            "status": "passed",
+            "title": "via pino logOptions (the path logError and request loggers use)",
+            "duration": 14.74419899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values a DrizzleQueryError with no cause is still reduced (no enumerable params)",
+            "status": "passed",
+            "title": "a DrizzleQueryError with no cause is still reduced (no enumerable params)",
+            "duration": 1.4578160000000366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values describeError (app.onError) drops the params and keeps the Postgres code",
+            "status": "passed",
+            "title": "describeError (app.onError) drops the params and keeps the Postgres code",
+            "duration": 0.34824199999997063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values scrubString strips a params tail from any message or stack, defence in depth",
+            "status": "passed",
+            "title": "scrubString strips a params tail from any message or stack, defence in depth",
+            "duration": 0.22484499999995933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed drizzle query never logs its bind values"
+            ],
+            "fullName": "a failed drizzle query never logs its bind values the sink scrubs a line that bypassed log.ts",
+            "status": "passed",
+            "title": "the sink scrubs a line that bypassed log.ts",
+            "duration": 50.22540399999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scrubString covers more key shapes"
+            ],
+            "fullName": "scrubString covers more key shapes redacts sk-ant-api03-AbCdEf_123456-xyz",
+            "status": "passed",
+            "title": "redacts sk-ant-api03-AbCdEf_123456-xyz",
+            "duration": 0.264725999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scrubString covers more key shapes"
+            ],
+            "fullName": "scrubString covers more key shapes redacts re_AbCd1234_EfGhIjKlMnOpQrStUv",
+            "status": "passed",
+            "title": "redacts re_AbCd1234_EfGhIjKlMnOpQrStUv",
+            "duration": 0.08276299999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scrubString covers more key shapes"
+            ],
+            "fullName": "scrubString covers more key shapes redacts whsec_AbCdEfGhIjKlMnOp1234",
+            "status": "passed",
+            "title": "redacts whsec_AbCdEfGhIjKlMnOp1234",
+            "duration": 0.21157800000003135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scrubString covers more key shapes"
+            ],
+            "fullName": "scrubString covers more key shapes leaves ordinary identifiers alone",
+            "status": "passed",
+            "title": "leaves ordinary identifiers alone",
+            "duration": 0.14808099999993374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864909327,
+        "endTime": 1797864909399.1482,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/log-query-error.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 redacts secrets and personal fields before stdout or a transport",
+            "status": "passed",
+            "title": "H6 redacts secrets and personal fields before stdout or a transport",
+            "duration": 8.154179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H6 redacts nested Error metadata while retaining diagnostics",
+            "status": "passed",
+            "title": "H6 redacts nested Error metadata while retaining diagnostics",
+            "duration": 11.430798999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 preserves native and custom JSON serialization",
+            "status": "passed",
+            "title": "Round 2 preserves native and custom JSON serialization",
+            "duration": 8.141471999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 redacts the to email alias",
+            "status": "passed",
+            "title": "Round 2 redacts the to email alias",
+            "duration": 0.6229810000000384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 redacts the user_email email alias",
+            "status": "passed",
+            "title": "Round 2 redacts the user_email email alias",
+            "duration": 4.941739000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 redacts the recipient email alias",
+            "status": "passed",
+            "title": "Round 2 redacts the recipient email alias",
+            "duration": 0.40950400000002674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 redacts the email_to email alias",
+            "status": "passed",
+            "title": "Round 2 redacts the email_to email alias",
+            "duration": 10.555807000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 serializes a URL as its string",
+            "status": "passed",
+            "title": "Round 2 serializes a URL as its string",
+            "duration": 0.606993999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H8 redacts customer inputs, API keys, auth headers, payment payloads and emails before a line leaves the process",
+            "status": "passed",
+            "title": "H8 redacts customer inputs, API keys, auth headers, payment payloads and emails before a line leaves the process",
+            "duration": 2.6156090000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H8 review: scrubbing a long unbroken caller string stays fast and bounded",
+            "status": "passed",
+            "title": "H8 review: scrubbing a long unbroken caller string stays fast and bounded",
+            "duration": 24.041854999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H8 review: an Error logged alone gets a scrubbed message",
+            "status": "passed",
+            "title": "H8 review: an Error logged alone gets a scrubbed message",
+            "duration": 0.6585310000000391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H8 review: secrets in query strings are scrubbed",
+            "status": "passed",
+            "title": "H8 review: secrets in query strings are scrubbed",
+            "duration": 0.2520509999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864909691,
+        "endTime": 1797864909763.6584,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/log-redaction.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "resolveSinkConfig"
+            ],
+            "fullName": "resolveSinkConfig is a no-op when both vars are unset",
+            "status": "passed",
+            "title": "is a no-op when both vars are unset",
+            "duration": 1.128541000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveSinkConfig"
+            ],
+            "fullName": "resolveSinkConfig never ships from a test runner, even with both vars set",
+            "status": "passed",
+            "title": "never ships from a test runner, even with both vars set",
+            "duration": 0.19168500000000677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveSinkConfig"
+            ],
+            "fullName": "resolveSinkConfig reports one var without the other as misconfigured, not enabled",
+            "status": "passed",
+            "title": "reports one var without the other as misconfigured, not enabled",
+            "duration": 0.12361999999995987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "resolveSinkConfig"
+            ],
+            "fullName": "resolveSinkConfig accepts a Better Stack host with or without a scheme and refuses any other host",
+            "status": "passed",
+            "title": "accepts a Better Stack host with or without a scheme and refuses any other host",
+            "duration": 0.6819469999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createBetterStackSink"
+            ],
+            "fullName": "createBetterStackSink posts NDJSON with the bearer token, a dt timestamp and a level label",
+            "status": "passed",
+            "title": "posts NDJSON with the bearer token, a dt timestamp and a level label",
+            "duration": 51.50524999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createBetterStackSink"
+            ],
+            "fullName": "createBetterStackSink write never touches the network and never throws, and the buffer is bounded",
+            "status": "passed",
+            "title": "write never touches the network and never throws, and the buffer is bounded",
+            "duration": 9.619771000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createBetterStackSink"
+            ],
+            "fullName": "createBetterStackSink drops a failed batch without retrying, pauses, and reports without the token",
+            "status": "passed",
+            "title": "drops a failed batch without retrying, pauses, and reports without the token",
+            "duration": 0.6212000000000444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createBetterStackSink"
+            ],
+            "fullName": "createBetterStackSink caps a request by size as well as by line count",
+            "status": "passed",
+            "title": "caps a request by size as well as by line count",
+            "duration": 0.8668920000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createBetterStackSink"
+            ],
+            "fullName": "createBetterStackSink treats a non-2xx answer (quota, bad token) as a dropped batch",
+            "status": "passed",
+            "title": "treats a non-2xx answer (quota, bad token) as a dropped batch",
+            "duration": 1.1692800000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864909285,
+        "endTime": 1797864909351.1692,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/log-sink.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis runs on a current model, not the retired one",
+            "status": "passed",
+            "title": "runs on a current model, not the retired one",
+            "duration": 1.762501000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis tells the model nothing false about revenue stage",
+            "status": "passed",
+            "title": "tells the model nothing false about revenue stage",
+            "duration": 25.33612699999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis still returns the fallback when the double-fallback alert itself throws",
+            "status": "passed",
+            "title": "still returns the fallback when the double-fallback alert itself throws",
+            "duration": 11.652381999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis accepts a valid answer and fills defaults",
+            "status": "passed",
+            "title": "accepts a valid answer and fills defaults",
+            "duration": 0.7573340000001281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis rejects wrong shapes without echoing model text",
+            "status": "passed",
+            "title": "rejects wrong shapes without echoing model text",
+            "duration": 5.498147000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest analysis"
+            ],
+            "fullName": "digest analysis alerts only on the second fallback in a row, and a good run resets it",
+            "status": "passed",
+            "title": "alerts only on the second fallback in a row, and a good run resets it",
+            "duration": 1.9724690000000464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864910412,
+        "endTime": 1797864910458.9724,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/daily-digest/analyze.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "digest sends and stores no signup addresses"
+            ],
+            "fullName": "digest sends and stores no signup addresses the prompt form is domain counts only",
+            "status": "passed",
+            "title": "the prompt form is domain counts only",
+            "duration": 1.4073620000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest sends and stores no signup addresses"
+            ],
+            "fullName": "digest sends and stores no signup addresses the stored snapshot drops external and internal addresses and keeps the counts",
+            "status": "passed",
+            "title": "the stored snapshot drops external and internal addresses and keeps the counts",
+            "duration": 1.1073719999999412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864911050,
+        "endTime": 1797864911053.1074,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afd8d3954fe028ba7/apps/api/src/lib/daily-digest/digest-privacy.test.ts"
+      }
+    ]
+  }
+}

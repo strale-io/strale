@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "a89d573675e8f5dedf93aafcb1349432d5ba5bb687d278ef8e120c862e66a907",
+      "sha256": "f547a648edcc36830942e746992e0faf27131849e24ee80f49a5f55594cb3218",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -77,6 +77,7 @@
         "apps/api/src/lib/solution-gate.test.ts",
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
+        "apps/api/src/lib/startup-migration-0168.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",
@@ -265,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "8f9c6cf4fe407ce60d8889e2d2ad43881b184e9c264de330d683d99e2cca92f6",
+      "sha256": "c4cd63709db572de7ba0e6b9dd96154f47a5aa8d4a52b1a4557ec0702608bba0",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -383,13 +384,14 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "e4eb1ac328031b1106bab97b67da2adc7ad58cfffa48b599311cdfa1e51d7541",
+      "sha256": "77d5b397c0eae8a1741a5ff807aad2cac11bee5a365e79c68d1010f68f661f69",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
+        "apps/api/src/capabilities/auto-register.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
         "apps/api/src/lib/pricing-constants.ts",
@@ -398,6 +400,7 @@
         "apps/api/src/lib/vendor-terms.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
+        "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",

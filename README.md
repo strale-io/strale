@@ -25,20 +25,41 @@ country coverage from [platform facts](https://api.strale.io/v1/platform/facts).
 
 ## How to use it
 
+### Try it now: no key, no signup
+
+Free-tier tools run without an API key (IP-based monthly allowance):
+
+```bash
+curl -X POST https://api.strale.io/v1/do \
+  -H "Content-Type: application/json" \
+  -d '{"capability_slug": "iban-validate", "inputs": {"iban": "SE3550000000054910000003"}}'
+```
+
+Other free tools are listed in `free_tier_slugs` at
+[`/v1/platform/facts`](https://api.strale.io/v1/platform/facts). Paid tools
+need an API key (`Authorization: Bearer sk_live_...`) or an x402 payment.
+
 ### MCP server (recommended: no install)
+
+No key needed to connect; free-tier tools run as is:
 
 ```json
 {
   "mcpServers": {
     "strale": {
       "type": "streamableHttp",
-      "url": "https://api.strale.io/mcp?src=gh-readme",
-      "headers": {
-        "Authorization": "Bearer sk_live_your_key_here"
-      }
+      "url": "https://api.strale.io/mcp?src=gh-readme"
     }
   }
 }
+```
+
+For paid tools, optionally add your real key to the same entry (leave the
+`headers` block out until you have one: a made-up `sk_live_...` value is
+refused with "Invalid API key", even for free tools):
+
+```json
+"headers": { "Authorization": "Bearer <your sk_live_ key>" }
 ```
 
 Works with Claude Desktop, Claude Code, Cursor, and any MCP client

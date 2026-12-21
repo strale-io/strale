@@ -109,7 +109,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | rpo | RPO | active | 2026-09-10 | unknown | unknown |
 | rvo-ep-online | RVO EP-Online (Netherlands) | active | 2026-09-10 | unknown | unknown |
 | sdda-latvia | SDDA (Latvia) | active | 2026-09-10 | unknown | unknown |
-| sec-api-io | sec-api.io | active | 2026-09-10 | unknown | unknown |
+| sec-api-io | sec-api.io | held | 2026-12-21 | unknown | unknown |
 | sec-edgar | SEC EDGAR | active | 2026-09-10 | unknown | permitted (verified 2026-09-06) |
 | sec-ticker-index | SEC ticker index | active | 2026-09-10 | unknown | unknown |
 | serper | Serper | active | 2026-09-10 | unknown | unknown |

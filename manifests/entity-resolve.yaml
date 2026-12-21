@@ -23,7 +23,8 @@ data_access:
 input_schema:
   type: object
   required: [identifier]
-  additionalProperties: false
+  # Extra keys (task, request envelope leftovers) are ignored by the executor,
+  # so the schema does not forbid them.
   properties:
     identifier:
       type: string

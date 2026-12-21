@@ -425,6 +425,15 @@ export interface X402SettlementResult {
   valid: boolean;
   /** Transport failure: settlement may have occurred; do not release a claim. */
   settlementUnknown?: boolean;
+  /**
+   * The facilitator broadcast the transfer but could not confirm it in time
+   * (`errorReason: "settlement_pending"`). Not final: the money may still
+   * move. Always comes with `settlementUnknown: true`, so the claim and the
+   * intent stay for the reconciler's chain check instead of being released.
+   */
+  settlementPending?: boolean;
+  /** Broadcast transaction hash the facilitator reported, when it gave one. */
+  pendingTransaction?: string;
   settlementId?: string;
   error?: string;
 }
@@ -535,6 +544,11 @@ export async function verifyX402PaymentOnly(
   }
 }
 
+/** The facilitator's non-terminal settle outcome (x402 v2 spec §9; CDP "settlement pending"). */
+export function isSettlementPending(errorReason: string | undefined | null): boolean {
+  return typeof errorReason === "string" && errorReason.trim().toLowerCase() === "settlement_pending";
+}
+
 /** Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts). */
 export const SETTLE_TIMEOUT_MS = 120_000;
 
@@ -564,6 +578,32 @@ export async function settleX402Payment(
         );
       }),
     ]).finally(() => clearTimeout(timer));
+    if (!settleResult.success && isSettlementPending(settleResult.errorReason)) {
+      // Google round-2 report 08 finding 5: `settlement_pending` means the
+      // transfer was broadcast and its confirmation timed out. It is NOT a
+      // decline. Treating it as one released the claim and failed the intent,
+      // so a transfer that landed later went unrecorded and the buyer was told
+      // to sign a fresh payment (a second charge). Handle it exactly like an
+      // ambiguous settle: keep the claim and the intent at 'settling', and the
+      // settlement reconciler resolves it against the chain.
+      const tx = typeof settleResult.transaction === "string" && settleResult.transaction
+        ? settleResult.transaction
+        : undefined;
+      log.warn(
+        { label: "x402-settlement-pending", transaction: tx ?? null },
+        "x402-settlement-pending",
+      );
+      return {
+        valid: false,
+        settlementUnknown: true,
+        settlementPending: true,
+        ...(tx ? { pendingTransaction: tx } : {}),
+        error:
+          "Settlement is pending on-chain and not yet confirmed" +
+          (tx ? ` (transaction ${tx})` : "") +
+          ". Do not sign a new payment for this request; the outcome is reconciled against the chain.",
+      };
+    }
     if (!settleResult.success) {
       const reason = settleResult.errorReason ?? "Settlement failed";
       reportSettlementFailure(reason);

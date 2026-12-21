@@ -152,6 +152,9 @@ export function isConnectorExcluded(slug: string, category?: string | null): boo
 /** The page where a person tops up a wallet (apps/web/src/pages/topup.astro). */
 export const TOPUP_PAGE_URL = "https://strale.io/topup";
 
+/** GET /v1/suggest/typeahead returns at most this many results and has no offset. */
+const TYPEAHEAD_PAGE = 10;
+
 /** POST /v1/do/batch takes at most this many inputs (apps/api/src/lib/do/batch.ts). */
 export const BATCH_MAX_ITEMS = 100;
 
@@ -1122,9 +1125,14 @@ export function registerStraleTools(
       // ─── Try the /v1/suggest/typeahead endpoint first ────────────────
       // It has smarter ranking, solution deduplication, and geography awareness.
       // Fall back to local keyword matching if the API is unreachable.
+      // The typeahead endpoint returns at most TYPEAHEAD_PAGE (10) results and has
+      // no offset, so it can only serve the first page. For a later page the list
+      // is the typeahead's top 10 followed by the local-catalogue matches not
+      // already in it, so pages never repeat or skip an item.
+      let head: Array<Record<string, unknown>> = [];
       if (!category) {
         try {
-          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=10`;
+          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=${TYPEAHEAD_PAGE}`;
           const resp = await fetch(url, {
             headers: { Accept: "application/json" },
             signal: AbortSignal.timeout(5000),
@@ -1192,6 +1200,9 @@ export function registerStraleTools(
               return base;
             });
 
+            if (skip >= TYPEAHEAD_PAGE) {
+              head = results; // fall through to the local list for the rest
+            } else {
             const page = results.slice(skip);
 
             return {
@@ -1215,6 +1226,7 @@ export function registerStraleTools(
                 },
               ],
             };
+            }
           }
         } catch (err) {
           console.error("[strale_search] Typeahead API unavailable, falling back to local search:", err instanceof Error ? err.message : err);
@@ -1295,7 +1307,11 @@ export function registerStraleTools(
           };
         });
 
-      const combined = [...matchedSolutions, ...matchedCaps];
+      const headSlugs = new Set(head.map((r) => r.slug));
+      const combined = [
+        ...head,
+        ...[...matchedSolutions, ...matchedCaps].filter((r) => !headSlugs.has(r.slug)),
+      ];
       const page = combined.slice(skip, skip + 20);
 
       return {

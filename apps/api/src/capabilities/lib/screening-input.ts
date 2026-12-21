@@ -92,6 +92,20 @@ export function screenAs(name: string, entityType: unknown, field = "entity_type
 }
 
 /**
+ * The entity type a caller forced, as "person" or "company", or undefined when
+ * none was given or it is "both"/unrecognised (the caller then auto-detects).
+ * Same vocabulary and case-insensitivity as screenAs, so one tool family
+ * accepts one set of spellings.
+ */
+export function forcedEntityType(entityType: unknown): "person" | "company" | undefined {
+  if (typeof entityType !== "string") return undefined;
+  const t = entityType.trim().toLowerCase();
+  if (PERSON_TYPES.has(t)) return "person";
+  if (COMPANY_TYPES.has(t)) return "company";
+  return undefined;
+}
+
+/**
  * A date of birth as Dilisense wants it (DD/MM/YYYY), or undefined when none
  * was given. A value in any other shape, or not a real calendar date, is
  * refused rather than silently dropped.
