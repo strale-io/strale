@@ -1,0 +1,34 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b72cfd1412aca8b465699463b8df5ac3e50576b0"
+  },
+  "at": "2026-12-21T15:12:21.508Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r.json"
+  },
+  "summary": {
+    "kind": "test-run",
+    "at": "2026-12-21T15:12:21Z",
+    "inputs": "apps/api/src/lib/startup-alert-guidance.test.ts",
+    "topic": "startup-lock-alert-diagnosis"
+  },
+  "topic": "startup-lock-alert-diagnosis",
+  "raw": {
+    "kind": "test-run",
+    "produced_by": {
+      "script": "npx vitest run src/lib/startup-alert-guidance.test.ts",
+      "commit": "b72cfd1412aca8b465699463b8df5ac3e50576b0"
+    },
+    "at": "2026-12-21T15:12:21Z",
+    "inputs": "apps/api/src/lib/startup-alert-guidance.test.ts",
+    "summary": {
+      "tests": 5,
+      "passed": 5,
+      "failed": 0,
+      "fail_before_lock_tests_failed": 2
+    },
+    "topic": "startup-lock-alert-diagnosis"
+  }
+}

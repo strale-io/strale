@@ -455,22 +455,8 @@ main().catch(async (err) => {
   if ((process.env.NODE_ENV ?? "").toLowerCase() === "production") {
     try {
       const { sendAlert } = await import("./lib/alerting.js");
-      const { isTransientDbConnectError } = await import("./lib/startup-db-retry.js");
-      const { StartupFatalError } = await import("./lib/startup-fatal.js");
-      const guidance =
-        err instanceof StartupFatalError
-          ? err.operatorGuidance
-          : isTransientDbConnectError(err)
-            ? `This looks like TRANSIENT DB CONNECTIVITY (retry budget exhausted, DB likely still ` +
-              `degraded). Check Postgres in the Railway dashboard (project: Strale). ` +
-              `Once the DB is healthy, if the service shows CRASHED, run: railway redeploy --service strale`
-            : `This does NOT look like a transient DB issue. Likely causes: a broken deploy ` +
-              `(bad migration, missing env var, or a code/import error). What to do: ` +
-              `1) Open Railway deploy logs for the strale service. ` +
-              `2) If this started right after a deploy, roll back: Railway dashboard -> ` +
-              `Deployments -> previous working deploy -> Redeploy. ` +
-              `3) If nothing was deployed recently, keep this email — the error diagnostics below ` +
-              `is what a debugging session needs.`;
+      const { startupAlertGuidance } = await import("./lib/startup-alert-guidance.js");
+      const guidance = startupAlertGuidance(err);
       const { settleBusDeliveries } = await import("./lib/alert-bus.js");
       const emailed = sendAlert({
         subject: "API failed to start",
