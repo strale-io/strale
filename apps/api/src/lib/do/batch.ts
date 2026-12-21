@@ -62,6 +62,7 @@ import {
 } from "./dispatch.js";
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
+import { envelopeKeysIn } from "./envelope-keys.js";
 
 /** Most inputs one batch may carry. */
 export const BATCH_MAX_ITEMS = 100;
@@ -119,7 +120,7 @@ export function validateBatchItem(
   }
   const item = input as Record<string, unknown>;
   const schema = capability.inputSchema as { required?: string[]; properties?: Record<string, unknown>; anyOf?: unknown; oneOf?: unknown } | null;
-  const confused = Object.keys(item).filter((k) => DO_BODY_KEYS.has(k));
+  const confused = envelopeKeysIn(item, DO_BODY_KEYS, schema?.properties);
   if (confused.length > 0 && schema?.properties) {
     return apiError("invalid_request", "This item looks like a request envelope; an item holds only the tool's parameters.", {
       confused_keys: confused,

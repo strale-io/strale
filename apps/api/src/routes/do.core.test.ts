@@ -1672,3 +1672,29 @@ it("Round 2 a 10000-item bad array executes in report with bounded logged paths"
     expect(paths.length).toBeLessThanOrEqual(20);
   } finally { warn.mockRestore(); vi.unstubAllEnvs(); }
 });
+
+describe("POST /v1/do — a declared `task` input (Google round-2 report 01)", () => {
+  it("executes when the capability's schema declares `task`", async () => {
+    const user = buildUserRow();
+    mocks.outerSelectQueue.push([user]);
+    const executor = vi.fn(async () => ({ output: { ok: true }, provenance: { source: "test", fetched_at: new Date().toISOString() } }));
+    mockGetExecutor.mockReturnValue(executor);
+    mockMatchCapability.mockResolvedValue({ capability: { ...CAPABILITY_FIXTURE, inputSchema: { type: "object", properties: { task: { type: "string" }, cvr: { type: "string" } }, anyOf: [{ required: ["cvr"] }, { required: ["task"] }] } } });
+    mocks.txRef.current = buildMockTx({ walletRow: { id: randomUUID(), userId: user.id, balanceCents: 10000 }, transactionId: randomUUID() });
+    const res = await makeApp().request("/v1/do", { method: "POST", headers: authHeaders(), body: JSON.stringify({ capability_slug: "test-capability", inputs: { task: "Novo Nordisk" }, max_price_cents: 100 }) });
+    expect(res.status).toBe(200);
+    expect(executor).toHaveBeenCalledWith({ task: "Novo Nordisk" });
+  });
+
+  it("still refuses an undeclared envelope key without executing", async () => {
+    const user = buildUserRow();
+    mocks.outerSelectQueue.push([user]);
+    const executor = vi.fn();
+    mockGetExecutor.mockReturnValue(executor);
+    mockMatchCapability.mockResolvedValue({ capability: CAPABILITY_FIXTURE });
+    const res = await makeApp().request("/v1/do", { method: "POST", headers: authHeaders(), body: JSON.stringify({ capability_slug: "test-capability", inputs: { task: "test-capability" }, max_price_cents: 100 }) });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ error_code: "invalid_request", details: { confused_keys: ["task"] } });
+    expect(executor).not.toHaveBeenCalled();
+  });
+});
