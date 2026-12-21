@@ -11,13 +11,14 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 56 (54 topics with a current answer, 1 historical).
+Total files: 57 (55 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
 | agent-verticals-screen | [2026-12-21-agent-verticals-screen.md](2026-12-21-agent-verticals-screen.md) | Outside online shopping, which sectors show AI agents acting or paying for someone now, which of them need facts Strale can lawfully supply per call or as a paid monitor, and which three or four deserve a deep dive? | 2026-12-21 | 0 |
+| agentic-commerce-merchant | [2026-12-21-agentic-commerce-merchant.md](2026-12-21-agentic-commerce-merchant.md) | What must an online shop do to be found, understood and bought from by AI shopping agents, who sells help with that today, and which of those jobs could Strale sell per call or as a per-run monitor? | 2026-12-21 | 0 |
 | agentic-commerce-rules | [2026-12-21-agentic-commerce-rules.md](2026-12-21-agentic-commerce-rules.md) | Which new and coming legal requirements on online sellers (EU, Sweden, US, UK) are touched by AI agents shopping, and which can be turned into a check a tool can run from outside? | 2026-12-21 | 0 |
 | agentic-commerce-standards | [2026-12-21-agentic-commerce-standards.md](2026-12-21-agentic-commerce-standards.md) | What do the emerging agent-shopping standards require of merchants and agents, and which of those requirements could a Strale tool check, supply or translate? | 2026-12-21 | 0 |
 | at-compass-manz-vendor-diligence | [2026-05-06-compass-manz-at-vendor-diligence.md](2026-05-06-compass-manz-at-vendor-diligence.md) | Which Austrian BMJ-licensed Verrechnungsstelle should Strale re-engage for Firmenbuch data access: Compass HF Data, Manz, or a third candidate? | 2026-05-06 | 0 |
