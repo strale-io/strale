@@ -24,6 +24,8 @@ import {
   CapabilityInvocationRefusedError,
   CapabilityNotClassifiedError,
 } from "../capabilities/guarded-executor.js";
+import { assertTargetAllowed } from "./tos-blocklist.js";
+import { siteAccessRefusal } from "./site-access.js";
 
 const okStep = outcomeFromOutput("x", { answer: 1 });
 const failStep = outcomeFromOutput("x", { error: "upstream 503" });
@@ -306,5 +308,18 @@ describe("an unrecognised failure is recorded as unattributed, not as a defect (
     const outcome = outcomeFromError(new Error("TypeError: Cannot read properties of undefined"));
     expect(outcome.failure_class).not.toBe("unattributed");
     expect(outcome.counts_against_capability).toBe(true);
+  });
+});
+
+describe("a blocked call never moves money, whichever side blocked it (failed-calls review)", () => {
+  it.each([
+    ["the target site's block", siteAccessRefusal("https://site.test/a", { kind: "http", status: 403 })],
+    ["our own ToS blocklist", (() => { try { assertTargetAllowed("https://www.reddit.com/r/x"); } catch (e) { return e as Error; } return new Error("not thrown"); })()],
+  ])("%s is a non-billable, caller-fault refusal", (_label, err) => {
+    const outcome = outcomeFromError(err);
+    expect(outcome.failure_class).toBe("capability_refused");
+    expect(outcome.billable).toBe(false);
+    expect(outcome.fault).toBe("caller");
+    expect(outcome.counts_against_capability).toBe(false);
   });
 });

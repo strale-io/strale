@@ -1,0 +1,2955 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "800f99e862227756aa508bde4a3b668a06c73713"
+  },
+  "at": "2026-12-21T07:34:01.013Z",
+  "inputs": "src/lib/x402-chain-status.test.ts src/jobs/settlement-chain-recovery.integration.test.ts src/jobs/settlement-reconciler.test.ts src/jobs/settlement-recovery.integration.test.ts src/routes/solution-idempotency.integration.test.ts src/routes/wallet-available-balance.integration.test.ts src/routes/wallet.test.ts src/routes/do.core.test.ts src/lib/x402-cors.test.ts src/routes/x402-settlement-characterization.test.ts src/routes/do.idempotency.integration.test.ts src/routes/solution-reservations.integration.test.ts src/routes/solution-spend-cap.integration.test.ts src/routes/solution-execute.test.ts src/routes/do.batch.integration.test.ts",
+  "summary": {
+    "numTotalTestSuites": 59,
+    "numPassedTestSuites": 59,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 233,
+    "numPassedTests": 233,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797838420054,
+    "success": true
+  },
+  "topic": "recovery-gaps",
+  "raw": {
+    "numTotalTestSuites": 59,
+    "numPassedTestSuites": 59,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 233,
+    "numPassedTests": 233,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 33,
+      "total": 33,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797838420054,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check chain says spent: intent settles with the tx hash and the lost row is recovered",
+            "status": "passed",
+            "title": "chain says spent: intent settles with the tx hash and the lost row is recovered",
+            "duration": 88.6418799999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check chain says expired unspent: intent fails, claim row closed, hash slot freed, nothing recovered",
+            "status": "passed",
+            "title": "chain says expired unspent: intent fails, claim row closed, hash slot freed, nothing recovered",
+            "duration": 28.747926000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check inconclusive ('pending'): stays settling, counted, re-checked later, never guessed",
+            "status": "passed",
+            "title": "inconclusive ('pending'): stays settling, counted, re-checked later, never guessed",
+            "duration": 30.461066000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check inconclusive ('unknown'): stays settling, counted, re-checked later, never guessed",
+            "status": "passed",
+            "title": "inconclusive ('unknown'): stays settling, counted, re-checked later, never guessed",
+            "duration": 23.16500000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check inconclusive ('spent_unlocated'): stays settling, counted, re-checked later, never guessed",
+            "status": "passed",
+            "title": "inconclusive ('spent_unlocated'): stays settling, counted, re-checked later, never guessed",
+            "duration": 41.52220199999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check escalates to a person once the check limit is reached, with the reason recorded",
+            "status": "passed",
+            "title": "escalates to a person once the check limit is reached, with the reason recorded",
+            "duration": 18.715610000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check an intent without authorization data keeps the old path: escalated, chain never asked",
+            "status": "passed",
+            "title": "an intent without authorization data keeps the old path: escalated, chain never asked",
+            "duration": 14.196678999999904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check is bounded: at most CHAIN_LOOKUPS_PER_TICK lookups per tick, the rest untouched",
+            "status": "passed",
+            "title": "is bounded: at most CHAIN_LOOKUPS_PER_TICK lookups per tick, the rest untouched",
+            "duration": 139.55419599999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 settlement chain check"
+            ],
+            "fullName": "x402 settlement chain check is idempotent: a second tick after spent changes nothing",
+            "status": "passed",
+            "title": "is idempotent: a second tick after spent changes nothing",
+            "duration": 31.91066499999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838421178,
+        "endTime": 1797838421595.9106,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/settlement-chain-recovery.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "reconcileSettlementsOnce — 23505 race on the recovery insert"
+            ],
+            "fullName": "reconcileSettlementsOnce — 23505 race on the recovery insert increments discharged (not failed) and does NOT log the item as failed when the insert rejects with a wrapped 23505",
+            "status": "passed",
+            "title": "increments discharged (not failed) and does NOT log the item as failed when the insert rejects with a wrapped 23505",
+            "duration": 4.940144999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reconcileSettlementsOnce — 23505 race on the recovery insert"
+            ],
+            "fullName": "reconcileSettlementsOnce — 23505 race on the recovery insert still counts a non-23505 insert rejection as a real failure and logs it",
+            "status": "passed",
+            "title": "still counts a non-23505 insert rejection as a real failure and logs it",
+            "duration": 1.6023130000000947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H4 recovers a settled pre-execution claim in place instead of colliding on its unique hash",
+            "status": "passed",
+            "title": "H4 recovers a settled pre-execution claim in place instead of colliding on its unique hash",
+            "duration": 2.240430999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps the v1_do rail when recovering a stranded claim",
+            "status": "passed",
+            "title": "keeps the v1_do rail when recovering a stranded claim",
+            "duration": 0.7073070000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps the x402 rail when recovering a stranded claim",
+            "status": "passed",
+            "title": "keeps the x402 rail when recovering a stranded claim",
+            "duration": 0.8002619999999752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 existing sweeper releases stale pre-intent claims",
+            "status": "passed",
+            "title": "Round 2 existing sweeper releases stale pre-intent claims",
+            "duration": 1.5255940000000692,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838430476,
+        "endTime": 1797838430488.5256,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/settlement-reconciler.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable recovers a settlement whose transaction row was lost to a crash",
+            "status": "passed",
+            "title": "recovers a settlement whose transaction row was lost to a crash",
+            "duration": 78.82554700000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable preserves the v1_do receipt rail on a stranded claim",
+            "status": "passed",
+            "title": "preserves the v1_do receipt rail on a stranded claim",
+            "duration": 28.754056000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable preserves the x402 receipt rail on a stranded claim",
+            "status": "passed",
+            "title": "preserves the x402 receipt rail on a stranded claim",
+            "duration": 23.244950000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable does not recover it twice when the discharge itself was lost",
+            "status": "passed",
+            "title": "does not recover it twice when the discharge itself was lost",
+            "duration": 41.09678799999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable takes an unresolvable intent OUT of the sweep",
+            "status": "passed",
+            "title": "takes an unresolvable intent OUT of the sweep",
+            "duration": 11.85762699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable discharges an intent whose transaction row already exists",
+            "status": "passed",
+            "title": "discharges an intent whose transaction row already exists",
+            "duration": 17.415665999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable REFUSES to guess when the crash happened mid-facilitator",
+            "status": "passed",
+            "title": "REFUSES to guess when the crash happened mid-facilitator",
+            "duration": 11.247447999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable a settlement-id collision does not fail the request",
+            "status": "passed",
+            "title": "a settlement-id collision does not fail the request",
+            "duration": 19.08808799999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable leaves a fresh in-flight intent alone",
+            "status": "passed",
+            "title": "leaves a fresh in-flight intent alone",
+            "duration": 8.43512899999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838426626,
+        "endTime": 1797838426866.435,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/jobs/settlement-recovery.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain spent + AuthorizationUsed log -> spent with the transaction hash",
+            "status": "passed",
+            "title": "spent + AuthorizationUsed log -> spent with the transaction hash",
+            "duration": 5.669240000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain spent but no log found -> spent_unlocated (cancelled looks the same; never money moved)",
+            "status": "passed",
+            "title": "spent but no log found -> spent_unlocated (cancelled looks the same; never money moved)",
+            "duration": 1.6031729999999698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain unspent and chain clock past validBefore -> expired_unspent",
+            "status": "passed",
+            "title": "unspent and chain clock past validBefore -> expired_unspent",
+            "duration": 1.8340890000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain unspent and still valid -> pending",
+            "status": "passed",
+            "title": "unspent and still valid -> pending",
+            "duration": 1.1138050000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain expiry is judged on the chain clock, not ours",
+            "status": "passed",
+            "title": "expiry is judged on the chain clock, not ours",
+            "duration": 0.6670409999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain RPC failure -> unknown, never throws",
+            "status": "passed",
+            "title": "RPC failure -> unknown, never throws",
+            "duration": 7.8891289999999685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain malformed stored authorization -> unknown without any RPC call",
+            "status": "passed",
+            "title": "malformed stored authorization -> unknown without any RPC call",
+            "duration": 0.2819460000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAuthorizationOnChain"
+            ],
+            "fullName": "checkAuthorizationOnChain bounds the log search to a fixed number of chunks",
+            "status": "passed",
+            "title": "bounds the log search to a fixed number of chunks",
+            "duration": 0.8244850000000383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838429717,
+        "endTime": 1797838429736.8245,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/x402-chain-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "x402 browser preflight"
+            ],
+            "fullName": "x402 browser preflight allows the payment headers on OPTIONS /x402/:slug",
+            "status": "passed",
+            "title": "allows the payment headers on OPTIONS /x402/:slug",
+            "duration": 1435.646585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 browser preflight"
+            ],
+            "fullName": "x402 browser preflight lets a browser read the payment response headers",
+            "status": "passed",
+            "title": "lets a browser read the payment response headers",
+            "duration": 19.91813399999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838424671,
+        "endTime": 1797838426126.9182,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/x402-cors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item charges every item once when all succeed, in input order",
+            "status": "passed",
+            "title": "charges every item once when all succeed, in input order",
+            "duration": 254.45970699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item captures only the items that succeeded and releases the rest (DEC-14)",
+            "status": "passed",
+            "title": "captures only the items that succeeded and releases the rest (DEC-14)",
+            "duration": 113.50086899999951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "status": "passed",
+            "title": "refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "duration": 24.019470000000183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a quote above max_total_price_cents before reserving",
+            "status": "passed",
+            "title": "refuses a quote above max_total_price_cents before reserving",
+            "duration": 15.931346999999732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when any item is invalid, naming it by index",
+            "status": "passed",
+            "title": "refuses the whole batch when any item is invalid, naming it by index",
+            "duration": 19.12576700000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts every item against the hourly spend cap",
+            "status": "passed",
+            "title": "counts every item against the hourly spend cap",
+            "duration": 22.290189000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item holds the spend cap for items that have not started yet",
+            "status": "passed",
+            "title": "holds the spend cap for items that have not started yet",
+            "duration": 183.33580400000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item replays a batch for the same Idempotency-Key without charging again",
+            "status": "passed",
+            "title": "replays a batch for the same Idempotency-Key without charging again",
+            "duration": 115.12113499999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the same Idempotency-Key for different inputs",
+            "status": "passed",
+            "title": "refuses the same Idempotency-Key for different inputs",
+            "duration": 65.99873500000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a key already spent on a single call",
+            "status": "passed",
+            "title": "refuses a key already spent on a single call",
+            "duration": 88.29527699999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts the whole quote against an additional key's total limit, and debits under that key",
+            "status": "passed",
+            "title": "counts the whole quote against an additional key's total limit, and debits under that key",
+            "duration": 128.11314399999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "status": "passed",
+            "title": "releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "duration": 36.84747100000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item answers a retry 409 request_in_progress while the first batch's holds are open",
+            "status": "passed",
+            "title": "answers a retry 409 request_in_progress while the first batch's holds are open",
+            "duration": 94.71751099999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item lets only one of two concurrent batches reserve when the wallet funds one",
+            "status": "passed",
+            "title": "lets only one of two concurrent batches reserve when the wallet funds one",
+            "duration": 104.41742200000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a single call that reuses a key already spent on a batch",
+            "status": "passed",
+            "title": "refuses a single call that reuses a key already spent on a batch",
+            "duration": 65.06056400000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item leaves holds the reconciler can release when a crash strands them",
+            "status": "passed",
+            "title": "leaves holds the reconciler can release when a crash strands them",
+            "duration": 90.02569500000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838424466,
+        "endTime": 1797838425888.0256,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/do.batch.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do — required NTA credential"
+            ],
+            "fullName": "POST /v1/do — required NTA credential returns capability_unavailable before execution or transaction when the ID is unset",
+            "status": "passed",
+            "title": "returns capability_unavailable before execution or transaction when the ID is unset",
+            "duration": 41.92886099999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — happy path (authenticated, paid capability, sync)"
+            ],
+            "fullName": "POST /v1/do — happy path (authenticated, paid capability, sync) records query src on the paid transaction while executing and debiting the wallet",
+            "status": "passed",
+            "title": "records query src on the paid transaction while executing and debiting the wallet",
+            "duration": 15.800656000000117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — no matching capability"
+            ],
+            "fullName": "POST /v1/do — no matching capability returns a structured no_matching_capability error and logs to failed_requests",
+            "status": "passed",
+            "title": "returns a structured no_matching_capability error and logs to failed_requests",
+            "duration": 3.954292000000123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers an anonymous unknown slug with 404 not_found and the closest live slugs, not a 401",
+            "status": "passed",
+            "title": "answers an anonymous unknown slug with 404 not_found and the closest live slugs, not a 401",
+            "duration": 3.2578980000000684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers a hidden paid slug exactly like one that does not exist, never with a payment answer",
+            "status": "passed",
+            "title": "answers a hidden paid slug exactly like one that does not exist, never with a payment answer",
+            "duration": 2.3817209999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug names a live solution slug as a solution and points at its execute route",
+            "status": "passed",
+            "title": "names a live solution slug as a solution and points at its execute route",
+            "duration": 1.5657960000000912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug answers an authenticated unknown slug with not_found too",
+            "status": "passed",
+            "title": "answers an authenticated unknown slug with not_found too",
+            "duration": 1.7040089999998145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — unknown capability_slug"
+            ],
+            "fullName": "POST /v1/do — unknown capability_slug keeps the usual answer for a live slug the request could not use",
+            "status": "passed",
+            "title": "keeps the usual answer for a live slug the request could not use",
+            "duration": 1.3954969999999776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — insufficient balance"
+            ],
+            "fullName": "POST /v1/do — insufficient balance returns 402 insufficient_balance without ever invoking the executor, creating a transaction record, or debiting",
+            "status": "passed",
+            "title": "returns 402 insufficient_balance without ever invoking the executor, creating a transaction record, or debiting",
+            "duration": 4.5382009999998445,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — idempotency replay"
+            ],
+            "fullName": "POST /v1/do — idempotency replay returns the stored result for a repeated Idempotency-Key without re-executing or re-matching, scoped to the requesting user",
+            "status": "passed",
+            "title": "returns the stored result for a repeated Idempotency-Key without re-executing or re-matching, scoped to the requesting user",
+            "duration": 2.3179690000001756,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — dry_run"
+            ],
+            "fullName": "POST /v1/do — dry_run reports what would execute without charging or invoking the executor",
+            "status": "passed",
+            "title": "reports what would execute without charging or invoking the executor",
+            "duration": 1.6562800000001516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — dry_run"
+            ],
+            "fullName": "POST /v1/do — dry_run dry_run judges sufficiency on what is spendable, not the raw balance",
+            "status": "passed",
+            "title": "dry_run judges sufficiency on what is spendable, not the raw balance",
+            "duration": 1.2096369999999297,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — execution failure shape + DEC-14 ordering"
+            ],
+            "fullName": "POST /v1/do — execution failure shape + DEC-14 ordering returns execution_failed with details.error (no top-level error key) and leaves the wallet untouched",
+            "status": "passed",
+            "title": "returns execution_failed with details.error (no top-level error key) and leaves the wallet untouched",
+            "duration": 10.732087000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — wallet-transaction timeout (postgres 25P03/55P03 via DrizzleQueryError)"
+            ],
+            "fullName": "POST /v1/do — wallet-transaction timeout (postgres 25P03/55P03 via DrizzleQueryError) returns 503 timeout_exceeded, not 500, when the wallet-lock select rejects with a wrapped 55P03",
+            "status": "passed",
+            "title": "returns 503 timeout_exceeded, not 500, when the wallet-lock select rejects with a wrapped 55P03",
+            "duration": 8.721146999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — anonymous, task-based, paid capability"
+            ],
+            "fullName": "POST /v1/do — anonymous, task-based, paid capability quotes a price over x402 instead of 500-ing, and never reaches the executor or the wallet",
+            "status": "passed",
+            "title": "quotes a price over x402 instead of 500-ing, and never reaches the executor or the wallet",
+            "duration": 1.6621509999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — anonymous, task-based, paid capability"
+            ],
+            "fullName": "POST /v1/do — anonymous, task-based, paid capability falls back to a 401 that names the free capabilities when the x402 rail is not configured",
+            "status": "passed",
+            "title": "falls back to a 401 that names the free capabilities when the x402 rail is not configured",
+            "duration": 11.307499000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 5.315303000000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer <your-key>\"",
+            "duration": 8.201455000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key serves a free-tier capability anonymously with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "serves a free-tier capability anonymously with \"Bearer YOUR_API_KEY\"",
+            "duration": 1.7640939999998864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 4.1438879999998335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer <your-key>\"",
+            "duration": 1.6086260000001857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key quotes the same x402 402 as no header for a paid capability with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "quotes the same x402 402 as no header for a paid capability with \"Bearer YOUR_API_KEY\"",
+            "duration": 1.4217019999998683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer ${STRALE_API_KEY}\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer ${STRALE_API_KEY}\"",
+            "duration": 1.6455430000000888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer <your-key>\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer <your-key>\"",
+            "duration": 8.96367599999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key answers the same 401 as no header when x402 is off, with \"Bearer YOUR_API_KEY\"",
+            "status": "passed",
+            "title": "answers the same 401 as no header when x402 is off, with \"Bearer YOUR_API_KEY\"",
+            "duration": 2.969190000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — placeholder Authorization reads as no key"
+            ],
+            "fullName": "POST /v1/do — placeholder Authorization reads as no key still refuses a malformed non-placeholder key",
+            "status": "passed",
+            "title": "still refuses a malformed non-placeholder key",
+            "duration": 1.521400999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — password-strength never persists the password"
+            ],
+            "fullName": "POST /v1/do — password-strength never persists the password success path: executor gets the real password; row, audit hash and fingerprint never do",
+            "status": "passed",
+            "title": "success path: executor gets the real password; row, audit hash and fingerprint never do",
+            "duration": 21.461765000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — password-strength never persists the password"
+            ],
+            "fullName": "POST /v1/do — password-strength never persists the password failure path: the failure audit's input_hash is of the marker form too",
+            "status": "passed",
+            "title": "failure path: the failure audit's input_hash is of the marker form too",
+            "duration": 7.594632999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "returns exact field advice from a paid executor refusal without billing or changing the code",
+            "status": "passed",
+            "title": "returns exact field advice from a paid executor refusal without billing or changing the code",
+            "duration": 15.372804000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — cost bookkeeping cannot affect settlement"
+            ],
+            "fullName": "POST /v1/do — cost bookkeeping cannot affect settlement writes cost only after debit commit; failing cost=false preserves the paid response",
+            "status": "passed",
+            "title": "writes cost only after debit commit; failing cost=false preserves the paid response",
+            "duration": 10.52865399999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — cost bookkeeping cannot affect settlement"
+            ],
+            "fullName": "POST /v1/do — cost bookkeeping cannot affect settlement writes cost only after debit commit; failing cost=true preserves the paid response",
+            "status": "passed",
+            "title": "writes cost only after debit commit; failing cost=true preserves the paid response",
+            "duration": 24.258043999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "free-tier: cost failure=false preserves the response without a wallet debit",
+            "status": "passed",
+            "title": "free-tier: cost failure=false preserves the response without a wallet debit",
+            "duration": 12.109260999999833,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "free-tier: cost failure=true preserves the response without a wallet debit",
+            "status": "passed",
+            "title": "free-tier: cost failure=true preserves the response without a wallet debit",
+            "duration": 8.150585999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path commits a hold before running the executor with no transaction/connection held; captures once with scalar raw binds",
+            "status": "passed",
+            "title": "commits a hold before running the executor with no transaction/connection held; captures once with scalar raw binds",
+            "duration": 9.62258799999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects a concurrent over-commit while the first executor is still running",
+            "status": "passed",
+            "title": "rejects a concurrent over-commit while the first executor is still running",
+            "duration": 63.415860000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path counts an open sync reservation against the user hourly cap",
+            "status": "passed",
+            "title": "counts an open sync reservation against the user hourly cap",
+            "duration": 59.10461600000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path releases a failed hold without a debit or refund",
+            "status": "passed",
+            "title": "releases a failed hold without a debit or refund",
+            "duration": 6.225702000000183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path clamps timeout_seconds 0.01 to 5 seconds at the same H5 deadline and ignores late success",
+            "status": "passed",
+            "title": "clamps timeout_seconds 0.01 to 5 seconds at the same H5 deadline and ignores late success",
+            "duration": 13.18725500000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path normalizes an executor rejection at the deadline before the watchdog fires, without penalizing health",
+            "status": "passed",
+            "title": "normalizes an executor rejection at the deadline before the watchdog fires, without penalizing health",
+            "duration": 8.582848000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects an excluded legacy idempotency row without replaying its output ({\"solutionSlug\":\"legacy-solution\"})",
+            "status": "passed",
+            "title": "rejects an excluded legacy idempotency row without replaying its output ({\"solutionSlug\":\"legacy-solution\"})",
+            "duration": 4.39648800000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects an excluded legacy idempotency row without replaying its output ({\"deletedAt\":\"2026-12-21T07:33:47.108Z\"})",
+            "status": "passed",
+            "title": "rejects an excluded legacy idempotency row without replaying its output ({\"deletedAt\":\"2026-12-21T07:33:47.108Z\"})",
+            "duration": 3.0079769999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path a concurrent same-key retry returns retryable 409 without a second executor, before checking available funds",
+            "status": "passed",
+            "title": "a concurrent same-key retry returns retryable 409 without a second executor, before checking available funds",
+            "duration": 55.26417900000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 sync money path"
+            ],
+            "fullName": "H4 sync money path rejects mismatched concurrent key reuse",
+            "status": "passed",
+            "title": "rejects mismatched concurrent key reuse",
+            "duration": 8.439710000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H4 reconciler releases a stale hold reservation with accurate money wording",
+            "status": "passed",
+            "title": "H4 reconciler releases a stale hold reservation with accurate money wording",
+            "duration": 13.286466000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "H4 reconciler releases a stale debit reservation with accurate money wording",
+            "status": "passed",
+            "title": "H4 reconciler releases a stale debit reservation with accurate money wording",
+            "duration": 1.3807970000000296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 dispatch schema validation before reservation"
+            ],
+            "fullName": "H6 dispatch schema validation before reservation enforce handles a type mismatch before any wallet hold",
+            "status": "passed",
+            "title": "enforce handles a type mismatch before any wallet hold",
+            "duration": 3.521996000000172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H6 dispatch schema validation before reservation"
+            ],
+            "fullName": "H6 dispatch schema validation before reservation report handles a type mismatch before any wallet hold",
+            "status": "passed",
+            "title": "report handles a type mismatch before any wallet hold",
+            "duration": 7.099904000000151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"foo\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"foo\"} executes twice in report and refuses before hold in enforce",
+            "duration": 5.84590100000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"$ref\":\"round2-do-missing\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"$ref\":\"round2-do-missing\"} executes twice in report and refuses before hold in enforce",
+            "duration": 7.594794999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"string\",\"pattern\":\"[\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"string\",\"pattern\":\"[\"} executes twice in report and refuses before hold in enforce",
+            "duration": 7.892082000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}},\"required\":\"a\"} executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema {\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}},\"required\":\"a\"} executes twice in report and refuses before hold in enforce",
+            "duration": 4.859365000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 malformed schema undefined executes twice in report and refuses before hold in enforce",
+            "status": "passed",
+            "title": "Round 2 malformed schema undefined executes twice in report and refuses before hold in enforce",
+            "duration": 4.495244000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "Round 2 a 10000-item bad array executes in report with bounded logged paths",
+            "status": "passed",
+            "title": "Round 2 a 10000-item bad array executes in report with bounded logged paths",
+            "duration": 8.079293000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838427120,
+        "endTime": 1797838427669.0793,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/do.core.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database replays the stored result instead of charging twice",
+            "status": "passed",
+            "title": "replays the stored result instead of charging twice",
+            "duration": 222.1439409999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database a different payload under the same key is a 409, not a replay (WP6 inverts the WP1 pin)",
+            "status": "passed",
+            "title": "a different payload under the same key is a 409, not a replay (WP6 inverts the WP1 pin)",
+            "duration": 92.57876800000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database a different capability under the same key is a 409, not the first one's output (WP6)",
+            "status": "passed",
+            "title": "a different capability under the same key is a 409, not the first one's output (WP6)",
+            "duration": 87.06019699999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database the same key from a different customer is independent (WP6)",
+            "status": "passed",
+            "title": "the same key from a different customer is independent (WP6)",
+            "duration": 139.89987299999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database binds the key on the FREE-TIER path too (the review's blocking finding)",
+            "status": "passed",
+            "title": "binds the key on the FREE-TIER path too (the review's blocking finding)",
+            "duration": 75.40771200000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "/v1/do idempotency against a real database"
+            ],
+            "fullName": "/v1/do idempotency against a real database rejects an over-long key with 400, not a Postgres 500",
+            "status": "passed",
+            "title": "rejects an over-long key with 400, not a Postgres 500",
+            "duration": 19.569919000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838429373,
+        "endTime": 1797838430009.5698,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/do.idempotency.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "computeSolutionStatus"
+            ],
+            "fullName": "computeSolutionStatus returns completed when all steps succeed",
+            "status": "passed",
+            "title": "returns completed when all steps succeed",
+            "duration": 1.2277019999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeSolutionStatus"
+            ],
+            "fullName": "computeSolutionStatus returns partial when some steps fail",
+            "status": "passed",
+            "title": "returns partial when some steps fail",
+            "duration": 0.27925899999999615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeSolutionStatus"
+            ],
+            "fullName": "computeSolutionStatus returns failed when all steps error",
+            "status": "passed",
+            "title": "returns failed when all steps error",
+            "duration": 0.10852900000000432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeSolutionStatus"
+            ],
+            "fullName": "computeSolutionStatus returns completed for single step with no errors",
+            "status": "passed",
+            "title": "returns completed for single step with no errors",
+            "duration": 0.0771299999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeSolutionStatus"
+            ],
+            "fullName": "computeSolutionStatus returns failed for single step with error",
+            "status": "passed",
+            "title": "returns failed for single step with error",
+            "duration": 0.075979000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldRefund"
+            ],
+            "fullName": "shouldRefund refunds on full failure",
+            "status": "passed",
+            "title": "refunds on full failure",
+            "duration": 0.08180400000000532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldRefund"
+            ],
+            "fullName": "shouldRefund does NOT refund on partial success",
+            "status": "passed",
+            "title": "does NOT refund on partial success",
+            "duration": 0.13975600000000554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shouldRefund"
+            ],
+            "fullName": "shouldRefund does NOT refund on completed",
+            "status": "passed",
+            "title": "does NOT refund on completed",
+            "duration": 0.11400799999998412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeFinalBalance"
+            ],
+            "fullName": "computeFinalBalance returns original balance on full failure (refund)",
+            "status": "passed",
+            "title": "returns original balance on full failure (refund)",
+            "duration": 0.5754959999999869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeFinalBalance"
+            ],
+            "fullName": "computeFinalBalance returns debited balance on completed",
+            "status": "passed",
+            "title": "returns debited balance on completed",
+            "duration": 0.24853200000001152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeFinalBalance"
+            ],
+            "fullName": "computeFinalBalance returns debited balance on partial (no refund for partial)",
+            "status": "passed",
+            "title": "returns debited balance on partial (no refund for partial)",
+            "duration": 0.14122599999998897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeChargedPrice"
+            ],
+            "fullName": "computeChargedPrice charges full price on completed",
+            "status": "passed",
+            "title": "charges full price on completed",
+            "duration": 0.09811799999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeChargedPrice"
+            ],
+            "fullName": "computeChargedPrice charges full price on partial (no discount for partial)",
+            "status": "passed",
+            "title": "charges full price on partial (no discount for partial)",
+            "duration": 0.06569799999999759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeChargedPrice"
+            ],
+            "fullName": "computeChargedPrice charges zero on full failure (refunded)",
+            "status": "passed",
+            "title": "charges zero on full failure (refunded)",
+            "duration": 0.060267000000010285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "price cap validation"
+            ],
+            "fullName": "price cap validation passes when max_price_cents is not provided",
+            "status": "passed",
+            "title": "passes when max_price_cents is not provided",
+            "duration": 0.0720049999999901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "price cap validation"
+            ],
+            "fullName": "price cap validation passes when price fits within budget",
+            "status": "passed",
+            "title": "passes when price fits within budget",
+            "duration": 0.07469699999998625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "price cap validation"
+            ],
+            "fullName": "price cap validation fails when price exceeds budget",
+            "status": "passed",
+            "title": "fails when price exceeds budget",
+            "duration": 0.07968699999997853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "response shape"
+            ],
+            "fullName": "response shape builds correct completed response",
+            "status": "passed",
+            "title": "builds correct completed response",
+            "duration": 1.0201729999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "response shape"
+            ],
+            "fullName": "response shape builds correct partial response",
+            "status": "passed",
+            "title": "builds correct partial response",
+            "duration": 0.3069419999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "response shape"
+            ],
+            "fullName": "response shape builds correct failed response with refund",
+            "status": "passed",
+            "title": "builds correct failed response with refund",
+            "duration": 0.2259260000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "F-B-022: phase-2 UPDATE failure handling"
+            ],
+            "fullName": "F-B-022: phase-2 UPDATE failure handling refunds when !allFailed (wallet was debited at phase-1)",
+            "status": "passed",
+            "title": "refunds when !allFailed (wallet was debited at phase-1)",
+            "duration": 0.0886289999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "F-B-022: phase-2 UPDATE failure handling"
+            ],
+            "fullName": "F-B-022: phase-2 UPDATE failure handling does not double-refund when allFailed (already refunded pre-phase-2)",
+            "status": "passed",
+            "title": "does not double-refund when allFailed (already refunded pre-phase-2)",
+            "duration": 0.05957499999999527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "F-B-022: phase-2 UPDATE failure handling"
+            ],
+            "fullName": "F-B-022: phase-2 UPDATE failure handling finalization-failed response carries wallet_balance_cents for retry guidance",
+            "status": "passed",
+            "title": "finalization-failed response carries wallet_balance_cents for retry guidance",
+            "duration": 0.09661399999998821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838427830,
+        "endTime": 1797838427836.307,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/solution-execute.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key a repeat of a finished run returns the original and charges once",
+            "status": "passed",
+            "title": "a repeat of a finished run returns the original and charges once",
+            "duration": 176.7689679999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key a retry after a failed run gets the original failure, never a 500, and is not charged",
+            "status": "passed",
+            "title": "a retry after a failed run gets the original failure, never a 500, and is not charged",
+            "duration": 134.9862860000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key two concurrent requests with one key run once; the other is a 409 or a replay, never a 500",
+            "status": "passed",
+            "title": "two concurrent requests with one key run once; the other is a 409 or a replay, never a 500",
+            "duration": 684.0361110000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key a key over 255 characters is a 400, not a 500",
+            "status": "passed",
+            "title": "a key over 255 characters is a 400, not a 500",
+            "duration": 33.37286099999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key the same key with different inputs is a 409 idempotency_key_reused",
+            "status": "passed",
+            "title": "the same key with different inputs is a 409 idempotency_key_reused",
+            "duration": 82.50410199999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key a key already used by a capability call (any row) is a 409, not a 500",
+            "status": "passed",
+            "title": "a key already used by a capability call (any row) is a 409, not a 500",
+            "duration": 47.69285499999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execute: Idempotency-Key"
+            ],
+            "fullName": "solution execute: Idempotency-Key a key already used by a batch order is a 409, not a charge",
+            "status": "passed",
+            "title": "a key already used by a batch order is a 409, not a charge",
+            "duration": 39.58244399999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838424462,
+        "endTime": 1797838425661.5825,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/solution-idempotency.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation H4 returns insufficient_balance when a concurrent sync hold owns the solution funds",
+            "status": "passed",
+            "title": "H4 returns insufficient_balance when a concurrent sync hold owns the solution funds",
+            "duration": 180.170619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation captures the reservation when the solution succeeds",
+            "status": "passed",
+            "title": "captures the reservation when the solution succeeds",
+            "duration": 97.55101100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation releases the reservation and refunds when every step fails",
+            "status": "passed",
+            "title": "releases the reservation and refunds when every step fails",
+            "duration": 75.06431300000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation leaves nothing for the reconciler to find after a completed run",
+            "status": "passed",
+            "title": "leaves nothing for the reconciler to find after a completed run",
+            "duration": 48.95697000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation a retried solution is not charged twice (WP6)",
+            "status": "passed",
+            "title": "a retried solution is not charged twice (WP6)",
+            "duration": 73.1821630000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation the same key for DIFFERENT inputs is a 409, not a replay (WP6)",
+            "status": "passed",
+            "title": "the same key for DIFFERENT inputs is a 409, not a replay (WP6)",
+            "duration": 72.98136399999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation does NOT run a step whose capability has been quarantined (WP8)",
+            "status": "passed",
+            "title": "does NOT run a step whose capability has been quarantined (WP8)",
+            "duration": 57.67714299999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation also refuses a step whose capability was DEACTIVATED (WP8)",
+            "status": "passed",
+            "title": "also refuses a step whose capability was DEACTIVATED (WP8)",
+            "duration": 61.395168999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solution execution holds a wallet reservation"
+            ],
+            "fullName": "solution execution holds a wallet reservation a quarantine landing MID-RUN stops the next group (WP8 TOCTOU)",
+            "status": "passed",
+            "title": "a quarantine landing MID-RUN stops the next group (WP8 TOCTOU)",
+            "duration": 72.45868199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838428660,
+        "endTime": 1797838429399.4587,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/solution-reservations.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "status": "passed",
+            "title": "refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "duration": 106.0759129999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key treats a cap of 0 as no paid spend, not as no cap",
+            "status": "passed",
+            "title": "treats a cap of 0 as no paid spend, not as no cap",
+            "duration": 37.30203799999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key runs the bundle when it fits under the cap",
+            "status": "passed",
+            "title": "runs the bundle when it fits under the cap",
+            "duration": 116.10349300000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838431587,
+        "endTime": 1797838431847.1035,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/solution-spend-cap.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money GET /v1/wallet/balance reports available and held next to the raw balance",
+            "status": "passed",
+            "title": "GET /v1/wallet/balance reports available and held next to the raw balance",
+            "duration": 87.22761500000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money ignores terminal holds and debit-mode rows",
+            "status": "passed",
+            "title": "ignores terminal holds and debit-mode rows",
+            "duration": 34.27762400000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money dry_run says not sufficient when the open holds leave less than the price",
+            "status": "passed",
+            "title": "dry_run says not sufficient when the open holds leave less than the price",
+            "duration": 103.99231100000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "balance and dry_run show spendable money"
+            ],
+            "fullName": "balance and dry_run show spendable money dry_run says sufficient when nothing is held",
+            "status": "passed",
+            "title": "dry_run says sufficient when nothing is held",
+            "duration": 30.31316300000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838429889,
+        "endTime": 1797838430144.3132,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/wallet-available-balance.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "status": "passed",
+            "title": "creates a Stripe Checkout session with correct amount, currency, user linkage, and exact redirect URLs",
+            "duration": 28.041903000000048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a missing amount_cents with a structured 400",
+            "status": "passed",
+            "title": "rejects a missing amount_cents with a structured 400",
+            "duration": 2.6980139999999437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount below the €10 minimum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount below the €10 minimum with a structured 400",
+            "duration": 1.5524259999999686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects an amount above the €10,000 maximum with a structured 400",
+            "status": "passed",
+            "title": "rejects an amount above the €10,000 maximum with a structured 400",
+            "duration": 1.7305659999999534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup rejects a non-integer amount_cents with a structured 400",
+            "status": "passed",
+            "title": "rejects a non-integer amount_cents with a structured 400",
+            "duration": 2.245249999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup"
+            ],
+            "fullName": "POST /v1/wallet/topup returns 401 for a request with no Authorization header, without calling Stripe",
+            "status": "passed",
+            "title": "returns 401 for a request with no Authorization header, without calling Stripe",
+            "duration": 1.0463049999999612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1)"
+            ],
+            "fullName": "POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1) a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "status": "passed",
+            "title": "a Stripe API failure surfaces via app.ts's real onError as a structured error, not a raw exception",
+            "duration": 2169.744843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "status": "passed",
+            "title": "returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user",
+            "duration": 2.724745999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns balance_cents 0 when no wallet row exists yet",
+            "status": "passed",
+            "title": "returns balance_cents 0 when no wallet row exists yet",
+            "duration": 3.864440999999715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/balance"
+            ],
+            "fullName": "GET /v1/wallet/balance returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 1.1562010000002374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "status": "passed",
+            "title": "returns the transaction list with integer-cents shape, scoped to the authenticated user's wallet",
+            "duration": 6.636728999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions caps the result at 100 rows (regression: .limit(100) in the query)",
+            "status": "passed",
+            "title": "caps the result at 100 rows (regression: .limit(100) in the query)",
+            "duration": 1.6674600000001192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "status": "passed",
+            "title": "returns an empty list when no wallet row exists yet, and does not issue a second query for wallet_transactions",
+            "duration": 6.645342000000255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/wallet/transactions"
+            ],
+            "fullName": "GET /v1/wallet/transactions returns 401 without an Authorization header",
+            "status": "passed",
+            "title": "returns 401 without an Authorization header",
+            "duration": 0.6030570000002626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838422291,
+        "endTime": 1797838424522.603,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/wallet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization success: intent commits before the irreversible call, then records",
+            "status": "passed",
+            "title": "success: intent commits before the irreversible call, then records",
+            "duration": 35.750211000000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization confirmed decline: no settlement id or wallet charge, documented error",
+            "status": "passed",
+            "title": "confirmed decline: no settlement id or wallet charge, documented error",
+            "duration": 3.789810999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization intent write failure prevents any settlement",
+            "status": "passed",
+            "title": "intent write failure prevents any settlement",
+            "duration": 5.725351000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization post-settlement transaction write failure preserves current orphan policy",
+            "status": "passed",
+            "title": "post-settlement transaction write failure preserves current orphan policy",
+            "duration": 3.6684720000000652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization intent settlement write failure captures the orphan and surfaces its log",
+            "status": "passed",
+            "title": "intent settlement write failure captures the orphan and surfaces its log",
+            "duration": 4.999323000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization mark-recorded failure preserves the caller's current response and log policy",
+            "status": "passed",
+            "title": "mark-recorded failure preserves the caller's current response and log policy",
+            "duration": 2.779397000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization same payment replay preserves execution count and response",
+            "status": "passed",
+            "title": "same payment replay preserves execution count and response",
+            "duration": 6.923158000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization ambiguous settlement preserves current intent state and retry policy",
+            "status": "passed",
+            "title": "ambiguous settlement preserves current intent state and retry policy",
+            "duration": 2.9948830000000726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization a thrown facilitator call preserves the claim and intent policy",
+            "status": "passed",
+            "title": "a thrown facilitator call preserves the claim and intent policy",
+            "duration": 14.997761999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization valid result without settlement id keeps legacy response and writes",
+            "status": "passed",
+            "title": "valid result without settlement id keeps legacy response and writes",
+            "duration": 4.445793000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b do settlement characterization"
+            ],
+            "fullName": "H7b do settlement characterization failed execution never opens an intent or settles",
+            "status": "passed",
+            "title": "failed execution never opens an intent or settles",
+            "duration": 8.493494999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization success: intent commits before the irreversible call, then records",
+            "status": "passed",
+            "title": "success: intent commits before the irreversible call, then records",
+            "duration": 585.047161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization confirmed decline: no settlement id or wallet charge, documented error",
+            "status": "passed",
+            "title": "confirmed decline: no settlement id or wallet charge, documented error",
+            "duration": 24.993864999999914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization intent write failure prevents any settlement",
+            "status": "passed",
+            "title": "intent write failure prevents any settlement",
+            "duration": 32.428267000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization post-settlement transaction write failure preserves current orphan policy",
+            "status": "passed",
+            "title": "post-settlement transaction write failure preserves current orphan policy",
+            "duration": 9.252222999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization intent settlement write failure captures the orphan and surfaces its log",
+            "status": "passed",
+            "title": "intent settlement write failure captures the orphan and surfaces its log",
+            "duration": 7.1078070000000935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization mark-recorded failure preserves the caller's current response and log policy",
+            "status": "passed",
+            "title": "mark-recorded failure preserves the caller's current response and log policy",
+            "duration": 4.890799000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization same payment replay preserves execution count and response",
+            "status": "passed",
+            "title": "same payment replay preserves execution count and response",
+            "duration": 6.379018000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization ambiguous settlement preserves current intent state and retry policy",
+            "status": "passed",
+            "title": "ambiguous settlement preserves current intent state and retry policy",
+            "duration": 5.7630199999998695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization a thrown facilitator call preserves the claim and intent policy",
+            "status": "passed",
+            "title": "a thrown facilitator call preserves the claim and intent policy",
+            "duration": 9.071585000000141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization valid result without settlement id keeps legacy response and writes",
+            "status": "passed",
+            "title": "valid result without settlement id keeps legacy response and writes",
+            "duration": 6.548737000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b capability settlement characterization"
+            ],
+            "fullName": "H7b capability settlement characterization failed execution never opens an intent or settles",
+            "status": "passed",
+            "title": "failed execution never opens an intent or settles",
+            "duration": 5.756372000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization success: intent commits before the irreversible call, then records",
+            "status": "passed",
+            "title": "success: intent commits before the irreversible call, then records",
+            "duration": 4.32822699999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization confirmed decline: no settlement id or wallet charge, documented error",
+            "status": "passed",
+            "title": "confirmed decline: no settlement id or wallet charge, documented error",
+            "duration": 2.8741829999999027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization intent write failure prevents any settlement",
+            "status": "passed",
+            "title": "intent write failure prevents any settlement",
+            "duration": 3.496846000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization post-settlement transaction write failure preserves current orphan policy",
+            "status": "passed",
+            "title": "post-settlement transaction write failure preserves current orphan policy",
+            "duration": 3.108641000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization intent settlement write failure captures the orphan and surfaces its log",
+            "status": "passed",
+            "title": "intent settlement write failure captures the orphan and surfaces its log",
+            "duration": 8.52526899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization mark-recorded failure preserves the caller's current response and log policy",
+            "status": "passed",
+            "title": "mark-recorded failure preserves the caller's current response and log policy",
+            "duration": 7.804104999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization same payment replay preserves execution count and response",
+            "status": "passed",
+            "title": "same payment replay preserves execution count and response",
+            "duration": 5.8616309999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization ambiguous settlement preserves current intent state and retry policy",
+            "status": "passed",
+            "title": "ambiguous settlement preserves current intent state and retry policy",
+            "duration": 2.8542849999998907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization a thrown facilitator call preserves the claim and intent policy",
+            "status": "passed",
+            "title": "a thrown facilitator call preserves the claim and intent policy",
+            "duration": 3.8441139999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization valid result without settlement id keeps legacy response and writes",
+            "status": "passed",
+            "title": "valid result without settlement id keeps legacy response and writes",
+            "duration": 2.917299999999841,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H7b solution settlement characterization"
+            ],
+            "fullName": "H7b solution settlement characterization failed execution never opens an intent or settles",
+            "status": "passed",
+            "title": "failed execution never opens an intent or settles",
+            "duration": 3.1665310000000773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: x402 bundle retry advice"
+            ],
+            "fullName": "follow-up 42: x402 bundle retry advice every step a site refusal: not retryable, each step's advice listed",
+            "status": "passed",
+            "title": "every step a site refusal: not retryable, each step's advice listed",
+            "duration": 6.983341999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: x402 bundle retry advice"
+            ],
+            "fullName": "follow-up 42: x402 bundle retry advice a step a retry could change: retryable",
+            "status": "passed",
+            "title": "a step a retry could change: retryable",
+            "duration": 3.786920000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: x402 bundle retry advice"
+            ],
+            "fullName": "follow-up 42: x402 bundle retry advice a tripped gate is not retryable",
+            "status": "passed",
+            "title": "a tripped gate is not retryable",
+            "duration": 3.534650000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions returns an unpaid 503 when execution admission fails",
+            "status": "passed",
+            "title": "returns an unpaid 503 when execution admission fails",
+            "duration": 6.526194999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions does not record an invocation fact when execution admission fails",
+            "status": "passed",
+            "title": "does not record an invocation fact when execution admission fails",
+            "duration": 1.859335000000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions replays a completed hash with the cached result, no second execution or settlement",
+            "status": "passed",
+            "title": "replays a completed hash with the cached result, no second execution or settlement",
+            "duration": 4.375482000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions redacts legacy stored audit error text on completed replay",
+            "status": "passed",
+            "title": "redacts legacy stored audit error text on completed replay",
+            "duration": 1.445088000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions refuses concurrent use with the gateway's 502 and retry guidance",
+            "status": "passed",
+            "title": "refuses concurrent use with the gateway's 502 and retry guidance",
+            "duration": 2.3758450000000266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions refuses a stored failed hash without executing or settling",
+            "status": "passed",
+            "title": "refuses a stored failed hash without executing or settling",
+            "duration": 1.013208000000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions releases failed execution claims but refuses a third execution for the hash",
+            "status": "passed",
+            "title": "releases failed execution claims but refuses a third execution for the hash",
+            "duration": 4.421285000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions counts transient retries in the same two-execution budget",
+            "status": "passed",
+            "title": "counts transient retries in the same two-execution budget",
+            "duration": 8.492388000000119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions retains unknown settlement intent and claim for reconciliation",
+            "status": "passed",
+            "title": "retains unknown settlement intent and claim for reconciliation",
+            "duration": 2.170673000000079,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions retains a thrown facilitator call's claim and never counts it against health",
+            "status": "passed",
+            "title": "retains a thrown facilitator call's claim and never counts it against health",
+            "duration": 2.080906000000141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions captures terminal-write failure after settlement and returns the paid result",
+            "status": "passed",
+            "title": "captures terminal-write failure after settlement and returns the paid result",
+            "duration": 2.0686779999998635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions logs double storage failure and still returns success with the durable intent",
+            "status": "passed",
+            "title": "logs double storage failure and still returns success with the durable intent",
+            "duration": 1.7215009999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions keeps the completed transaction on mark-recorded failure and logs it",
+            "status": "passed",
+            "title": "keeps the completed transaction on mark-recorded failure and logs it",
+            "duration": 1.8986489999999776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions returns and stores the catalogue price as paid, without upgrade text",
+            "status": "passed",
+            "title": "returns and stores the catalogue price as paid, without upgrade text",
+            "duration": 2.288462999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4b /v1/do x402 parity regressions"
+            ],
+            "fullName": "H4b /v1/do x402 parity regressions makes /v1/do claims visible to the existing stale janitor and fences late settlement",
+            "status": "passed",
+            "title": "makes /v1/do claims visible to the existing stale janitor and fences late settlement",
+            "duration": 2.631072000000131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding do refuses a completed payment claimed for a different capability",
+            "status": "passed",
+            "title": "do refuses a completed payment claimed for a different capability",
+            "duration": 1.3225989999998546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding capability refuses a completed payment claimed for a different capability",
+            "status": "passed",
+            "title": "capability refuses a completed payment claimed for a different capability",
+            "duration": 2.6559319999998934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding solution refuses a completed payment claimed for a different capability",
+            "status": "passed",
+            "title": "solution refuses a completed payment claimed for a different capability",
+            "duration": 1.567924999999832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding do refuses a payment claimed for a solution",
+            "status": "passed",
+            "title": "do refuses a payment claimed for a solution",
+            "duration": 0.918721000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding capability refuses a payment claimed for a solution",
+            "status": "passed",
+            "title": "capability refuses a payment claimed for a solution",
+            "duration": 1.3775550000000294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding solution refuses a payment claimed for a solution",
+            "status": "passed",
+            "title": "solution refuses a payment claimed for a solution",
+            "duration": 1.4209379999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding do refuses an in-flight payment claimed for different work",
+            "status": "passed",
+            "title": "do refuses an in-flight payment claimed for different work",
+            "duration": 0.9437900000000354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding capability refuses an in-flight payment claimed for different work",
+            "status": "passed",
+            "title": "capability refuses an in-flight payment claimed for different work",
+            "duration": 1.2698250000000826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding solution refuses an in-flight payment claimed for different work",
+            "status": "passed",
+            "title": "solution refuses an in-flight payment claimed for different work",
+            "duration": 1.6593689999999697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 x402 payment binding"
+            ],
+            "fullName": "H4 x402 payment binding still serves a same-capability replay across rails",
+            "status": "passed",
+            "title": "still serves a same-capability replay across rails",
+            "duration": 3.626508999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 /v1/do thrown settlement envelope"
+            ],
+            "fullName": "H4 /v1/do thrown settlement envelope returns payment_failed with a fix and counts nothing against the capability",
+            "status": "passed",
+            "title": "returns payment_failed with a fix and counts nothing against the capability",
+            "duration": 2.3611620000001494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 /v1/do thrown settlement envelope"
+            ],
+            "fullName": "H4 /v1/do thrown settlement envelope a thrown intent write takes no payment, says so retryably, and stores what it serves",
+            "status": "passed",
+            "title": "a thrown intent write takes no payment, says so retryably, and stores what it serves",
+            "duration": 1.8899069999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "H4 /v1/do thrown settlement envelope"
+            ],
+            "fullName": "H4 /v1/do thrown settlement envelope findCachedX402Response returns the binding columns the replay check compares",
+            "status": "passed",
+            "title": "findCachedX402Response returns the binding columns the replay check compares",
+            "duration": 0.48456400000009126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797838426665,
+        "endTime": 1797838427590.4846,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/routes/x402-settlement-characterization.test.ts"
+      }
+    ]
+  }
+}

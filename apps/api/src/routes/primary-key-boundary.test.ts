@@ -22,7 +22,7 @@ vi.mock("../lib/account-closure.js", () => ({
   applyClosurePlan: async () => {state.writes(); return {contentRedacted: 0, legalHoldSkipped: 0};},
   buildClosureSummary: () => ({}),
 }));
-vi.mock("../lib/wallet-service.js", () => ({forfeitOnClosure: async () => state.writes()}));
+vi.mock("../lib/wallet-service.js", () => ({forfeitOnClosure: async () => state.writes(), readWalletSnapshot: async () => ({balanceCents: 0, availableCents: 0, heldCents: 0})}));
 
 let app: Hono<AppEnv>, id: string;
 beforeEach(() => {

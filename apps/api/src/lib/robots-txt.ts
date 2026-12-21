@@ -251,6 +251,23 @@ function remember(origin: string, verdict: RobotsVerdict): RobotsVerdict {
   return verdict;
 }
 
+/** Pause before the single retry of a robots.txt that errored or did not answer. */
+const ROBOTS_RETRY_DELAY_MS = 300;
+
+/**
+ * One plain retry when robots.txt answered 5xx or did not answer at all.
+ * RFC 9309 §2.3.1.4 treats an unreachable file as complete disallow, and that
+ * still holds when the second try fails too. The retry only stops a single
+ * dropped packet or a 502 blip from refusing a customer's page for five
+ * minutes. It is the same request to the same URL, never a different route.
+ */
+async function fetchVerdict(origin: string): Promise<RobotsVerdict> {
+  const first = await fetchVerdictOnce(origin);
+  if (first.kind !== "transport_failed" && first.kind !== "unreachable") return first;
+  await new Promise((resolve) => setTimeout(resolve, ROBOTS_RETRY_DELAY_MS));
+  return fetchVerdictOnce(origin);
+}
+
 function loadVerdict(origin: string): Promise<RobotsVerdict> {
   const hit = cache.get(origin);
   if (hit && hit.expiresAt > Date.now()) return Promise.resolve(hit.verdict);
@@ -261,7 +278,7 @@ function loadVerdict(origin: string): Promise<RobotsVerdict> {
   return request;
 }
 
-async function fetchVerdict(origin: string): Promise<RobotsVerdict> {
+async function fetchVerdictOnce(origin: string): Promise<RobotsVerdict> {
   let response: Response;
   try {
     response = await safeFetch(`${origin}/robots.txt`, {

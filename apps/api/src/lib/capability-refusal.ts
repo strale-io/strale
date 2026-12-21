@@ -136,6 +136,13 @@ export const REFUSAL_MESSAGE_PATTERNS = [
   // it as a failure would let a buyer's concurrent batch open the breaker or
   // delist both address tools (2026-11-23: 294 calls in 16 minutes).
   "Address lookups are limited to about one per second",
+  // lib/ai-spend-breaker.ts (audit item 1.2): the platform's daily AI spend
+  // cap was reached. The caller did nothing wrong and no source is unhealthy;
+  // the call is refused unbilled and works again after the UTC day rolls over.
+  // Must stay health-neutral or a spend pause would open every AI tool's
+  // circuit breaker. The literal mirrors AI_SPEND_REFUSAL_PREFIX there (kept
+  // as a literal to avoid a lib-to-lib import cycle; a test pins the match).
+  "AI usage is paused for today",
 ] as const;
 
 /**

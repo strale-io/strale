@@ -181,3 +181,41 @@ test("scripts are scanned for model literals too", () => {
     assert.ok(checkAllModels(dir).findings.some(f => f.file === "apps/api/scripts/foo.ts" && f.code === "LITERAL_OUTSIDE_REGISTRY"));
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test("a candidate without settings or price is refused", () => {
+  const dir = makeFixture({
+    [MODELS_PATH]: VALID_MODELS_TS + `
+export const MODEL_CANDIDATES: Partial<Record<string, unknown>> = {
+  capability_default: {
+    entry: { id: "x", pinned_at: "2026-12-21", decision: "unrecorded" },
+  },
+};
+`,
+  });
+  try {
+    const { findings } = checkAllModels(dir);
+    const codes = findings.filter((f) => f.code === "REGISTRY_CANDIDATE_INCOMPLETE").map((f) => f.detail);
+    assert.equal(codes.length, 2);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a complete candidate passes", () => {
+  const dir = makeFixture({
+    [MODELS_PATH]: VALID_MODELS_TS + `
+export const MODEL_CANDIDATES: Partial<Record<string, unknown>> = {
+  capability_default: {
+    entry: { id: "x", settings: { drop_sampling: true } },
+    price: { input: 1 },
+  },
+};
+`,
+  });
+  try {
+    const { findings } = checkAllModels(dir);
+    assert.equal(findings.filter((f) => f.code === "REGISTRY_CANDIDATE_INCOMPLETE").length, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

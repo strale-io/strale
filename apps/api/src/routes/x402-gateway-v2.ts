@@ -22,7 +22,7 @@ import { callerKeyForRequest, runAsCaller } from "../lib/caller-scope.js";
 import { Hono } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
 import { settleExecutionReceipt } from "../lib/receipt/settle.js";
-import { cors } from "hono/cors";
+import { x402Cors } from "../lib/x402-cors.js";
 import { eq, and, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, solutions, transactions } from "../db/schema.js";
@@ -1059,15 +1059,7 @@ async function recordX402Transaction(args: RecordX402Args): Promise<string | nul
 export const x402GatewayV2 = new Hono();
 
 // Permissive CORS — payment IS the auth
-x402GatewayV2.use(
-  "/*",
-  cors({
-    origin: "*",
-    allowMethods: ["GET", "POST", "OPTIONS"],
-    allowHeaders: ["Content-Type", "X-Payment", "X-Payment-Response"],
-    exposeHeaders: ["Payment-Required", "X-Payment-Response"],
-  }),
-);
+x402GatewayV2.use("/*", x402Cors());
 
 // ─── Discovery: /x402/catalog ───────────────────────────────────────────────
 

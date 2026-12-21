@@ -1130,10 +1130,10 @@ one I would not leave indefinitely.
 **DEC-20261027-C loosened** · `decided` · owner Petter · 2026-10-28
 Petter loosened the fleet security rule in three ways. He agreed them on 2026-10-27 in the wow-core Infrastructure session (moonlighter-ab/wow-core#146, merged), and confirmed them in a Strale session on 2026-10-28: "confirm the three loosenings".
 *What changed:*
-- **Email.** Sending to registries, vendors and data providers returns to sessions, through one Strale inbox routine, the only session with Microsoft 365. Until that routine exists, the local morning session does it.
+- **Email.** Sending to registries, vendors and data providers returns to sessions as drafts (superseded 2026-12-21 by DEC-20261221-A: Petter sends).
 - **Emailed keys.** Keys that arrive by email are stored by the local PC session with a PC-only write token (read- and test-tier only).
 - **Sign-up forms.** Sessions fill a sign-up form up to its final button after Petter says go for that form. Petter still clicks it, accepts the terms and does 2FA.
-*What remains:* setting up the inbox routine and the probe that confirms no other session sees the connector.
+*What remains:* nothing for the email clause; DEC-20261221-A superseded it.
 *How you'd reverse it:* a new founder decision.
 
 **DEC-20261027-C** · `decided` · owner Petter · 2026-10-27
@@ -1143,7 +1143,7 @@ Accounts, secrets and email now follow the fleet security rule (wow-core SECURIT
 - Sessions prepare sign-ups and secret names. Petter does the sign-up, the terms, the 2FA and the Bitwarden paste.
 - The Bitwarden project is `strale`, and cloud sessions read it with a read-only token.
 - Secret names are `STRALE_<PROVIDER>_<WHAT>`. Only read- and test-tier keys go in the store; production keys stay in Railway.
-- Mail is read and sent only by the local PC session. Cloud sessions draft OUTBOX rows.
+- Mail is read and sent only by the local PC session. Cloud sessions draft OUTBOX rows. (Superseded 2026-12-21 by DEC-20261221-A: sessions draft, Petter sends.)
 - DEC-20261027-A, CHARTER.md item 2, DAILY-RUN.md A2 and `docs/operations/accounts-and-email.md` are updated to match.
 *What remains:* Petter adds the keys on the list in `handoff/_general/from-code/2026-10-27-fleet-credentials-email.md`.
 *How you'd reverse it:* a new founder decision. The platform rule against sessions signing up or setting up TOTP stays either way.
