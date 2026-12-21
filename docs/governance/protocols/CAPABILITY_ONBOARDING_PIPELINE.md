@@ -40,11 +40,11 @@ The `/onboard-capability` skill (`.claude/skills/onboard-capability/SKILL.md`) w
 
 3. **Create minimal manifest** at `manifests/{slug}.yaml`
    Required fields:
-   - `slug`, `name`, `description`, `category`, `price_cents`
+   - `slug`, `name`, `description`, `category`, `price_cents`, `input_schema`, `output_schema`, `maintenance_class`
    - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
    - `test_fixtures.health_check_input` — simple input that always works
    - `limitations` — at least 1 (every capability has limitations)
-   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them.**
+   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see the template below).**
 
 4. **Run the pipeline with --discover:**
    `cd apps/api && npx tsx scripts/onboard.ts --discover --manifest ../../manifests/{slug}.yaml`
