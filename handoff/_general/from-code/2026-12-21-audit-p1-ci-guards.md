@@ -8,7 +8,7 @@ Intent: audit Phase 1 item 1.5 — make CI fail when a shipped thing is broken (
 - `tsconfig.test.json` + `scripts/check-test-typecheck.mjs` + `test-typecheck-baseline.json`: slice 1 (`src/lib` tests + test helpers), 40 errors baselined across 21 files; can only shrink.
 
 ## Evidence
-Receipt: see archive/receipts (topic audit-p1-ci-guards). Fail-before/pass-after: shape check exit 1 with a field removed from web, 0 restored; test-typecheck exit 1 with one added type error, 0 restored.
+Receipt: archive/receipts/2026-12-21-test-run-audit-p1-ci-guards.json. Fail-before/pass-after: shape check exit 1 with a field removed from web, 0 restored; test-typecheck exit 1 with one added type error, 0 restored.
 
 ## Not verified
 - New CI jobs have not run on GitHub until the PR's CI finishes (PR body links the runs).
