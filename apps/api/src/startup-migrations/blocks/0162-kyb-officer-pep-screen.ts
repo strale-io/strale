@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { MigrationExecutor, BlockResult } from "../types.js";
+import { isServableCapability } from "../../lib/x402-eligibility.js";
 
 /**
  * Block 0162 — screen a company's own officers for PEP status in KYB Complete
@@ -156,14 +157,19 @@ export async function runMigration0162_kybOfficerPepScreen(
   }
 
   // The officer bundles change only while officer-pep-screen can run.
+  // Decided by the shared serving predicate, the one the solution executor
+  // applies per step, so this block and the executor cannot disagree.
+  const capRows = (await tx.execute(sql`
+    SELECT is_active, visible, lifecycle_state FROM capabilities
+     WHERE slug = ${OFFICER_SCREEN_SLUG}
+  `)) as Array<{ is_active: boolean; visible: boolean; lifecycle_state: string }>;
   const capServable =
-    ((await tx.execute(sql`
-      SELECT 1 AS servable FROM capabilities
-       WHERE slug = ${OFFICER_SCREEN_SLUG}
-         AND is_active = true
-         AND visible = true
-         AND lifecycle_state IN ('active', 'probation')
-    `)) as Array<unknown>).length > 0;
+    capRows.length > 0 &&
+    isServableCapability({
+      isActive: capRows[0].is_active,
+      visible: capRows[0].visible,
+      lifecycleState: capRows[0].lifecycle_state,
+    });
 
   let inserted = 0;
   let officerCopy = 0;
