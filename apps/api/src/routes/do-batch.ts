@@ -198,7 +198,9 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   }
 
   if (dryRun) {
-    const balance = (await walletService.readBalance(db, user.id)) ?? 0;
+    const snap = await walletService.readWalletSnapshot(db, user.id);
+    const balance = snap?.balanceCents ?? 0;
+    const available = snap?.availableCents ?? 0;
     return c.json({
       dry_run: true,
       would_execute: capability.slug,
@@ -206,7 +208,9 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
       unit_price_cents: capability.priceCents,
       quoted_total_cents: quoted,
       wallet_balance_cents: balance,
-      wallet_sufficient: balance >= quoted,
+      available_cents: available,
+      held_cents: snap?.heldCents ?? 0,
+      wallet_sufficient: available >= quoted,
     });
   }
 
