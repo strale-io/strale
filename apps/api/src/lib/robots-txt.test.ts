@@ -269,7 +269,7 @@ describe("assertRobotsAllowed (access results, RFC 9309 §2.3.1)", () => {
     expect(isUserInputError(err.message)).toBe(true);
     expect(categorizeError(err)).toBe("capability_refusal");
     const cls = classifyTransactionFailure(err.message);
-    expect(cls).toBe("tos_policy");
+    expect(cls).toBe("target_blocked");
     expect(countsAgainstCapability(cls)).toBe(false);
   });
 });

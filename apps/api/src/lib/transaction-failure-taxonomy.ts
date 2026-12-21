@@ -22,7 +22,7 @@
  * predicate and the refusal authority.
  * Ordering matters and is pinned by tests both directions.
  */
-import { isAccessPolicyRefusal } from "./tos-blocklist.js";
+import { isAccessPolicyRefusal, SITE_BLOCK_MARKER } from "./tos-blocklist.js";
 import {
   CALLER_FIELD_REFUSAL_SOURCE,
   isRefusalMessage,
@@ -30,8 +30,9 @@ import {
 
 export type TransactionFailureClass =
   | "caller_input"   // bad/missing input, wrong identifier, unresolvable name
-  | "tos_policy"     // access-policy refusal — the ToS blocklist, or the target site's own
-                     // block (HTTP 401/403/407/429, challenge page, robots.txt; DEC-20261023-A).
+  | "target_blocked" // the TARGET SITE stopped us: its HTTP 401/403/407/429, a challenge page,
+                     // robots.txt (SITE_BLOCK_MARKER; DEC-20261023-A). A site's answer, not a defect
+  | "policy_blocked" // OUR OWN rule stopped the call: the ToS blocklist (TOS_REFUSAL_MARKER).
                      // A policy answer, not a defect
   | "config"         // missing key/credential/env on our side
   | "timeout"        // execution or upstream deadline exceeded
@@ -42,7 +43,8 @@ export type TransactionFailureClass =
 /** Classes that must NOT count against a capability's completion rate. */
 export const CALLER_ATTRIBUTABLE: ReadonlySet<TransactionFailureClass> = new Set([
   "caller_input",
-  "tos_policy",
+  "target_blocked",
+  "policy_blocked",
 ]);
 
 /**
@@ -366,7 +368,10 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // matched. It is the emptiest possible input and the clearest case for the
   // shortfall class.
   if (!msg) return "unclassified";
-  if (isAccessPolicyRefusal(msg)) return "tos_policy";
+  // Both markers are refusals and neither counts against the capability; they
+  // are told apart only so a report can say whose rule stopped the call. The
+  // site marker wins when both appear (a blocklisted host that also blocked us).
+  if (isAccessPolicyRefusal(msg)) return msg.includes(SITE_BLOCK_MARKER) ? "target_blocked" : "policy_blocked";
   // Our own harness marker, claimed before every other pattern: the message
   // embeds suite metadata and timestamps that must never be pattern-matched
   // as though they were a capability's error text.
