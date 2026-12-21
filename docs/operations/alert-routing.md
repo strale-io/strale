@@ -82,7 +82,7 @@ At least once per report day (a crash between a post and its marker, or a post t
 summary <day>") so the cloud daily-run routine can read it. It carries
 aggregates only (revenue and cash, payer counts, top tools, the 7-day failed
 priced attempts by cause and tool); a final scrub redacts anything shaped like
-an email or a `0x` address, because this repository is public. The text is built
+an email or a `0x` address, because the bus repository is private and the scrub is a second lock, so that no address-shaped text ever leaves the private database row. The text is built
 when the email is prepared and stored in the private `business_summary_deliveries`
 row with a `bus_posted_at` marker, so a retry reuses it and a second tick does
 not post again. A bus failure never blocks, changes or duplicates the email; it

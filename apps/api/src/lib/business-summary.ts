@@ -233,7 +233,7 @@ export function renderBusinessSummary(summary: BusinessSummary, extras: MorningE
   };
 }
 
-/** Redact anything address-shaped. The summary is aggregates only; this is a second lock on a public-repo bus post. */
+/** Redact anything address-shaped. The summary is aggregates only; the bus repository is private, and this is a second lock so no address-shaped text ever leaves the private DB row. */
 export function scrubForBus(text: string): string {
   return text
     .replace(/[^\s<>()"']+@[^\s<>()"']+/g, "[redacted]")

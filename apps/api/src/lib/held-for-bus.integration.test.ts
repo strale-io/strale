@@ -23,7 +23,7 @@ suite("held-for-bus list", () => {
     const held = (await loadHeldForBus(new Date())).filter((h) => h.subject === "Held thing" || h.subject === "Not bus only");
     expect(held).toEqual([{ subject: "Held thing", count: 3 }]);
     expect(renderHeld(held)).toContain("Held for the bus (bus not set up)");
-    expect(renderHeld(held)).toContain("Held thing (3×)");
+    expect(renderHeld(held)).toContain("Held thing (3 attempts)");
     vi.stubEnv("BUS_GITHUB_TOKEN", "t"); vi.stubEnv("BUS_REPO", "o/r");
     expect(await loadHeldForBus(new Date())).toEqual([]);
     await db.execute(sql`DELETE FROM health_monitor_events WHERE details->>'alert_key' LIKE 'held-test-%'`);

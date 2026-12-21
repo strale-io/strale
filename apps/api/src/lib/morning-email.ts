@@ -70,7 +70,7 @@ export async function loadHeldForBus(now: Date, db = getDb()): Promise<HeldItem[
 
 export function renderHeld(items: HeldItem[]): string {
   if (items.length === 0) return "";
-  return `<h2>Held for the bus (bus not set up)</h2><p>Signals meant for sessions, last 24 hours:</p><ul>${items.map((i) => `<li>${esc(i.subject)} (${i.count}×)</li>`).join("")}</ul>`;
+  return `<h2>Held for the bus (bus not set up)</h2><p>Signals meant for sessions, last 24 hours:</p><ul>${items.map((i) => `<li>${esc(i.subject)} (${i.count} attempts)</li>`).join("")}</ul>`;
 }
 
 export function renderNeedsYou(items: NeedsYouItem[]): string {
