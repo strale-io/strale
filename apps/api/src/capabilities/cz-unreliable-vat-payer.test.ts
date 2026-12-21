@@ -12,6 +12,8 @@ import { describe, it, expect, afterEach, vi } from "vitest";
 import "./cz-unreliable-vat-payer.js";
 import { getExecutor } from "./index.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 function soap(inner: string): string {
   return (
@@ -80,5 +82,24 @@ describe("cz-unreliable-vat-payer", () => {
   it("still throws on a non-zero status code", async () => {
     reply(soap('<status statusCode="2" statusText="Chyba"/>'));
     await expect(run()).rejects.toThrow(/statusCode=2/);
+  });
+
+  // Floor alert 2026-12-21: a network blip surfaced as "Execution error: fetch
+  // failed", which the taxonomy files as unclassified, so it counted against the
+  // tool's correctness rate instead of leaving the denominator.
+  it("reports a network failure as upstream-unavailable, not a bare fetch error", async () => {
+    vi.stubGlobal("fetch", async () => {
+      throw new TypeError("fetch failed");
+    });
+    const err = await run().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(classifyTransactionFailure(`Execution error: ${(err as Error).message}`)).toBe("upstream");
+  });
+
+  it("reports an HTTP 503 from the register as upstream-unavailable", async () => {
+    vi.stubGlobal("fetch", async () => new Response("down", { status: 503 }));
+    const err = await run().catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(classifyTransactionFailure(`Execution error: ${(err as Error).message}`)).toBe("upstream");
   });
 });
