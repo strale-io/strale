@@ -1,3 +1,4 @@
+import { BUNDLE_REPAIRS_0171 } from "../startup-migrations/data/bundle-repairs-0171.js";
 import { describe, expect, it } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 import type { SQL } from "drizzle-orm";
@@ -92,7 +93,16 @@ describe("block 0154: narrow the WHOIS and phishing claims in solution copy (PR 
 
   it("writes exactly what db/solution-catalogue.ts now says, so the catalogue and the live rows agree", () => {
     for (const u of WHOIS_COPY_TEXT_UPDATES) {
-      expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(u.to);
+      // Block 0171 later rewrites some of these texts. Where it does, this
+      // block's output must be exactly the text 0171 replaces (the chain
+      // 0154 then 0171 is what production sees), and the catalogue holds 0171's.
+      const later = BUNDLE_REPAIRS_0171.find((r) => r.slug === u.slug)?.fields[CATALOGUE_FIELD[u.column] as "longDescription"];
+      if (later) {
+        expect(later.from).toBe(u.to);
+        expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(later.to);
+      } else {
+        expect(catalogue(u.slug)[CATALOGUE_FIELD[u.column]]).toBe(u.to);
+      }
     }
     expect((catalogue("domain-trust").exampleOutput as Record<string, unknown>).registrar).toBe(DOMAIN_TRUST_NEW_EXAMPLE_REGISTRAR);
   });

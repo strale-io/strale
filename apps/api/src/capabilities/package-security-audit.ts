@@ -179,6 +179,10 @@ registerCapability("package-security-audit", async (input: CapabilityInput) => {
       license: license
         ? {
             spdx: license,
+            // The same identifier as a one-element list: license-compatibility-check
+            // (the dependency-risk-check bundle's second step) takes an array of
+            // SPDX ids and refuses a bare string.
+            spdx_list: [license],
             is_osi_approved: isOsiApprovedSpdx(license),
             is_copyleft: COPYLEFT_LICENSES.has(license),
           }

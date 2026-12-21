@@ -120,6 +120,7 @@ output_field_reliability:
   vulnerabilities.unknown: common
   vulnerabilities.details.severity: common
   license: common
+  license.spdx_list: common
   freshness: guaranteed
   scorecard: rare
   supply_chain: guaranteed
