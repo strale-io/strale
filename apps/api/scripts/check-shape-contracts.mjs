@@ -19,7 +19,7 @@
  * normalizer maps them to different names (`capability_slug`,
  * `price_cents`). For those, write a contract test (a vitest test
  * that runs a frozen fixture through the normalizer and asserts the
- * output) — see strale-frontend/src/lib/api.contract.test.ts. The
+ * output) — see apps/web/test/functional-pages.test.ts. The
  * shape-check would always fail on those because the names are
  * different by design.
  *
@@ -35,9 +35,12 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, "../../..");
+// The site that is live is apps/web, in this repository (DEC-20260902-A), so
+// the check runs on every PR without a second checkout. STRALE_FRONTEND_PATH
+// stays as an override for tests; it names a directory laid out like apps/web.
 const frontendRoot = process.env.STRALE_FRONTEND_PATH
   ? resolve(process.env.STRALE_FRONTEND_PATH)
-  : resolve("c:/Users/pette/Projects/strale-frontend");
+  : resolve(repoRoot, "apps/web");
 
 // ─── Contract registry ─────────────────────────────────────────────────────
 //
@@ -51,9 +54,9 @@ const CONTRACTS = [
   {
     name: "AuditRecord",
     backendFile: resolve(repoRoot, "apps/api/src/routes/audit.ts"),
-    frontendFile: resolve(frontendRoot, "src/lib/compliance-types.ts"),
+    frontendFile: resolve(frontendRoot, "src/lib/audit-record.ts"),
     rationale:
-      "/v1/audit/:id response shape. Backend builder: composeAuditRecord. Frontend consumer: AuditRecord page + generate-audit-pdf.",
+      "/v1/audit/:id response shape. Backend builder: composeAuditRecord. Web consumer: the audit page (apps/web).",
   },
   // Future entries land here. Examples that may apply when the
   // corresponding wire shapes get typed interfaces:
@@ -77,12 +80,15 @@ if (process.argv.includes("--list")) {
   process.exit(0);
 }
 
-// Empty comparison scope is valid when the separately hosted legacy frontend
-// is absent. When present, contracts and fields must both be non-empty.
-if (!existsSync(frontendRoot)) {
-  console.log(`Skipping shape-contract check: frontend repo not present at ${frontendRoot}`);
-  console.log("  (Set STRALE_FRONTEND_PATH or run from a checkout with both repos.)");
-  process.exit(0);
+// The site lives in this repository, so a missing file is a failure, never a
+// skip: a check that quietly passes when its target is gone guards nothing.
+for (const c of CONTRACTS) {
+  for (const f of [c.backendFile, c.frontendFile]) {
+    if (!existsSync(f)) {
+      console.error(`Shape-contract check cannot run: ${f} does not exist (contract ${c.name}).`);
+      process.exit(1);
+    }
+  }
 }
 
 // ─── Interface extraction + parsing ────────────────────────────────────────
