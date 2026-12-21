@@ -34,7 +34,6 @@ sources:
   - https://www.zyte.com/blog/robots-txt-ai-crawlers/
   - https://api.strale.io/v1/capabilities
   - https://api.strale.io/v1/solutions
-  - docs/programs/agentic-commerce/PROGRAM.md
 decisions:
   - DEC-20261220-B
   - DEC-20261023-A
