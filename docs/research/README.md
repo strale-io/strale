@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 53 (51 topics with a current answer, 1 historical).
+Total files: 54 (52 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -49,6 +49,7 @@ Total files: 53 (51 topics with a current answer, 1 historical).
 | open-places-data-licences | [2026-10-29-open-places-data-licences.md](2026-10-29-open-places-data-licences.md) | May Strale resell per-call place and local-business search results from Overture Maps Places and Foursquare Open Source Places, and which serving route needs no new paid vendor or account? | 2026-10-29 | 0 |
 | openapi-com-production-eval | [2026-05-06-openapi-com-phase-b-production.md](2026-05-06-openapi-com-phase-b-production.md) | Which countries does Openapi.com's production API cover, at what field depth and latency, among Strale's gap and identity-only jurisdictions? | 2026-05-06 | 0 |
 | openapi-com-sandbox-eval | [2026-05-06-openapi-com-sandbox-test.md](2026-05-06-openapi-com-sandbox-test.md) | Does Openapi.com's sandbox API return usable identity and financial data across Strale's target countries, and at what success rate and latency? | 2026-05-06 | 0 |
+| paid-vendor-source-alternatives | [2026-12-21-paid-vendor-source-alternatives.md](2026-12-21-paid-vendor-source-alternatives.md) | Which official sources or cheaper licensed vendors can replace paid third-party vendors and commercial data aggregators across Strale's capabilities, and how do they rank by likely savings and quality gain? | 2026-12-21 | 0 |
 | payee-assurance-build-vs-buy | [2026-04-28-payee-assurance-build-vs-buy.md](2026-04-28-payee-assurance-build-vs-buy.md) | Which Payee Assurance legs should Strale buy from a vendor PAYG versus build or ingest directly? | 2026-04-28 | 0 |
 | payee-assurance-pricing-benchmark | [2026-04-28-payee-assurance-apples-to-apples-benchmark.md](2026-04-28-payee-assurance-apples-to-apples-benchmark.md) | What is the correct per-call price anchor for Payee Assurance v1 when benchmarked only against genuinely comparable multi-leg competitor APIs? | 2026-04-28 | 1 |
 | payee-assurance-two-tier-pricing | [2026-04-22-payee-assurance-two-tier-pricing.md](2026-04-22-payee-assurance-two-tier-pricing.md) | Should Payee Assurance charge as a two-tier (onboarding plus monitoring) product or a single flat per-call price? | 2026-04-22 | 0 |
