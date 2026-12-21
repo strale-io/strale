@@ -106,6 +106,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   "page-exists.ts": 1,
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
+  "screenshot-url.ts": 0,
   "tech-stack-detect.ts": 1,
   "url-to-markdown.ts": 1,
   "url-to-text.ts": 1,
