@@ -1343,6 +1343,21 @@
         "capabilities.output_schema"
       ],
       "sha256": "0731133d5e50d869d484d0d331643b45d7265bd8c1daa10795c65ca43cfb5495"
+    },
+    {
+      "id": "M104",
+      "function": "runMigration0161_dropCompanyNamePepSteps",
+      "title": "Drop Company Name Pep Steps",
+      "added": "2026-12-21",
+      "columns_written": [
+        "solution_steps.step_order",
+        "solutions.agent_description",
+        "solutions.component_sum_cents",
+        "solutions.description",
+        "solutions.example_output",
+        "solutions.long_description"
+      ],
+      "sha256": "2d960bf11cd4fb2f03473ca966eb43fd69f99a94f124a7a9df0818ee38e869f6"
     }
   ],
   "known_overlaps": [
@@ -1823,9 +1838,10 @@
         "M064",
         "M066",
         "M086",
-        "M097"
+        "M097",
+        "M104"
       ],
-      "note": "M064 (0121, 2026-10-23) rewrote kyb-complete-se's long_description once (ledgered), guarded on the exact pre-repair text. M066 (0123, 2026-10-26, catalogue copy) rewrites the long_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value; for kyb-complete-se that guard is M064's own target, so on a fresh database they apply in order (M064, then M066). They cannot fight: M064 never fires again, and M066's new text is not M064's old text (startup-migrations.test.ts asserts the chain). M086 (0143, 2026-11-06) rewrites the long_description of the single solution 'domain-trust' once (run policy once), guarded on the exact 2026-11-06 production text; neither M064 (kyb-complete-se) nor M066 (web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families) touches that slug, so it cannot fight them. M097 (0154, 2026-11-11, PR #1018) rewrites the long_description of domain-trust, domain-intel, vendor-risk-assess, lead-enrich and company-intelligence-sdr once (run policy once), each guarded on its exact current text; none of those slugs is written by M064 (kyb-complete-se) or M066 (web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families). For domain-trust its guard is M086's own target text, so on a fresh database they apply in order (M086, then M097); M086 never fires again and M097's new text is not M086's old text (startup-migration-0154.test.ts asserts the chain), so they cannot fight."
+      "note": "M064 (0121, 2026-10-23) rewrote kyb-complete-se's long_description once (ledgered), guarded on the exact pre-repair text. M066 (0123, 2026-10-26, catalogue copy) rewrites the long_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value; for kyb-complete-se that guard is M064's own target, so on a fresh database they apply in order (M064, then M066). They cannot fight: M064 never fires again, and M066's new text is not M064's old text (startup-migrations.test.ts asserts the chain). M086 (0143, 2026-11-06) rewrites the long_description of the single solution 'domain-trust' once (run policy once), guarded on the exact 2026-11-06 production text; neither M064 (kyb-complete-se) nor M066 (web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families) touches that slug, so it cannot fight them. M097 (0154, 2026-11-11, PR #1018) rewrites the long_description of domain-trust, domain-intel, vendor-risk-assess, lead-enrich and company-intelligence-sdr once (run policy once), each guarded on its exact current text; none of those slugs is written by M064 (kyb-complete-se) or M066 (web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families). For domain-trust its guard is M086's own target text, so on a fresh database they apply in order (M086, then M097); M086 never fires again and M097's new text is not M086's old text (startup-migration-0154.test.ts asserts the chain), so they cannot fight. M104 (0161, 2026-12-21, audit item 3) rewrites only enhanced-due-diligence's long_description once (run policy once), guarded on its exact 2026-12-21 text and on the bundle's exact old description; no other block writes that slug, so it cannot fight them."
     },
     {
       "column": "transactions.integrity_hash",
@@ -2024,9 +2040,34 @@
       "column": "solutions.agent_description",
       "blocks": [
         "M066",
-        "M097"
+        "M097",
+        "M104"
       ],
-      "note": "M066 (0123, 2026-10-26, catalogue copy) rewrites the agent_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value. M097 (0154, 2026-11-11, PR #1018) rewrites only domain-trust's agent_description once (run policy once), guarded on its exact current text. The slugs are disjoint, so they cannot fight."
+      "note": "M066 (0123, 2026-10-26, catalogue copy) rewrites the agent_description of web-extract-clean and the kyb-essentials/kyb-complete/invoice-verify families once (ledgered), each row guarded on its exact 2026-10-26 production value. M097 (0154, 2026-11-11, PR #1018) rewrites only domain-trust's agent_description once (run policy once), guarded on its exact current text. The slugs are disjoint, so they cannot fight. M104 (0161, 2026-12-21, audit item 3) rewrites only enhanced-due-diligence's agent_description once (run policy once), guarded on its exact 2026-12-21 text and on the bundle's exact old description; no other block writes that slug, so it cannot fight them."
+    },
+    {
+      "column": "solutions.description",
+      "blocks": [
+        "M066",
+        "M104"
+      ],
+      "note": "M066 (0123, 2026-10-26, catalogue copy) rewrites solution descriptions once (ledgered), each guarded on its exact 2026-10-26 value; none of its solution rows is one of M104's six slugs. M104 (0161, 2026-12-21, audit item 3) writes only the six slugs kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, once (run policy once), each guarded on its exact 2026-12-21 description. The slugs are disjoint, so they cannot fight."
+    },
+    {
+      "column": "solutions.example_output",
+      "blocks": [
+        "M097",
+        "M104"
+      ],
+      "note": "M097 (0154, 2026-11-11) writes only domain-trust, once. M104 (0161, 2026-12-21, audit item 3) writes only the six slugs kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, once (run policy once), each guarded on its exact 2026-12-21 description. It removes only the is_pep, pep_match_count and pep keys. The slugs are disjoint, so they cannot fight."
+    },
+    {
+      "column": "solution_steps.step_order",
+      "blocks": [
+        "M064",
+        "M104"
+      ],
+      "note": "M064 (0121, 2026-10-23) moved only kyb-complete-se's risk-narrative-generate step from 14 to 13, once (ledgered). M104 (0161, 2026-12-21, audit item 3) moves down one place only the step after a deleted company-name pep-check step in kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, in the same statement as the delete, once (run policy once). The bundles are disjoint, so they cannot fight."
     }
   ]
 }

@@ -129,4 +129,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0158_autoTopupSettings: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS and one CREATE INDEX IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
   runMigration0159_correctPepCheckAccuracyLimitation: { policy: "once", reason: "corrects only the one pep-check accuracy row matching the text block 0150 published; preserves later edits" },
   runMigration0160_publishScreeningSchemas: { policy: "once", reason: "publishes the sanctions-check and pep-check input and output schemas of #1140, guarded by IS DISTINCT FROM; a re-run must not undo a later edit" },
+  runMigration0161_dropCompanyNamePepSteps: { policy: "once", reason: "deletes the six company-name pep-check steps matched on exact input map and rewrites copy guarded on the exact old description; a re-run must not undo a later re-addition or edit" },
 };

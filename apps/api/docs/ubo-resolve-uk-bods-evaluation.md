@@ -9,7 +9,7 @@
 
 - Slug: `beneficial-ownership-lookup` (not `ubo-resolve-uk` — the prompt used a hypothetical slug)
 - File: `apps/api/src/capabilities/beneficial-ownership-lookup.ts`
-- Solution: `enhanced-due-diligence` (chains with uk-company-data, sanctions-check, pep-check, adverse-media-check)
+- Solution: `enhanced-due-diligence` (chains with uk-company-data, sanctions-check, adverse-media-check; its company-name pep-check step was removed on 2026-12-21, block 0161)
 - Price: 25 cents
 - SQS: 96.1 (QP: A/100, RP: A/93.8)
 - Lifecycle: active
@@ -202,7 +202,7 @@ When `format` is absent or `"standard"`: output unchanged.
 
 1. **No known user demand.** Zero external users have called `beneficial-ownership-lookup` outside of test traffic. Adding BODS output to a capability nobody uses yet is premature.
 
-2. **The existing output is sufficient for the current use case.** The `enhanced-due-diligence` solution chains this capability with sanctions/PEP checks — it needs the beneficial owner names and ownership levels, not BODS-formatted statements.
+2. **The existing output is sufficient for the current use case.** The `enhanced-due-diligence` solution chains this capability with sanctions and adverse-media checks — it needs the beneficial owner names and ownership levels, not BODS-formatted statements.
 
 3. **BODS becomes valuable at multi-country scale.** When we expand UBO resolution to Nordic registries (Bolagsverket, Brønnøysund, PRH), EU registries, and the forthcoming EU Beneficial Ownership Interconnection System (BORIS), then BODS v0.4 becomes genuinely useful as a cross-border interoperability format. Implementing it for UK-only is premature.
 

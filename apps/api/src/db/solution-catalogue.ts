@@ -76,14 +76,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Nordic KYC — Sweden",
     marketingName: "Nordic KYC — Sweden",
     description:
-      "Check if a Swedish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening, PEP check, and adverse media scan in one call.",
+      "Check if a Swedish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening and adverse media scan in one call.",
     longDescription:
       "Looks up the company in Sweden's official business registry (Bolagsverket), validates their EU VAT number against VIES, and screens the company name against OFAC, EU, and UN sanctions lists. Use this before onboarding a customer, signing a contract, or generating a partnership agreement involving a Swedish entity.",
     agentDescription:
       "verify swedish company, is this swedish company legit, KYC check sweden, check swedish org number, onboard swedish business customer, validate swedish organization, bolagsverket lookup",
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: 145,
+    componentSumCents: 140,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: "nordic",
@@ -108,8 +108,6 @@ export const SOLUTIONS: SolutionDef[] = [
       vat_number: "SE556703748501",
       is_sanctioned: false,
       match_count: 0,
-      is_pep: false,
-      pep_match_count: 0,
       adverse_media_risk: "none",
     },
     steps: [
@@ -135,15 +133,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$steps[0].company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 4,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$steps[0].company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$steps[0].company_name" },
@@ -157,14 +148,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Nordic KYC — Norway",
     marketingName: "Nordic KYC — Norway",
     description:
-      "Check if a Norwegian company is real and safe to do business with. Official registry data, VAT validation, sanctions screening, PEP check, and adverse media scan in one call.",
+      "Check if a Norwegian company is real and safe to do business with. Official registry data, VAT validation, sanctions screening and adverse media scan in one call.",
     longDescription:
       "Looks up the company in Norway's Brønnøysund Register Centre, validates their VAT number, and screens against international sanctions lists. Use this before doing business with a Norwegian entity.",
     agentDescription:
       "verify norwegian company, is this norwegian company legit, KYC check norway, check norwegian org number, brønnøysund lookup, validate norwegian organization",
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: 145,
+    componentSumCents: 140,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: "nordic",
@@ -189,8 +180,6 @@ export const SOLUTIONS: SolutionDef[] = [
       vat_number: "NO923609016MVA",
       is_sanctioned: false,
       match_count: 0,
-      is_pep: false,
-      pep_match_count: 0,
       adverse_media_risk: "none",
     },
     steps: [
@@ -216,15 +205,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$steps[0].company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 4,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$steps[0].company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$steps[0].company_name" },
@@ -238,14 +220,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Nordic KYC — Denmark",
     marketingName: "Nordic KYC — Denmark",
     description:
-      "Check if a Danish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening, PEP check, and adverse media scan in one call.",
+      "Check if a Danish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening and adverse media scan in one call.",
     longDescription:
       "Looks up the company in Denmark's CVR register, validates their EU VAT number, and screens against international sanctions lists. Use this before doing business with a Danish entity.",
     agentDescription:
       "verify danish company, is this danish company legit, KYC check denmark, check danish CVR number, validate danish organization",
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: 145,
+    componentSumCents: 140,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: "nordic",
@@ -267,8 +249,6 @@ export const SOLUTIONS: SolutionDef[] = [
       vat_number: "DK47458714",
       is_sanctioned: false,
       match_count: 0,
-      is_pep: false,
-      pep_match_count: 0,
       adverse_media_risk: "none",
     },
     steps: [
@@ -294,15 +274,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$steps[0].company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 4,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$steps[0].company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$steps[0].company_name" },
@@ -316,14 +289,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Nordic KYC — Finland",
     marketingName: "Nordic KYC — Finland",
     description:
-      "Check if a Finnish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening, PEP check, and adverse media scan in one call.",
+      "Check if a Finnish company is real and safe to do business with. Official registry data, VAT validation, sanctions screening and adverse media scan in one call.",
     longDescription:
       "Looks up the company in Finland's PRH business register using their Y-tunnus (business ID), validates their EU VAT number, and screens against international sanctions lists. Use this before doing business with a Finnish entity.",
     agentDescription:
       "verify finnish company, is this finnish company legit, KYC check finland, check finnish business id, Y-tunnus lookup, validate finnish organization",
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: 145,
+    componentSumCents: 140,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: "nordic",
@@ -348,8 +321,6 @@ export const SOLUTIONS: SolutionDef[] = [
       vat_number: "FI01120389",
       is_sanctioned: false,
       match_count: 0,
-      is_pep: false,
-      pep_match_count: 0,
       adverse_media_risk: "none",
     },
     steps: [
@@ -375,15 +346,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$steps[0].company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 4,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$steps[0].company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$steps[0].company_name" },
@@ -584,14 +548,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "US Company Verify",
     marketingName: "US Company Verification",
     description:
-      "Look up any US company using SEC EDGAR data, screen against international sanctions lists, check for politically exposed persons (PEP), and scan for adverse media coverage. Filing data, company status, sanctions, PEP, and media check.",
+      "Look up any US company using SEC EDGAR data, screen it against international sanctions lists, and scan for adverse media coverage. Filing data, company status, sanctions and media check.",
     longDescription:
       "Queries SEC EDGAR for official filing data using a company name, ticker symbol, or CIK number, then screens the company against OFAC, EU, and UN sanctions lists. Returns company name, CIK, state of incorporation, and sanctions status. Use before doing business with a US entity.",
     agentDescription:
       "verify US company, check if american company exists, SEC company lookup, is this US company legit, US company sanctions check, EDGAR lookup",
     category: "compliance-verification",
     priceCents: 130,
-    componentSumCents: 135,
+    componentSumCents: 130,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: "us",
@@ -616,8 +580,6 @@ export const SOLUTIONS: SolutionDef[] = [
       state: "CA",
       is_sanctioned: false,
       match_count: 0,
-      is_pep: false,
-      pep_match_count: 0,
       adverse_media_risk: "none",
     },
     steps: [
@@ -636,15 +598,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$steps[0].company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 3,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$steps[0].company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 4,
+        stepOrder: 3,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$steps[0].company_name" },
@@ -1643,14 +1598,14 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Enhanced Due Diligence",
     marketingName: "Enhanced Due Diligence",
     description:
-      "Comprehensive due diligence on a company: registry verification, beneficial ownership, sanctions screening, PEP screening, and adverse media analysis. Returns everything a compliance officer needs in one call.",
+      "Comprehensive due diligence on a company: registry verification, beneficial ownership, sanctions screening and adverse media analysis. Returns everything a compliance officer needs in one call.",
     longDescription:
-      "Runs a full Enhanced Due Diligence (EDD) workflow: fetches official company registry data, looks up beneficial owners via Companies House for UK companies, screens against international sanctions lists, checks for Politically Exposed Persons, and searches for adverse media coverage. All steps run in parallel where possible for fast results.",
+      "Runs a full Enhanced Due Diligence (EDD) workflow: fetches official company registry data, looks up beneficial owners via Companies House for UK companies, screens against international sanctions lists, and searches for adverse media coverage. All steps run in parallel where possible for fast results.",
     agentDescription:
-      "full company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions PEP adverse media",
+      "full company due diligence, EDD check, enhanced due diligence company, KYC AML company check, compliance screening company, beneficial ownership sanctions adverse media",
     category: "compliance",
     priceCents: 300,
-    componentSumCents: 150,
+    componentSumCents: 145,
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: "eu-global",
@@ -1671,7 +1626,6 @@ export const SOLUTIONS: SolutionDef[] = [
       company: { name: "TESCO PLC", status: "active" },
       beneficial_owners: [{ name: "Example Owner", percentage: 15.2 }],
       sanctions: { match: false },
-      pep: { match: false },
       adverse_media: { risk_level: "low", findings: [] },
     },
     steps: [
@@ -1697,15 +1651,8 @@ export const SOLUTIONS: SolutionDef[] = [
         inputMap: { name: "$input.company_name" },
       },
       {
-        capabilitySlug: "pep-check",
-        stepOrder: 4,
-        canParallel: true,
-        parallelGroup: 1,
-        inputMap: { name: "$input.company_name" },
-      },
-      {
         capabilitySlug: "adverse-media-check",
-        stepOrder: 5,
+        stepOrder: 4,
         canParallel: true,
         parallelGroup: 1,
         inputMap: { name: "$input.company_name" },

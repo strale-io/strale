@@ -1,0 +1,412 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "8501303dd444179522bd743b80b1974c007a0d57"
+  },
+  "at": "2026-12-21T02:51:39.090Z",
+  "inputs": "seed-solutions.test.ts and startup-migration-0161.test.ts against origin/main solution-catalogue.ts",
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 28,
+    "numPassedTests": 26,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797821434006,
+    "success": false
+  },
+  "topic": "company-name-pep-steps-before",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 28,
+    "numPassedTests": 26,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797821434006,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "importing the catalogue is side-effect free"
+            ],
+            "fullName": "importing the catalogue is side-effect free exposes the definitions without having seeded anything",
+            "status": "passed",
+            "title": "exposes the definitions without having seeded anything",
+            "duration": 1.0845660000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally has no duplicate slugs",
+            "status": "passed",
+            "title": "has no duplicate slugs",
+            "duration": 0.48959800000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally keeps token-project-dd as production has it: €0.62 over seven steps",
+            "status": "passed",
+            "title": "keeps token-project-dd as production has it: €0.62 over seven steps",
+            "duration": 0.7648129999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally prices inside the €0.02–€1.00 band, except the deliberate multi-country compliance bundles",
+            "status": "passed",
+            "title": "prices inside the €0.02–€1.00 band, except the deliberate multi-country compliance bundles",
+            "duration": 0.48223999999999023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally numbers its steps uniquely and contiguously from 1",
+            "status": "passed",
+            "title": "numbers its steps uniquely and contiguously from 1",
+            "duration": 1.047834999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally never references a step's output before that step runs",
+            "status": "passed",
+            "title": "never references a step's output before that step runs",
+            "duration": 2.0402719999999874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every bundle, structurally"
+            ],
+            "fullName": "every bundle, structurally only reads $input fields it declares",
+            "status": "passed",
+            "title": "only reads $input fields it declares",
+            "duration": 3.34213299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells competitor-read is narrow — at most four steps",
+            "status": "passed",
+            "title": "competitor-read is narrow — at most four steps",
+            "duration": 0.20079699999999434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells page-seo-check is narrow — at most four steps",
+            "status": "passed",
+            "title": "page-seo-check is narrow — at most four steps",
+            "duration": 0.22497699999999554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells prospect-brief is narrow — at most four steps",
+            "status": "passed",
+            "title": "prospect-brief is narrow — at most four steps",
+            "duration": 0.10236900000001015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells keyword-scout is narrow — at most four steps",
+            "status": "passed",
+            "title": "keyword-scout is narrow — at most four steps",
+            "duration": 0.07897399999998811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells competitor-read marks up ~1.8–2.0× over its parts",
+            "status": "passed",
+            "title": "competitor-read marks up ~1.8–2.0× over its parts",
+            "duration": 0.06727300000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells page-seo-check marks up ~1.8–2.0× over its parts",
+            "status": "passed",
+            "title": "page-seo-check marks up ~1.8–2.0× over its parts",
+            "duration": 0.04215500000000816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells prospect-brief marks up ~1.8–2.0× over its parts",
+            "status": "passed",
+            "title": "prospect-brief marks up ~1.8–2.0× over its parts",
+            "duration": 0.03971999999998843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells keyword-scout marks up ~1.8–2.0× over its parts",
+            "status": "passed",
+            "title": "keyword-scout marks up ~1.8–2.0× over its parts",
+            "duration": 0.03452200000000971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells keeps three of the four at or under €0.30, the range that has sold",
+            "status": "passed",
+            "title": "keeps three of the four at or under €0.30, the range that has sold",
+            "duration": 0.10491899999999532,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells builds only from capabilities that were earning at the time of writing",
+            "status": "passed",
+            "title": "builds only from capabilities that were earning at the time of writing",
+            "duration": 0.35107300000001374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the growth bundles keep the shape that actually sells"
+            ],
+            "fullName": "the growth bundles keep the shape that actually sells prospect-brief chains from the resolved domain, exactly as the proven bundle does",
+            "status": "passed",
+            "title": "prospect-brief chains from the resolved domain, exactly as the proven bundle does",
+            "duration": 0.10747899999998367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seed script's --dry-run flag"
+            ],
+            "fullName": "the seed script's --dry-run flag returns before the upsert transaction, not after it",
+            "status": "passed",
+            "title": "returns before the upsert transaction, not after it",
+            "duration": 0.07893200000000888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seed script's --dry-run flag"
+            ],
+            "fullName": "the seed script's --dry-run flag guards every write path the script has",
+            "status": "passed",
+            "title": "guards every write path the script has",
+            "duration": 0.09223299999999313,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the seed script's --dry-run flag"
+            ],
+            "fullName": "the seed script's --dry-run flag never overwrites a live price unless explicitly asked",
+            "status": "passed",
+            "title": "never overwrites a live price unless explicitly asked",
+            "duration": 0.03558000000001016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "step references that named fields their source never returned"
+            ],
+            "fullName": "step references that named fields their source never returned invoice-process reads the supplier VAT under the name it is actually returned",
+            "status": "passed",
+            "title": "invoice-process reads the supplier VAT under the name it is actually returned",
+            "duration": 0.05203500000001782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "step references that named fields their source never returned"
+            ],
+            "fullName": "step references that named fields their source never returned invoice-process reads iban and total_amount, which invoice-extract does return",
+            "status": "passed",
+            "title": "invoice-process reads iban and total_amount, which invoice-extract does return",
+            "duration": 0.053339999999991505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "step references that named fields their source never returned"
+            ],
+            "fullName": "step references that named fields their source never returned kyc-denmark takes the Danish VAT number from the company lookup",
+            "status": "passed",
+            "title": "kyc-denmark takes the Danish VAT number from the company lookup",
+            "duration": 0.05256999999997447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PEP screening targets people (audit item 3, 2026-12-21)"
+            ],
+            "fullName": "PEP screening targets people (audit item 3, 2026-12-21) no bundle feeds a company name to pep-check",
+            "status": "failed",
+            "title": "no bundle feeds a company name to pep-check",
+            "duration": 5.662751999999983,
+            "failureMessages": [
+              "AssertionError: expected [ …(6) ] to deeply equal []\n    at /home/user/strale-wt-distribution/apps/api/src/db/seed-solutions.test.ts:256:23\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "PEP screening targets people (audit item 3, 2026-12-21)"
+            ],
+            "fullName": "PEP screening targets people (audit item 3, 2026-12-21) a bundle that names a PEP check in its copy has a pep-check step",
+            "status": "passed",
+            "title": "a bundle that names a PEP check in its copy has a pep-check step",
+            "duration": 0.28271099999997773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797821434223,
+        "endTime": 1797821434240.2827,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/db/seed-solutions.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0161: company-name PEP steps (audit item 3)"
+            ],
+            "fullName": "block 0161: company-name PEP steps (audit item 3) is registered after block 0160 with run policy once",
+            "status": "passed",
+            "title": "is registered after block 0160 with run policy once",
+            "duration": 1.2663550000000896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0161: company-name PEP steps (audit item 3)"
+            ],
+            "fullName": "block 0161: company-name PEP steps (audit item 3) writes the same copy the catalogue now declares, for every slug it touches",
+            "status": "failed",
+            "title": "writes the same copy the catalogue now declares, for every slug it touches",
+            "duration": 3.759001000000012,
+            "failureMessages": [
+              "AssertionError: expected 'Check if a Swedish company is real an…' to be 'Check if a Swedish company is real an…' // Object.is equality\n    at /home/user/strale-wt-distribution/apps/api/src/lib/startup-migration-0161.test.ts:23:31\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale-wt-distribution/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797821435047,
+        "endTime": 1797821435051.759,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale-wt-distribution/apps/api/src/lib/startup-migration-0161.test.ts"
+      }
+    ]
+  }
+}
