@@ -42,11 +42,11 @@ export type OfficerEntry = {
   date_of_birth: { iso: string; dilisense: string } | null;
 };
 
-export type SkippedOfficer = { name: string; role: string | null; reason: "organisation" | "duplicate" | "over_limit" | "no_name" };
+export type SkippedOfficer = { name: string; role: string | null; reason: "organisation" | "duplicate" | "over_limit" | "no_name" | "unreadable" };
 
 const ROLE_SUFFIX = /\s*\(([^()]*)\)\s*$/;
 const PRIORITY_ROLE =
-  /direct|direkt|dagl|leder|styre|styrels|board|chair|geschäftsf|geschaftsf|vorstand|vorsitz|administrador|consejer|presiden|président|directeur|gérant|gerant|manag|ceo|chief|zarząd|zarzad|prezes|jednatel|juhat|johtaja|hallitu|amministrat|bestuur|διευθ|πρόεδρ|προεδρ|διαχειρ|μέλος|μελος/i;
+  /(?<!in)direct|direkt|dagl|leder|styre|styrels|board|chair|geschäftsf|geschaftsf|vorstand|vorsitz|administrador|administrat|consejer|gerente|ordförande|ordforande|presiden|président|directeur|gérant|gerant|manag|ceo|chief|zarząd|zarzad|prezes|jednatel|juhat|johtaja|hallitu|amministrat|bestuur|διευθ|πρόεδρ|προεδρ|διαχειρ|μέλος|μελος/i;
 
 function normaliseKey(name: string): string {
   return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/\s+/g, " ").trim();
@@ -87,9 +87,12 @@ function safeBirthDate(raw: unknown): OfficerEntry["date_of_birth"] {
 export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skipped: SkippedOfficer[]; notReadCount: number } {
   const skipped: SkippedOfficer[] = [];
   const candidates: Array<OfficerEntry & { priority: number; index: number }> = [];
-  // Name key -> birth dates seen ("" for none). Same name and same or unknown
-  // date is one person; two known, different dates are two people.
-  const seen = new Map<string, Set<string>>();
+  // Name key -> birth dates seen ("" for none), and the candidate kept for
+  // each. A later entry is the same person when it has a date already seen,
+  // or when an undated entry of that name is already screened (a name-only
+  // search covers every date). A later undated entry after a dated one is
+  // screened too: the dated search was narrower.
+  const seen = new Map<string, Map<string, OfficerEntry & { priority: number; index: number }>>();
 
   raw.slice(0, MAX_INPUT_ENTRIES).forEach((entry, index) => {
     let name = "";
@@ -101,10 +104,19 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
       name = entry;
     } else if (entry && typeof entry === "object" && !Array.isArray(entry)) {
       const e = entry as Record<string, unknown>;
+      markedOrg = e.type === "organisation" || e.type === "organization" || e.type === "company";
+      if (typeof e.name !== "string" && !markedOrg && Object.keys(e).length > 0) {
+        // An entry with content but no name field we can read may be a person:
+        // it counts as unscreened, so the result never claims full coverage.
+        skipped.push({ name: "", role: typeof e.role === "string" ? e.role : null, reason: "unreadable" });
+        return;
+      }
       name = typeof e.name === "string" ? e.name : "";
       role = typeof e.role === "string" && e.role.trim() ? e.role.trim() : null;
       dob = e.date_of_birth ?? null;
-      markedOrg = e.type === "organisation" || e.type === "organization" || e.type === "company";
+    } else if (entry !== null && entry !== undefined) {
+      skipped.push({ name: "", role: null, reason: "unreadable" });
+      return;
     }
 
     name = name.trim();
@@ -127,21 +139,24 @@ export function selectOfficers(raw: unknown[]): { screen: OfficerEntry[]; skippe
     }
     const birth = safeBirthDate(dob);
     const key = normaliseKey(name);
-    const dates = seen.get(key);
     const date = birth?.iso ?? "";
-    if (dates && (date === "" || dates.has("") || dates.has(date))) {
+    const priority = role && PRIORITY_ROLE.test(role) ? 0 : 1;
+    const byDate = seen.get(key);
+    const kept = byDate?.get(date) ?? byDate?.get("");
+    if (kept) {
+      // Same person listed twice (e.g. director and secretary): keep the
+      // higher-priority role so "directors first" still holds.
+      if (priority < kept.priority) {
+        kept.priority = priority;
+        kept.role = role;
+      }
       skipped.push({ name, role, reason: "duplicate" });
       return;
     }
-    if (dates) dates.add(date);
-    else seen.set(key, new Set([date]));
-    candidates.push({
-      name,
-      role,
-      date_of_birth: birth,
-      priority: role && PRIORITY_ROLE.test(role) ? 0 : 1,
-      index,
-    });
+    const candidate = { name, role, date_of_birth: birth, priority, index };
+    if (byDate) byDate.set(date, candidate);
+    else seen.set(key, new Map([[date, candidate]]));
+    candidates.push(candidate);
   });
 
   candidates.sort((a, b) => a.priority - b.priority || a.index - b.index);
@@ -230,10 +245,12 @@ registerCapability("officer-pep-screen", async (input: CapabilityInput) => {
     // whole screen stays inside the sync execution window. Quota use is the
     // same either way, and any one failure still fails the call.
     const results = await Promise.all(screen.map((officer) => screenOne(officer, key)));
-    const pepOfficers = results.filter((r) => r.is_pep).map((r) => r.name);
-    // People left unscreened: over the limit, or past the entries read.
-    // Organisations, duplicates and empty names are not people left out.
-    const unscreenedPeople = skipped.filter((s) => s.reason === "over_limit").length + notReadCount;
+    const pepOfficers = [...new Set(results.filter((r) => r.is_pep).map((r) => r.name))];
+    // Possible people left unscreened: over the limit, entries we could not
+    // read, and entries past the read limit. Organisations, duplicates and
+    // role-only entries are not people left out.
+    const unscreenedPeople =
+      skipped.filter((s) => s.reason === "over_limit" || s.reason === "unreadable").length + notReadCount;
     return {
       output: {
         any_pep: pepOfficers.length > 0,

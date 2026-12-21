@@ -86,7 +86,7 @@ output_schema:
       description: "True when at least one screened officer has a potential PEP match. False is not clearance when all_people_screened is false."
     all_people_screened:
       type: boolean
-      description: "False when people on the list were left unscreened (over the 5-person limit, or past the entries read)."
+      description: "False when entries that may be people were left unscreened: over the 5-person limit, entries without a readable name, or entries past the 500 read."
     unscreened_count:
       type: integer
     not_read_count:
@@ -119,6 +119,7 @@ output_schema:
               - duplicate
               - over_limit
               - no_name
+              - unreadable
     results:
       type: array
       items:

@@ -132,10 +132,32 @@ describe("selectOfficers: who on the list is screened", () => {
     const { screen, skipped } = selectOfficers([
       { name: "Kari Nordmann", date_of_birth: "1970-01-31" },
       { name: "Kari Nordmann", date_of_birth: "1985-06-02" },
-      { name: "Kari Nordmann" },
+      { name: "Kari Nordmann", date_of_birth: "1985-06-02" },
     ]);
     expect(screen).toHaveLength(2);
     expect(skipped.map((s) => s.reason)).toEqual(["duplicate"]);
+  });
+
+  it("screens an undated namesake after a dated one, but not a dated one after an undated one", () => {
+    expect(selectOfficers([{ name: "John Smith", date_of_birth: "1970-01-01" }, { name: "John Smith" }]).screen).toHaveLength(2);
+    expect(selectOfficers([{ name: "John Smith" }, { name: "John Smith", date_of_birth: "1970-01-01" }]).screen).toHaveLength(1);
+  });
+
+  it("keeps the director role when one person is listed as secretary and director", () => {
+    const { screen } = selectOfficers([
+      "Other Person (Secretary)",
+      { name: "SMITH, John", role: "secretary" },
+      ...Array.from({ length: 4 }, (_, i) => `Board Member${i} (Director)`),
+      { name: "John SMITH", role: "director" },
+    ]);
+    expect(screen.map((o) => o.name)).toContain("John SMITH");
+    expect(screen.find((o) => o.name === "John SMITH")!.role).toBe("director");
+    expect(screen.map((o) => o.name)).not.toContain("Other Person");
+  });
+
+  it("does not take an indirect owner for a director", () => {
+    const list = [...Array.from({ length: 5 }, (_, i) => `Owner Person${i} (Indirect owner)`), "Real Boss (Administrateur)"];
+    expect(selectOfficers(list).screen[0].name).toBe("Real Boss");
   });
 
   it("counts entries past the read limit instead of dropping them silently", () => {
@@ -177,6 +199,15 @@ describe("officer-pep-screen executor", () => {
     expect(out.results[0].matches[0]).toMatchObject({ classification: "member_of_parliament", positions: ["MP"] });
     expect(out.all_people_screened).toBe(true);
     expect(out.unscreened_count).toBe(0);
+  });
+
+  it("never claims full coverage when an entry had no name it could read", async () => {
+    stubDilisense();
+    const out = (await run({ officers: [{ name: "Kari Nordmann" }, { first_name: "Ola", last_name: "Nordmann" }] })).output as Record<string, any>;
+    expect(screened.map((s) => s.name)).toEqual(["Kari Nordmann"]);
+    expect(out.all_people_screened).toBe(false);
+    expect(out.unscreened_count).toBe(1);
+    expect(out.skipped).toEqual([{ name: "", role: null, reason: "unreadable" }]);
   });
 
   it("says a screen with people left out is not complete, even with no match", async () => {
