@@ -3,6 +3,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { formatStartupError } from "./startup-error.js";
+import { StartupFatalError } from "./startup-fatal.js";
 
 const state = vi.hoisted(() => ({
   held: false,
@@ -111,13 +112,19 @@ describe("startup migration session lock", () => {
     }
   });
 
-  it("times out after a bounded wait and skips all blocks", async () => {
+  it("refuses to boot when the lock is not taken in time, running no block", async () => {
+    // FAIL-BEFORE: this used to RETURN a "skipped (advisory lock timeout)"
+    // result that boot ignored, so an un-migrated process went on to serve.
     state.held = true;
     const fixture = stubBlocks(async () => {});
     try {
       const pending = runStartupMigrations();
+      const outcome = pending.then(() => null, (err: unknown) => err);
       await vi.advanceTimersByTimeAsync(60_000);
-      expect(await pending).toEqual([expect.objectContaining({ block: "startup-migrations-lock", outcome: "skipped (advisory lock timeout; no migrations ran)" })]);
+      const err = await outcome;
+      expect(err).toBeInstanceOf(StartupFatalError);
+      expect((err as StartupFatalError).message).toContain("Startup migrations did not run");
+      expect((err as StartupFatalError).operatorGuidance).toMatch(/lock/);
       for (const block of fixture.blocks) expect(block).not.toHaveBeenCalled();
       expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ label: "startup-migrations-lock-timeout" }), "startup-migrations-lock-timeout");
       expect(state.sessions[0].release).toHaveBeenCalledOnce();

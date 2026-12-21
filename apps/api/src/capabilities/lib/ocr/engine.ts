@@ -20,10 +20,13 @@
  *  - PAGE_WORKERS pages in flight per document, each child single-threaded
  *    (OMP_THREAD_LIMIT=1), at nice 10 so API requests keep the CPU first;
  *  - every child under prlimit (address space CHILD_MAX_AS_BYTES, CPU
- *    CHILD_MAX_CPU_SECONDS), with a fixed minimal environment, and — when the
- *    API runs as root, as in the production image — as the unprivileged
- *    CHILD_USER, so a parser bug in poppler cannot read the API's memory,
- *    environment or files;
+ *    CHILD_MAX_CPU_SECONDS), with a fixed minimal environment, and — only when
+ *    the API runs as root — as the unprivileged CHILD_USER, so a parser bug in
+ *    poppler cannot read the API's memory, environment or files. The
+ *    production image now runs the API as the unprivileged `strale` user (a
+ *    process can only switch to another user while root), so there the
+ *    children run as `strale` as well: same limits and empty environment, but
+ *    not a separate user from the API;
  *  - pages render to at most RENDER_LONG_SIDE_PX on the long side (300 dpi on
  *    A4), and caller images are decoded by sharp under IMAGE_MAX_INPUT_PIXELS,
  *    inside the queue, one page at a time.

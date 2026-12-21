@@ -154,6 +154,7 @@ import { runMigration0161_dropCompanyNamePepSteps } from "../startup-migrations/
 import { runMigration0162_kybOfficerPepScreen } from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
+import { StartupFatalError } from "./startup-fatal.js";
 
 // Every block lives in its own file under src/startup-migrations/blocks/;
 // this module keeps the run order (BLOCKS) and the runner. Re-exported so
@@ -391,9 +392,9 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
  * every block regardless, which the admin endpoint uses.
  *
  * Returns the per-block summary so callers (the admin endpoint) can
- * surface it as an HTTP response. The startup wiring in index.ts
- * ignores the return value; the throw-on-failure semantics is what
- * matters there.
+ * surface it as an HTTP response. Boot in index.ts does not read it; what
+ * matters there is that every failure throws, including failing to take the
+ * advisory lock within STARTUP_MIGRATIONS_LOCK_WAIT_MS (StartupFatalError).
  */
 // Fixed signed bigint key reserved for the startup runner (ASCII STRALE).
 // String binding avoids JS precision loss for 64-bit advisory-lock keys.
@@ -442,9 +443,22 @@ export async function runStartupMigrations(
     if (!acquired) {
       log.warn({ label: "startup-migrations-lock-timeout", wait_ms: Date.now() - startedAt },
         "startup-migrations-lock-timeout");
-      // Boot ignores the result; the emergency admin caller needs an
-      // explicit skip outcome instead of an empty apparent success.
-      return [{ block: "startup-migrations-lock", outcome: "skipped (advisory lock timeout; no migrations ran)", duration_ms: Date.now() - startedAt }];
+      // Refuse to carry on un-migrated. The old behaviour returned a "skipped"
+      // result that boot ignored, so a process whose migrations never ran
+      // went on to serve traffic (validateSchema checks columns, tables and
+      // plain indexes only, not seed rows, constraints or backfills). Throwing
+      // StartupFatalError aborts boot through main().catch, which alerts and
+      // exits; Railway then restarts the container and the next attempt tries
+      // the lock again. The admin endpoint reports the same throw as a 500.
+      throw new StartupFatalError(
+        `Startup migrations did not run: the advisory lock stayed held for ${Date.now() - startedAt} ms. ` +
+          "Another process (an overlapping boot or a stuck migration session) holds it.",
+        "Another copy of the API, or a stuck migration session, is holding the migration lock, so this " +
+          "copy refused to start rather than serve an un-migrated database. It normally clears by itself: " +
+          "Railway restarts the container and the next attempt takes the lock once the other process " +
+          "finishes. If it keeps failing, check the Railway deploy logs for a second deployment that is " +
+          "still starting, and wait for it to finish or stop it.",
+      );
     }
     log.info({ label: "startup-migrations-lock-acquired", wait_ms: Date.now() - startedAt },
       "startup-migrations-lock-acquired");
@@ -461,7 +475,8 @@ export async function runStartupMigrations(
     // Match getDb()'s transparent JSON/date codecs before executing compiled
     // SQL on reserved sessions (otherwise JSON strings are double-encoded).
     drizzle(blockClient);
-    // Kept well inside Railway's 20 s healthcheck window, which also covers boot work.
+    // Bounds how long contended DDL may wait in total; the whole boot has to fit
+    // the healthcheck window set in railway.json (healthcheckTimeout).
     const lockBudget = { remainingMs: 10_000 };
     // null until block 0131 has created the table: nothing is skipped, and
     // blocks that ran before it are recorded as soon as it exists.

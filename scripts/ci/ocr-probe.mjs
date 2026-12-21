@@ -11,8 +11,16 @@ import { readFileSync } from "node:fs";
 const engine = await import("/app/apps/api/dist/capabilities/lib/ocr/engine.js");
 const installed = await engine.installedLanguages();
 for (const lang of engine.SUPPORTED_LANGUAGES) assert.ok(installed.includes(lang), `language pack '${lang}' is missing from the image`);
+// The image runs the API as the unprivileged `strale` user, and only root can
+// switch users, so the children share that user (identity is null). If the
+// image is started as root they must drop to CHILD_USER. Either way nothing
+// in the container may run OCR as root.
 const identity = engine.childIdentity();
-assert.ok(identity && identity.uid > 0, `OCR children must run as '${engine.CHILD_USER}', not root`);
+const apiUid = process.getuid();
+if (apiUid === 0) assert.ok(identity && identity.uid > 0, `OCR children must run as '${engine.CHILD_USER}', not root`);
+else assert.equal(identity, null, "a non-root API cannot switch users; children inherit its uid");
+const childUid = identity ? identity.uid : apiUid;
+assert.ok(childUid > 0, "OCR children must not run as root");
 
 const started = Date.now();
 const data = readFileSync("/app/apps/api/src/capabilities/lib/ocr/fixtures/riksdagen-mot-1975-36.pdf");
@@ -31,7 +39,8 @@ assert.equal(result.pdf_parts[0].data.subarray(0, 5).toString(), "%PDF-", "no se
 console.log(JSON.stringify({
   engine: await engine.tesseractVersion(),
   languages: installed,
-  child_uid: identity.uid,
+  api_uid: apiUid,
+  child_uid: childUid,
   ms: Date.now() - started,
   confidence: result.pages.map((p) => p.mean_confidence),
   words: result.pages.map((p) => p.word_count),

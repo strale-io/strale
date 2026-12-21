@@ -163,19 +163,28 @@ async function main() {
   //
   // PLATFORM CONSTRAINT: this retry loop runs BEFORE the server listens.
   //
-  // This comment used to say healthcheckPath was null, "verified 2026-07-02",
-  // and warned about what would happen if one were ever configured. One HAS
-  // been configured since, so that warning is now a live condition rather
-  // than a hypothetical: the build log of the current deployment reads
-  // "Path: /health/deep, Retry window: 20s", and 20s is far below this
-  // budget's 600s default (STARTUP_DB_RETRY_BUDGET_MS).
+  // Railway's healthcheck gates a NEW deployment: it polls the healthcheck
+  // path until it answers 200 or the window ends. The window is committed in
+  // railway.json at the repo root (healthcheckPath /health/ready,
+  // healthcheckTimeout 300 s; config-as-code overrides the dashboard). It was
+  // 20 s (dashboard default, "Path: /health/deep, Retry window: 20s"), which
+  // killed a good build on 2026-08-23 ("1/1 replicas never became healthy";
+  // a redeploy of the identical commit went green).
   //
-  // Consequence, stated plainly: during database degradation the deploy is
-  // killed at 20s and this budget never applies. The fix is the Railway
-  // healthcheck window, not this code, so nothing is changed here beyond
-  // correcting a comment that had gone false. Confirmed 2026-08-23, when a
-  // good build failed with "1/1 replicas never became healthy" and a
-  // redeploy of the identical commit went green.
+  // What the window does and does not cover:
+  //  - A deploy that is still booting inside the window is not killed. A
+  //    failed deploy leaves the previous deployment serving.
+  //  - This DB retry budget (600 s default, STARTUP_DB_RETRY_BUDGET_MS) is
+  //    LONGER than the window, so during a database outage a deploy still
+  //    fails at the window rather than waiting out the budget. That is
+  //    intended: nothing new should go live while the database is down.
+  //  - The budget exists for the other case, a crash-restart of an already
+  //    running deployment (the 2026-07-02 outage), which the healthcheck
+  //    does not gate (as understood from Railway's docs; unconfirmed).
+  //    Keep it for that.
+  //  - If the migration lock cannot be taken within 60 s, runStartupMigrations
+  //    throws StartupFatalError: boot aborts and Railway restarts the
+  //    container. It never serves un-migrated.
   const { withStartupDbRetry } = await import("./lib/startup-db-retry.js");
   const { runStartupMigrations } = await import("./lib/startup-migrations.js");
   const dbRetryStartedAt = Date.now();
