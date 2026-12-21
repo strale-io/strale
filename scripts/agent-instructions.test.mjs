@@ -43,7 +43,7 @@ for (const [name, code, mutate] of [
   ["a new rule file has no pointer", "PROTOCOL_UNROUTED", ({ root }) => writeFileSync(join(root, PROTOCOLS_DIR, "NEW_RULE.md"), "# New rule\n")],
   ["a rule file is marked inactive", "PROTOCOL_INACTIVE", ({ edit }) => edit(`${PROTOCOLS_DIR}/DESIGN_TOKENS.md`, (t) => t.replace("authority_active: true", "authority_active: false"))],
   ["AGENTS.md grows past its limit", "INSTRUCTIONS_TOO_LONG", ({ edit }) => edit("AGENTS.md", (t) => t + "x".repeat(12_000))],
-  ["the rules folder is empty", "NO_PROTOCOL_FILES", ({ root }) => rmSync(join(root, PROTOCOLS_DIR), { recursive: true })],
+  ["the rules folder is empty", "EMPTY_INPUT", ({ root }) => rmSync(join(root, PROTOCOLS_DIR), { recursive: true })],
 ]) {
   test(`fails when ${name}`, () => {
     const codes = codesAfter(mutate);

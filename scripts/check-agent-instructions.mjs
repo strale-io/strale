@@ -75,7 +75,7 @@ export function checkAgentInstructions(root) {
 
   const dir = resolve(root, PROTOCOLS_DIR);
   const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith(".md")).sort() : [];
-  if (files.length === 0) add("NO_PROTOCOL_FILES", PROTOCOLS_DIR, "no rule files found");
+  if (files.length === 0) add("EMPTY_INPUT", PROTOCOLS_DIR, "no rule files found");
   for (const file of files) {
     if (!named.has(file) && !agents.includes(`\`${file}\``) && !Object.hasOwn(UNROUTED, file)) {
       add("PROTOCOL_UNROUTED", `${PROTOCOLS_DIR}/${file}`, "AGENTS.md does not point to it");
