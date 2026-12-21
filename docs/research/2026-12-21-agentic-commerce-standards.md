@@ -82,7 +82,7 @@ claim comes from the vendor's own marketing.
    cheap bets, not proven demand.
 7. The MIT standard Erik Wikander is tied to is not a published standard yet.
    It is the Agentic Commerce Commons, an announced nonprofit; its first
-   drafts are planned for mid-January 2027 (section 3.12).
+   set of standards is planned for mid-January 2027 (section 3.12).
 
 ## 2. The standards at a glance
 
@@ -97,7 +97,7 @@ claim comes from the vendor's own marketing.
 | Klarna Agentic Product Protocol | Klarna | Production in US and EU, approved partners [P] | Product and offer data exchange | No public spec found |
 | x402 | x402 Foundation (Linux Foundation) | Operational 2026-07-14 [S] | HTTP 402 pay-per-call, USDC | Yes: the 402 response is public |
 | Shopify Catalog, Shop MCP | Shopify | Live for Shopify merchants [S] | Product discovery and cart through MCP | Partly |
-| PayPal Agentic Commerce Services | PayPal | Launched 2025-10-28; access by request [P] | Store Sync, Agent Ready | No |
+| PayPal Agentic Commerce Services | PayPal | Launch date 2025-10-28 [S]; access by request [P] | Store Sync, Agent Ready | No |
 | schema.org Product/Offer/MerchantReturnPolicy | schema.org; Google documents use | Live | Structured data on shop pages | Yes |
 | GS1 Digital Link, GTIN | GS1 | Ratified; Release 26.0 Jan 2026 [S] | Product identity | GTIN check: yes (pure maths) |
 | llms.txt | Community | Unstandardised | Hints for language models | Yes, but little evidence it matters |
@@ -182,11 +182,9 @@ claim comes from the vendor's own marketing.
   then gets a Merchant Center onboarding flow and a sandbox [P:
   support.google.com/merchants/answer/16992327]. Merchant Center alerts on
   feed, returns and account setup. The merchant stays merchant of record
-  [P: Google Merchant Center help].
+  [P: developers.google.com/merchant/ucp].
 - **Where it is live.** US first; Canada and Australia expected next [P: same
-  help page]. A `native_commerce` product attribute for the Buy button
-  appeared only in a search summary of a Google help page; I did not read it
-  at the source [S].
+  help page]. A `native_commerce` attribute appeared only in a search summary; the UCP page does not mention it, so it is unverified [S].
 - **Agent must present.** UCP-conformant calls and tokenised payment through
   declared payment handlers; AP2 mandates are an option [P: Google blog].
 - **Checkable from outside.** Yes, strongest of all: the profile is a public
@@ -258,8 +256,7 @@ claim comes from the vendor's own marketing.
 - **Limit.** A valid signature proves who the bot is, not that it is allowed
   to do what it does [S: draft text].
 - **Checkable from outside:** yes. The key file, its headers and a sample
-  signature can all be tested. Visa TAP and Mastercard Agent Pay lean on the
-  same RFC 9421 base, so one verifier core serves all three.
+  signature can all be tested. Visa's developer page names RFC 9421; its press release says only "HTTP Message Signature standard" aligned with Web Bot Auth, and Mastercard points merchants to Web Bot Auth [S]. The overlap is likely but loosely supported.
 
 ### 3.7 Shopify, PayPal, Amazon, Klarna
 
@@ -268,7 +265,7 @@ claim comes from the vendor's own marketing.
   standard, and WebMCP for browser agents [S via search results; shopify.dev/docs/ucp
   exists]. The brief's "Checkout Kit" did not show up as an agent product; I
   could not confirm the name and drop it.
-- **PayPal.** Agentic Commerce Services: Store Sync (product listings to AI
+- **PayPal.** Agentic Commerce Services (the 2025-10-28 launch date is [S]; the docs page gives none): Store Sync (product listings to AI
   channels through partners Wix, Commerce, Shopware) and Agent Ready
   (payments). Access by request form; live or pilot status is not stated [P:
   developer.paypal.com/agentic-commerce-services/about.md]. A search result
@@ -368,14 +365,15 @@ schema is known.
   other through an open, MLS-style public listing, described as an
   "open-source network". Co-founders named are Tom Gruber and Ben Vigoda,
   with Brian Behlendorf and Vineet Khosla as advisors. The first event, a
-  working session, was at the MIT Media Lab on 2026-12-04 (organisers from
-  MIT Sloan and Harvard; attendance reported as 150 to 157 [S]).
+  working session, was on 2026-12-04; the Coresight event page places it at the MIT
+  Media Lab, the release cites MIT Sloan (attendance reported as 150 to 157
+  [S], unconfirmed).
 - **Status: announced, not live.** No standard is published or named. The
-  release says the first set is planned for mid-January 2027 with a call for
+  release says the "first set of standards" is planned for mid-January 2027 with a call for
   community input. Its governance structure is not described, and MIT's
   formal role is not stated beyond hosting the event.
 - **Conclusion:** it is a standards effort, not a standard. Nothing to build
-  to yet. Re-check after the January drafts; a feed or listing format there
+  to yet. Re-check after the January publication; a feed or listing format there
   could overlap Wilgot's field.
 
 ## 4. Opportunities for Strale
@@ -396,7 +394,7 @@ reflects my searches only and is not exhaustive.
 | **Feed format translator (Google Merchant or Shopify feed to ACP feed) with gap report** | Feed agencies, platforms | Map fields, convert price and availability formats, list what the target needs but the source lacks | Customer-supplied feed; **allowed with checks** | M | €0.10 to €0.50 per feed | Klarna accepts several feed formats, which shows the mapping job is real [S] | Klarna's intake for its own protocol; feed management tools in general | None |
 | **Monitor: feed freshness and drift** | Merchants, agencies | Re-fetch feed on a schedule, alert on stale file, price or availability mismatch against the page, new invalid rows | Merchant's own feed and pages; **allowed with checks** | M | €0.05 to €0.20 per run | The ACP spec says to update prices and availability when they change [P] | Feed-management SaaS (not checked in detail) | `url-health-check`, `meta-extract` |
 | **Monitor: agent-facing files still conform** | Merchants, agencies | Weekly check that `/.well-known/ucp`, the Web Bot Auth key file (expiry, content type) and robots rules still pass; alert on regressions | Public files; **allowed with checks** | M | €0.05 to €0.15 per run | Keys have expiry fields and firewalls can block the files [P]; no direct demand evidence | None found | `robots-txt-parse`, `url-health-check` |
-| **x402 payment-requirements checker** | Sellers adding x402, agent builders | Check a 402 response is well-formed, price and asset declared, discovery file present | The seller's public endpoint; **allowed with checks** | S-M | €0.03 to €0.10 | x402 Foundation has about 40 members [S]; retail use unproven | Not found | Strale already speaks x402 |
+| **x402 payment-requirements checker** | Sellers adding x402, agent builders | Read (never pay) a 402 response and check it is well-formed, price and asset declared, discovery file present | The seller's public endpoint; **allowed with checks** | S-M | €0.03 to €0.10 | x402 Foundation has about 40 members [S]; retail use unproven | Not found | Strale already speaks x402 |
 
 ### 4.1 Gates and lane checks (master addendum, 2026-12-21)
 
@@ -421,7 +419,7 @@ reflects my searches only and is not exhaustive.
   are not used by any idea. **Blocklist candidate to flag:** amazon.com,
   because it forbids and blocks automated agent access; I did not check
   whether it enforces by litigation beyond the one reported case.
-- **Fetch stance for all "allowed with checks" rows:** a single customer-named
+- **Fetch stance for every "allowed with checks" row:** the customer's own domain only, no crawling, honour robots.txt, stop at blocks; a single customer-named
   URL, honest user agent, honour robots.txt, stop at any block or login, no
   retry through another route.
 - **Customer-data boundary (DEC-20260815-A):** demand evidence above comes
@@ -438,7 +436,7 @@ reflects my searches only and is not exhaustive.
 | Check a merchant's payment-network enrolment (Visa, Mastercard, AP2) from outside | Not feasible | The checks sit inside payment flows and need credentials; nothing public to read |
 | Create test accounts or place test orders on merchant checkouts to test ACP or UCP endpoints | Never | Fake accounts and logins are out; also real orders cost real money |
 | Monitor which merchants appear in ChatGPT or Gemini shopping answers by scraping the AI products | Never | Scraping logged-in or blocked AI surfaces; terms unknown. Park until an official API exists |
-| Build to the Agentic Commerce Commons "standard" | Premature | Nothing is published; first drafts planned mid-January 2027 |
+| Build to the Agentic Commerce Commons "standard" | Premature | Nothing is published; first set of standards planned mid-January 2027 |
 | llms.txt checker as a lead product | Weak | 97% of files received no requests [S]; Google says Search ignores it. Cheap to add later as part of a bundle, not a reason to buy |
 | Outreach to merchants found through Strale's own call traffic | Never | DEC-20260815-A: no outreach from transaction evidence |
 
