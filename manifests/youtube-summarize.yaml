@@ -2,7 +2,7 @@ slug: youtube-summarize
 name: YouTube Summarize
 description: >-
   Summarize a YouTube video from its auto-generated transcript. Returns summary,
-  key points, topics, timestamps of interest, and sentiment classification.
+  key points, topics, and sentiment classification.
 category: data-extraction
 cost_class: paid_prepaid
 quota_window: none
@@ -29,8 +29,6 @@ output_schema:
     key_points:
       type: array
     topics:
-      type: array
-    timestamps_of_interest:
       type: array
     sentiment:
       type: string
@@ -85,13 +83,16 @@ output_field_reliability:
   summary: guaranteed
   key_points: guaranteed
   topics: guaranteed
-  timestamps_of_interest: common
   sentiment: common
   recommended_for: common
   video_id: guaranteed
   video_url: guaranteed
   transcript_length: guaranteed
 limitations:
+  - title: No timestamps
+    text: The transcript is read without its timings, so the summary does not include timestamps or point to moments in the video.
+    category: coverage
+    severity: info
   - title: Requires video with available captions
     text: >-
       Videos without auto-generated or manual captions cannot be summarised. Most popular

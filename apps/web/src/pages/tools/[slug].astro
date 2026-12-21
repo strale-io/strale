@@ -10,7 +10,7 @@ import InputsTable from "../../components/tool/InputsTable.astro";
 import OutputsTable from "../../components/tool/OutputsTable.astro";
 import Limitations from "../../components/tool/Limitations.astro";
 import { getSiteData, tools as allTools, solutionsFor, API_BASE, type Tool } from "../../lib/site-data.ts";
-import { formatEur, formatUsd, formatDate, json } from "../../lib/format.ts";
+import { formatEur, formatUsd, formatDate, json, metaDescription } from "../../lib/format.ts";
 import { FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
 import { toolSnippets } from "../../lib/snippets.ts";
 import { TRANSPARENCY } from "../../lib/describe.ts";
@@ -47,7 +47,7 @@ const outText = output ? flat(JSON.stringify(output)) : "";
 const inputValues = Object.values(inputs).filter((v) => typeof v === "string" || typeof v === "number");
 const paired = !!output && inputValues.length > 0 && inputValues.every((v) => outText.includes(flat(v)));
 ---
-<Base title={page?.title ?? tool.name} current="tools" signupTool={tool.slug} description={page?.description ?? tool.description.slice(0, 160)}>
+<Base title={page?.title ?? tool.name} current="tools" signupTool={tool.slug} description={page?.description ?? metaDescription(tool.description)}>
   <article>
     <header class="tool-head">
       <div class="container stack">

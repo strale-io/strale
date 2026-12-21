@@ -14,6 +14,23 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-49** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **our two address tools run on the free public OpenStreetMap geocoder, whose rules forbid reselling its answers; the move to Geoapify is built, and it switches on when you set its key, after Geoapify confirms in writing that per-call resale is allowed**
+
+*What is established (2026-12-21):*
+- `address-geocode` and `address-validate` call the public Nominatim instance, about 630 paid calls a week. Its usage policy lists "Reselling of geocoding results" and "API resellers" as forbidden uses. You approved moving both tools to Geoapify (KEPTAGO LTD, Paphos, Cyprus) on 2026-12-21.
+- Geoapify's free plan allows commercial use with attribution: "Powered by Geoapify" and the OpenStreetMap credit. Both tools now return those in an `attribution` field. Its terms grant a "non-sublicensable" licence and say nothing about reselling results inside another paid API, or about storing them.
+- The switch is built on branch `claude/geoapify-address-tools` and takes effect only when `GEOAPIFY_API_KEY` is set: until then the tools behave exactly as before; once it is set they use Geoapify, and the Nominatim path is removed in a follow-up.
+- The email asking Geoapify to confirm resale, to info@geoapify.com, is in your Outlook Drafts for you to send (`docs/company/OUTBOX.yaml` row `geoapify-resale-confirmation`; follow-up due 2026-12-29).
+
+*What waits for you:*
+1. **Send the drafted email** to info@geoapify.com (three questions: per-call resale allowed and on which plan; whether the JSON attribution field is enough on the free plan; whether keeping results 90 days for audit is allowed).
+2. **Set `GEOAPIFY_API_KEY` in Railway** once the reply says yes. The switch takes effect when you set it. If the answer is no, or yes only on a paid plan, it comes back here as a spend or vendor choice.
+3. **Open question, your call:** whether the addresses customers send, which go to Geoapify once the key is set, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
+
+*My recommendation:* send the email now and set the key as soon as the reply allows it. Every week on Nominatim is another ~630 resold calls against its policy.
+
+*Consequence:* while the key is unset nothing changes for customers, and the policy breach continues. Setting it without the reply rests resale on Geoapify's silence; the free-plan commercial-use line makes that a smaller risk than today's.
+
 **DQ-48** · `your_call` · owner Petter · raised 2026-11-07 · answered 2026-12-21 (go; stays `your_call` until the Commission replies, because the tool still runs on unconfirmed terms, as DQ-40 did) · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
 
 *Answered 2026-12-21:* Petter said go ("Yes to all of them", recorded in `docs/strategy/2026-12-21-founder-approvals.md`, DEC-20261221-B). The recipient is the Access2Markets contact form, so Petter submits the drafted text from OUTBOX row `a2m-terms-confirmation` himself (DEC-20261221-A); the row moves to `awaiting_reply` once he has.

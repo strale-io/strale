@@ -149,8 +149,10 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   "german-company-data": ["terminated"],
   // swedish-company-data.ts:183-189
   "swedish-company-data": ["deregistered"],
-  // uk-company-data.ts:149-160 (values after statusMap, not upstream keys).
-  "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration"],
+  // uk-company-data.ts:149-160 (values after statusMap, not upstream keys). "removed" is a
+  // Companies House company_status with no statusMap entry, so it passes through raw:
+  // https://github.com/companieshouse/api-enumerations/blob/master/constants.yml (read 2026-12-21).
+  "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration", "removed"],
   // estonian-company-data.ts:222-227
   "estonian-company-data": ["in_liquidation", "deleted", "in_bankruptcy"],
   // lithuanian-company-data.ts:231 (other classifier labels pass through).

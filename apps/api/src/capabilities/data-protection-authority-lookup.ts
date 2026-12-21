@@ -7,7 +7,9 @@ interface DpaEntry {
   country_name: string;
   authority_name: string;
   website: string;
-  complaint_url: string;
+  // null where the authority's complaint page returned 404 on 2026-12-21 and no
+  // current page was confirmed; use `website` instead.
+  complaint_url: string | null;
   contact_email: string | null;
   phone: string | null;
   address: string;
@@ -52,15 +54,15 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     complaint_url: "http://www.dataprotection.gov.cy/dataprotection/dataprotection.nsf/page3e_en/page3e_en",
     contact_email: "commissioner@dataprotection.gov.cy",
     phone: "+357 22 818 456",
-    address: "1 Iasonos Street, 1082 Nicosia, Cyprus",
+    address: "15 Kypranoros Street, 1061 Nicosia, P.O. Box 23378, 1682 Nicosia, Cyprus",
   },
   CZ: {
     country_code: "CZ",
     country_name: "Czech Republic",
     authority_name: "Úřad pro ochranu osobních údajů (ÚOOÚ)",
     website: "https://www.uoou.cz",
-    complaint_url: "https://www.uoou.cz/en/vismo/zobraz_dok.asp?id_org=200156&id_ktg=1420",
-    contact_email: "posta@uoou.cz",
+    complaint_url: null,
+    contact_email: "posta@uoou.gov.cz",
     phone: "+420 234 665 111",
     address: "Pplk. Sochora 27, 170 00 Prague 7, Czech Republic",
   },
@@ -69,7 +71,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Germany",
     authority_name: "Der Bundesbeauftragte für den Datenschutz und die Informationsfreiheit (BfDI)",
     website: "https://www.bfdi.bund.de",
-    complaint_url: "https://www.bfdi.bund.de/DE/Buerger/Inhalte/Allgemein/Beschwerde/Beschwerde_node.html",
+    complaint_url: null,
     contact_email: "poststelle@bfdi.bund.de",
     phone: "+49 228 997799-0",
     address: "Graurheindorfer Str. 153, 53117 Bonn, Germany",
@@ -89,9 +91,9 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Estonia",
     authority_name: "Andmekaitse Inspektsioon (AKI)",
     website: "https://www.aki.ee",
-    complaint_url: "https://www.aki.ee/en/inspectorate/file-complaint",
+    complaint_url: null,
     contact_email: "info@aki.ee",
-    phone: "+372 627 4135",
+    phone: "+372 6828 712",
     address: "Tatari 39, 10134 Tallinn, Estonia",
   },
   ES: {
@@ -100,8 +102,8 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     authority_name: "Agencia Española de Protección de Datos (AEPD)",
     website: "https://www.aepd.es",
     complaint_url: "https://www.aepd.es/en/areas-of-action/know-your-rights/right-to-complain",
-    contact_email: "ciudadano@aepd.es",
-    phone: "+34 91 266 35 17",
+    contact_email: "internacional@aepd.es",
+    phone: "900 293 183",
     address: "C/ Jorge Juan 6, 28001 Madrid, Spain",
   },
   FI: {
@@ -119,7 +121,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "France",
     authority_name: "Commission Nationale de l'Informatique et des Libertés (CNIL)",
     website: "https://www.cnil.fr",
-    complaint_url: "https://www.cnil.fr/en/complaints",
+    complaint_url: null,
     contact_email: null,
     phone: "+33 1 53 73 22 22",
     address: "3 Place de Fontenoy, TSA 80715, 75334 Paris Cedex 07, France",
@@ -139,18 +141,18 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Croatia",
     authority_name: "Agencija za zaštitu osobnih podataka (AZOP)",
     website: "https://azop.hr",
-    complaint_url: "https://azop.hr/how-to-file-a-complaint/",
+    complaint_url: null,
     contact_email: "azop@azop.hr",
     phone: "+385 1 4609 000",
-    address: "Fra Grge Martića 14, 10000 Zagreb, Croatia",
+    address: "Ulica Metela Ožegovića 16, 10000 Zagreb, Croatia",
   },
   HU: {
     country_code: "HU",
     country_name: "Hungary",
     authority_name: "Nemzeti Adatvédelmi és Információszabadság Hatóság (NAIH)",
     website: "https://www.naih.hu",
-    complaint_url: "https://www.naih.hu/panaszugyintezes",
-    contact_email: "ugyfelszolgalat@naih.hu",
+    complaint_url: null,
+    contact_email: "privacy@naih.hu",
     phone: "+36 1 391 1400",
     address: "Falk Miksa utca 9-11, 1055 Budapest, Hungary",
   },
@@ -162,7 +164,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     complaint_url: "https://forms.dataprotection.ie/contact",
     contact_email: "info@dataprotection.ie",
     phone: "+353 57 868 4800",
-    address: "21 Fitzwilliam Square South, Dublin 2, D02 RD28, Ireland",
+    address: "6 Pembroke Row, Dublin 2, D02 X963, Ireland",
   },
   IT: {
     country_code: "IT",
@@ -200,7 +202,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     authority_name: "Datu valsts inspekcija (Data State Inspectorate)",
     website: "https://www.dvi.gov.lv",
     complaint_url: "https://www.dvi.gov.lv/en/individuals/how-to-file-complaint",
-    contact_email: "info@dvi.gov.lv",
+    contact_email: "pasts@dvi.gov.lv",
     phone: "+371 67 22 31 31",
     address: "Elijas iela 17, Riga, LV-1050, Latvia",
   },
@@ -209,7 +211,7 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Malta",
     authority_name: "Office of the Information and Data Protection Commissioner (IDPC)",
     website: "https://idpc.org.mt",
-    complaint_url: "https://idpc.org.mt/complaints/",
+    complaint_url: null,
     contact_email: "idpc.info@idpc.org.mt",
     phone: "+356 2328 7100",
     address: "Floor 2, Airways House, High Street, Sliema, SLM 1549, Malta",
@@ -219,10 +221,10 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Netherlands",
     authority_name: "Autoriteit Persoonsgegevens (AP)",
     website: "https://autoriteitpersoonsgegevens.nl",
-    complaint_url: "https://autoriteitpersoonsgegevens.nl/en/complaints",
+    complaint_url: null,
     contact_email: null,
     phone: "+31 70 888 85 00",
-    address: "Bezuidenhoutseweg 30, 2594 AV The Hague, Netherlands",
+    address: "Hoge Nieuwstraat 8, P.O. Box 93374, 2509 AJ The Hague, Netherlands",
   },
   PL: {
     country_code: "PL",
@@ -232,17 +234,17 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     complaint_url: "https://uodo.gov.pl/en/559/930",
     contact_email: "kancelaria@uodo.gov.pl",
     phone: "+48 22 531 03 00",
-    address: "ul. Stawki 2, 00-193 Warsaw, Poland",
+    address: "ul. Stanisława Moniuszki 1A, 00-014 Warsaw, Poland",
   },
   PT: {
     country_code: "PT",
     country_name: "Portugal",
-    authority_name: "Comissão Nacional de Protecção de Dados (CNPD)",
+    authority_name: "Comissão Nacional de Proteção de Dados (CNPD)",
     website: "https://www.cnpd.pt",
-    complaint_url: "https://www.cnpd.pt/direitos/exercer-direitos/",
+    complaint_url: null,
     contact_email: "geral@cnpd.pt",
     phone: "+351 21 392 84 00",
-    address: "Rua de São Bento 148, 3°, 1200-821 Lisbon, Portugal",
+    address: "Av. D. Carlos I, 134, 1º, 1200-651 Lisbon, Portugal",
   },
   RO: {
     country_code: "RO",
@@ -259,17 +261,17 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Sweden",
     authority_name: "Integritetsskyddsmyndigheten (IMY)",
     website: "https://www.imy.se",
-    complaint_url: "https://www.imy.se/en/individuals/file-a-complaint/",
+    complaint_url: null,
     contact_email: "imy@imy.se",
     phone: "+46 8 657 61 00",
-    address: "Drottninggatan 29, Plan 5, 104 20 Stockholm, Sweden",
+    address: "Fleminggatan 14, plan 7, Box 8114, 104 20 Stockholm, Sweden",
   },
   SI: {
     country_code: "SI",
     country_name: "Slovenia",
     authority_name: "Informacijski pooblaščenec (Information Commissioner)",
     website: "https://www.ip-rs.si",
-    complaint_url: "https://www.ip-rs.si/en/individuals/how-to-file-a-complaint",
+    complaint_url: null,
     contact_email: "gp.ip@ip-rs.si",
     phone: "+386 1 230 97 30",
     address: "Dunajska cesta 22, 1000 Ljubljana, Slovenia",
@@ -279,10 +281,10 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Slovakia",
     authority_name: "Úrad na ochranu osobných údajov Slovenskej republiky",
     website: "https://dataprotection.gov.sk",
-    complaint_url: "https://dataprotection.gov.sk/uoou/en/content/complaint",
+    complaint_url: null,
     contact_email: "statny.dozor@pdp.gov.sk",
     phone: "+421 2 323 132 14",
-    address: "Hraničná 12, 820 07 Bratislava 27, Slovakia",
+    address: "Galvaniho 7/B, 821 04 Bratislava, Slovakia",
   },
   // EEA countries (non-EU)
   IS: {
@@ -290,27 +292,27 @@ const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Iceland",
     authority_name: "Persónuvernd",
     website: "https://www.personuvernd.is",
-    complaint_url: "https://www.personuvernd.is/information-in-english/complaints",
-    contact_email: "postur@personuvernd.is",
+    complaint_url: null,
+    contact_email: "postur@dpa.is",
     phone: "+354 510 9600",
-    address: "Rauðarárstígur 10, 105 Reykjavik, Iceland",
+    address: "Laugavegur 166, 105 Reykjavik, Iceland",
   },
   LI: {
     country_code: "LI",
     country_name: "Liechtenstein",
     authority_name: "Datenschutzstelle Fürstentum Liechtenstein",
     website: "https://www.datenschutzstelle.li",
-    complaint_url: "https://www.datenschutzstelle.li/beschwerde",
+    complaint_url: null,
     contact_email: "info.dss@llv.li",
     phone: "+423 236 60 90",
-    address: "Städtle 38, Postfach 684, 9490 Vaduz, Liechtenstein",
+    address: "Kirchstrasse 8, 9490 Vaduz, Liechtenstein",
   },
   NO: {
     country_code: "NO",
     country_name: "Norway",
     authority_name: "Datatilsynet",
     website: "https://www.datatilsynet.no",
-    complaint_url: "https://www.datatilsynet.no/en/about-complaints/",
+    complaint_url: null,
     contact_email: "postkasse@datatilsynet.no",
     phone: "+47 22 39 69 00",
     address: "Postboks 458 Sentrum, 0105 Oslo, Norway",
@@ -340,11 +342,8 @@ function resolveCountryCode(input: string): string | null {
   const code = COUNTRY_NAME_MAP[lower];
   if (code) return code;
 
-  // Partial match
-  for (const [name, c] of Object.entries(COUNTRY_NAME_MAP)) {
-    if (lower.includes(name) || name.includes(lower)) return c;
-  }
-
+  // No substring matching: "US" must not become Austria, "man" must not become
+  // Romania. Only an exact ISO code or an exact country name resolves.
   return null;
 }
 

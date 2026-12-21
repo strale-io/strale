@@ -1,7 +1,7 @@
 // /audit/:transactionId: fetch one compliance record from the API and fill the page
 // (strale-frontend's AuditRecord.tsx). The id comes from the address; the token stays in the
 // address and is only ever sent to the Strale API.
-import { auditOutcome, auditRequestUrl, removalNotice, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
+import { auditOutcome, auditRequestUrl, removalNotice, resultLabel, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
 
 const root = document.querySelector<HTMLElement>("[data-audit]");
 if (root) {
@@ -32,7 +32,7 @@ if (root) {
     return t;
   };
 
-  function render(audit: AuditRecord) {
+  function render(audit: AuditRecord, transactionStatus: string | null) {
     const isCapability = audit.type === "capability";
     const entityLabel = isCapability ? "Capability" : "Solution";
     const aiStepCount = audit.steps.filter((s) => s.transparency === "llm_assisted").length;
@@ -54,7 +54,18 @@ if (root) {
     fill("latency", `${audit.latency_s}s`);
     fill("jurisdiction", audit.jurisdiction);
     fill("processing_location", audit.processing_location);
-    fill("result", isCapability ? "Completed" : "All steps completed");
+    const result = resultLabel(isCapability, transactionStatus);
+    fill("result", result.text);
+    const resultCell = root!.querySelector<HTMLElement>('[data-f="result"]')!.closest("dd")!;
+    resultCell.classList.toggle("ok", result.ok);
+    resultCell.classList.toggle("bad", !result.ok);
+    resultCell.querySelector("use")?.setAttribute("href", result.ok ? "#i-check" : "#i-x");
+    const banner = root!.querySelector<HTMLElement>("[data-record-banner]")!;
+    banner.classList.toggle("notice-success", result.ok);
+    banner.classList.toggle("notice-warning", !result.ok);
+    const statusTag = root!.querySelector<HTMLElement>('[data-f="status_tag"]')!;
+    statusTag.textContent = result.ok ? "Completed" : result.text;
+    statusTag.className = `tag ${result.ok ? "badge-success" : "badge-warning"}`;
 
     // § 2 Data provenance: one card for a single tool, a table for a bundled check.
     root!.querySelector<HTMLElement>("[data-provenance-single]")!.hidden = !isCapability;
@@ -69,7 +80,7 @@ if (root) {
       badge.textContent = llm ? "LLM" : "Deterministic";
       fill("step_classification", step.classification);
       fill("step_latency", latency(step));
-      fill("step_schema", "Valid");
+      fill("step_schema", step.schema_valid ? "Valid" : "Not validated");
       fill("step_description", step.transparency_description);
     } else {
       const tpl = document.querySelector<HTMLTemplateElement>("#step-row")!;
@@ -187,7 +198,7 @@ if (root) {
             notice.querySelector("[data-removal-title]")!.textContent = words.title;
             notice.querySelector("[data-removal-body]")!.textContent = words.body;
           }
-          render(outcome.audit);
+          render(outcome.audit, outcome.transactionStatus);
         }
         else show(outcome.kind);
       })

@@ -65,16 +65,16 @@ output_field_reliability:
   bank_name: guaranteed
   is_head_office: guaranteed
 limitations:
-  - title: Bank changes can take up to 30 days to appear
-    text: BIC directory updated monthly — newly merged or renamed banks may show outdated information for up to 30 days
+  - title: Bank names come from a built-in table, not the SWIFT directory
+    text: Bank names come from a small built-in table of bank-code prefixes, not the SWIFT BIC directory, and are not updated on a schedule. Merged or renamed banks may show an outdated name.
     category: freshness
     severity: info
-    workaround: Cross-check the returned BIC against SWIFT's online BIC search (swift.com) for recently merged institutions
-  - title: Small banks and credit unions can be missing
-    text: Database covers major banks globally. Small regional banks or credit unions may not be found
+    workaround: Cross-check the returned BIC against SWIFT's online BIC search (swift.com)
+  - title: valid is a syntax check; most banks are not in the table
+    text: Only a limited set of major banks is in the table. `valid` is a syntax check (format and ISO country code), not proof that the BIC exists or is active; bank_name is null when the bank code is not in the table.
     category: coverage
     severity: info
-    workaround: If no result is returned, look up the BIC via the national central bank's payment system participant list
+    workaround: To confirm a BIC exists, look it up via SWIFT or the national central bank's payment system participant list
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

@@ -2,6 +2,17 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { nominatimThrottle } from "./address-validate.js";
 import { ResultCache } from "./lib/result-cache.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import {
+  boundingBox,
+  GEOAPIFY_ATTRIBUTION,
+  GEOAPIFY_SOURCE,
+  geoapifyKey,
+  geoapifySearch,
+  isCoarserMatch,
+  osmPlaceType,
+} from "./lib/geoapify.js";
+
+const NOMINATIM_SOURCE = "openstreetmap-nominatim";
 
 // OSM Nominatim Usage Policy requires clients to cache repeated queries.
 // Bounded short-TTL cache (15 min, max 1000 entries) reuses `ResultCache` so
@@ -21,8 +32,14 @@ interface CachedGeocodeEntry {
     found: true;
     /** True when the address was only found after dropping its leading detail. */
     match_relaxed?: boolean;
+    /** Geoapify's match confidence, 0 to 1 (Geoapify path only). */
+    confidence?: number | null;
+    /** Required credit line for the data (Geoapify path only). */
+    attribution?: string;
   };
   fetchedAt: string;
+  /** provenance.source of the answer this entry caches. */
+  source: string;
 }
 
 const geocodeCache = new ResultCache<CachedGeocodeEntry>({
@@ -94,18 +111,24 @@ registerCapability("address-geocode", async (input: CapabilityInput) => {
     throw inputRefusal("'address' must be 500 characters or fewer.", "address", "Send 'address' as one line of at most 500 characters, not a document.");
   }
 
+  const apiKey = geoapifyKey();
+  if (apiKey) return geocodeWithGeoapify(address, apiKey);
+
   const cacheKey = normalizeCacheKey(address);
   const hit = geocodeCache.get(cacheKey);
   if (hit) {
     return {
       output: cloneCachedOutput(hit.value.output, address),
       provenance: {
-        source: "openstreetmap-nominatim",
+        source: hit.value.source,
         fetched_at: hit.value.fetchedAt,
       },
     };
   }
 
+  // The Nominatim path below exists only until GEOAPIFY_API_KEY is set in
+  // Railway, and must be removed after: the public Nominatim instance's usage
+  // policy forbids reselling its results (DQ-49, lib/geoapify.ts).
   const search = async (q: string): Promise<any[]> => {
     await nominatimThrottle();
     const params = new URLSearchParams({ q, format: "jsonv2", addressdetails: "1", limit: "1" });
@@ -148,7 +171,7 @@ registerCapability("address-geocode", async (input: CapabilityInput) => {
         input_address: address,
         found: false,
       },
-      provenance: { source: "openstreetmap-nominatim", fetched_at: new Date().toISOString() },
+      provenance: { source: NOMINATIM_SOURCE, fetched_at: new Date().toISOString() },
     };
   }
 
@@ -172,10 +195,70 @@ registerCapability("address-geocode", async (input: CapabilityInput) => {
     found: true,
     ...(relaxed ? { match_relaxed: true } : {}),
   };
-  geocodeCache.set(cacheKey, { output: cachedOutput, fetchedAt });
+  geocodeCache.set(cacheKey, { output: cachedOutput, fetchedAt, source: NOMINATIM_SOURCE });
 
   return {
     output: cloneCachedOutput(cachedOutput, address),
-    provenance: { source: "openstreetmap-nominatim", fetched_at: fetchedAt },
+    provenance: { source: NOMINATIM_SOURCE, fetched_at: fetchedAt },
   };
 });
+
+/**
+ * The same output shape from Geoapify, plus `confidence` and `attribution`.
+ * One request: Geoapify falls back to a coarser level itself (street, postcode,
+ * city) and says so in rank.match_type, which becomes match_relaxed.
+ * Cached under its own key prefix, so a Nominatim answer is never served as
+ * Geoapify's or the reverse.
+ */
+async function geocodeWithGeoapify(address: string, apiKey: string) {
+  if (address.length < 2) {
+    throw inputRefusal("'address' must be at least 2 characters.", "address", "Send 'address' as a full address or place name, such as Drottninggatan 1, Stockholm, Sweden.");
+  }
+  const cacheKey = `geoapify:${normalizeCacheKey(address)}`;
+  const hit = geocodeCache.get(cacheKey);
+  if (hit) {
+    return {
+      output: cloneCachedOutput(hit.value.output, address),
+      provenance: { source: hit.value.source, fetched_at: hit.value.fetchedAt },
+    };
+  }
+
+  const r = await geoapifySearch(address, apiKey);
+  if (!r) {
+    // Not cached, as on the Nominatim path, so a transient miss is never pinned.
+    return {
+      output: {
+        latitude: null,
+        longitude: null,
+        display_name: null,
+        bounding_box: null,
+        place_type: null,
+        importance_score: null,
+        input_address: address,
+        found: false,
+        attribution: GEOAPIFY_ATTRIBUTION,
+      },
+      provenance: { source: GEOAPIFY_SOURCE, fetched_at: new Date().toISOString() },
+    };
+  }
+
+  const fetchedAt = new Date().toISOString();
+  const cachedOutput: CachedGeocodeEntry["output"] = {
+    latitude: r.lat ?? null,
+    longitude: r.lon ?? null,
+    display_name: r.formatted ?? null,
+    bounding_box: boundingBox(r),
+    place_type: osmPlaceType(r),
+    importance_score: typeof r.rank?.importance === "number" ? r.rank.importance : null,
+    found: true,
+    ...(isCoarserMatch(r) ? { match_relaxed: true } : {}),
+    confidence: typeof r.rank?.confidence === "number" ? r.rank.confidence : null,
+    attribution: GEOAPIFY_ATTRIBUTION,
+  };
+  geocodeCache.set(cacheKey, { output: cachedOutput, fetchedAt, source: GEOAPIFY_SOURCE });
+
+  return {
+    output: cloneCachedOutput(cachedOutput, address),
+    provenance: { source: GEOAPIFY_SOURCE, fetched_at: fetchedAt },
+  };
+}

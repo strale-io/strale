@@ -24,13 +24,15 @@ registerCapability("mx-lookup", async (input: CapabilityInput) => {
   // Run all DNS queries in parallel. A record type the domain does not have
   // comes back empty; a resolver that could not answer throws, so a timeout
   // is never reported as "this domain has no MX" (unbilled, retried).
-  const [mx, a, aaaa, ns, txt, soa] = await Promise.all([
+  const [mx, a, aaaa, ns, txt, soa, dmarcTxt] = await Promise.all([
     dnsOrEmpty(() => dns.resolveMx(cleaned), "DNS MX query"),
     dnsOrEmpty(() => dns.resolve4(cleaned), "DNS A query"),
     dnsOrEmpty(() => dns.resolve6(cleaned), "DNS AAAA query"),
     dnsOrEmpty(() => dns.resolveNs(cleaned), "DNS NS query"),
     dnsOrEmpty(() => dns.resolveTxt(cleaned), "DNS TXT query"),
     dnsOrNull(() => dns.resolveSoa(cleaned), "DNS SOA query"),
+    // DMARC policy lives at _dmarc.<domain>, not on the apex.
+    dnsOrEmpty(() => dns.resolveTxt(`_dmarc.${cleaned}`), "DNS DMARC query"),
   ]);
   const results: DnsResults = { mx: mx.sort((a, b) => a.priority - b.priority), a, aaaa, ns, txt, soa };
 
@@ -48,7 +50,7 @@ registerCapability("mx-lookup", async (input: CapabilityInput) => {
   // Extract SPF, DKIM, DMARC from TXT records
   const txtFlat = results.txt.map(t => t.join(""));
   const spf = txtFlat.find(t => t.startsWith("v=spf1")) ?? null;
-  const dmarc = txtFlat.find(t => t.startsWith("v=DMARC1")) ?? null;
+  const dmarc = dmarcTxt.map(t => t.join("")).find(t => t.toUpperCase().startsWith("V=DMARC1")) ?? null;
 
   return {
     output: {

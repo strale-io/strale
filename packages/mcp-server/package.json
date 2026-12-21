@@ -26,7 +26,7 @@
     "test": "node --test tests/*.test.mjs"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.27.0",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^3.25.0"
   },
   "keywords": [
@@ -57,9 +57,6 @@
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0"
-  },
-  "devDependencies": {
-    "esbuild": "^0.27.4"
   },
   "publishConfig": {
     "access": "public",

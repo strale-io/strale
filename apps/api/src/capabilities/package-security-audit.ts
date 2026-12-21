@@ -4,6 +4,7 @@ import type { Pick } from "../lib/json-pick.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { osvSeverity } from "../lib/osv-severity.js";
+import { isOsiApprovedSpdx } from "../lib/spdx-osi.js";
 
 const NPM_AUDIT_PICK: Pick = {
   "dist-tags": true, time: true, maintainers: true,
@@ -11,7 +12,12 @@ const NPM_AUDIT_PICK: Pick = {
   versions: { "*": { _npmUser: true, scripts: { preinstall: true, install: true, postinstall: true }, deprecated: true } },
 };
 
-const COPYLEFT_LICENSES = new Set(["GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-2.1", "LGPL-3.0", "GPL-2.0-only", "GPL-3.0-only", "AGPL-3.0-only", "LGPL-2.1-only", "LGPL-3.0-only"]);
+export const COPYLEFT_LICENSES = new Set([
+  "GPL-2.0", "GPL-3.0", "AGPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0",
+  "GPL-2.0-only", "GPL-3.0-only", "AGPL-3.0-only", "LGPL-2.0-only", "LGPL-2.1-only", "LGPL-3.0-only",
+  "GPL-2.0-or-later", "GPL-3.0-or-later", "AGPL-3.0-or-later", "LGPL-2.0-or-later", "LGPL-2.1-or-later", "LGPL-3.0-or-later",
+  "GPL-2.0+", "GPL-3.0+", "LGPL-2.0+", "LGPL-2.1+", "LGPL-3.0+",
+]);
 
 registerCapability("package-security-audit", async (input: CapabilityInput) => {
   const name = ((input.name as string) ?? (input.package as string) ?? "").trim();
@@ -173,7 +179,7 @@ registerCapability("package-security-audit", async (input: CapabilityInput) => {
       license: license
         ? {
             spdx: license,
-            is_osi_approved: !COPYLEFT_LICENSES.has(license),
+            is_osi_approved: isOsiApprovedSpdx(license),
             is_copyleft: COPYLEFT_LICENSES.has(license),
           }
         : null,

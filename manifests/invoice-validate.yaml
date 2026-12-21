@@ -32,17 +32,20 @@ output_schema:
         issue: Required field 'vendor_name' is missing.
       - field: vendor_address
         issue: Required field 'vendor_address' is missing.
+      - field: buyer_name
+        issue: Required field 'buyer_name' is missing.
+      - field: buyer_address
+        issue: Required field 'buyer_address' is missing.
       - field: line_items
         issue: Required field 'line_items' is missing.
       - field: amounts
         issue: Required field 'amounts' is missing.
     warnings:
-      - field: buyer_name
-        issue: Recommended field 'buyer_name' is missing for full EU compliance.
       - field: buyer_vat
-        issue: Recommended field 'buyer_vat' is missing for full EU compliance.
-      - field: buyer_address
-        issue: Recommended field 'buyer_address' is missing for full EU compliance.
+        issue: >-
+          Recommended field 'buyer_vat' is missing. Art. 226(4) of Directive 2006/112/EC requires the customer's VAT
+          number only where the customer is liable for the VAT (reverse charge) or receives an intra-Community supply
+          of goods.
       - field: due_date
         issue: Recommended field 'due_date' is missing for full EU compliance.
       - field: currency
@@ -174,6 +177,13 @@ limitations:
     category: coverage
     severity: info
     workaround: Use as a structural pre-check before manual review of business terms and delivery confirmation
+  - title: Simplified invoices are not supported
+    text: >-
+      Checks a full invoice against Directive 2006/112/EC Art. 226. Simplified invoices (Art. 220a and 226b) are not
+      supported: buyer name and address are required, so a simplified invoice will come back valid false.
+    category: coverage
+    severity: warning
+    workaround: Do not use for simplified invoices; check those against Art. 226b and national rules
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

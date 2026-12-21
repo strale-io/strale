@@ -1,0 +1,293 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "90041c6ee3bd4741b99c42487e79b211de811317"
+  },
+  "at": "2026-12-21T13:26:12.585Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/a1b.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797859556353,
+    "success": true
+  },
+  "topic": "capability-answers-a1-review-fix",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 19,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797859556353,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector scores the CVSS 3.1 vector, not the version number",
+            "status": "passed",
+            "title": "scores the CVSS 3.1 vector, not the version number",
+            "duration": 1.9488600000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector critical vector without database_specific is critical, not low",
+            "status": "passed",
+            "title": "critical vector without database_specific is critical, not low",
+            "duration": 0.3119899999999802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector unscorable vectors are unknown, never guessed",
+            "status": "passed",
+            "title": "unscorable vectors are unknown, never guessed",
+            "duration": 0.17546700000002602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "insolvency-check 404 handling"
+            ],
+            "fullName": "insolvency-check 404 handling unknown company number is found:false, not 'no insolvency'",
+            "status": "passed",
+            "title": "unknown company number is found:false, not 'no insolvency'",
+            "duration": 2.0452680000000214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "insolvency-check 404 handling"
+            ],
+            "fullName": "insolvency-check 404 handling a network error on the company-profile call is an upstream outage, not a raw error",
+            "status": "passed",
+            "title": "a network error on the company-profile call is an upstream outage, not a raw error",
+            "duration": 2.151826999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "insolvency-check 404 handling"
+            ],
+            "fullName": "insolvency-check 404 handling existing company with no insolvency record is still a clean no-insolvency answer",
+            "status": "passed",
+            "title": "existing company with no insolvency record is still a clean no-insolvency answer",
+            "duration": 0.532921999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fr-bodacc-lookup insolvency not capped by limit"
+            ],
+            "fullName": "fr-bodacc-lookup insolvency not capped by limit finds a collective procedure older than the newest `limit` records",
+            "status": "passed",
+            "title": "finds a collective procedure older than the newest `limit` records",
+            "duration": 1.193617999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (commercial)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (commercial)",
+            "duration": 0.8015950000000203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (internal)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (internal)",
+            "duration": 0.5677880000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (saas)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (saas)",
+            "duration": 0.19646099999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (open-source)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (open-source)",
+            "duration": 0.15278299999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences uses the real SPDX id BUSL-1.1, and BlueOak is OSI approved",
+            "status": "passed",
+            "title": "uses the real SPDX id BUSL-1.1, and BlueOak is OSI approved",
+            "duration": 0.2694359999999847,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup exact matching"
+            ],
+            "fullName": "data-protection-authority-lookup exact matching 'US' does not resolve to Austria",
+            "status": "passed",
+            "title": "'US' does not resolve to Austria",
+            "duration": 0.26518900000002077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup exact matching"
+            ],
+            "fullName": "data-protection-authority-lookup exact matching exact code and exact name still work",
+            "status": "passed",
+            "title": "exact code and exact name still work",
+            "duration": 0.17077900000003865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to Ireland (not Schengen) is not told visa-free via the Schengen list",
+            "status": "passed",
+            "title": "US citizen to Ireland (not Schengen) is not told visa-free via the Schengen list",
+            "duration": 0.4691609999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to a non-Schengen, non-EU destination gets no waiver claim",
+            "status": "passed",
+            "title": "US citizen to a non-Schengen, non-EU destination gets no waiver claim",
+            "duration": 0.13695300000000543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to Germany still visa-free",
+            "status": "passed",
+            "title": "US citizen to Germany still visa-free",
+            "duration": 0.091370999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "eu-ai-act-classify predictive policing"
+            ],
+            "fullName": "eu-ai-act-classify predictive policing predictive policing together with profiling is still unacceptable, not high-risk",
+            "status": "passed",
+            "title": "predictive policing together with profiling is still unacceptable, not high-risk",
+            "duration": 0.3034170000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "eu-ai-act-classify predictive policing"
+            ],
+            "fullName": "eu-ai-act-classify predictive policing is prohibited under Article 5(1)(d), not merely high-risk",
+            "status": "passed",
+            "title": "is prohibited under Article 5(1)(d), not merely high-risk",
+            "duration": 0.7042739999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859556829,
+        "endTime": 1797859556842.7043,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3b314bd5f6eaf493/apps/api/src/capabilities/capability-answers-a1.test.ts"
+      }
+    ]
+  }
+}

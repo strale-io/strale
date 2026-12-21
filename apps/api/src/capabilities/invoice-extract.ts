@@ -102,7 +102,9 @@ Rules:
 - line_items should be an empty array if none found
 - Confidence: "high" = clearly readable, "medium" = partially readable/inferred, "low" = guessed`;
 
-async function extractFromUrl(url: string): Promise<Anthropic.ImageBlockParam> {
+type DocBlock = Anthropic.ImageBlockParam | Anthropic.DocumentBlockParam;
+
+async function extractFromUrl(url: string): Promise<DocBlock> {
   // F-0-006: safeFetch validates + refuses DNS-rebinding / private-IP redirects.
   const response = await safeFetch(url, {
     signal: AbortSignal.timeout(15000),
@@ -132,8 +134,8 @@ async function extractFromUrl(url: string): Promise<Anthropic.ImageBlockParam> {
     // Claude can handle PDFs via the document type, but for the image block
     // we'll need to handle this differently
     return {
-      type: "image",
-      source: { type: "base64", media_type: "image/png", data: base64 },
+      type: "document",
+      source: { type: "base64", media_type: "application/pdf", data: base64 },
     };
   }
 
@@ -178,7 +180,7 @@ registerCapability("invoice-extract", async (input: CapabilityInput) => {
   }
 
   // Build the image content block
-  let imageBlock: Anthropic.ImageBlockParam;
+  let imageBlock: DocBlock;
 
   if (url) {
     imageBlock = await extractFromUrl(url);
@@ -186,11 +188,18 @@ registerCapability("invoice-extract", async (input: CapabilityInput) => {
     // #412: normalised, measured, and refused-if-oversized in one step; the
     // returned string is the one that was measured — sniffed and sent as-is.
     const cleanBase64 = checkedBase64(base64Input!, MAX_DECODED_DOCUMENT_BYTES);
-    const mediaType = detectMediaType(cleanBase64);
-    imageBlock = {
-      type: "image",
-      source: { type: "base64", media_type: mediaType, data: cleanBase64 },
-    };
+    if (cleanBase64.startsWith("JVBER")) {
+      // %PDF- magic: send as a document, not an image.
+      imageBlock = {
+        type: "document",
+        source: { type: "base64", media_type: "application/pdf", data: cleanBase64 },
+      };
+    } else {
+      imageBlock = {
+        type: "image",
+        source: { type: "base64", media_type: detectMediaType(cleanBase64), data: cleanBase64 },
+      };
+    }
   }
 
   const client = createAnthropicClient({ apiKey });

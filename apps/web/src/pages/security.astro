@@ -148,7 +148,7 @@ const glance = [
     <div class="container split">
       <h2 id="keys-title" class="t-section">Keys and payments</h2>
       <ul class="feature-list prose" role="list">
-        <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>API keys are stored only as SHA-256 hashes.</strong> The full key is shown once, when it is created. Strale cannot show it again: a lost key is replaced, never recovered.</p></li>
+        <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>API keys are stored only as SHA-256 hashes.</strong> The full key is shown once on the page when it is created, and the welcome email also contains it. Strale cannot show it again: a lost key is replaced, never recovered.</p></li>
         {vendors.payments_card && <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>Cards are handled by {vendors.payments_card}.</strong> Balance top-ups run through {vendors.payments_card} Checkout, so card details go to {vendors.payments_card} and never reach Strale.</p></li>}
         {vendors.payments_x402 && <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>x402 payments are settled by the {vendors.payments_x402}.</strong> Your agent’s wallet signs each payment itself; Strale never holds its keys.</p></li>}
       </ul>
@@ -180,12 +180,12 @@ const glance = [
     <div class="container split">
       <h2 id="sources-title" class="t-section">Where the data comes from</h2>
       <div class="stack-loose prose">
-        <p class="t-body">Strale goes to the source of record first: official registers and APIs, then licensed data from vendors whose terms allow resale, then direct reads of public pages, one request at a time. The rules are the same for every tool.</p>
+        <p class="t-body">Strale goes to the source of record first: official registers and APIs, then data from vendors, under each vendor’s own terms, then direct reads of public pages, one request at a time. The rules are the same for every tool.</p>
         <ul class="feature-list" role="list">
           <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>No logins, no paywalls, no fake or borrowed accounts.</strong> Strale reads what is public, logged out.</p></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>A block is an answer.</strong> A refusal, a challenge page or a robots.txt rule ends the request. Strale never solves CAPTCHAs, rotates addresses or retries a blocked request another way.</p></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>Every request says who it is.</strong> Strale identifies itself by name in each request it sends to a website.</p></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>No harvesting people data.</strong> Strale does not collect profiles or contact details of people. Personal data comes back only where a court or registry publishes it, as published, for the one request that asked. Sanctions, PEP and adverse-media screening runs on licensed data, for compliance checks.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>No harvesting people data.</strong> Strale does not collect profiles or contact details of people. Personal data comes back only where a court or registry publishes it, as published, for the one request that asked. Sanctions, PEP and adverse-media screening uses a data vendor’s screening service, for compliance checks.</p></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>No sites that forbid automated access.</strong> Platforms that forbid it and enforce it, and commercial data aggregators, are on a blocklist Strale checks before every fetch.</p></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><p class="t-body"><strong>Pages your agent names are read once.</strong> When your agent asks Strale to read a page, Strale fetches that one public page for that one request, under the same rules.</p></li>
         </ul>
@@ -220,7 +220,7 @@ const glance = [
       <div class="stack-loose prose">
         <p class="t-body">You can ask for a person to review the result of any call made with an API key. Send the reason, and optionally the field you dispute, to the call’s dispute endpoint. A person at Strale reviews every dispute.</p>
         <CodeBlock id="dispute" title="POST /v1/transactions/:id/dispute" wrap panels={[{ label: "curl", lang: "shell", code: disputeCall }]} />
-        <p class="t-compact muted">The account holder authenticates with the API key. Someone who was given the call’s shareable audit link can dispute with the link’s token instead, and adds a <code>contact_email</code> so Strale can reply.</p>
+        <p class="t-compact muted">The account holder authenticates with the account’s primary API key. Someone who was given the call’s shareable audit link can dispute with the link’s token instead, and adds a <code>contact_email</code> so Strale can reply.</p>
 
         <h3 class="t-subhead">GDPR Article 22 classification</h3>
         <p class="t-body">Every call’s audit record states how the tool’s output relates to automated decisions about people, and gives the dispute endpoint. The customer making the call is the controller for any personal data in it; Strale processes it on the customer’s behalf.</p>
