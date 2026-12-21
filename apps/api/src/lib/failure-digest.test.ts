@@ -40,6 +40,7 @@ const NASTY: string[] = [
   "Could not find Record Image Corp",
   "Domain Record Image not found",
   "Recordé not found",
+  "RECORD IMAGE not found",
 ];
 
 describe("normalizeErrorSignature — privacy boundary", () => {

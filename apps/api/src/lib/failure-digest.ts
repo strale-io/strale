@@ -112,6 +112,7 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
       if (/\d/.test(bare) || /[^\x00-\x7F]/.test(w)) return "#";
       if (i > 0 && /^[A-Z][a-z]/.test(bare)) return "#";
       if (KEEP_CAPS.has(bare)) return bare;
+      if (bare.length > 1 && bare === bare.toUpperCase()) return "#";
       if (!VOCAB.has(bare.toLowerCase().replace(/['’]s$/, ""))) return "#";
       return w.replace(/[^A-Za-z0-9'’().,;!?-]/g, "");
     })
