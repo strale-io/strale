@@ -22,7 +22,6 @@
   "devDependencies": {
     "mocha": "11.7.5",
     "nock": "14.0.16",
-    "zapier-platform-schema": "19.2.1",
     "yaml": "2.9.0"
   }
 }

@@ -705,6 +705,22 @@ export function assertEffectiveGeometryWithinLimit(
  * than catching a lying header. Single-frame only: for an animated decode
  * (`animated: true`) the bound would be width x height x `pages`.
  */
+/**
+ * Raster formats a caller's image may be in. sharp also decodes SVG (librsvg)
+ * and HEIF/AVIF (libheif), both of which have had memory-safety advisories;
+ * no capability needs them as input, so the header's format is checked before
+ * anything decodes the bytes. `format` is sharp's `metadata().format`.
+ */
+export const ACCEPTED_INPUT_IMAGE_FORMATS = ["jpeg", "png", "webp", "gif", "tiff"] as const;
+
+export function assertInputImageFormatAccepted(format: string | undefined, field = "base64"): void {
+  if (!format || !(ACCEPTED_INPUT_IMAGE_FORMATS as readonly string[]).includes(format)) {
+    throw new ResourceLimitError(
+      `'${field}' must be a JPEG, PNG, WebP, GIF or TIFF image (detected: ${format ?? "unknown"}).`,
+    );
+  }
+}
+
 export function assertInputPixelsWithinLimit(
   width: number | undefined,
   height: number | undefined,
