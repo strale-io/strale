@@ -151,46 +151,6 @@ verifyRoute.get("/:transactionId", async (c) => {
   const targetVerifiedLink = !targetRedacted && hashValid;
   const targetDeletionReason = txn.deletionReason ?? null;
 
-  // CCO #4-polish + World-class #6: human-readable reason for the redacted
-  // state. The text varies by deletion_reason so customers/regulators can
-  // distinguish GDPR Art. 17 erasure (customer-initiated) from retention
-  // policy purge (system-initiated). Pre-fix, both rendered the same
-  // generic "redacted under GDPR Art. 17" text — wrong for retention rows.
-  function redactionReasonText(reason: string | null): string {
-    // isRetentionReason, not an equality check. Renaming the 90-day sweep's
-    // reason to 'content_retention_purge' updated the structured tally and
-    // left this prose behind, so a live verify response said "deletion_reason
-    // unknown — flagged for operator review" in the same body where
-    // `deletion_reason` read `content_retention_purge`. A public integrity
-    // endpoint contradicting itself is worse than one that says less.
-    if (isRetentionReason(reason)) {
-      return (
-        (reason === "content_retention_purge"
-          ? "Row content redacted by Strale's 90-day customer-content retention policy. The record " +
-            "itself is intact and still readable — what was removed is the payload (input, output, " +
-            "provenance and audit detail). "
-          : "Row redacted by Strale's retention policy after the configured retention window. ") +
-        "Original chain hash is preserved for chain continuity; per-row content hash no longer matches " +
-        "because the row's input/output/audit_trail were zeroed by design. This is routine and not tampering."
-      );
-    }
-    if (isErasureReason(reason)) {
-      return (
-        (reason === "account_closure_erasure"
-          ? "Row content redacted when the customer closed their account, under GDPR Art. 17 right-to-erasure. "
-          : "Row redacted at the customer's request under GDPR Art. 17 right-to-erasure. ") +
-        "Original chain hash is preserved for chain continuity; per-row content hash no longer matches " +
-        "because input/output/audit_trail were zeroed by design. This is a legitimate customer action and not tampering."
-      );
-    }
-    // Unknown reason or legacy redaction without deletion_reason set.
-    return (
-      "Row redacted (deletion_reason unknown). Original chain hash is preserved for chain continuity; " +
-      "per-row content hash no longer matches because the row's input/output/audit_trail were zeroed. " +
-      "This is not tampering, but the deletion_reason was not recorded — flagged for operator review."
-    );
-  }
-
   return c.json({
     transaction_id: transactionId,
     // `verified` means: every link in the chain we walked is either
@@ -436,6 +396,46 @@ export function isRetentionReason(reason: string | null): boolean {
  */
 export function isErasureReason(reason: string | null): boolean {
   return reason === "user_request" || reason === "account_closure_erasure";
+}
+
+// CCO #4-polish + World-class #6: human-readable reason for the redacted
+// state. The text varies by deletion_reason so customers/regulators can
+// distinguish GDPR Art. 17 erasure (customer-initiated) from retention
+// policy purge (system-initiated). Pre-fix, both rendered the same
+// generic "redacted under GDPR Art. 17" text — wrong for retention rows.
+export function redactionReasonText(reason: string | null): string {
+  // isRetentionReason, not an equality check. Renaming the 90-day sweep's
+  // reason to 'content_retention_purge' updated the structured tally and
+  // left this prose behind, so a live verify response said "deletion_reason
+  // unknown — flagged for operator review" in the same body where
+  // `deletion_reason` read `content_retention_purge`. A public integrity
+  // endpoint contradicting itself is worse than one that says less.
+  if (isRetentionReason(reason)) {
+    return (
+      (reason === "content_retention_purge"
+        ? "Row content redacted by Strale's 90-day customer-content retention policy. The record " +
+          "itself is intact and still readable — what was removed is the payload (input, output, " +
+          "provenance and audit detail). "
+        : "Row redacted by Strale's retention policy after the configured retention window. ") +
+      "Original chain hash is preserved for chain continuity; per-row content hash no longer matches " +
+      "because the row's input/output/audit_trail were zeroed by design. This is routine and not tampering."
+    );
+  }
+  if (isErasureReason(reason)) {
+    return (
+      (reason === "account_closure_erasure"
+        ? "Row content redacted when the customer closed their account, under GDPR Art. 17 right-to-erasure. "
+        : "Row redacted at the customer's request under GDPR Art. 17 right-to-erasure. ") +
+      "Original chain hash is preserved for chain continuity; per-row content hash no longer matches " +
+      "because input/output/audit_trail were zeroed by design. This is a legitimate customer action and not tampering."
+    );
+  }
+  // Unknown reason or legacy redaction without deletion_reason set.
+  return (
+    "Row redacted (deletion_reason unknown). Original chain hash is preserved for chain continuity; " +
+    "per-row content hash no longer matches because the row's input/output/audit_trail were zeroed. " +
+    "This is not tampering, but the deletion_reason was not recorded — flagged for operator review."
+  );
 }
 
 /**

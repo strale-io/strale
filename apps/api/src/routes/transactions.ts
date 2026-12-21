@@ -12,7 +12,7 @@ import {
   chainVersionOf,
   GENESIS_HASH,
 } from "../lib/integrity-hash.js";
-import { walkChain, isRowRedacted } from "./verify.js";
+import { walkChain, isRowRedacted, redactionReasonText } from "./verify.js";
 import { generateAuditToken } from "../lib/audit-token.js";
 import { sanitizeFailureReason, redactAuditTrail } from "../lib/sanitize.js";
 import type { AppEnv } from "../types.js";
@@ -311,9 +311,11 @@ transactionsRoute.get(
       verified: (targetVerifiedLink || targetRedacted) && chain.brokenLinks === 0,
       hash_valid: targetRedacted ? null : hashValid,
       redacted: targetRedacted,
+      // Same reason text and field as the public /v1/verify, so a customer
+      // checking their own row is told which rule removed its content.
       ...(targetRedacted ? {
-        redaction_reason:
-          "Row redacted under GDPR Art. 17 right-to-erasure or retention policy. Original chain hash preserved for chain continuity; per-row content hash no longer matches by design.",
+        redaction_reason: redactionReasonText(txn.deletionReason ?? null),
+        deletion_reason: txn.deletionReason ?? null,
       } : {}),
       chain: {
         length: chain.length + 1,
