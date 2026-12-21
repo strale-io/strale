@@ -90,6 +90,26 @@ export function isCheckEnforced(
   return level !== "rare" && level !== "common";
 }
 
+/**
+ * Whether a stored `equals` expectation froze a value the vendor or the clock
+ * changes: a clock-stamp field (`as_of`, `accessed_at`, `updated`, ...) or a vendor
+ * release stamp such as `2026-10-21.0`. A timestamp-shaped value on any other
+ * field is NOT matched: fixed certificate dates are legitimate assertions. Early
+ * discovery runs stored such values as `equals`, and they failed the day the
+ * value moved (places-search `overture_release`, eurostat-data and
+ * entity-resolve `as_of`). The runner holds these to presence instead. A bare
+ * `date` field or a plain date value is NOT matched: a deterministic date parser
+ * legitimately asserts those.
+ */
+export function isFrozenClockValue(field: string, expected: unknown): boolean {
+  const leaf = field.split(".").pop() ?? field;
+  if (/^(as_of|accessed_at|fetched_at|retrieved_at|checked_at|generated_at|captured_at|updated|updated_at|timestamp|overture_release)$/.test(leaf)) {
+    return true;
+  }
+  if (typeof expected !== "string") return false;
+  return /^\d{4}-\d{2}-\d{2}\.\d+$/.test(expected);
+}
+
 /** The runner's evaluation of one known-answer check against an output. */
 export function runKnownAnswerCheck(
   check: KnownAnswerCheck,
@@ -99,6 +119,12 @@ export function runKnownAnswerCheck(
 
   switch (check.operator) {
     case "equals":
+      if (isFrozenClockValue(check.field, check.value)) {
+        if (value == null) {
+          return { passed: false, reason: `${check.field}: expected non-null` };
+        }
+        return { passed: true, reason: "" };
+      }
       if (value !== check.value) {
         return {
           passed: false,

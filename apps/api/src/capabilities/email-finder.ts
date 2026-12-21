@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { safeFetch } from "../lib/safe-fetch.js";
 import { MAX_SCRAPED_CONTACT_BYTES, readTextTruncated } from "../lib/resource-limits.js";
 import { checkMx, ROLE_PREFIXES } from "./email-validate.js";
+import { straleCapabilityUserAgent } from "../lib/user-agent.js";
 
 /**
  * Email Finder — infer a person's most likely work email address from
@@ -38,7 +39,7 @@ import { checkMx, ROLE_PREFIXES } from "./email-validate.js";
  */
 
 const USER_AGENT =
-  "StraleBot/1.0 (+https://strale.dev/capabilities/email-finder; work-email pattern inference)";
+  straleCapabilityUserAgent("email-finder", "work-email pattern inference");
 const FETCH_TIMEOUT_MS = 10_000;
 const MAX_FETCHES = 2; // homepage + at most one contact page
 

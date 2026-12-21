@@ -152,8 +152,10 @@ import { runMigration0159_correctPepCheckAccuracyLimitation } from "../startup-m
 import { runMigration0160_publishScreeningSchemas } from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 import { runMigration0161_dropCompanyNamePepSteps } from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
 import { runMigration0162_kybOfficerPepScreen } from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
+import { runMigration0163_descriptionsOneTruth } from "../startup-migrations/blocks/0163-descriptions-one-truth.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
+import { StartupFatalError } from "./startup-fatal.js";
 
 // Every block lives in its own file under src/startup-migrations/blocks/;
 // this module keeps the run order (BLOCKS) and the runner. Re-exported so
@@ -264,6 +266,7 @@ export * from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limi
 export * from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 export * from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
 export * from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
+export * from "../startup-migrations/blocks/0163-descriptions-one-truth.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -378,6 +381,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0160_publishScreeningSchemas,
   runMigration0161_dropCompanyNamePepSteps,
   runMigration0162_kybOfficerPepScreen,
+  runMigration0163_descriptionsOneTruth,
 ];
 
 /**
@@ -391,9 +395,13 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
  * every block regardless, which the admin endpoint uses.
  *
  * Returns the per-block summary so callers (the admin endpoint) can
- * surface it as an HTTP response. The startup wiring in index.ts
- * ignores the return value; the throw-on-failure semantics is what
- * matters there.
+ * surface it as an HTTP response. Boot in index.ts does not read it; what
+ * matters there is that every failure throws, including failing to take the
+ * advisory lock within the wait (StartupFatalError). The wait is 60 s for the
+ * admin endpoint; boot passes `lockWaitMs` so the lock is polled for what is
+ * left of the startup DB retry budget (10 minutes), because exiting early
+ * would hand the stuck lock to Railway's restart loop, which gives up after
+ * 10 restarts (about 11 minutes) and leaves the service crashed.
  */
 // Fixed signed bigint key reserved for the startup runner (ASCII STRALE).
 // String binding avoids JS precision loss for 64-bit advisory-lock keys.
@@ -401,9 +409,10 @@ const STARTUP_MIGRATIONS_LOCK_KEY = "91621622369349";
 const STARTUP_MIGRATIONS_LOCK_WAIT_MS = 60_000;
 
 export async function runStartupMigrations(
-  options: { force?: boolean } = {},
+  options: { force?: boolean; lockWaitMs?: number } = {},
 ): Promise<BlockResult[]> {
   const startedAt = Date.now();
+  const lockWaitMs = options.lockWaitMs ?? STARTUP_MIGRATIONS_LOCK_WAIT_MS;
   const db = getDb();
   const results: BlockResult[] = [];
   // A separate one-session client prevents pool starvation: blocks 0125,
@@ -427,8 +436,9 @@ export async function runStartupMigrations(
   let blockClient: Sql | undefined;
   try {
     connection = await lockClient.reserve();
-    const deadline = Date.now() + STARTUP_MIGRATIONS_LOCK_WAIT_MS;
-    while (Date.now() < deadline) {
+    const deadline = Date.now() + lockWaitMs;
+    // Always one attempt, even with a wait of 0.
+    do {
       const rows = await connection.unsafe<{ acquired: boolean }[]>(
         "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
         [STARTUP_MIGRATIONS_LOCK_KEY],
@@ -438,13 +448,29 @@ export async function runStartupMigrations(
         break;
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
-    }
+    } while (Date.now() < deadline);
     if (!acquired) {
       log.warn({ label: "startup-migrations-lock-timeout", wait_ms: Date.now() - startedAt },
         "startup-migrations-lock-timeout");
-      // Boot ignores the result; the emergency admin caller needs an
-      // explicit skip outcome instead of an empty apparent success.
-      return [{ block: "startup-migrations-lock", outcome: "skipped (advisory lock timeout; no migrations ran)", duration_ms: Date.now() - startedAt }];
+      // Refuse to carry on un-migrated. The old behaviour returned a "skipped"
+      // result that boot ignored, so a process whose migrations never ran
+      // went on to serve traffic (validateSchema checks columns, tables and
+      // plain indexes only, not seed rows, constraints or backfills). Boot
+      // polls for the whole startup retry budget before giving up, so a
+      // half-open session that still holds the lock gets time to clear
+      // without burning Railway's restart allowance. Throwing StartupFatalError
+      // aborts boot through main().catch, which alerts and exits.
+      throw new StartupFatalError(
+        `Startup migrations did not run: the advisory lock stayed held for ${Date.now() - startedAt} ms. ` +
+          "Another process (an overlapping boot or a stuck migration session) holds it.",
+        "Another copy of the API, or a stuck migration session, is holding the migration lock, so this " +
+          "copy refused to start rather than serve an un-migrated database. Check the Railway deploy logs " +
+          "for a second deployment that is still starting, and wait for it to finish or stop it. If nothing " +
+          "else is starting, a half-open database session is holding the lock: find it with " +
+          "SELECT pid, state, query_start FROM pg_stat_activity WHERE pid IN (SELECT pid FROM pg_locks " +
+          "WHERE locktype = 'advisory' AND granted), then end it with pg_terminate_backend(<pid>) and let " +
+          "Railway restart the service.",
+      );
     }
     log.info({ label: "startup-migrations-lock-acquired", wait_ms: Date.now() - startedAt },
       "startup-migrations-lock-acquired");
@@ -461,7 +487,8 @@ export async function runStartupMigrations(
     // Match getDb()'s transparent JSON/date codecs before executing compiled
     // SQL on reserved sessions (otherwise JSON strings are double-encoded).
     drizzle(blockClient);
-    // Kept well inside Railway's 20 s healthcheck window, which also covers boot work.
+    // Bounds how long contended DDL may wait in total; the whole boot has to fit
+    // the healthcheck window set in railway.json (healthcheckTimeout).
     const lockBudget = { remainingMs: 10_000 };
     // null until block 0131 has created the table: nothing is skipped, and
     // blocks that ran before it are recorded as soon as it exists.

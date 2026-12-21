@@ -1,0 +1,29 @@
+{
+  "slice": [
+    "src/lib/",
+    "src/test-helpers/"
+  ],
+  "files": {
+    "src/lib/account-service.test.ts": 3,
+    "src/lib/audit-regulation-claims.test.ts": 1,
+    "src/lib/canonical/jcs.test.ts": 2,
+    "src/lib/capability-field-authority.test.ts": 3,
+    "src/lib/client-ip.test.ts": 2,
+    "src/lib/composite-breaker.test.ts": 1,
+    "src/lib/execution-outcome.test.ts": 1,
+    "src/lib/free-tier-rate-limit.test.ts": 4,
+    "src/lib/invoice-counterparty/compose.test.ts": 1,
+    "src/lib/limitation-repair.test.ts": 4,
+    "src/lib/onboarding-workflow.test.ts": 2,
+    "src/lib/public-descriptions-0124.integration.test.ts": 1,
+    "src/lib/quality-floor.test.ts": 3,
+    "src/lib/receipt/manifest-declaration-parity.test.ts": 3,
+    "src/lib/safe-fetch-hardening.test.ts": 2,
+    "src/lib/solution-gate.test.ts": 1,
+    "src/lib/startup-migration-0155.test.ts": 1,
+    "src/lib/startup-migrations-h7-repairs.integration.test.ts": 1,
+    "src/lib/startup-migrations-lock.test.ts": 2,
+    "src/lib/test-input-drift.test.ts": 1,
+    "src/lib/vendor-terms.test.ts": 1
+  }
+}

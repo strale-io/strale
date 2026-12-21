@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "b0c645c804d67ec2e6ef482485d3540a5054fa7e3395b5d8f5009e37ecac3c03",
+      "sha256": "4ab81e5a4a8121e58e86f273fd04cd78c24f68793b4356975a9d5153d898f8d5",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "1538e7a13f17b15022131b1cf27cb57ecec081b6a6597fa39dac588ee424ad62",
+      "sha256": "5c57619f7a20516a712d25f87a354641b3f25320272b579d6d0c765884608dfa",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -294,6 +294,7 @@
         "apps/api/src/startup-migrations/blocks/0150-publish-pep-check-limitations.ts",
         "apps/api/src/startup-migrations/blocks/0156-narrow-solution-compliance-coverage.ts",
         "apps/web/README.md",
+        "config/claude-routines.yaml",
         "config/env-manifest.yaml",
         "config/vendors.yaml",
         "design/PROVENANCE.md",
@@ -371,7 +372,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "0d237a9cb16963c3ec6af493fca5c2c0f3fbe920dca8ef0dd21191db475a2e16",
+      "sha256": "16e05ee678e2000f90ced80d53b269dd7507a6c03d9fe465482d0002466db74b",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -508,6 +509,7 @@
         "apps/api/src/startup-migrations/blocks/0146-polish-company-data-algorithmic.ts",
         "apps/api/test/guard-production-write-access.test.ts",
         "apps/api/vitest.config.ts",
+        "config/claude-routines.yaml",
         "config/env-manifest.schema.json",
         "config/reference-data.yaml",
         "config/vendors.yaml",
@@ -543,6 +545,7 @@
         "docs/lanes/codex/weather-zip-and-saint-brief.md",
         "docs/lanes/pc/account-steps-1106-brief.md",
         "docs/operations/accounts-and-email.md",
+        "docs/operations/claude-account-switch.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
         "docs/operations/orchestrator-carryover-facts.md",
@@ -584,7 +587,6 @@
         "docs/strategy/2026-10-27-platform-and-distribution-adoption.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
-        "docs/strategy/2026-12-20-audit-founder-approvals.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",

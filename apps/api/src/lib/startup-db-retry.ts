@@ -131,7 +131,7 @@ export interface StartupDbRetryOptions {
 
 const defaultSleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
-function resolveBudgetMs(): number {
+export function resolveBudgetMs(): number {
   const raw = process.env.STARTUP_DB_RETRY_BUDGET_MS;
   if (raw) {
     const parsed = parseInt(raw, 10);

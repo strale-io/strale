@@ -19,32 +19,41 @@ input_schema:
 output_schema:
   type: object
   example:
-    title: null
-    company: null
+    title: Senior Backend Engineer
+    company: Fjordtech AB
     summary: >-
-      This job posting is invalid and contains no actual job description, requirements, or details. It cannot be
-      meaningfully analyzed. A complete resubmission with actual job posting content is required.
-    benefits: []
-    location: null
+      A senior backend role on a payments team, with a stated salary band and clear requirements. The posting is specific
+      about the stack and team size; the main gap is that the on-call expectations are not described.
+    benefits:
+      - Private health insurance
+      - 30 days' holiday
+      - Learning budget of 20,000 SEK per year
+    location: Stockholm, Sweden
     red_flags:
-      - Job posting contains no substantive content
-      - Insufficient information to evaluate the position
-    source_url: https://example.com
+      - On-call expectations are not mentioned
+    source_url: https://example.com/jobs/senior-backend-engineer
     salary_range:
-      max: null
-      min: null
-      period: annual
-      currency: null
-    remote_policy: not-specified
-    salary_source: estimated
-    culture_signals: []
-    employment_type: null
-    required_skills: []
-    seniority_level: null
+      max: 85000
+      min: 70000
+      period: monthly
+      currency: SEK
+    remote_policy: hybrid
+    salary_source: stated
+    culture_signals:
+      - Small teams with ownership of their services
+      - Code review and written design documents are standard
+    employment_type: full-time
+    required_skills:
+      - 5+ years backend development
+      - PostgreSQL
+      - TypeScript or Go
+    seniority_level: senior
     experience_years:
       max: null
-      min: null
-    preferred_skills: []
+      min: 5
+    preferred_skills:
+      - Payments or fintech experience
+      - Kubernetes
     education_requirement: null
   properties:
     title:

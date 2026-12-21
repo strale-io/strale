@@ -54,6 +54,7 @@ import {
   isSolutionScopedPath,
 } from "./lib/public-ops-visibility.js";
 import { aiCatalogRoute } from "./routes/ai-catalog.js";
+import { logError } from "./lib/log.js";
 import { skillRoute } from "./routes/skill.js";
 import { llmsTxtRoute } from "./routes/llms-txt.js";
 import { recordDiscoveryHit } from "./lib/attribution.js";
@@ -428,8 +429,27 @@ app.get("/health", (c) =>
   }),
 );
 
+// Health check — ready (the process listens AND the database answers). This is
+// the path Railway's deploy healthcheck polls (railway.json). It runs one
+// `SELECT 1` and touches no table, so it never writes to `transactions` (the
+// audit table) and costs the primary nothing. The limit is deliberately loose:
+// the platform polls from one address every few seconds while a deploy boots,
+// and /health/deep's 6 per minute would answer 429 to a healthy boot. The
+// write-path probe stays at /health/deep for operators and the CI boot probe.
+app.get("/health/ready", rateLimitByIp(120, 60_000), async (c) => {
+  const start = Date.now();
+  try {
+    await getDb().execute(sql`SELECT 1`);
+    return c.json({ status: "ok", db: "ok", latency_ms: Date.now() - start });
+  } catch (err) {
+    logError("health-ready-db-probe-failed", err);
+    return c.json({ status: "degraded", db: "failed", latency_ms: Date.now() - start }, 503);
+  }
+});
+
 // Health check — deep (DB write path works, including indexes on transactions table)
-// Use this for Railway health checks to catch index corruption, disk full, connection pool exhaustion, etc.
+// For operators and the CI boot probe: catches index corruption, disk full, connection pool exhaustion, etc.
+// Railway's deploy healthcheck uses /health/ready instead (no write to the audit table).
 // WP0 §3 (CR-12): this probe performs a real INSERT+DELETE on `transactions`
 // (deliberately, to exercise every index). Unauthenticated and unthrottled, it
 // let any caller drive sustained write and WAL load against the primary DB.

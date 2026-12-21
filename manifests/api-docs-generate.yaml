@@ -19,44 +19,57 @@ input_schema:
 output_schema:
   type: object
   example:
-    markdown: |-
-      # API Documentation
-
+    markdown: |
+      # Orders API
+    
       ## Description
-
-      This is a test input for automated capability testing.
-
+    
+      Create and look up customer orders.
+    
       ## Authentication
-
-      No authentication is currently configured for this API.
-
+    
+      Send a bearer token in the `Authorization` header.
+    
       ## Endpoints
-
-      No endpoints have been specified in the provided specification.
-
-      ## Parameters
-
-      No parameters are defined.
-
-      ## Request Example
-
+    
+      ### GET /orders/{id}
+    
+      Return one order.
+    
+      #### Parameters
+    
+      | Name | In | Type | Required | Description |
+      |------|----|------|----------|-------------|
+      | id | path | string | yes | Order identifier |
+    
+      #### Request Example
+    
       ```
-      No examples available
+      GET /orders/ord_1042
+      Authorization: Bearer <token>
       ```
-
-      ## Response Example
-
+    
+      #### Response Example
+    
+      ```json
+      { "id": "ord_1042", "status": "shipped", "total_cents": 4900 }
       ```
-      No examples available
-      ```
-
-      ## Error Codes
-
-      No error codes are documented.
-    source_type: natural_language
-    total_endpoints: 0
-    authentication_type: none
-    endpoints_documented: []
+    
+      #### Error Codes
+    
+      | Code | Meaning |
+      |------|---------|
+      | 401 | Missing or invalid token |
+      | 404 | Order not found |
+    source_type: openapi
+    total_endpoints: 1
+    authentication_type: bearer
+    endpoints_documented:
+      - path: /orders/{id}
+        method: GET
+        summary: Return one order
+        requires_auth: true
+        parameters_count: 1
   properties:
     markdown:
       type: string

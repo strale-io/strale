@@ -21,25 +21,35 @@ input_schema:
 output_schema:
   type: object
   example:
-    parties: []
+    parties:
+      - name: Nordlys Software AB
+        role: Provider
+      - name: Harbour Retail Ltd
+        role: Client
     summary: >-
-      Insufficient contract text provided. The document contains only a generic statement indicating parties agree to
-      terms without specifying the contract type, parties involved, or substantive terms and conditions.
+      Twelve-month software subscription agreement. Nordlys Software provides a hosted inventory platform to Harbour Retail
+      for a fixed monthly fee, with automatic renewal unless cancelled in writing 60 days before the term ends.
     disclaimer: AI-extracted summary. Not legal advice. Verify all terms against the original document.
-    document_type: null
-    governing_law: null
+    document_type: Software subscription agreement
+    governing_law: Sweden
     payment_terms:
-      amount: null
-      due_date: null
-      frequency: null
-    renewal_terms: null
-    effective_date: null
-    liability_caps: []
-    confidentiality: null
-    key_obligations: []
-    unusual_clauses: []
-    termination_date: null
-    termination_clauses: []
+      amount: EUR 2,400 per month
+      due_date: 30 days from invoice
+      frequency: monthly
+    renewal_terms: Renews automatically for successive 12-month terms unless either party gives 60 days' written notice.
+    effective_date: '2026-02-01'
+    liability_caps:
+      - Provider's total liability is capped at the fees paid in the 12 months before the claim.
+    confidentiality: Both parties keep the other's non-public information confidential for 3 years after termination.
+    key_obligations:
+      - Provider keeps the platform available 99.5% of each month.
+      - Client pays undisputed invoices within 30 days.
+    unusual_clauses:
+      - Client may not use the platform to benchmark competing products without written consent.
+    termination_date: '2027-01-31'
+    termination_clauses:
+      - Either party may terminate for uncured material breach after 30 days' written notice.
+      - Provider may suspend access if an undisputed invoice is more than 45 days overdue.
   properties:
     parties:
       type: array

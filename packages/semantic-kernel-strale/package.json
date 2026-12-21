@@ -1,6 +1,7 @@
 {
   "name": "strale-semantic-kernel",
   "version": "0.1.5",
+  "private": true,
   "description": "Deprecated: use strale-mcp. Plugin for the unofficial community JavaScript port of Semantic Kernel, exposing Strale tools as kernel functions",
   "type": "module",
   "main": "./dist/index.js",

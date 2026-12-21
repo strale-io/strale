@@ -84,7 +84,7 @@ describe("resolution", () => {
       entity: { legal_name: "Example Company", lei_status: "ISSUED", registration_authority_id: "RA000585", entity_status: "ACTIVE" },
       identifiers: { lei, bic: ["EXAMGB2LXXX"], bic_count: 1, isin_count: 42 } });
     expect(result.output.identifiers).not.toHaveProperty("isin");
-    expect(vi.mocked(fetch).mock.calls[0][1]).toMatchObject({ headers: { "User-Agent": "Strale/1.0 (+https://strale.dev)" }, signal: expect.any(AbortSignal) });
+    expect(vi.mocked(fetch).mock.calls[0][1]).toMatchObject({ headers: { "User-Agent": "Strale/1.0 (+https://strale.io)" }, signal: expect.any(AbortSignal) });
   });
   it.each([["US0378331005", "isin_mapping", "isin", "US0378331005"], ["DEUTDEFF", "bic_mapping", "bic", "DEUTDEFFXXX"]])("resolves mapped %s", async (identifier, match_method, filter, value) => {
     mockFetch();
