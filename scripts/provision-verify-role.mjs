@@ -61,7 +61,6 @@ const BWS_PROJECT = "strale";
 const ALLOWED = [
   ["capabilities", "the tool catalogue. Mostly public via /v1/capabilities; the rest (cost_class, quota_cap, deactivation_reason, invisible rows) is internal commercial data, not customer data."],
   ["capability_budget_counters", "integer counters per capability, no payload."],
-  ["ai_spend_daily", "one row per UTC day: the day and the AI spend so far in cents. No payload, no customer data."],
   ["capability_limitations", "published limitation text, already public via /v1/public/ops."],
   ["solutions", "the public solution catalogue."],
   ["solution_steps", "authored bundle wiring written at onboarding. input_map maps field NAMES and is never written from a request."],
@@ -169,6 +168,7 @@ const EXCLUDED = [
   ["oauth_clients", "registered client identities."],
   ["oauth_grants", "which key holds which grant."],
   ["wallet_transactions", "Stripe session ids and free-text descriptions tied to a paying customer."],
+  ["ai_spend_daily", "operating spend counter with no customer data; withheld by default because nothing needs it from the verify role."],
   ["wallet_reservations", "api_key_id and user_id attribute work to a customer key, exactly as batch_orders does, plus a free-text terminal_reason."],
   ["batch_orders", "api_key_id, so it attributes work to a customer key."],
   ["test_results", "actual_output — piggyback rows are fed verbatim from real customer traffic."],
