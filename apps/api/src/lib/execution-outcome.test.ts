@@ -24,6 +24,8 @@ import {
   CapabilityInvocationRefusedError,
   CapabilityNotClassifiedError,
 } from "../capabilities/guarded-executor.js";
+import { assertTargetAllowed } from "./tos-blocklist.js";
+import { siteAccessRefusal } from "./site-access.js";
 
 const okStep = outcomeFromOutput("x", { answer: 1 });
 const failStep = outcomeFromOutput("x", { error: "upstream 503" });
@@ -306,5 +308,55 @@ describe("an unrecognised failure is recorded as unattributed, not as a defect (
     const outcome = outcomeFromError(new Error("TypeError: Cannot read properties of undefined"));
     expect(outcome.failure_class).not.toBe("unattributed");
     expect(outcome.counts_against_capability).toBe(true);
+  });
+});
+
+describe("a blocked call never moves money, whichever side blocked it (failed-calls review)", () => {
+  it.each([
+    ["the target site's block", siteAccessRefusal("https://site.test/a", { kind: "http", status: 403 })],
+    ["our own ToS blocklist", (() => { try { assertTargetAllowed("https://www.reddit.com/r/x"); } catch (e) { return e as Error; } return new Error("not thrown"); })()],
+  ])("%s is a non-billable, caller-fault refusal", (_label, err) => {
+    const outcome = outcomeFromError(err);
+    expect(outcome.failure_class).toBe("capability_refused");
+    expect(outcome.billable).toBe(false);
+    expect(outcome.fault).toBe("caller");
+    expect(outcome.counts_against_capability).toBe(false);
+  });
+});
+
+describe("own Anthropic account state is health-neutral", () => {
+  it.each([
+    '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+  ])("does not count against the capability: %s", (message) => {
+    const outcome = outcomeFromError(new Error(message));
+    expect(outcome.counts_against_capability).toBe(false);
+    expect(outcome.fault).toBe("strale");
+    expect(outcome.billable).toBe(false);
+  });
+});
+
+describe("provider-side failures that stay counted", () => {
+  it("a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault", () => {
+    const outcome = outcomeFromError(new Error("Vendor rejected the API key (HTTP 401)"));
+    expect(outcome.counts_against_capability).toBe(true);
+    expect(outcome.fault).toBe("provider");
+  });
+
+  it("an Anthropic 529 overload is retryable and counted", () => {
+    const outcome = outcomeFromError(new Error('529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}'));
+    expect(outcome.retryable).toBe(true);
+    expect(outcome.counts_against_capability).toBe(true);
+  });
+
+  it("the taxonomy and outcomeFromError agree that own-account errors do not count", async () => {
+    const { classifyTransactionFailure, countsAgainstCapability } = await import("./transaction-failure-taxonomy.js");
+    for (const message of [
+      '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+      '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}',
+    ]) {
+      expect(countsAgainstCapability(classifyTransactionFailure(message))).toBe(false);
+      expect(outcomeFromError(new Error(message)).counts_against_capability).toBe(false);
+    }
   });
 });

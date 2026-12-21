@@ -1,8 +1,11 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { toFetchUrl } from "../lib/target-input.js";
+import { assertNotBlockStatus } from "../lib/site-access.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { validateUrl } from "../lib/url-validator.js";
-import { inputRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { targetUnavailable } from "../lib/upstream-result.js";
 
 const PDF_REFUSAL =
   "'url' must be a web page or text document, not a PDF file. Use 'pdf-extract' to read a PDF.";
@@ -27,23 +30,36 @@ registerCapability("url-to-text", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
-  const response = await safeFetch(fullUrl, {
-    headers: {
-      "User-Agent": "Strale/1.0 (text extractor; admin@strale.io)",
-      Accept: "text/html,application/xhtml+xml,*/*",
-    },
-    // redirect handling: safeFetch follows up to 3 hops with per-hop re-validation
-    signal: AbortSignal.timeout(15000),
-  });
+  // The caller's own page: a network failure or an error status there is the
+  // target's, so it is reported as such (unbilled, not counted against this
+  // tool) instead of as a raw network error that reads as ours.
+  const site = `website ${new URL(fullUrl).hostname}`;
+  let response: Response;
+  try {
+    response = await safeFetch(fullUrl, {
+      headers: {
+        "User-Agent": "Strale/1.0 (text extractor; admin@strale.io)",
+        Accept: "text/html,application/xhtml+xml,*/*",
+      },
+      // redirect handling: safeFetch follows up to 3 hops with per-hop re-validation
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (err) {
+    if (isCapabilityRefusal(err)) throw err;
+    throw targetUnavailable(site, err);
+  }
 
   if (!response.ok) {
     // Nothing below reads the body (#434). Cancel it rather than leaving
     // it to pin the keep-alive connection until GC.
     await discardBody(response, "url-to-text: non-2xx");
-    throw new Error(`HTTP ${response.status} from ${fullUrl}.`);
+    // A 401/403/407/429 is the site refusing automated access: the target's
+    // rule, not a fault of ours (and not a bad address).
+    assertNotBlockStatus(fullUrl, response.status);
+    throw targetUnavailable(site, response.status);
   }
   // A PDF or other binary body decoded as text is not a page's text, and its
   // NUL bytes cannot be stored: on 2026-11-19 three paid calls for PDFs failed

@@ -92,6 +92,7 @@ const exemptIn = (file: string) => new Set((NEVER_A_4XX[file] ?? []).map(e => e.
 // shows up as a count that no longer matches; update a count only after
 // reading the new call.
 const EXPECTED_CALLS: Record<string, number> = {
+  "base64-encode-url.ts": 1,
   "cookie-scan.ts": 1,
   "domain-contact-extract.ts": 2,
   "domain-reputation.ts": 1,
@@ -105,8 +106,10 @@ const EXPECTED_CALLS: Record<string, number> = {
   "page-exists.ts": 1,
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
+  "screenshot-url.ts": 0,
   "tech-stack-detect.ts": 1,
   "url-to-markdown.ts": 1,
+  "url-to-text.ts": 1,
   "website-carbon-estimate.ts": 1,
 };
 const EXPECTED_FILES = Object.keys(EXPECTED_CALLS).sort();

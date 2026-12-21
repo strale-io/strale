@@ -383,13 +383,13 @@ export interface CorrectnessTestRow {
  *   where it belongs.
  * - `timeout`  — a deadline, not a wrong answer.
  *
- * `caller_input` and `tos_policy` are deliberately absent: a known-answer
+ * `caller_input`, `target_blocked` and `policy_blocked` are deliberately absent: a known-answer
  * fixture is our own input, so "the caller sent something bad" means we wrote
  * a bad fixture. That is ours to fix and it keeps counting.
  */
 export const ENVIRONMENTAL_FAILURE_CLASSES: ReadonlySet<TransactionFailureClass> = new Set<
   TransactionFailureClass
->(["upstream", "config", "timeout"]);
+>(["upstream", "config", "own_account", "timeout"]);
 
 export function isEnvironmentalFailure(reason: string | null | undefined): boolean {
   // The cost-control gate refused to run a paid tool for a test, so the tool

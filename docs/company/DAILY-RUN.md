@@ -34,6 +34,8 @@ described above, where it still exists, is one more runner, not the authority:
 it also sets `last_run`, and a session that finds a run already in flight (an
 open PR or today's operating record) does not start a second one.
 
+The weekly failed-calls check (digest on the bus, fix our-side causes, re-check the access rules) is a separate row, `weekly-failed-calls`; its procedure is the last section of [fetch-access-rules-review.md](../operations/fetch-access-rules-review.md).
+
 ---
 
 ## The one structural rule
@@ -78,6 +80,10 @@ list below is the minimum the run must be able to answer.
 - Close finished rows.
 
 Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261221-A this step runs in any session whose account has the Microsoft 365 connector: it reads, and it writes drafts into Petter's Outlook (replies and follow-ups) with an OUTBOX row; it never sends, and Petter sends from the drafts. It confirms rows Petter has sent from Sent Items. A run without the connector skips A2 in one line and carries on.
+
+**A3. Model updates.** The API job `model-updates` posts to the agent bus when a
+newer Claude model exists or a candidate has been compared. Promotion rules:
+`docs/operations/model-updates.md` (the `model-updates` row in RECURRING.yaml).
 
 **B. Overnight health.** First run the Vendor Control Tower report
 (`cd apps/api && npm run vendor:status`, production read-only). Treat every

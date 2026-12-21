@@ -22,7 +22,7 @@
  * predicate and the refusal authority.
  * Ordering matters and is pinned by tests both directions.
  */
-import { isAccessPolicyRefusal } from "./tos-blocklist.js";
+import { isAccessPolicyRefusal, SITE_BLOCK_MARKER } from "./tos-blocklist.js";
 import {
   CALLER_FIELD_REFUSAL_SOURCE,
   isRefusalMessage,
@@ -30,19 +30,23 @@ import {
 
 export type TransactionFailureClass =
   | "caller_input"   // bad/missing input, wrong identifier, unresolvable name
-  | "tos_policy"     // access-policy refusal — the ToS blocklist, or the target site's own
-                     // block (HTTP 401/403/407/429, challenge page, robots.txt; DEC-20261023-A).
+  | "target_blocked" // the TARGET SITE stopped us: its HTTP 401/403/407/429, a challenge page,
+                     // robots.txt (SITE_BLOCK_MARKER; DEC-20261023-A). A site's answer, not a defect
+  | "policy_blocked" // OUR OWN rule stopped the call: the ToS blocklist (TOS_REFUSAL_MARKER).
                      // A policy answer, not a defect
   | "config"         // missing key/credential/env on our side
   | "timeout"        // execution or upstream deadline exceeded
   | "upstream"       // vendor/upstream failure: 5xx, quota, unavailability
+  | "own_account"    // OUR Anthropic account state (empty credit, refused key). Ours, but not
+                     // the capability's fault: must not count against it
   | "internal"       // POSITIVELY identified as our own defect
   | "unclassified";  // no rule claimed it — an evidence shortfall, not a verdict
 
 /** Classes that must NOT count against a capability's completion rate. */
 export const CALLER_ATTRIBUTABLE: ReadonlySet<TransactionFailureClass> = new Set([
   "caller_input",
-  "tos_policy",
+  "target_blocked",
+  "policy_blocked",
 ]);
 
 /**
@@ -81,7 +85,7 @@ export const CALLER_ATTRIBUTABLE: ReadonlySet<TransactionFailureClass> = new Set
  */
 export const UNATTRIBUTED: ReadonlySet<TransactionFailureClass> = new Set<
   TransactionFailureClass
->(["unclassified"]);
+>(["unclassified", "own_account"]);
 
 /**
  * The single authority on "does this failure count against the capability".
@@ -121,6 +125,19 @@ export function countsAgainstCapability(cls: TransactionFailureClass): boolean {
 const FIXTURE_STALE_RE = /^fixture_refresh_required:/;
 
 const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|URL|PASSWORD)\b/;
+// The Anthropic SDK's own error text (`400 {"type":"error",...}`) is our account's
+// state, not the caller's: an empty credit balance or a refused key is ours to fix
+// (failed-calls review 2026-12-21: translate and web-extract, 11 of 11 failed).
+export const OWN_AI_ACCOUNT_SOURCE =
+  'credit balance is too low to access the anthropic api|invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"';
+/**
+ * Our own account state at the model vendor (empty credit, refused key; the
+ * "invalid x-api-key" wording is the SDK's, whoever sends it). Claimed by
+ * `outcomeFromError` as fault "strale", not counted against the capability:
+ * an empty balance must not trip the circuit breaker or quality floor of every
+ * Claude-backed tool (same rule as the AI-spend pause).
+ */
+export const OWN_AI_ACCOUNT_RE = new RegExp(OWN_AI_ACCOUNT_SOURCE, "i");
 const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential/i;
 
 /**
@@ -179,10 +196,15 @@ const INTERNAL_RE =
 
 const TIMEOUT_RE = /timed? ?out|timeout|deadline|aborted due to timeout|operation was aborted/i;
 
+// The caller's own page answered a plain client error, or its host does not
+// resolve: a bad address. 401/403/407/408/429 are excluded: those are a site
+// refusing or limiting us, not a bad address.
+const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!01|03|07|08|29)\d\d, a client error status|URL did not answer \(ENOTFOUND\)/i;
+
 // Upstream/vendor failure. Checked BEFORE the caller-input patterns so
 // target-site 5xx phrasings ("URL returned HTTP 503", "registry returned a
 // server error (HTTP 503)") land here, not in caller_input (review H-2).
-const UPSTREAM_RE = /HTTP 5\d\d|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
+const UPSTREAM_RE = /HTTP 5\d\d|overloaded_error|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
 
 // Curated caller-attributable patterns. Route-level validation phrasings plus
 // the subset of the circuit-breaker's user-input list that is genuinely the
@@ -366,17 +388,26 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // matched. It is the emptiest possible input and the clearest case for the
   // shortfall class.
   if (!msg) return "unclassified";
-  if (isAccessPolicyRefusal(msg)) return "tos_policy";
+  // Both markers are refusals and neither counts against the capability; they
+  // are told apart only so a report can say whose rule stopped the call. The
+  // site marker wins when both appear (a blocklisted host that also blocked us).
+  if (isAccessPolicyRefusal(msg)) return msg.includes(SITE_BLOCK_MARKER) ? "target_blocked" : "policy_blocked";
   // Our own harness marker, claimed before every other pattern: the message
   // embeds suite metadata and timestamps that must never be pattern-matched
   // as though they were a capability's error text.
   if (FIXTURE_STALE_RE.test(msg)) return "config";
+  if (OWN_AI_ACCOUNT_RE.test(msg)) return "own_account";
   if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg)) return "config";
   // Before timeout/upstream/caller: these messages quote raw third-party text
   // that can contain any phrase, so they must be claimed by their own
   // signature rather than matched on their payload.
   if (INTERNAL_RE.test(msg)) return "internal";
   if (TIMEOUT_RE.test(msg)) return "timeout";
+  // The caller's own page answered with a client error (404, 410, 400, ...) or its
+  // host name does not resolve: the address is the caller's, though the wording
+  // carries "Upstream unavailable" (targetUnavailable). A 408 or 429 is not
+  // matched: the site timing out or limiting us is not a bad address.
+  if (TARGET_ADDRESS_RE.test(msg)) return "caller_input";
   if (UPSTREAM_RE.test(msg)) return "upstream";
   // Same precedence the spread patterns had — after the fault signatures
   // that quote raw third-party text, before the unclassified default.

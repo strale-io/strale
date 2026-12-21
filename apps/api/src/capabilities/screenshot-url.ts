@@ -6,6 +6,7 @@ import { validateUrl } from "../lib/url-validator.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertPlainPreflightAllowed, assertRenderedTargetAllowed } from "./lib/web-provider.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { logWarn } from "../lib/log.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_SCREENSHOT_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
@@ -144,7 +145,12 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
   // Browserless v2 (LAUNCH_ARGS env var is deprecated). See lib/browserless-launch.ts.
   const endpoint = buildBrowserlessRequestUrl(blessUrl, "/screenshot", key);
 
-  const gotoOptions: Record<string, unknown> = { waitUntil: "networkidle0", timeout: 25000 };
+  // networkidle2 (at most two requests in flight for 500 ms), not networkidle0:
+  // pages with a beacon, chat widget or long-poll never reach zero, so the
+  // navigation timed out at 25 s and the call failed without a picture even
+  // though the page had rendered (weekly failed-calls review, 2026-12-21:
+  // 9 of 17 failures were "Navigation timeout").
+  const gotoOptions: Record<string, unknown> = { waitUntil: "networkidle2", timeout: 25000 };
 
   const bodyObj: Record<string, unknown> = {
     url: fullUrl,
@@ -171,6 +177,27 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
     err,
     note,
   ) => {
+    // Chrome failed to load the caller's page (DNS, refused or reset
+    // connection, certificate, or the navigation timeout), relayed by
+    // Browserless as a 4xx or 5xx: the target's failure. Not ERR_HTTP_*
+    // codes: those can be a site refusing us and stay plain errors. A
+    // saturated renderer also says "Navigation timeout", so that case is
+    // filed as the target's too (the trade-off for not billing a blank page).
+    // Not retryable: a second Browserless session would outlive the call budget.
+    if (/Navigation timeout/.test(err)) {
+      throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page did not finish loading within 25 seconds.", {
+        code: "navigation",
+        retryable: false,
+        targetFault: true,
+      });
+    }
+    if (/net::ERR_(?:NAME_NOT_RESOLVED|CONNECTION_REFUSED|CONNECTION_TIMED_OUT|CONNECTION_RESET|ADDRESS_UNREACHABLE|CERT_[A-Z_]+|SSL_[A-Z_]+)/.test(err)) {
+      throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: the site did not answer the rendering service.", {
+        code: "navigation",
+        retryable: false,
+        targetFault: true,
+      });
+    }
     throw new Error(
       `Browserless screenshot returned HTTP ${status}${note ? ` (${note})` : ""}: ${err.slice(0, 200)}`,
     );

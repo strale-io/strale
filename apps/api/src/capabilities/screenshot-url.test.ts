@@ -28,6 +28,7 @@ import {
 } from "./screenshot-url.js";
 import { getDirectExecutor } from "./index.js";
 import { PREFLIGHT_RANGE } from "./lib/web-provider.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 describe("normalizeWaitFor", () => {
   it('treats a numeric string ("3") as a 3-second timeout, not a selector (the bug case)', () => {
@@ -211,10 +212,34 @@ describe("executor v1 fallback", () => {
     );
 
     const exec = getDirectExecutor("screenshot-url")!;
-    await expect(exec({ url: "https://example.com/", wait_for: "3" })).rejects.toThrow(
-      /HTTP 400.*Navigation timeout/,
-    );
+    // The caller's page timing out is the target's failure (unbilled, not ours).
+    const err = await exec({ url: "https://example.com/", wait_for: "3" }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    // Never retried: a second Browserless session would outlive the call budget.
+    expect((err as UpstreamUnavailableError).retryable).toBe(false);
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a Chrome net error on the caller's page is the target's, and the goto waits for network idle 2", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Error: net::ERR_CONNECTION_RESET at https://example.com/", { status: 400 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    const err = await exec({ url: "https://example.com/" }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect((err as UpstreamUnavailableError).targetFault).toBe(true);
+    expect(sentBody(0)).toMatchObject({ gotoOptions: { waitUntil: "networkidle2" } });
+  });
+
+  it("NEGATIVE CONTROL: a block-shaped Chrome error is not filed as a target fault", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Error: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://example.com/", { status: 400 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    await expect(exec({ url: "https://example.com/" })).rejects.toThrow(/HTTP 400/);
+  });
+
+  it("NEGATIVE CONTROL: an unrelated Browserless 400 keeps its HTTP error", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("POST Body validation failed", { status: 400 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    await expect(exec({ url: "https://example.com/" })).rejects.toThrow(/HTTP 400/);
   });
 
   it("sends a selector as the v1 object form on the retry (security regression)", async () => {
