@@ -43,9 +43,10 @@ vi.mock("../db/index.js", () => ({
     execute: async (q: unknown) => {
       const text = JSON.stringify(q);
       executed.push(text);
-      // The cooldown lookup is the only SELECT this path makes.
+      // The cooldown lookup is the only SELECT this path makes. It returns one
+      // row of counts: delivered sends, recent failed sends, all failed sends.
       if (text.includes("alert_key") && text.includes("SELECT")) {
-        return cooldownRowExists ? [{ "?column?": 1 }] : [];
+        return [{ delivered: cooldownRowExists ? 1 : 0, failed_recent: 0, failed: 0 }];
       }
       return [];
     },
