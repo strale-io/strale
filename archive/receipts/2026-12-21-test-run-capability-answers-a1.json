@@ -1,0 +1,269 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f779b64119dfc1b2c0fc142a45cf1327d9e4d2fe"
+  },
+  "at": "2026-12-21T13:23:25.666Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/a1.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 17,
+    "numPassedTests": 17,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797859404869,
+    "success": true
+  },
+  "topic": "capability-answers-a1",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 17,
+    "numPassedTests": 17,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797859404869,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector scores the CVSS 3.1 vector, not the version number",
+            "status": "passed",
+            "title": "scores the CVSS 3.1 vector, not the version number",
+            "duration": 1.6256400000000326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector critical vector without database_specific is critical, not low",
+            "status": "passed",
+            "title": "critical vector without database_specific is critical, not low",
+            "duration": 0.32828100000000404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cve-lookup severity from CVSS vector"
+            ],
+            "fullName": "cve-lookup severity from CVSS vector unscorable vectors are unknown, never guessed",
+            "status": "passed",
+            "title": "unscorable vectors are unknown, never guessed",
+            "duration": 0.1531959999999799,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "insolvency-check 404 handling"
+            ],
+            "fullName": "insolvency-check 404 handling unknown company number is found:false, not 'no insolvency'",
+            "status": "passed",
+            "title": "unknown company number is found:false, not 'no insolvency'",
+            "duration": 1.454119999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "insolvency-check 404 handling"
+            ],
+            "fullName": "insolvency-check 404 handling existing company with no insolvency record is still a clean no-insolvency answer",
+            "status": "passed",
+            "title": "existing company with no insolvency record is still a clean no-insolvency answer",
+            "duration": 0.4888270000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fr-bodacc-lookup insolvency not capped by limit"
+            ],
+            "fullName": "fr-bodacc-lookup insolvency not capped by limit finds a collective procedure older than the newest `limit` records",
+            "status": "passed",
+            "title": "finds a collective procedure older than the newest `limit` records",
+            "duration": 1.0553639999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (commercial)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (commercial)",
+            "duration": 1.0276680000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (internal)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (internal)",
+            "duration": 0.14999099999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (saas)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (saas)",
+            "duration": 0.2671720000000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences unknown licence is not compatible (open-source)",
+            "status": "passed",
+            "title": "unknown licence is not compatible (open-source)",
+            "duration": 0.1999349999999822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check unknown licences"
+            ],
+            "fullName": "license-compatibility-check unknown licences uses the real SPDX id BUSL-1.1, and BlueOak is OSI approved",
+            "status": "passed",
+            "title": "uses the real SPDX id BUSL-1.1, and BlueOak is OSI approved",
+            "duration": 0.2432009999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup exact matching"
+            ],
+            "fullName": "data-protection-authority-lookup exact matching 'US' does not resolve to Austria",
+            "status": "passed",
+            "title": "'US' does not resolve to Austria",
+            "duration": 1.1737749999999778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup exact matching"
+            ],
+            "fullName": "data-protection-authority-lookup exact matching exact code and exact name still work",
+            "status": "passed",
+            "title": "exact code and exact name still work",
+            "duration": 0.16740699999996878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to Ireland (not Schengen) is not told visa-free via the Schengen list",
+            "status": "passed",
+            "title": "US citizen to Ireland (not Schengen) is not told visa-free via the Schengen list",
+            "duration": 0.4579390000000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to a non-Schengen, non-EU destination gets no waiver claim",
+            "status": "passed",
+            "title": "US citizen to a non-Schengen, non-EU destination gets no waiver claim",
+            "duration": 0.08766800000000785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "work-permit-requirements Schengen waiver scope"
+            ],
+            "fullName": "work-permit-requirements Schengen waiver scope US citizen to Germany still visa-free",
+            "status": "passed",
+            "title": "US citizen to Germany still visa-free",
+            "duration": 0.0590609999999856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "eu-ai-act-classify predictive policing"
+            ],
+            "fullName": "eu-ai-act-classify predictive policing is prohibited under Article 5(1)(d), not merely high-risk",
+            "status": "passed",
+            "title": "is prohibited under Article 5(1)(d), not merely high-risk",
+            "duration": 0.5897909999999911,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797859405384,
+        "endTime": 1797859405393.5898,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3b314bd5f6eaf493/apps/api/src/capabilities/capability-answers-a1.test.ts"
+      }
+    ]
+  }
+}
