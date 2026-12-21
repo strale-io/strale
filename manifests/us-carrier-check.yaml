@@ -130,7 +130,7 @@ output_schema:
       type:
         - boolean
         - "null"
-      description: "Holds an active motor-carrier operating authority and no out-of-service order is in force. Null when the data cannot say (private, exempt or intrastate-only carriers need no FMCSA authority), and in candidates mode."
+      description: "Holds an active for-hire motor-carrier operating authority and no out-of-service order is in force. Null when the data cannot say (private carriers, including holders of a private-carrier authority, and exempt or intrastate-only carriers need no for-hire authority), and in candidates mode."
     for_hire_authority:
       type:
         - string
@@ -246,11 +246,11 @@ output_field_reliability:
   query: guaranteed
   result_type: guaranteed
   reasons: guaranteed
-  operating_authorities: guaranteed
-  candidates: guaranteed
+  operating_authorities: common
+  candidates: common
   data_as_of: guaranteed
   attribution: guaranteed
-  exists: guaranteed
+  exists: common
   active: common
   may_haul: common
   for_hire_authority: common

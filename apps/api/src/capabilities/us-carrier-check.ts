@@ -10,7 +10,8 @@ import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../
  *
  * Authority: DEC-20261221-B (Petter, 2026-12-21: build at €0.05 after the free
  * test passed). Data rule DEC-20261023-A, preferred lane: official open
- * government data (federal records; the Motus datasets state CC0 1.0), read
+ * government data (the datasets' DCAT metadata says "Rights: public"; U.S.
+ * federal government work, 17 U.S.C. §105), read
  * per call through the keyless Socrata (SODA 2) API, with attribution.
  *
  * Four datasets, chosen in the 2026-12-21 free test:
@@ -205,6 +206,9 @@ function present(v: unknown): boolean {
 
 /** "USDOT 239039", "DOT#239039", 239039, "00239039" → "239039". */
 export function normalizeUsdot(raw: unknown): string {
+  if (typeof raw === "number" && raw < 0) {
+    throw new Error("'usdot_number' must be a USDOT number of up to 8 digits, such as 239039.");
+  }
   const text = typeof raw === "number" && Number.isFinite(raw) ? String(Math.trunc(raw)) : typeof raw === "string" ? raw : "";
   const cleaned = text.trim().toUpperCase().replace(/^(?:US\s*)?(?:DOT)?\s*(?:NO\.?|NUMBER)?\s*[#:\-]?\s*/, "").replace(/[\s,]/g, "");
   if (!/^\d{1,9}$/.test(cleaned)) {
@@ -315,13 +319,19 @@ const CENSUS_STATUS: Record<string, string> = { A: "active", I: "inactive", P: "
 const OPERATION: Record<string, string> = { A: "interstate", B: "intrastate_hazmat", C: "intrastate_non_hazmat" };
 const SAFETY_RATING: Record<string, string> = { S: "satisfactory", C: "conditional", U: "unsatisfactory" };
 
-export type AuthorityClass = "carrier" | "broker" | "freight_forwarder" | "other";
+export type AuthorityClass = "carrier" | "private_carrier" | "broker" | "freight_forwarder" | "other";
 
-/** Only a motor-carrier authority lets its holder haul; brokers and forwarders arrange transport. */
+/**
+ * Only a for-hire motor-carrier authority lets its holder haul for hire;
+ * brokers and forwarders arrange transport, and a private-carrier authority
+ * (e.g. "Mexico Domiciled Private Motor Carrier of Property") covers only the
+ * holder's own goods. "private" is checked before "motor carrier".
+ */
 export function authorityClass(type: string | null): AuthorityClass {
   const t = (type ?? "").toLowerCase();
   if (t.includes("broker")) return "broker";
   if (t.includes("freight forwarder")) return "freight_forwarder";
+  if (t.includes("private")) return "private_carrier";
   if (t.includes("motor carrier") || t.includes("emergency temporary authority")) return "carrier";
   return "other";
 }
@@ -479,7 +489,10 @@ export function decide(
   const active = census === null ? null : census.census_status === "active" && !oos;
 
   const activeCarrier = authorities.filter((a) => a.status === "Active" && a.authority_class === "carrier");
-  const activeOther = authorities.filter((a) => a.status === "Active" && a.authority_class !== "carrier");
+  const activeOther = authorities.filter(
+    (a) => a.status === "Active" && (a.authority_class === "broker" || a.authority_class === "freight_forwarder"),
+  );
+  const activePrivate = authorities.filter((a) => a.status === "Active" && a.authority_class === "private_carrier");
 
   let forHire: Verdict["for_hire_authority"];
   if (activeCarrier.length > 0) forHire = "active";
@@ -488,7 +501,11 @@ export function decide(
   else forHire = "none_on_file";
 
   if (activeCarrier.length > 0) {
-    reasons.push(`Active operating authority: ${[...activeCarrier, ...activeOther].map(describeAuthority).join("; ")}.`);
+    reasons.push(`Active operating authority: ${[...activeCarrier, ...activeOther, ...activePrivate].map(describeAuthority).join("; ")}.`);
+  } else if (activePrivate.length > 0) {
+    reasons.push(
+      `Its active authority is ${[...activePrivate, ...activeOther].map(describeAuthority).join("; ")}; a private-carrier authority covers hauling its own goods only, not hauling for hire.`,
+    );
   } else if (activeOther.length > 0) {
     reasons.push(
       `Its only active authority is ${activeOther.map(describeAuthority).join("; ")}, which allows arranging transport, not hauling.`,
@@ -506,11 +523,20 @@ export function decide(
   let mayHaul: boolean | null;
   if (oos) {
     mayHaul = false;
+    if (activeCarrier.length > 0) {
+      reasons.push(
+        "The out-of-service order and the authority data disagree: the order is in force while FMCSA's authority data still shows active authority, which can lag. Confirm with FMCSA before relying on either.",
+      );
+    }
   } else if (activeCarrier.length > 0) {
     mayHaul = true;
     if (census && census.census_status !== "active") {
       reasons.push("The census status and the authority status disagree; the census can lag a day or two.");
     }
+  } else if (activePrivate.length > 0) {
+    // A private carrier may haul its own goods; whether it may haul for hire
+    // is "no authority", which this data reports as for_hire_authority.
+    mayHaul = null;
   } else if (authorities.length > 0) {
     mayHaul = false;
   } else if (!census) {
@@ -668,6 +694,12 @@ async function byDocket(prefix: string, number: string) {
   // dockets; the census keeps the legacy numbers. Prefer Motus when it knows.
   const fromMotus = [...new Set(motusRows.map((r) => str(r.usdot_number)?.replace(/^0+/, "")).filter((v): v is string => !!v))];
   const fromCensus = [...new Set(censusRows.map((r) => str(r.dot_number)?.replace(/^0+/, "")).filter((v): v is string => !!v))];
+  // The census keeps legacy docket mappings only; when Motus knows nothing
+  // and one of its legs failed, the census alone is not an answer.
+  if (fromMotus.length === 0) {
+    const motusFailed = legs.slice(0, 2).find((l): l is PromiseRejectedResult => l.status === "rejected");
+    if (motusFailed) throw unavailableError(motusFailed.reason);
+  }
   const usdots = fromMotus.length > 0 ? fromMotus : fromCensus;
 
   if (usdots.length === 0) {

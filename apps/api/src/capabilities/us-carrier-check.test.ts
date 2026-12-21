@@ -268,6 +268,38 @@ describe("us-carrier-check verdicts", () => {
     expect(output.active).toBe(false);
   });
 
+  it("an order in force beside an active authority says the sources disagree", async () => {
+    serve({
+      [DATASETS.census]: { body: [FEDEX_CENSUS] },
+      [DATASETS.authority]: { body: FEDEX_AUTHORITY },
+      [DATASETS.outOfService]: { body: [{ dot_number: "239039", oos_date: "2025-05-02", oos_reason: "New Entrant Revoked" }] },
+    });
+    const { output } = await run({ usdot_number: "239039" });
+    expect(output.may_haul).toBe(false);
+    expect(output.reasons.join(" ")).toMatch(/order and the authority data disagree.*Confirm with FMCSA/);
+  });
+
+  it("a Mexico-domiciled private-carrier authority is not for-hire authority", async () => {
+    serve({
+      [DATASETS.census]: { body: [{ ...PRIVATE_CENSUS, status_code: "A" }] },
+      [DATASETS.authority]: {
+        body: [
+          {
+            docket_number: "MX123456",
+            usdot_number: "80321",
+            op_auth_type: "Mexico Domiciled Private Motor Carrier of Property (Except Household Goods)",
+            op_auth_status: "Active",
+          },
+        ],
+      },
+    });
+    const { output } = await run({ usdot_number: "80321" });
+    expect(output.for_hire_authority).toBe("none_active");
+    expect(output.may_haul).toBeNull();
+    expect(output.reasons.join(" ")).toMatch(/private-carrier authority covers hauling its own goods only/);
+    expect(output.reasons.join(" ")).not.toMatch(/None of its operating authority is active/);
+  });
+
   it("a rescinded order is history, not in force", async () => {
     serve({
       [DATASETS.census]: { body: [FEDEX_CENSUS] },
@@ -371,6 +403,37 @@ describe("us-carrier-check docket and name lookups", () => {
     await expect(run({ docket_number: "MC1" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 
+  it("a docket whose Motus leg failed is unavailable, even when the census maps it", async () => {
+    let authorityCalls = 0;
+    vi.stubGlobal("fetch", async (input: string) => {
+      calls.push(input);
+      const headers = { "content-type": "application/json", "last-modified": LAST_MODIFIED };
+      if (input.includes(DATASETS.authority)) {
+        authorityCalls += 1;
+        if (authorityCalls === 1) return new Response("unavailable", { status: 503, headers });
+        return new Response(JSON.stringify(FEDEX_AUTHORITY), { headers });
+      }
+      if (input.includes(DATASETS.census)) return new Response(JSON.stringify([FEDEX_CENSUS]), { headers });
+      return new Response("[]", { headers });
+    });
+    await expect(run({ docket_number: "MC121805" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("a docket held by several USDOT numbers returns candidates, not a verdict", async () => {
+    serve({
+      [DATASETS.authority]: {
+        body: [
+          { docket_number: "MC555", usdot_number: "111", legal_name: "ALPHA HAULING LLC", bus_state_code: "TX", op_auth_status: "Active" },
+          { docket_number: "MC555", usdot_number: "222", legal_name: "ALPHA HAULING INC", bus_state_code: "TX", op_auth_status: "Inactive" },
+        ],
+      },
+    });
+    const { output } = await run({ docket_number: "MC555" });
+    expect(output.result_type).toBe("candidates");
+    expect(output.may_haul).toBeNull();
+    expect(output.candidates.map((c: { usdot_number: string }) => c.usdot_number)).toEqual(["111", "222"]);
+  });
+
   it("a name search returns candidates, not a verdict", async () => {
     serve({
       [DATASETS.census]: {
@@ -434,6 +497,10 @@ describe("us-carrier-check input validation", () => {
     const outcome = outcomeFromError(err);
     expect(outcome.billable).toBe(false);
     expect(outcome.counts_against_capability).toBe(false);
+  });
+
+  it("refuses a negative USDOT number", () => {
+    expect(() => normalizeUsdot(-239039)).toThrow(/USDOT number/);
   });
 
   it("normalises common USDOT and docket spellings", () => {
@@ -533,7 +600,7 @@ describe("us-carrier-check upstream failures", () => {
 describe("us-carrier-check helpers", () => {
   it("classifies authority types", () => {
     expect(authorityClass("Motor Carrier of Property (Except Household Goods)")).toBe("carrier");
-    expect(authorityClass("Mexico Domiciled Private Motor Carrier of Property")).toBe("carrier");
+    expect(authorityClass("Mexico Domiciled Private Motor Carrier of Property (Except Household Goods)")).toBe("private_carrier");
     expect(authorityClass("Emergency Temporary Authority")).toBe("carrier");
     expect(authorityClass("Broker of Household Goods")).toBe("broker");
     expect(authorityClass("Freight Forwarder of Property")).toBe("freight_forwarder");
