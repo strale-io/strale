@@ -26,9 +26,10 @@ jobs:
     env:
       AUDIT_HMAC_SECRET: ci-placeholder-secret-at-least-32-chars-long-0123456789
       FRONTEND_URL: https://strale.io
-      # The cron runs without a strale-frontend checkout. Drift checks
-      # that point at frontend paths skip cleanly when the path is missing.
-      STRALE_FRONTEND_PATH: /tmp/__missing__
+      # STRALE_FRONTEND_PATH is deliberately unset: check-shape-contracts.mjs
+      # reads the site from apps/web in this checkout (DEC-20260902-A). It was
+      # pinned to a missing path, which made the shape check exit 1 every week
+      # and file a false drift issue.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

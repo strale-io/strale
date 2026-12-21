@@ -5,9 +5,12 @@ import { resolve } from "node:path";
 
 const dist = resolve(import.meta.dirname, "../dist");
 test("built free and paid tool pages carry their selection in desktop and mobile signup links", () => {
-  for (const slug of ["pdf-extract", "iban-validate"]) {
+  // A paid page links to signup from the header CTA as well as the desktop and
+  // mobile call panels; a free page's header CTA goes to the try-it form.
+  for (const [slug, links] of [["pdf-extract", 3], ["iban-validate", 2]] as const) {
     const html = readFileSync(resolve(dist, `tools/${slug}.html`), "utf8");
-    assert.equal(html.match(new RegExp(`href="/signup\\?tool=${slug}"`, "g"))?.length, 2);
+    assert.equal(html.match(new RegExp(`href="/signup\\?tool=${slug}"`, "g"))?.length, links);
+    assert.doesNotMatch(html, /href="\/signup"/, "every signup link keeps the tool selection");
     assert.match(html, /id="call-title"/);
   }
   const home = readFileSync(resolve(dist, "index.html"), "utf8");

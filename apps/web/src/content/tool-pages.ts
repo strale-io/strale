@@ -338,7 +338,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
   "sanctions-check": {
     title: "Sanctions Screening API — check person and company names",
     description: "Screen a person or company name with Strale’s sanctions API. Get potential matches and source lists as JSON, with guidance on reviewing the results.",
-    intro: "Screen a person or company name against Dilisense’s consolidated sanctions index. Strale returns potential matches, source lists and available identifying details as JSON so your app or AI agent can pass them on for review.",
+    intro: "Strale screens a person or company name against a consolidated sanctions index and returns potential matches, source lists and available identifying details as JSON, so your app or AI agent can pass them on for review. The index is supplied by Dilisense.",
     example: {
       input: { name: "Example Supplier Ltd", entity_type: "company" },
       output: { query: "Example Supplier Ltd", schema: "Company", is_sanctioned: false, match_count: 0, total_results: 0, matches: [] },

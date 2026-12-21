@@ -418,7 +418,7 @@ All capabilities and solutions available via x402 pay-per-use USDC payments on B
 - Countries: SE, NO, DK, FI, UK, DE, FR, NL, BE, AT, IE, ES, IT, CH, PL, PT, US, CA, AU, SG
 - Predecessors that overlap the KYB families: kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company. This file previously recorded them as deprecated with `isActive: false`; production contradicted that on 2026-08-14. Status is deliberately not restated here — read `is_active` / `x402_enabled` from the `solutions` table (per the drift-prevention rule below) before acting on them, and do not deactivate any of them on the strength of a line in this file.
 
-SQS scoring engine deleted per DEC-20260503-B (PR1 shipped 2026-05-05). The dual-profile model (QP + RP + 5×5 matrix), the `min_sqs` request parameter on POST /v1/do, the platform floor SQS gate, the floor-aware solution SQS rule, the public `/v1/quality/:slug` endpoint, and the automatic lifecycle transitions (probation→active, active→degraded, degraded→active, degraded→suspended) are all gone. Startup-migration block 0132 (H7d, 2026-10-29) dropped the residual schema columns (`qp_score`, `rp_score`, `matrix_sqs`, `matrix_sqs_raw`, `trend`, `guidance_*`) and the `sqs_daily_snapshot` table; block 0134 (H7, 2026-10-29) renamed `capability_health` to `source_health`, leaving a `capability_health` view for builds deployed before it; a later block drops the view. Test scheduling now filters on `test_suites.scheduled_testing_eligible = TRUE` (DEC-20260503-B), with `external_cost_cents = 0` as the underlying source of truth. A startup migration rewrites the flag on every boot: `SET scheduled_testing_eligible = (external_cost_cents = 0)`. Consequence: hand-editing `scheduled_testing_eligible` is silently reverted at the next deploy; `external_cost_cents` is the only durable knob even though it appears billing-only. Paid capabilities are not proactively tested; quality signals come from production observability, piggyback test suites, and any zero-cost auth-less probes the vendor permits. Circuit-breaker logic on `source_health` survives. Fixture and canary test modes survive.
+SQS scoring engine deleted per DEC-20260503-B (PR1 shipped 2026-05-05). The dual-profile model (QP + RP + 5×5 matrix), the `min_sqs` request parameter on POST /v1/do, the platform floor SQS gate, the floor-aware solution SQS rule, the public `/v1/quality/:slug` endpoint, and the automatic lifecycle transitions (probation→active, active→degraded, degraded→active, degraded→suspended) are all gone. Startup-migration block 0132 (H7d, 2026-10-29) dropped the residual schema columns (`qp_score`, `rp_score`, `matrix_sqs`, `matrix_sqs_raw`, `trend`, `guidance_*`) and the `sqs_daily_snapshot` table; block 0134 (H7, 2026-10-29) renamed `capability_health` to `source_health`, leaving a `capability_health` view for builds deployed before it; a later block drops the view. Test scheduling now filters on `test_suites.scheduled_testing_eligible = TRUE` (DEC-20260503-B), with `external_cost_cents = 0` as the underlying source of truth. Startup migrations rewrite the flag on every boot, in two parts: block 0069 sets it from the capability's `cost_class` (`free_unlimited`, `free_quota` and `paid_with_free_tier` are eligible) for every classified capability, and block 0066 sets it from `external_cost_cents = 0` only for capabilities with no `cost_class`. Consequence: hand-editing `scheduled_testing_eligible` is silently reverted at the next deploy; the durable knobs are `cost_class` for a classified capability and `external_cost_cents` for an unclassified one. Paid capabilities are not proactively tested; quality signals come from production observability, piggyback test suites, and any zero-cost auth-less probes the vendor permits. Circuit-breaker logic on `source_health` survives. Fixture and canary test modes survive.
 
 Free-tier: 11 capabilities as of 2026-08 (email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate, plus 6 crypto address validators: bitcoin/eth/solana/tron/dogecoin/xrp-address-validate) require no auth/signup. Canonical flag is `is_free_tier = true` in the capabilities table; `GET /v1/platform/facts` (`free_tier_slugs`) lists the ones currently servable (`getFreeTierSlugs`) — check there before quoting a count. Anonymous allowance per IP per calendar month (UTC), from `STATIC_FACTS.free_tier_monthly_limit` in `platform-facts.ts`, enforced with atomic DB counters in `free-tier-allowance.ts` plus an hourly anti-abuse guard. Authenticated users calling free-tier capabilities get normal rate limits and no wallet debit.
 
@@ -444,11 +444,11 @@ The `/onboard-capability` skill (`.claude/skills/onboard-capability/SKILL.md`) w
 
 3. **Create minimal manifest** at `manifests/{slug}.yaml`
    Required fields:
-   - `slug`, `name`, `description`, `category`, `price_cents`
+   - `slug`, `name`, `description`, `category`, `price_cents`, `input_schema`, `output_schema`, `maintenance_class`
    - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
    - `test_fixtures.health_check_input` — simple input that always works
    - `limitations` — at least 1 (every capability has limitations)
-   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them.**
+   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see the template below).**
 
 4. **Run the pipeline with --discover:**
    `cd apps/api && npx tsx scripts/onboard.ts --discover --manifest ../../manifests/{slug}.yaml`
@@ -508,6 +508,22 @@ data_source: "Example API"
 data_source_type: "api"  # api | scrape | computed | reference
 transparency_tag: "algorithmic"  # algorithmic | ai_generated | mixed
 freshness_category: "live-fetch"  # live-fetch | reference-data | computed
+
+# Required by the onboarding gates (apps/api/src/lib/onboarding-gates.ts):
+# input_schema and output_schema need type: object and properties, and
+# maintenance_class must be one of free-stable-api, commercial-stable-api,
+# pure-computation, scraping-stable-target, scraping-fragile-target,
+# requires-domain-expertise.
+input_schema:
+  type: object
+  required: [field_name]
+  properties:
+    field_name: { type: string, description: "What the input is" }
+output_schema:
+  type: object
+  properties:
+    output_field: { type: string }
+maintenance_class: "pure-computation"
 
 # Bucket C — GDPR Art. 22 classification (optional; default 'data_lookup').
 # Set to 'screening_signal' for capabilities that produce matches/findings
@@ -710,7 +726,7 @@ scheduler excludes them from all runs (test-runner.ts line 117). They are never 
 1. **Identify the deploy-pipeline dependency.** If the new code path depends on something other than its own module being imported and called from request-handler code, name the dependency: which deploy step has to fire? Which env var has to be read? Which startup hook has to invoke it?
 2. **Read the actual deploy mechanism.** Open the Dockerfile, the `CMD` line, `package.json` scripts, `index.ts` startup wiring, the relevant CI workflow, the cron config — whatever produces the dependency. Confirm the new code path is reached.
 3. **Confirm reach by file path, not by historical pattern.** "Migrations have always run" or "env vars are always loaded" is not verification. The verification is: this specific file is on the import graph from `index.ts` (or whichever entry point fires at deploy time), or this specific script is invoked by a specific line in the Dockerfile / package.json.
-4. **Post-deploy: query prod for the expected effect.** A clean log line proves the line was emitted. It does not prove the schema changed, the row was written, the env var was read, the cron fired. Query the actual artifact: `\d table` for a column add, `SELECT COUNT(*)` for a backfill, `GET /health/version` for a build SHA, etc.
+4. **Post-deploy: query prod for the expected effect.** A clean log line proves the line was emitted. It does not prove the schema changed, the row was written, the env var was read, the cron fired. Query the actual artifact: `\d table` for a column add, `SELECT COUNT(*)` for a backfill, `GET /health` (its `commit` field) for a build SHA, etc.
 
 **At session end, report:**
 - The deploy-pipeline dependency identified, and the file/line that proves the dependency is satisfied.

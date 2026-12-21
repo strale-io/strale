@@ -101,6 +101,17 @@ describe("API discovery messaging", () => {
     expect(welcome.discovery.skill).toBe("https://api.strale.io/SKILL.md");
   });
 
+  it("recommends the current TypeScript package, not the deprecated scoped one (2026-12-21)", async () => {
+    const { welcomeRoute } = await import("./welcome.js");
+    const json = await (await welcomeRoute.request("/")).json();
+    const md = await (await welcomeRoute.request("/", { headers: { Accept: "text/markdown" } })).text();
+    expect(json.sdks.typescript.package).toBe("straleio");
+    expect(json.sdks.typescript.install).toBe("npm install straleio");
+    expect(JSON.stringify(json)).not.toContain("petter_lindstrom");
+    expect(md).toContain("npm install straleio");
+    expect(md).not.toContain("petter_lindstrom");
+  });
+
   it("names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)", async () => {
     const { llmsTxtRoute } = await import("./llms-txt.js");
     const { mcpServerCardRoute } = await import("./mcp-server-card.js");

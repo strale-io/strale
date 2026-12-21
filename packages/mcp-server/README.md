@@ -43,10 +43,7 @@ No installation required. Connect directly to the hosted MCP server.
   "mcpServers": {
     "strale": {
       "type": "streamableHttp",
-      "url": "https://api.strale.io/mcp?src=npm-readme",
-      "headers": {
-        "Authorization": "Bearer sk_live_your_key_here"
-      }
+      "url": "https://api.strale.io/mcp?src=npm-readme"
     }
   }
 }
@@ -59,10 +56,7 @@ No installation required. Connect directly to the hosted MCP server.
   "mcpServers": {
     "strale": {
       "type": "streamableHttp",
-      "url": "https://api.strale.io/mcp?src=npm-readme",
-      "headers": {
-        "Authorization": "Bearer sk_live_your_key_here"
-      }
+      "url": "https://api.strale.io/mcp?src=npm-readme"
     }
   }
 }
@@ -72,14 +66,16 @@ No installation required. Connect directly to the hosted MCP server.
 
 ```
 URL:    https://api.strale.io/mcp?src=npm-readme
-Auth:   Authorization: Bearer sk_live_your_key_here
+Auth:   none for free-tier tools; optional `Authorization: Bearer <your sk_live_ key>` for paid tools
 ```
 
+> **Keys are optional.** The configs above send no key, which is what you want for free-tier tools. To run paid tools, add `"headers": { "Authorization": "Bearer <your sk_live_ key>" }` with a real key. Do not paste a made-up `sk_live_...` placeholder: a value with that prefix is checked as a real key and refused with "Invalid API key", even for free tools.
+>
 > **Note:** `strale_ping`, `strale_getting_started`, `strale_search`, `strale_methodology`, and `strale_trust_profile` work without an API key. `strale_execute` runs free-tier capabilities without one; paid capabilities and solutions need an API key (or an x402 payment), and `strale_balance` and `strale_execute_batch` require authentication.
 
 #### Option B: Local (stdio transport)
 
-Run the MCP server locally on your machine:
+Run the MCP server locally with `npx` (no key needed for free-tier tools; to run paid tools add `"env": { "STRALE_API_KEY": "<your sk_live_ key>" }` to the entry):
 
 **Claude Desktop / Claude Code:**
 
@@ -87,11 +83,8 @@ Run the MCP server locally on your machine:
 {
   "mcpServers": {
     "strale": {
-      "command": "node",
-      "args": ["/path/to/strale/packages/mcp-server/dist/server.js"],
-      "env": {
-        "STRALE_API_KEY": "sk_live_your_key_here"
-      }
+      "command": "npx",
+      "args": ["-y", "strale-mcp"]
     }
   }
 }
@@ -103,11 +96,8 @@ Run the MCP server locally on your machine:
 {
   "mcpServers": {
     "strale": {
-      "command": "node",
-      "args": ["/path/to/strale/packages/mcp-server/dist/server.js"],
-      "env": {
-        "STRALE_API_KEY": "sk_live_your_key_here"
-      }
+      "command": "npx",
+      "args": ["-y", "strale-mcp"]
     }
   }
 }
@@ -140,15 +130,15 @@ off is not offered.
 
 ### Highlighted: Pre-flight check for paid APIs
 
-Before your agent pays for any external API call, use `paid-api-preflight` to verify the endpoint is live, the SSL is valid, and the payment handshake (L402, x402, or MPP) is properly configured. Returns a simple proceed/caution/avoid recommendation. Costs €0.02.
+Before your agent pays for any external API call, use `paid-api-preflight` to verify the endpoint is live, the SSL is valid, and the payment handshake (L402, x402, or MPP) is properly configured. Returns a simple proceed/caution/avoid recommendation. Price: see the catalogue.
 
 ### Example capabilities
 
 | Tool | Description | Price |
 |------|-------------|-------|
-| `paid-api-preflight` | Verify any paid API endpoint before your agent spends money (L402, x402, MPP) | €0.02 |
-| `vat-validate` | Validate EU VAT number via VIES | €0.10 |
-| `swedish-company-data` | Extract Swedish company data | €0.05 |
+| `paid-api-preflight` | Verify any paid API endpoint before your agent spends money (L402, x402, MPP) | see catalogue |
+| `vat-validate` | Validate EU VAT number via VIES | see catalogue |
+| `swedish-company-data` | Extract Swedish company data | see catalogue |
 | `email-validate` | Verify email deliverability | Free |
 | `iban-validate` | Validate international bank account numbers | Free |
 
@@ -217,10 +207,10 @@ These use free capabilities — no API key needed (KYB/Invoice solutions require
 
 ```
 Agent: strale_search(query: "swedish company")
-→ Returns: swedish-company-data | €0.80 | Required: company_name (string)
+→ Returns: swedish-company-data | price shown in results | Required: company_name (string)
 
 Agent: strale_execute(slug: "swedish-company-data", inputs: { company_name: "Spotify AB" })
-→ Returns: { output: { org_number: "5568401925", ... }, price_cents: 80, latency_ms: 2340,
+→ Returns: { output: { org_number: "5568401925", ... }, price_cents: <catalogue price>, latency_ms: 2340,
              provenance: { source: "Bolagsverket Värdefulla datamängder API", fetched_at: "2026-08-30T12:00:00Z" } }
 ```
 

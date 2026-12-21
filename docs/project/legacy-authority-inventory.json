@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "a89d573675e8f5dedf93aafcb1349432d5ba5bb687d278ef8e120c862e66a907",
+      "sha256": "f547a648edcc36830942e746992e0faf27131849e24ee80f49a5f55594cb3218",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
