@@ -2625,3 +2625,69 @@ vendors:
         note: "Customer Agreement §6.4(c) bars resale of the Services; use by End Users is contemplated (§2.5), not expressly granted."
     authorization:
       status: unknown
+  - id: osm-nominatim
+    name: OpenStreetMap Nominatim (public OSMF instance)
+    aliases: []
+    lifecycle:
+      - state: active
+        date: 2026-12-21
+        decision: unknown
+        reason: "Serves address-geocode and address-validate through nominatim.openstreetmap.org, keyless, since before this register. Its usage policy forbids reselling geocoding results, and Strale sells these calls; Petter approved moving both tools to Geoapify on 2026-12-21. Stays active only until GEOAPIFY_API_KEY is set (DQ-49), then the Nominatim path is removed."
+    reevaluation_triggers:
+      - kind: other
+        condition: GEOAPIFY_API_KEY is set in Railway and a live call is verified on Geoapify; then this vendor moves to retired and the Nominatim path is deleted.
+        source: docs/company/DECISION-QUEUE.md
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-21
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: prohibited
+        note: "OSMF Nominatim usage policy lists 'Reselling of geocoding results' and 'API resellers' as unacceptable uses."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-21
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: prohibited
+        note: Reselling results from the public instance is forbidden by its usage policy.
+    authorization:
+      status: unknown
+  - id: geoapify
+    name: Geoapify
+    aliases: []
+    lifecycle:
+      - state: evaluating
+        date: 2026-12-21
+        decision: unknown
+        reason: "Replacement for the public Nominatim instance behind address-geocode and address-validate, approved by Petter on 2026-12-21. Operator KEPTAGO LTD, Paphos, Cyprus. Code is merged dark: it runs only once Petter sets GEOAPIFY_API_KEY in Railway, after Geoapify confirms per-call resale in writing (DQ-49)."
+    reevaluation_triggers:
+      - kind: licensing
+        condition: Geoapify answers the resale question (OUTBOX geoapify-resale-confirmation); a no, or a paid-plan-only yes, goes back to Petter before the key is set.
+        source: docs/company/DECISION-QUEUE.md
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-21
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Free plan permits commercial use; OpenStreetMap attribution always, Geoapify attribution on the free plan. The licence is 'non-exclusive, non-transferable, non-sublicensable'; per-call resale is not addressed."
+      pricing:
+        status: verified
+        verified_at: 2026-12-21
+        verified_by: build-agent
+        evidence: config/env-manifest.yaml
+        outcome: permitted
+        note: Free plan, 3,000 credits a day and up to 5 requests a second (pricing page, 2026-12-21).
+      licensing:
+        status: unknown
+      redistribution:
+        status: unknown
+    authorization:
+      status: unknown

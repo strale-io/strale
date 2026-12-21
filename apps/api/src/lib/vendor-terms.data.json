@@ -502,5 +502,46 @@
         "Strale's use changes beyond per-request lookups (for example bulk export)"
       ]
     }
+  },
+  {
+    "vendor": "OpenStreetMap Nominatim (public OSMF instance)",
+    "hosts": [
+      "nominatim.openstreetmap.org"
+    ],
+    "capabilities": [
+      "address-geocode",
+      "address-validate"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://operations.osmfoundation.org/policies/nominatim/",
+    "accessed": "2026-12-21",
+    "how_read": "The usage policy clause was quoted in the 2026-12-21 founder-approved brief that ordered the move to Geoapify. A fetch of the policy page from this session on 2026-12-21 answered HTTP 503, so the quote was not re-read here; re-read it when the Nominatim path is removed.",
+    "findings": [
+      "OSMF Nominatim usage policy, as quoted in the brief: unacceptable uses include 'Reselling of geocoding results' and 'API resellers'. Strale sells address-geocode (EUR 0.02) and address-validate (EUR 0.03) per call, about 630 paid calls a week, so this use is on the wrong side of the policy.",
+      "Petter approved moving both tools to Geoapify on 2026-12-21. The Nominatim path stays only until GEOAPIFY_API_KEY is set in Railway (DQ-49), because removing it before then would take both tools off sale; it is then deleted and nominatim.openstreetmap.org joins PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (switch to Geoapify approved by Petter 2026-12-21; takes effect when GEOAPIFY_API_KEY is set)"
+  },
+  {
+    "vendor": "Geoapify",
+    "hosts": [
+      "api.geoapify.com"
+    ],
+    "capabilities": [
+      "address-geocode",
+      "address-validate"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.geoapify.com/terms-and-conditions/",
+    "accessed": "2026-12-21",
+    "how_read": "Read the Terms and Conditions page and the Pricing page (https://www.geoapify.com/pricing/) on 2026-12-21 through a page-to-text fetch; the quotes below are from those pages.",
+    "findings": [
+      "Operator: 'KEPTAGO LTD', 'registered at N. Nikolaidi & T. Kolokotroni, 8011 Paphos, Cyprus'.",
+      "Pricing FAQ: 'You can use the Free plan for commercial websites, apps, and business projects, including in production', provided you 'provide the required Geoapify and data-source attribution'. Free plan: '3,000 credits / day', 'Up to 5 requests/second'.",
+      "Terms: 'When using the Services, you must always provide' OpenStreetMap attribution; 'Geoapify attribution is mandatory when using Free subscription plan.' Both tools return them in an attribution field on every Geoapify answer.",
+      "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Hence unverified: written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation), and the key is not set until the reply."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (open, your_call); resale confirmation drafted as docs/company/OUTBOX.yaml geoapify-resale-confirmation"
   }
 ]

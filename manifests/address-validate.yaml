@@ -39,7 +39,9 @@ output_schema:
       type: number
     match_type:
       type: string
-data_source: OpenStreetMap Nominatim
+    attribution:
+      type: string
+data_source: "Geoapify (OpenStreetMap and open address data); the public Nominatim instance until the switch"
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -77,13 +79,14 @@ output_field_reliability:
   longitude: guaranteed
   match_type: common
   input_address: guaranteed
+  attribution: common
 limitations:
   - title: Rate limited to 1 request per second
-    text: About one lookup per second, shared by address-validate and address-geocode. Concurrent calls are queued and sent about 1.1 seconds apart; a call that would wait more than 8 seconds is refused at once with a retry time and is not charged. Send bulk lookups one at a time.
+    text: Until these tools switch to Geoapify, lookups go to the public Nominatim instance at about one per second, shared by address-validate and address-geocode. Concurrent calls are queued and sent about 1.1 seconds apart; a call that would wait more than 8 seconds is refused at once with a retry time and is not charged. Send bulk lookups one at a time.
     category: dependency
     severity: info
   - title: Address matching is approximate
-    text: Nominatim uses best-match geocoding — results may not always reflect the exact address
+    text: Matching is best-match geocoding — results may not always reflect the exact address
     category: accuracy
     severity: info
 

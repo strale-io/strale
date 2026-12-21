@@ -1,0 +1,254 @@
+/**
+ * address-geocode and address-validate on Geoapify (DQ-49).
+ *
+ * The public Nominatim instance's usage policy forbids reselling its results,
+ * so both tools move to Geoapify once GEOAPIFY_API_KEY is set. Until then they
+ * must behave exactly as before. No network: fetch is a stub that answers with
+ * recorded-shape Geoapify bodies (format=json, as documented at
+ * https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { getDirectExecutor } from "./index.js";
+import "./address-validate.js";
+import { clearGeocodeCacheForTest } from "./address-geocode.js";
+import { resetNominatimThrottleForTest } from "./address-validate.js";
+import { GEOAPIFY_ATTRIBUTION } from "./lib/geoapify.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
+
+const TEST_KEY = "test-geoapify-key";
+
+/** A Geoapify result for the manifest's known_answer input, trimmed to the fields Geoapify returns for it. */
+const EIFFEL = {
+  datasource: { sourcename: "openstreetmap", attribution: "© OpenStreetMap contributors", license: "Open Database License" },
+  name: "Eiffel Tower",
+  country: "France",
+  country_code: "fr",
+  state: "Ile-de-France",
+  city: "Paris",
+  postcode: "75007",
+  street: "Avenue Gustave Eiffel",
+  housenumber: "5",
+  lon: 2.2944813,
+  lat: 48.8582603,
+  formatted: "Eiffel Tower, 5 Avenue Gustave Eiffel, 75007 Paris, France",
+  result_type: "amenity",
+  rank: { importance: 0.73, popularity: 9.99, confidence: 1, confidence_city_level: 1, match_type: "full_match" },
+  place_id: "51abc",
+  bbox: { lon1: 2.2933084, lat1: 48.8574753, lon2: 2.2956897, lat2: 48.8590465 },
+};
+
+const DOWNING = {
+  country: "United Kingdom",
+  country_code: "gb",
+  state: "England",
+  city: "London",
+  postcode: "SW1A 2AA",
+  street: "Downing Street",
+  housenumber: "10",
+  lon: -0.1276965,
+  lat: 51.5034878,
+  formatted: "10 Downing Street, London, SW1A 2AA, United Kingdom",
+  result_type: "building",
+  rank: { importance: 0.55, popularity: 9.4, confidence: 0.95, confidence_street_level: 1, match_type: "full_match" },
+};
+
+const NOMINATIM_HIT = [{
+  lat: "51.5034878", lon: "-0.1276965", display_name: "10 Downing Street, London", type: "house", importance: 0.55,
+  boundingbox: ["51.50", "51.51", "-0.13", "-0.12"],
+  address: { road: "Downing Street", house_number: "10", city: "London", postcode: "SW1A 2AA", country: "United Kingdom", country_code: "gb" },
+}];
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+const fetchMock = vi.fn();
+const geocode = (input: Record<string, unknown>) => getDirectExecutor("address-geocode")!(input);
+const validate = (input: Record<string, unknown>) => getDirectExecutor("address-validate")!(input);
+const requested = () => fetchMock.mock.calls.map((c) => new URL(String(c[0])));
+
+async function failure(p: Promise<unknown>): Promise<Error & { retryable?: boolean }> {
+  return p.then(
+    (r) => { throw new Error(`expected a throw, got a billable answer: ${JSON.stringify(r)}`); },
+    (e: unknown) => e as Error & { retryable?: boolean },
+  );
+}
+
+const saved = process.env.GEOAPIFY_API_KEY;
+beforeEach(() => {
+  clearGeocodeCacheForTest();
+  resetNominatimThrottleForTest();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+  process.env.GEOAPIFY_API_KEY = TEST_KEY;
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  if (saved === undefined) delete process.env.GEOAPIFY_API_KEY;
+  else process.env.GEOAPIFY_API_KEY = saved;
+});
+
+describe("with GEOAPIFY_API_KEY set", () => {
+  it("address-geocode calls Geoapify once and maps onto the existing output shape", async () => {
+    fetchMock.mockResolvedValue(json({ results: [EIFFEL], query: { text: "Eiffel Tower, Paris" } }));
+    const r = await geocode({ address: "Eiffel Tower, Paris" });
+
+    const [url] = requested();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(`${url.origin}${url.pathname}`).toBe("https://api.geoapify.com/v1/geocode/search");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ text: "Eiffel Tower, Paris", format: "json", limit: "1", apiKey: TEST_KEY });
+    expect((fetchMock.mock.calls[0][1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
+
+    expect(r.output).toEqual({
+      latitude: 48.8582603,
+      longitude: 2.2944813,
+      display_name: "Eiffel Tower, 5 Avenue Gustave Eiffel, 75007 Paris, France",
+      bounding_box: { south: 48.8574753, north: 48.8590465, west: 2.2933084, east: 2.2956897 },
+      place_type: "amenity",
+      importance_score: 0.73,
+      found: true,
+      confidence: 1,
+      attribution: GEOAPIFY_ATTRIBUTION,
+      input_address: "Eiffel Tower, Paris",
+    });
+    expect(r.provenance).toMatchObject({ source: "geoapify" });
+  });
+
+  it("address-geocode flags a coarser Geoapify match as relaxed, and answers found:false on no results", async () => {
+    fetchMock.mockResolvedValueOnce(json({ results: [{ ...EIFFEL, result_type: "street", rank: { confidence: 0.6, match_type: "match_by_street" } }] }));
+    const relaxed = await geocode({ address: "Flat 4, Avenue Gustave Eiffel 5, Paris" });
+    expect(relaxed.output).toMatchObject({ found: true, match_relaxed: true, confidence: 0.6 });
+
+    fetchMock.mockResolvedValueOnce(json({ results: [] }));
+    const none = await geocode({ address: "Nowhere at all" });
+    expect(none.output).toEqual({
+      latitude: null, longitude: null, display_name: null, bounding_box: null, place_type: null,
+      importance_score: null, input_address: "Nowhere at all", found: false, attribution: GEOAPIFY_ATTRIBUTION,
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("address-validate maps Geoapify onto the existing output shape, with rank.confidence and the country filter", async () => {
+    fetchMock.mockResolvedValue(json({ results: [DOWNING] }));
+    const r = await validate({ address: "10 Downing Street, London, UK", country_code: "GB" });
+
+    const [url] = requested();
+    expect(url.hostname).toBe("api.geoapify.com");
+    expect(url.searchParams.get("filter")).toBe("countrycode:gb");
+    expect(url.searchParams.get("text")).toBe("10 Downing Street, London, UK");
+    expect(r.output).toEqual({
+      valid: true,
+      confidence: 0.95,
+      formatted_address: "10 Downing Street, London, SW1A 2AA, United Kingdom",
+      components: {
+        street: "Downing Street",
+        house_number: "10",
+        city: "London",
+        state: "England",
+        postal_code: "SW1A 2AA",
+        country: "United Kingdom",
+        country_code: "GB",
+      },
+      latitude: 51.5034878,
+      longitude: -0.1276965,
+      match_type: "exact",
+      input_address: "10 Downing Street, London, UK",
+      attribution: GEOAPIFY_ATTRIBUTION,
+    });
+    expect(r.provenance).toMatchObject({ source: "geoapify" });
+  });
+
+  it("both tools carry Geoapify's and OpenStreetMap's attribution", async () => {
+    expect(GEOAPIFY_ATTRIBUTION).toContain("Powered by Geoapify (https://www.geoapify.com/)");
+    expect(GEOAPIFY_ATTRIBUTION).toContain("© OpenStreetMap contributors");
+    fetchMock.mockImplementation(async () => json({ results: [DOWNING] }));
+    expect((await geocode({ address: "10 Downing Street" })).output).toMatchObject({ attribution: GEOAPIFY_ATTRIBUTION });
+    expect((await validate({ address: "10 Downing Street" })).output).toMatchObject({ attribution: GEOAPIFY_ATTRIBUTION });
+  });
+
+  it.each([401, 403])("HTTP %i (bad or exhausted key) is an unbilled upstream failure, not retried, and leaks no key", async (code) => {
+    for (const run of [geocode, validate]) {
+      fetchMock.mockResolvedValueOnce(json({ statusCode: code, error: "Unauthorized" }, code));
+      const err = await failure(run({ address: "10 Downing Street, London" }));
+      expect(err.name).toBe("UpstreamUnavailableError");
+      expect(err.retryable).toBe(false);
+      expect(err.message).not.toContain(TEST_KEY);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    }
+  });
+
+  it("HTTP 429 is an unbilled, retryable upstream failure", async () => {
+    for (const run of [geocode, validate]) {
+      fetchMock.mockResolvedValueOnce(json({ statusCode: 429, message: "Too Many Requests" }, 429));
+      const err = await failure(run({ address: "10 Downing Street, London" }));
+      expect(err.name).toBe("UpstreamUnavailableError");
+      expect(err.retryable).toBe(true);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, failure_class: "provider_unavailable" });
+    }
+  });
+
+  it("a body without results, or a match without coordinates, is an upstream failure, not found:false", async () => {
+    fetchMock.mockResolvedValueOnce(json({ features: [] }));
+    expect((await failure(geocode({ address: "10 Downing Street" }))).name).toBe("UpstreamUnavailableError");
+    fetchMock.mockResolvedValueOnce(json({ results: [{ formatted: "x" }] }));
+    expect((await failure(validate({ address: "10 Downing Street" }))).name).toBe("UpstreamUnavailableError");
+  });
+
+  it.each([
+    ["address-geocode", {}],
+    ["address-geocode", { address: "a" }],
+    ["address-validate", {}],
+    ["address-validate", { address: "   " }],
+    ["address-validate", { address: "x" }],
+    ["address-validate", { address: "10 Downing Street", country_code: "United Kingdom" }],
+  ])("%s refuses %j before any fetch", async (slug, input) => {
+    const err = await failure(getDirectExecutor(slug)!(input));
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("with GEOAPIFY_API_KEY unset", () => {
+  beforeEach(() => { delete process.env.GEOAPIFY_API_KEY; });
+
+  it("address-geocode stays on Nominatim with the same output as before", async () => {
+    fetchMock.mockResolvedValue(json(NOMINATIM_HIT));
+    const r = await geocode({ address: "10 Downing Street, London" });
+    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
+    expect(r.output).toEqual({
+      latitude: 51.5034878,
+      longitude: -0.1276965,
+      display_name: "10 Downing Street, London",
+      bounding_box: { south: 51.5, north: 51.51, west: -0.13, east: -0.12 },
+      place_type: "house",
+      importance_score: 0.55,
+      found: true,
+      input_address: "10 Downing Street, London",
+    });
+    expect(r.provenance).toMatchObject({ source: "openstreetmap-nominatim" });
+  });
+
+  it("address-validate stays on Nominatim with the same output as before", async () => {
+    fetchMock.mockResolvedValue(json(NOMINATIM_HIT));
+    const r = await validate({ address: "10 Downing Street, London" });
+    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
+    expect(r.output).toEqual({
+      valid: true,
+      confidence: 0.66,
+      formatted_address: "10 Downing Street, London",
+      components: {
+        street: "Downing Street", house_number: "10", city: "London", state: null,
+        postal_code: "SW1A 2AA", country: "United Kingdom", country_code: "GB",
+      },
+      latitude: 51.5034878,
+      longitude: -0.1276965,
+      match_type: "exact",
+      input_address: "10 Downing Street, London",
+    });
+    expect(r.provenance).toMatchObject({ source: "openstreetmap-nominatim" });
+  });
+
+  it("a one-letter address still reaches Nominatim as before (the Geoapify length rule applies only on Geoapify)", async () => {
+    fetchMock.mockResolvedValue(json([]));
+    await geocode({ address: "a" });
+    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
+  });
+});
