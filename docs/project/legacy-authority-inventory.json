@@ -281,6 +281,7 @@
         "apps/api/scripts/migration-ledger.test.mjs",
         "apps/api/scripts/pii-identifier-allowlist.txt",
         "apps/api/src/jobs/revenue-heartbeat.ts",
+        "apps/api/src/lib/ai-spend-breaker.ts",
         "apps/api/src/lib/ceo-brief-lint.ts",
         "apps/api/src/lib/discovery-source.ts",
         "apps/api/src/lib/models.ts",
@@ -370,7 +371,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "0d237a9cb16963c3ec6af493fca5c2c0f3fbe920dca8ef0dd21191db475a2e16",
+      "sha256": "1a5bab49205d46dccd3a51ff865a3f59a0a9aa03efba928f706a5fe419ff931d",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",

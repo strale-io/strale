@@ -131,4 +131,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0160_publishScreeningSchemas: { policy: "once", reason: "publishes the sanctions-check and pep-check input and output schemas of #1140, guarded by IS DISTINCT FROM; a re-run must not undo a later edit" },
   runMigration0161_dropCompanyNamePepSteps: { policy: "once", reason: "deletes the six company-name pep-check steps matched on exact input map and rewrites copy guarded on the exact old description; a re-run must not undo a later re-addition or edit" },
   runMigration0162_kybOfficerPepScreen: { policy: "every_boot", reason: "lists officer-pep-screen once (ledgered, so a later quarantine is never undone) and returns normally with the officer bundles deferred while it cannot run; every write is guarded on the old copy it rewrites in the same run, so a re-run cannot re-add a step removed on purpose, and an interrupted run is finished by the next boot" },
+  runMigration0166_aiSpendDaily: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
 };

@@ -152,6 +152,7 @@ import { runMigration0159_correctPepCheckAccuracyLimitation } from "../startup-m
 import { runMigration0160_publishScreeningSchemas } from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 import { runMigration0161_dropCompanyNamePepSteps } from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
 import { runMigration0162_kybOfficerPepScreen } from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
+import { runMigration0166_aiSpendDaily } from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 
@@ -264,6 +265,7 @@ export * from "../startup-migrations/blocks/0159-correct-pep-check-accuracy-limi
 export * from "../startup-migrations/blocks/0160-publish-screening-schemas.js";
 export * from "../startup-migrations/blocks/0161-drop-company-name-pep-steps.js";
 export * from "../startup-migrations/blocks/0162-kyb-officer-pep-screen.js";
+export * from "../startup-migrations/blocks/0166-ai-spend-daily.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -378,6 +380,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0160_publishScreeningSchemas,
   runMigration0161_dropCompanyNamePepSteps,
   runMigration0162_kybOfficerPepScreen,
+  runMigration0166_aiSpendDaily,
 ];
 
 /**

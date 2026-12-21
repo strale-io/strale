@@ -1024,6 +1024,15 @@
   set_in:
     - none
   cost_note: "In-memory per-process counter; resets on restart and multiplies across replicas. Requests beyond this cap use keyword search."
+- name: AI_DAILY_SPEND_CAP_CENTS
+  purpose: Daily cap, in euro cents, on the estimated cost of all Anthropic requests; above it AI tools refuse unbilled until the UTC day rolls over. Defaults to 500 (about EUR 35 a week, inside the EUR 50 a week envelope).
+  provider: internal
+  holder: local-only
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  cost_note: "Optional override of the built-in default. Raising it is a spend decision for Petter. Zero or an invalid value falls back to the default. Counted in the ai_spend_daily table, shared across replicas."
 - name: SERPER_API_KEY
   purpose: Serper.dev (Google Search API) key — google-search capability, and the fallback path for adverse-media-check when Dilisense doesn't cover a query.
   provider: Serper.dev

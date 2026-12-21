@@ -182,6 +182,17 @@ export const autoTopupSettings = pgTable("auto_topup_settings", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+// ─── ai_spend_daily ─────────────────────────────────────────────────────────
+// One row per UTC day: the estimated euro-cent cost of every Anthropic request
+// Strale made that day. Read before, and added to after, each request by the
+// daily AI spend breaker (lib/ai-spend-breaker.ts). Created by startup-migration
+// block 0166.
+export const aiSpendDaily = pgTable("ai_spend_daily", {
+  day: date("day").primaryKey(),
+  costCents: decimal("cost_cents", { precision: 14, scale: 4 }).notNull().default("0"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // ─── wallet_transactions ────────────────────────────────────────────────────
 // ─── WP11: trial entitlement ledger ─────────────────────────────────────────
 //

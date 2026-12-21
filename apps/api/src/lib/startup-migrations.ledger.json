@@ -1387,6 +1387,14 @@
         "startup_migration_ledger.rows_affected"
       ],
       "sha256": "8cf3fb4022a234e29e8c819949eb576c6a2e3d1f5380c21b7234328ee7994f27"
+    },
+    {
+      "id": "M106",
+      "function": "runMigration0166_aiSpendDaily",
+      "title": "Ai Spend Daily",
+      "added": "2026-12-21",
+      "columns_written": [],
+      "sha256": "c9bf7d8ce8fd512ec4462a330f4319e58b0a345560b76bc4018ff5bd7947080e"
     }
   ],
   "known_overlaps": [
