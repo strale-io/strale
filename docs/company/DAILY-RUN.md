@@ -74,10 +74,10 @@ list below is the minimum the run must be able to answer.
 **A2. Inbox (DEC-20261027-A).** Search petter@strale.io, including Junk Email, for replies to every `awaiting_reply` row in `docs/company/OUTBOX.yaml`, and sweep both folders for new mail about Strale's tools, sources, vendors, registries, accounts or listings. Ignore marketing and resellers.
 - Record each reply on its row.
 - Act on it if the action is within delegated authority; otherwise raise it.
-- Send one follow-up when a row's `follow_up_by` has passed, then set the next date. After two unanswered follow-ups, put it to Petter.
+- Draft one follow-up when a row's `follow_up_by` has passed, then set the next date. After two unanswered follow-ups, put it to Petter.
 - Close finished rows.
 
-Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261027-C this step runs only in the one Strale inbox routine, the only session with the Microsoft 365 connector switched on; until that routine exists and a probe confirms no other session sees the connector, the local "Strale checkin morning" session on the PC runs it. It sends any rows other sessions left as `draft`. Any other run skips A2 in one line and carries on.
+Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261221-A this step runs in any session whose account has the Microsoft 365 connector: it reads, and it writes drafts into Petter's Outlook (replies and follow-ups) with an OUTBOX row; it never sends, and Petter sends from the drafts. It confirms rows Petter has sent from Sent Items. A run without the connector skips A2 in one line and carries on.
 
 **B. Overnight health.** First run the Vendor Control Tower report
 (`cd apps/api && npm run vendor:status`, production read-only). Treat every
