@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 59 (57 topics with a current answer, 1 historical).
+Total files: 60 (58 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -19,6 +19,7 @@ Total files: 59 (57 topics with a current answer, 1 historical).
 | --- | --- | --- | --- | --- |
 | agent-verticals-screen | [2026-12-21-agent-verticals-screen.md](2026-12-21-agent-verticals-screen.md) | Outside online shopping, which sectors show AI agents acting or paying for someone now, which of them need facts Strale can lawfully supply per call or as a paid monitor, and which three or four deserve a deep dive? | 2026-12-21 | 0 |
 | agentic-commerce-buyer-agent | [2026-12-21-agentic-commerce-buyer-agent.md](2026-12-21-agentic-commerce-buyer-agent.md) | When an AI agent shops for someone, what must it check before paying, and which of those checks would it pay a Strale tool for per call? | 2026-12-21 | 0 |
+| agentic-commerce-market | [2026-12-21-agentic-commerce-market.md](2026-12-21-agentic-commerce-market.md) | How big and how real is agentic retail commerce in December 2026, who are the players and who already sells tools into it, and where is there room for a small per-call tool library like Strale? | 2026-12-21 | 0 |
 | agentic-commerce-merchant | [2026-12-21-agentic-commerce-merchant.md](2026-12-21-agentic-commerce-merchant.md) | What must an online shop do to be found, understood and bought from by AI shopping agents, who sells help with that today, and which of those jobs could Strale sell per call or as a per-run monitor? | 2026-12-21 | 0 |
 | agentic-commerce-rules | [2026-12-21-agentic-commerce-rules.md](2026-12-21-agentic-commerce-rules.md) | Which new and coming legal requirements on online sellers (EU, Sweden, US, UK) are touched by AI agents shopping, and which can be turned into a check a tool can run from outside? | 2026-12-21 | 0 |
 | agentic-commerce-standards | [2026-12-21-agentic-commerce-standards.md](2026-12-21-agentic-commerce-standards.md) | What do the emerging agent-shopping standards require of merchants and agents, and which of those requirements could a Strale tool check, supply or translate? | 2026-12-21 | 0 |
