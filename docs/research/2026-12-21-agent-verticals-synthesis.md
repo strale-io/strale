@@ -30,89 +30,78 @@ Track T3 of `docs/programs/agent-verticals/`, merged with track T2 of
 
 ## For Petter
 
-**What to build next, in order:**
+**What to do next, in order:**
 
-1. **Make the supplier tools easier to find.** Strale already sells supplier
-   onboarding (€1.50) and invoice checks (€2.50), but an agent searching
-   "verify supplier before payment" may not find them. Fixing the search
-   costs no build and no money. I can do it.
-2. **US carrier check.** A freight broker's agent types a trucking company's
-   number and gets back from the US government register whether it exists,
-   is active and is allowed to haul. A US rule from January and a Supreme
-   Court case from May make brokers want proof that they checked. €0.05 a
-   call, then a weekly re-check. Small build. I need to read the
-   government's terms of use first.
-3. **Weekly supplier re-check.** An accounts-payable agent hands over a
-   supplier list, and Strale re-checks VAT number, company status,
-   insolvency and sanctions each week, reporting only what changed. This is
-   the same per-run, capped billing you approved on 20 December, applied to
-   company data. €0.30–€0.75 per supplier per run.
-4. **"Who really runs this shop?"** A shopping agent gives a web address;
-   Strale finds the legal company behind it in the official register and
-   checks its VAT number and how old the domain is. Nobody we found answers
-   this from official registers. €0.15–€0.50.
-5. **Tender winner check.** €0.50: is the company that won a public contract
-   real, solvent and not sanctioned?
-6. **MCP server change monitor.** A few cents a run: tells a team when a tool
+1. **Make the supplier checks easier to find.** Strale already sells
+   supplier and invoice checks per country, but an agent searching "verify
+   supplier before payment" may not find them. No build, no cost; I can do it.
+2. **US carrier check.** A freight broker's agent enters a trucking company's
+   number and gets back, from the US government register, whether it exists,
+   is active and may haul. A January rule and a May Supreme Court case make
+   brokers want proof they checked. €0.05 a call. First I must read the
+   government's terms of use.
+3. **Weekly supplier re-check.** Strale re-checks each supplier's VAT number,
+   company status and insolvency every week and reports only changes. About
+   €0.30–€0.75 per supplier per run, with a spending cap.
+4. **"Who really runs this shop?"** From a web address, find the legal company
+   in the official register and check its VAT number and domain age. Nobody
+   we found does this from official registers. €0.15–€0.50.
+5. **MCP server change monitor.** A few cents a run: tells a team when a tool
    server they approved changes.
-7. **Delivered-cost estimate** for the new EU €3 parcel duty and €2 handling fee.
-8. **Product feed check** for shops selling through AI assistants.
+6. **Tender winner check.** About €0.50: is the company that won a public
+   contract real and solvent?
+7. **Product feed check** for shops selling through AI assistants.
 
-**Honest caveat:** no one has yet shown us an agent paying for any of these.
-Agent shopping made under 1% of Black Friday orders. Each item has a test
-that costs nothing, so we learn before we build.
+There are seven, not eight. Three ideas tied for eighth place and each has a
+blocker, so none is listed.
 
-**How it fits your 20 December order:** fixing failed paid calls and the
-web-tool monitors still come first. Items 6 and 8 are web tools and fit
-that order. Items 2 to 5 are company data, which that decision said waits
-for a buyer.
+**Honest caveat:** no one has shown us an agent paying for any of these yet.
+Agent shopping made under 1% of Black Friday orders. Each item has a free
+test, so we learn before we build.
 
 **Needs your decision:**
 
-- **Build company-data items 2 to 5 before a buyer appears?** Your 20
-  December decision says company data waits for a buyer. My recommendation:
-  keep that order, run their free tests now, and allow only the US carrier
-  check (a small build at €0.05) once its test passes.
-- **Prices above €1**, each above the current band (founder decision): the
-  full-site agent-readiness audit (€1.50–€3.00); a readiness monitor (€10–€25
-  a month); a shop compliance monitor (about €19 per shop a month); the
-  merchant trust bundle (€1.50–€2.50); the top of the agent operator check
-  (€1.50); the bidder exclusion screen (€0.80–€1.50). None is on the
-  shortlist; these are only for if you want them.
-- **Sites to block:** amazon.com (still suing an AI shopping agent),
-  Ticketmaster and equasis.org. Only you can add them to the blocklist.
-- **Accounts in your name**, only if we want more than the free data: an
-  HMRC developer account (UK EORI checks), a Login.gov key for the US
-  carrier API (QCMobile), and SAM.gov (US debarment; not recommended now).
-- **Compliance gate:** the sanctions parts of items 3 and 4, a crypto-wallet
-  sanctions check, a Russian-ownership screen for tenders, a bidder
-  exclusion screen and a trade-counterparty screen. They are sold as
-  compliance and so need customer discovery first; a wallet sanctions list
-  Strale builds itself also needs the regulatory-grade engineering bar.
+- **Build items 2 to 4 and 6 before a buyer appears?** They are company data,
+  which your 20 December decision holds until a buyer appears. My
+  recommendation: keep that order, run their free tests now, and allow only
+  the US carrier check (small, €0.05) once its test passes.
+- **Prices above €1:** about fifteen ideas in the lanes, listed below. None is
+  on the shortlist.
+- **Sites to block:** amazon.com, Ticketmaster and equasis.org. Only you can
+  add them.
+- **Accounts in your name, optional:** an HMRC developer account (UK EORI
+  checks), a Login.gov key for the US carrier API, SAM.gov (not recommended).
+- **Compliance gate:** every sanctions or screening part (items 3, 4 and 6),
+  a wallet sanctions check, the agent operator check, the merchant trust
+  bundle, and the Russian-ownership, bidder-exclusion and trade-counterparty
+  screens.
 
-**What I can do without you:** item 1 now; the free tests for all eight;
-reading the US and EU terms; and building items 6, 7 and 8 if their tests
-pass, after the failed-call fixes and web-tool monitors.
+**What I can do without you:** item 1, the free tests for all seven, reading
+the US and EU terms, and building items 5 and 7 once their tests pass. Both
+come after the failed-call fixes and web-tool monitors.
 
 ## How this list was made
 
 Four sector deep dives (procurement, agents buying from agents, trade and
 logistics, public tenders) followed an 18-sector screen. The six commerce
 lanes were merged in `2026-12-21-agentic-commerce-synthesis.md`. Every
-candidate here is scored on the same seven columns as that file (demand,
-fit, data lane, build size, price, recurring, defensibility; 0–3 each, total
-out of 21). The scale is defined there.
+candidate is scored on the same seven columns as that file (demand, fit,
+data lane, build size, price, recurring, defensibility; 0–3 each, out of 21).
+The scale is defined there. Data lane is scored strictly: if a source the
+tool needs has terms nobody has read, it scores 1, whatever the source is.
 
-Three rules shape the ranking:
+Four rules shape the list:
 
 - **Wholly gated items are not ranked.** Anything that only works as a
   compliance screen (DEC-20260812-A) or as a data service Strale builds
   itself (DEC-20260428-B) goes to "Needs your decision". An item with a gated
   part is ranked on its ungated part.
 - **Ties** go to the smaller build that reuses more existing tools.
+- **One exception to the order:** V2 needs no build, so it does not compete
+  for build time and is listed first.
 - **The rank is not the build order.** DEC-20261220-B puts failed-call fixes,
   then web-tool monitors, then website bundles first, and holds company-data
-  work until a buyer appears. The ranking says which items have the best
+  work until a buyer appears. The rank says which items have the best
   evidence; the authority line on each says when it may be built.
 
 The screen's sector scores (out of 21 on its own scale) set the order of the
@@ -122,67 +111,85 @@ infrastructure 25, software and API buying 24, crypto 24, public tenders 23.
 Travel, healthcare, energy, cars, hiring, restaurants and ticketing scored
 19 or lower and got no deep dive.
 
-## Scorecard: sector candidates and the retail shortlist
+## Scorecard: sector candidates and the retail candidates
 
 | # | Candidate | Source lane | Demand | Fit | Lane | Size | Price | Recurring | Defens. | **Total** |
 |---|---|---|---|---|---|---|---|---|---|---|
-| V1 | US carrier check plus re-check monitor | trade | 2 | 3 | 2 | 3 | 3 | 3 | 2 | **18** |
-| V2 | Make `vendor-onboard` and `invoice-verify-{cc}` findable for procurement searches (no build) | procurement | 2 | 3 | 3 | 3 | 3 | 1 | 2 | **17** |
-| V3 | Supplier status re-check monitor | procurement | 1 | 3 | 3 | 2 | 3 | 3 | 2 | **17** |
-| R1 | Shop and seller identity check | buyer, trust, market, rules; agent-buying (seller-identity check) | 1 | 3 | 2 | 2 | 3 | 2 | 3 | **16** |
-| V4 | Tender winner check | tenders | 1 | 3 | 2 | 3 | 3 | 1 | 2 | **15** |
+| V1 | US carrier check plus re-check monitor | trade | 2 | 3 | 1 | 3 | 3 | 3 | 2 | **17** |
+| V3 | Supplier status re-check monitor | procurement | 1 | 3 | 2 | 2 | 3 | 3 | 2 | **16** |
+| R1 | Shop and seller identity check | buyer, trust, market, rules; agent-buying | 1 | 3 | 2 | 2 | 3 | 2 | 3 | **16** |
+| V2 | Make the existing supplier packs findable (no build) | procurement | 2 | 3 | 3 | 3 | 1 | 1 | 2 | **15** |
 | V5 | MCP server change monitor | agent-buying | 1 | 2 | 2 | 2 | 3 | 3 | 2 | **15** |
-| R2 | Landed-cost estimate, with a tariff-change re-check | rules, buyer, market; trade (landed cost, tariff monitor) | 2 | 2 | 3 | 2 | 3 | 1 | 1 | **14** |
+| V4 | Tender winner check | tenders | 1 | 3 | 1 | 3 | 3 | 1 | 2 | **14** |
 | R3 | Product feed and markup check | standards, merchant | 1 | 2 | 3 | 2 | 3 | 2 | 1 | **14** |
-| V6 | Tender watch monitor | tenders | 1 | 1 | 3 | 3 | 3 | 3 | 0 | **14** |
+| R2 | Landed-cost estimate with a tariff-change re-check | rules, buyer, market, trade | 2 | 2 | 1 | 2 | 3 | 2 | 1 | **13** |
 | V7 | UK EORI validation plus UK duty lookup | trade | 1 | 2 | 3 | 3 | 3 | 0 | 1 | **13** |
 | R4 | x402 wallet check (sanctions part gated) | trust | 1 | 2 | 2 | 3 | 3 | 1 | 1 | **13** |
+| V6 | Tender watch monitor | tenders | 1 | 1 | 1 | 3 | 3 | 3 | 0 | **12** |
 | V8 | Peppol participant lookup | procurement | 1 | 2 | 1 | 3 | 3 | 1 | 1 | **12** |
 | R5 | GTIN validation | standards, buyer, market | 1 | 2 | 3 | 3 | 3 | 0 | 0 | **12** |
-| — | Russian-ownership screen for tenders | tenders | 2 | 3 | 2 | 2 | 3 | 1 | 3 | gated |
-| — | Bidder exclusion screen | tenders | 1 | 3 | 2 | 2 | 2 | 1 | 2 | gated |
-| — | Trade counterparty screen | trade | 1 | 3 | 2 | 2 | 3 | 1 | 1 | gated |
-| — | Wallet sanctions check | agent-buying, trust | 1 | 2 | 2 | 2 | 3 | 1 | 2 | gated |
-| ✗ | Tender discovery, bank-detail change monitor, name-to-IBAN match, SAM.gov exclusions, "AI readiness score" | tenders, procurement, merchant | — | — | — | — | — | — | — | rejected by its lane |
+| — | Russian-ownership screen for tenders | tenders | — | — | — | — | — | — | — | gated |
+| — | Bidder exclusion screen | tenders | — | — | — | — | — | — | — | gated |
+| — | Trade counterparty screen | trade | — | — | — | — | — | — | — | gated |
+| — | Wallet sanctions check | agent-buying, trust | — | — | — | — | — | — | — | gated |
+| ✗ | Tender discovery, bank-detail change monitor, name-to-IBAN match, SAM.gov exclusions, an "AI readiness score" | tenders, procurement, merchant | — | — | — | — | — | — | — | rejected by its lane |
 
 Notes:
 
-- **V1** scores 2 on lane, not 3: the FMCSA census file is US government open
-  data fetched without a key, but its licence and attribution page returned
-  403 and is unread. It stays at 2 until that is read; if the terms forbid
-  resale it drops out.
-- **V2** is not a tool. It ranks first in the shortlist although V1 scores
-  one point higher, because it costs nothing and acts on tools that already
-  earn money.
-- **V6** ties with R2 and R3 at 14, but it loses the tie on defensibility:
-  Tenderlake and TendeRadar (€49–€149 a month) already sell tender alerts.
-  The tenders lane keeps it only as a test of monitor mechanics.
-- **R2** absorbs the trade lane's landed-cost estimate and tariff-change
-  monitor; they are one tool and a re-run of it.
+- **V1** scores 1 on lane: the FMCSA census file is US government open data,
+  fetched without a key, but its licence and attribution page returned 403
+  and is unread. It ranks highest on everything else. If the terms forbid
+  reuse, it drops out.
+- **V2** scores 1 on price because the packs it surfaces are already priced
+  above the band (`kyb-essentials-{cc}` and `vendor-onboard` €1.50,
+  `vendor-risk-assess` €1.80, `invoice-verify-{cc}` €2.50). Those prices are
+  already set; this item changes none of them.
+- **V3** scores 2 on lane: VIES is preferred, but the procurement lane did not
+  re-check every registry's terms, and sanctions use Dilisense under vendor
+  terms (allowed with checks).
+- **V4** and **V6** score 1 on lane: the TED API's licence for notice data is
+  not confirmed (tenders lane).
+- **R2** scores 1 on lane: its duty step reads Access2Markets, whose terms are
+  unchecked (trade lane). TARIC itself is closed to automated reading:
+  `ec.europa.eu/robots.txt` disallows `/taxation_customs/dds2/`, including
+  `taric/`.
+- **Ties:** V3 and R1 tie at 16; both are M and reuse existing tools, so the
+  supplier monitor goes first on demand (the procurement sector scored
+  highest in the screen). V4 and R3 tie at 14; V4 is the smaller build.
+- **The eighth place** is a three-way tie at 13: R2 (Access2Markets terms
+  unread; TARIC closed), V7 (needs Petter's HMRC account) and R4 (its useful
+  part, sanctions, is gated, and wallet age is already sold as
+  `wallet-age-check`). The list stops at seven rather than pick one.
+- The gated screens are not scored, so they are not compared with the list.
 
-## The final shortlist (eight items)
+## The final shortlist (seven items)
 
-### 1. Make the supplier tools findable (V2, 17)
+### 1. Make the supplier checks findable (V2, 15)
 
-- **What it is:** search changes so that agents asking for supplier checks
-  find `vendor-onboard` (€1.50) and `invoice-verify-{cc}` (€2.50).
+- **What it is:** search changes so that an agent asking for supplier checks
+  finds the right country pack: `kyb-essentials-{cc}` (20 countries),
+  `invoice-verify-{cc}`, and `vendor-onboard` for Swedish suppliers (it runs
+  on Swedish company data only).
 - **Who calls it:** procurement and accounts-payable agents.
-- **Price:** unchanged; both are existing solutions.
-- **Build:** none. A search ranking change and golden queries.
-- **Data and lane:** existing tools (preferred sources).
+- **Price:** unchanged (€1.50–€2.50, already set).
+- **Build:** none. Search ranking and golden queries only; no new wording
+  that sells these as compliance products (DEC-20260812-A).
+- **Data and lane:** existing tools.
 - **Evidence:** the procurement lane found onboarding agents to be the most
-  mature use case (vendor-reported), and Strale already sells the pack.
+  mature use case (vendor-reported).
 - **Cheap test (Claude session):** add "verify supplier before payment",
-  "onboard vendor" and "check invoice fraud" as golden queries in
-  `apps/api/src/lib/search/search-quality.test.ts` and see where the two
-  tools rank today. Pass: both appear in the top three after the change.
+  "onboard vendor" and "check invoice fraud", each with and without a
+  country, as golden queries in
+  `apps/api/src/lib/search/search-quality.test.ts`, and record where the
+  packs rank today. Pass: the matching country pack is in the top three
+  after the change, and a non-Swedish query never gets `vendor-onboard` first.
 - **Authority:** inside Claude's authority.
 
-### 2. US carrier check, then a re-check monitor (V1, 18)
+### 2. US carrier check, then a re-check monitor (V1, 17)
 
-- **What it is:** give a US trucking company's DOT or MC number, or its name,
-  and get its legal name, status, authority, safety rating, fleet size and
-  any flags from the federal register.
+- **What it is:** given a US trucking company's DOT or MC number, or its
+  name, return its legal name, status, authority, safety rating, fleet size
+  and any flags from the federal register.
 - **Who calls it:** a freight broker's or shipper's agent before booking a load.
 - **Price:** €0.05 per check; €0.02–€0.05 per monitor run, with a cap.
 - **Build:** S.
@@ -195,47 +202,48 @@ Notes:
   *Montgomery v. Caribe Transport II* (14 May 2026). Incumbents (Descartes
   MyCarrierPortal, Highway, Carrier411) sell subscriptions; no per-call
   seller was found.
-- **Cheap test (Claude session):** read the FMCSA attribution notice and the
-  data.transportation.gov terms from a browser that is not blocked; pull ten
-  census records; check whether they answer "does it exist, is it active,
-  may it haul". Pass: yes from one record, and the terms allow reuse.
-- **Authority:** the test and the terms read are inside Claude's authority.
-  Building it is company-data work, which DEC-20261220-B holds until a buyer
-  appears, so the build needs Petter's yes. The QCMobile key needs Petter. Marketing it as carrier "compliance" falls under the
-  DEC-20260812-A claims gate.
+- **Cheap test (Petter, or a session whose browser loads the pages
+  normally; nobody routes around the 403):** read the FMCSA attribution
+  notice and the data.transportation.gov terms; then pull ten census records
+  and check whether one record answers "does it exist, is it active, may it
+  haul". Pass: yes, and the terms allow reuse.
+- **Authority:** the test is inside Claude's authority. Building it is
+  company-data work, which DEC-20261220-B holds until a buyer appears, so the
+  build needs Petter's yes. The QCMobile key needs Petter. Any public claim
+  about carrier "compliance" goes through the claims register.
 
-### 3. Weekly supplier re-check (V3, 17)
+### 3. Weekly supplier re-check (V3, 16)
 
 - **What it is:** for each supplier on a list, re-check VAT number, company
-  status, insolvency and sanctions on a schedule and report only changes.
+  status and insolvency on a schedule and report only changes. A sanctions
+  re-check is the gated part.
 - **Who calls it:** an accounts-payable or onboarding agent that holds a
   supplier list.
 - **Price:** €0.30–€0.75 per supplier per run, with a spending cap per
-  monitor (DEC-20261220-B).
+  monitor (the DEC-20261220-B billing model).
 - **Build:** M.
-- **Data and lane:** VIES and statutory registries (preferred), insolvency
-  sources already in the catalogue, `sanctions-check` on Dilisense (vendor
-  terms, allowed with checks). `invoice-counterparty-check` has a manifest
-  but is **not in the live catalogue**, so the monitor cannot wrap it yet.
+- **Data and lane:** VIES and statutory registries; the insolvency tools
+  already in the catalogue; `sanctions-check` on Dilisense for the gated
+  part. `invoice-counterparty-check` has a manifest but is **not in the live
+  catalogue**, so the monitor cannot use it yet.
 - **Evidence:** supplier fraud and onboarding pain is documented
   (secondary); **no public repeat-call evidence**. Trustpair and Eftsure sell
-  this to enterprises and banks.
+  this to enterprises and banks. Overlaps the 2026-10-27 "watch this company"
+  idea in `docs/company/IDEAS.md`.
 - **Cheap test (master session, anonymous aggregate only):** count how often
   the same VAT number or company is looked up again within 30 days across
   all callers, with no names and no follow-up. DEC-20260815-A allows
-  telemetry to yield anonymous product insight only; the master confirms
-  that this count qualifies before running it. If it does not, there is no
-  test and the item waits for item 1's results.
-- **Authority:** the price is inside the band, but this is company-data
-  work held by DEC-20261220-B until a buyer appears, so building it needs
-  Petter's yes. Selling the sanctions part as a compliance product needs the
-  DEC-20260812-A gate.
+  telemetry to give anonymous product insight only; the master confirms that
+  this count qualifies before running it. If it does not, there is no test
+  and the item waits for item 1's results.
+- **Authority:** company-data work held by DEC-20261220-B, so building it
+  needs Petter's yes. The sanctions part is behind the DEC-20260812-A gate.
 
 ### 4. Who really runs this shop or seller (R1, 16)
 
-- **What it is:** give a shop's web address or an API seller's domain; get
-  the legal company behind it, its registry status, VAT validity and domain
-  age, and a plain pass, review or stop.
+- **What it is:** given a shop's web address or an API seller's domain,
+  return the legal company behind it, its registry status, VAT validity and
+  domain age, and a plain pass, review or stop.
 - **Who calls it:** shopping agents before paying; a company's agent before
   approving an x402 or MCP vendor.
 - **Price:** €0.15–€0.50.
@@ -244,102 +252,145 @@ Notes:
 - **Data and lane:** the seller's own imprint page, one fetch when the
   customer asks (allowed with checks); registries, VIES and RDAP (preferred).
 - **Evidence:** fake-shop reports (vendor-sourced) and incidents in agent
-  payments; the trust lane cites estimates that 25–30% of x402 traffic is
-  gamed (a Coinbase executive, via CoinDesk). No buyer found. No one found
-  doing it from registries.
-- **Cheap test (Claude session):** ten EU shops Moonlighter itself buys from;
-  read each imprint once and look it up in the free registry and VIES by
-  hand. Pass: seven of ten resolve to one company without guessing.
+  payments. The trust lane cites an estimate, from a search summary, that
+  25–30% of x402 traffic is gamed. No buyer found. No one found doing it from
+  registries.
+- **Cheap test (Claude session; Petter or the accounts list supplies the ten
+  shops):** ten EU shops Moonlighter itself buys from, so Strale is the
+  customer directing the fetch. Read each imprint once and look it up by hand
+  in the free registry and VIES. Pass: seven of ten resolve to one company
+  without guessing.
 - **Authority:** the test is inside Claude's authority. Building it is
-  company-data work held by DEC-20261220-B, so it needs Petter's yes. Adding sanctions, or calling it a compliance check, needs the
+  company-data work held by DEC-20261220-B, so it needs Petter's yes. Adding
+  sanctions, or selling it as a compliance check, is behind the
   DEC-20260812-A gate.
 
-### 5. Tender winner check (V4, 15)
-
-- **What it is:** give a TED award notice number; get who won, their
-  registry record and status, insolvency flag and sanctions result.
-- **Who calls it:** agents for public buyers, auditors, journalists and
-  competing bidders.
-- **Price:** about €0.50 (the parts cost about €0.30–€0.50).
-- **Build:** S (a bundle of `ted-procurement` and existing registry,
-  insolvency and sanctions tools).
-- **Data and lane:** the TED API, anonymous (preferred, once the licence for
-  notice data is confirmed); existing registry tools.
-- **Evidence:** TED publishes the winner's registry number (confirmed on a
-  live Swedish notice, 831978-2026); Open Contracting names untraceable
-  winners as a red flag. No agent buyer found.
-- **Cheap test (Claude session):** pull 100 TED award notices from the free
-  API and count how many carry a winner identifier in a format an existing
-  Strale registry tool accepts, without calling the paid tools. Pass: at
-  least 60%.
-- **Authority:** the test is inside Claude's authority. Building it is
-  company-data work held by DEC-20261220-B, so it needs Petter's yes; the
-  sanctions part carries the same claims gate as item 4.
-
-### 6. MCP server change monitor (V5, 15)
+### 5. MCP server change monitor (V5, 15)
 
 - **What it is:** on a schedule, record a remote MCP server's tool list and
   descriptions and flag when they change or start asking for new secrets.
 - **Who calls it:** a team that approved an MCP server for its agents.
 - **Price:** €0.02–€0.05 per run, with a spending cap.
 - **Build:** S–M.
-- **Data and lane:** the server's public endpoint, a customer-directed fetch
-  (allowed with checks); the official MCP Registry API (preferred, if its
-  terms permit per-call use; not yet read).
-- **Evidence:** security incidents and vetting guidance that says to re-scan
+- **Data and lane:** the server's public endpoint, fetched because the
+  customer asks (allowed with checks); the official MCP Registry API
+  (preferred if its terms permit per-call use; not yet read).
+- **Evidence:** security incidents, and vetting guidance that says to re-scan
   on change. Install-time scanners exist; no hosted re-check found.
 - **Cheap test (Claude session):** the agent-buying lane proposed fetching 30
-  servers daily for a week. That is a sweep, not a customer-directed fetch,
-  so it is replaced: read the official MCP Registry's public version history
-  for 30 servers and count how often they change in a month. Pass: a
-  meaningful share change at least monthly.
-- **Authority:** inside Claude's authority.
+  servers daily for a week. That is a sweep, not a fetch a customer asked
+  for, so it is replaced: read the official MCP Registry's public version
+  history for 30 servers and count how often they change in a month. This is
+  a weak stand-in, because a server's tool list can change without a new
+  registry version. Pass: a meaningful share change at least monthly.
+- **Authority:** inside Claude's authority. It is a monitor on web and
+  developer tools, so it fits the DEC-20261220-B order.
 
-### 7. Delivered-cost estimate (R2, 14)
+### 6. Tender winner check (V4, 14)
 
-- **What it is:** give a 6-digit HS code, value, origin and destination; get
-  duty, the EU €3 low-value duty where it applies, the €2 handling fee and
-  VAT. A re-run flags tariff changes.
-- **Who calls it:** shopping agents and cross-border sellers' agents.
-- **Price:** €0.10–€0.30.
-- **Build:** M.
-- **Data and lane:** TARIC and the Commission's published rules (preferred);
-  existing `customs-duty-lookup` and `vat-rate-lookup`. Strale's
-  `hs-code-lookup` is an AI suggestion and must be labelled so if used.
-- **Evidence:** the €3 duty from 1 July 2026 and the €2 fee from 1 November
-  2026; priced per-call sellers exist (Zonos, tariffsapi).
-- **Cheap test (Claude session):** ten realistic questions worked by hand
-  from official sources. Pass: each is answerable in one call. The fee basis
-  (per item or per consignment) must be read in the regulation first.
-- **Authority:** inside Claude's authority.
+- **What it is:** given a TED award notice number, return who won, their
+  registry record and status, and an insolvency flag. A sanctions result is
+  the gated part.
+- **Who calls it:** agents for public buyers, auditors, journalists and
+  competing bidders.
+- **Price:** about €0.50. That is the lane's assumption: `ted-procurement`
+  alone costs €0.50, so the parts may cost more.
+- **Build:** S by the lane's estimate, but it needs new code:
+  `ted-procurement` has no notice-type filter and no winner fields, so
+  reading award notices from the TED API is new work.
+- **Data and lane:** the TED API, anonymous (preferred once the licence for
+  notice data is confirmed); existing registry tools.
+- **Evidence:** TED publishes the winner's registry number (confirmed on a
+  live Swedish notice, 831978-2026); Open Contracting names untraceable
+  winners as a red flag. No agent buyer found.
+- **Cheap test (Claude session):** confirm the TED notice-data licence; then
+  pull 100 award notices from the free API and count how many carry a winner
+  identifier in a format an existing Strale registry tool accepts, without
+  calling paid tools. Pass: at least 60%.
+- **Authority:** company-data work held by DEC-20261220-B, so building it
+  needs Petter's yes. The sanctions part is behind the DEC-20260812-A gate.
 
-### 8. Product feed and markup check (R3, 14)
+### 7. Product feed and markup check (R3, 14)
 
-- **What it is:** check a merchant's product feed or its own product page
+- **What it is:** check a merchant's product feed, or its own product page,
   against what ChatGPT's feed spec, UCP and Google's return and shipping
   markup require.
 - **Who calls it:** merchants' and agencies' agents.
 - **Price:** €0.05–€0.25.
 - **Build:** M.
-- **Data and lane:** the customer's own feed or page (preferred or allowed
-  with checks); public specifications.
+- **Data and lane:** the customer's own feed or page (preferred, or allowed
+  with checks for the page); public specifications.
 - **Evidence:** weak. ChatGPT's checkout had about a dozen merchants before
   it was retired; the feed spec survives. Free readiness scanners exist, so
-  this checks the spec, not a score.
+  this checks the spec rather than giving a score.
 - **Cheap test (Claude session):** run the published required fields against
-  the sample feeds in the public ACP and UCP repositories by hand. Pass: the
-  samples yield real findings.
-- **Authority:** inside Claude's authority.
+  the sample feeds in the public ACP and UCP repositories, by hand. Pass:
+  the samples give real findings.
+- **Authority:** inside Claude's authority. It is a website tool, which fits
+  the website-bundle layer of DEC-20261220-B.
+
+## Every price above €1 in the lanes
+
+Each is **above current band (founder decision)**. None is on the shortlist;
+item 1 only surfaces packs whose prices are already set.
+
+| Idea | Price in the lane | Lane |
+|---|---|---|
+| Store agent-readiness report | €1–€5 | standards |
+| Feed translator, large feeds | €1–€3 | standards |
+| Feed monitor | €5–€15 a month | standards |
+| Accessibility, cookie and privacy bundle | €1–€3 | rules |
+| Full-store compliance audit | €3–€5 | rules |
+| Guaranteed landed-cost quote per order | above €1 (Zonos-style) | rules |
+| Shop compliance monitor | about €19 per shop a month | rules |
+| Outcome bundle for buyer agents | €1–€2 | buyer |
+| Agent-readiness full-site audit | €1.50–€3.00 | market |
+| Agent-readiness monitor | €10–€25 a month | market |
+| Seller verdict | up to €1.50 | market |
+| Agent operator check, top of range | €1.50 | trust |
+| Merchant trust bundle | €1.50–€2.50 | trust |
+| CSDDD due-diligence file | €5 or more | procurement |
+| Bidder exclusion screen | €0.80–€1.50 | tenders |
+| Business-customer re-screen | above band | screen |
+
+## The compliance and engineering gates
+
+- **DEC-20260812-A (customer discovery first):** the sanctions parts of
+  items 3, 4 and 6; the wallet sanctions check; the agent operator check;
+  the merchant trust bundle; the seller traceability KYB bundle; the
+  Russian-ownership, bidder-exclusion and trade-counterparty screens; and the
+  rules lane's shop compliance page audits.
+- **DEC-20260428-B (the bar for data services Strale builds itself):** a
+  wallet sanctions list Strale builds itself; the Russian-ownership screen if
+  Strale builds its own ownership graph (size L, tenders lane); the
+  trade-counterparty screen if Strale builds its own list data (trade lane).
+  Using Dilisense as now does not trigger it.
+
+## Sites to block
+
+`apps/api/src/lib/tos-blocklist.ts` says adding a host is a policy decision
+that needs a decision entry, which is why only Petter can add these:
+
+- **amazon.com** (buyer lane): Amazon is still suing over an AI shopping
+  agent, and DEC-20261023-A puts litigating platforms in the never lane.
+- **Ticketmaster** (screen lane).
+- **equasis.org** (trade lane): secondary sources say its terms rule out
+  robots and bulk reuse; its own terms were not retrieved.
 
 ## Not on the list, and why
 
-- **Next in line:** UK EORI and duty (13, needs Petter's HMRC account), the
-  x402 wallet check (13, best part gated), Peppol lookup (12, terms page
-  returned 403), GTIN validation (12, no demand, free elsewhere).
+- **Tied for eighth (13):** landed cost (Access2Markets terms unread; TARIC
+  closed to automated reading; the €3 duty is charged per tariff
+  classification, not per physical item, and the fee basis is unconfirmed),
+  UK EORI and duty (needs Petter's HMRC account; the EU `eori-validate`
+  already exists, so this is UK-only), and the x402 wallet check (useful part
+  gated).
+- **Below:** Peppol lookup (12, terms page returned 403), GTIN validation (12,
+  no demand, free elsewhere), tender watch (12, Tenderlake and TendeRadar
+  already sell alerts).
 - **Honesty fixes, no build:** the `shipping-track` data source field still
   overstates a carrier fetch; session #123 is fixing it. `hs-code-lookup` is
   already labelled as a suggestion.
-- **Gated:** see "Needs your decision" above.
 - **Rejected by the lanes:** tender discovery (crowded), bank-detail change
   monitor (needs data Strale must not hold), name-to-IBAN matching (not
   resellable), SAM.gov (needs an account), an "AI readiness score" (free

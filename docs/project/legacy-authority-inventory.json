@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "3c164beab0ad93941bbd191f537b33b395a3288ee77ad4d89cf012ff07f67fc9",
+      "sha256": "97d3d86aecdaae075a870ccee7a4e16a356246e8fb5d8de9c92392df733795cc",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -310,6 +310,7 @@
         "docs/operations/accounts-and-email.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
+        "docs/operations/fetch-access-rules-review.md",
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/vendor-permissions/2026-10-27-serper.md",
         "docs/operations/weekly-revenue-checks.md",
@@ -343,6 +344,8 @@
         "docs/research/2026-11-06-customer-promise-inventory.md",
         "docs/research/2026-11-06-distribution-listings-audit.md",
         "docs/research/2026-11-06-reference-data-inventory.md",
+        "docs/research/2026-12-21-agent-verticals-synthesis.md",
+        "docs/research/2026-12-21-agentic-commerce-rules.md",
         "docs/strategy/2026-08-31-repo-native-operating-model-migration.md",
         "docs/strategy/2026-09-10-m3-vendor-state-model.md",
         "docs/strategy/2026-10-23-way-of-working-review.md",
@@ -553,6 +556,7 @@
         "docs/operations/claude-account-switch.md",
         "docs/operations/distribution-registry.md",
         "docs/operations/distribution-registry.yaml",
+        "docs/operations/fetch-access-rules-review.md",
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/run-onboarding.md",
         "docs/operations/weekly-revenue-checks.md",

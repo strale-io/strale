@@ -11,13 +11,14 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 56 (54 topics with a current answer, 1 historical).
+Total files: 57 (55 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
 | topic | current file | question | date | superseded count |
 | --- | --- | --- | --- | --- |
 | agent-verticals-synthesis | [2026-12-21-agent-verticals-synthesis.md](2026-12-21-agent-verticals-synthesis.md) | Taking the sector screen, the four sector deep dives and the retail shortlist together, what are the at most eight tools Strale should build for AI agents next, and what does each need from Petter? | 2026-12-21 | 0 |
+| agentic-commerce-rules | [2026-12-21-agentic-commerce-rules.md](2026-12-21-agentic-commerce-rules.md) | Which new and coming legal requirements on online sellers (EU, Sweden, US, UK) are touched by AI agents shopping, and which can be turned into a check a tool can run from outside? | 2026-12-21 | 0 |
 | agentic-commerce-standards | [2026-12-21-agentic-commerce-standards.md](2026-12-21-agentic-commerce-standards.md) | What do the emerging agent-shopping standards require of merchants and agents, and which of those requirements could a Strale tool check, supply or translate? | 2026-12-21 | 0 |
 | agentic-commerce-synthesis | [2026-12-21-agentic-commerce-synthesis.md](2026-12-21-agentic-commerce-synthesis.md) | Across the six agentic-commerce lane reports, which shopping-related tools should Strale build first, how do they score on one scorecard, and how do the lanes' contradictions resolve against primary sources? | 2026-12-21 | 0 |
 | at-compass-manz-vendor-diligence | [2026-05-06-compass-manz-at-vendor-diligence.md](2026-05-06-compass-manz-at-vendor-diligence.md) | Which Austrian BMJ-licensed Verrechnungsstelle should Strale re-engage for Firmenbuch data access: Compass HF Data, Manz, or a third candidate? | 2026-05-06 | 0 |

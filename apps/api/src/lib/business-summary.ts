@@ -182,7 +182,8 @@ function localTime(value: string): string {
 
 const FAILURE_CLASS_TEXT: Record<TransactionFailureClass, string> = {
   caller_input: "the caller's input was wrong or not found",
-  tos_policy: "blocked by the target site or by our access rules",
+  target_blocked: "the target site blocked automated access",
+  policy_blocked: "stopped by our own access rules",
   config: "a missing key or setting on our side",
   timeout: "timed out",
   upstream: "the data source failed or was unavailable",
