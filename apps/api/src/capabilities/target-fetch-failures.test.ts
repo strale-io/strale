@@ -67,7 +67,7 @@ describe.each(SLUGS)("%s: the caller's page failing is the target's", (slug) => 
     expect(outcomeFromError(err).billable).toBe(false);
   });
 
-  it.each([401, 407, 429])("NEGATIVE CONTROL: HTTP %i stays a refusal, not a target fault, and is not retried", async (status) => {
+  it.each([401, 407, 429])("NEGATIVE CONTROL: HTTP %i stays a refusal, not a target fault, with one fetch attempt", async (status) => {
     safeFetchMock.mockResolvedValue(new Response("nope", { status }));
     const err = await failure(slug);
     expect(err).not.toBeInstanceOf(UpstreamUnavailableError);

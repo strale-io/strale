@@ -528,9 +528,9 @@ describe("the Anthropic SDK's own error text is our account's state (failed-call
   const key = '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}';
   const busy = '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}';
 
-  it("an empty credit balance and a refused key are config, ours", () => {
-    expect(classOf(credit)).toBe("config");
-    expect(classOf(key)).toBe("config");
+  it("an empty credit balance and a refused key are our own account, not counted", () => {
+    expect(classOf(credit)).toBe("own_account");
+    expect(classOf(key)).toBe("own_account");
   });
 
   it("an overloaded model is upstream", () => {

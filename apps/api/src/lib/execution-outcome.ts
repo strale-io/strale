@@ -484,7 +484,7 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     message.includes("econnrefused") ||
     message.includes("enotfound") ||
     message.includes("socket hang up") ||
-    / 5\d\d\b/.test(message);
+    /(?:^|\s)5\d\d\b/.test(message);
 
   return {
     ...base,

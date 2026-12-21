@@ -37,6 +37,8 @@ export type TransactionFailureClass =
   | "config"         // missing key/credential/env on our side
   | "timeout"        // execution or upstream deadline exceeded
   | "upstream"       // vendor/upstream failure: 5xx, quota, unavailability
+  | "own_account"    // OUR Anthropic account state (empty credit, refused key). Ours, but not
+                     // the capability's fault: must not count against it
   | "internal"       // POSITIVELY identified as our own defect
   | "unclassified";  // no rule claimed it — an evidence shortfall, not a verdict
 
@@ -83,7 +85,7 @@ export const CALLER_ATTRIBUTABLE: ReadonlySet<TransactionFailureClass> = new Set
  */
 export const UNATTRIBUTED: ReadonlySet<TransactionFailureClass> = new Set<
   TransactionFailureClass
->(["unclassified"]);
+>(["unclassified", "own_account"]);
 
 /**
  * The single authority on "does this failure count against the capability".
@@ -129,13 +131,14 @@ const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|
 export const OWN_AI_ACCOUNT_SOURCE =
   'credit balance is too low to access the anthropic api|invalid x-api-key|"type":\\s*"(?:authentication|permission)_error"';
 /**
- * Our own Anthropic account state (empty credit, refused key). Claimed by
+ * Our own account state at the model vendor (empty credit, refused key; the
+ * "invalid x-api-key" wording is the SDK's, whoever sends it). Claimed by
  * `outcomeFromError` as fault "strale", not counted against the capability:
  * an empty balance must not trip the circuit breaker or quality floor of every
  * Claude-backed tool (same rule as the AI-spend pause).
  */
 export const OWN_AI_ACCOUNT_RE = new RegExp(OWN_AI_ACCOUNT_SOURCE, "i");
-const CONFIG_PHRASE_RE = new RegExp(`not configured|rejected the (?:api )?(?:key|token)|missing credential|${OWN_AI_ACCOUNT_SOURCE}`, "i");
+const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential/i;
 
 /**
  * Our own failures, claimed BEFORE the caller patterns, because they quote raw
@@ -393,6 +396,7 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // embeds suite metadata and timestamps that must never be pattern-matched
   // as though they were a capability's error text.
   if (FIXTURE_STALE_RE.test(msg)) return "config";
+  if (OWN_AI_ACCOUNT_RE.test(msg)) return "own_account";
   if (CONFIG_ENV_RE.test(msg) || CONFIG_PHRASE_RE.test(msg)) return "config";
   // Before timeout/upstream/caller: these messages quote raw third-party text
   // that can contain any phrase, so they must be claimed by their own
