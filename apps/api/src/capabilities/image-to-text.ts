@@ -11,6 +11,7 @@ import {
 } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
+import { assertNotBlockStatus } from "../lib/site-access.js";
 
 // URL inputs are fetched by US via safeFetch and sent to Anthropic as base64.
 // Two reasons (P1, 2026-08-12): (a) Anthropic's own URL fetcher fails on
@@ -93,12 +94,19 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
       signal: AbortSignal.timeout(15_000),
     });
     if (!resp.ok) {
-      throw new Error(`Could not fetch image: HTTP ${resp.status} from the provided image_url.`);
+      // The site refusing automated access is its rule, not a bad address.
+      assertNotBlockStatus(imageUrl!, resp.status);
+      throw new Error(
+        `Could not fetch image: HTTP ${resp.status} from the provided image_url.` +
+          (resp.status >= 400 && resp.status < 500 ? " Check the URL is correct and publicly accessible." : ""),
+      );
     }
     const rawType = (resp.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
     if (!ALLOWED_MEDIA.has(rawType)) {
-      throw new Error(
-        `image_url returned '${rawType || "unknown"}', not a supported image type (png/jpeg/gif/webp).`,
+      throw inputRefusal(
+        `'image_url' must be a direct link to a PNG, JPEG, GIF or WebP image; this URL returns '${(rawType || "unknown").slice(0, 60)}'.`,
+        "image_url",
+        "Send 'image_url' as the direct URL of a PNG, JPEG, GIF or WebP image, not a web page.",
       );
     }
     // #412: streamed with a cap, not arrayBuffer() — the old check here ran
@@ -128,17 +136,18 @@ registerCapability("image-to-text", async (input: CapabilityInput) => {
   }
 
   const client = createAnthropicClient({ apiKey });
-  const r = await client.messages.create({
-    model: MODELS.capability_default.id,
-    max_tokens: 4000,
-    messages: [
-      {
-        role: "user",
-        content: [
-          imageContent,
-          {
-            type: "text",
-            text: `Extract ALL text from this image. This is an OCR task.
+  const ask = () =>
+    client.messages.create({
+      model: MODELS.capability_default.id,
+      max_tokens: 4000,
+      messages: [
+        {
+          role: "user",
+          content: [
+            imageContent,
+            {
+              type: "text",
+              text: `Extract ALL text from this image. This is an OCR task.
 
 Return ONLY valid JSON:
 {
@@ -149,15 +158,37 @@ Return ONLY valid JSON:
 }
 
 If no text is found, return {"text": "", "confidence": "high", "language_detected": null, "text_type": null}.`,
-          },
-        ],
-      },
-    ],
-  });
+            },
+          ],
+        },
+      ],
+    });
 
-  const responseText = messageText(r).trim();
-  const output = extractJsonObject(responseText);
-  if (!output) throw new Error("OCR extraction failed.");
+  // One plain retry when the model's answer is not JSON: that is a model slip,
+  // not a property of the image, and a second ask usually parses.
+  let output: Record<string, unknown> | null = null;
+  for (let attempt = 0; attempt < 2 && !output; attempt++) {
+    let r: Awaited<ReturnType<typeof ask>>;
+    try {
+      r = await ask();
+    } catch (err) {
+      // Anthropic rejecting the image itself (corrupt, too large in pixels,
+      // unreadable) is the caller's image.
+      const status = (err as { status?: number }).status;
+      if (status === 400 && /image/i.test((err as Error).message ?? "")) {
+        throw inputRefusal(
+          "'image_url' or 'base64' must be an image the model can read.",
+          "image_url",
+          "Send a valid, uncorrupted PNG, JPEG, GIF or WebP image under 4 MB.",
+        );
+      }
+      throw err;
+    }
+    output = extractJsonObject(messageText(r).trim());
+  }
+  // "Failed to extract" is the wording the failure taxonomy counts against the
+  // capability: the image was fine and our extraction did not produce a result.
+  if (!output) throw new Error("Failed to extract text from the image: the model's answer was not valid JSON.");
 
   return {
     output,
