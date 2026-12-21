@@ -69,4 +69,17 @@ describe("GET /health/ready", () => {
     for (let i = 0; i < 30; i++) statuses.push((await app.request("/health/ready")).status);
     expect(statuses.every((s) => s === 200)).toBe(true);
   });
+
+  it("railway.json points the deploy healthcheck at a route the app serves", async () => {
+    const { readFileSync } = await import("node:fs");
+    const cfg = JSON.parse(
+      readFileSync(new URL("../../../../railway.json", import.meta.url), "utf8"),
+    ) as { build?: { builder?: string }; deploy: { healthcheckPath: string; healthcheckTimeout: number } };
+    executeImpl = () => Promise.resolve([{ "?column?": 1 }]);
+    const { app } = await import("../app.js");
+    const res = await app.request(cfg.deploy.healthcheckPath);
+    expect(res.status).toBe(200); // a 404 here would fail every deploy
+    expect(cfg.deploy.healthcheckTimeout).toBeGreaterThanOrEqual(120);
+    expect(cfg.build?.builder).toBe("DOCKERFILE");
+  });
 });

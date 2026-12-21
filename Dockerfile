@@ -1,7 +1,7 @@
 # Three stages. `build` compiles (it needs devDependencies: tsc). `deps` holds
 # production dependencies only (`npm ci --omit=dev`). `runtime` is what ships:
 # production node_modules + compiled output + the sources the running process
-# reads, run as the unprivileged user `strale`.
+# reads. It starts as root on purpose (see the strale-ocr note below).
 #
 # Node 22 (Node 20 reached end of life on 2026-04-30), pinned by digest so a
 # rebuild cannot silently pick up a different base. To bump: pull the new tag,
@@ -67,16 +67,14 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && tesseract --version && tesseract --list-langs && pdftoppm -v
 
-# The API runs as `strale`, not root, so a bug reached through a request cannot
-# write to the image or touch the system. `strale-ocr` is kept for
-# document-ocr's child processes (engine.ts CHILD_USER). A process can only
-# switch to another user while it is root, so with the API unprivileged the
-# children run as `strale` too (engine.ts childIdentity): still under prlimit,
-# nice and a fixed empty environment, but no longer a separate user from the
-# API. Starting the image as root (`docker run --user 0`) restores the
-# separate-user behaviour.
+# The API still starts as root, on purpose. document-ocr's child processes (poppler,
+# tesseract) are dropped to the unprivileged `strale-ocr` user by engine.ts
+# (CHILD_USER), and a process can only switch user while it is root. If the API
+# ran unprivileged, a parser exploit in a child could read the API's environment
+# (/proc/<pid>/environ: payment keys, database URL). A non-root API waits for a
+# proper OCR sandbox (setcap on node, or a separate OCR service).
 RUN useradd --system --no-create-home --shell /usr/sbin/nologin strale-ocr \
- && useradd --system --create-home --home-dir /home/strale --shell /usr/sbin/nologin strale
+ && mkdir -p /var/lib/strale
 
 WORKDIR /app
 
@@ -102,15 +100,14 @@ COPY manifests/ manifests/
 COPY --from=build /app/apps/api/dist apps/api/dist
 COPY --from=build /app/packages/mcp-server/dist packages/mcp-server/dist
 
-USER strale
-ENV HOME=/home/strale
+ENV HOME=/var/lib/strale
 
 # places-search's DuckDB worker reads Overture's GeoParquet through the httpfs
-# extension. Installing it here puts it under /home/strale/.duckdb in the
+# extension. Installing it here puts it under /var/lib/strale/.duckdb in the
 # image (it used to be /root/.duckdb), so a new container does not have to
 # download it from extensions.duckdb.org on its first search. If the download
 # fails the build carries on: the worker's own INSTALL httpfs fetches it at
-# runtime instead (the home directory is writable by `strale`).
+# runtime instead (HOME is writable by the API user).
 RUN node -e "import('@duckdb/node-api').then(async ({ DuckDBInstance }) => { const db = await DuckDBInstance.create(':memory:'); await (await db.connect()).run('INSTALL httpfs'); console.log('duckdb httpfs installed'); })" \
  || echo "duckdb httpfs pre-install failed; the worker installs it at runtime"
 

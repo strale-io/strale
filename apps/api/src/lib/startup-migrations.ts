@@ -394,7 +394,11 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
  * Returns the per-block summary so callers (the admin endpoint) can
  * surface it as an HTTP response. Boot in index.ts does not read it; what
  * matters there is that every failure throws, including failing to take the
- * advisory lock within STARTUP_MIGRATIONS_LOCK_WAIT_MS (StartupFatalError).
+ * advisory lock within the wait (StartupFatalError). The wait is 60 s for the
+ * admin endpoint; boot passes `lockWaitMs` so the lock is polled for what is
+ * left of the startup DB retry budget (10 minutes), because exiting early
+ * would hand the stuck lock to Railway's restart loop, which gives up after
+ * 10 restarts (about 11 minutes) and leaves the service crashed.
  */
 // Fixed signed bigint key reserved for the startup runner (ASCII STRALE).
 // String binding avoids JS precision loss for 64-bit advisory-lock keys.
@@ -402,9 +406,10 @@ const STARTUP_MIGRATIONS_LOCK_KEY = "91621622369349";
 const STARTUP_MIGRATIONS_LOCK_WAIT_MS = 60_000;
 
 export async function runStartupMigrations(
-  options: { force?: boolean } = {},
+  options: { force?: boolean; lockWaitMs?: number } = {},
 ): Promise<BlockResult[]> {
   const startedAt = Date.now();
+  const lockWaitMs = options.lockWaitMs ?? STARTUP_MIGRATIONS_LOCK_WAIT_MS;
   const db = getDb();
   const results: BlockResult[] = [];
   // A separate one-session client prevents pool starvation: blocks 0125,
@@ -428,8 +433,9 @@ export async function runStartupMigrations(
   let blockClient: Sql | undefined;
   try {
     connection = await lockClient.reserve();
-    const deadline = Date.now() + STARTUP_MIGRATIONS_LOCK_WAIT_MS;
-    while (Date.now() < deadline) {
+    const deadline = Date.now() + lockWaitMs;
+    // Always one attempt, even with a wait of 0.
+    do {
       const rows = await connection.unsafe<{ acquired: boolean }[]>(
         "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
         [STARTUP_MIGRATIONS_LOCK_KEY],
@@ -439,25 +445,28 @@ export async function runStartupMigrations(
         break;
       }
       await new Promise((resolve) => setTimeout(resolve, 250));
-    }
+    } while (Date.now() < deadline);
     if (!acquired) {
       log.warn({ label: "startup-migrations-lock-timeout", wait_ms: Date.now() - startedAt },
         "startup-migrations-lock-timeout");
       // Refuse to carry on un-migrated. The old behaviour returned a "skipped"
       // result that boot ignored, so a process whose migrations never ran
       // went on to serve traffic (validateSchema checks columns, tables and
-      // plain indexes only, not seed rows, constraints or backfills). Throwing
-      // StartupFatalError aborts boot through main().catch, which alerts and
-      // exits; Railway then restarts the container and the next attempt tries
-      // the lock again. The admin endpoint reports the same throw as a 500.
+      // plain indexes only, not seed rows, constraints or backfills). Boot
+      // polls for the whole startup retry budget before giving up, so a
+      // half-open session that still holds the lock gets time to clear
+      // without burning Railway's restart allowance. Throwing StartupFatalError
+      // aborts boot through main().catch, which alerts and exits.
       throw new StartupFatalError(
         `Startup migrations did not run: the advisory lock stayed held for ${Date.now() - startedAt} ms. ` +
           "Another process (an overlapping boot or a stuck migration session) holds it.",
         "Another copy of the API, or a stuck migration session, is holding the migration lock, so this " +
-          "copy refused to start rather than serve an un-migrated database. It normally clears by itself: " +
-          "Railway restarts the container and the next attempt takes the lock once the other process " +
-          "finishes. If it keeps failing, check the Railway deploy logs for a second deployment that is " +
-          "still starting, and wait for it to finish or stop it.",
+          "copy refused to start rather than serve an un-migrated database. Check the Railway deploy logs " +
+          "for a second deployment that is still starting, and wait for it to finish or stop it. If nothing " +
+          "else is starting, a half-open database session is holding the lock: find it with " +
+          "SELECT pid, state, query_start FROM pg_stat_activity WHERE pid IN (SELECT pid FROM pg_locks " +
+          "WHERE locktype = 'advisory' AND granted), then end it with pg_terminate_backend(<pid>) and let " +
+          "Railway restart the service.",
       );
     }
     log.info({ label: "startup-migrations-lock-acquired", wait_ms: Date.now() - startedAt },

@@ -182,15 +182,21 @@ async function main() {
   //    running deployment (the 2026-07-02 outage), which the healthcheck
   //    does not gate (as understood from Railway's docs; unconfirmed).
   //    Keep it for that.
-  //  - If the migration lock cannot be taken within 60 s, runStartupMigrations
-  //    throws StartupFatalError: boot aborts and Railway restarts the
-  //    container. It never serves un-migrated.
-  const { withStartupDbRetry } = await import("./lib/startup-db-retry.js");
+  //  - The migration lock is polled for what is left of that same budget. Only
+  //    then does runStartupMigrations throw StartupFatalError: boot aborts and
+  //    it never serves un-migrated. Exiting sooner would feed a stuck lock to
+  //    Railway's restart loop, which gives up after 10 restarts.
+  const { withStartupDbRetry, resolveBudgetMs } = await import("./lib/startup-db-retry.js");
   const { runStartupMigrations } = await import("./lib/startup-migrations.js");
   const dbRetryStartedAt = Date.now();
-  await withStartupDbRetry("startup-migrations", () => runStartupMigrations(), {
-    startedAt: dbRetryStartedAt,
-  });
+  await withStartupDbRetry(
+    "startup-migrations",
+    () =>
+      runStartupMigrations({
+        lockWaitMs: Math.max(0, resolveBudgetMs() - (Date.now() - dbRetryStartedAt)),
+      }),
+    { startedAt: dbRetryStartedAt },
+  );
 
   // Schema validation: fail fast if DB is missing columns the code expects.
   // Runs AFTER migrations so it sees the post-migration state.
