@@ -20,7 +20,7 @@ const executor = (slug: string) =>
   readFileSync(join(ROOT, "apps", "api", "src", "capabilities", `${slug}.ts`), "utf8");
 
 // Words that claim a network call, a vendor directory or a carrier API.
-const OVERSTATING = /\b(HTTP fetch|fetch|API|APIs|portals?|directory)\b/i;
+const OVERSTATING = /\b(HTTP fetch|fetch|portals?|directory)\b/i;
 
 describe("block 0167: narrowed data-source labels", () => {
   it("is registered, with a run policy", () => {
@@ -30,9 +30,17 @@ describe("block 0167: narrowed data-source labels", () => {
 
   for (const fix of DATA_SOURCE_LABEL_FIXES) {
     describe(fix.slug, () => {
-      it("executor makes no network call (the premise of the narrowing)", () => {
+      it("executor makes no direct network call (the premise of the narrowing)", () => {
         const src = executor(fix.slug);
         expect(src).not.toMatch(/\bfetch\s*\(|safeFetch|axios|https?\.request|node:(dns|net|tls|https?)/);
+      });
+
+      it("executor makes no network call or labels itself an AI call", () => {
+        const src = executor(fix.slug);
+        if (/anthropic/i.test(src)) {
+          expect(fix.newText).toMatch(/Anthropic/);
+          expect(fix.newText).not.toMatch(/^Algorithmic/i);
+        }
       });
 
       it("manifest label equals the block's new text and no longer overstates", () => {

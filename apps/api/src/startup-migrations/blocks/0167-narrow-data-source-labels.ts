@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm";
 import type { MigrationExecutor, BlockResult } from "../types.js";
 
 /**
- * Block 0167 — narrow two public data-source labels that overstate (2026-12-21).
+ * Block 0167 — correct four public data-source labels that overstate (2026-12-21).
  *
  * `shipping-track` reads "HTTP fetch (carrier tracking APIs and portals)" but
  * its executor makes no request: it matches the tracking number against known
@@ -15,6 +15,11 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * part 2); neither slug is in a compliance category, so the boot-time
  * manifest text sync would also reach them, but the block makes the change
  * independent of that path.
+ *
+ * `pii-redact` and `fake-data-generate` read "Algorithmic (...)" but their
+ * executors only call the Anthropic API (no regex or local NLP step): the
+ * submitted text of pii-redact leaves for Anthropic, which a buyer sending
+ * personal data must be able to read. Added at the master session's request.
  *
  * Each UPDATE is scoped to one slug and guarded on the exact old text, so a
  * later edit is never overwritten and a re-run writes 0 rows. capabilities
@@ -32,6 +37,16 @@ export const DATA_SOURCE_LABEL_FIXES: ReadonlyArray<{ slug: string; oldText: str
     slug: "bank-bic-lookup",
     oldText: "SWIFT/BIC directory (bank identification)",
     newText: "Built-in table of major-bank BIC prefixes and ISO 3166 country codes (not the SWIFT BIC directory)",
+  },
+  {
+    slug: "pii-redact",
+    oldText: "Algorithmic (regex pattern matching + NLP entity recognition)",
+    newText: "AI model (Anthropic API) identifies personal data in the submitted text; the text is sent to Anthropic for processing",
+  },
+  {
+    slug: "fake-data-generate",
+    oldText: "Algorithmic (synthetic data generation, no external data)",
+    newText: "AI model (Anthropic API) generates synthetic records; no external data source",
   },
 ];
 
