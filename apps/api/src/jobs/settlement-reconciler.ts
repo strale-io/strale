@@ -221,7 +221,7 @@ export async function reconcileSettlementsOnce(): Promise<ReconcileSettlementsSu
         const existing = await db
           .select({ id: transactions.id })
           .from(transactions)
-          .where(sql`lower(${transactions.x402SettlementId}) = ${intent.settlementId.toLowerCase()}`)
+          .where(eq(transactions.x402SettlementId, intent.settlementId))
           .limit(1);
 
         if (existing.length > 0) {

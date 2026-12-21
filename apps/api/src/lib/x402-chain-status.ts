@@ -72,6 +72,8 @@ function rpcUrl(): string {
   return PUBLIC_RPC[network] ?? PUBLIC_RPC["base-sepolia"];
 }
 
+const EXPECTED_CHAIN_ID: Record<string, number> = { base: 8453, "base-sepolia": 84532 };
+
 let rpcId = 0;
 async function rpc<T>(method: string, params: unknown[]): Promise<T> {
   const res = await fetch(rpcUrl(), {
@@ -146,6 +148,14 @@ export async function checkAuthorizationOnChain(ref: AuthorizationRef): Promise<
     return { kind: "unknown", reason: "stored authorization is not a plain EIP-3009 pair" };
   }
   try {
+    // A node on the wrong chain (a testnet URL in a production setting, say)
+    // would answer "not spent" for a payment that settled elsewhere. Refuse to
+    // judge anything unless the node is on the chain we expect.
+    const expectedChain = EXPECTED_CHAIN_ID[x402ChainTarget().network];
+    const chainId = Number(BigInt(await rpc<string>("eth_chainId", [])));
+    if (expectedChain === undefined || chainId !== expectedChain) {
+      return { kind: "unknown", reason: `rpc node is on chain ${chainId}, expected ${expectedChain ?? "a known network"}` };
+    }
     const block = await latestBlock();
     if (await authorizationSpent(ref.payerAddress, ref.nonce, block.tag)) {
       try {

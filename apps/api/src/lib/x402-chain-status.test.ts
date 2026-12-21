@@ -4,8 +4,11 @@ import { checkAuthorizationOnChain } from "./x402-chain-status.js";
 const PAYER = "0x" + "ab".repeat(20);
 const NONCE = "0x" + "cd".repeat(32);
 const TX = "0x" + "ef".repeat(32);
+const EXPECTED = (process.env.X402_NETWORK ?? "base-sepolia") === "base" ? 8453 : 84532;
 const SPENT = "0x" + "0".repeat(63) + "1";
 const UNSPENT = "0x" + "0".repeat(64);
+
+const CHAIN_ID = "0x" + EXPECTED.toString(16);
 
 type Handler = (params: unknown[]) => unknown;
 
@@ -17,7 +20,7 @@ function fakeNode(handlers: Record<string, Handler>) {
     vi.fn(async (_url: string, init: { body: string }) => {
       const { method, params } = JSON.parse(init.body);
       calls.push(method);
-      const h = handlers[method];
+      const h = method === "eth_chainId" && !handlers[method] ? () => CHAIN_ID : handlers[method];
       if (!h) return new Response(JSON.stringify({ error: { message: "no handler " + method } }));
       const result = h(params);
       return new Response(JSON.stringify({ result }));
@@ -37,6 +40,12 @@ const ref = (over: Partial<Parameters<typeof checkAuthorizationOnChain>[0]> = {}
 afterEach(() => vi.unstubAllGlobals());
 
 describe("checkAuthorizationOnChain", () => {
+  it("a node on the wrong chain is never believed -> unknown", async () => {
+    fakeNode({ eth_chainId: () => "0x1", eth_call: () => UNSPENT, eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }) });
+    const v = await checkAuthorizationOnChain(ref({ validBefore: new Date(1000) }));
+    expect(v.kind).toBe("unknown");
+  });
+
   it("spent + AuthorizationUsed log -> spent with the transaction hash", async () => {
     fakeNode({
       eth_getBlockByNumber: () => ({ number: "0x64", timestamp: "0x1" }),

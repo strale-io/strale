@@ -328,7 +328,9 @@ solutionExecuteRoute.post(
             solution_slug: sol.slug,
             status: prior.status,
             steps: (prior.output as { steps?: unknown } | null)?.steps ?? prior.output,
-            price_cents: prior.priceCents,
+            // A failed run was not charged; showing its list price next to
+            // status:"failed" would read as a charge or a success.
+            price_cents: prior.status === "failed" ? 0 : prior.priceCents,
             latency_ms: prior.latencyMs,
           },
           // A STORED audit body — same reason as the do.ts replay path.
