@@ -34,7 +34,9 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 const COBALT_API = "https://apigateway.cobaltintelligence.com/v1";
 
 registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
-  const apiKey = process.env.COBALT_API_KEY;
+  // Trimmed: a pasted value with a trailing newline would otherwise make fetch
+  // throw on the header after a slot of the monthly cap was taken.
+  const apiKey = process.env.COBALT_API_KEY?.trim();
   if (!apiKey) {
     throw new Error(
       "COBALT_API_KEY is required for US company-data lookups. Sign up at https://cobaltintelligence.com and configure the API key.",
@@ -80,6 +82,12 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     // Cobalt refused the key, so it did not bill the lookup: give the slot back.
     await slot.release();
     throw new Error(`Cobalt rejected the API key (HTTP ${res.status}). Verify COBALT_API_KEY.`);
+  }
+  if (res.status === 429) {
+    // Cobalt's API gateway throttled the request before it reached a lookup,
+    // so it was not billed: give the slot back, or a retry would use two.
+    await slot.release();
+    throw new Error("Cobalt is rate-limiting requests (HTTP 429); retry shortly.");
   }
   if (res.status === 404) {
     // found: false envelope carries no officers/filings — empty arrays would

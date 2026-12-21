@@ -18,28 +18,37 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * credentialsRequired), so listing and serving answer one question.
  *
  * With the key set:
- *  1. A row this block withdrew earlier (deactivation_reason is exactly
- *     COBALT_WITHDRAWN_MARKER) is listed again, x402 included, and the marker is
- *     cleared. A row withdrawn for any other reason is never touched.
- *  2. Once (ledger key COBALT_LISTING_LEDGER_KEY), the row onboarding created dark
- *     (is_active, visible false, lifecycle 'validating', no deactivation
- *     reason) is listed at the approved price: lifecycle 'active', visible,
- *     x402_enabled, price_cents 250. The price is written here because
- *     onboarding never updates the price of a row that exists, and a dark
- *     row from an earlier onboarding may carry the old EUR 2.00 (production
- *     read it dark on 2026-09-03, DQ-30); being part of the once-only
- *     listing, it never overrides a later deliberate price change. As for
- *     officer-pep-screen (block 0162), the scheduled harness never runs a
- *     paid capability (DEC-20260503-B), so the automatic green week cannot
- *     list it; the listing writes the capability_promotion event the
- *     quality floor starts its window at, and the floor stays armed. The ledger row is written only once the
- *     capability row exists with the key set, so onboarding before or after
- *     the key both work, and a later quarantine is never undone.
+ *  1. Once (ledger key COBALT_LISTING_LEDGER_KEY), the capability row is
+ *     listed at the approved price: lifecycle 'active', visible,
+ *     x402_enabled, price_cents 250, marker cleared. It matches the row in
+ *     whatever state onboarding or an earlier boot left it (dark or listed,
+ *     x402 on or off, lifecycle 'validating', 'probation' or 'active'), as
+ *     long as it is active and carries no deactivation reason other than this
+ *     block's own COBALT_WITHDRAWN_MARKER. A dark row that carries
+ *     x402_enabled = true is withdrawn and marked by a boot without the key;
+ *     the first listing must still happen on the first boot with it (review
+ *     of PR #1239). A suspended (quarantined) or 'draft' row, or a row
+ *     withdrawn for another reason, is never listed. This step runs before
+ *     the re-list below, which would otherwise clear the marker first. The price is written here because onboarding never
+ *     updates the price of a row that exists, and a dark row from an earlier
+ *     onboarding may carry the old EUR 2.00 (production read it dark on
+ *     2026-09-03, DQ-30); being part of the once-only listing, it never
+ *     overrides a later deliberate price change. As for officer-pep-screen
+ *     (block 0162), the scheduled harness never runs a paid capability
+ *     (DEC-20260503-B), so the automatic green week cannot list it; the
+ *     listing writes the capability_promotion event the quality floor starts
+ *     its window at, and the floor stays armed. The ledger row is written
+ *     only once the capability row exists with the key set, so onboarding
+ *     before or after the key both work, and a later quarantine is never
+ *     undone.
+ *  2. A row this block withdrew earlier (deactivation_reason is exactly
+ *     COBALT_WITHDRAWN_MARKER) is listed again, x402 included, and the marker
+ *     is cleared. A row withdrawn for any other reason is never touched.
  *
- * Without the key: a listed row (visible or x402_enabled) with no
- * deactivation reason is withdrawn from both and marked COBALT_WITHDRAWN_MARKER, so
- * the catalogue never offers a tool every rail would refuse. The dark
- * onboarding row is left as it is.
+ * Without the key: a row offered on either surface (visible or
+ * x402_enabled) with no deactivation reason is withdrawn from both and
+ * marked COBALT_WITHDRAWN_MARKER, so the catalogue never offers a tool every
+ * rail would refuse.
  *
  * Every write is scoped to one slug and guarded, so a re-run writes 0 rows.
  * One row at most; no bulk operation (DEC-20260504-B). Only strings are
@@ -87,22 +96,7 @@ export async function runMigration0170_listCobaltWhenKeyed(
     };
   }
 
-  // 1. Re-list a row this block withdrew while the key was unset.
-  const relisted = rowsOf(
-    await tx.execute(sql`
-      UPDATE capabilities
-         SET visible = true,
-             x402_enabled = true,
-             deactivation_reason = NULL,
-             updated_at = now()
-       WHERE slug = ${COBALT_SLUG}
-         AND is_active = true
-         AND deactivation_reason = ${COBALT_WITHDRAWN_MARKER}
-       RETURNING slug
-    `),
-  ).length;
-
-  // 2. List the dark onboarding row once.
+  // 1. List the dark onboarding row once (before the re-list, see above).
   await tx.execute(sql`
     CREATE TABLE IF NOT EXISTS startup_migration_ledger (
       block text PRIMARY KEY,
@@ -126,12 +120,12 @@ export async function runMigration0170_listCobaltWhenKeyed(
                  visible = true,
                  x402_enabled = true,
                  price_cents = ${String(COBALT_PRICE_CENTS)}::int,
+                 deactivation_reason = NULL,
                  updated_at = now()
            WHERE slug = ${COBALT_SLUG}
              AND is_active = true
-             AND visible = false
-             AND lifecycle_state = 'validating'
-             AND deactivation_reason IS NULL
+             AND lifecycle_state IN ('validating', 'probation', 'active')
+             AND (deactivation_reason IS NULL OR deactivation_reason = ${COBALT_WITHDRAWN_MARKER})
            RETURNING slug
         )
         INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, human_override)
@@ -162,6 +156,21 @@ export async function runMigration0170_listCobaltWhenKeyed(
       `);
     }
   }
+
+  // 2. Re-list a row this block withdrew while the key was unset.
+  const relisted = rowsOf(
+    await tx.execute(sql`
+      UPDATE capabilities
+         SET visible = true,
+             x402_enabled = true,
+             deactivation_reason = NULL,
+             updated_at = now()
+       WHERE slug = ${COBALT_SLUG}
+         AND is_active = true
+         AND deactivation_reason = ${COBALT_WITHDRAWN_MARKER}
+       RETURNING slug
+    `),
+  ).length;
 
   const total = relisted + listed;
   return {

@@ -49,3 +49,15 @@ Branch `claude/activate-cobalt-us-company-data`, draft PR (number in the PR list
   - PR #1217 (block 0168/M110) edits the same founder-approvals doc, `DECISION-QUEUE.md`, `vendors.yaml` and `vendor-terms.data.json`.
   - PR #1229 (block 0169/M110) edits the ledger, `BLOCKS` and `startup-migrations.test.ts`.
   - PR #1155 edits the Cobalt executor's 401/403 branch: it adds `reportVendorKeyRefusal`, and this PR adds `slot.release()` there; keep both. It also edits the same migration files.
+
+## Review fixes (second commit, after the independent review passed e16c529d)
+
+1. **Block 0170, first listing.** A boot without the key used to withdraw a dark row that had `x402_enabled = true` and mark it. On the first keyed boot, the re-list then made that row visible while it was still `validating` at the old price, and the once-only listing no longer matched.
+   - The first listing now runs before the re-list. It accepts the block's own withdraw marker and matches any active row in lifecycle `validating`, `probation` or `active` with no other deactivation reason.
+   - So on the first keyed boot the row always ends active, visible, on x402, at €2.50. Suspended, draft and otherwise-withdrawn rows are untouched.
+   - Stateful sequence tests in `apps/api/src/lib/startup-migration-0170.test.ts` cover this. Receipt with fail-before (on e16c529d) and pass-after: `archive/receipts/2026-12-21-test-run-activate-cobalt-review-fixes.json`.
+   - The block is still unmerged, so it was edited in place and only the M112 sha256 in the ledger was rehashed. Its overlap notes were left as they were.
+2. **HTTP 429.** A 429 from Cobalt's gateway now gives the cap slot back, because it is not billed.
+3. **Key whitespace.** `COBALT_API_KEY` is trimmed before use.
+
+When the coordinator says so, merge main: M112 becomes M113, after #1229 (M111) and #1236.

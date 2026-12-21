@@ -96,6 +96,24 @@ describe("us-company-data-cobalt monthly cap", () => {
     expect(used()).toBe(0);
   });
 
+  it("a 429 from Cobalt's gateway (unbilled) gives its slot back, unbilled to the caller", async () => {
+    fetchMock.mockImplementationOnce(async () => json({ message: "Too Many Requests" }, 429));
+    const err = await exec(INPUT).then(() => null, (e: unknown) => e);
+    expect(String(err)).toMatch(/HTTP 429/);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    expect(used()).toBe(0);
+    // A retry after the 429 takes one slot, not two.
+    await expect(exec(INPUT)).resolves.toBeDefined();
+    expect(used()).toBe(1);
+  });
+
+  it("a key with a trailing newline is trimmed before it goes in the header", async () => {
+    vi.stubEnv("COBALT_API_KEY", "test-key-not-real\n");
+    await expect(exec(INPUT)).resolves.toBeDefined();
+    const headers = fetchMock.mock.calls[0][1].headers as Record<string, string>;
+    expect(headers["x-api-key"]).toBe("test-key-not-real");
+  });
+
   it("a request that may have been billed keeps its slot (timeout, 5xx)", async () => {
     fetchMock.mockImplementationOnce(async () => {
       throw Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
