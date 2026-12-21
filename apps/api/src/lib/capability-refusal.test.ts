@@ -362,3 +362,10 @@ describe("isCapabilityRefusal", () => {
     expect(isCapabilityRefusal("")).toBe(false);
   });
 });
+
+describe("AI spend pause refusal (audit 1.2)", () => {
+  it("is recognised as a refusal so it never counts against a tool's health", async () => {
+    const { AI_SPEND_REFUSAL_PREFIX } = await import("./ai-spend-breaker.js");
+    expect(isCapabilityRefusal(new Error(`${AI_SPEND_REFUSAL_PREFIX}: daily limit reached`))).toBe(true);
+  });
+});

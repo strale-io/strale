@@ -51,4 +51,5 @@ export const MIGRATED_JOBS: readonly MigratedJob[] = [
   { module: "./revenue-heartbeat.js", file: "revenue-heartbeat.ts", start: "startRevenueHeartbeat", job: "revenue-heartbeat", intervalMs: HOUR },
   { module: "./vendor-control-tower.js", file: "vendor-control-tower.ts", start: "startVendorControlTower", job: "vendor-control-tower", intervalMs: HOUR },
   { module: "./onboarding-retry.js", file: "onboarding-retry.ts", start: "startOnboardingRetry", job: "onboarding-retry", intervalMs: HOUR },
+  { module: "./model-updates.js", file: "model-updates.ts", start: "startModelUpdates", job: "model-updates", intervalMs: DAY },
 ];

@@ -1,0 +1,948 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9259e8a002507eb6a6e93d214c8b3d91a3d80941"
+  },
+  "at": "2026-12-21T08:02:50.366Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/282729427132/scratchpad/a.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 23,
+    "numPassedTestSuites": 23,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 69,
+    "numPassedTests": 69,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797840167722,
+    "success": true
+  },
+  "topic": "ai-tools-hardening-after-ci-fixes",
+  "raw": {
+    "numTotalTestSuites": 23,
+    "numPassedTestSuites": 23,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 69,
+    "numPassedTests": 69,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797840167722,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "invoice-extract hardening"
+            ],
+            "fullName": "invoice-extract hardening refuses an over-long task hint before any model call",
+            "status": "passed",
+            "title": "refuses an over-long task hint before any model call",
+            "duration": 2.8413209999999935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract hardening"
+            ],
+            "fullName": "invoice-extract hardening sends the hint fenced, under a system prompt",
+            "status": "passed",
+            "title": "sends the hint fenced, under a system prompt",
+            "duration": 8.768846000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract hardening"
+            ],
+            "fullName": "invoice-extract hardening rejects a wrongly shaped answer without echoing it",
+            "status": "passed",
+            "title": "rejects a wrongly shaped answer without echoing it",
+            "duration": 1.6105469999999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "invoice-extract hardening"
+            ],
+            "fullName": "invoice-extract hardening does not put raw model text in the parse-failure error",
+            "status": "passed",
+            "title": "does not put raw model text in the parse-failure error",
+            "duration": 0.9935799999999517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840170120,
+        "endTime": 1797840170133.9937,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/invoice-extract.hardening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening accepts a well-formed answer, counts checks from the input and keeps only real sources",
+            "status": "passed",
+            "title": "accepts a well-formed answer, counts checks from the input and keeps only real sources",
+            "duration": 8.620511000000079,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back to the deterministic assessment when a flag cites a check that is not in the input",
+            "status": "passed",
+            "title": "falls back to the deterministic assessment when a flag cites a check that is not in the input",
+            "duration": 1.7144289999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back when a flag has no source_check",
+            "status": "passed",
+            "title": "falls back when a flag has no source_check",
+            "duration": 1.2772390000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on an unknown risk level",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on an unknown risk level",
+            "duration": 0.9478040000000192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on a score above 100",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on a score above 100",
+            "duration": 0.9198830000000271,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on a missing summary",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on a missing summary",
+            "duration": 0.6440659999999525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on flags that are not a list",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on flags that are not a list",
+            "duration": 0.488962000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on passed_checks that are not strings",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on passed_checks that are not strings",
+            "duration": 0.6083129999999528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening refuses an oversized check_results before calling the model, as a caller-input refusal",
+            "status": "passed",
+            "title": "refuses an oversized check_results before calling the model, as a caller-input refusal",
+            "duration": 1.0244389999999157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening sends the check results inside a fenced data block",
+            "status": "passed",
+            "title": "sends the check results inside a fenced data block",
+            "duration": 0.9885419999999385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840168972,
+        "endTime": 1797840168988.9885,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/risk-narrative-generate.hardening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "translate output-truncation handling"
+            ],
+            "fullName": "translate output-truncation handling requests a 2000 max_tokens budget",
+            "status": "passed",
+            "title": "requests a 2000 max_tokens budget",
+            "duration": 9.812035999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate output-truncation handling"
+            ],
+            "fullName": "translate output-truncation handling throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case",
+            "status": "passed",
+            "title": "throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case",
+            "duration": 1.458550999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate output-truncation handling"
+            ],
+            "fullName": "translate output-truncation handling the truncation refusal classifies as caller_input under the quality floor (the actual production fix)",
+            "status": "passed",
+            "title": "the truncation refusal classifies as caller_input under the quality floor (the actual production fix)",
+            "duration": 3.321600999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate output-truncation handling"
+            ],
+            "fullName": "translate output-truncation handling still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)",
+            "status": "passed",
+            "title": "still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)",
+            "duration": 2.226764000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate output-truncation handling"
+            ],
+            "fullName": "translate output-truncation handling still succeeds normally when the response completes within budget (no over-triggering)",
+            "status": "passed",
+            "title": "still succeeds normally when the response completes within budget (no over-triggering)",
+            "duration": 1.6303540000000112,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate hardening (audit item 1.2)"
+            ],
+            "fullName": "translate hardening (audit item 1.2) refuses text over the size limit before any model call, as a caller-input refusal",
+            "status": "passed",
+            "title": "refuses text over the size limit before any model call, as a caller-input refusal",
+            "duration": 0.5480530000000954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate hardening (audit item 1.2)"
+            ],
+            "fullName": "translate hardening (audit item 1.2) puts the text in a fenced data block under a system prompt, not in the instructions",
+            "status": "passed",
+            "title": "puts the text in a fenced data block under a system prompt, not in the instructions",
+            "duration": 0.961565999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate hardening (audit item 1.2)"
+            ],
+            "fullName": "translate hardening (audit item 1.2) collapses a long multi-line target_language so it cannot carry instructions",
+            "status": "passed",
+            "title": "collapses a long multi-line target_language so it cannot carry instructions",
+            "duration": 0.8063760000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate hardening (audit item 1.2)"
+            ],
+            "fullName": "translate hardening (audit item 1.2) rejects an answer with the wrong shape without echoing it",
+            "status": "passed",
+            "title": "rejects an answer with the wrong shape without echoing it",
+            "duration": 1.620345000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840169366,
+        "endTime": 1797840169389.6204,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/translate-truncation.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling requests a 4000 max_tokens budget (audit item 1.2: lowered again from 16000)",
+            "status": "passed",
+            "title": "requests a 4000 max_tokens budget (audit item 1.2: lowered again from 16000)",
+            "duration": 8.753357000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case",
+            "status": "passed",
+            "title": "throws the truncation refusal (not a parse error) when stop_reason is max_tokens — the bug case",
+            "duration": 1.3653259999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling the truncation refusal classifies as caller_input under the quality floor (the actual production fix)",
+            "status": "passed",
+            "title": "the truncation refusal classifies as caller_input under the quality floor (the actual production fix)",
+            "duration": 2.798293000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)",
+            "status": "passed",
+            "title": "still throws the ordinary parse-failure error for genuinely malformed, non-truncation output (must not regress)",
+            "duration": 1.1049350000000686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling still succeeds normally when the response completes within budget (no over-triggering)",
+            "status": "passed",
+            "title": "still succeeds normally when the response completes within budget (no over-triggering)",
+            "duration": 1.3175609999999551,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling refuses an over-long 'extract' instruction before fetching or calling the model",
+            "status": "passed",
+            "title": "refuses an over-long 'extract' instruction before fetching or calling the model",
+            "duration": 0.7753710000000638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling fences the page as data and sends a system prompt",
+            "status": "passed",
+            "title": "fences the page as data and sends a system prompt",
+            "duration": 1.021129999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "web-extract output-truncation handling"
+            ],
+            "fullName": "web-extract output-truncation handling does not put raw model text in the parse-failure error, and still classifies it as ours",
+            "status": "passed",
+            "title": "does not put raw model text in the parse-failure error, and still classifies it as ours",
+            "duration": 0.6335740000000669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840168767,
+        "endTime": 1797840168785.6335,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/web-extract-truncation.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed allows a request while today's spend is under the cap",
+            "status": "passed",
+            "title": "allows a request while today's spend is under the cap",
+            "duration": 3.3441909999999666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "status": "passed",
+            "title": "refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "duration": 3.3917690000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the refusal is health-neutral and not filed as an upstream or internal fault",
+            "status": "passed",
+            "title": "the refusal is health-neutral and not filed as an upstream or internal fault",
+            "duration": 3.8620050000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the cap can be raised by env without a deploy; bad values fall back",
+            "status": "passed",
+            "title": "the cap can be raised by env without a deploy; bad values fall back",
+            "duration": 0.33663799999999355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed a new UTC day starts from zero",
+            "status": "passed",
+            "title": "a new UTC day starts from zero",
+            "duration": 0.8108550000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed fails open when the store is down, and still counts this process's own spend",
+            "status": "passed",
+            "title": "fails open when the store is down, and still counts this process's own spend",
+            "duration": 6.979059000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "status": "passed",
+            "title": "writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "duration": 0.8544039999999882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend alerts at 50% and 80% once each, as warnings",
+            "status": "passed",
+            "title": "alerts at 50% and 80% once each, as warnings",
+            "duration": 11.732942999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend ignores a missing or unknown usage block without throwing",
+            "status": "passed",
+            "title": "ignores a missing or unknown usage block without throwing",
+            "duration": 1.2799759999999765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) never sends a Date to the SQL bind encoder",
+            "status": "passed",
+            "title": "never sends a Date to the SQL bind encoder",
+            "duration": 11.378039000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) reads the cache at most once per window",
+            "status": "passed",
+            "title": "reads the cache at most once per window",
+            "duration": 0.37755300000003444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840168280,
+        "endTime": 1797840168325.3774,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/ai-spend-breaker.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError recognizes raw SDK error messages and nested Anthropic error payloads",
+            "status": "passed",
+            "title": "recognizes raw SDK error messages and nested Anthropic error payloads",
+            "duration": 1.6093020000000706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isAnthropicCreditExhaustedError"
+            ],
+            "fullName": "isAnthropicCreditExhaustedError ignores unrelated API errors",
+            "status": "passed",
+            "title": "ignores unrelated API errors",
+            "duration": 0.30338799999992716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows",
+            "status": "passed",
+            "title": "fires a deduplicated critical alert when Anthropic rejects due to low credit balance and still rethrows",
+            "duration": 9.475122000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert does not fire the credit alert on unrelated upstream errors",
+            "status": "passed",
+            "title": "does not fire the credit alert on unrelated upstream errors",
+            "duration": 1.2406839999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert preserves the original Anthropic error even if alertOnce fails",
+            "status": "passed",
+            "title": "preserves the original Anthropic error even if alertOnce fails",
+            "duration": 1.2227099999998927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "createAnthropicClient credit-exhaustion alert"
+            ],
+            "fullName": "createAnthropicClient credit-exhaustion alert collapses concurrent credit-exhaustion bursts to a single alertOnce call",
+            "status": "passed",
+            "title": "collapses concurrent credit-exhaustion bursts to a single alertOnce call",
+            "duration": 1.67154000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840169514,
+        "endTime": 1797840169529.6716,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/anthropic-client.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation charges input/output and both cache TTLs once, without adding cache tokens to base input",
+            "status": "passed",
+            "title": "charges input/output and both cache TTLs once, without adding cache tokens to base input",
+            "duration": 3.1232889999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation keeps concurrent and parallel solution usage isolated by request, additive within one request",
+            "status": "passed",
+            "title": "keeps concurrent and parallel solution usage isolated by request, additive within one request",
+            "duration": 0.9048819999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation preserves partial known costs but returns NULL for missing usage or unpriced vendors",
+            "status": "passed",
+            "title": "preserves partial known costs but returns NULL for missing usage or unpriced vendors",
+            "duration": 1.0372999999999593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation prices Serper Starter successful credits, preserves uncertainty on network errors and ignores zero-unit probes",
+            "status": "passed",
+            "title": "prices Serper Starter successful credits, preserves uncertainty on network errors and ignores zero-unit probes",
+            "duration": 0.4376960000000736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation does not manufacture a zero without a context or usage",
+            "status": "passed",
+            "title": "does not manufacture a zero without a context or usage",
+            "duration": 0.4206890000000385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "usage and request isolation"
+            ],
+            "fullName": "usage and request isolation prices the search role's prompt-length tier and cache tokens",
+            "status": "passed",
+            "title": "prices the search role's prompt-length tier and cache tokens",
+            "duration": 0.29346400000008543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "factory timeout and sole retry layer"
+            ],
+            "fullName": "factory timeout and sole retry layer enforces SDK retries=0, takes remaining budget at call time, records usage before returning",
+            "status": "passed",
+            "title": "enforces SDK retries=0, takes remaining budget at call time, records usage before returning",
+            "duration": 4.538601999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "factory timeout and sole retry layer"
+            ],
+            "fullName": "factory timeout and sole retry layer at most two HTTP attempts through the real executor retry policy, including unknown first-attempt cost",
+            "status": "passed",
+            "title": "at most two HTTP attempts through the real executor retry policy, including unknown first-attempt cost",
+            "duration": 1086.427414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "factory timeout and sole retry layer"
+            ],
+            "fullName": "factory timeout and sole retry layer records usage for digest/CLI calls outside HTTP context as an isolated cost event",
+            "status": "passed",
+            "title": "records usage for digest/CLI calls outside HTTP context as an isolated cost event",
+            "duration": 4.328796000000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "factory timeout and sole retry layer"
+            ],
+            "fullName": "factory timeout and sole retry layer records a standalone failed attempt as unknown and preserves its original error",
+            "status": "passed",
+            "title": "records a standalone failed attempt as unknown and preserves its original error",
+            "duration": 2.540339000000131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "factory timeout and sole retry layer"
+            ],
+            "fullName": "factory timeout and sole retry layer refuses an exhausted budget before contacting the vendor",
+            "status": "passed",
+            "title": "refuses an exhausted budget before contacting the vendor",
+            "duration": 1.4359560000000329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "snapshots in-flight SDK requests as unknown even before they settle",
+            "status": "passed",
+            "title": "snapshots in-flight SDK requests as unknown even before they settle",
+            "duration": 0.7004059999999299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "marks an expected LLM capability with no recorded usage as unknown",
+            "status": "passed",
+            "title": "marks an expected LLM capability with no recorded usage as unknown",
+            "duration": 0.46487999999999374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "parallel metered usage cannot mask another capability's missing usage",
+            "status": "passed",
+            "title": "parallel metered usage cannot mask another capability's missing usage",
+            "duration": 1.9090739999999187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "honours a per-call timeout when no constructor timeout was provided",
+            "status": "passed",
+            "title": "honours a per-call timeout when no constructor timeout was provided",
+            "duration": 0.4714799999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840168657,
+        "endTime": 1797840169767.4714,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/call-cost.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "fenceUntrusted"
+            ],
+            "fullName": "fenceUntrusted wraps text in a labelled data block",
+            "status": "passed",
+            "title": "wraps text in a labelled data block",
+            "duration": 1.6596099999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fenceUntrusted"
+            ],
+            "fullName": "fenceUntrusted cannot be closed early by the text itself",
+            "status": "passed",
+            "title": "cannot be closed early by the text itself",
+            "duration": 0.9038749999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fenceUntrusted"
+            ],
+            "fullName": "fenceUntrusted strips odd characters from the label",
+            "status": "passed",
+            "title": "strips odd characters from the label",
+            "duration": 0.2530299999999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "buildSystemPrompt"
+            ],
+            "fullName": "buildSystemPrompt says fenced text is data and asks for one JSON object",
+            "status": "passed",
+            "title": "says fenced text is data and asks for one JSON object",
+            "duration": 0.20134899999999334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateLlmOutput"
+            ],
+            "fullName": "validateLlmOutput passes a valid value",
+            "status": "passed",
+            "title": "passes a valid value",
+            "duration": 1.3180550000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateLlmOutput"
+            ],
+            "fullName": "validateLlmOutput reports paths, not values",
+            "status": "passed",
+            "title": "reports paths, not values",
+            "duration": 0.7601089999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797840169688,
+        "endTime": 1797840169693.76,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/lib/llm-structured.test.ts"
+      }
+    ]
+  }
+}

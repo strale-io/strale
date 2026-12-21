@@ -18,22 +18,28 @@ input_schema:
       type: string
       description: >-
         Product or review page URL. Sites whose Terms of Service forbid automated access
-        (Trustpilot, Glassdoor, LinkedIn) are rejected without being fetched.
+        (Trustpilot, Glassdoor, LinkedIn, Amazon) are rejected without being fetched.
 # Example reconciled to the DB-canonical value on 2026-08-05 (captured from a
-# real --discover run) so sync-manifest-text-to-db.ts carries only the
-# intentional ToS copy change and does not regress this to a placeholder.
+# real --discover run). On 2026-12-21 Amazon joined the ToS blocklist
+# (DEC-20261221-B), so the example and fixtures moved to a product page on
+# webscraper.io's e-commerce test site, which exists for scraping tests and
+# which its robots.txt allows. The example below is illustrative, written from
+# that page on 2026-12-21: its text says "14 reviews", its star rating is drawn
+# with icons the tool does not read, and it has no review texts, so rating,
+# pros and cons come back null. The known-answer assertions must be rewritten
+# from real output with --backfill --discover before they go to the database.
 output_schema:
   type: object
   example:
-    url: https://www.amazon.com/dp/B0CHX3QBCH
-    source: amazon.com
+    url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
+    source: webscraper.io
     common_cons: null
     common_pros: null
-    product_name: Apple iPhone 15 Plus FineWoven Case with MagSafe - Pacific Blue
-    review_count: null
+    product_name: Asus VivoBook X441NA-GA190
+    review_count: 14
     average_rating: null
     recent_reviews: []
-    sentiment_summary: No customer reviews available on this product page
+    sentiment_summary: The page reports 14 reviews but shows no review texts
     rating_distribution:
       1_star: null
       2_star: null
@@ -62,7 +68,7 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      url: https://www.amazon.com/dp/B0CHX3QBCH
+      url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
     expected_fields:
       - field: common_cons
         operator: not_null
@@ -97,7 +103,7 @@ test_fixtures:
         reliability: guaranteed
         value: number
   health_check_input:
-    url: https://www.amazon.com/dp/B0CHX3QBCH
+    url: https://webscraper.io/test-sites/e-commerce/allinone/product/60
 output_field_reliability:
   common_cons: guaranteed
   common_pros: guaranteed
@@ -107,7 +113,7 @@ output_field_reliability:
 limitations:
   - title: Some review sources are unsupported
     text: >-
-      Trustpilot, Glassdoor and LinkedIn pages are not supported and return a policy error before the
+      Trustpilot, Glassdoor, LinkedIn and Amazon pages are not supported and return a policy error before the
       page is read. Repeating the same request does not return review data.
     category: coverage
     severity: warning

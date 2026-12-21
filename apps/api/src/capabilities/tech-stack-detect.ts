@@ -1,10 +1,12 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml } from "../lib/resource-limits.js";
 import { assertTargetAllowed } from "./lib/tos-blocklist.js";
 import { assertRedirectAllowed, assertRobotsAllowed } from "../lib/robots-txt.js";
 import { STRALE_USER_AGENT, assertNotBlockStatus, siteAccessRefusal } from "../lib/site-access.js";
-import { inputRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { targetUnavailable } from "../lib/upstream-result.js";
 import { looksLikeJsChallenge } from "./lib/web-provider.js";
 import { detectTechnologies, extractCookieNames, groupByCategory } from "./lib/tech-detect.js";
 import { hostnameOf, lookupTechDns, registrableGuess, type TechDns } from "./lib/tech-dns.js";
@@ -52,7 +54,7 @@ registerCapability("tech-stack-detect", async (input: CapabilityInput) => {
   if (!rawTarget || rawTarget.length < 3) {
     throw new Error("Provide 'url' (e.g. https://stripe.com) or 'domain' (e.g. stripe.com) to detect the technology stack.");
   }
-  const target = rawTarget.startsWith("http") ? rawTarget : `https://${rawTarget}`;
+  const target = toFetchUrl(rawTarget);
 
   // Per-source ToS policy (P1 review H1, 2026-08-12): the tos-blocklist
   // header documents this exact capability serving 19 linkedin.com fetches
@@ -65,20 +67,28 @@ registerCapability("tech-stack-detect", async (input: CapabilityInput) => {
   await assertRobotsAllowed(target);
 
   // F-0-006: safeFetch validates + re-validates redirects.
-  const resp = await safeFetch(target, {
-    headers: {
-      "User-Agent": STRALE_USER_AGENT,
-      Accept: "text/html,application/xhtml+xml,*/*;q=0.8",
-    },
-    signal: AbortSignal.timeout(15000),
-  });
+  const site = `website ${new URL(target).hostname}`;
+  let resp: Response;
+  try {
+    resp = await safeFetch(target, {
+      headers: {
+        "User-Agent": STRALE_USER_AGENT,
+        Accept: "text/html,application/xhtml+xml,*/*;q=0.8",
+      },
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (err) {
+    // The caller's own site failing is the target's, not ours.
+    if (isCapabilityRefusal(err)) throw err;
+    throw targetUnavailable(site, err);
+  }
 
   if (!resp.ok) {
     // Nothing below reads the body (#434). Cancel it rather than leaving
     // it to pin the keep-alive connection until GC.
     await discardBody(resp, "tech-stack-detect: non-2xx");
     assertNotBlockStatus(target, resp.status);
-    throw new Error(`Could not fetch ${target} (HTTP ${resp.status}). Check the URL is correct and publicly accessible.`);
+    throw targetUnavailable(site, resp.status);
   }
 
   try {

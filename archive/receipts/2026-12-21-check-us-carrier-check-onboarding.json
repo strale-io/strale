@@ -1,0 +1,75 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ca53c9fceea00fa6e20737129fa7ad6e066dfc51"
+  },
+  "at": "2026-12-21T12:14:50.508Z",
+  "inputs": "manifests/us-carrier-check.yaml, apps/api/src/capabilities/us-carrier-check.ts",
+  "summary": {
+    "ok": true,
+    "guards_passed": 17,
+    "guards_failed": 0,
+    "offline_structure_validation": "ok",
+    "live_known_answer": "exists true, active true, may_haul true (FEDEX FREIGHT INC, MC121805 active)",
+    "db_steps_not_run": "validate-capability.ts, onboard.ts --dry-run, checkReadiness (all need a database)"
+  },
+  "topic": "us-carrier-check-onboarding",
+  "raw": {
+    "ok": true,
+    "failures": [],
+    "warnings": [
+      "validate-capability.ts needs DATABASE_URL and onboard.ts --dry-run needs a production write credential; neither was run. The manifest was checked offline with validateManifest, validateCapabilitySchema and validateCapabilityStructure from apps/api/src/lib/onboarding-gates.ts."
+    ],
+    "offline_validation": {
+      "validateManifest": "ok",
+      "validateCapabilitySchema": "ok",
+      "validateCapabilityStructure": "ok",
+      "description_length": 130
+    },
+    "guards": {
+      "tsc --noEmit -p apps/api": 0,
+      "lint:upstream-catches": 0,
+      "check-no-unguarded-user-fetch": 0,
+      "check-ssrf-inventory": 0,
+      "lint:no-bare-catch": 0,
+      "lint:no-new-console": 0,
+      "check-no-external-column-access": 0,
+      "check-manifest-guaranteed-consistency --strict": 0,
+      "check-identity-fixture-shape --strict": 0,
+      "check-tier-coverage --strict": 0,
+      "check-cost-class-coherence": 0,
+      "claims:check": 0,
+      "models:check": 0,
+      "env:check": 0,
+      "programs:check": 0,
+      "receipts:check": 0,
+      "refdata:check": 0
+    },
+    "live_known_answer": {
+      "input": {
+        "usdot_number": "239039"
+      },
+      "elapsed_ms": 299,
+      "upstream_calls": 4,
+      "result_type": "verdict",
+      "exists": true,
+      "active": true,
+      "may_haul": true,
+      "for_hire_authority": "active",
+      "legal_name": "FEDEX FREIGHT INC",
+      "authorities": [
+        "Broker of Property (Except Household Goods) MC121805 Active",
+        "Motor Carrier of Property (Except Household Goods) MC121805 Active"
+      ],
+      "out_of_service_in_force": false,
+      "data_as_of": {
+        "census": "2026-12-19T06:22:06.000Z",
+        "operating_authority": "2026-12-21T09:09:05.000Z",
+        "operating_authority_dataset": "inys-ebih",
+        "out_of_service": "2026-12-21T11:28:26.000Z"
+      },
+      "fetched_at": "2026-12-21T12:12:46.899Z"
+    }
+  }
+}

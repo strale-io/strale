@@ -82,11 +82,12 @@ describe("isEnvironmentalFailure — production failure strings", () => {
     expect(isEnvironmentalFailure("")).toBe(false);
   });
 
-  it("excludes caller_input and tos_policy from the environmental set", () => {
+  it("excludes caller_input and both blocked classes from the environmental set", () => {
     // A known-answer fixture is OUR input. "The caller sent something bad"
     // means we wrote a bad fixture, which is ours to fix.
     expect(ENVIRONMENTAL_FAILURE_CLASSES.has("caller_input")).toBe(false);
-    expect(ENVIRONMENTAL_FAILURE_CLASSES.has("tos_policy")).toBe(false);
+    expect(ENVIRONMENTAL_FAILURE_CLASSES.has("target_blocked")).toBe(false);
+    expect(ENVIRONMENTAL_FAILURE_CLASSES.has("policy_blocked")).toBe(false);
     expect(ENVIRONMENTAL_FAILURE_CLASSES.has("internal")).toBe(false);
   });
 });

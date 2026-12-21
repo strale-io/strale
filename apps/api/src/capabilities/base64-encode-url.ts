@@ -1,5 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { safeFetch } from "../lib/safe-fetch.js";
+import { discardBody, safeFetch } from "../lib/safe-fetch.js";
+import { assertNotBlockStatus } from "../lib/site-access.js";
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { targetUnavailable } from "../lib/upstream-result.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { MAX_DECODED_DOCUMENT_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
 
@@ -10,13 +13,27 @@ registerCapability("base64-encode-url", async (input: CapabilityInput) => {
   const fullUrl = url.startsWith("http") ? url : `https://${url}`;
   await validateUrl(fullUrl);
 
-  const response = await safeFetch(fullUrl, {
-    headers: { "User-Agent": "Strale/1.0 (encoder; admin@strale.io)" },
-    // safeFetch follows up to 3 hops with per-hop re-validation
-    signal: AbortSignal.timeout(15000),
-  });
+  // The caller's own file: its failures are the target's (unbilled, not
+  // counted against this tool), and a site that refuses automated access is
+  // an honest refusal rather than a bare "HTTP 400".
+  const site = `website ${new URL(fullUrl).hostname}`;
+  let response: Response;
+  try {
+    response = await safeFetch(fullUrl, {
+      headers: { "User-Agent": "Strale/1.0 (encoder; admin@strale.io)" },
+      // safeFetch follows up to 3 hops with per-hop re-validation
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch (err) {
+    if (isCapabilityRefusal(err)) throw err;
+    throw targetUnavailable(site, err);
+  }
 
-  if (!response.ok) throw new Error(`HTTP ${response.status} from ${fullUrl}.`);
+  if (!response.ok) {
+    await discardBody(response, "base64-encode-url: non-2xx");
+    assertNotBlockStatus(fullUrl, response.status);
+    throw targetUnavailable(site, response.status);
+  }
 
   const contentType = response.headers.get("content-type") ?? "application/octet-stream";
   // #426: streamed with a cap, not arrayBuffer() — this capability fetches

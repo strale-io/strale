@@ -47,6 +47,7 @@ import { UpstreamUnavailableError } from "./upstream-result.js";
 import {
   CALLER_ATTRIBUTABLE,
   classifyTransactionFailure,
+  OWN_AI_ACCOUNT_RE,
 } from "./transaction-failure-taxonomy.js";
 
 /**
@@ -417,6 +418,20 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     };
   }
 
+  // Our own Anthropic account state (empty credit balance, refused key). The
+  // caller and the capability did nothing wrong; counting it would let an empty
+  // balance quarantine every Claude-backed tool. Ours, so fault "strale".
+  if (OWN_AI_ACCOUNT_RE.test(base.error_message)) {
+    return {
+      ...base,
+      failure_class: "provider_unavailable",
+      billable: false,
+      retryable: false,
+      fault: "strale",
+      counts_against_capability: false,
+    };
+  }
+
   // The two vocabularies are deliberately different sizes — the taxonomy splits
   // failures by WHOSE FAULT, this module splits them by WHAT A CONSUMER DOES —
   // so the crossing is written out rather than cast. Only the caller-attributable
@@ -450,7 +465,9 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     return {
       ...base,
       failure_class:
-        taxonomyClass === "tos_policy" ? "capability_refused" : "caller_input_invalid",
+        taxonomyClass === "target_blocked" || taxonomyClass === "policy_blocked"
+          ? "capability_refused"
+          : "caller_input_invalid",
       billable: false,
       retryable: false,
       fault: "caller",
@@ -467,7 +484,7 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     message.includes("econnrefused") ||
     message.includes("enotfound") ||
     message.includes("socket hang up") ||
-    / 5\d\d\b/.test(message);
+    /(?:^|\s)5\d\d\b/.test(message);
 
   return {
     ...base,
