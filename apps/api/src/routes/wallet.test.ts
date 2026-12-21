@@ -41,6 +41,7 @@
  * canned fixture.
  */
 
+import { PgDialect } from "drizzle-orm/pg-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { Hono } from "hono";
@@ -52,12 +53,19 @@ import { users, wallets, walletTransactions } from "../db/schema.js";
 
 const mocks = vi.hoisted(() => ({
   selectQueue: [] as unknown[][],
+  executeQueue: [] as unknown[][],
+  executedUserIds: [] as unknown[],
   recordedSelects: [] as Array<{ table: unknown; cond: unknown }>,
   stripeCreate: vi.fn(),
 }));
 
 vi.mock("../db/index.js", () => ({
   getDb: () => ({
+    // readWalletSnapshot: one raw statement returning balance + open holds.
+    execute: async (query: unknown) => {
+      mocks.executedUserIds.push(...new PgDialect().sqlToQuery(query as never).params);
+      return (mocks.executeQueue.shift() as unknown[]) ?? [];
+    },
     select: () => ({
       from: (table: unknown) => ({
         where: (cond: unknown) => {
@@ -201,6 +209,8 @@ async function loadRealApp() {
 
 beforeEach(() => {
   mocks.selectQueue = [];
+  mocks.executeQueue = [];
+  mocks.executedUserIds = [];
   mocks.recordedSelects = [];
   mocks.stripeCreate.mockReset();
 });
@@ -376,16 +386,19 @@ describe("POST /v1/wallet/topup — via the real app.ts pipeline (MAJOR 1)", () 
 describe("GET /v1/wallet/balance", () => {
   it("returns balance_cents as an integer (wire-shape rule), scoped to the authenticated user", async () => {
     const user = buildUserRow();
-    mocks.selectQueue.push([user], [{ balanceCents: 4321 }]);
+    mocks.selectQueue.push([user]);
+    mocks.executeQueue.push([{ balance: 4321, held: 300 }]);
 
     const app = makeApp();
     const res = await app.request("/v1/wallet/balance", { headers: authHeaders() });
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ balance_cents: 4321, currency: "EUR" });
+    expect(body).toEqual({ balance_cents: 4321, available_cents: 4021, held_cents: 300, currency: "EUR" });
     expect(typeof body.balance_cents).toBe("number");
-    expect(res.headers.get("X-Credits-Remaining")).toBe("4321");
+    expect(typeof body.available_cents).toBe("number");
+    // The header is what the caller can spend, not the raw ledger figure.
+    expect(res.headers.get("X-Credits-Remaining")).toBe("4021");
     expect(res.headers.get("X-Credits-Currency")).toBe("EUR");
 
     // MAJOR 2/3: the auth lookup itself is scoped by key_prefix, and the
@@ -396,9 +409,8 @@ describe("GET /v1/wallet/balance", () => {
     expect(authSelect.table).toBe(users);
     expect(whereReferences(authSelect.cond, users, "key_prefix", { eq: getKeyPrefix(TEST_API_KEY) })).toBe(true);
 
-    const balanceSelect = mocks.recordedSelects[1];
-    expect(balanceSelect.table).toBe(wallets);
-    expect(whereReferences(balanceSelect.cond, wallets, "user_id", { eq: user.id })).toBe(true);
+    // The snapshot statement is bound to THIS user's id.
+    expect(mocks.executedUserIds).toContain(user.id);
   });
 
   it("returns balance_cents 0 when no wallet row exists yet", async () => {
@@ -410,7 +422,7 @@ describe("GET /v1/wallet/balance", () => {
 
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body).toEqual({ balance_cents: 0, currency: "EUR" });
+    expect(body).toEqual({ balance_cents: 0, available_cents: 0, held_cents: 0, currency: "EUR" });
   });
 
   it("returns 401 without an Authorization header", async () => {

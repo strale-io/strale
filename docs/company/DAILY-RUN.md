@@ -92,7 +92,8 @@ these automated checks replace the manual production/main SHA comparison.
 Pending first failures carry `production-watch-pending` and are not confirmed
 alarms. Keep the CEO brief format below. Then check
 open breakers, newly quarantined capabilities, failing CI on main, and invariant
-alerts. For each: is it a defect, a correct refusal, or an instrument fault —
+alerts (alerts reach sessions on the bus first; see
+`docs/operations/alert-routing.md`). For each: is it a defect, a correct refusal, or an instrument fault —
 **and who it actually happened to**? Answering those questions is the run's job,
 not the brief's. The report is the account-balance authority; never rely on
 remembering which vendor dashboard needs a manual check.

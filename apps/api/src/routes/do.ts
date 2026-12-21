@@ -5,7 +5,8 @@ import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
 import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 import { getExecutor } from "../capabilities/index.js";
 import { getDb } from "../db/index.js";
-import { batchOrders, capabilities, failedRequests, solutions, transactions, wallets } from "../db/schema.js";
+import { batchOrders, capabilities, failedRequests, solutions, transactions } from "../db/schema.js";
+import * as walletService from "../lib/wallet-service.js";
 import { extractClientMeta } from "../lib/attribution.js";
 import { setCostDeadline } from "../lib/call-cost.js";
 import { checkCircuitBreaker } from "../lib/circuit-breaker.js";
@@ -615,19 +616,17 @@ doRoute.post(
   // ── 4. Dry run — return what would execute without charging ────────────
   if (dryRun) {
     if (user) {
-      const [wallet] = await db
-        .select({ balanceCents: wallets.balanceCents })
-        .from(wallets)
-        .where(eq(wallets.userId, user.id))
-        .limit(1);
-
-      const balance = wallet?.balanceCents ?? 0;
+      const snap = await walletService.readWalletSnapshot(db, user.id);
+      const available = snap?.availableCents ?? 0;
       return c.json({
         dry_run: true,
         would_execute: capability.slug,
         price_cents: capability.priceCents,
-        wallet_balance_cents: balance,
-        wallet_sufficient: balance >= capability.priceCents,
+        wallet_balance_cents: snap?.balanceCents ?? 0,
+        available_cents: available,
+        held_cents: snap?.heldCents ?? 0,
+        // Sufficient means spendable: open holds are already promised elsewhere.
+        wallet_sufficient: available >= capability.priceCents,
       });
     }
     // Unauthenticated dry run (free-tier only)

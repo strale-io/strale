@@ -1,0 +1,2804 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "02304e1c53bff9ba1f80c8cbcf88a032d2acc454"
+  },
+  "at": "2026-12-21T08:45:53.912Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/698282060033/scratchpad/r4.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 65,
+    "numPassedTestSuites": 65,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 214,
+    "numPassedTests": 214,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797842743565,
+    "success": true
+  },
+  "topic": "alert-routing-summary-bus",
+  "raw": {
+    "numTotalTestSuites": 65,
+    "numPassedTestSuites": 65,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 214,
+    "numPassedTests": 214,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797842743565,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checkBrokenSolutions paging"
+            ],
+            "fullName": "checkBrokenSolutions paging pages once, listing every broken solution and its steps",
+            "status": "passed",
+            "title": "pages once, listing every broken solution and its steps",
+            "duration": 2.399405999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkBrokenSolutions paging"
+            ],
+            "fullName": "checkBrokenSolutions paging does not page when every active solution is whole",
+            "status": "passed",
+            "title": "does not page when every active solution is whole",
+            "duration": 0.391762999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842753382,
+        "endTime": 1797842753385.3918,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/jobs/invariant-checker.broken-solutions-page.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats test-budget exhaustion as environmental",
+            "status": "passed",
+            "title": "treats test-budget exhaustion as environmental",
+            "duration": 2.5652729999999337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats rejected vendor token as environmental",
+            "status": "passed",
+            "title": "treats rejected vendor token as environmental",
+            "duration": 0.5807920000000877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats upstream 500 as environmental",
+            "status": "passed",
+            "title": "treats upstream 500 as environmental",
+            "duration": 0.5743689999999333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats upstream 429 as environmental",
+            "status": "passed",
+            "title": "treats upstream 429 as environmental",
+            "duration": 0.19008099999996375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats timeout as environmental",
+            "status": "passed",
+            "title": "treats timeout as environmental",
+            "duration": 0.1295789999999215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings keeps a missing guaranteed field attributable to the capability",
+            "status": "passed",
+            "title": "keeps a missing guaranteed field attributable to the capability",
+            "duration": 1.776691000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings keeps an all-null response attributable to the capability",
+            "status": "passed",
+            "title": "keeps an all-null response attributable to the capability",
+            "duration": 1.0297410000000582,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings keeps a wrong value attributable to the capability",
+            "status": "passed",
+            "title": "keeps a wrong value attributable to the capability",
+            "duration": 0.15388799999993807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings treats a missing reason as attributable, not as a free pass",
+            "status": "passed",
+            "title": "treats a missing reason as attributable, not as a free pass",
+            "duration": 0.5337009999999509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isEnvironmentalFailure — production failure strings"
+            ],
+            "fullName": "isEnvironmentalFailure — production failure strings excludes caller_input and tos_policy from the environmental set",
+            "status": "passed",
+            "title": "excludes caller_input and tos_policy from the environmental set",
+            "duration": 0.24107700000001842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness does not fire when every failure is a throttled test budget",
+            "status": "passed",
+            "title": "does not fire when every failure is a throttled test budget",
+            "duration": 1.2367680000000973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness does not fire when every failure is an expired vendor token",
+            "status": "passed",
+            "title": "does not fire when every failure is an expired vendor token",
+            "duration": 0.33176400000002104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness still fires when the capability's own contract is broken",
+            "status": "passed",
+            "title": "still fires when the capability's own contract is broken",
+            "duration": 0.6839489999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness judges a real defect on the surviving rows, not on the padded total",
+            "status": "passed",
+            "title": "judges a real defect on the surviving rows, not on the padded total",
+            "duration": 0.8024549999998953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness quotes only capability-attributable failures back to the operator",
+            "status": "passed",
+            "title": "quotes only capability-attributable failures back to the operator",
+            "duration": 0.3934830000000602,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness does not judge a tool the cost-control gate refused to run",
+            "status": "passed",
+            "title": "does not judge a tool the cost-control gate refused to run",
+            "duration": 0.229624000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness does not judge a tool on its source's 5xx, however the status is worded",
+            "status": "passed",
+            "title": "does not judge a tool on its source's 5xx, however the status is worded",
+            "duration": 0.24626200000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "scoreCorrectness"
+            ],
+            "fullName": "scoreCorrectness is unchanged for a healthy capability",
+            "status": "passed",
+            "title": "is unchanged for a healthy capability",
+            "duration": 0.2844149999999672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842751780,
+        "endTime": 1797842751793.2844,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/jobs/invariant-checker.correctness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure is true when nothing was reported before",
+            "status": "passed",
+            "title": "is true when nothing was reported before",
+            "duration": 1.205310000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure is false when every failure predates the last report",
+            "status": "passed",
+            "title": "is false when every failure predates the last report",
+            "duration": 0.2163730000000328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure is true when a newer failure arrived after the last report",
+            "status": "passed",
+            "title": "is true when a newer failure arrived after the last report",
+            "duration": 0.142799000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure is false with no failures",
+            "status": "passed",
+            "title": "is false with no failures",
+            "duration": 0.16116700000003448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure accepts Date objects as postgres-js returns them",
+            "status": "passed",
+            "title": "accepts Date objects as postgres-js returns them",
+            "duration": 0.12932599999999184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "hasUnreportedFailure"
+            ],
+            "fullName": "hasUnreportedFailure reports when the last-report timestamp is unreadable",
+            "status": "passed",
+            "title": "reports when the last-report timestamp is unreadable",
+            "duration": 0.07712999999995418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAlgorithmicCorrectnessFloor — environmental-only reporting"
+            ],
+            "fullName": "checkAlgorithmicCorrectnessFloor — environmental-only reporting reports a timeout the first time it is seen",
+            "status": "passed",
+            "title": "reports a timeout the first time it is seen",
+            "duration": 1.598747000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAlgorithmicCorrectnessFloor — environmental-only reporting"
+            ],
+            "fullName": "checkAlgorithmicCorrectnessFloor — environmental-only reporting stays silent on the next run when the same timeout was already reported",
+            "status": "passed",
+            "title": "stays silent on the next run when the same timeout was already reported",
+            "duration": 0.32479299999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAlgorithmicCorrectnessFloor — environmental-only reporting"
+            ],
+            "fullName": "checkAlgorithmicCorrectnessFloor — environmental-only reporting reports anyway when the last-report lookup fails",
+            "status": "passed",
+            "title": "reports anyway when the last-report lookup fails",
+            "duration": 0.45124599999996917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkAlgorithmicCorrectnessFloor — environmental-only reporting"
+            ],
+            "fullName": "checkAlgorithmicCorrectnessFloor — environmental-only reporting reports again when a new timeout arrives after the last report",
+            "status": "passed",
+            "title": "reports again when a new timeout arrives after the last report",
+            "duration": 0.19956700000000183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842753065,
+        "endTime": 1797842753070.1995,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/jobs/invariant-checker.env-only-dedup.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "checkFixtureInputDrift"
+            ],
+            "fullName": "checkFixtureInputDrift fires an alert with a by-cause breakdown when the actionable set is non-empty",
+            "status": "passed",
+            "title": "fires an alert with a by-cause breakdown when the actionable set is non-empty",
+            "duration": 4.124982999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkFixtureInputDrift"
+            ],
+            "fullName": "checkFixtureInputDrift stays silent when the stored input already matches the manifest",
+            "status": "passed",
+            "title": "stays silent when the stored input already matches the manifest",
+            "duration": 0.6021630000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkFixtureInputDrift"
+            ],
+            "fullName": "checkFixtureInputDrift stays silent when the suite is currently passing despite the divergence",
+            "status": "passed",
+            "title": "stays silent when the suite is currently passing despite the divergence",
+            "duration": 0.25976700000001074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "checkFixtureInputDrift"
+            ],
+            "fullName": "checkFixtureInputDrift groups a policy refusal separately from a stale identifier in the same run",
+            "status": "passed",
+            "title": "groups a policy refusal separately from a stale identifier in the same run",
+            "duration": 0.5806800000000294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842752137,
+        "endTime": 1797842752142.5806,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/jobs/invariant-checker.fixture-drift.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isLyingBreakerRow — Phase 3 Invariant #13"
+            ],
+            "fullName": "isLyingBreakerRow — Phase 3 Invariant #13 flags the DK production row shape from Phase 2 session start",
+            "status": "passed",
+            "title": "flags the DK production row shape from Phase 2 session start",
+            "duration": 1.1903230000000349,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isLyingBreakerRow — Phase 3 Invariant #13"
+            ],
+            "fullName": "isLyingBreakerRow — Phase 3 Invariant #13 does not flag a normal healthy row (closed + total_successes > 0)",
+            "status": "passed",
+            "title": "does not flag a normal healthy row (closed + total_successes > 0)",
+            "duration": 0.22023400000000493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isLyingBreakerRow — Phase 3 Invariant #13"
+            ],
+            "fullName": "isLyingBreakerRow — Phase 3 Invariant #13 does not flag a never-tested row (closed + last_success_at null + total_successes 0)",
+            "status": "passed",
+            "title": "does not flag a never-tested row (closed + last_success_at null + total_successes 0)",
+            "duration": 0.10054099999996424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isLyingBreakerRow — Phase 3 Invariant #13"
+            ],
+            "fullName": "isLyingBreakerRow — Phase 3 Invariant #13 does not flag an open or half_open row even if other fields look suspicious",
+            "status": "passed",
+            "title": "does not flag an open or half_open row even if other fields look suspicious",
+            "duration": 0.12101100000000997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isLyingBreakerRow — Phase 3 Invariant #13"
+            ],
+            "fullName": "isLyingBreakerRow — Phase 3 Invariant #13 does not flag a closed row with at least one real success even if last_success_at is recent",
+            "status": "passed",
+            "title": "does not flag a closed row with at least one real success even if last_success_at is recent",
+            "duration": 0.07159099999995533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lying_breaker remediation text"
+            ],
+            "fullName": "lying_breaker remediation text nulls last_success_at and never invents a failure",
+            "status": "passed",
+            "title": "nulls last_success_at and never invents a failure",
+            "duration": 0.27781400000003487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lying_breaker remediation text"
+            ],
+            "fullName": "lying_breaker remediation text scopes the write to the lying shape, not the whole slug",
+            "status": "passed",
+            "title": "scopes the write to the lying shape, not the whole slug",
+            "duration": 0.10007500000000391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842753741,
+        "endTime": 1797842753744.1,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/jobs/invariant-checker.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "late executor resolve cannot write an invocation after abort",
+            "status": "passed",
+            "title": "late executor resolve cannot write an invocation after abort",
+            "duration": 56.74519799999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "late executor reject cannot write an invocation after abort",
+            "status": "passed",
+            "title": "late executor reject cannot write an invocation after abort",
+            "duration": 51.96713599999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an abort during quota metadata lookup cannot write a budget counter or start the executor",
+            "status": "passed",
+            "title": "an abort during quota metadata lookup cannot write a budget counter or start the executor",
+            "duration": 1.790413000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842747025,
+        "endTime": 1797842747135.7905,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/capabilities/guarded-executor-abort.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart returns a Date (confirming coercion is needed before sql templates)",
+            "status": "passed",
+            "title": "returns a Date (confirming coercion is needed before sql templates)",
+            "duration": 1.2407179999999585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart returns UTC midnight for daily window",
+            "status": "passed",
+            "title": "returns UTC midnight for daily window",
+            "duration": 0.4790909999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart returns correct month-start for monthly window",
+            "status": "passed",
+            "title": "returns correct month-start for monthly window",
+            "duration": 0.1362060000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sql template Date serialization — A-7 follow-up (assertBudgetAvailable)"
+            ],
+            "fullName": "sql template Date serialization — A-7 follow-up (assertBudgetAvailable) BEFORE fix: raw Date in sql template produces Date queryChunk (postgres-js would throw)",
+            "status": "passed",
+            "title": "BEFORE fix: raw Date in sql template produces Date queryChunk (postgres-js would throw)",
+            "duration": 0.8070589999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sql template Date serialization — A-7 follow-up (assertBudgetAvailable)"
+            ],
+            "fullName": "sql template Date serialization — A-7 follow-up (assertBudgetAvailable) AFTER fix: ISO string from same Date produces NO Date queryChunk (safe for postgres-js)",
+            "status": "passed",
+            "title": "AFTER fix: ISO string from same Date produces NO Date queryChunk (safe for postgres-js)",
+            "duration": 0.25621300000000247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guarded-executor.ts source — no Date reaches a sql template"
+            ],
+            "fullName": "guarded-executor.ts source — no Date reaches a sql template never binds computeWindowStart's return value without coercing it",
+            "status": "passed",
+            "title": "never binds computeWindowStart's return value without coercing it",
+            "duration": 0.6535779999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guarded-executor.ts source — no Date reaches a sql template"
+            ],
+            "fullName": "guarded-executor.ts source — no Date reaches a sql template declares the alert helper's window parameter as a string, not a Date",
+            "status": "passed",
+            "title": "declares the alert helper's window parameter as a string, not a Date",
+            "duration": 0.21305599999999458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842752574,
+        "endTime": 1797842752578.2131,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/capabilities/guarded-executor.budget.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_unlimited × customer_paid → allow",
+            "status": "passed",
+            "title": "free_unlimited × customer_paid → allow",
+            "duration": 8.064064999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_unlimited × internal_test → allow",
+            "status": "passed",
+            "title": "free_unlimited × internal_test → allow",
+            "duration": 1.3010269999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × customer_paid → allow",
+            "status": "passed",
+            "title": "paid_prepaid × customer_paid → allow",
+            "duration": 1.0872630000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × internal_test → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × internal_test → refuse",
+            "duration": 0.9077290000000175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × ci → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × ci → refuse",
+            "duration": 0.3552909999999656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_prepaid × health_probe → refuse",
+            "status": "passed",
+            "title": "paid_prepaid × health_probe → refuse",
+            "duration": 0.4813660000000368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_subscription × health_probe → allow (subs absorb probes)",
+            "status": "passed",
+            "title": "paid_subscription × health_probe → allow (subs absorb probes)",
+            "duration": 0.7328860000000077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX paid_subscription × internal_test → refuse (preserves fair-use)",
+            "status": "passed",
+            "title": "paid_subscription × internal_test → refuse (preserves fair-use)",
+            "duration": 0.5866770000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_quota × customer_paid → allow (no budget check)",
+            "status": "passed",
+            "title": "free_quota × customer_paid → allow (no budget check)",
+            "duration": 1.0176380000000336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ALLOW_MATRIX"
+            ],
+            "fullName": "ALLOW_MATRIX free_quota × internal_test → budget_check (allows when under cap)",
+            "status": "passed",
+            "title": "free_quota × internal_test → budget_check (allows when under cap)",
+            "duration": 1.502147999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × customer_paid → allow (preserves traffic during GRACE)",
+            "status": "passed",
+            "title": "null × customer_paid → allow (preserves traffic during GRACE)",
+            "duration": 0.8483140000000162,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × internal_test → CapabilityNotClassifiedError",
+            "status": "passed",
+            "title": "null × internal_test → CapabilityNotClassifiedError",
+            "duration": 0.43786199999999553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × health_probe → refuse",
+            "status": "passed",
+            "title": "null × health_probe → refuse",
+            "duration": 0.3322639999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "NULL_DECISIONS (unclassified cap_class)"
+            ],
+            "fullName": "NULL_DECISIONS (unclassified cap_class) null × ci → refuse",
+            "status": "passed",
+            "title": "null × ci → refuse",
+            "duration": 0.18169000000000324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap free_quota monthly: 5% of quota_cap",
+            "status": "passed",
+            "title": "free_quota monthly: 5% of quota_cap",
+            "duration": 0.17680999999998903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap free_quota daily: 5% of quota_cap",
+            "status": "passed",
+            "title": "free_quota daily: 5% of quota_cap",
+            "duration": 0.08480199999996785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap paid_with_free_tier monthly: 2% of quota_cap",
+            "status": "passed",
+            "title": "paid_with_free_tier monthly: 2% of quota_cap",
+            "duration": 0.07233000000002221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap paid_with_free_tier daily: 2% of quota_cap",
+            "status": "passed",
+            "title": "paid_with_free_tier daily: 2% of quota_cap",
+            "duration": 0.14116899999999077,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap floor at 1 for very small quotas",
+            "status": "passed",
+            "title": "floor at 1 for very small quotas",
+            "duration": 0.1198400000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap throws on missing quota_cap/quota_window (cost_class isn't budget-tracked)",
+            "status": "passed",
+            "title": "throws on missing quota_cap/quota_window (cost_class isn't budget-tracked)",
+            "duration": 0.6145159999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeBudgetCap"
+            ],
+            "fullName": "computeBudgetCap throws when cost_class is unsupported even with quota fields set",
+            "status": "passed",
+            "title": "throws when cost_class is unsupported even with quota fields set",
+            "duration": 0.21965099999999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart daily: UTC midnight of today",
+            "status": "passed",
+            "title": "daily: UTC midnight of today",
+            "duration": 0.13573799999994662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=1: 1st of current month if today >= 1st",
+            "status": "passed",
+            "title": "monthly with reset_dom=1: 1st of current month if today >= 1st",
+            "duration": 0.08825700000005554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=15: 15th of current month if today is on/after 15th",
+            "status": "passed",
+            "title": "monthly with reset_dom=15: 15th of current month if today is on/after 15th",
+            "duration": 0.1339919999999779,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with reset_dom=15: 15th of last month if today is before 15th",
+            "status": "passed",
+            "title": "monthly with reset_dom=15: 15th of last month if today is before 15th",
+            "duration": 0.08609999999998763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "computeWindowStart"
+            ],
+            "fullName": "computeWindowStart monthly with null reset_dom defaults to 1",
+            "status": "passed",
+            "title": "monthly with null reset_dom defaults to 1",
+            "duration": 0.07588400000003048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false for a cost_class that doesn't budget-track (no counter query issued)",
+            "status": "passed",
+            "title": "returns false for a cost_class that doesn't budget-track (no counter query issued)",
+            "duration": 0.4347759999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false for paid_prepaid (never budget-tracked)",
+            "status": "passed",
+            "title": "returns false for paid_prepaid (never budget-tracked)",
+            "duration": 0.2531860000000279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false when no counter row exists yet this window (nothing spent)",
+            "status": "passed",
+            "title": "returns false when no counter row exists yet this window (nothing spent)",
+            "duration": 0.26593400000001566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns false when test_count is under budget_cap",
+            "status": "passed",
+            "title": "returns false when test_count is under budget_cap",
+            "duration": 0.379620999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns true when test_count has reached budget_cap (the exact prod shape: 2/2)",
+            "status": "passed",
+            "title": "returns true when test_count has reached budget_cap (the exact prod shape: 2/2)",
+            "duration": 0.2446769999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) returns true when test_count has overshot budget_cap (burst overshoot)",
+            "status": "passed",
+            "title": "returns true when test_count has overshot budget_cap (burst overshoot)",
+            "duration": 0.1619309999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isBudgetExhausted (Phase-4 tail fix)"
+            ],
+            "fullName": "isBudgetExhausted (Phase-4 tail fix) never writes — only SELECT statements reach the DB",
+            "status": "passed",
+            "title": "never writes — only SELECT statements reach the DB",
+            "duration": 0.29685499999999365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "budget race"
+            ],
+            "fullName": "budget race 50 concurrent internal_test calls against budget_cap=10 → exactly 10 allowed",
+            "status": "passed",
+            "title": "50 concurrent internal_test calls against budget_cap=10 → exactly 10 allowed",
+            "duration": 8.40955699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "budget-counter bind shapes (DEC-20260504-A)"
+            ],
+            "fullName": "budget-counter bind shapes (DEC-20260504-A) no Date instance reaches db.execute() on the free_quota budget path",
+            "status": "passed",
+            "title": "no Date instance reaches db.execute() on the free_quota budget path",
+            "duration": 0.7984519999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) un-fixed ordering (pinned): no DB row + no seed → internal_test refused",
+            "status": "passed",
+            "title": "un-fixed ordering (pinned): no DB row + no seed → internal_test refused",
+            "duration": 0.3040430000000356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seeded manifest cost_class → internal_test allowed with no DB row",
+            "status": "passed",
+            "title": "seeded manifest cost_class → internal_test allowed with no DB row",
+            "duration": 0.8138910000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seed still enforces the ALLOW_MATRIX — paid_prepaid seed refuses internal_test",
+            "status": "passed",
+            "title": "seed still enforces the ALLOW_MATRIX — paid_prepaid seed refuses internal_test",
+            "duration": 0.37272899999999254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) fail-closed: seeding null or invalid cost_class throws instead of defaulting",
+            "status": "passed",
+            "title": "fail-closed: seeding null or invalid cost_class throws instead of defaulting",
+            "duration": 0.2735720000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seedCostMetaForOnboarding (pre-insert verification)"
+            ],
+            "fullName": "seedCostMetaForOnboarding (pre-insert verification) seed is per-slug — other slugs still fail closed",
+            "status": "passed",
+            "title": "seed is per-slug — other slugs still fail closed",
+            "duration": 0.5002449999999499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guardedExecute and the paid-call guard"
+            ],
+            "fullName": "guardedExecute and the paid-call guard a free_unlimited capability's paid call is refused under internal_test",
+            "status": "passed",
+            "title": "a free_unlimited capability's paid call is refused under internal_test",
+            "duration": 2.4097100000000182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "guardedExecute and the paid-call guard"
+            ],
+            "fullName": "guardedExecute and the paid-call guard the same call goes through for a customer",
+            "status": "passed",
+            "title": "the same call goes through for a customer",
+            "duration": 1.5050410000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842749085,
+        "endTime": 1797842749123.5051,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/capabilities/guarded-executor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification lib/anthropic-client.ts: Anthropic API credit balance exhausted is founder-only",
+            "status": "passed",
+            "title": "lib/anthropic-client.ts: Anthropic API credit balance exhausted is founder-only",
+            "duration": 1.2459510000000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification lib/vendor-control-tower.ts: account is ${assessment.status} is founder-only",
+            "status": "passed",
+            "title": "lib/vendor-control-tower.ts: account is ${assessment.status} is founder-only",
+            "duration": 0.2971250000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification routes/dispute.ts: disputeRoute is founder-only",
+            "status": "passed",
+            "title": "routes/dispute.ts: disputeRoute is founder-only",
+            "duration": 0.1504539999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification routes/webhook.ts: closed account is founder-only",
+            "status": "passed",
+            "title": "routes/webhook.ts: closed account is founder-only",
+            "duration": 0.18535999999998864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification routes/webhook.ts: Card payment disputed is founder-only",
+            "status": "passed",
+            "title": "routes/webhook.ts: Card payment disputed is founder-only",
+            "duration": 0.1667460000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification index.ts: API failed to start is founder-only",
+            "status": "passed",
+            "title": "index.ts: API failed to start is founder-only",
+            "duration": 0.14851200000001086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification jobs/invariant-checker.ts: Capability auto-deactivated is founder-only",
+            "status": "passed",
+            "title": "jobs/invariant-checker.ts: Capability auto-deactivated is founder-only",
+            "duration": 0.23745999999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification capabilities/guarded-executor.ts: our own test harness using a vendor allowance is bus-only",
+            "status": "passed",
+            "title": "capabilities/guarded-executor.ts: our own test harness using a vendor allowance is bus-only",
+            "duration": 0.5269169999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification jobs/revenue-heartbeat.ts: customer-data boundary is bus-only",
+            "status": "passed",
+            "title": "jobs/revenue-heartbeat.ts: customer-data boundary is bus-only",
+            "duration": 0.41193699999999467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification jobs/invariant-checker.ts: a repair for a session is bus-only",
+            "status": "passed",
+            "title": "jobs/invariant-checker.ts: a repair for a session is bus-only",
+            "duration": 1.9242419999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert audience classification"
+            ],
+            "fullName": "alert audience classification only the hard stop of the budget alerts can still reach email",
+            "status": "passed",
+            "title": "only the hard stop of the budget alerts can still reach email",
+            "duration": 0.26918399999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842752690,
+        "endTime": 1797842752696.2693,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alert-audience-classification.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "deliverToBus"
+            ],
+            "fullName": "deliverToBus is a no-op when the bus variables are unset",
+            "status": "passed",
+            "title": "is a no-op when the bus variables are unset",
+            "duration": 38.79114200000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "deliverToBus"
+            ],
+            "fullName": "deliverToBus is off when only one variable is set, or the repo is not owner/name",
+            "status": "passed",
+            "title": "is off when only one variable is set, or the repo is not owner/name",
+            "duration": 1.990791999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "deliverToBus"
+            ],
+            "fullName": "deliverToBus posts the bus message format to the strale-planning channel issue",
+            "status": "passed",
+            "title": "posts the bus message format to the strale-planning channel issue",
+            "duration": 20.022504999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "deliverToBus"
+            ],
+            "fullName": "deliverToBus never throws: a GitHub error or a network failure resolves to false",
+            "status": "passed",
+            "title": "never throws: a GitHub error or a network failure resolves to false",
+            "duration": 1.8832960000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "deliverToBus"
+            ],
+            "fullName": "deliverToBus obeys the test-runner gate even when called directly",
+            "status": "passed",
+            "title": "obeys the test-runner gate even when called directly",
+            "duration": 1.4037580000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "settleBusDeliveries"
+            ],
+            "fullName": "settleBusDeliveries waits for a background delivery, so the fatal-startup page is not cut off by process.exit",
+            "status": "passed",
+            "title": "waits for a background delivery, so the fatal-startup page is not cut off by process.exit",
+            "duration": 22.817095999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert with bus delivery"
+            ],
+            "fullName": "sendAlert with bus delivery does not reach the bus from a test run that has not opted in (STARVE-SET-1 gate)",
+            "status": "passed",
+            "title": "does not reach the bus from a test run that has not opted in (STARVE-SET-1 gate)",
+            "duration": 12.116408000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert with bus delivery"
+            ],
+            "fullName": "sendAlert with bus delivery falls back to the email when a bus call hangs past its deadline",
+            "status": "passed",
+            "title": "falls back to the email when a bus call hangs past its deadline",
+            "duration": 4.333544999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert with bus delivery"
+            ],
+            "fullName": "sendAlert with bus delivery sends the email when the bus call fails",
+            "status": "passed",
+            "title": "sends the email when the bus call fails",
+            "duration": 1.916815000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert with bus delivery"
+            ],
+            "fullName": "sendAlert with bus delivery keeps INFO off the bus",
+            "status": "passed",
+            "title": "keeps INFO off the bus",
+            "duration": 12.643466000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842744891,
+        "endTime": 1797842745009.6436,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alert-bus.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database sends exactly one NEEDS YOU email when the key fires again 4h+ after its first bus delivery",
+            "status": "passed",
+            "title": "sends exactly one NEEDS YOU email when the key fires again 4h+ after its first bus delivery",
+            "duration": 55.183441000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database does not escalate before 4 hours",
+            "status": "passed",
+            "title": "does not escalate before 4 hours",
+            "duration": 8.204052999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database treats a long quiet spell as a new episode, not an old one still open",
+            "status": "passed",
+            "title": "treats a long quiet spell as a new episode, not an old one still open",
+            "duration": 6.770963000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database does not escalate what already reached Petter by email",
+            "status": "passed",
+            "title": "does not escalate what already reached Petter by email",
+            "duration": 5.197078999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database never escalates founder-only or bus-only alerts",
+            "status": "passed",
+            "title": "never escalates founder-only or bus-only alerts",
+            "duration": 10.476797999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database escalates again for a new episode after the old one was escalated",
+            "status": "passed",
+            "title": "escalates again for a new episode after the old one was escalated",
+            "duration": 15.816618000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database an escalation email that fails to send is retried at the next firing",
+            "status": "passed",
+            "title": "an escalation email that fails to send is retried at the next firing",
+            "duration": 12.42850599999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database a key firing every few minutes still escalates (the old 200-row cap hid the start of the episode)",
+            "status": "passed",
+            "title": "a key firing every few minutes still escalates (the old 200-row cap hid the start of the episode)",
+            "duration": 8.97192199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert escalation against a real database"
+            ],
+            "fullName": "alert escalation against a real database does not re-escalate an episode that was escalated, however many rows follow",
+            "status": "passed",
+            "title": "does not re-escalate an episode that was escalated, however many rows follow",
+            "duration": 16.11663999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842744619,
+        "endTime": 1797842744759.1167,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alert-once.escalation.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alertOnce cooldown against a real database"
+            ],
+            "fullName": "alertOnce cooldown against a real database holds a delivered alert for the whole cooldown",
+            "status": "passed",
+            "title": "holds a delivered alert for the whole cooldown",
+            "duration": 35.147460000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alertOnce cooldown against a real database"
+            ],
+            "fullName": "alertOnce cooldown against a real database retries a failed send after 30 minutes instead of waiting out the cooldown",
+            "status": "passed",
+            "title": "retries a failed send after 30 minutes instead of waiting out the cooldown",
+            "duration": 8.473422000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alertOnce cooldown against a real database"
+            ],
+            "fullName": "alertOnce cooldown against a real database stops retrying after three failed sends in the window",
+            "status": "passed",
+            "title": "stops retrying after three failed sends in the window",
+            "duration": 9.587542999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alertOnce cooldown against a real database"
+            ],
+            "fullName": "alertOnce cooldown against a real database keeps retrying a bus-only signal past the three-failure limit (no email to spam, so no reason to stop)",
+            "status": "passed",
+            "title": "keeps retrying a bus-only signal past the three-failure limit (no email to spam, so no reason to stop)",
+            "duration": 8.403193000000101,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alertOnce cooldown against a real database"
+            ],
+            "fullName": "alertOnce cooldown against a real database treats rows written before the sent flag existed as delivered",
+            "status": "passed",
+            "title": "treats rows written before the sent flag existed as delivered",
+            "duration": 2.802415999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842744147,
+        "endTime": 1797842744211.8025,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alert-once.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus ok -> posted to the bus, no email",
+            "status": "passed",
+            "title": "bus ok -> posted to the bus, no email",
+            "duration": 37.866347000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus off (env unset) -> email, as before",
+            "status": "passed",
+            "title": "bus off (env unset) -> email, as before",
+            "duration": 3.7382009999999752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus misconfigured (token without repo) -> email",
+            "status": "passed",
+            "title": "bus misconfigured (token without repo) -> email",
+            "duration": 2.0875470000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus post fails (HTTP 502) -> email",
+            "status": "passed",
+            "title": "bus post fails (HTTP 502) -> email",
+            "duration": 1.8295329999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus throws -> email",
+            "status": "passed",
+            "title": "bus throws -> email",
+            "duration": 1.5504929999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus times out (ignores its abort signal) -> email after the deadline",
+            "status": "passed",
+            "title": "bus times out (ignores its abort signal) -> email after the deadline",
+            "duration": 5.928957999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing founder audience -> email even though the bus is fine",
+            "status": "passed",
+            "title": "founder audience -> email even though the bus is fine",
+            "duration": 2.1441549999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing ALERT_EMAIL_MODE=all -> emailed as well as posted",
+            "status": "passed",
+            "title": "ALERT_EMAIL_MODE=all -> emailed as well as posted",
+            "duration": 1.7714380000000176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing busOnly -> posted, never emailed",
+            "status": "passed",
+            "title": "busOnly -> posted, never emailed",
+            "duration": 2.584743000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing busOnly with the bus down -> not emailed, reported undelivered so the ledger retries",
+            "status": "passed",
+            "title": "busOnly with the bus down -> not emailed, reported undelivered so the ledger retries",
+            "duration": 1.6388320000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing busOnly under ALERT_EMAIL_MODE=all -> emailed (the kill switch restores old behaviour)",
+            "status": "passed",
+            "title": "busOnly under ALERT_EMAIL_MODE=all -> emailed (the kill switch restores old behaviour)",
+            "duration": 2.024006000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing bus ok but email fails in mode all -> still delivered (the bus has it)",
+            "status": "passed",
+            "title": "bus ok but email fails in mode all -> still delivered (the bus has it)",
+            "duration": 5.507214999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing both routes down -> not delivered (the caller sees the loss)",
+            "status": "passed",
+            "title": "both routes down -> not delivered (the caller sees the loss)",
+            "duration": 1.5163139999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing the escalation email carries the NEEDS YOU prefix",
+            "status": "passed",
+            "title": "the escalation email carries the NEEDS YOU prefix",
+            "duration": 1.7966289999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alert routing"
+            ],
+            "fullName": "alert routing a founder-audience critical (the fatal-startup page) is emailed even when the bus is up",
+            "status": "passed",
+            "title": "a founder-audience critical (the fatal-startup page) is emailed even when the bus is up",
+            "duration": 3.9571669999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842747248,
+        "endTime": 1797842747324.9573,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alert-routing.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sendAlert is isolated from the test runner"
+            ],
+            "fullName": "sendAlert is isolated from the test runner does not reach Resend for a warning, the severity that escaped",
+            "status": "passed",
+            "title": "does not reach Resend for a warning, the severity that escaped",
+            "duration": 34.995182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert is isolated from the test runner"
+            ],
+            "fullName": "sendAlert is isolated from the test runner does not exempt critical — the loudest severity is the worst to fake",
+            "status": "passed",
+            "title": "does not exempt critical — the loudest severity is the worst to fake",
+            "duration": 1.8494770000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert is isolated from the test runner"
+            ],
+            "fullName": "sendAlert is isolated from the test runner suppresses regardless of how many times it is called",
+            "status": "passed",
+            "title": "suppresses regardless of how many times it is called",
+            "duration": 2.5991190000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert is isolated from the test runner"
+            ],
+            "fullName": "sendAlert is isolated from the test runner still sends when a caller explicitly opts in",
+            "status": "passed",
+            "title": "still sends when a caller explicitly opts in",
+            "duration": 1.9143470000000207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the suite holds no live alerting credential"
+            ],
+            "fullName": "the suite holds no live alerting credential test-env-setup scrubbed the keys before any test file was imported",
+            "status": "passed",
+            "title": "test-env-setup scrubbed the keys before any test file was imported",
+            "duration": 0.1793260000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842749900,
+        "endTime": 1797842749941.1794,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alerting.isolation.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sendAlert"
+            ],
+            "fullName": "sendAlert returns true when Resend accepts the email",
+            "status": "passed",
+            "title": "returns true when Resend accepts the email",
+            "duration": 34.74104199999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert"
+            ],
+            "fullName": "sendAlert returns false when Resend reports an in-band error without throwing",
+            "status": "passed",
+            "title": "returns false when Resend reports an in-band error without throwing",
+            "duration": 6.893562000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert"
+            ],
+            "fullName": "sendAlert returns false when the send call throws",
+            "status": "passed",
+            "title": "returns false when the send call throws",
+            "duration": 2.9525810000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendAlert"
+            ],
+            "fullName": "sendAlert returns false without calling Resend when no API key is configured",
+            "status": "passed",
+            "title": "returns false without calling Resend when no API key is configured",
+            "duration": 2.548076000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842748082,
+        "endTime": 1797842748129.548,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/alerting.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "bus text of the daily business summary"
+            ],
+            "fullName": "bus text of the daily business summary carries the heading and has no email or 0x address even if the data does",
+            "status": "passed",
+            "title": "carries the heading and has no email or 0x address even if the data does",
+            "duration": 14.74838699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bus text of the daily business summary"
+            ],
+            "fullName": "bus text of the daily business summary scrubs addresses",
+            "status": "passed",
+            "title": "scrubs addresses",
+            "duration": 0.22438999999997122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary bus post on disposable Postgres"
+            ],
+            "fullName": "business summary bus post on disposable Postgres posts once per report day and not on a second tick",
+            "status": "passed",
+            "title": "posts once per report day and not on a second tick",
+            "duration": 32.37401599999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary bus post on disposable Postgres"
+            ],
+            "fullName": "business summary bus post on disposable Postgres leaves the email unchanged when the bus fails, and retries the post next tick",
+            "status": "passed",
+            "title": "leaves the email unchanged when the bus fails, and retries the post next tick",
+            "duration": 30.67698500000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary bus post on disposable Postgres"
+            ],
+            "fullName": "business summary bus post on disposable Postgres a throwing bus never blocks the email",
+            "status": "passed",
+            "title": "a throwing bus never blocks the email",
+            "duration": 16.13547799999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842745956,
+        "endTime": 1797842746067.1355,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/business-summary-bus.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "business summary on disposable Postgres"
+            ],
+            "fullName": "business summary on disposable Postgres counts real rails and boundaries, excludes internal calls, and commits one immutable delivery snapshot",
+            "status": "passed",
+            "title": "counts real rails and boundaries, excludes internal calls, and commits one immutable delivery snapshot",
+            "duration": 60.338273999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary on disposable Postgres"
+            ],
+            "fullName": "business summary on disposable Postgres rolls back acceptance if heartbeat persistence fails, then retries the same envelope without refreshing an already-sent heartbeat",
+            "status": "passed",
+            "title": "rolls back acceptance if heartbeat persistence fails, then retries the same envelope without refreshing an already-sent heartbeat",
+            "duration": 33.050523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842746549,
+        "endTime": 1797842746643.0505,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/business-summary.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics uses the commercial brief's completed UTC week, excludes the partial week and strips identities",
+            "status": "passed",
+            "title": "uses the commercial brief's completed UTC week, excludes the partial week and strips identities",
+            "duration": 9.28900299999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics uses the previous completed week on Monday, not an empty new week",
+            "status": "passed",
+            "title": "uses the previous completed week on Monday, not an empty new week",
+            "duration": 1.7532790000000205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics does not manufacture zero revenue or payer counts when measurement is unavailable",
+            "status": "passed",
+            "title": "does not manufacture zero revenue or payer counts when measurement is unavailable",
+            "duration": 16.104908000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics keeps entirely unattributed revenue and distinguishes a genuine zero-sales day",
+            "status": "passed",
+            "title": "keeps entirely unattributed revenue and distinguishes a genuine zero-sales day",
+            "duration": 1.1517209999999523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics does not present estimated concentration as observed",
+            "status": "passed",
+            "title": "does not present estimated concentration as observed",
+            "duration": 0.5124989999999343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics uses bounded dates, canonical internal exclusions, and separate failed/free/settled definitions",
+            "status": "passed",
+            "title": "uses bounded dates, canonical internal exclusions, and separate failed/free/settled definitions",
+            "duration": 1.004120999999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics escapes catalogue text and labels failures and free hashes honestly",
+            "status": "passed",
+            "title": "escapes catalogue text and labels failures and free hashes honestly",
+            "duration": 1.270195000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics breaks seven days of failed priced attempts down by tool and cause, without the error text",
+            "status": "passed",
+            "title": "breaks seven days of failed priced attempts down by tool and cause, without the error text",
+            "duration": 1.8904250000000502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics ranks tools by failures and keeps the error text out of the breakdown",
+            "status": "passed",
+            "title": "ranks tools by failures and keeps the error text out of the breakdown",
+            "duration": 0.7722479999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics rejects invalid report day invalid",
+            "status": "passed",
+            "title": "rejects invalid report day invalid",
+            "duration": 1.2627479999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics rejects invalid report day 2026-02-30",
+            "status": "passed",
+            "title": "rejects invalid report day 2026-02-30",
+            "duration": 0.38567299999999705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics rejects invalid report day 2026-1-1",
+            "status": "passed",
+            "title": "rejects invalid report day 2026-1-1",
+            "duration": 0.17509999999992942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "business summary metrics"
+            ],
+            "fullName": "business summary metrics shows both complete week amounts and dates without calling one rebound a general trend",
+            "status": "passed",
+            "title": "shows both complete week amounts and dates without calling one rebound a general trend",
+            "duration": 1.1419680000000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling opens at 08 Stockholm in both summer and winter",
+            "status": "passed",
+            "title": "opens at 08 Stockholm in both summer and winter",
+            "duration": 1.5247909999999365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling does no database work before the send window and earns no success heartbeat",
+            "status": "passed",
+            "title": "does no database work before the send window and earns no success heartbeat",
+            "duration": 1.2063930000000482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling requires configured email and an explicit private recipient",
+            "status": "passed",
+            "title": "requires configured email and an explicit private recipient",
+            "duration": 0.9129709999999704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling records acceptance after sending and does not resend after a restart",
+            "status": "passed",
+            "title": "records acceptance after sending and does not resend after a restart",
+            "duration": 12.59199000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling retries identical content after send failure without claiming success",
+            "status": "passed",
+            "title": "retries identical content after send failure without claiming success",
+            "duration": 5.731057999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling reuses provider idempotency after send success followed by a failed receipt write",
+            "status": "passed",
+            "title": "reuses provider idempotency after send success followed by a failed receipt write",
+            "duration": 2.2508439999999155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling refuses replay outside provider retention instead of risking duplicate delivery",
+            "status": "passed",
+            "title": "refuses replay outside provider retention instead of risking duplicate delivery",
+            "duration": 0.7793659999999818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "delivery and durable scheduling"
+            ],
+            "fullName": "delivery and durable scheduling registers through the existing durable coordinator",
+            "status": "passed",
+            "title": "registers through the existing durable coordinator",
+            "duration": 0.7102780000000166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842747884,
+        "endTime": 1797842747947.7102,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/business-summary.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "isExternalDependency"
+            ],
+            "fullName": "isExternalDependency treats third-party sources as external",
+            "status": "passed",
+            "title": "treats third-party sources as external",
+            "duration": 2.551498000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isExternalDependency"
+            ],
+            "fullName": "isExternalDependency treats Strale's own Browserless and unknown names as ours, so they keep alerting at once",
+            "status": "passed",
+            "title": "treats Strale's own Browserless and unknown names as ours, so they keep alerting at once",
+            "duration": 0.5343090000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages counts confirmed outages and total downtime, and ignores single missed checks",
+            "status": "passed",
+            "title": "counts confirmed outages and total downtime, and ignores single missed checks",
+            "duration": 2.0187969999999495,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages marks an outage with no recovery yet as still down, with when it started",
+            "status": "passed",
+            "title": "marks an outage with no recovery yet as still down, with when it started",
+            "duration": 0.6391979999999648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages clips downtime to the window but reports the real start of an outage that began before it",
+            "status": "passed",
+            "title": "clips downtime to the window but reports the real start of an outage that began before it",
+            "duration": 0.26007499999991524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages leaves out an outage that ended before the window and a dependency that only blipped",
+            "status": "passed",
+            "title": "leaves out an outage that ended before the window and a dependency that only blipped",
+            "duration": 0.16653699999994842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages drops Strale's own dependencies (they alert immediately instead)",
+            "status": "passed",
+            "title": "drops Strale's own dependencies (they alert immediately instead)",
+            "duration": 0.40265199999998913,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "summarizeExternalOutages"
+            ],
+            "fullName": "summarizeExternalOutages lists still-down sources first, then by downtime",
+            "status": "passed",
+            "title": "lists still-down sources first, then by downtime",
+            "duration": 0.3917470000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "renderExternalOutageDigest"
+            ],
+            "fullName": "renderExternalOutageDigest names each source, says what is still down, in Swedish time and plain language",
+            "status": "passed",
+            "title": "names each source, says what is still down, in Swedish time and plain language",
+            "duration": 19.965904000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest sends nothing on a day with no outages, and records that it ran",
+            "status": "passed",
+            "title": "sends nothing on a day with no outages, and records that it ran",
+            "duration": 2.600555999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest bus-first with no morning-email recipient: keeps its own email so the outages are not dropped",
+            "status": "passed",
+            "title": "bus-first with no morning-email recipient: keeps its own email so the outages are not dropped",
+            "duration": 4.101310000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest bus-first (default): records the run but sends no separate email; the morning summary carries it",
+            "status": "passed",
+            "title": "bus-first (default): records the run but sends no separate email; the morning summary carries it",
+            "duration": 1.4401080000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest ALERT_EMAIL_MODE=all: sends one email covering every source that went down",
+            "status": "passed",
+            "title": "ALERT_EMAIL_MODE=all: sends one email covering every source that went down",
+            "duration": 1.6668319999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest previews without sending",
+            "status": "passed",
+            "title": "previews without sending",
+            "duration": 1.1627349999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sendExternalOutageDigest"
+            ],
+            "fullName": "sendExternalOutageDigest records nothing when previewing a quiet day, so the next morning's window is not cut short",
+            "status": "passed",
+            "title": "records nothing when previewing a quiet day, so the next morning's window is not cut short",
+            "duration": 0.36293799999998555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digestWindowStart"
+            ],
+            "fullName": "digestWindowStart starts where the previous summary ended, so a late send leaves no gap and an early one no overlap",
+            "status": "passed",
+            "title": "starts where the previous summary ended, so a late send leaves no gap and an early one no overlap",
+            "duration": 0.18073499999991327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digestWindowStart"
+            ],
+            "fullName": "digestWindowStart defaults to 24 hours, and catches up at most 48 hours after a missed day",
+            "status": "passed",
+            "title": "defaults to 24 hours, and catches up at most 48 hours after a missed day",
+            "duration": 0.12470399999995152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digestWindowStart"
+            ],
+            "fullName": "digestWindowStart is used by the send: the window in the record starts at the previous window's end",
+            "status": "passed",
+            "title": "is used by the send: the window in the record starts at the previous window's end",
+            "duration": 0.2945839999999862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isDigestSendHour"
+            ],
+            "fullName": "isDigestSendHour is open 08:00–11:59 Swedish time, across summer and winter time",
+            "status": "passed",
+            "title": "is open 08:00–11:59 Swedish time, across summer and winter time",
+            "duration": 1.1078919999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842749690,
+        "endTime": 1797842749731.108,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/external-outage-digest.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "held-for-bus list"
+            ],
+            "fullName": "held-for-bus list lists bus-only signals recorded while the bus is off, one line per key with a count, and nothing once the bus is set up",
+            "status": "passed",
+            "title": "lists bus-only signals recorded while the bus is off, one line per key with a count, and nothing once the bus is set up",
+            "duration": 26.217176999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "held-for-bus list"
+            ],
+            "fullName": "held-for-bus list alertOnce records the bus-only marker when the bus is off",
+            "status": "passed",
+            "title": "alertOnce records the bus-only marker when the bus is off",
+            "duration": 6.141913999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842748605,
+        "endTime": 1797842748637.1418,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/held-for-bus.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email says so when nothing needs Petter",
+            "status": "passed",
+            "title": "says so when nothing needs Petter",
+            "duration": 1.3209120000000212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email lists founder alerts and escalations",
+            "status": "passed",
+            "title": "lists founder alerts and escalations",
+            "duration": 0.33750399999996716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email puts revenue first, then needs-you, then outside sources, in one email",
+            "status": "passed",
+            "title": "puts revenue first, then needs-you, then outside sources, in one email",
+            "duration": 13.599557000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email without extras (ALERT_EMAIL_MODE=all) the summary is unchanged",
+            "status": "passed",
+            "title": "without extras (ALERT_EMAIL_MODE=all) the summary is unchanged",
+            "duration": 0.8908099999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email no outages: no outside-sources block",
+            "status": "passed",
+            "title": "no outages: no outside-sources block",
+            "duration": 0.24054200000000492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email reads founder alerts and escalations from the ledger, deduplicated",
+            "status": "passed",
+            "title": "reads founder alerts and escalations from the ledger, deduplicated",
+            "duration": 0.8322670000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "morning email"
+            ],
+            "fullName": "morning email collects nothing in ALERT_EMAIL_MODE=all",
+            "status": "passed",
+            "title": "collects nothing in ALERT_EMAIL_MODE=all",
+            "duration": 0.21933000000001357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842750644,
+        "endTime": 1797842750661.8323,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/morning-email.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "alerts only after 20 calls, strictly above 10% per field, once per window",
+            "status": "passed",
+            "title": "alerts only after 20 calls, strictly above 10% per field, once per window",
+            "duration": 2.098505999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps denominators per tool and fields independent",
+            "status": "passed",
+            "title": "keeps denominators per tool and fields independent",
+            "duration": 0.3409629999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "retries failed delivery after a minute, at most three times per window",
+            "status": "passed",
+            "title": "retries failed delivery after a minute, at most three times per window",
+            "duration": 0.23266699999999219,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "real recording reads reliability, persists per-field misses and alerts without changing public claims",
+            "status": "passed",
+            "title": "real recording reads reliability, persists per-field misses and alerts without changing public claims",
+            "duration": 4.983213000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "preserves schema failures while recording guaranteed misses on the same row",
+            "status": "passed",
+            "title": "preserves schema failures while recording guaranteed misses on the same row",
+            "duration": 0.4073309999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "caches reliability per slug and refreshes after the short TTL",
+            "status": "passed",
+            "title": "caches reliability per slug and refreshes after the short TTL",
+            "duration": 1.5994620000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797842751156,
+        "endTime": 1797842751165.5994,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale-wt-alert-routing/apps/api/src/lib/piggyback-monitor.test.ts"
+      }
+    ]
+  }
+}

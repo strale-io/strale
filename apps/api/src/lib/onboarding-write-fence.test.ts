@@ -8,7 +8,10 @@ import { assertGuardedAllow, __resetCostMetaCacheForTests } from "../capabilitie
 vi.mock("../db/index.js", async (original) => ({
   ...await original<typeof import("../db/index.js")>(), getDb: vi.fn(),
 }));
-vi.mock("./alerting.js", () => ({ sendAlert: vi.fn().mockResolvedValue(true) }));
+vi.mock("./alerting.js", () => {
+  const detailed = vi.fn(async () => ({ delivered: true, channel: "email", busPosted: false, emailed: true }));
+  return { sendAlert: detailed, sendAlertDetailed: detailed, sendEscalationEmail: vi.fn().mockResolvedValue(true) };
+});
 vi.mock("../capabilities/index.js", () => ({ getExecutor: vi.fn() }));
 beforeEach(() => { vi.clearAllMocks(); __resetCostMetaCacheForTests(); });
 const alert = { subject: "Sample budget", body: "Sample", severity: "warning" } as const;
@@ -28,7 +31,7 @@ it("an email already in flight cannot start alert bookkeeping after abort", asyn
   const controller = new AbortController();
   const execute = vi.fn().mockResolvedValue([]);
   vi.mocked(getDb).mockReturnValue({ execute } as any);
-  vi.mocked(sendAlert).mockImplementationOnce(async () => { controller.abort(); return true; });
+  vi.mocked(sendAlert).mockImplementationOnce(async () => { controller.abort(); return { delivered: true, channel: "email", busPosted: false, emailed: true } as any; });
   await expect(alertOnce("sample", 1000, { ...alert, db: { execute } as any, signal: controller.signal })).rejects.toThrow();
   expect(execute).toHaveBeenCalledTimes(1);
 });

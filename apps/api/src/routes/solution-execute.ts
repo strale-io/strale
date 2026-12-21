@@ -21,7 +21,7 @@ import { runAsCaller } from "../lib/caller-scope.js";
 import { Hono } from "hono";
 import { deployCommitOrNull } from "../lib/receipt/deploy-identity.js";
 import { settleExecutionReceipt } from "../lib/receipt/settle.js";
-import { and, eq, isNull } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import {
   computeIdempotencyFingerprint,
@@ -29,7 +29,8 @@ import {
 } from "../lib/idempotency-fingerprint.js";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
 import { extractClientMeta } from "../lib/attribution.js";
-import { solutions, walletTransactions, transactions } from "../db/schema.js";
+import { solutions, walletTransactions, transactions, batchOrders } from "../db/schema.js";
+import { pgErrorCode } from "../lib/db-error.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import { apiError } from "../lib/errors.js";
@@ -77,6 +78,16 @@ solutionExecuteRoute.post(
     // WP6: bound to the bundle and its inputs, exactly as on the capability
     // rail, so one helper defines what "the same request" means everywhere.
     const idempotencyKey = c.req.header("Idempotency-Key") || null;
+    // transactions.idempotency_key is varchar(255); a longer key would reach the
+    // INSERT as Postgres 22001 and surface as a 500. Same 400 as /v1/do.
+    if (idempotencyKey && idempotencyKey.length > 255) {
+      return c.json(
+        apiError("invalid_request", "Idempotency-Key must be 255 characters or fewer.", {
+          fix: "Shorten the Idempotency-Key header to 255 characters or fewer.",
+        }),
+        400,
+      );
+    }
     const idempotencyFingerprint = computeIdempotencyFingerprint({
       rail: "solution",
       capabilitySlug: slug,
@@ -138,51 +149,50 @@ solutionExecuteRoute.post(
 
     try {
       const txResult = await db.transaction(async (tx) => {
-        // Lock wallet row
-        // WP6: idempotency on the most expensive SKUs. Solutions had NO replay
-        // guard at all, so a client retrying a €2.50 call — a timeout, a proxy
-        // redelivery, an agent's own retry loop — was charged again. The
-        // capability rail has had this since MVP; the bundle rail never did.
+        // Lock wallet row first. The key check below runs UNDER this lock, as on
+        // /v1/do: two concurrent requests with one key serialize here, so the
+        // second sees the first's row instead of racing it to the unique index.
+        const wallet = await walletService.lockWalletForUser(tx, user.id);
+
+        // Idempotency (WP6, recovery gap 1.6). The key is unique per account
+        // across EVERY row (capability or solution, any status, deleted or
+        // not), so the lookup is too; a narrower one let the INSERT hit the
+        // unique index and come back as a 500.
+        //   same bundle, same inputs, finished  -> the original result, no new charge
+        //   same bundle, same inputs, a failure -> the original failure; the
+        //       attempt was refunded, and a retry that wants to run again needs a
+        //       NEW key (this is what /v1/do does)
+        //   same bundle, same inputs, running   -> 409 request_in_progress
+        //   anything else using the key         -> 409 idempotency_key_reused
         if (idempotencyKey) {
           const [prior] = await tx
             .select()
             .from(transactions)
-            .where(
-              and(
-                eq(transactions.idempotencyKey, idempotencyKey),
-                eq(transactions.userId, user.id),
-                // Review finding, and it would have been live on day one:
-                // without this the lookup matched ANY prior row with that key,
-                // including the 421 existing capability rows — every one of
-                // which carries a NULL fingerprint, because solutions never
-                // wrote keys before. A customer reusing an old /v1/do key on a
-                // KYB bundle would have received that capability's payload,
-                // labelled as a KYB Complete result, on the product whose
-                // entire selling point is the audit trail. No charge, so not a
-                // double-charge — a wrong-answer defect, which is the class
-                // this package exists to close.
-                eq(transactions.solutionSlug, sol.slug),
-                isNull(transactions.deletedAt),
-              ),
-            )
+            .where(and(eq(transactions.userId, user.id), eq(transactions.idempotencyKey, idempotencyKey)))
             .limit(1);
 
           if (prior) {
-            if (!isReplayable(prior.idempotencyFingerprint, idempotencyFingerprint)) {
+            if (
+              prior.solutionSlug !== sol.slug ||
+              prior.deletedAt != null ||
+              !isReplayable(prior.idempotencyFingerprint, idempotencyFingerprint)
+            ) {
               return { ok: false as const, keyConflictWith: prior.id };
             }
-            // Only a COMPLETED run is a replay. A prior failure is exactly when
-            // a client retries, and short-circuiting would hand back HTTP 200
-            // carrying status:"failed" with a non-zero price — read as success
-            // by anything keying off response.ok. Re-executing is what the
-            // caller wants and what happened before this package existed.
-            if (prior.status === "completed") {
-              return { ok: false as const, replayOf: prior };
+            if (prior.status === "executing") {
+              return { ok: false as const, inProgress: prior.id };
             }
+            return { ok: false as const, replayOf: prior };
           }
-        }
 
-        const wallet = await walletService.lockWalletForUser(tx, user.id);
+          // A key already spent on a batch is not a retry of this call.
+          const [batch] = await tx
+            .select({ id: batchOrders.id })
+            .from(batchOrders)
+            .where(and(eq(batchOrders.userId, user.id), eq(batchOrders.idempotencyKey, idempotencyKey)))
+            .limit(1);
+          if (batch) return { ok: false as const, batchConflict: batch.id };
+        }
 
         const keyError = await keyCapError(tx, user.id, c.get("apiKeyId"), sol.priceCents);
         if (keyError) return { ok: false as const, policyError: keyError };
@@ -292,6 +302,21 @@ solutionExecuteRoute.post(
         );
       }
 
+      if (!txResult.ok && "inProgress" in txResult) {
+        return c.json(apiError("request_in_progress", "The original request is still running.", {
+          retryable: true,
+          retry_after_seconds: 2,
+          transaction_id: txResult.inProgress,
+          fix: "The original request is still running; retry with the same Idempotency-Key after 2 seconds.",
+        }), 409);
+      }
+
+      if (!txResult.ok && "batchConflict" in txResult) {
+        return c.json(apiError("idempotency_key_reused",
+          "This Idempotency-Key was already used for a batch. Use a new key for this call.",
+          { conflicting_batch_id: txResult.batchConflict }), 409);
+      }
+
       if (!txResult.ok && "replayOf" in txResult) {
         // The whole point: the bundle is NOT executed again and NOT charged
         // again. Pre-WP6 a retry of a €2.50 solution simply ran and billed a
@@ -303,7 +328,9 @@ solutionExecuteRoute.post(
             solution_slug: sol.slug,
             status: prior.status,
             steps: (prior.output as { steps?: unknown } | null)?.steps ?? prior.output,
-            price_cents: prior.priceCents,
+            // A failed run was not charged; showing its list price next to
+            // status:"failed" would read as a charge or a success.
+            price_cents: prior.status === "failed" ? 0 : prior.priceCents,
             latency_ms: prior.latencyMs,
           },
           // A STORED audit body — same reason as the do.ts replay path.
@@ -328,6 +355,16 @@ solutionExecuteRoute.post(
       walletBalanceBefore = txResult.walletBalanceBefore;
       reservationId = txResult.reservationId;
     } catch (err) {
+      // A same-key request that got past the check anyway lost to the unique
+      // index. That is a duplicate, not a server fault: say so, never a 500.
+      if (idempotencyKey && pgErrorCode(err) === "23505") {
+        return c.json(apiError("request_in_progress",
+          "Another request with this Idempotency-Key is being processed.", {
+            retryable: true,
+            retry_after_seconds: 2,
+            fix: "Retry with the same Idempotency-Key after 2 seconds to receive the original result.",
+          }), 409);
+      }
       c.get("log").error(
         { label: "solutions-tx-insert-failed", solution_slug: slug, err: err instanceof Error ? { message: err.message, stack: err.stack } : err },
         "solutions-tx-insert-failed",

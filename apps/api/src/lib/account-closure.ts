@@ -235,6 +235,14 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "so these rows never carried a link to yours and closure cannot find them among them.",
   },
   {
+    table: "x402_settlement_intents",
+    columns: ["payer_address"],
+    disposition: "retained",
+    reason:
+      "The on-chain wallet address of an x402 payment whose settlement was interrupted, kept so the reconciler can ask the chain whether the money moved. " +
+      "The x402 rail has no accounts — the payment is the authentication — so these rows never carried a link to yours and closure cannot find them among them.",
+  },
+  {
     table: "suggest_log",
     columns: ["ip_hash", "query"],
     disposition: "retained",

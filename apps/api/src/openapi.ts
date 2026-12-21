@@ -858,12 +858,17 @@ export const openApiSpec = {
         responses: {
           "200": {
             description: "Current balance",
+            headers: {
+              "X-Credits-Remaining": { description: "The spendable (available) amount in EUR cents, i.e. `available_cents`: the balance minus money held for calls still running", schema: { type: "integer" as const } },
+            },
             content: {
               "application/json": {
                 schema: {
                   type: "object" as const,
                   properties: {
                     balance_cents: { type: "integer" as const, description: "Balance in EUR cents", example: 1850 },
+                    available_cents: { type: "integer" as const, description: "Spendable now: the balance minus money held for calls still running", example: 1850 },
+                    held_cents: { type: "integer" as const, description: "Money held for calls still running; returned when they finish or fail", example: 0 },
                     currency: { type: "string" as const, example: "EUR" },
                   },
                 },
