@@ -1386,7 +1386,7 @@
         "startup_migration_ledger.block",
         "startup_migration_ledger.rows_affected"
       ],
-      "sha256": "4150ba59a07e01a9d5c8b745df3ac1f83f9098b1e506f882c946e2c34a72b53d"
+      "sha256": "f841dabdfbd38b1a8a745b97c2965f37eaf41b87969930feb611ed42badd3b5f"
     }
   ],
   "known_overlaps": [

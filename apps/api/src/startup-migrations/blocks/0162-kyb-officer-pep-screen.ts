@@ -112,37 +112,34 @@ export async function runMigration0162_kybOfficerPepScreen(
     `)) as Array<unknown>).length > 0;
   let listed = 0;
   if (!listedBefore) {
+    // One statement, so the listing never lands without its event (the
+    // quality floor starts its window at this event).
     listed = ((await tx.execute(sql`
-      UPDATE capabilities
-         SET lifecycle_state = 'active',
-             visible = true,
-             updated_at = now()
-       WHERE slug = ${OFFICER_SCREEN_SLUG}
-         AND is_active = true
-         AND visible = false
-         AND lifecycle_state = 'validating'
-         AND deactivation_reason IS NULL
-       RETURNING slug
+      WITH listed AS (
+        UPDATE capabilities
+           SET lifecycle_state = 'active',
+               visible = true,
+               updated_at = now()
+         WHERE slug = ${OFFICER_SCREEN_SLUG}
+           AND is_active = true
+           AND visible = false
+           AND lifecycle_state = 'validating'
+           AND deactivation_reason IS NULL
+         RETURNING slug
+      )
+      INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, human_override)
+      SELECT 'capability_promotion', listed.slug, 1, 'promoted',
+             ${JSON.stringify({
+               mode: "enforce",
+               dec: "DEC-20260815-A",
+               reason:
+                 "Listed by operator decision for audit item 3 (approved by Petter 2026-12-20), so the seven KYB Complete bundles can run it. The scheduled harness never runs a paid capability, so the automatic green week cannot happen. Same Dilisense checkIndividual request and found_records parsing as pep-check, which serves production traffic; 22 unit tests and two review rounds in PR 1149; onboarding run 50727463280 passed readiness. Listed without x402.",
+               source: "startup-migration 0162",
+             })}::jsonb,
+             true
+        FROM listed
+      RETURNING capability_slug
     `)) as Array<unknown>).length;
-    if (listed > 0) {
-      await tx.execute(sql`
-        INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details, human_override)
-        VALUES (
-          'capability_promotion',
-          ${OFFICER_SCREEN_SLUG},
-          1,
-          'promoted',
-          ${JSON.stringify({
-            mode: "enforce",
-            dec: "DEC-20260815-A",
-            reason:
-              "Listed by operator decision for audit item 3 (approved by Petter 2026-12-20), so the seven KYB Complete bundles can run it. The scheduled harness never runs a paid capability, so the automatic green week cannot happen. Same Dilisense checkIndividual request and found_records parsing as pep-check, which serves production traffic; 22 unit tests and two review rounds in PR 1149; onboarding run 50727463280 passed readiness. Listed without x402.",
-            source: "startup-migration 0162",
-          })}::jsonb,
-          true
-        )
-      `);
-    }
     // Recorded once the row exists, listed or not, so a later quarantine or
     // withdrawal is never undone by a re-run.
     const rowExists =
