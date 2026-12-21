@@ -77,7 +77,7 @@ Kept in the pull request that introduced this (the table lives with the code: se
 
 ## Daily business summary on the bus
 
-Once per report day, the plain-text business summary is also posted to the bus
+At least once per report day (a crash between a post and its marker, or a post that lands after its deadline, can repeat it), the plain-text business summary is also posted to the bus
 (`strale-planning`, subject "Business summary <day>", heading "Daily business
 summary <day>") so the cloud daily-run routine can read it. It carries
 aggregates only (revenue and cash, payer counts, top tools, the 7-day failed
