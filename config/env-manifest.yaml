@@ -468,7 +468,7 @@
   docs: apps/api/src/lib/production-authority.ts
   cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
 - name: DILISENSE_API_KEY
-  purpose: Dilisense API key backing pep-check, adverse-media-check (primary), and (historically) sanctions-check — the single sanctions/PEP/adverse-media vendor per DEC-20260429-A.
+  purpose: Dilisense API key backing pep-check, officer-pep-screen, adverse-media-check (primary), and (historically) sanctions-check — the single sanctions/PEP/adverse-media vendor per DEC-20260429-A.
   provider: Dilisense
   holder: petter
   cost_class: subscription

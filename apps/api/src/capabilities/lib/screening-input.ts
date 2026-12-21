@@ -48,7 +48,7 @@ const LEGAL_FORMS = new Set([
  */
 // Short forms that are never a person's name, so one word before them is
 // enough. Every other form of two or three letters needs two words before it.
-const NEVER_A_NAME = new Set(["Ltd", "LTD", "LLC", "LLP", "Inc", "PLC", "Plc", "plc", "ApS", "Oyj", "OYJ", "JSC", "OOO"]);
+export const NEVER_A_NAME = new Set(["Ltd", "LTD", "LLC", "LLP", "Inc", "PLC", "Plc", "plc", "ApS", "Oyj", "OYJ", "JSC", "OOO"]);
 
 export function hasLegalForm(name: string): boolean {
   const words = name.trim().split(/\s+/);

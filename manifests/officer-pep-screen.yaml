@@ -1,0 +1,273 @@
+slug: officer-pep-screen
+name: "Officer PEP Screen"
+description: "Screen up to 5 of a company's officers for potential politically exposed person matches, from the officer list a company registry returns."
+category: compliance
+cost_class: paid_prepaid
+quota_window: none
+price_cents: 25
+avg_latency_ms: 2500
+is_free_tier: false
+input_schema:
+  type: object
+  required:
+    - officers
+  properties:
+    officers:
+      type: array
+      description: >-
+        The company's officers: names, "Name (Role)" strings, or objects with name and optionally
+        role, type ("person" or "organisation") and date_of_birth (YYYY-MM-DD). The legal_representatives
+        or directors list from a company-data capability can be passed as is.
+      items:
+        anyOf:
+          - type: string
+          - type: object
+            properties:
+              name:
+                type: string
+              role:
+                type: string
+              type:
+                type: string
+              date_of_birth:
+                type: string
+    country:
+      type: string
+      description: "ISO country code of the company (optional). Echoed in country_filter; the provider search is not restricted by it."
+output_schema:
+  type: object
+  example:
+    any_pep: false
+    all_people_screened: true
+    unscreened_count: 0
+    pep_officers: []
+    screened_count: 2
+    officers_received: 3
+    not_read_count: 0
+    screen_limit: 5
+    skipped_count: 1
+    skipped:
+      - name: Example Holdings Ltd
+        role: corporate-director
+        reason: organisation
+    results:
+      - name: Anna Example
+        role: Daglig leder
+        birth_date_filter: null
+        is_pep: false
+        match_count: 0
+        matches_truncated: false
+        matches: []
+      - name: Per Example
+        role: Styrets leder
+        birth_date_filter: null
+        is_pep: false
+        match_count: 0
+        matches_truncated: false
+        matches: []
+    country_filter: "NO"
+    country_filter_applied: false
+    lists_queried:
+      collection: dilisense/consolidated-pep
+      source_count: 230
+      major_lists:
+        - "EU C/2023/724 — public functions defining PEPs in each Member State"
+        - "Politicians"
+        - "Relatives and close associates (RCAs)"
+      freshness_note: "Dilisense states PEP coverage of 230+ geopolitical territories in 12 categories, updated once a day by default and more often for highly important PEPs, and describes EU PEPs by the C/2023/724 public-function lists. Per-list timestamps are not exposed by the screening API."
+      source_catalog_url: "https://dilisense.com/en/sources/politically-exposed-persons-list"
+      version: null
+      last_updated_at: null
+    source: dilisense
+    screened_at: "2026-12-21T04:00:00.000Z"
+  properties:
+    any_pep:
+      type: boolean
+      description: "True when at least one screened officer has a potential PEP match. False is not clearance when all_people_screened is false."
+    all_people_screened:
+      type: boolean
+      description: "False when entries that may be people were left unscreened: over the 5-person limit, entries without a readable name, or entries past the 500 read."
+    unscreened_count:
+      type: integer
+    not_read_count:
+      type: integer
+    pep_officers:
+      type: array
+    screened_count:
+      type: integer
+    officers_received:
+      type: integer
+    screen_limit:
+      type: integer
+    skipped_count:
+      type: integer
+    skipped:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          role:
+            type:
+              - string
+              - "null"
+          reason:
+            type: string
+            enum:
+              - organisation
+              - duplicate
+              - over_limit
+              - no_name
+              - unreadable
+    results:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          role:
+            type:
+              - string
+              - "null"
+          birth_date_filter:
+            type:
+              - string
+              - "null"
+          is_pep:
+            type: boolean
+          match_count:
+            type: integer
+          matches_truncated:
+            type: boolean
+          matches:
+            type: array
+            items:
+              type: object
+              properties:
+                name:
+                  type: string
+                entity_id:
+                  type: string
+                classification:
+                  type:
+                    - string
+                    - "null"
+                positions:
+                  type: array
+                countries:
+                  type: array
+                last_updated_at:
+                  type:
+                    - string
+                    - "null"
+    country_filter:
+      type:
+        - string
+        - "null"
+    country_filter_applied:
+      type: boolean
+    lists_queried:
+      type: object
+    source:
+      type: string
+      enum:
+        - dilisense
+    screened_at:
+      type: string
+data_source: Dilisense consolidated PEP database (230+ territories, EU C/2023/724-aligned, RCAs included; full attribution at https://dilisense.com/en/sources/politically-exposed-persons-list)
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: commercial-stable-api
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - date_of_birth
+  - nationality
+  - political_affiliation
+geography: global
+gdpr_art_22_classification: screening_signal
+test_fixtures:
+  known_answer:
+    input:
+      officers:
+        - "EXEMPLE PREMIER DIRIGEANT (Administrateur)"
+        - "EXAMPLE HOLDINGS Ltd (corporate-director)"
+    expected_fields:
+      - field: any_pep
+        operator: not_null
+        reliability: guaranteed
+      - field: results
+        operator: not_null
+        reliability: guaranteed
+      - field: screened_count
+        operator: not_null
+        reliability: guaranteed
+      - field: skipped
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    officers:
+      - "EXEMPLE PREMIER DIRIGEANT (Administrateur)"
+output_field_reliability:
+  any_pep: guaranteed
+  all_people_screened: guaranteed
+  unscreened_count: guaranteed
+  not_read_count: guaranteed
+  pep_officers: guaranteed
+  screened_count: guaranteed
+  officers_received: guaranteed
+  screen_limit: guaranteed
+  skipped_count: guaranteed
+  skipped: guaranteed
+  results: guaranteed
+  country_filter_applied: guaranteed
+  lists_queried: guaranteed
+  source: guaranteed
+  screened_at: guaranteed
+  country_filter: common
+limitations:
+  - title: At most 5 officers are screened
+    text: >-
+      The first 5 people on the list are screened, with directors, board members and managers taken
+      before other roles. Everyone left out is listed in skipped with the reason over_limit, and
+      all_people_screened is then false. Only the first 500 entries of a list are read; any beyond are
+      counted in not_read_count. Screen the rest one by one with pep-check when every officer must be covered.
+    category: coverage
+    severity: warning
+    workaround: Call pep-check for each officer listed in skipped.
+  - title: Organisations are recognised by registry type or legal form
+    text: >-
+      An entry is treated as an organisation, and not screened, when the registry marks it as one or
+      its name ends in a legal form that is never a surname, such as Ltd, GmbH or Oyj. Short forms that
+      are also surnames (SA, AS, AG and the like) do not exclude a name, so a company named that way, or
+      without any legal form, is screened as if it were a person and uses one of the 5 places.
+    category: accuracy
+    severity: info
+    workaround: Check the skipped list, and screen any person in it with pep-check.
+  - title: Common names can produce false matches
+    text: >-
+      Common names may produce false-positive matches. No match confidence score is returned. Most
+      registries publish no date of birth, so the screen is usually by name alone. The country input is
+      echoed in country_filter but does not restrict the provider search.
+    category: accuracy
+    severity: warning
+    workaround: >-
+      Compare names and identifying details with the primary source. Do not treat a potential match
+      as a confirmed identity or an empty result as clearance.
+  - title: The officer list is only as current as the registry
+    text: >-
+      Officers are screened as the registry lists them at the time of the call. Officers who left
+      recently may still appear, and newly appointed ones may be missing.
+    category: freshness
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: allowed_with_checks
+  acquisition_method: vendor_api
+  upstream_vendor: dilisense
+  checks: pending
+  checks_note: "Pending: Dilisense is used on an informal starter arrangement with vendor-granted grace (2026-04-29); the reseller service agreement is not signed (docs/research/2026-04-28-payee-assurance-build-vs-buy.md)."

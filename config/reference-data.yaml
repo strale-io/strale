@@ -292,6 +292,7 @@ datasets:
     symbol: PEP_MAJOR_SOURCES
     tools:
       - pep-check
+      - officer-pep-screen
     active: true
     holds: PEP sources and source_count (230) disclosed in evidence
     source: "dilisense.com/en/sources (the publisher's catalogue pages)"

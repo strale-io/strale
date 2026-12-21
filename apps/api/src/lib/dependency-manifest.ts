@@ -264,7 +264,7 @@ export const PROVIDERS: DependencyProvider[] = [
       timeoutMs: 5000,
       skipAuth: true,
     },
-    capabilities: ["sanctions-check", "pep-check"],
+    capabilities: ["sanctions-check", "pep-check", "officer-pep-screen"],
     fallbackCapabilities: ["adverse-media-check"],
     tier: "paid",
     replacedFrom: "opensanctions",
