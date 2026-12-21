@@ -76,15 +76,28 @@ function main() {
     output = (r.stdout ?? "") + (r.stderr ?? "");
     // tsc exits 2 when it reports errors. Anything else with no parsed
     // errors (e.g. a config error) must not read as a clean pass.
-    if (r.status !== 0 && !/error TS\d+:/.test(output)) {
-      console.error(output); console.error("tsc failed without reporting type errors"); process.exit(1);
+    // File-less diagnostics (TS18003 no inputs, TS5083 bad config, ...) also
+    // contain "error TS", so compare against errors that name a file.
+    const fileErrors = (output.match(/^.+?\(\d+,\d+\): error TS\d+:/gm) ?? []).length;
+    const allErrors = (output.match(/error TS\d+:/g) ?? []).length;
+    if (r.status !== 0 && (fileErrors === 0 || allErrors > fileErrors)) {
+      console.error(output); console.error("tsc failed with errors that name no file (bad config or crash); refusing to treat that as a pass"); process.exit(1);
     }
   }
 
   const all = parseErrors(output);
   const current = Object.fromEntries(Object.entries(all).filter(([f]) => inSlice(f) && /\.test\.ts$|^src\/test-helpers\//.test(f)));
   const outside = Object.entries(all).filter(([f]) => !inSlice(f)).reduce((a, [, n]) => a + n, 0);
-  const baseline = JSON.parse(readFileSync(baselinePath, "utf8")).files;
+  const baselineFile = JSON.parse(readFileSync(baselinePath, "utf8"));
+  const baseline = baselineFile.files;
+  // The baseline must describe exactly the enforced slice: narrowing SLICES
+  // would otherwise read as "all fixed".
+  if (JSON.stringify(baselineFile.slice) !== JSON.stringify(SLICES) || Object.keys(baseline).some((f) => !inSlice(f))) {
+    console.error("test-typecheck-baseline.json does not match SLICES in check-test-typecheck.mjs"); process.exit(1);
+  }
+  if (Object.keys(current).length === 0 && Object.keys(baseline).length > 0 && !update) {
+    console.error("No errors parsed but the baseline lists some: tsc output is not what we expect. Refusing to pass."); process.exit(1);
+  }
   const total = (o) => Object.values(o).reduce((a, n) => a + n, 0);
 
   console.log(`Test typecheck slice ${SLICES.join(", ")}: ${total(current)} error(s) now, baseline ${total(baseline)}. Outside the slice (not enforced yet): ${outside}.`);
@@ -102,9 +115,12 @@ function main() {
     process.exit(1);
   }
   if (improved.length) {
-    console.log("Fewer errors than the baseline. Lock it in: node scripts/check-test-typecheck.mjs --update\n  " + improved.join("\n  "));
+    // Shrinking is mandatory: slack left in the baseline could be reused to
+    // hide new errors in the same file.
+    console.error("Fewer errors than the baseline. Lock it in: node scripts/check-test-typecheck.mjs --update\n  " + improved.join("\n  "));
+    process.exit(1);
   }
-  console.log("✓ Test typecheck within baseline.");
+  console.log("✓ Test typecheck matches baseline.");
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

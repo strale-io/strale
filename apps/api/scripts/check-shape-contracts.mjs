@@ -58,6 +58,12 @@ const CONTRACTS = [
     rationale:
       "/v1/audit/:id response shape. Backend builder: composeAuditRecord. Web consumer: the audit page (apps/web).",
   },
+  {
+    name: "AuditStep",
+    backendFile: resolve(repoRoot, "apps/api/src/routes/audit.ts"),
+    frontendFile: resolve(frontendRoot, "src/lib/audit-record.ts"),
+    rationale: "Per-step shape inside AuditRecord.steps.",
+  },
   // Future entries land here. Examples that may apply when the
   // corresponding wire shapes get typed interfaces:
   //   - ExecutionGuidanceWireShape (currently inline ad-hoc in
