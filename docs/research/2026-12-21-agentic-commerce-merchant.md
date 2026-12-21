@@ -6,6 +6,8 @@ question: What must an online shop do to be found, understood and bought from by
 date: "2026-12-21"
 status: current
 sources:
+  - https://www.geekwire.com/2026/judge-blocks-perplexitys-ai-bot-from-shopping-on-amazon-in-early-test-of-agentic-commerce/
+  - https://www.mediapost.com/publications/article/419778/perplexity-cant-shake-amazon-wargames-suit.html
   - https://wilgot.ai/
   - https://wilgot.ai/blog-and-media/wilgot-raises-3m-to-make-products-work-for-both-humans-and-ai
   - https://developers.google.com/merchant/ucp/guides/overview/merchant-center
@@ -376,7 +378,7 @@ agent. Build size S (days), M (1-2 weeks), L (longer). Prices are
 hypotheses.
 
 **Pricing note (master clarification, 2026-12-21).** The €0.02-€1.00 band is
-not a filter here. Prices above are what I think the market tolerates, and
+not a filter here. Prices below are what I think the market tolerates, and
 none was shrunk to fit. Comparables: prompt-tracking subscriptions cost about
 $29-$495 a month (section 2.2); free scanners cost nothing (section 2.6). A
 full-store audit across many product pages, or a monthly monitor billed as a
