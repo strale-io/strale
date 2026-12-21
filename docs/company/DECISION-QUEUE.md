@@ -14,6 +14,21 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-50** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key, and its resale permission is recorded only once Cobalt's email of 2026-04-21 is in the repository**
+
+*What is established (2026-12-21):*
+- `us-company-data-cobalt` is built with a hard cap of 25 Cobalt lookups a calendar month (UTC), counted in the database before each request, so Strale's Cobalt spend stays under $50 at $2.00 a lookup. A call over the cap is refused before it is sent and the customer is not charged, on the wallet and on x402.
+- It stays off sale and unlisted until `COBALT_API_KEY` is set in Railway; once the service restarts with the key, it is listed at €2.50 on both rails.
+- Cobalt's email of 2026-04-21 says pay as you go has no minimum, permits redistribution, and has no overage. That email is not in the repository, so the vendor-terms record says resale is `unverified` and points here.
+
+*What waits for you:*
+1. **Set `COBALT_API_KEY` in Railway** (Strale API service). That is the activation.
+2. **Save Cobalt's email of 2026-04-21** as a file under `docs/operations/vendor-permissions/` (or forward it to the inbox routine to do so), so the record can move to `permitted` on written permission.
+
+*My recommendation:* do both; the email first takes a minute and closes the record.
+
+*Consequence:* without the key nothing is sold and nothing is spent. With the key but without the email, the tool sells on a permission we hold but cannot show from the repository.
+
 **DQ-49** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **our two address tools run on the free public OpenStreetMap geocoder, whose rules forbid reselling its answers; the move to Geoapify is built, and it switches on when you set its key, after Geoapify confirms in writing that per-call resale is allowed**
 
 *What is established (2026-12-21):*

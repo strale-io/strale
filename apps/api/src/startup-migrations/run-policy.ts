@@ -135,4 +135,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0164_x402IntentChainCheck: { policy: "once", reason: "five ADD COLUMN IF NOT EXISTS statements; every column is one schema validation checks, so a dropped one fails boot loudly" },
   runMigration0166_aiSpendDaily: { policy: "once", reason: "one CREATE TABLE IF NOT EXISTS on a new table; schema validation checks the table on later boots" },
   runMigration0167_narrowDataSourceLabels: { policy: "every_boot", reason: "returns normally when its rows are not present yet; each UPDATE is guarded on the exact old label, so a re-run writes 0 rows and never overwrites a later edit" },
+  runMigration0170_listCobaltWhenKeyed: { policy: "every_boot", reason: "reads COBALT_API_KEY at each boot (Railway restarts on a variable change): lists the dark onboarding row once when the key is set (ledgered, so a later quarantine is never undone), withdraws a listed row when the key is unset and re-lists only a row it withdrew itself; every write is guarded, so a re-run writes 0 rows" },
 };

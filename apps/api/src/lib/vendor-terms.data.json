@@ -543,5 +543,24 @@
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Hence unverified: written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation), and the key is not set until the reply."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (open, your_call); resale confirmation drafted as docs/company/OUTBOX.yaml geoapify-resale-confirmation"
+  },
+  {
+    "vendor": "Cobalt Intelligence",
+    "hosts": [
+      "apigateway.cobaltintelligence.com"
+    ],
+    "capabilities": [
+      "us-company-data-cobalt"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://cobaltintelligence.com/",
+    "accessed": "2026-12-21",
+    "how_read": "Not read by this session: no copy of Cobalt's terms or emails is in the repository. Recorded from what Petter relayed in session on 2026-12-21 of Cobalt's email of 2026-04-21, and from the vendor long-list's quotes of a 2026-04-28 exchange with Cobalt's founder (docs/research/2026-04-28-us-business-data-vendor-longlist.md).",
+    "findings": [
+      "As relayed by Petter: USD 2.00 a lookup pay as you go, month to month, no minimum stated, redistribution permitted, overage not applicable to pay as you go.",
+      "Per the long-list, Cobalt's founder wrote that Cobalt facilitates access to public data, does not view itself as its owner, and that use need only be legal and lawful; and that Cobalt reads each state's Secretary of State portal live. DEC-20261023-A's vendor conditions (no logins, no getting around blocks, vendor not sued over circumvention) are not recorded, so the manifest's data_access checks stay pending.",
+      "Resale stays unverified until Cobalt's email is archived under docs/operations/vendor-permissions/ as a written permission accepted by Petter."
+    ],
+    "decision_ref": "DEC-20261221-C (docs/strategy/2026-12-21-founder-approvals.md); DQ-50 (archive Cobalt's 2026-04-21 email as written permission)"
   }
 ]

@@ -20,3 +20,29 @@ DEC-20261221-B by the ToS blocklist entries below.
 Not part of this approval, still waiting on Petter: signing the Dilisense DPA and the
 Privacy page text, the 24 compliance texts in strale-io/strale PR 747, and the choice of
 a second geocoder for `address-geocode` (a spend decision; options with prices to come).
+
+## Later the same day: Cobalt US company lookups (DEC-20261221-C)
+
+Petter approved in session on 2026-12-21 adding Cobalt Intelligence's US Secretary
+of State company lookup (`us-company-data-cobalt`) to the catalogue, at a price
+outside the €0.02 to €1.00 band, which needs his explicit yes (DEC-20260815-A).
+
+| What | Decided |
+|---|---|
+| Price | **€2.50 a call**, on the wallet and on x402 (x402 converts the same catalogue price). Outside the band; Petter's explicit yes. |
+| Spend cap | **USD 50 a month** of Strale's spend with Cobalt, which at Cobalt's USD 2.00 a lookup (pay as you go, month to month) is **25 lookups per UTC calendar month**. A hard cap in code, counted before the call is sent; once used, calls are refused unbilled until the first of the next month (UTC). |
+| Vendor terms | From Cobalt's email of 2026-04-21: USD 2.00 a lookup pay as you go, no minimum stated, redistribution permitted, overage not applicable to pay as you go. |
+| Activation | Only once Petter has set `COBALT_API_KEY` in Railway. Until then the tool is neither listed nor servable on any rail. |
+
+Where it lands: the cap is `COBALT_MONTHLY_CAP` in `apps/api/src/lib/vendor-monthly-cap.ts`,
+taken in `apps/api/src/capabilities/us-company-data-cobalt.ts` before the request; the
+key gate is the Cobalt provider's `credentialsRequired` in
+`apps/api/src/lib/dependency-manifest.ts` and startup-migration block 0170
+(`apps/api/src/startup-migrations/blocks/0170-list-cobalt-when-keyed.ts`), which lists
+the tool at €2.50 with x402 once the key is set. The vendor facts are recorded on the
+`cobalt-intelligence` row of `config/vendors.yaml`.
+
+What still waits on Petter (DQ-50 in `docs/company/DECISION-QUEUE.md`): setting
+`COBALT_API_KEY` in Railway, and putting Cobalt's email of 2026-04-21 in the repository
+so the resale permission is recorded as written permission rather than `unverified`.
+Raising the cap is a new spend decision.

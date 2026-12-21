@@ -1555,6 +1555,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0164_x402IntentChainCheck",
       "runMigration0166_aiSpendDaily",
       "runMigration0167_narrowDataSourceLabels",
+      "runMigration0170_listCobaltWhenKeyed",
     ]);
   });
 });
@@ -2456,8 +2457,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // Exact on the block's own id, or on one of block 0132's two named
     // retirement keys (exact keys, written by the build that removed the SQS
     // fields), or block 0162's exact listing key (its once-only listing of
-    // officer-pep-screen inside an every_boot block).
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY)\}/g)];
+    // officer-pep-screen inside an every_boot block), or block 0170's, the
+    // same shape for us-company-data-cobalt.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2495,7 +2497,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(167);
+    expect(Math.max(...numbers)).toBe(170);
   });
 });
 

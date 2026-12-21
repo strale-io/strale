@@ -1,4 +1,5 @@
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
+import { COBALT_MONTHLY_CAP, reserveMonthlyVendorCall } from "../lib/vendor-monthly-cap.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 /**
@@ -10,12 +11,16 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * source provenance. Founder confirmed clean redistribution rights
  * (DEC-20260430-A) and Swedish AB onboarding has no friction.
  *
- * Pricing (per Vendor Roster row): $2/call PAYG, no commitment. Drops to
- * $0.75 at $7,200/yr (400 lookups/mo) and lower at higher tiers. PAYG is
- * the recommended start.
+ * Pricing: Cobalt charges USD 2.00 a lookup, pay as you go, month to month
+ * (Cobalt's email of 2026-04-21). Strale sells the lookup at EUR 2.50 and
+ * caps its own Cobalt spend at USD 50 a month, 25 lookups, counted across
+ * every instance before the request is sent (lib/vendor-monthly-cap.ts).
+ * Both approved by Petter on 2026-12-21 (DEC-20261221-C).
  *
- * Activation: requires COBALT_API_KEY in env. Sign up at
- * https://cobaltintelligence.com and configure the API key.
+ * Activation: requires COBALT_API_KEY in env, which Petter sets in Railway.
+ * Until it is set the provider's credentialsRequired flag
+ * (lib/dependency-manifest.ts) refuses every rail before payment, and
+ * startup-migration block 0170 keeps the capability unlisted.
  *
  * Distinct from the existing `us-company-data` capability which is SEC
  * EDGAR only (~13k US public filers). Cobalt covers all 50 states' SoS
@@ -43,6 +48,11 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
   if (!companyId && !companyName) {
     throw new Error("'company_id' or 'company_name' is required.");
   }
+  // Principle B: never spend a paid lookup (or a slot of the monthly cap) on
+  // a one-character query.
+  if ((companyId || companyName).length < 2) {
+    throw new Error("'company_id' or 'company_name' must be at least 2 characters.");
+  }
   if (!state || state.length !== 2) {
     throw new Error("'state' is required (2-letter US state code, e.g. \"CA\").");
   }
@@ -57,12 +67,18 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     : `${COBALT_API}/search?searchQuery=${encodeURIComponent(companyName)}&state=${state}&liveData=true`;
 
   assertPaidCallAllowed("cobalt"); // billed per call; never from Strale's own tests
+  // Monthly hard cap (DEC-20261221-C): one slot per call sent to Cobalt,
+  // taken atomically in the database before the request; throws, unbilled,
+  // when this month's calls are used up.
+  const slot = await reserveMonthlyVendorCall(COBALT_MONTHLY_CAP);
   const res = await fetch(endpoint, {
     headers,
     signal: AbortSignal.timeout(20000),
   });
 
   if (res.status === 401 || res.status === 403) {
+    // Cobalt refused the key, so it did not bill the lookup: give the slot back.
+    await slot.release();
     throw new Error(`Cobalt rejected the API key (HTTP ${res.status}). Verify COBALT_API_KEY.`);
   }
   if (res.status === 404) {
