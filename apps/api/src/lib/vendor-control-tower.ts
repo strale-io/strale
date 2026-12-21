@@ -902,6 +902,24 @@ function classifyVendorHttpFailure(
   return status;
 }
 
+/** One critical alert per vendor per 12h for a refused key. Never throws. */
+async function alertVendorKeyRefused(providerName: string, httpStatus: number): Promise<void> {
+  try {
+    await alertOnce(`vendor-control:${providerName}:auth_error`, 12 * 60 * 60 * 1000, {
+      severity: "critical",
+      subject: `${providerName} refused our key (HTTP ${httpStatus})`,
+      body:
+        `A real customer call to ${providerName} was refused with HTTP ${httpStatus}. ` +
+        "The key is probably revoked, expired or out of credit. Zero-cost probes cannot see this.",
+    });
+  } catch (err) {
+    logWarn("vendor-auth-alert-failed", "could not send key-refused alert", {
+      provider: providerName,
+      err: err instanceof Error ? err.message : String(err),
+    });
+  }
+}
+
 export async function recordVendorHttpFailure(
   providerName: string,
   httpStatus: number,
@@ -913,22 +931,7 @@ export async function recordVendorHttpFailure(
   // key), so the first real call that a vendor refuses with 401/403 is the
   // earliest signal there is. One alert per vendor per window; it fires
   // whether or not the vendor has a vendor_accounts row.
-  if (status === "auth_error") {
-    try {
-      await alertOnce(`vendor-control:${providerName}:auth_error`, 12 * 60 * 60 * 1000, {
-        severity: "critical",
-        subject: `${providerName} refused our key (HTTP ${httpStatus})`,
-        body:
-          `A real customer call to ${providerName} was refused with HTTP ${httpStatus}. ` +
-          "The key is probably revoked, expired or out of credit. Zero-cost probes cannot see this.",
-      });
-    } catch (err) {
-      logWarn("vendor-auth-alert-failed", "could not send key-refused alert", {
-        provider: providerName,
-        err: err instanceof Error ? err.message : String(err),
-      });
-    }
-  }
+  if (status === "auth_error") await alertVendorKeyRefused(providerName, httpStatus);
   const statusReason = providerName === "esortcode" && status === "exhausted"
     ? "eSortcode returned ZeroCredits"
     : `Authenticated API returned HTTP ${httpStatus}`;
@@ -1348,14 +1351,49 @@ export function registeredRecoveryAdapterNames(): string[] {
   return RECOVERY_ADAPTERS.map((a) => a.providerName).sort();
 }
 
+/** Refusals needed inside the window before a plain-fetch vendor is blocked. */
+export const KEY_REFUSAL_BLOCK_AFTER = 3;
+export const KEY_REFUSAL_WINDOW_MS = 15 * 60 * 1000;
+const keyRefusals = new Map<string, number[]>();
+
+/** Test hook: forget the in-memory refusal counts. */
+export function resetKeyRefusalCounts(): void {
+  keyRefusals.clear();
+}
+
 /**
  * For paid vendors called with a plain fetch (cobalt, einsearch, sec-api,
  * openapi): report an answer that means "your key is refused" (401/403). Never
  * throws; the caller's own error is what the customer sees.
+ *
+ * The first refusal only alerts. The vendor is blocked (auth_error, which
+ * suspends its capabilities until the key changes) after
+ * KEY_REFUSAL_BLOCK_AFTER refusals inside KEY_REFUSAL_WINDOW_MS, because none
+ * of these vendors has a recovery adapter and one odd refusal must not take a
+ * paid vendor down. Counts are per process (one API instance runs today).
+ * `alertOnly` never blocks: used where a refusal can be scope-specific, such
+ * as the openapi token endpoint (a token is issued per scope).
  */
-export async function reportVendorKeyRefusal(providerName: string, httpStatus: number): Promise<void> {
+export async function reportVendorKeyRefusal(
+  providerName: string,
+  httpStatus: number,
+  opts: { alertOnly?: boolean } = {},
+): Promise<void> {
   if (httpStatus !== 401 && httpStatus !== 403) return;
   try {
+    if (opts.alertOnly) {
+      await alertVendorKeyRefused(providerName, httpStatus);
+      return;
+    }
+    const now = Date.now();
+    const recent = (keyRefusals.get(providerName) ?? []).filter((t) => now - t < KEY_REFUSAL_WINDOW_MS);
+    recent.push(now);
+    keyRefusals.set(providerName, recent);
+    if (recent.length < KEY_REFUSAL_BLOCK_AFTER) {
+      await alertVendorKeyRefused(providerName, httpStatus);
+      return;
+    }
+    keyRefusals.delete(providerName);
     await recordVendorHttpFailure(providerName, httpStatus);
   } catch (error) {
     logWarn("vendor-control-record-failed", "could not record vendor key refusal", {

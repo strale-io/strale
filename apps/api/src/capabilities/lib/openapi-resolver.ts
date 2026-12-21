@@ -91,7 +91,7 @@ async function issueToken(scope: string): Promise<string> {
     signal: AbortSignal.timeout(10_000),
   });
   if (!r.ok) {
-    await reportVendorKeyRefusal("openapi", r.status);
+    await reportVendorKeyRefusal("openapi", r.status, { alertOnly: true });
     const body = await r.text().catch(() => "");
     throw new Error(
       `Openapi token endpoint returned HTTP ${r.status}: ${body.slice(0, 200)}`,
