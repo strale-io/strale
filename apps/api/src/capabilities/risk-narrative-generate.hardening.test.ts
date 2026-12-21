@@ -95,6 +95,13 @@ describe("risk-narrative-generate hardening", () => {
     expect(messagesCreate).not.toHaveBeenCalled();
   });
 
+  it("lets a typed refusal from the model call through instead of a billed fallback", async () => {
+    const { inputRefusal } = await import("../lib/capability-refusal.js");
+    messagesCreate.mockRejectedValueOnce(inputRefusal("AI usage is paused for today", "check_results", "Send 'check_results' tomorrow."));
+    const err = await run({ check_results: { "sanctions-check": { matched: false } }, context: "kyb" }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(CapabilityRefusalError);
+  });
+
   it("sends the check results inside a fenced data block", async () => {
     reply(good);
     await run({

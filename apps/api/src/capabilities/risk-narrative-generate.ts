@@ -81,7 +81,7 @@ const SYSTEM_PROMPT = `You are providing factual observations about data found i
 Generate a risk assessment narrative from the structured check results provided. Follow these rules:
 
 CITATION RULES (per DEC-20260428-B engineering bar — non-negotiable):
-- Every flag must reference the specific check_results source that produced it (e.g., "from sanctions-check", "from domain-age-check"). Use the source_check field on each flag.
+- Every flag must reference the specific check_results source that produced it Set the source_check field on each flag to the exact check_results key (for example "sanctions-check"), nothing else.
 - Never assert a fact that is not present in the structured check_results input. If the data does not say it, you do not say it.
 - Frame as "screening checks found" not "X did Y". You are summarising what the data shows, not making a finding about a person or entity.
 
@@ -589,6 +589,9 @@ registerCapability("risk-narrative-generate", async (input: CapabilityInput) => 
       },
     };
   } catch (err) {
+    // The daily AI spend breaker refuses with a typed, unbilled refusal; it must
+    // reach the customer, not become a full-price fallback.
+    if (isCapabilityRefusal(err)) throw err;
     logError("risk-narrative-generate-sonnet-failed", err);
     const output = algorithmicAssessment(checkResults, context);
     return {
