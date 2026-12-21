@@ -522,3 +522,34 @@ describe("blocked is split by whose rule stopped the call (failed-calls review, 
     expect(classOf("Source unavailable to Strale: provider refused")).toBe("upstream");
   });
 });
+
+describe("the Anthropic SDK's own error text is our account's state (failed-calls review, 2026-12-21)", () => {
+  const credit = '400 {"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}';
+  const key = '401 {"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}';
+  const busy = '529 {"type":"error","error":{"type":"overloaded_error","message":"Overloaded"}}';
+
+  it("an empty credit balance and a refused key are config, ours", () => {
+    expect(classOf(credit)).toBe("config");
+    expect(classOf(key)).toBe("config");
+  });
+
+  it("an overloaded model is upstream", () => {
+    expect(classOf(busy)).toBe("upstream");
+  });
+
+  it("NEGATIVE CONTROL: a caller's malformed request is still not config", () => {
+    expect(classOf("400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages: text content blocks must be non-empty\"}}")).not.toBe("config");
+  });
+});
+
+describe("the caller's own page answering a client error is a bad address (failed-calls review, 2026-12-21)", () => {
+  it("a 404 or 400 from the caller's site is caller_input, even worded as unavailable", () => {
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 404, a client error status, so there was no page to read.")).toBe("caller_input");
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 400, a client error status, so there was no page to read.")).toBe("caller_input");
+    expect(classOf("Upstream unavailable: website site.test: URL did not answer (ENOTFOUND): its host name does not resolve.")).toBe("caller_input");
+  });
+  it("NEGATIVE CONTROL: the site failing or limiting us stays upstream", () => {
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 503, a server error on the site itself; retry later.")).toBe("upstream");
+    expect(classOf("Upstream unavailable: website site.test: URL returned HTTP 429, a client error status, so there was no page to read.")).toBe("upstream");
+  });
+});

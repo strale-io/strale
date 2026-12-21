@@ -123,7 +123,10 @@ export function countsAgainstCapability(cls: TransactionFailureClass): boolean {
 const FIXTURE_STALE_RE = /^fixture_refresh_required:/;
 
 const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|URL|PASSWORD)\b/;
-const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential/i;
+// The Anthropic SDK's own error text (`400 {"type":"error",...}`) is our account's
+// state, not the caller's: an empty credit balance or a refused key is ours to fix
+// (failed-calls review 2026-12-21: translate and web-extract, 11 of 11 failed).
+const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential|credit balance is too low|invalid x-api-key|authentication_error|permission_error/i;
 
 /**
  * Our own failures, claimed BEFORE the caller patterns, because they quote raw
@@ -184,7 +187,9 @@ const TIMEOUT_RE = /timed? ?out|timeout|deadline|aborted due to timeout|operatio
 // Upstream/vendor failure. Checked BEFORE the caller-input patterns so
 // target-site 5xx phrasings ("URL returned HTTP 503", "registry returned a
 // server error (HTTP 503)") land here, not in caller_input (review H-2).
-const UPSTREAM_RE = /HTTP 5\d\d|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
+const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!08|29)\d\d, a client error status|URL did not answer \(ENOTFOUND\)/i;
+
+const UPSTREAM_RE = /HTTP 5\d\d|overloaded_error|\boverloaded\b|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
 
 // Curated caller-attributable patterns. Route-level validation phrasings plus
 // the subset of the circuit-breaker's user-input list that is genuinely the
@@ -382,6 +387,11 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // signature rather than matched on their payload.
   if (INTERNAL_RE.test(msg)) return "internal";
   if (TIMEOUT_RE.test(msg)) return "timeout";
+  // The caller's own page answered with a client error (404, 410, 400, ...) or its
+  // host name does not resolve: the address is the caller's, though the wording
+  // carries "Upstream unavailable" (targetUnavailable). A 408 or 429 is not
+  // matched: the site timing out or limiting us is not a bad address.
+  if (TARGET_ADDRESS_RE.test(msg)) return "caller_input";
   if (UPSTREAM_RE.test(msg)) return "upstream";
   // Same precedence the spread patterns had — after the fault signatures
   // that quote raw third-party text, before the unclassified default.
