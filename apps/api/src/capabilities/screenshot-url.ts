@@ -179,9 +179,12 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
   ) => {
     // Chrome failed to load the caller's page (DNS, refused or reset
     // connection, certificate, or the navigation timeout), relayed by
-    // Browserless as a 4xx or 5xx: the target's failure, not the renderer's.
+    // Browserless as a 4xx or 5xx: the target's failure. Not ERR_HTTP_*
+    // codes: those can be a site refusing us and stay plain errors. A
+    // saturated renderer also says "Navigation timeout", so that case is
+    // filed as the target's too (the trade-off for not billing a blank page).
     if (/Navigation timeout/.test(err)) throw targetUnavailable(`website ${new URL(fullUrl).hostname}`, 408);
-    if (/net::ERR_[A-Z_]+/.test(err)) {
+    if (/net::ERR_(?:NAME_NOT_RESOLVED|CONNECTION_REFUSED|CONNECTION_TIMED_OUT|CONNECTION_RESET|ADDRESS_UNREACHABLE|CERT_[A-Z_]+|SSL_[A-Z_]+)/.test(err)) {
       throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page could not be loaded: the site did not answer the rendering service.", {
         code: "navigation",
         retryable: false,

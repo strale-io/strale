@@ -126,7 +126,7 @@ const CONFIG_ENV_RE = /\b[A-Z][A-Z0-9]+(?:_[A-Z0-9]+)*_(?:KEY|TOKEN|SECRET|GUID|
 // The Anthropic SDK's own error text (`400 {"type":"error",...}`) is our account's
 // state, not the caller's: an empty credit balance or a refused key is ours to fix
 // (failed-calls review 2026-12-21: translate and web-extract, 11 of 11 failed).
-const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential|credit balance is too low|invalid x-api-key|authentication_error|permission_error/i;
+const CONFIG_PHRASE_RE = /not configured|rejected the (?:api )?(?:key|token)|missing credential|credit balance is too low to access the anthropic api|invalid x-api-key|"type":\s*"(?:authentication|permission)_error"/i;
 
 /**
  * Our own failures, claimed BEFORE the caller patterns, because they quote raw
@@ -187,9 +187,9 @@ const TIMEOUT_RE = /timed? ?out|timeout|deadline|aborted due to timeout|operatio
 // Upstream/vendor failure. Checked BEFORE the caller-input patterns so
 // target-site 5xx phrasings ("URL returned HTTP 503", "registry returned a
 // server error (HTTP 503)") land here, not in caller_input (review H-2).
-const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!08|29)\d\d, a client error status|URL did not answer \(ENOTFOUND\)/i;
+const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!01|03|07|08|29)\d\d, a client error status|URL did not answer \(ENOTFOUND\)/i;
 
-const UPSTREAM_RE = /HTTP 5\d\d|overloaded_error|\boverloaded\b|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
+const UPSTREAM_RE = /HTTP 5\d\d|overloaded_error|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
 
 // Curated caller-attributable patterns. Route-level validation phrasings plus
 // the subset of the circuit-breaker's user-input list that is genuinely the

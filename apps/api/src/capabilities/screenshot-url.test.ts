@@ -228,6 +228,12 @@ describe("executor v1 fallback", () => {
     expect(sentBody(0)).toMatchObject({ gotoOptions: { waitUntil: "networkidle2" } });
   });
 
+  it("NEGATIVE CONTROL: a block-shaped Chrome error is not filed as a target fault", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("Error: net::ERR_HTTP_RESPONSE_CODE_FAILURE at https://example.com/", { status: 400 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    await expect(exec({ url: "https://example.com/" })).rejects.toThrow(/HTTP 400/);
+  });
+
   it("NEGATIVE CONTROL: an unrelated Browserless 400 keeps its HTTP error", async () => {
     fetchMock.mockResolvedValueOnce(new Response("POST Body validation failed", { status: 400 }));
     const exec = getDirectExecutor("screenshot-url")!;

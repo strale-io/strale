@@ -537,6 +537,14 @@ describe("the Anthropic SDK's own error text is our account's state (failed-call
     expect(classOf(busy)).toBe("upstream");
   });
 
+  it("NEGATIVE CONTROL: a vendor payload that merely names an auth error is not our config", () => {
+    expect(classOf("Upstream unavailable: vendor said authentication_error for your account")).not.toBe("config");
+  });
+
+  it("NEGATIVE CONTROL: the bare word overloaded is not upstream", () => {
+    expect(classOf("method is overloaded for these argument types")).not.toBe("upstream");
+  });
+
   it("NEGATIVE CONTROL: a caller's malformed request is still not config", () => {
     expect(classOf("400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"messages: text content blocks must be non-empty\"}}")).not.toBe("config");
   });
