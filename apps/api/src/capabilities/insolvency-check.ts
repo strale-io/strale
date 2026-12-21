@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { UpstreamUnavailableError, fetchUnavailable } from "../lib/upstream-result.js";
 
 /**
  * A Companies House response that is not an answer. Rate limiting and 5xx are
@@ -13,6 +13,15 @@ function companiesHouseFailure(endpoint: "search" | "insolvency", status: number
     });
   }
   return new Error(`Companies House ${endpoint === "search" ? "search " : ""}error: HTTP ${status}`);
+}
+
+/** A Companies House request; a thrown fetch (timeout, network) is an upstream outage, not a raw error. */
+async function chFetch(upstream: string, url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (err) {
+    throw fetchUnavailable(upstream, err);
+  }
 }
 
 registerCapability("insolvency-check", async (input: CapabilityInput) => {
@@ -38,7 +47,7 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
     let number = companyNumber;
     if (!number && companyName) {
       const searchUrl = `https://api.company-information.service.gov.uk/search/companies?q=${encodeURIComponent(companyName)}&items_per_page=1`;
-      const searchRes = await fetch(searchUrl, {
+      const searchRes = await chFetch("Companies House search API", searchUrl, {
         headers: {
           Authorization: `Basic ${Buffer.from(chKey + ":").toString("base64")}`,
           Accept: "application/json",
@@ -73,7 +82,7 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
     }
 
     const url = `https://api.company-information.service.gov.uk/company/${encodeURIComponent(number)}/insolvency`;
-    const res = await fetch(url, {
+    const res = await chFetch("Companies House insolvency API", url, {
       headers: {
         Authorization: `Basic ${Buffer.from(chKey + ":").toString("base64")}`,
         Accept: "application/json",
@@ -85,7 +94,8 @@ registerCapability("insolvency-check", async (input: CapabilityInput) => {
       // Companies House answers 404 on /insolvency both for a company with no
       // insolvency history and for a company number that does not exist. Tell
       // them apart with the company profile before saying "no insolvency".
-      const profileRes = await fetch(
+      const profileRes = await chFetch(
+        "Companies House company API",
         `https://api.company-information.service.gov.uk/company/${encodeURIComponent(number)}`,
         {
           headers: {

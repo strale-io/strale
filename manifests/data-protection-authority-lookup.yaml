@@ -56,7 +56,7 @@ test_fixtures:
         operator: not_null
         reliability: guaranteed
   health_check_input:
-    country_code: US
+    country_code: SE
 output_field_reliability:
   website: guaranteed
   complaint_url: common

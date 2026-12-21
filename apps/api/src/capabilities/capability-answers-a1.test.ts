@@ -38,6 +38,10 @@ describe("insolvency-check 404 handling", () => {
     expect((output as any).found).toBe(false);
     expect((output as any).has_insolvency_proceedings).toBeUndefined();
   });
+  it("a network error on the company-profile call is an upstream outage, not a raw error", async () => {
+    fetchMock.mockResolvedValueOnce(res(404)).mockRejectedValueOnce(Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } }));
+    await expect(run("insolvency-check", { company_name: "T", country_code: "GB", company_number: "00445790" })).rejects.toThrow(/^Upstream unavailable/);
+  });
   it("existing company with no insolvency record is still a clean no-insolvency answer", async () => {
     fetchMock.mockResolvedValueOnce(res(404)).mockResolvedValueOnce(res(200, { company_number: "00445790" }));
     const { output } = await run("insolvency-check", { company_name: "T", country_code: "GB", company_number: "00445790" });
@@ -104,6 +108,10 @@ describe("work-permit-requirements Schengen waiver scope", () => {
 });
 
 describe("eu-ai-act-classify predictive policing", () => {
+  it("predictive policing together with profiling is still unacceptable, not high-risk", async () => {
+    const { output } = await run("eu-ai-act-classify", { description: "Predictive policing tool that uses profiling of individuals" });
+    expect(output.risk_level).toBe("unacceptable");
+  });
   it("is prohibited under Article 5(1)(d), not merely high-risk", async () => {
     const { output } = await run("eu-ai-act-classify", { description: "A predictive policing system that scores individuals' likelihood of committing a crime" });
     expect((output as any).risk_level).toBe("unacceptable");

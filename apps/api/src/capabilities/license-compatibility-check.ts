@@ -51,7 +51,6 @@ add("AGPL-3.0-or-later", "strong_copyleft", true, true, false, false, true);
 // Proprietary / restrictive
 add("SSPL-1.0", "proprietary", false, true, false, false, false);
 add("BUSL-1.1", "proprietary", false, false, false, false, false);
-add("BUSL-1.1", "proprietary", false, false, false, false, false);
 add("Elastic-2.0", "proprietary", false, false, false, false, false);
 
 // ── Alias normalization ───────────────────────────────────────────────────────
