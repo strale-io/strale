@@ -1,0 +1,105 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "8ed8aa150201e57a0db2f9c58dfc2a8846032396"
+  },
+  "at": "2026-12-21T15:09:34.513Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/an/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 3,
+    "numPassedTests": 1,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797865755652,
+    "success": false
+  },
+  "topic": "bundle-0171-renumber-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 3,
+    "numPassedTests": 1,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797865755652,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0171 against real Postgres"
+            ],
+            "fullName": "block 0171 against real Postgres fail-before: the old single-UPDATE renumbering violates the unique index on this layout",
+            "status": "passed",
+            "title": "fail-before: the old single-UPDATE renumbering violates the unique index on this layout",
+            "duration": 1631.965892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0171 against real Postgres"
+            ],
+            "fullName": "block 0171 against real Postgres pass-after: the block closes the gap for every bundle that drops a step, rows stored out of order",
+            "status": "failed",
+            "title": "pass-after: the block closes the gap for every bundle that drops a step, rows stored out of order",
+            "duration": 1176.263556,
+            "failureMessages": [
+              "error: duplicate key value violates unique constraint \"solution_steps_solution_order_unique\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0171 against real Postgres"
+            ],
+            "fullName": "block 0171 against real Postgres applies every repair to rows holding the old values, then a second run changes nothing",
+            "status": "failed",
+            "title": "applies every repair to rows holding the old values, then a second run changes nothing",
+            "duration": 1438.486773,
+            "failureMessages": [
+              "error: duplicate key value violates unique constraint \"solution_steps_solution_order_unique\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-ad264a646af93c525/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865756110,
+        "endTime": 1797865760357.4868,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad264a646af93c525/apps/api/src/lib/startup-migration-0171.pglite.test.ts"
+      }
+    ]
+  }
+}

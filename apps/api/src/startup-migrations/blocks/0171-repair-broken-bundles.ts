@@ -16,21 +16,30 @@ import {
  * an existing bundle's price, steps or copy, so a catalogue edit alone does
  * not reach them; this block does. Three parts, every statement guarded so a
  * second run writes 0 rows and a row that has drifted from the text the
- * catalogue held before this change is left alone (counted, not touched):
+ * catalogue held before this change is left alone. Every guarded write that
+ * touches no row is counted and named in the outcome (already applied or
+ * drifted; the two look the same to a guard), so a production row that differs
+ * from the catalogue is visible in the boot log:
  *
  *  1. Delist five bundles whose core step is a deactivated tool
  *     (is_active=false, x402_enabled=false, a non-vendor deactivation_reason
  *     so no seed or scheduler reactivates them). Skipped when a row already
  *     carries a non-vendor reason.
  *  2. Per repaired bundle (data file): delete a dead step matched on
- *     capability and exact input map and close the gap in step_order; rewrite
+ *     capability and exact input map, then close the gap in step_order in two
+ *     passes (park every step of that bundle above 1000, then number them
+ *     1..n) because Postgres checks the unique (solution_id, step_order) index
+ *     row by row, so one UPDATE that lowers every later step by 1 can collide
+ *     with a row it has not moved yet (23505) depending on the plan; rewrite
  *     an input map matched on capability and its exact old map (kvk_number
  *     and company_name to vat_number for nl/it/pt, invoice_data to invoice
  *     for the invoice-validate step, host for ssl-certificate-chain, ...).
  *  3. Per repaired bundle: rewrite copy, schema, examples, geography and
  *     component_sum_cents, each only when the column still equals the old
- *     value; raise the price to the new one only when it is lower (never
- *     lowers a price, never leaves the €0.02–€1.00 band).
+ *     value (updated_at is set on every one of these writes). The price is the
+ *     one exception: it is raised to the new value whenever it is lower (a
+ *     price of any other old value is still raised, never lowered, and never
+ *     leaves the €0.02–€1.00 band), because a sub-cost price is the defect.
  *
  * ai-act-assess is repaired but not relisted: block 0153 withheld it and
  * relisting is Petter's call. At most ~65 solution rows and ~70 step rows;
@@ -75,6 +84,7 @@ export async function runMigration0171_repairBrokenBundles(
   );
 
   // 2 and 3. Repairs.
+  const skipped: string[] = [];
   let stepsRemoved = 0;
   let mapsRewritten = 0;
   let fieldsRewritten = 0;
@@ -89,21 +99,35 @@ export async function runMigration0171_repairBrokenBundles(
              AND st.capability_slug = ${d.capability}
              AND st.step_order = ${String(d.order)}::int
              AND st.input_map = ${JSON.stringify(d.map)}::jsonb
-          RETURNING st.solution_id, st.step_order
-        ), moved AS (
-          UPDATE solution_steps later
-             SET step_order = later.step_order - 1
-            FROM deleted x
-           WHERE later.solution_id = x.solution_id
-             AND later.step_order > x.step_order
-          RETURNING later.id
+          RETURNING st.id
         )
-        SELECT (SELECT count(*) FROM deleted)::int AS deleted
+        SELECT count(*)::int AS deleted FROM deleted
       `)) as unknown as Array<{ deleted?: number }>;
-      stepsRemoved += Number(res[0]?.deleted ?? 0);
+      const n = Number(res[0]?.deleted ?? 0);
+      if (n === 0) skipped.push(`${r.slug}.step:${d.capability}`);
+      stepsRemoved += n;
+      // Close the gap. Two passes, never one: see the header. Runs on every
+      // boot of this block for the bundle, only while its numbers are not
+      // 1..n, so a crash between the passes is repaired by the next boot.
+      await tx.execute(sql`
+        UPDATE solution_steps
+           SET step_order = step_order + 1000
+         WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug})
+           AND (SELECT min(step_order) <> 1 OR max(step_order) <> count(*)
+                  FROM solution_steps
+                 WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug}))
+      `);
+      await tx.execute(sql`
+        UPDATE solution_steps t
+           SET step_order = r.rn
+          FROM (SELECT id, row_number() OVER (ORDER BY step_order)::int AS rn
+                  FROM solution_steps
+                 WHERE solution_id = (SELECT id FROM solutions WHERE slug = ${r.slug})) r
+         WHERE t.id = r.id AND t.step_order > 1000
+      `);
     }
     for (const m of r.mapChanges) {
-      mapsRewritten += rowCount(
+      const n = rowCount(
         await tx.execute(sql`
           UPDATE solution_steps st
              SET input_map = ${JSON.stringify(m.to)}::jsonb
@@ -114,6 +138,8 @@ export async function runMigration0171_repairBrokenBundles(
              AND st.input_map = ${JSON.stringify(m.from)}::jsonb
         `),
       );
+      mapsRewritten += n;
+      if (n === 0) skipped.push(`${r.slug}.map:${m.capability}`);
     }
     for (const [key, change] of Object.entries(r.fields) as Array<[string, BundleFieldChange]>) {
       if (key === "priceCents" || key === "componentSumCents") continue;
@@ -122,21 +148,25 @@ export async function runMigration0171_repairBrokenBundles(
       if (spec.kind === "text") {
         const from = change.from === null ? null : String(change.from);
         const to = change.to === null ? null : String(change.to);
-        fieldsRewritten += rowCount(
+        const n = rowCount(
           await tx.execute(sql`
-            UPDATE solutions SET ${col} = ${to}::text
+            UPDATE solutions SET ${col} = ${to}::text, updated_at = now()
              WHERE slug = ${r.slug} AND ${col} IS NOT DISTINCT FROM ${from}::text
           `),
         );
+        fieldsRewritten += n;
+        if (n === 0) skipped.push(`${r.slug}.${spec.col}`);
       } else {
         const from = change.from === null ? null : JSON.stringify(change.from);
         const to = change.to === null ? null : JSON.stringify(change.to);
-        fieldsRewritten += rowCount(
+        const n = rowCount(
           await tx.execute(sql`
-            UPDATE solutions SET ${col} = ${to}::jsonb
+            UPDATE solutions SET ${col} = ${to}::jsonb, updated_at = now()
              WHERE slug = ${r.slug} AND ${col} IS NOT DISTINCT FROM ${from}::jsonb
           `),
         );
+        fieldsRewritten += n;
+        if (n === 0) skipped.push(`${r.slug}.${spec.col}`);
       }
     }
     const price = r.fields.priceCents;
@@ -146,7 +176,7 @@ export async function runMigration0171_repairBrokenBundles(
       const oldPrice = price ? Number(price.from) : null;
       const newSum = csum ? Number(csum.to) : null;
       const oldSum = csum ? Number(csum.from) : null;
-      fieldsRewritten += rowCount(
+      const n = rowCount(
         await tx.execute(sql`
           UPDATE solutions
              SET price_cents = CASE WHEN ${newPrice === null ? null : String(newPrice)}::int IS NOT NULL
@@ -165,16 +195,23 @@ export async function runMigration0171_repairBrokenBundles(
              )
         `),
       );
+      fieldsRewritten += n;
+      if (n === 0) skipped.push(`${r.slug}.price`);
     }
   }
+  // Delisted rows that did not change (already off, absent, or deliberately reasoned).
+  if (delisted < slugs.length) skipped.push(`delist:${slugs.length - delisted}`);
 
   const changed = delisted + stepsRemoved + mapsRewritten + fieldsRewritten;
+  const skippedNote = skipped.length
+    ? `; ${skipped.length} guarded write(s) matched no row (already applied, absent or drifted): ${skipped.slice(0, 20).join(", ")}${skipped.length > 20 ? ", ..." : ""}`
+    : "";
   return {
     block: "0171_repairBrokenBundles",
     outcome:
       changed === 0
-        ? "no change (bundles already repaired, absent, or edited since)"
-        : `${delisted} bundle(s) delisted; ${stepsRemoved} dead step(s) removed; ${mapsRewritten} input map(s) rewritten; ${fieldsRewritten} field update(s)`,
+        ? `no change (bundles already repaired, absent, or edited since)${skippedNote}`
+        : `${delisted} bundle(s) delisted; ${stepsRemoved} dead step(s) removed; ${mapsRewritten} input map(s) rewritten; ${fieldsRewritten} field update(s)${skippedNote}`,
     rows_affected: changed,
     duration_ms: Date.now() - startedAt,
   };

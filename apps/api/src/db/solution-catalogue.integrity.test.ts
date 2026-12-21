@@ -63,7 +63,136 @@ function componentSum(def: Def): number {
     .reduce((sum, st) => sum + (manifests.get(st.capabilitySlug)?.price_cents ?? 0), 0);
 }
 
+/**
+ * Bundles whose declared componentSumCents is NOT the sum of their live step
+ * prices: the figure those rows were seeded with long before this guard (kyc-*,
+ * kyb-*, invoice-verify-* and others). Frozen at the value they declare today;
+ * the test below fails if one of them changes, and if one now matches (delete
+ * its line). Every bundle not listed must declare exactly the sum of its
+ * non-deactivated step prices, so a step dropped or a price changed cannot
+ * leave the figure behind (ai-act-assess, web3-wallet-identity and
+ * company-intelligence-sdr did, before 2026-12-21).
+ */
+const LEGACY_COMPONENT_SUM: Record<string, number> = {
+  "kyc-sweden": 140,
+  "kyc-norway": 140,
+  "kyc-denmark": 140,
+  "kyc-finland": 140,
+  "payment-validate": 15,
+  "sepa-readiness": 17,
+  "verify-us-company": 130,
+  "domain-intel": 21,
+  "web-extract-clean": 20,
+  "email-audit": 16,
+  "website-health": 25,
+  "competitor-snapshot": 110,
+  "vendor-risk-assess": 129,
+  "lead-enrich": 46,
+  "website-security-audit": 29,
+  "prospect-profile": 140,
+  "domain-trust": 29,
+  "enhanced-due-diligence": 145,
+  "vendor-onboard": 104,
+  "hr-candidate-screen": 30,
+  "defi-risk-check": 43,
+  "crypto-counterparty-kyb": 53,
+  "token-project-dd": 52,
+  "defi-protocol-risk": 32,
+  "web3-counterparty-kyb": 49,
+  "dependency-risk-check": 20,
+  "kyb-essentials-se": 120,
+  "kyb-complete-se": 170,
+  "invoice-verify-se": 180,
+  "kyb-essentials-no": 120,
+  "kyb-complete-no": 195,
+  "invoice-verify-no": 180,
+  "kyb-essentials-dk": 120,
+  "kyb-complete-dk": 170,
+  "invoice-verify-dk": 180,
+  "kyb-essentials-fi": 120,
+  "kyb-complete-fi": 170,
+  "invoice-verify-fi": 180,
+  "kyb-essentials-uk": 120,
+  "kyb-complete-uk": 195,
+  "invoice-verify-uk": 180,
+  "kyb-essentials-de": 120,
+  "kyb-complete-de": 195,
+  "invoice-verify-de": 180,
+  "kyb-essentials-fr": 120,
+  "kyb-complete-fr": 195,
+  "invoice-verify-fr": 180,
+  "kyb-essentials-nl": 120,
+  "kyb-complete-nl": 170,
+  "invoice-verify-nl": 180,
+  "kyb-essentials-be": 120,
+  "kyb-complete-be": 170,
+  "invoice-verify-be": 180,
+  "kyb-essentials-at": 120,
+  "kyb-complete-at": 195,
+  "invoice-verify-at": 180,
+  "kyb-essentials-ie": 120,
+  "kyb-complete-ie": 170,
+  "invoice-verify-ie": 180,
+  "kyb-essentials-es": 120,
+  "kyb-complete-es": 195,
+  "invoice-verify-es": 180,
+  "kyb-essentials-it": 120,
+  "kyb-complete-it": 170,
+  "invoice-verify-it": 180,
+  "kyb-essentials-ch": 120,
+  "kyb-complete-ch": 170,
+  "invoice-verify-ch": 180,
+  "kyb-essentials-pl": 120,
+  "kyb-complete-pl": 170,
+  "invoice-verify-pl": 180,
+  "kyb-essentials-pt": 120,
+  "kyb-complete-pt": 170,
+  "invoice-verify-pt": 180,
+  "kyb-essentials-hr": 120,
+  "kyb-complete-hr": 170,
+  "invoice-verify-hr": 180,
+  "kyb-essentials-gr": 120,
+  "kyb-complete-gr": 195,
+  "invoice-verify-gr": 180,
+  "kyb-essentials-us": 100,
+  "kyb-complete-us": 150,
+  "invoice-verify-us": 150,
+  "kyb-essentials-ca": 100,
+  "kyb-complete-ca": 150,
+  "invoice-verify-ca": 150,
+  "kyb-essentials-au": 100,
+  "kyb-complete-au": 150,
+  "invoice-verify-au": 150,
+};
+
 describe("bundle catalogue integrity", () => {
+  it("declared componentSumCents equals the sum of the live step prices (legacy figures frozen)", () => {
+    const wrong: string[] = [];
+    for (const s of live) {
+      const sum = componentSum(s);
+      const legacy = LEGACY_COMPONENT_SUM[s.slug];
+      if (legacy === undefined) {
+        if (s.componentSumCents !== sum) wrong.push(`${s.slug}: declares ${s.componentSumCents}, live steps sum to ${sum}`);
+      } else if (s.componentSumCents !== legacy) {
+        wrong.push(`${s.slug}: legacy figure ${legacy} changed to ${s.componentSumCents}; set it to ${sum} and delete its LEGACY_COMPONENT_SUM line`);
+      } else if (legacy === sum) {
+        wrong.push(`${s.slug}: matches its live sum now, delete its LEGACY_COMPONENT_SUM line`);
+      }
+    }
+    for (const slug of Object.keys(LEGACY_COMPONENT_SUM)) {
+      if (!live.some((s) => s.slug === slug)) wrong.push(`${slug}: stale LEGACY_COMPONENT_SUM entry`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it("an example vat_number carries its country prefix, because vat-validate and vat-format-validate read it as given", () => {
+    const bare = live
+      .filter((s) => s.steps.some((st) => ["vat-validate", "vat-format-validate"].includes(st.capabilitySlug)))
+      .filter((s) => typeof (s as any).exampleInput?.vat_number === "string" && !/^[A-Z]{2}/.test((s as any).exampleInput.vat_number))
+      .map((s) => s.slug);
+    expect(bare).toEqual([]);
+  });
+
   it("covers both definition modules and has unique slugs", () => {
     expect(SOLUTIONS.length).toBeGreaterThan(40);
     expect(buildAllKybSolutions()).toHaveLength(COUNTRIES.length * 3);

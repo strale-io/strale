@@ -838,7 +838,7 @@ export const SOLUTIONS: SolutionDef[] = [
         stepOrder: 1,
         canParallel: true,
         parallelGroup: 1,
-        // ssl-certificate-chain takes `host` (its manifest requires it); a `domain` key was ignored.
+        // The manifest declares `host`; the executor also reads `domain`, so this is a naming fix, not a behaviour fix.
         inputMap: { host: "$input.domain" },
       },
       {
@@ -871,7 +871,7 @@ export const SOLUTIONS: SolutionDef[] = [
       "EU AI Act classification, is my AI system high risk, AI compliance check, what are my AI Act obligations, EU AI regulation check, AI risk assessment Europe",
     category: "legal-regulatory",
     priceCents: 80,
-    componentSumCents: 45,
+    componentSumCents: 25,
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: "eu",
@@ -1417,7 +1417,7 @@ export const SOLUTIONS: SolutionDef[] = [
       "research this company for outreach, SDR company intelligence, should I pursue this company, company research for sales, prospect company analysis, pre-outreach research, is this company worth targeting",
     category: "sales-outreach",
     priceCents: 250,
-    componentSumCents: 200,
+    componentSumCents: 53,
     valueTier: "verification",
     maintenanceLevel: "low",
     geography: "us-uk-eu",
@@ -2521,7 +2521,7 @@ export const SOLUTIONS: SolutionDef[] = [
     agentDescription: "wallet identity, who owns this wallet, wallet deanonymization, wallet reputation, wallet kyc, ens lookup, wallet profiling",
     category: "web3",
     priceCents: 10,
-    componentSumCents: 8,
+    componentSumCents: 6,
     valueTier: "data-lookup",
     maintenanceLevel: "low",
     geography: "global",

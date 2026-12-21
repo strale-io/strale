@@ -113,6 +113,10 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       "country": "SE"
      }
     }
+   },
+   "componentSumCents": {
+    "from": 45,
+    "to": 25
    }
   },
   "mapChanges": [],
@@ -190,6 +194,10 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      ],
      "email_pattern": "first.last@stripe.com"
     }
+   },
+   "componentSumCents": {
+    "from": 200,
+    "to": 53
    }
   },
   "mapChanges": [],
@@ -251,7 +259,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
    },
    "exampleInput": {
     "from": {
-     "text": "Invoice #2024-001\nFrom: Acme Ltd, VAT: GB123456789\nIBAN: GB82WEST12345698765432\nTotal: €1,250.00",
+     "text": "Invoice #2024-001\nFrom: Acme Ltd, VAT: GB123456789\nIBAN: GB82WEST12345698765432\nTotal: \u20ac1,250.00",
      "target_currency": "SEK"
     },
     "to": {
@@ -378,8 +386,8 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
   "slug": "web3-counterparty-dd",
   "fields": {
    "description": {
-    "from": "Full compliance check on a wallet address before transacting. Combines on-chain risk scoring with off-chain entity compliance — wallet risk, wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan.",
-    "to": "Full compliance check on a wallet address before transacting. Combines on-chain wallet checks with off-chain entity compliance — wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan."
+    "from": "Full compliance check on a wallet address before transacting. Combines on-chain risk scoring with off-chain entity compliance \u2014 wallet risk, wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan.",
+    "to": "Full compliance check on a wallet address before transacting. Combines on-chain wallet checks with off-chain entity compliance \u2014 wallet age, ENS identity resolution, sanctions screening, PEP check, and adverse media scan."
    },
    "priceCents": {
     "from": 15,
@@ -421,8 +429,8 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
   "slug": "web3-wallet-snapshot",
   "fields": {
    "description": {
-    "from": "Understand any wallet before acting. Balance, recent transactions, age, ENS identity, and current market prices — the quickest way to size up a wallet.",
-    "to": "Understand any wallet before acting. Balance, recent transactions, age and ENS identity — the quickest way to size up a wallet."
+    "from": "Understand any wallet before acting. Balance, recent transactions, age, ENS identity, and current market prices \u2014 the quickest way to size up a wallet.",
+    "to": "Understand any wallet before acting. Balance, recent transactions, age and ENS identity \u2014 the quickest way to size up a wallet."
    },
    "priceCents": {
     "from": 5,
@@ -465,6 +473,10 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
    "description": {
     "from": "Given a wallet address, discover everything knowable about the entity behind it. Starts with ENS reverse lookup to find a human-readable name, then assesses risk, age, and holdings. The entry point to the full compliance pipeline.",
     "to": "Given a wallet address, discover everything knowable about the entity behind it. Starts with ENS reverse lookup to find a human-readable name, then assesses age and holdings. The entry point to the full compliance pipeline."
+   },
+   "componentSumCents": {
+    "from": 8,
+    "to": 6
    }
   },
   "mapChanges": [],
@@ -496,7 +508,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       },
       "city": {
        "type": "string",
-       "description": "Municipality name (e.g. 'Amsterdam') — used for CBS stats"
+       "description": "Municipality name (e.g. 'Amsterdam') \u2014 used for CBS stats"
       }
      },
      "required": [
@@ -516,7 +528,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       },
       "city": {
        "type": "string",
-       "description": "Municipality name (e.g. 'Amsterdam') — used for CBS stats"
+       "description": "Municipality name (e.g. 'Amsterdam') \u2014 used for CBS stats"
       }
      },
      "required": [
@@ -681,7 +693,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       },
       "vat_number": {
        "type": "string",
-       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
+       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional \u2014 used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
       }
      },
      "required": [
@@ -1012,7 +1024,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       },
       "vat_number": {
        "type": "string",
-       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
+       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional \u2014 used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
       }
      },
      "required": [
@@ -1024,7 +1036,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Italian codice fiscale or P.IVA (11 digits), e.g. 00484960588"
+       "description": "Italian VAT number (P.IVA) with the IT prefix, e.g. IT00484960588"
       }
      },
      "required": [
@@ -1037,7 +1049,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "company_name": "Ferrari"
     },
     "to": {
-     "vat_number": "00484960588"
+     "vat_number": "IT00484960588"
     }
    }
   },
@@ -1092,7 +1104,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Italian codice fiscale or P.IVA (11 digits), e.g. 00484960588"
+       "description": "Italian VAT number (P.IVA) with the IT prefix, e.g. IT00484960588"
       },
       "domain": {
        "type": "string",
@@ -1121,7 +1133,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "contact_email": "john@example.com"
     },
     "to": {
-     "vat_number": "00484960588",
+     "vat_number": "IT00484960588",
      "domain": "example.com",
      "contact_name": "John Doe",
      "contact_email": "john@example.com"
@@ -1191,7 +1203,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Italian codice fiscale or P.IVA (11 digits), e.g. 00484960588"
+       "description": "Italian VAT number (P.IVA) with the IT prefix, e.g. IT00484960588"
       },
       "iban": {
        "type": "string",
@@ -1231,7 +1243,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "sender_domain": "example.com"
     },
     "to": {
-     "vat_number": "00484960588",
+     "vat_number": "IT00484960588",
      "iban": "SE4550000000058398257466",
      "bic": "ESSESESS",
      "sender_domain": "example.com"
@@ -1309,7 +1321,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
       },
       "vat_number": {
        "type": "string",
-       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional — used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
+       "description": "EU VAT number with country prefix (e.g. ATU14189108). Optional \u2014 used for VIES validation when the registry lookup does not return one (e.g. AT, SK); auto-derived from registry data where possible."
       }
      },
      "required": [
@@ -1321,7 +1333,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Portuguese NIPC (9 digits), e.g. 504499777"
+       "description": "Portuguese VAT number (NIPC) with the PT prefix, e.g. PT504499777"
       }
      },
      "required": [
@@ -1334,7 +1346,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "company_name": "EDP"
     },
     "to": {
-     "vat_number": "504499777"
+     "vat_number": "PT504499777"
     }
    }
   },
@@ -1389,7 +1401,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Portuguese NIPC (9 digits), e.g. 504499777"
+       "description": "Portuguese VAT number (NIPC) with the PT prefix, e.g. PT504499777"
       },
       "domain": {
        "type": "string",
@@ -1418,7 +1430,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "contact_email": "john@example.com"
     },
     "to": {
-     "vat_number": "504499777",
+     "vat_number": "PT504499777",
      "domain": "example.com",
      "contact_name": "John Doe",
      "contact_email": "john@example.com"
@@ -1488,7 +1500,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "properties": {
       "vat_number": {
        "type": "string",
-       "description": "Portuguese NIPC (9 digits), e.g. 504499777"
+       "description": "Portuguese VAT number (NIPC) with the PT prefix, e.g. PT504499777"
       },
       "iban": {
        "type": "string",
@@ -1528,7 +1540,7 @@ export const BUNDLE_REPAIRS_0171: readonly BundleRepair[] = [
      "sender_domain": "example.com"
     },
     "to": {
-     "vat_number": "504499777",
+     "vat_number": "PT504499777",
      "iban": "SE4550000000058398257466",
      "bic": "ESSESESS",
      "sender_domain": "example.com"
