@@ -56,7 +56,7 @@ output_schema:
       type: string
     record_count:
       type: integer
-data_source: Algorithmic (synthetic data generation, no external data)
+data_source: "AI model (Anthropic API) generates synthetic records; no external data source"
 data_source_type: api
 transparency_tag: ai_generated
 freshness_category: computed

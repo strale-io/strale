@@ -1,0 +1,334 @@
+slug: us-carrier-check
+name: "US Carrier Check"
+description: "Check a US motor carrier by USDOT, MC number or name in FMCSA open data: exists, active, may haul for hire, out-of-service orders."
+category: company-data
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+avg_latency_ms: 600
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [usdot_number]
+    - required: [docket_number]
+    - required: [company_name]
+  properties:
+    usdot_number:
+      type: string
+      description: "USDOT number, up to 8 digits (e.g. 239039). Gives a verdict. Also accepted as dot_number or usdot."
+    docket_number:
+      type: string
+      description: "MC, MX or FF docket number (e.g. MC121805). Bare digits are read as an MC number. Also accepted as mc_number. Gives a verdict when the docket maps to one USDOT number, otherwise candidates."
+    company_name:
+      type: string
+      description: "Legal or DBA name, or part of one (at least 3 characters). Returns candidates, not a verdict. Also accepted as name or legal_name."
+    state:
+      type: string
+      description: "Two-letter state or province code to narrow a name search (e.g. TX). Optional."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 25
+      description: "Maximum candidates for a name search (default 10)."
+output_schema:
+  type: object
+  example:
+    query:
+      input_type: usdot_number
+      value: '239039'
+      usdot_number: '239039'
+    result_type: verdict
+    exists: true
+    active: true
+    may_haul: true
+    for_hire_authority: active
+    reasons:
+    - USDOT 239039 is in FMCSA's Company Census File as FEDEX FREIGHT INC.
+    - The census lists it as active, which means registered and in business; on its own that does not mean it may operate.
+    - No out-of-service order is on record.
+    - 'Active operating authority: Motor Carrier of Property (Except Household Goods) (MC121805); Broker of Property (Except Household Goods) (MC121805).'
+    carrier:
+      usdot_number: '239039'
+      legal_name: FEDEX FREIGHT INC
+      dba_name: FEDEX FREIGHT
+      census_status: active
+      census_status_code: A
+      classification:
+      - AUTHORIZED FOR HIRE
+      operation: interstate
+      business_type: CORPORATION
+      hazmat_carrier: true
+      power_units: 17633
+      truck_units: 17633
+      bus_units: 0
+      total_drivers: 18539
+      safety_rating: satisfactory
+      safety_rating_date: '1997-09-29'
+      physical_city: HARRISON
+      physical_state: AR
+      physical_country: US
+      registered_on: '1983-10-25'
+      mcs150_updated_on: '2025-09-26'
+      census_dockets:
+      - docket_number: MC121805
+        status_code: A
+    operating_authorities:
+    - docket_number: MC121805
+      authority_type: Broker of Property (Except Household Goods)
+      authority_class: broker
+      status: Active
+      bipd_insurance_required_amount: 0
+      bipd_insurance_on_file_amount: 75000
+      cargo_insurance_required: false
+      cargo_insurance_on_file: false
+      bond_required: true
+      bond_on_file: true
+    - docket_number: MC121805
+      authority_type: Motor Carrier of Property (Except Household Goods)
+      authority_class: carrier
+      status: Active
+      bipd_insurance_required_amount: 1000000
+      bipd_insurance_on_file_amount: 5000000
+      cargo_insurance_required: false
+      cargo_insurance_on_file: false
+      bond_required: false
+      bond_on_file: false
+    out_of_service:
+      in_force: false
+      in_force_orders: []
+      orders: []
+    candidates: []
+    data_as_of:
+      census: '2026-12-19T06:22:06.000Z'
+      operating_authority: '2026-12-21T09:09:05.000Z'
+      operating_authority_dataset: inys-ebih
+      out_of_service: '2026-12-21T11:28:26.000Z'
+    attribution: 'Source: U.S. Department of Transportation, Federal Motor Carrier Safety Administration (FMCSA) — Company Census File, Motus Carrier operating-authority and Out-of-Service Orders datasets, via data.transportation.gov. Provided by FMCSA as a public service; not an official FMCSA determination. Strale is not affiliated with or endorsed by FMCSA.'
+  properties:
+    query:
+      type: object
+      description: "What was looked up: input_type (usdot_number, docket_number or company_name), the normalised value, and the USDOT number a verdict is for."
+    result_type:
+      type: string
+      enum:
+        - verdict
+        - candidates
+      description: "verdict for a USDOT number (or a docket that maps to one); candidates for a name search or a docket linked to several USDOT numbers."
+    exists:
+      type:
+        - boolean
+        - "null"
+      description: "Whether FMCSA's census, authority or out-of-service data has a record for the USDOT number. Null in candidates mode."
+    active:
+      type:
+        - boolean
+        - "null"
+      description: "Census status active and no out-of-service order in force. Null when the census has no record yet, and in candidates mode."
+    may_haul:
+      type:
+        - boolean
+        - "null"
+      description: "Holds an active for-hire motor-carrier operating authority and no out-of-service order is in force. Null when the data cannot say (private carriers, including holders of a private-carrier authority, and exempt or intrastate-only carriers need no for-hire authority), and in candidates mode."
+    for_hire_authority:
+      type:
+        - string
+        - "null"
+      enum:
+        - active
+        - broker_or_forwarder_only
+        - none_active
+        - none_on_file
+        - null
+      description: "active: an active for-hire motor-carrier authority. broker_or_forwarder_only: only a broker or freight-forwarder authority is active. none_active: authority is on file but none of it is active for-hire carriage; a holder of an active private-carrier authority reads none_active. none_on_file: no authority on file. Null in candidates mode."
+    reasons:
+      type: array
+      items:
+        type: string
+      description: "Plain-English reasons for the verdict, or a summary of the candidates."
+    carrier:
+      type:
+        - object
+        - "null"
+      description: "Census details. Officer names, e-mail addresses, phone numbers and street addresses are never returned."
+    operating_authorities:
+      type: array
+      items:
+        type: object
+    out_of_service:
+      type:
+        - object
+        - "null"
+      properties:
+        in_force:
+          type: boolean
+        in_force_orders:
+          type: array
+        orders:
+          type: array
+    candidates:
+      type: array
+      items:
+        type: object
+        properties:
+          usdot_number:
+            type: string
+          legal_name:
+            type:
+              - string
+              - "null"
+          dba_name:
+            type:
+              - string
+              - "null"
+          city:
+            type:
+              - string
+              - "null"
+          state:
+            type:
+              - string
+              - "null"
+          country:
+            type:
+              - string
+              - "null"
+          census_status:
+            type:
+              - string
+              - "null"
+    data_as_of:
+      type: object
+      description: "Each dataset's last update time as data.transportation.gov reports it (ISO 8601), and which authority dataset was read."
+    attribution:
+      type: string
+data_source: "FMCSA open data via data.transportation.gov: Company Census File (az4n-8mr2), Motus Carrier operating authority (inys-ebih, with b7hi-urve as fallback) and Out of Service Orders (p2mt-9ige)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# Census records name sole traders and give a business city and state.
+# Officer names, e-mail, phone and street addresses are never requested.
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - address
+geography: us
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      usdot_number: "239039"
+    expected_fields:
+      - field: result_type
+        operator: equals
+        reliability: guaranteed
+        value: verdict
+      - field: exists
+        operator: equals
+        reliability: guaranteed
+        value: true
+      - field: reasons
+        operator: not_null
+        reliability: guaranteed
+      - field: operating_authorities
+        operator: not_null
+        reliability: guaranteed
+      - field: data_as_of
+        operator: not_null
+        reliability: guaranteed
+      - field: attribution
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    usdot_number: "239039"
+output_field_reliability:
+  query: guaranteed
+  result_type: guaranteed
+  reasons: guaranteed
+  operating_authorities: common
+  candidates: common
+  data_as_of: guaranteed
+  attribution: guaranteed
+  exists: common
+  active: common
+  may_haul: common
+  for_hire_authority: common
+  carrier: common
+  out_of_service: common
+limitations:
+  - title: Daily snapshots that lag by a day or more
+    text: >-
+      The datasets on data.transportation.gov are snapshots of FMCSA's systems, refreshed about once a
+      day, and the census and the full-history authority dataset can trail the current authority
+      dataset by a day or two. A registration, revocation or out-of-service order from today may not
+      show yet. data_as_of gives each dataset's last update.
+    category: freshness
+    severity: warning
+  - title: '"Active" means different things in each source'
+    text: >-
+      Census status active means the carrier is registered and in business, not that it may operate.
+      An authority's status is about its operating authority alone. active here combines the census
+      status with out-of-service orders, and may_haul combines authority with out-of-service orders;
+      the sources can disagree for a day or two, and reasons says so when they do.
+    category: accuracy
+    severity: info
+  - title: Only interstate for-hire authority is covered
+    text: >-
+      FMCSA operating authority is needed only for interstate for-hire carriage. Private carriers
+      hauling their own goods, exempt for-hire carriers and intrastate-only carriers need none, so
+      may_haul is null for them; state intrastate permits are not checked. Broker and freight-forwarder
+      authority does not count as authority to haul.
+    category: coverage
+    severity: warning
+  - title: MC numbers changed under Motus
+    text: >-
+      FMCSA's Motus registration system assigns a docket number per authority and replaced legacy
+      numbers for some carriers, so an older MC number may not be found, or may lead to several USDOT
+      numbers. The USDOT number is the reliable key.
+    category: coverage
+    severity: info
+    workaround: Look up by usdot_number where you have it.
+  - title: Out-of-service coverage not independently verified
+    text: >-
+      Out-of-service orders come from FMCSA's published Out of Service Orders dataset. Whether it
+      lists every order type, such as imminent-hazard orders or orders issued at the roadside, has not
+      been checked against FMCSA's own systems.
+    category: coverage
+    severity: warning
+  - title: Insurance amounts are as published
+    text: >-
+      Insurance and bond fields are passed through as the authority dataset publishes them; their
+      units and whether they reflect current filings have not been verified, so they are not used in
+      the verdict.
+    category: accuracy
+    severity: info
+  - title: Name search is a substring match
+    text: >-
+      A name search matches legal and DBA names containing the text, lists active carriers first, and
+      returns candidates rather than a verdict. Spelling variants, abbreviations and former names may
+      not match.
+    category: accuracy
+    severity: info
+    workaround: Narrow with state, then check a candidate by its usdot_number.
+  - title: Not an FMCSA determination and no warranty
+    text: >-
+      This reads FMCSA's public data as published. It is not an official FMCSA determination, carries
+      no warranty, and Strale is not affiliated with or endorsed by FMCSA. Confirm with FMCSA before
+      relying on it for a legal or contractual decision.
+    category: accuracy
+    severity: warning
+  - title: Shared keyless access can be throttled
+    text: >-
+      data.transportation.gov is read without an app token, from a shared request pool that can be
+      throttled under load. A throttled or unavailable source fails the call (not billed) rather than
+      being read as no record.
+    category: availability
+    severity: info
+    workaround: Retry after a short wait.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api

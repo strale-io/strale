@@ -54,7 +54,7 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      url: https://www.amazon.com/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKBER
+      url: https://strale.io/terms
     expected_fields:
       - field: conditions
         operator: not_null
@@ -64,7 +64,7 @@ test_fixtures:
         reliability: guaranteed
         value: array
   health_check_input:
-    url: https://www.amazon.com/gp/help/customer/display.html?nodeId=GKM69DUUYKQWKBER
+    url: https://strale.io/terms
 output_field_reliability:
   conditions: guaranteed
   free_returns: guaranteed

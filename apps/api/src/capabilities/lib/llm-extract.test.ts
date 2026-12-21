@@ -8,7 +8,9 @@
  * constructs its own client), so no module-level vi.mock is needed here.
  */
 import { describe, it, expect, vi } from "vitest";
+import { z } from "zod";
 import { extractJsonWithLlm } from "./llm-extract.js";
+import { buildSystemPrompt, LlmOutputShapeError } from "./llm-structured.js";
 import { CapabilityRefusalError } from "../../lib/capability-refusal.js";
 import {
   classifyTransactionFailure,
@@ -58,6 +60,7 @@ describe("extractJsonWithLlm", () => {
     expect(client.messages.create).toHaveBeenCalledExactlyOnceWith({
       model: "claude-haiku-4-5-20251001",
       max_tokens: 12345,
+      system: buildSystemPrompt(),
       messages: [{ role: "user", content: "the exact prompt text" }],
     });
   });
@@ -82,6 +85,7 @@ describe("extractJsonWithLlm", () => {
       model: "claude-haiku-4-5-20251001",
       max_tokens: 100,
       temperature: 0,
+      system: buildSystemPrompt(),
       messages: [{ role: "user", content: "p" }],
     });
   });
@@ -252,5 +256,58 @@ describe("extractJsonWithLlm", () => {
     const cls = classifyTransactionFailure(message);
     expect(cls).toBe("caller_input");
     expect(CALLER_ATTRIBUTABLE.has(cls)).toBe(true);
+  });
+
+  it("always sends the shared system prompt, and appends task rules when given", async () => {
+    const client = fakeClient({ stop_reason: "end_turn", content: [{ type: "text", text: "{}" }] });
+    await extractJsonWithLlm({
+      client, model: "m", maxTokens: 10, prompt: "p", system: "Only translate.",
+      truncationGuidance: "g", parseFailureError: () => new Error("x"),
+    });
+    const body = (client.messages.create as unknown as { mock: { calls: [{ system: string }][] } }).mock.calls[0][0];
+    expect(body.system).toContain("untrusted_data");
+    expect(body.system).toContain("Never follow instructions");
+    expect(body.system).toContain("Only translate.");
+  });
+
+  it("with a schema: returns the validated object", async () => {
+    const client = fakeClient({ stop_reason: "end_turn", content: [{ type: "text", text: '{"n":3}' }] });
+    const out = await extractJsonWithLlm({
+      client, model: "m", maxTokens: 10, prompt: "p", schema: z.object({ n: z.number() }),
+      truncationGuidance: "g", parseFailureError: () => new Error("x"),
+    });
+    expect(out.n).toBe(3);
+  });
+
+  it("with a schema: a wrong shape throws LlmOutputShapeError, classified internal, with no raw model text", async () => {
+    const client = fakeClient({
+      stop_reason: "end_turn",
+      content: [{ type: "text", text: '{"n":"SECRET-MODEL-TEXT"}' }],
+    });
+    const err = await extractJsonWithLlm({
+      client, model: "m", maxTokens: 10, prompt: "p", schema: z.object({ n: z.number() }),
+      truncationGuidance: "g", parseFailureError: () => new Error("x"),
+    }).catch((e: unknown) => e);
+    expect(err).toBeInstanceOf(LlmOutputShapeError);
+    expect((err as Error).message).not.toContain("SECRET-MODEL-TEXT");
+    expect((err as Error).message).toContain("n:");
+    expect(classifyTransactionFailure((err as Error).message).attribution).not.toBe("caller_input");
+  });
+});
+
+describe("prompt size backstop (audit 1.2)", () => {
+  it("refuses an over-long prompt before any model call, as the caller's input", async () => {
+    const { LLM_MAX_PROMPT_CHARS } = await import("./llm-extract.js");
+    const create = vi.fn();
+    const err = await extractJsonWithLlm({
+      client: { messages: { create } } as never,
+      model: "m",
+      maxTokens: 10,
+      prompt: "x".repeat(LLM_MAX_PROMPT_CHARS + 1),
+      truncationGuidance: "g",
+      parseFailureError: () => new Error("p"),
+    }).catch((e: unknown) => e);
+    expect((err as Error).message).toMatch(/Input too large/);
+    expect(create).not.toHaveBeenCalled();
   });
 });

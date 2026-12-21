@@ -11,6 +11,7 @@
   "revenue-heartbeat": 3600,
   "vendor-control-tower": 3600,
   "onboarding-retry": 3600,
+  "model-updates": 86400,
   "chromium-probe": 1800,
   "health-check": 21600,
   "meta-hourly": 3600,
