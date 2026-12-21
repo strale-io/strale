@@ -76,10 +76,16 @@ registerCapability("competitor-compare", async (input: CapabilityInput) => {
   const url2 = domain2.startsWith("http") ? domain2 : `https://${domain2}`;
 
   // Scrape both sites in parallel
-  const [html1, html2] = await Promise.all([
+  // allSettled, not all: when one site refuses, the other fetch must finish
+  // before we answer, not keep running unobserved after the call has failed.
+  const [page1, page2] = await Promise.allSettled([
     fetchRenderedHtml(url1),
     fetchRenderedHtml(url2),
   ]);
+  if (page1.status === "rejected") throw page1.reason;
+  if (page2.status === "rejected") throw page2.reason;
+  const html1 = page1.value;
+  const html2 = page2.value;
 
   const text1 = htmlToText(html1).slice(0, 6000);
   const text2 = htmlToText(html2).slice(0, 6000);

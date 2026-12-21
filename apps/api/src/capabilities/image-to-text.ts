@@ -179,7 +179,7 @@ If no text is found, return {"text": "", "confidence": "high", "language_detecte
         throw inputRefusal(
           "'image_url' or 'base64' must be an image the model can read.",
           "image_url",
-          "Send a valid, uncorrupted PNG, JPEG, GIF or WebP image under 4 MB.",
+          "Send 'image_url' as a valid, uncorrupted PNG, JPEG, GIF or WebP image under 4 MB.",
         );
       }
       throw err;

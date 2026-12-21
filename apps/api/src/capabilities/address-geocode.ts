@@ -91,7 +91,7 @@ registerCapability("address-geocode", async (input: CapabilityInput) => {
     );
   }
   if (address.length > 500) {
-    throw inputRefusal("'address' must be 500 characters or fewer.", "address", "Send one address, not a document.");
+    throw inputRefusal("'address' must be 500 characters or fewer.", "address", "Send 'address' as one line of at most 500 characters, not a document.");
   }
 
   const cacheKey = normalizeCacheKey(address);
