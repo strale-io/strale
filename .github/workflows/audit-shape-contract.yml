@@ -24,7 +24,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       # The script reads TS interface declarations textually; no build needed.
       - run: node apps/api/scripts/check-shape-contracts.mjs

@@ -236,7 +236,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
       - run: npm ci
       # apps/api imports from strale-mcp/tools; app.ts cannot load without it.
@@ -325,7 +325,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
       - run: npm ci
       - uses: docker/setup-buildx-action@v3
@@ -365,7 +365,7 @@ jobs:
           started_at=$(docker inspect --format '{{.State.StartedAt}}' strale-boot-smoke)
           docker exec -i strale-boot-smoke node --input-type=module - "$started_at" "$GITHUB_SHA" \
             < scripts/ci/boot-probe.mjs | tee boot-result.json
-          node --input-type=module -e 'import fs from "node:fs"; const {boot_ms} = JSON.parse(fs.readFileSync("boot-result.json", "utf8")); fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `boot_ms: ${boot_ms}\n`); if (boot_ms > 12000) console.log(`::warning::Boot took ${boot_ms}ms (warning threshold 12000ms)`);'
+          node --input-type=module -e 'import fs from "node:fs"; const {boot_ms} = JSON.parse(fs.readFileSync("boot-result.json", "utf8")); fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `boot_ms: ${boot_ms}\n`); if (boot_ms > 20000) { console.log(`::error::Boot took ${boot_ms}ms (limit 20000ms)`); process.exit(1); }'
           docker exec strale-boot-smoke node -e "fetch('https://example.com',{signal:AbortSignal.timeout(10000)}).then(()=>process.exit(1),()=>process.exit(0))"
           # index.ts enforces the executor minimum before listen. Also prove
           # that this boot traversed registration, not just a catalogue fixture.
@@ -427,7 +427,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
           cache: npm
       - run: npm ci
       # apps/api imports from `strale-mcp/tools`, which resolves to
