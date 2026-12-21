@@ -337,11 +337,19 @@ async function switchOff(db: any, userId: string, chargeKey: string | null, reas
   // Forget the card only if it is still the one that failed: saveAutoTopUpCard
   // leaves an in-flight charge_key alone, so a card saved mid-attempt must
   // survive this attempt's late failure.
+  // Same test for the switch-off itself: a newer card on file is not the
+  // failed one, so it stays enabled and keeps its status. A row with no card
+  // is switched off as before.
+  const onFailedCard = (failedValue: unknown, col: unknown) =>
+    failed === null ? failedValue
+      : sql`CASE WHEN ${autoTopupSettings.stripePaymentMethodId} IS NULL OR ${autoTopupSettings.stripePaymentMethodId} = ${failed} THEN ${typeof failedValue === "boolean" ? sql.raw(String(failedValue)) : failedValue} ELSE ${col} END`;
   const keepUnlessFailed = (col: unknown) =>
     failed === null ? col : sql`CASE WHEN ${autoTopupSettings.stripePaymentMethodId} = ${failed} THEN NULL ELSE ${col} END`;
   const patch = {
     attemptStartedAt: null, chargeKey: null, chargeCustomerId: null, chargeClaimedAt: null, pendingPaymentIntentId: null,
-    enabled: false, lastStatus: "failed", lastError: reason.slice(0, 200),
+    enabled: onFailedCard(false, autoTopupSettings.enabled),
+    lastStatus: onFailedCard("failed", autoTopupSettings.lastStatus),
+    lastError: onFailedCard(reason.slice(0, 200), autoTopupSettings.lastError),
     stripePaymentMethodId: keepUnlessFailed(autoTopupSettings.stripePaymentMethodId),
     cardBrand: keepUnlessFailed(autoTopupSettings.cardBrand),
     cardLast4: keepUnlessFailed(autoTopupSettings.cardLast4),
@@ -369,10 +377,11 @@ async function detachCard(card: CardDetach, userId: string): Promise<void> {
 }
 
 function intentPaymentMethodId(pi: IntentLike): string | null {
-  const pm = (pi as { payment_method?: unknown }).payment_method;
-  if (typeof pm === "string") return pm;
-  const id = (pm as { id?: unknown } | null | undefined)?.id;
-  return typeof id === "string" ? id : null;
+  const idOf = (pm: unknown): string | null =>
+    typeof pm === "string" ? pm : typeof (pm as { id?: unknown } | null | undefined)?.id === "string" ? (pm as { id: string }).id : null;
+  // A failed intent has payment_method nulled; Stripe keeps the card on the error.
+  return idOf((pi as { payment_method?: unknown }).payment_method)
+    ?? idOf((pi as { last_payment_error?: { payment_method?: unknown } | null }).last_payment_error?.payment_method);
 }
 
 type IntentLike = Pick<Stripe.PaymentIntent, "id" | "status" | "amount_received" | "currency" | "metadata"> & {
@@ -384,7 +393,7 @@ type IntentLike = Pick<Stripe.PaymentIntent, "id" | "status" | "amount_received"
  * stale-attempt recovery and the webhook's `payment_intent.succeeded`. The
  * attempt it belongs to is the `charge_key` in its metadata.
  */
-export async function settleIntent(db: any, userId: string, pi: IntentLike, stripe?: Pick<Stripe, "paymentMethods">): Promise<"credited" | "duplicate" | "pending" | "failed" | "uncredited"> {
+export async function settleIntent(db: any, userId: string, pi: IntentLike, stripe?: Pick<Stripe, "paymentMethods">, knownPaymentMethodId?: string | null): Promise<"credited" | "duplicate" | "pending" | "failed" | "uncredited"> {
   const chargeKey = typeof pi.metadata?.charge_key === "string" ? pi.metadata.charge_key : null;
   if (pi.status === "processing") {
     await updateAttempt(db, userId, chargeKey, { pendingPaymentIntentId: pi.id, attemptStartedAt: null });
@@ -397,7 +406,7 @@ export async function settleIntent(db: any, userId: string, pi: IntentLike, stri
   }
   if (pi.status !== "succeeded") {
     const code = pi.last_payment_error?.decline_code ?? pi.last_payment_error?.code ?? pi.status;
-    await switchOff(db, userId, chargeKey, String(code), { stripe, paymentMethodId: intentPaymentMethodId(pi) });
+    await switchOff(db, userId, chargeKey, String(code), { stripe, paymentMethodId: intentPaymentMethodId(pi) ?? knownPaymentMethodId ?? null });
     return "failed";
   }
 
@@ -564,7 +573,7 @@ export async function chargeClaimed(db: any, stripe: Stripe, claim: ClaimedCharg
     return "retry";
   }
   try {
-    return await settleIntent(db, claim.userId, pi, stripe);
+    return await settleIntent(db, claim.userId, pi, stripe, claim.paymentMethodId);
   } catch (err) {
     // Stripe charged; our write failed. The key stays, and recovery (or the
     // webhook) settles the PaymentIntent later. Crediting is idempotent.

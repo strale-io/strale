@@ -104,14 +104,25 @@ const CLAIM_FOR_SHAPE: ClaimedCharge = {
  * A db double: records every `.update().set()` patch, and answers the
  * pre-charge check (`execute`) with `live` rows.
  */
+/** The value a conditional (CASE) patch takes when the failed card is the one on file. */
+function failedCardBranch(v: unknown): unknown {
+  if (v === null || typeof v !== "object" || !("queryChunks" in (v as object))) return v;
+  const { sql: text, params } = new PgDialect().sqlToQuery(v as SQL);
+  const m = /THEN (false|NULL|\$(\d+)) ELSE/.exec(text);
+  if (!m) return v;
+  return m[1] === "false" ? false : m[1] === "NULL" ? null : params[Number(m[2]) - 1];
+}
+
 function fakeDb(opts: { live?: boolean; executeRows?: unknown[]; failUpdate?: boolean; cardOnFile?: string | null; noRow?: boolean } = {}) {
   const patches: Record<string, unknown>[] = [];
+  const rawPatches: Record<string, unknown>[] = [];
   const db = {
     execute: vi.fn(async () => opts.executeRows ?? (opts.live === false ? [] : [{ ok: 1 }])),
     update: () => ({
       set: (patch: Record<string, unknown>) => {
         if (opts.failUpdate) throw new Error("db down");
-        patches.push(patch);
+        rawPatches.push(patch);
+        patches.push(Object.fromEntries(Object.entries(patch).map(([k, v]) => [k, failedCardBranch(v)])));
         const done = Promise.resolve(undefined) as Promise<undefined> & { returning: () => Promise<unknown[]> };
         // `returning` reports the card on file after the write (default: cleared).
         done.returning = async () => (opts.noRow ? [] : [{ pm: opts.cardOnFile ?? null }]);
@@ -119,7 +130,7 @@ function fakeDb(opts: { live?: boolean; executeRows?: unknown[]; failUpdate?: bo
       },
     }),
   };
-  return { db, patches };
+  return { db, patches, rawPatches };
 }
 
 const CLAIM = CLAIM_FOR_SHAPE;
@@ -207,7 +218,7 @@ describe("chargeClaimed", () => {
     const stripe = { paymentIntents: { create }, paymentMethods: { detach } } as never;
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
     expect(patches.at(-1)).toMatchObject({ enabled: false });
-    expect(new PgDialect().sqlToQuery(patches.at(-1)!.stripePaymentMethodId as SQL).params).toEqual([CLAIM.paymentMethodId]);
+    expect(patches.at(-1)).toMatchObject({ stripePaymentMethodId: null, cardBrand: null, cardLast4: null });
     expect(detach).toHaveBeenCalledWith(CLAIM.paymentMethodId);
   });
 
@@ -220,12 +231,12 @@ describe("chargeClaimed", () => {
   });
 
   it("a card saved mid-attempt survives the old attempt's late failure, and is not detached", async () => {
-    const { db, patches } = fakeDb({ cardOnFile: "pm_new" });
+    const { db, rawPatches } = fakeDb({ cardOnFile: "pm_new" });
     const { stripe, detach } = stripeReturning(() => {
       throw Object.assign(new Error("declined"), { type: "StripeCardError", code: "card_declined", decline_code: "insufficient_funds" });
     });
     expect(await chargeClaimed(db, stripe, CLAIM)).toBe("failed");
-    const patch = patches.at(-1)!;
+    const patch = rawPatches.at(-1)!;
     // The clear is conditional on the failed card, bound as a string, never a literal null.
     for (const k of ["stripePaymentMethodId", "cardBrand", "cardLast4"]) {
       expect(patch[k]).not.toBeNull();
@@ -234,6 +245,35 @@ describe("chargeClaimed", () => {
       expect(q.params).toEqual([CLAIM.paymentMethodId]);
     }
     expect(detach).not.toHaveBeenCalled();
+  });
+
+  it("a failed intent with payment_method nulled still forgets and detaches the card from last_payment_error", async () => {
+    for (const lpe of ["pm_err", { id: "pm_err" }]) {
+      const { db } = fakeDb();
+      const detach = vi.fn(async () => ({}));
+      await settleIntent(db, CLAIM.userId, { id: "pi_f", status: "requires_payment_method", payment_method: null, last_payment_error: { code: "card_declined", payment_method: lpe }, amount_received: 0, currency: "eur", metadata: meta } as never, { paymentMethods: { detach } } as never);
+      expect(detach).toHaveBeenCalledWith("pm_err");
+    }
+  });
+
+  it("a newer card on file stays enabled; the switch-off and its status are conditional on the failed card", async () => {
+    const { db, rawPatches } = fakeDb({ cardOnFile: "pm_new" });
+    const { stripe } = stripeReturning(() => {
+      throw Object.assign(new Error("declined"), { type: "StripeCardError", code: "card_declined", decline_code: "x" });
+    });
+    await chargeClaimed(db, stripe, CLAIM);
+    for (const k of ["enabled", "lastStatus", "lastError"]) {
+      const q = new PgDialect().sqlToQuery(rawPatches.at(-1)![k] as SQL);
+      expect(q.sql).toMatch(/CASE WHEN .* = \$1 THEN/);
+      expect(q.params.filter((p) => typeof p !== "string" && typeof p !== "boolean")).toEqual([]);
+      expect(q.params).toContain(CLAIM.paymentMethodId);
+    }
+  });
+
+  it("with the failed card unknown, it switches off unconditionally as before", async () => {
+    const { db, patches } = fakeDb();
+    await settleIntent(db, CLAIM.userId, { id: "pi_u", status: "requires_action", payment_method: null, amount_received: 0, currency: "eur", metadata: meta } as never);
+    expect(patches.at(-1)).toMatchObject({ enabled: false, lastStatus: "failed", lastError: "requires_action" });
   });
 
   it("does not detach when no row changed (the attempt had moved on)", async () => {
