@@ -6,6 +6,7 @@
 // rewrite. It fetches GET /v1/audit/:id?token=…&expires_at=… from the browser; nothing about a
 // record is built into the page. Logic: src/lib/audit-record.ts.
 //   retention   facts.static.retention_days_default
+//   content     facts.static.pii_retention_days (the removal notice)
 import Base from "../layouts/Base.astro";
 import { getSiteData, API_BASE } from "../lib/site-data";
 import { REGULATORY_CHECKLIST, formatPeriod, isAiActRow } from "../lib/audit-record";
@@ -56,11 +57,11 @@ const states = [
         </div>
       </div>
 
-      <div class="notice notice-warning" data-content-redacted hidden>
+      <div class="notice notice-warning" data-content-redacted data-pii-days={data.facts.static.pii_retention_days} hidden>
         <svg class="icon" aria-hidden="true"><use href="#i-info" /></svg>
         <div class="stack-tight">
-          <p class="notice-title">Content cleared after 90 days</p>
-          <p class="t-small muted">Strale keeps the content of a call for 90 days. After that the input, output and step timings are removed, and the input fingerprint and latencies below describe what remains, not what was sent. The record itself and its place in the audit chain are intact.</p>
+          <p class="notice-title" data-removal-title></p>
+          <p class="t-small muted" data-removal-body></p>
         </div>
       </div>
 

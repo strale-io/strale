@@ -18,9 +18,12 @@ Audit follow-up (Phase 0 leftovers from the three-report audit, 2026-12-20).
 
 ## Website
 - The audit-record page (`apps/web/src/pages/audit.astro`) shows its own
-  notice, "Content cleared after 90 days", when the API answers
-  `content_redacted: true` (`auditOutcome` in `apps/web/src/lib/audit-record.ts`
-  carries `contentRedacted`). The page still never shows the API's own words.
+  notice when the API answers `content_redacted: true`. `removalNotice` in
+  `apps/web/src/lib/audit-record.ts` picks the words by `deletion_reason`: only
+  `content_retention_purge` says "after N days" (N from
+  `facts.static.pii_retention_days`); an erasure or account closure says the
+  customer asked; anything else says the content was removed. A second
+  reviewer caught the first version saying "90 days" for every reason.
 
 ## Evidence
 - New `routes/transactions.verify-redacted.integration.test.ts` drives both

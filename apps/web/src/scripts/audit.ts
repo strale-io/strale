@@ -1,7 +1,7 @@
 // /audit/:transactionId: fetch one compliance record from the API and fill the page
 // (strale-frontend's AuditRecord.tsx). The id comes from the address; the token stays in the
 // address and is only ever sent to the Strale API.
-import { auditOutcome, auditRequestUrl, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
+import { auditOutcome, auditRequestUrl, removalNotice, entityPath, parseAuditLocation, recordUsesAi, safeHttpUrl, type AuditRecord, type AuditStep } from "../lib/audit-record.ts";
 
 const root = document.querySelector<HTMLElement>("[data-audit]");
 if (root) {
@@ -180,7 +180,13 @@ if (root) {
         const body = await res.json().catch(() => null);
         const outcome = auditOutcome(res.status, body);
         if (outcome.kind === "record") {
-          root!.querySelector<HTMLElement>("[data-content-redacted]")!.hidden = !outcome.contentRedacted;
+          const notice = root!.querySelector<HTMLElement>("[data-content-redacted]")!;
+          notice.hidden = outcome.removal == null;
+          if (outcome.removal) {
+            const words = removalNotice(outcome.removal, Number(notice.dataset.piiDays));
+            notice.querySelector("[data-removal-title]")!.textContent = words.title;
+            notice.querySelector("[data-removal-body]")!.textContent = words.body;
+          }
           render(outcome.audit);
         }
         else show(outcome.kind);

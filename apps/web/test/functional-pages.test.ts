@@ -21,7 +21,7 @@ import {
   registerErrorMessage,
   validateAmount,
 } from "../src/lib/wallet.ts";
-import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
+import { REGULATORY_CHECKLIST, isAiActRow, recordUsesAi, auditOutcome, removalNotice, auditRequestUrl, entityPath, formatPeriod, parseAuditLocation, safeHttpUrl } from "../src/lib/audit-record.ts";
 import { MAX_TOPUP_CENTS, MIN_TOPUP_CENTS, TRIAL_CREDITS_CENTS } from "../src/lib/code-facts.ts";
 import { product } from "../src/lib/load-preview.ts";
 
@@ -134,6 +134,16 @@ test("the record id comes from the path, or from ?id= without a rewrite", () => 
   assert.equal(parseAuditLocation("/audit/%E0%A4%A", "?token=t").id, null, "a malformed escape is not an id");
 });
 
+test("the removal notice names the rule that removed the content, and only the retention rule says 'after N days'", () => {
+  assert.match(removalNotice({ reason: "content_retention_purge" }, 90).title, /after 90 days/);
+  for (const reason of ["user_request", "account_closure_erasure", null, "something_new"]) {
+    const n = removalNotice({ reason }, 90);
+    assert.doesNotMatch(n.title + n.body, /90 days/, `${reason}: an erasure can come on day one`);
+    assert.match(n.body, /audit chain are intact/);
+  }
+  assert.match(removalNotice({ reason: "account_closure_erasure" }, 90).title, /customer's request/);
+});
+
 test("the audit request carries the token and, when the link has one, its expiry", () => {
   assert.equal(auditRequestUrl("https://api.example", { id: "t 1", token: "a+b", expiresAt: "1800000000" }), "https://api.example/v1/audit/t%201?token=a%2Bb&expires_at=1800000000");
   assert.equal(auditRequestUrl("https://api.example", { id: "t1", token: "abc", expiresAt: null }), "https://api.example/v1/audit/t1?token=abc");
@@ -142,9 +152,10 @@ test("the audit request carries the token and, when the link has one, its expiry
 test("the audit answer decides which state the page shows", () => {
   const audit = { type: "capability", steps: [{ step: 1 }] };
   assert.equal(auditOutcome(200, { audit }).kind, "record");
-  assert.deepEqual(auditOutcome(200, { audit }), { kind: "record", audit, contentRedacted: false }, "an untouched record carries no notice");
-  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true }), { kind: "record", audit, contentRedacted: true }, "a record emptied by the 90-day rule says so");
-  assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { contentRedacted: boolean }).contentRedacted, false, "only a literal true shows the notice");
+  assert.deepEqual(auditOutcome(200, { audit }), { kind: "record", audit, removal: null }, "an untouched record carries no notice");
+  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true, deletion_reason: "content_retention_purge" }), { kind: "record", audit, removal: { reason: "content_retention_purge" } }, "a record emptied by the retention rule says so");
+  assert.deepEqual(auditOutcome(200, { audit, content_redacted: true }), { kind: "record", audit, removal: { reason: null } }, "an unrecorded reason still shows a notice");
+  assert.equal((auditOutcome(200, { audit, content_redacted: "yes" }) as { removal: unknown }).removal, null, "only a literal true shows the notice");
   assert.equal(auditOutcome(202, { status: "pending" }).kind, "pending");
   assert.deepEqual(auditOutcome(410, { message: "This audit URL was issued under a pre-F-A-006 format" }), { kind: "expired" }, "the API's message is not carried to the page");
   for (const status of [400, 401, 403, 429, 500, 503]) assert.equal(auditOutcome(status, { message: "x" }).kind, "unavailable", `${status} is "could not be loaded", not "not found"`);
