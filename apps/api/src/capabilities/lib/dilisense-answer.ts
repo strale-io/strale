@@ -28,10 +28,10 @@ export const dilisenseScreeningSchema = z.object({
 const exposureSchema = z.object({
   hits: z.number(),
   articles: z.array(z.object({
-    timestamp: z.string(),
-    language: z.string(),
-    headline: z.string(),
-    source_link: z.string(),
+    timestamp: z.string().nullish(),
+    language: z.string().nullish(),
+    headline: z.string().nullish(),
+    source_link: z.string().nullish(),
   }).passthrough()).nullish(),
 }).passthrough();
 

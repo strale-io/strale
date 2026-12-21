@@ -72,9 +72,13 @@ export async function readVendorAnswer<T>(
   try {
     body = await readJsonWithLimit(res);
   } catch (err) {
-    const detail = err instanceof SyntaxError ? "body was not JSON" : "body could not be read";
-    logError("vendor-answer-shape-mismatch", err, { provider, capability });
-    raiseShapeAlert(provider, capability, detail);
+    const notJson = err instanceof SyntaxError;
+    const detail = notJson ? "body was not JSON" : "body could not be read";
+    // A SyntaxError message quotes the start of the body, so log a fixed
+    // string for it; a read fault (timeout, size limit) is ours to see.
+    logError("vendor-answer-shape-mismatch", notJson ? new Error(detail) : err, { provider, capability });
+    // A network fault is not a format change: no format alert for it.
+    if (notJson) raiseShapeAlert(provider, capability, detail);
     throw new UpstreamUnavailableError(provider, `answer did not match the expected format (${detail})`, {
       code: SHAPE_MISMATCH_CODE,
       retryable: false,

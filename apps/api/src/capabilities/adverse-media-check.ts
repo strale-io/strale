@@ -152,7 +152,7 @@ async function queryDilisense(
   const allArticles: Array<{ headline: string; source_link: string; timestamp: string; language: string; category: string }> = [];
   for (const [catName, exposure] of Object.entries(data.news_exposures)) {
     for (const article of exposure.articles ?? []) {
-      allArticles.push({ headline: article.headline, source_link: article.source_link, timestamp: article.timestamp, language: article.language, category: catName });
+      allArticles.push({ headline: article.headline ?? "", source_link: article.source_link ?? "", timestamp: article.timestamp ?? "", language: article.language ?? "", category: catName });
     }
   }
   allArticles.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
