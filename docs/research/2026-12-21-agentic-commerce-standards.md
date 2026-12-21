@@ -398,6 +398,37 @@ reflects my searches only and is not exhaustive.
 | **Monitor: agent-facing files still conform** | Merchants, agencies | Weekly check that `/.well-known/ucp`, the Web Bot Auth key file (expiry, content type) and robots rules still pass; alert on regressions | Public files; **allowed with checks** | M | €0.05 to €0.15 per run | Keys have expiry fields and firewalls can block the files [P]; no direct demand evidence | None found | `robots-txt-parse`, `url-health-check` |
 | **x402 payment-requirements checker** | Sellers adding x402, agent builders | Check a 402 response is well-formed, price and asset declared, discovery file present | The seller's public endpoint; **allowed with checks** | S-M | €0.03 to €0.10 | x402 Foundation has about 40 members [S]; retail use unproven | Not found | Strale already speaks x402 |
 
+### 4.1 Gates and lane checks (master addendum, 2026-12-21)
+
+- **Compliance gate (DEC-20260812-A, affirmed by DEC-20261023-B):** none of
+  the ten tools above is compliance-specific. They check technical
+  conformance of a merchant's own files, so the customer-discovery gate does
+  not apply. If any is later sold as "regulatory" or "legal" assurance (for
+  example a return-policy check framed as consumer-law compliance), it moves
+  behind that gate.
+- **DEC-20260428-B engineering bar:** applies to Strale-built data services
+  (sanctions, UBO, adverse media and the like). None of these ideas is one:
+  they are validators and monitors that compute on customer-supplied or the
+  customer's own public files, with no Strale-held dataset. The bar is not
+  triggered. A translator or readiness score must still say what it did not
+  check.
+- **Platform dispute check:** each idea reads only the customer's own
+  domain, a spec, or the customer's supplied feed; none depends on a
+  marketplace or platform. Amazon is the live retail case (blocks outside
+  agents; reported Perplexity dispute, single source [S]); every idea that
+  needed Amazon is in section 5. The tos-blocklist hosts (LinkedIn, Facebook,
+  Instagram, X, Glassdoor, Trustpilot, Google Search, Google Patents, Reddit)
+  are not used by any idea. **Blocklist candidate to flag:** amazon.com,
+  because it forbids and blocks automated agent access; I did not check
+  whether it enforces by litigation beyond the one reported case.
+- **Fetch stance for all "allowed with checks" rows:** a single customer-named
+  URL, honest user agent, honour robots.txt, stop at any block or login, no
+  retry through another route.
+- **Customer-data boundary (DEC-20260815-A):** demand evidence above comes
+  from public pages and vendor announcements only. Nothing here uses Strale
+  call data for prospects.
+- Lane wording follows the proposal's "Never" list (docs/strategy/2026-10-23-data-access-risk-rule-proposal.md).
+
 ## 5. Rejected ideas
 
 | Idea | Lane | Why rejected |
