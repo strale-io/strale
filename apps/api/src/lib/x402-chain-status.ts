@@ -21,6 +21,7 @@
 
 import { x402ChainTarget } from "./x402-gateway.js";
 import { logError } from "./log.js";
+import { readJsonWithLimit } from "./resource-limits.js";
 
 const AUTHORIZATION_STATE_SELECTOR = "0xe94a0102"; // authorizationState(address,bytes32)
 const AUTHORIZATION_USED_TOPIC =
@@ -83,7 +84,7 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
     signal: AbortSignal.timeout(RPC_TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`rpc http ${res.status}`);
-  const body = (await res.json()) as { result?: T; error?: { message?: string } };
+  const body = (await readJsonWithLimit<{ result?: T; error?: { message?: string } }>(res, 2_000_000, "rpc", "the chain node")) as { result?: T; error?: { message?: string } };
   if (body.error) throw new Error(`rpc error: ${body.error.message ?? "unknown"}`);
   if (body.result === undefined) throw new Error("rpc returned no result");
   return body.result;
