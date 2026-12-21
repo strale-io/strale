@@ -24,9 +24,10 @@ input_schema:
 # (DEC-20261221-B), so the example and fixtures moved to a product page on
 # webscraper.io's e-commerce test site, which exists for scraping tests and
 # which its robots.txt allows. The example below is illustrative, written from
-# that page's published values on 2026-12-21 (14 reviews, 3 stars, no review
-# texts); the fixture's known answer needs a --backfill --discover run to
-# re-verify.
+# that page on 2026-12-21: its text says "14 reviews", its star rating is drawn
+# with icons the tool does not read, and it has no review texts, so rating,
+# pros and cons come back null. The known-answer assertions must be rewritten
+# from real output with --backfill --discover before they go to the database.
 output_schema:
   type: object
   example:
@@ -36,9 +37,9 @@ output_schema:
     common_pros: null
     product_name: Asus VivoBook X441NA-GA190
     review_count: 14
-    average_rating: 3
+    average_rating: null
     recent_reviews: []
-    sentiment_summary: The page shows a 3-star average from 14 reviews but no review texts
+    sentiment_summary: The page reports 14 reviews but shows no review texts
     rating_distribution:
       1_star: null
       2_star: null
