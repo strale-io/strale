@@ -2,7 +2,7 @@
 # (DEC-20261027-A, narrowed by DEC-20261027-C and DEC-20261221-A). Every email drafted for Strale
 # gets a row here in the same session, with status: draft and the draft in petter@strale.io's
 # Outlook. Sessions never send; Petter sends from the draft, and the next inbox sweep (Junk
-# included) confirms it from Sent Items and checks for replies. Statuses: draft | awaiting_reply | closed.
+# included) confirms it from Sent Items and checks for replies. Statuses: draft | awaiting_reply | closed (withdrawn also used).
 # Dates are calendar dates in Swedish local time.
 threads:
   - id: nta-invoice-app-id

@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "da2a6b09833b627e9bab6d95d5b4a3d56b5cf48ad2f27b40498328d5174579b1",
+      "sha256": "4ab81e5a4a8121e58e86f273fd04cd78c24f68793b4356975a9d5153d898f8d5",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "39b3b1fa3ee62d868dd279d14a29886d5733a4a3fbec61a7bcab58c6667dc2b0",
+      "sha256": "7c6c6f6e3b5090396246e32c8bcaf493b84085780175d2e08b0f802c53d7928d",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
