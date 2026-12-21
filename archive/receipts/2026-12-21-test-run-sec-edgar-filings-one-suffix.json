@@ -1,0 +1,209 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3af7fd891b5ac25bd3b0bc6d427fda1fef4238ba"
+  },
+  "at": "2026-12-21T16:29:43.428Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/pa.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 12,
+    "numPassedTests": 12,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797870575566,
+    "success": true
+  },
+  "topic": "sec-edgar-filings-one-suffix",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 12,
+    "numPassedTests": 12,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797870575566,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date resolves an exact, case-insensitive company title to its CIK through company_tickers.json only",
+            "status": "passed",
+            "title": "resolves an exact, case-insensitive company title to its CIK through company_tickers.json only",
+            "duration": 23.99515500000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an exact title wins over a wider normalised match (TORO CO, not TORO CORP.)",
+            "status": "passed",
+            "title": "an exact title wins over a wider normalised match (TORO CO, not TORO CORP.)",
+            "duration": 0.8399070000000393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date falls back to a normalised match: punctuation, legal suffixes, a leading 'the' and SEC's /DE/ annotation are ignored",
+            "status": "passed",
+            "title": "falls back to a normalised match: punctuation, legal suffixes, a leading 'the' and SEC's /DE/ annotation are ignored",
+            "duration": 2.7855410000000234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date drops only one trailing legal form, so a separate unlisted filer never resolves to its listed parent",
+            "status": "passed",
+            "title": "drops only one trailing legal form, so a separate unlisted filer never resolves to its listed parent",
+            "duration": 0.7392040000000293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date name_match is null on the ticker and cik paths",
+            "status": "passed",
+            "title": "name_match is null on the ticker and cik paths",
+            "duration": 0.6797719999999572,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date a name matching several companies is refused with the candidates as data, never a guess",
+            "status": "passed",
+            "title": "a name matching several companies is refused with the candidates as data, never a guess",
+            "duration": 1.1156579999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date caps the candidate list at 5",
+            "status": "passed",
+            "title": "caps the candidate list at 5",
+            "duration": 1.3583740000000262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an unknown name is a clear not-found refusal that points to ticker or cik",
+            "status": "passed",
+            "title": "an unknown name is a clear not-found refusal that points to ticker or cik",
+            "duration": 0.6037800000000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date refuses an empty or one-character company_name before any upstream call",
+            "status": "passed",
+            "title": "refuses an empty or one-character company_name before any upstream call",
+            "duration": 1.4504389999999603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date since_date keeps only filings filed on or after that date, and composes with form_type and limit",
+            "status": "passed",
+            "title": "since_date keeps only filings filed on or after that date, and composes with form_type and limit",
+            "duration": 0.9804870000000392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an invalid since_date is an input error raised before any upstream call",
+            "status": "passed",
+            "title": "an invalid since_date is an input error raised before any upstream call",
+            "duration": 0.6109739999999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date ticker and cik paths are unchanged apart from the additive matched_by and since_filter fields",
+            "status": "passed",
+            "title": "ticker and cik paths are unchanged apart from the additive matched_by and since_filter fields",
+            "duration": 0.7001409999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797870575895,
+        "endTime": 1797870575931.7002,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts"
+      }
+    ]
+  }
+}

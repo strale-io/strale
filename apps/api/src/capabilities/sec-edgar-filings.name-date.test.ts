@@ -25,6 +25,7 @@ const TICKERS = {
   "13": { cik_str: 1006, ticker: "ACMF", title: "Acme Corporation" },
   "14": { cik_str: 21344, ticker: "KO", title: "COCA COLA CO" },
   "15": { cik_str: 1018724, ticker: "AMZN", title: "AMAZON COM INC" },
+  "16": { cik_str: 895421, ticker: "MS", title: "MORGAN STANLEY" },
 };
 
 const SUBMISSIONS = {
@@ -68,6 +69,7 @@ describe("sec-edgar-filings — company_name and since_date", () => {
     expect(r.output.cik).toBe(320193);
     expect(r.output.ticker).toBe("AAPL");
     expect(r.output.matched_by).toBe("company_name");
+    expect(r.output.name_match).toBe("exact");
     expect(r.output.returned).toBe(2);
   });
 
@@ -91,9 +93,26 @@ describe("sec-edgar-filings — company_name and since_date", () => {
       const r = await exec({ company_name: name, limit: 1 });
       expect(String(fetchMock.mock.calls.at(-1)![0])).toBe(`https://data.sec.gov/submissions/CIK${cik}.json`);
       expect(r.output.matched_by).toBe("company_name");
+      expect(r.output.name_match).toBe("close");
     }
     // The ticker index is fetched once and cached, as on the ticker path.
     expect(fetchMock.mock.calls.filter(([u]) => String(u).endsWith("company_tickers.json"))).toHaveLength(1);
+  });
+
+  it("drops only one trailing legal form, so a separate unlisted filer never resolves to its listed parent", async () => {
+    // "Morgan Stanley & Co. LLC" is the broker-dealer, a different SEC filer with
+    // no ticker; stripping every suffix would hand back MORGAN STANLEY's filings.
+    fetchMock.mockResolvedValueOnce(json(TICKERS));
+    const err = await refusalOf(exec({ company_name: "Morgan Stanley & Co. LLC" }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(err.message).toMatch(/^No confident /);
+  });
+
+  it("name_match is null on the ticker and cik paths", async () => {
+    fetchMock.mockResolvedValueOnce(json(TICKERS)).mockResolvedValueOnce(json(SUBMISSIONS));
+    const r = await exec({ ticker: "AAPL", limit: 1 });
+    expect(r.output.matched_by).toBe("ticker");
+    expect(r.output.name_match).toBeNull();
   });
 
   it("a name matching several companies is refused with the candidates as data, never a guess", async () => {

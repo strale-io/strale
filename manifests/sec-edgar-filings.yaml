@@ -67,6 +67,7 @@ output_schema:
     form_filter: 10-K
     since_filter: null
     matched_by: ticker
+    name_match: null
     recent_filings_available: 1000
     returned: 1
     filings:
@@ -146,6 +147,7 @@ output_field_reliability:
   form_filter: common
   since_filter: common
   matched_by: guaranteed
+  name_match: common
   recent_filings_available: guaranteed
   returned: guaranteed
   filings: guaranteed

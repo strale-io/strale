@@ -49,7 +49,7 @@ function exactKey(name: string): string {
  * Conservative name normalisation: SEC's trailing registrant annotation
  * ("/DE/", "/NEW") removed, diacritics folded, dotted initials joined
  * ("S.A." -> "sa"), punctuation flattened to spaces, then a leading "the" and
- * trailing legal-form tokens dropped. Never reduces a name to nothing.
+ * one trailing legal-form token dropped. Never reduces a name to nothing.
  */
 function normaliseTitle(name: string): string {
   let tokens = stripSecTitleAnnotation(name)
@@ -62,7 +62,9 @@ function normaliseTitle(name: string): string {
     .split(" ")
     .filter(Boolean);
   if (tokens.length > 1 && tokens[0] === "the") tokens = tokens.slice(1);
-  while (tokens.length > 1 && LEGAL_SUFFIXES.has(tokens[tokens.length - 1])) tokens = tokens.slice(0, -1);
+  // One trailing legal form only: "Morgan Stanley & Co. LLC" (a separate,
+  // unlisted filer) must not shrink to its listed parent "Morgan Stanley".
+  if (tokens.length > 1 && LEGAL_SUFFIXES.has(tokens[tokens.length - 1])) tokens = tokens.slice(0, -1);
   return tokens.join(" ");
 }
 
@@ -96,7 +98,7 @@ async function loadTickerIndex(): Promise<TickerIndex> {
   return tickerCache;
 }
 
-async function resolveCompanyName(companyName: string): Promise<TitleEntry> {
+async function resolveCompanyName(companyName: string): Promise<{ entry: TitleEntry; match: "exact" | "close" }> {
   const index = await loadTickerIndex();
   const tiers: Array<[TitleEntry[] | undefined, RefusalCandidate["match"]]> = [
     [index.byExactTitle.get(exactKey(companyName)), "exact"],
@@ -104,7 +106,7 @@ async function resolveCompanyName(companyName: string): Promise<TitleEntry> {
   ];
   for (const [hits, match] of tiers) {
     if (!hits || hits.length === 0) continue;
-    if (hits.length === 1) return hits[0];
+    if (hits.length === 1) return { entry: hits[0], match };
     const shown = hits.slice(0, MAX_REFUSAL_CANDIDATES);
     const listing = shown.map((h) => `${h.title} (ticker ${h.ticker}, CIK ${h.cik})`).join("; ");
     throw new CapabilityRefusalError(
@@ -174,6 +176,7 @@ registerCapability("sec-edgar-filings", async (input: CapabilityInput) => {
   let cik: number;
   let resolvedTicker: string | null = null;
   let matchedBy: "cik" | "ticker" | "company_name";
+  let nameMatch: "exact" | "close" | null = null;
   if (cikRaw) {
     cik = Number(cikRaw);
     matchedBy = "cik";
@@ -185,10 +188,11 @@ registerCapability("sec-edgar-filings", async (input: CapabilityInput) => {
     resolvedTicker = tickerRaw;
     matchedBy = "ticker";
   } else {
-    const hit = await resolveCompanyName(companyName);
+    const { entry: hit, match } = await resolveCompanyName(companyName);
     cik = hit.cik;
     resolvedTicker = hit.ticker.toUpperCase();
     matchedBy = "company_name";
+    nameMatch = match;
   }
 
   const padded = String(cik).padStart(10, "0");
@@ -246,6 +250,7 @@ registerCapability("sec-edgar-filings", async (input: CapabilityInput) => {
       form_filter: formFilter,
       since_filter: sinceDate,
       matched_by: matchedBy,
+      name_match: nameMatch,
       recent_filings_available: n,
       returned: filings.length,
       filings,
