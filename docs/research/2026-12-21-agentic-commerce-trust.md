@@ -181,6 +181,25 @@ This lane overlaps with L3 (merchant), L4 (buyer agent) and L6 (market) on the m
 6. **eIDAS and payment-perimeter reading.** One short lawyer session, combined with the technology-lawyer review DEC-20261023-A already notes as open. Questions: does returning "signature valid" for a caller-supplied request count as a trust service; is receiving USDC as payee for own tools clear of MiCA and PSD2.
 7. **Facts I could not check:** Payman, Crossmint and Nekuda product details beyond the funding notes above; the Sapiom funding figure (a secondary site, not cited); Shopify and stablecoins; Visa's TAP regional availability; OpenAI's own merchant requirements (secondary only).
 
+## Gates, platform disputes and provenance (master addendum, applied 2026-12-21)
+
+**Platform-versus-agent disputes.** Amazon sued Perplexity over its Comet shopping agent; a district judge granted a preliminary injunction in March 2026 and an appeals court is reported to have since overturned it, with the underlying case continuing. [search, secondary, dates and reasoning not verified] https://www.geekwire.com/2026/03/10/judge-blocks-perplexitys-ai-bot-from-shopping-on-amazon-in-early-test-of-agentic-commerce/ and https://www.engadget.com/2230471/. None of the opportunities depends on logging in to, or fetching from, a large marketplace. They read statutory registers, official APIs, public blockchain data and the single public pages of a merchant the customer names. Any idea that needed marketplace pages or accounts (reading Amazon or similar listings, ratings or order pages for an agent) would be Never-lane and belongs in Rejected; none is in the table. Sites checked against `apps/api/src/lib/tos-blocklist.ts`: not assessed per site, since the tools take a merchant domain from the customer; the fetch path must refuse listed platforms and stop at blocks. Candidate for the blocklist if its terms and enforcement are confirmed: Amazon (not researched here, so only a flag).
+
+**Customer-data boundary (DEC-20260815-A).** No idea uses Strale transaction evidence for outreach; the only demand telemetry proposed is anonymous aggregate counts.
+
+**Gates by idea.**
+
+| Idea | Compliance-specific, behind customer-discovery gate (DEC-20260812-A, DEC-20261023-B) | Strale-built data service needing the DEC-20260428-B bar |
+|---|---|---|
+| Agent operator check | Yes (sanctions, registry screening) | No if it only composes existing checks |
+| Merchant trust bundle and monitor | Partly (sanctions and company status parts) | No if it only composes existing checks |
+| x402 wallet check | Yes if it screens against sanctions lists | Yes if Strale builds its own address-risk dataset; no if it only reads public chain data |
+| Signature verifier | No | No |
+| Mandate checker | No | Yes if Strale hosts key or credential data |
+| Evidence snapshot | Yes (dispute and compliance evidence) | No |
+
+**Provenance.** The Börskollen episode summary was AI-written and is treated as a lead only; no finding above relies on it alone.
+
 ## Reviewer notes applied (2026-12-21)
 
 - Lane guards added after independent review: any single page fetch (merchant bundle, monitor, signature-directory fetch) honours robots.txt, uses an honest user agent and stops at blocks; the operator check returns registry data as published and builds no profile of a sole trader; the wallet check is screening only, with no resale or profiling of individuals' wallets.
