@@ -70,35 +70,35 @@ test_fixtures:
     expected_fields:
       - field: optimized_sql
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: optimized_sql
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
       - field: estimated_improvement
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: estimated_improvement
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: string
       - field: index_recommendations
         operator: not_null
-        reliability: guaranteed
+        reliability: common
       - field: index_recommendations
         operator: type
-        reliability: guaranteed
+        reliability: common
         value: array
   health_check_input:
     sql: SELECT * FROM users WHERE id = 1
 output_field_reliability:
   # dialect and original_sql are set by the executor; the rest is the model's
   # JSON answer.
-  optimized_sql: guaranteed
   dialect: guaranteed
   original_sql: guaranteed
-  estimated_improvement: guaranteed
-  index_recommendations: guaranteed
+  optimized_sql: common
+  estimated_improvement: common
+  index_recommendations: common
   changes_made: common
   explanation: common
 limitations:

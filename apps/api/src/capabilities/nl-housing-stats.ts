@@ -1,3 +1,4 @@
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 /**
@@ -91,10 +92,16 @@ registerCapability("nl-housing-stats", async (input: CapabilityInput) => {
       .slice(0, 3);
   }
 
-  if (salePricesUnavailable && housingStockUnavailable) {
-    throw new Error(`CBS data is temporarily unavailable for municipality '${resolvedCode}' (HTTP ${priceResp.status} / ${stockResp.status}). Retry later.`);
-  }
   if (salePrices.length === 0 && housingStock.length === 0) {
+    // A leg that answered non-2xx is an upstream failure, not "no data": never
+    // present it as a negative answer (unbilled, retryable, breaker-visible).
+    if (salePricesUnavailable || housingStockUnavailable) {
+      throw new UpstreamUnavailableError(
+        "CBS OpenData",
+        `no usable answer for municipality '${resolvedCode}' (price leg HTTP ${priceResp.status}, stock leg HTTP ${stockResp.status}).`,
+        { code: `HTTP ${salePricesUnavailable ? priceResp.status : stockResp.status}` },
+      );
+    }
     throw new Error(`No housing data found for municipality '${resolvedCode}'.`);
   }
 

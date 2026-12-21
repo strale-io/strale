@@ -1126,10 +1126,11 @@ export function registerStraleTools(
       // It has smarter ranking, solution deduplication, and geography awareness.
       // Fall back to local keyword matching if the API is unreachable.
       // The typeahead endpoint returns at most TYPEAHEAD_PAGE (10) results and has
-      // no offset, so it can only serve the first page. A later page (offset >= 10)
-      // would be an empty slice of those 10; it is answered from the local
-      // catalogue instead, which paginates the whole list.
-      if (!category && skip < TYPEAHEAD_PAGE) {
+      // no offset, so it can only serve the first page. For a later page the list
+      // is the typeahead's top 10 followed by the local-catalogue matches not
+      // already in it, so pages never repeat or skip an item.
+      let head: Array<Record<string, unknown>> = [];
+      if (!category) {
         try {
           const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=${TYPEAHEAD_PAGE}`;
           const resp = await fetch(url, {
@@ -1199,6 +1200,9 @@ export function registerStraleTools(
               return base;
             });
 
+            if (skip >= TYPEAHEAD_PAGE) {
+              head = results; // fall through to the local list for the rest
+            } else {
             const page = results.slice(skip);
 
             return {
@@ -1222,6 +1226,7 @@ export function registerStraleTools(
                 },
               ],
             };
+            }
           }
         } catch (err) {
           console.error("[strale_search] Typeahead API unavailable, falling back to local search:", err instanceof Error ? err.message : err);
@@ -1302,7 +1307,11 @@ export function registerStraleTools(
           };
         });
 
-      const combined = [...matchedSolutions, ...matchedCaps];
+      const headSlugs = new Set(head.map((r) => r.slug));
+      const combined = [
+        ...head,
+        ...[...matchedSolutions, ...matchedCaps].filter((r) => !headSlugs.has(r.slug)),
+      ];
       const page = combined.slice(skip, skip + 20);
 
       return {

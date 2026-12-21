@@ -15,6 +15,7 @@ import "../capabilities/currency-convert.js";
 import "../capabilities/dangerous-goods-classify.js";
 import "../capabilities/nl-housing-stats.js";
 import "../capabilities/latvian-company-data.js";
+import { UpstreamUnavailableError } from "./upstream-result.js";
 import { forcedEntityType } from "../capabilities/lib/screening-input.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
@@ -64,8 +65,8 @@ describe("1-2: guaranteed output fields are keys the executor really returns", (
 
   it("model-generated fields are not guaranteed; executor-set ones are", () => {
     expect(manifest("sql-explain").output_field_reliability).toMatchObject({ dialect: "guaranteed", sql_length: "guaranteed", steps: "common" });
-    expect(manifest("sql-optimize").output_field_reliability).toMatchObject({ dialect: "guaranteed", original_sql: "guaranteed", changes_made: "common" });
-    expect(manifest("schema-migration-generate").output_field_reliability).toMatchObject({ orm: "guaranteed", up_sql: "common" });
+    expect(manifest("sql-optimize").output_field_reliability).toMatchObject({ dialect: "guaranteed", original_sql: "guaranteed", optimized_sql: "common", estimated_improvement: "common", index_recommendations: "common", changes_made: "common" });
+    expect(manifest("schema-migration-generate").output_field_reliability).toMatchObject({ orm: "guaranteed", up_sql: "common", breaking_changes: "common" });
   });
 });
 
@@ -139,9 +140,25 @@ describe("6: a failed upstream leg is marked, never silent", () => {
     expect(output.sale_prices_unavailable).toBe(true);
     expect(output.housing_stock_unavailable).toBe(false);
   });
+  it("nl-housing-stats: one leg failing while the other is empty is an upstream failure, not 'no data'", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: string) =>
+      String(url).includes("83625NED")
+        ? new Response(JSON.stringify({ value: [] }), { status: 200 })
+        : new Response("{}", { status: 503 })));
+    const err = await run().catch((e) => e);
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(String(err.message)).not.toMatch(/No housing data found/);
+  });
+  it("nl-housing-stats: both legs healthy but empty is still a plain 'no data' answer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ value: [] }), { status: 200 })));
+    const err = await run().catch((e) => e);
+    expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
+    expect(String(err.message)).toMatch(/No housing data found/);
+  });
   it("nl-housing-stats fails (not billed) when both legs failed, and marks both false when healthy", async () => {
     vi.stubGlobal("fetch", cbs(false, false));
-    await expect(run()).rejects.toThrow(/unavailable/i);
+    await expect(run()).rejects.toBeInstanceOf(UpstreamUnavailableError);
+    await expect(run()).rejects.toThrow(/^Upstream unavailable/);
     vi.stubGlobal("fetch", cbs(true, true));
     const { output } = await run();
     expect(output).toMatchObject({ sale_prices_unavailable: false, housing_stock_unavailable: false });
