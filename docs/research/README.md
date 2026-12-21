@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 53 (51 topics with a current answer, 1 historical).
+Total files: 54 (52 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -68,6 +68,7 @@ Total files: 53 (51 topics with a current answer, 1 historical).
 | us-company-registry-ein-research | [2026-04-21-us-company-registry-and-ein-research.md](2026-04-21-us-company-registry-and-ein-research.md) | What registry and EIN/tax-ID data sources exist for covering US private companies under Payee Assurance v1.1? | 2026-04-21 | 0 |
 | us-ein-match-cheaper-alternatives | [2026-04-28-us-ein-match-cheaper-alternatives.md](2026-04-28-us-ein-match-cheaper-alternatives.md) | Are there vendors or free-data ingest paths cheaper than Liberty Data/EINsearch for matching a US EIN to a named entity? | 2026-04-28 | 0 |
 | vat-coverage-empirical | [2026-04-28-vat-coverage-empirical.md](2026-04-28-vat-coverage-empirical.md) | What is the real-world success rate of Strale's vat-validate capability against VIES for one VAT number per Payee Assurance target country? | 2026-04-28 | 0 |
+| website-monitoring-pricing | [2026-12-21-website-monitoring-pricing.md](2026-12-21-website-monitoring-pricing.md) | What do developers and AI agents pay per call or per month for website monitoring (uptime, page speed, search ranking position, tech-stack change and SSL expiry), and where should Strale price per-run checks inside its €0.02–€1.00 band? | 2026-12-21 | 0 |
 
 ## Historical
 
