@@ -146,15 +146,20 @@ export async function checkChainFailedCount(): Promise<MetaCheckResult> {
     const rows = await db.execute(sql`
       SELECT
         COUNT(*)::int AS failed_count,
+        (COUNT(*) FILTER (WHERE created_at > NOW() - INTERVAL '24 hours'))::int AS recent_count,
         ARRAY_AGG(id::text ORDER BY created_at DESC) FILTER (WHERE created_at > NOW() - INTERVAL '24 hours') AS recent_ids
       FROM transactions
       WHERE compliance_hash_state = 'failed'
     `);
     const data = (Array.isArray(rows) ? rows : (rows as { rows?: unknown[] })?.rows ?? [])[0] as
-      | { failed_count: number; recent_ids: string[] | null }
+      | { failed_count: number; recent_count?: number; recent_ids: string[] | null }
       | undefined;
     const failedCount = data?.failed_count ?? 0;
     const recent = (data?.recent_ids ?? []).slice(0, 10);
+    // Only a failure created in the last 24h pages (critical). Older failed
+    // rows stay recorded as a warning: they were already investigated, and a
+    // daily page for one historical row is noise that hides new failures.
+    const recentCount = data?.recent_count ?? (data?.recent_ids ?? []).length;
 
     if (failedCount === 0) {
       return {
@@ -165,14 +170,18 @@ export async function checkChainFailedCount(): Promise<MetaCheckResult> {
       };
     }
 
+    const hasRecent = recentCount >= FAILED_COUNT_CRITICAL;
     return {
       check,
-      severity: failedCount >= FAILED_COUNT_CRITICAL ? "critical" : "warning",
+      severity: hasRecent ? "critical" : "warning",
       passed: false,
-      details:
-        `${failedCount} transactions in 'failed' chain state. ` +
-        `Each lost its chain link and requires manual investigation. ` +
-        `Recent (last 24h, up to 10): ${recent.length > 0 ? recent.join(", ") : "none"}.`,
+      details: hasRecent
+        ? `${failedCount} transactions in 'failed' chain state. ` +
+          `Each lost its chain link and requires manual investigation. ` +
+          `Recent (last 24h, up to 10): ${recent.join(", ")}.`
+        : `${failedCount} transactions in 'failed' chain state, all older than 24h ` +
+          `(no new chain failure in the last 24h; recorded, not paged). ` +
+          `Each lost its chain link and requires manual investigation.`,
       affected: recent,
     };
   } catch (err) {
