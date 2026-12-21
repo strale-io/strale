@@ -14,6 +14,7 @@ import { log, logError } from "../lib/log.js";
 import { getStripe } from "../lib/stripe.js";
 import { checkStripeWebhookEvents } from "../lib/stripe-webhook-events.js";
 import { topUpOffersLive } from "../lib/topup-bonus.js";
+import { markJobNotStarted, markJobSuccess } from "../lib/job-heartbeats.js";
 
 const TICK_INTERVAL_MS = 60_000;
 const STARTUP_DELAY_MS = 45_000;
@@ -40,6 +41,9 @@ async function guardedTick(): Promise<void> {
   tickRunning = true;
   try {
     await runAutoTopUpTickOnce();
+    // Card charges for auto top-up run here; a stalled loop must show on
+    // /health/jobs (audit 2026-12-20), so success is marked only on a clean tick.
+    markJobSuccess("auto-topup");
   } catch (err) {
     logError("auto-topup-tick-unhandled", err);
   } finally {
@@ -48,9 +52,16 @@ async function guardedTick(): Promise<void> {
 }
 
 export function startAutoTopUp(): void {
-  if (!topUpOffersLive()) return;
+  if (!topUpOffersLive()) {
+    markJobNotStarted("auto-topup");
+    return;
+  }
   if (!process.env.STRIPE_SECRET_KEY) {
     log.warn({ label: "auto-topup-not-started" }, "auto-topup-not-started: STRIPE_SECRET_KEY unset");
+    // Off on purpose only outside production. In production a missing key is a
+    // fault: offers are live, so leaving the heartbeat unset lets /health/jobs
+    // go stale and production-watch page (review of batch 0.6).
+    if ((process.env.NODE_ENV ?? "").toLowerCase() !== "production") markJobNotStarted("auto-topup");
     return;
   }
   setTimeout(() => {

@@ -24,6 +24,7 @@ import { getDb } from "../db/index.js";
 import { PII_RETENTION_DAYS } from "../lib/data-retention.js";
 import { claimDueCallbacks, sendClaimed, type CallbackFetch } from "../lib/jobs/callbacks.js";
 import { log, logError } from "../lib/log.js";
+import { markJobSuccess } from "../lib/job-heartbeats.js";
 
 const CALLBACKS_PER_TICK = 25;
 export const FILE_PURGE_BATCH = 50;
@@ -163,7 +164,10 @@ async function guardedTick(): Promise<void> {
   if (tickRunning) return;
   tickRunning = true;
   try {
-    await runAsyncJobsTickOnce();
+    const summary = await runAsyncJobsTickOnce();
+    // Callbacks and the retention purge run here; a failing or stalled tick
+    // must show on /health/jobs, so success is marked only on a clean tick.
+    if (summary.errors === 0) markJobSuccess("async-jobs");
   } catch (err) {
     logError("async-jobs-tick-unhandled", err);
   } finally {

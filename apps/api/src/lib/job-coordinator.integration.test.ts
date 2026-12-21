@@ -457,6 +457,74 @@ describeMaybe("job coordinator against a real database", () => {
     expect((await row(due))!.last_outcome).toBe("ok");
   });
 
+  it("a handler that reports failure is recorded as an error at the normal cadence", async () => {
+    // Audit 2026-12-20: a run returning { failed: n } was released as "ok".
+    const name = jobName("reports-failure");
+    await registerJob({ name, intervalMs: 3600_000, handler: async () => ({ failed: 2 }) });
+    await shiftDue(name, "- interval '1 second'");
+
+    await runDueJobs();
+
+    const r = await row(name);
+    expect(r!.lease_owner).toBeNull();
+    expect(r!.last_outcome).toBe("error");
+    expect(Number(r!.consecutive_failures)).toBe(1);
+    // No early retry: the run already happened and may have side effects.
+    const due = new Date(String(r!.next_run_at)).getTime() - Date.now();
+    expect(due).toBeGreaterThan(58 * 60 * 1000);
+    expect(due).toBeLessThan(62 * 60 * 1000);
+  });
+
+  it("a release that fails after the handler returned does not arm the early retry", async () => {
+    // Review of batch 0.6: the catch's fallback release used the backoff, so a
+    // transient DB error on release could re-run a job whose side effects had
+    // already happened. A trigger fails this job's first release only.
+    const name = jobName("release-fails");
+    const seq = `test_fail_once_${randomUUID().slice(0, 8).replace(/-/g, "")}`;
+    const fn = `${seq}_fn`;
+    await db.execute(sql.raw(`CREATE SEQUENCE ${seq}`));
+    await db.execute(sql.raw(`
+      CREATE FUNCTION ${fn}() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.job_name = '${name}' AND NEW.lease_owner IS NULL AND OLD.lease_owner IS NOT NULL
+           AND nextval('${seq}') = 1 THEN
+          RAISE EXCEPTION 'transient release failure';
+        END IF;
+        RETURN NEW;
+      END $$ LANGUAGE plpgsql`));
+    await db.execute(sql.raw(`CREATE TRIGGER ${fn}_t BEFORE UPDATE ON job_schedule FOR EACH ROW EXECUTE FUNCTION ${fn}()`));
+    try {
+      await registerJob({ name, intervalMs: 3600_000, handler: async () => ({ failed: 1 }) });
+      await shiftDue(name, "- interval '1 second'");
+
+      await runDueJobs();
+
+      const r = await row(name);
+      expect(r!.lease_owner).toBeNull();
+      expect(r!.last_outcome).toBe("error");
+      const due = new Date(String(r!.next_run_at)).getTime() - Date.now();
+      expect(due, "the fallback release must keep the normal cadence").toBeGreaterThan(58 * 60 * 1000);
+    } finally {
+      await db.execute(sql.raw(`DROP TRIGGER IF EXISTS ${fn}_t ON job_schedule`));
+      await db.execute(sql.raw(`DROP FUNCTION IF EXISTS ${fn}()`));
+      await db.execute(sql.raw(`DROP SEQUENCE IF EXISTS ${seq}`));
+    }
+  });
+
+  it("a handler that skips is released ok, not recorded as an error", async () => {
+    // Review of batch 0.6: business-summary returns not_due 23 hours a day.
+    const name = jobName("skips");
+    await registerJob({ name, intervalMs: 3600_000, handler: async () => ({ outcome: "not_due" }) });
+    await shiftDue(name, "- interval '1 second'");
+
+    await runDueJobs();
+
+    const r = await row(name);
+    expect(r!.lease_owner).toBeNull();
+    expect(r!.last_outcome).toBe("ok");
+    expect(Number(r!.consecutive_failures)).toBe(0);
+  });
+
   it("a throwing handler releases the lease rather than stranding the job", async () => {
     const name = jobName("throws");
     await registerJob({

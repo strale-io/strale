@@ -3,8 +3,10 @@ import { log, logWarn } from "../log.js";
 export async function sendDigestEmail(html: string, date: Date): Promise<void> {
   const resendKey = process.env.RESEND_API_KEY;
   if (!resendKey) {
-    logWarn("digest-no-resend-key", "RESEND_API_KEY not set; skipping email send");
-    return;
+    // Throw, so the digest job exits non-zero: returning made an unsent
+    // digest look like a successful run (audit 2026-12-20).
+    logWarn("digest-no-resend-key", "RESEND_API_KEY not set; the digest was not sent");
+    throw new Error("RESEND_API_KEY not set; the daily digest was not sent");
   }
 
   const dateStr = new Intl.DateTimeFormat("en-GB", {

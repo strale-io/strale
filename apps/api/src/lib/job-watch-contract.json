@@ -24,5 +24,7 @@
   "test-scheduler": 60,
   "reservation-reconciler": 60,
   "settlement-reconciler": 60,
-  "integrity-hash-retry": 30
+  "integrity-hash-retry": 30,
+  "auto-topup": 60,
+  "async-jobs": 120
 }
