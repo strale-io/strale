@@ -984,7 +984,8 @@ async function checkFreeTierCircuitBreakers(): Promise<{ alerts: number; checked
     )
     .join("\n");
 
-  await sendAlert({
+  // Keyed and cooldown-gated so it escalates to Petter if no session fixes it.
+  await alertOnce("invariant-free-tier-breakers", 6 * 60 * 60 * 1000, {
     subject: `Free-tier capability degraded: ${slugs.join(", ")}`,
     body: `${degraded.length} free-tier capability(s) have open circuit breakers:\n\n${details}\n\nFree-tier capabilities are the first thing users try. Fix these urgently.`,
     severity: "warning",

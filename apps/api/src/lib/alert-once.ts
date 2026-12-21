@@ -74,6 +74,7 @@ async function recordAlert(
   db: Database | undefined,
   channel: AlertDelivery["channel"] = "email",
   audience: AlertAudience = "agent",
+  busOnly = false,
 ): Promise<void> {
   try {
     await (db ?? getDb()).execute(sql`
@@ -83,7 +84,7 @@ async function recordAlert(
         NULL,
         0,
         ${`${sent ? "alert sent" : "alert send failed"}: ${subject}`.slice(0, 500)},
-        ${JSON.stringify({ alert_key: key, severity, subject, sent, channel, audience })}::jsonb
+        ${JSON.stringify({ alert_key: key, severity, subject, sent, channel, audience, ...(busOnly ? { bus_only: true } : {}) })}::jsonb
       )
     `);
   } catch (err) {
@@ -233,7 +234,7 @@ export async function alertOnce(
   // short email outage no longer swallows the alert for 6-24 hours, and after
   // FAILED_SEND_LIMIT failures the key waits out the window instead of
   // retrying every tick (and re-paging in a burst once email recovers).
-  await recordAlert(key, opts.subject, opts.severity, sent, db, delivery.channel, opts.audience ?? "agent");
+  await recordAlert(key, opts.subject, opts.severity, sent, db, delivery.channel, opts.audience ?? "agent", opts.busOnly === true);
   // Only when this firing went to the bus: a firing that fell back to email
   // already reached Petter.
   if (escalationSince) {

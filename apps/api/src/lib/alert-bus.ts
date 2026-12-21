@@ -34,6 +34,9 @@
 import { log, logWarn } from "./log.js";
 import { suppressionReason } from "./alerting.js";
 
+/** "info" is for scheduled reports (the daily business summary); alerts are warning or critical. */
+export type BusSeverity = "info" | "warning" | "critical";
+
 export const BUS_CHANNEL = "strale-planning";
 export const BUS_SENDER = "strale-alerts";
 const TIMEOUT_MS = 5_000;
@@ -67,7 +70,7 @@ export function logBusAlertingStatus(env: NodeJS.ProcessEnv = process.env): void
 }
 
 /** The comment body, in the bus message format. Same text the email carries. */
-export function formatBusMessage(opts: { subject: string; body: string; severity: "warning" | "critical" }): string {
+export function formatBusMessage(opts: { subject: string; body: string; severity: BusSeverity }): string {
   return `From ${BUS_SENDER}:\n\n[Strale ${opts.severity.toUpperCase()}] ${opts.subject}\n\n${opts.body}`;
 }
 
@@ -114,7 +117,7 @@ async function findChannelIssue(cfg: BusConfig, fetchImpl: typeof fetch, signal:
  * awaited; resolves to whether the comment was accepted, for tests and logs.
  */
 export async function deliverToBus(
-  opts: { subject: string; body: string; severity: "warning" | "critical" },
+  opts: { subject: string; body: string; severity: BusSeverity },
   deps: { fetch?: typeof fetch; env?: NodeJS.ProcessEnv } = {},
 ): Promise<boolean> {
   // Since 2026-12-21 sendAlert awaits this to decide whether to email, so it
@@ -134,7 +137,7 @@ export async function deliverToBus(
 }
 
 async function postToBus(
-  opts: { subject: string; body: string; severity: "warning" | "critical" },
+  opts: { subject: string; body: string; severity: BusSeverity },
   deps: { fetch?: typeof fetch; env?: NodeJS.ProcessEnv },
 ): Promise<boolean> {
   const env = deps.env ?? process.env;
@@ -173,7 +176,7 @@ async function postToBus(
 const inFlight = new Set<Promise<boolean>>();
 
 /** Start a delivery without waiting for it; settleBusDeliveries() can await it later. */
-export function deliverToBusInBackground(opts: { subject: string; body: string; severity: "warning" | "critical" }): void {
+export function deliverToBusInBackground(opts: { subject: string; body: string; severity: BusSeverity }): void {
   const p = deliverToBus(opts);
   inFlight.add(p);
   void p.finally(() => inFlight.delete(p));

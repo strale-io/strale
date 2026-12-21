@@ -74,3 +74,29 @@ Kept in the pull request that introduced this (the table lives with the code: se
 - Boot log `alert-bus.enabled` appears once the two bus variables are set.
 - A bus-only alert shows as a comment on the channel and **no** email.
 - With the bus variables unset an alert still emails.
+
+## Daily business summary on the bus
+
+Once per report day, the plain-text business summary is also posted to the bus
+(`strale-planning`, subject "Business summary <day>", heading "Daily business
+summary <day>") so the cloud daily-run routine can read it. It carries
+aggregates only (revenue and cash, payer counts, top tools, the 7-day failed
+priced attempts by cause and tool); a final scrub redacts anything shaped like
+an email or a `0x` address, because this repository is public. The text is built
+when the email is prepared and stored in the private `business_summary_deliveries`
+row with a `bus_posted_at` marker, so a retry reuses it and a second tick does
+not post again. A bus failure never blocks, changes or duplicates the email; it
+is retried on the next hourly tick until it lands or the day ends.
+
+## Held for the bus
+
+While the bus is not set up, bus-only signals (`busOnly`) have nowhere to go.
+They are not emailed one by one. The morning email lists them under "Held for
+the bus (bus not set up)": last 24 hours, one line per key with a count. The
+section disappears once `BUS_GITHUB_TOKEN` and `BUS_REPO` are set. `alertOnce`
+marks these rows `bus_only: true` in `health_monitor_events`.
+
+The free-tier circuit-breaker alert now goes through `alertOnce`
+(`invariant-free-tier-breakers`, 6 h cooldown), so it escalates like the rest.
+The piggyback monitor stays as it is: its condition is windowed in process
+memory, not a recurring DB-backed one.

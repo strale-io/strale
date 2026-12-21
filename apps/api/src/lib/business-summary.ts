@@ -6,8 +6,10 @@ import { discreteWeeks, growth, payerFacts, startOfIsoWeek, type DiscreteWeek } 
 import { revenueCents, topSellers } from "./metrics/metrics.js";
 import { externalCustomers } from "./metrics/populations.js";
 import type { Window } from "./metrics/types.js";
-import { collectMorningExtras, renderNeedsYou, renderOutageBlock, type MorningExtras } from "./morning-email.js";
+import { collectMorningExtras, renderHeld, renderNeedsYou, renderOutageBlock, type MorningExtras } from "./morning-email.js";
 import { isEmailConfigured, preparePrivateDigestEmail, sendPrivateDigestEmail, type PrivateDigestEnvelope } from "./digest-sender.js";
+import { deliverToBus } from "./alert-bus.js";
+import { logWarn } from "./log.js";
 import { registerJobSync } from "./job-coordinator.js";
 import { classifyTransactionFailure, type TransactionFailureClass } from "./transaction-failure-taxonomy.js";
 
@@ -227,27 +229,83 @@ export function renderBusinessSummary(summary: BusinessSummary, extras: MorningE
       row("Completed paid calls", String(a.completed_paid_calls)) + row("Failed attempts at a priced tool", String(a.failed_priced_attempts)) +
       row("Completed calls with x402 settlement", String(a.settled_x402_calls)) + row("Revenue on those x402 calls", euro(a.settled_x402_revenue_cents)) +
       row("Completed anonymous free calls", String(a.anonymous_free_calls)) + row("Distinct anonymous free IP hashes", String(a.anonymous_free_ip_hashes))
-    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul>${renderFailures(summary.failures_7d)}${extras ? renderOutageBlock(extras) : ""}<p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
+    }</table><p>Failed priced attempts are not charges and may include caller-input errors. Free IP hashes are not people; shared networks and missing hashes limit this count. Internal accounts and health probes are excluded.</p><h2>Top tools by daily revenue</h2><ul>${summary.top_tools.map((t) => `<li>${escape(t.slug)}: ${euro(t.cents)}, ${t.calls} paid calls</li>`).join("") || "<li>No recorded paid tool sales.</li>"}</ul>${renderFailures(summary.failures_7d)}${extras ? renderOutageBlock(extras) + renderHeld(extras.held ?? []) : ""}<p>Revenue is completed-call revenue in EUR, not deposits, profit or a currency conversion. No customer identities or tool inputs appear in this summary.</p></main>`,
   };
 }
 
+/** Redact anything address-shaped. The summary is aggregates only; this is a second lock on a public-repo bus post. */
+export function scrubForBus(text: string): string {
+  return text
+    .replace(/[^\s<>()"']+@[^\s<>()"']+/g, "[redacted]")
+    .replace(/\b0x[0-9a-fA-F]{6,}\b/g, "[redacted]");
+}
+
+/** Plain-text daily summary for the agent bus. Aggregates only: no payer, wallet, address or tool input. */
+export function renderBusinessSummaryText(summary: BusinessSummary, reportDay: string): { subject: string; body: string } {
+  const period = (title: string, p: PeriodSummary, repeats: boolean) => [
+    `${title} (${localTime(p.from)} to ${localTime(p.to)}, Stockholm time)`,
+    `- Revenue from completed calls: ${euro(p.revenue_cents)}`,
+    `- Distinct paying identities: ${count(p.payers)}`,
+    `- Largest payer's revenue share: ${percent(p.top_share)}`,
+    ...(repeats ? [`- Payers active on more than one day: ${count(p.repeat_payers)}`] : []),
+  ].join("\n");
+  const f = summary.failures_7d;
+  const attempts = f.completed + f.failed;
+  const classes = (Object.entries(f.by_class) as [TransactionFailureClass, number][])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([cls, n]) => `- ${n}: ${FAILURE_CLASS_TEXT[cls]}`);
+  const tools = f.tools.map((t) => `- ${t.slug}: ${t.failed} failed of ${t.completed + t.failed}; most often ${FAILURE_CLASS_TEXT[t.top_class]} (${t.top_class_failed})`);
+  const body = [
+    `Daily business summary ${reportDay}`,
+    "",
+    period("Previous complete day", summary.daily, false),
+    "",
+    period("Last completed week", summary.last_completed_week, true),
+    "",
+    `Top tools by daily revenue:`,
+    ...(summary.top_tools.length ? summary.top_tools.map((t) => `- ${t.slug}: ${euro(t.cents)}, ${t.calls} paid calls`) : ["- No recorded paid tool sales."]),
+    "",
+    `Failed attempts at priced tools, last 7 days: ${f.failed} failed of ${attempts}. Failed attempts are not charged.`,
+    ...(f.failed > 0 ? ["By cause:", ...classes, "Tools with the most failures:", ...tools] : []),
+    "",
+    "Aggregates only. Revenue is completed-call revenue in EUR, not deposits or profit.",
+  ].join("\n");
+  return { subject: `Business summary ${reportDay}`, body: scrubForBus(body) };
+}
+
+type PreparedPayload = { message: PrivateDigestEnvelope; prepared_at: string; bus_text?: { subject: string; body: string }; bus_posted_at?: string };
+
 /** Persist the immutable email before delivery. Retrying after a provider
  * success and DB failure must use the identical body and idempotency key. */
-async function preparedEmail(day: string, now: Date): Promise<{ message: PrivateDigestEnvelope; prepared_at: string } | null> {
+async function preparedEmail(day: string, now: Date): Promise<{ payload: PreparedPayload; sent: boolean }> {
   return getDb().transaction(async (db) => {
     // Short transaction only; never holds a transaction across email delivery.
     await db.execute(sql`SELECT pg_advisory_xact_lock(19661110)`);
     const existing = await db.execute(sql`
       SELECT payload, sent_at FROM business_summary_deliveries WHERE report_day = ${day}::date`);
-    const prepared = (existing as unknown as { payload: { message: PrivateDigestEnvelope; prepared_at: string }; sent_at: string | null }[])[0];
-    if (prepared?.sent_at) return null;
-    if (prepared) return prepared.payload;
+    const prepared = (existing as unknown as { payload: PreparedPayload; sent_at: string | null }[])[0];
+    if (prepared) return { payload: prepared.payload, sent: Boolean(prepared.sent_at) };
     const summary = await withDatabase(db, () => collectBusinessSummary(day));
     const rendered = renderBusinessSummary(summary, await collectMorningExtras(now));
-    const email = { message: preparePrivateDigestEmail(rendered.html, rendered.subject), prepared_at: now.toISOString() };
+    const email: PreparedPayload = { message: preparePrivateDigestEmail(rendered.html, rendered.subject), prepared_at: now.toISOString(), bus_text: renderBusinessSummaryText(summary, day) };
     await db.insert(businessSummaryDeliveries).values({ reportDay: day, payload: email });
-    return email;
+    return { payload: email, sent: false };
   });
+}
+
+/** Once per report day: the first tick whose post the bus accepts records bus_posted_at; later ticks skip. */
+async function postSummaryToBus(day: string, payload: PreparedPayload): Promise<void> {
+  try {
+    if (payload.bus_posted_at || !payload.bus_text) return;
+    const ok = await deliverToBus({ subject: payload.bus_text.subject, body: payload.bus_text.body, severity: "info" });
+    if (!ok) return;
+    await getDb().execute(sql`
+      UPDATE business_summary_deliveries
+      SET payload = jsonb_set(payload, '{bus_posted_at}', to_jsonb(${new Date().toISOString()}::text))
+      WHERE report_day = ${day}::date AND payload->>'bus_posted_at' IS NULL`);
+  } catch (err) {
+    logWarn("business-summary-bus-failed", `business summary bus post bookkeeping failed: ${(err as Error).message}`);
+  }
 }
 
 export async function sendBusinessSummary(now = new Date()): Promise<{ outcome: "completed" | "not_due" | "already_sent" }> {
@@ -255,8 +313,12 @@ export async function sendBusinessSummary(now = new Date()): Promise<{ outcome: 
   if (!day) return { outcome: "not_due" };
   // Financial reports must have an explicitly configured private recipient.
   if (!isEmailConfigured() || !process.env.HEALTH_DIGEST_EMAIL) throw new Error("Business summary email is not configured");
-  const email = await preparedEmail(day, now);
-  if (!email) return { outcome: "already_sent" };
+  const prepared = await preparedEmail(day, now);
+  // Posted to the agent bus once per report day, whatever the email does. It can
+  // never throw, block or alter the email, and the row records that it was posted.
+  await postSummaryToBus(day, prepared.payload);
+  if (prepared.sent) return { outcome: "already_sent" };
+  const email = prepared.payload;
   if (now.getTime() - new Date(email.prepared_at).getTime() >= DAY) throw new Error("Business summary delivery needs reconciliation");
   await sendPrivateDigestEmail(email.message, `strale-business-summary-${day}`);
   // Dedicated private table: health_monitor_events is publicly readable.

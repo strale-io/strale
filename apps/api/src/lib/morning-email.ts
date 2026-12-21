@@ -7,13 +7,15 @@
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { alertEmailMode } from "./alerting.js";
+import { busConfig } from "./alert-bus.js";
 import {
   DIGEST_WINDOW_MS, loadProbeRows, renderOutageSections, summarizeExternalOutages,
 } from "./external-outage-digest.js";
 import { logError } from "./log.js";
 
 export interface NeedsYouItem { kind: "founder" | "escalated"; subject: string; at: string }
-export interface MorningExtras { needsYou: NeedsYouItem[]; outageHtml: string; outageCount: number }
+export interface HeldItem { subject: string; count: number }
+export interface MorningExtras { needsYou: NeedsYouItem[]; outageHtml: string; outageCount: number; held?: HeldItem[] }
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
@@ -42,6 +44,33 @@ export async function loadNeedsYou(now: Date, db = getDb()): Promise<NeedsYouIte
     items.push({ kind, subject, at: new Date(r.created_at).toISOString() });
   }
   return items;
+}
+
+/**
+ * Bus-only signals that had nowhere to go in the last 24 hours. Only meaningful
+ * while the bus is not set up: with a bus, a failed post retries and is not a
+ * "held" signal. One line per key, no individual emails.
+ */
+export async function loadHeldForBus(now: Date, db = getDb()): Promise<HeldItem[]> {
+  if (busConfig() !== null) return [];
+  const since = new Date(now.getTime() - DIGEST_WINDOW_MS).toISOString();
+  const result = await db.execute(sql`
+    SELECT details->>'subject' AS subject, count(*)::int AS n
+    FROM health_monitor_events
+    WHERE event_type = 'alert_sent'
+      AND created_at >= ${since}::timestamptz
+      AND (details->>'bus_only')::boolean IS TRUE
+      AND (details->>'sent')::boolean IS NOT TRUE
+    GROUP BY details->>'alert_key', details->>'subject'
+    ORDER BY n DESC
+    LIMIT 30`);
+  const rows = (Array.isArray(result) ? result : ((result as { rows?: unknown[] })?.rows ?? [])) as Array<{ subject: string | null; n: number | string }>;
+  return rows.map((r) => ({ subject: r.subject ?? "(no subject)", count: Number(r.n) }));
+}
+
+export function renderHeld(items: HeldItem[]): string {
+  if (items.length === 0) return "";
+  return `<h2>Held for the bus (bus not set up)</h2><p>Signals meant for sessions, last 24 hours:</p><ul>${items.map((i) => `<li>${esc(i.subject)} (${i.count}×)</li>`).join("")}</ul>`;
 }
 
 export function renderNeedsYou(items: NeedsYouItem[]): string {
@@ -75,7 +104,13 @@ export async function collectMorningExtras(now: Date): Promise<MorningExtras | n
     outageCount = 1;
     outageHtml = "<p>The list of outside-data-source outages could not be read this morning. Check the platform status page.</p>";
   }
-  return { needsYou, outageHtml, outageCount };
+  let held: HeldItem[] = [];
+  try {
+    held = await loadHeldForBus(now);
+  } catch (err) {
+    logError("morning-email-held-failed", err);
+  }
+  return { needsYou, outageHtml, outageCount, held };
 }
 
 export function renderOutageBlock(extras: MorningExtras): string {

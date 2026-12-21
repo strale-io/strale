@@ -19,3 +19,9 @@ Intent: build bus-first alert routing, so alerts reach sessions on the agent bus
 
 ## Review round 1 fixes
 A fresh read-only reviewer found one blocker and four should-fix items; all addressed in the follow-up commit. Fatal-startup page and capability auto-deactivated are now founder-only (always email); bus-only signals retry every 30 min until delivered; the escalation lookup reads the latest escalation separately with no 200-row cap; the outage digest keeps its own email when the morning email cannot send; unknown `ALERT_EMAIL_MODE` values log a warning. Receipt: `archive/receipts/2026-12-21-test-run-alert-routing-review-fixes.json`.
+
+## Round 3 (master's added scope)
+- Daily business summary posted to the bus once per report day (`renderBusinessSummaryText`, `scrubForBus`, `bus_posted_at` in the private ledger payload). Bus severity type gained "info".
+- "Held for the bus (bus not set up)" list in the morning email; `alertOnce` records `bus_only`.
+- Free-tier breaker alert now via `alertOnce` (6 h). Piggyback monitor left as is (process-local window).
+- Tests: `business-summary-bus.integration.test.ts`, `held-for-bus.integration.test.ts`. Run integration files with `--no-file-parallelism` (they share one database).
