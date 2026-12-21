@@ -17,6 +17,7 @@ sources:
   - https://support.google.com/merchants/answer/16837055?hl=en
   - https://github.com/Universal-Commerce-Protocol/ucp
   - https://ucp.dev/
+  - https://ucp.dev/latest/specification/overview/
   - https://ap2-protocol.org/
   - https://developer.visa.com/capabilities/trusted-agent-protocol/overview
   - https://github.com/visa/trusted-agent-protocol
@@ -188,8 +189,23 @@ claim comes from the vendor's own marketing.
 - **Agent must present.** UCP-conformant calls and tokenised payment through
   declared payment handlers; AP2 mandates are an option [P: Google blog].
 - **Checkable from outside.** Yes, strongest of all: the profile is a public
-  file. What I did not read: the profile's JSON schema and the conformance
-  suite, so what a checker can verify is not yet confirmed.
+  file. The spec overview [P: ucp.dev/latest/specification/overview/, read
+  2026-12-21] says what a checker can verify:
+  - Top-level `ucp` member with `version`, `services` and `payment_handlers`
+    (both registries must exist, even empty); `capabilities` optional.
+  - Versions are `YYYY-MM-DD` (examples use `2026-08-25`); older versions via
+    `supported_versions`.
+  - Each service declares `version`, `spec`, `transport` (`rest`, `mcp`,
+    `a2a` or `embedded`) and usually `endpoint` and `schema`. Capabilities
+    need `version`, `spec`, `schema`.
+  - `keys` is a top-level JWK Set (EC P-256/P-384 or Ed25519); removing a key
+    revokes it. The example reuses an Ed25519 key for Web Bot Auth.
+  - Hosting: HTTPS, no 3xx redirects, `Cache-Control: public` with `max-age`
+    of at least 60 seconds, ETag or Last-Modified if possible.
+  All of these are checkable from one public fetch, so the UCP checker is
+  feasible and the size is S-M. Only the first half of the page was read
+  (about 100,000 of 211,710 characters), and I did not find a conformance-suite
+  description; the status label (draft or stable) is not shown [S].
 
 ### 3.3 AP2: Google's payments protocol
 
@@ -387,7 +403,7 @@ reflects my searches only and is not exhaustive.
 |---|---|---|---|---|---|---|---|---|
 | **Product feed validator (ACP/ChatGPT spec)** | Merchant platforms, feed agencies, merchant-side agents | Check a feed (URL or pasted rows) against the spec: required fields, price format, availability value, GTIN check digit, lengths, `sale_price` rule, eligibility flags; return row-level errors | Customer-supplied feed, plus a bounded public fetch of the feed URL; **allowed with checks** (customer-directed single fetch). Rules are pure computation | S-M | €0.05 to €0.20 per feed (rows capped) | Spec is exact and public; OpenAI names no validator [P]. Feed products are being funded (Wilgot [V]). No buyer evidence for a stand-alone validator | Google Merchant Center diagnostics for Google's feed; Klarna's intake for its own; no ACP validator found | None; `json-schema-validate` could help |
 | **GTIN validator** | Any shop tool, feed validators | Length and check digit, ISBN-13 acceptance, "this looks invented" flag | Computed; **preferred** (no external data) | S | €0.02 | GTIN rules are in the OpenAI and Google specs [P] | Many free online calculators; not an agent tool | None (`barcode-lookup` looks up products, not validity) |
-| **UCP profile checker** | Merchants, platform agencies, agent builders deciding which shops they can call | Fetch `/.well-known/ucp`, check it parses, version, declared capabilities, endpoint reachability, payment handlers listed | Public file at the merchant's domain; **allowed with checks** (single fetch, honest user agent, stop at blocks) | S-M (profile schema must be read first) | €0.05 to €0.15 | UCP has 20+ endorsers [P] but merchant onboarding is a waitlist; demand unproven | Google's sandbox for onboarded merchants [P]; no public checker found | `url-health-check`, `json-schema-validate` partial |
+| **UCP profile checker** | Merchants, platform agencies, agent builders deciding which shops they can call | Fetch `/.well-known/ucp`, check it parses, version, declared capabilities, endpoint reachability, payment handlers listed | Public file at the merchant's domain; **allowed with checks** (single fetch, honest user agent, stop at blocks) | S-M (required fields and hosting rules now known, section 3.2) | €0.05 to €0.15 | UCP has 20+ endorsers [P] but merchant onboarding is a waitlist; demand unproven | Google's sandbox for onboarded merchants [P]; no public checker found | `url-health-check`, `json-schema-validate` partial |
 | **Web Bot Auth key-file and signature checker** | Agent operators (am I set up right), merchants (does this request verify) | Check the key file location, content type, headers, Ed25519 key, thumbprint, expiry; verify a sample signed request | Public key file; **allowed with checks**. Signature check is computed | M | €0.05 to €0.15 | Cloudflare documents it and offers a test site [P]; Mastercard points merchants to it [S] | Cloudflare's crawltest.com [P] | None |
 | **Agent-readiness report for a store** | Merchants, agencies, platforms | One score from the layers: feed presence, structured data, return and shipping markup, UCP profile, bot rules (robots.txt) and whether named agents are allowed | Public pages and files of the store; **allowed with checks** | M (bundle of the tools above) | €0.30 to €1.00, outcome-priced | Several vendors sell optimisation to merchants (Wilgot [V]); willingness to pay for a one-off report unknown | Wilgot and similar agencies; not as a per-call tool as far as I found | `meta-extract`, `robots-txt-parse`, `tech-stack-detect`, `return-policy-extract` already cover parts |
 | **Return and shipping policy markup check** | Merchants, feed tools | Is `MerchantReturnPolicy` and shipping markup present, valid, consistent with the visible policy text; flag mismatch | Public page; **allowed with checks** | S-M | €0.05 to €0.20 | Google documents the markup and that Search Console can override it [P] | Google Rich Results Test and Search Console (free) [P, general knowledge] | `meta-extract`, `return-policy-extract` |
@@ -444,9 +460,9 @@ reflects my searches only and is not exhaustive.
 
 1. **Is ChatGPT Instant Checkout live today?** Read OpenAI's "Accept payments"
    and "Submit product feeds" guides and any dated OpenAI post. Free, an hour.
-2. **What does a UCP profile contain, and what can be validated?** Read the
-   spec's profile schema and the Merchant Center UCP integration guide.
-   Settles size and feasibility of the UCP checker.
+2. **UCP checker detail.** Profile fields are now known (section 3.2). Still
+   to read: the second half of the spec page, the conformance repository, and
+   the Merchant Center UCP guide.
 3. **Does a validator exist for the ACP feed?** Search GitHub for community
    validators before building. Free.
 4. **Does anyone pay for any of this?** Ask the L3 (merchant) and L6 (market)
@@ -467,7 +483,7 @@ reflects my searches only and is not exhaustive.
   site, Visa's developer page and repository, Cloudflare's Web Bot Auth page,
   Klarna's docs, PayPal's docs, the ACC press release and site, and the
   Strale live catalogue.
-- Not read at the source: the UCP spec text and profile schema, the IETF
+- Not read at the source: the second half of the UCP spec page, the IETF
   draft, the Visa TAP spec, Mastercard developer docs, Shopify docs, GS1 and
   schema.org originals, Amazon's terms.
 - Instant Checkout's 2026 status, the Amazon litigation, GS1 Release 26.0,
