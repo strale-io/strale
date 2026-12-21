@@ -1,0 +1,203 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "b11ce0ee391286cf74155fe394089ca20e751476"
+  },
+  "at": "2026-12-21T16:22:51.735Z",
+  "inputs": "apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts (new tests run against origin/main b11ce0ee executor, before the change)",
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 0,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797869979437,
+    "success": false
+  },
+  "topic": "sec-edgar-filings-name-date-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 0,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797869979437,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date resolves an exact, case-insensitive company title to its CIK through company_tickers.json only",
+            "status": "failed",
+            "title": "resolves an exact, case-insensitive company title to its CIK through company_tickers.json only",
+            "duration": 21.544512999999995,
+            "failureMessages": [
+              "Error: 'ticker' or 'cik' is required (e.g. ticker AAPL, or cik 320193).\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.ts:46:36\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:60:21\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an exact title wins over a wider normalised match (TORO CO, not TORO CORP.)",
+            "status": "failed",
+            "title": "an exact title wins over a wider normalised match (TORO CO, not TORO CORP.)",
+            "duration": 1.0142490000000066,
+            "failureMessages": [
+              "Error: 'ticker' or 'cik' is required (e.g. ticker AAPL, or cik 320193).\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.ts:46:36\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:76:11\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date falls back to a normalised match: punctuation, legal suffixes, a leading 'the' and SEC's /DE/ annotation are ignored",
+            "status": "failed",
+            "title": "falls back to a normalised match: punctuation, legal suffixes, a leading 'the' and SEC's /DE/ annotation are ignored",
+            "duration": 0.6156540000000064,
+            "failureMessages": [
+              "Error: 'ticker' or 'cik' is required (e.g. ticker AAPL, or cik 320193).\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.ts:46:36\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:91:23\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date a name matching several companies is refused with the candidates as data, never a guess",
+            "status": "failed",
+            "title": "a name matching several companies is refused with the candidates as data, never a guess",
+            "duration": 3.513383000000033,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:47:38)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:101:17"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date caps the candidate list at 5",
+            "status": "failed",
+            "title": "caps the candidate list at 5",
+            "duration": 0.897640000000024,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:47:38)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:114:17"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an unknown name is a clear not-found refusal that points to ticker or cik",
+            "status": "failed",
+            "title": "an unknown name is a clear not-found refusal that points to ticker or cik",
+            "duration": 0.6854339999999866,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:47:38)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:122:17"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date refuses an empty or one-character company_name before any upstream call",
+            "status": "failed",
+            "title": "refuses an empty or one-character company_name before any upstream call",
+            "duration": 2.346414999999979,
+            "failureMessages": [
+              "Error: expected [Function] to throw error matching /'company_name' must be/ but got '\\'ticker\\' or \\'cik\\' is required (e.…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:130:46\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date since_date keeps only filings filed on or after that date, and composes with form_type and limit",
+            "status": "failed",
+            "title": "since_date keeps only filings filed on or after that date, and composes with form_type and limit",
+            "duration": 7.4151919999999905,
+            "failureMessages": [
+              "AssertionError: expected [ '2025-10-31', '2025-08-01', …(2) ] to deeply equal [ '2025-10-31', '2025-08-01' ]\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:139:94\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date an invalid since_date is an input error raised before any upstream call",
+            "status": "failed",
+            "title": "an invalid since_date is an input error raised before any upstream call",
+            "duration": 1.0890660000000025,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at refusalOf (/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:47:38)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:152:19\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sec-edgar-filings — company_name and since_date"
+            ],
+            "fullName": "sec-edgar-filings — company_name and since_date ticker and cik paths are unchanged apart from the additive matched_by and since_filter fields",
+            "status": "failed",
+            "title": "ticker and cik paths are unchanged apart from the additive matched_by and since_filter fields",
+            "duration": 1.1547150000000101,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 'ticker' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts:161:40\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797869979810,
+        "endTime": 1797869979851.1548,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a672cdd27cdb2b3c0/apps/api/src/capabilities/sec-edgar-filings.name-date.test.ts"
+      }
+    ]
+  }
+}
