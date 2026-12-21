@@ -32,6 +32,13 @@ const CREDENTIAL_REGISTRY: CredentialEntry[] = [
     },
   },
   {
+    provider: "cobalt-intelligence",
+    envVar: "COBALT_API_KEY",
+    get capabilities(): string[] {
+      return getCuratedProviderCapabilities("cobalt-intelligence");
+    },
+  },
+  {
     provider: "dilisense",
     envVar: "DILISENSE_API_KEY",
     capabilities: ["sanctions-check", "pep-check", "officer-pep-screen", "adverse-media-check"],

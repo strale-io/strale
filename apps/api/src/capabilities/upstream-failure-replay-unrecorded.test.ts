@@ -29,6 +29,13 @@ import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js
 import { getDeactivatedCapabilities } from "./auto-register.js";
 
 const net_ = { attempts: 0, dnsCode: "ENOTFOUND" };
+// Cobalt's monthly cap (lib/vendor-monthly-cap.ts) counts in Postgres; there is
+// none here, so grant a slot and let the executor reach the network it is
+// tested against. The cap itself is tested in vendor-monthly-cap.test.ts.
+vi.mock("../lib/vendor-monthly-cap.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/vendor-monthly-cap.js")>()),
+  reserveMonthlyVendorCall: async () => ({ count: 1, windowStart: "2026-12-01T00:00:00.000Z", release: async () => {} }),
+}));
 vi.mock("dns/promises", () => {
   const offline = async () => {
     net_.attempts++;

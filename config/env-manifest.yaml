@@ -338,12 +338,12 @@
 - name: COBALT_API_KEY
   purpose: Cobalt Intelligence API key for us-company-data-cobalt (a US state-registry aggregator).
   provider: Cobalt Intelligence
-  holder: unknown
-  cost_class: subscription
+  holder: petter
+  cost_class: metered
   required_in: []
   set_in:
     - none
-  cost_note: "Not set in production on 2026-09-02 (Railway audit): the code path falls back or the feature is off. Setting it is a vendor/spend decision, not a deploy fix."
+  cost_note: "Required by us-company-data-cobalt only (no fallback); the rest of production runs without it. USD 2.00 a lookup, pay as you go, month to month (Cobalt's email of 2026-04-21). Petter approved activation on 2026-12-21 (DEC-20261221-C): sold at EUR 2.50, Strale's Cobalt spend capped at 25 lookups (USD 50) per UTC month in apps/api/src/lib/vendor-monthly-cap.ts. Not set in Railway yet; Petter sets it. Without it, us-company-data-cobalt answers capability_unavailable before any execution or settlement and block 0170 keeps it unlisted. Never log it."
 - name: CODEX_CWD
   purpose: Working-directory hint from the Codex CLI's own turn-complete payload — not a Strale-owned variable; read by codex-notify.mjs to locate the repo when Codex doesn't pass one explicitly.
   provider: Codex CLI (OpenAI)

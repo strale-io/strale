@@ -5,7 +5,7 @@
  * so the two can't silently diverge.
  */
 export const SWEEP_DENYLIST = new Map<string, string>([
-  ["us-company-data-cobalt", "Cobalt Intelligence, €2.00/call"],
+  ["us-company-data-cobalt", "Cobalt Intelligence, USD 2.00/call to Strale (sold at €2.50), 25 calls/month cap"],
   ["us-ein-match", "€0.75/call"],
   ["us-sec-filings-extended", "€0.25/call, paired with the Cobalt stack"],
   ["uk-cop-check", "Pay.UK CoP via eSortcode — metered scheme access"],

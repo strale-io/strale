@@ -4,7 +4,7 @@ description: "Look up a US company in one state's Secretary of State records by 
 category: company-data
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 200
+price_cents: 250
 is_free_tier: false
 avg_latency_ms: 3000
 input_schema:
@@ -92,6 +92,31 @@ output_schema:
         - "null"
     data_source:
       type: string
+    legal_name:
+      type:
+        - string
+        - "null"
+      description: Same value as company_name, under the evidence-tier canonical name. Absent when found is false.
+    legal_form:
+      type:
+        - string
+        - "null"
+      description: Same value as entity_type, under the evidence-tier canonical name. Absent when found is false.
+    registered_address:
+      type:
+        - string
+        - "null"
+      description: Same value as address, under the evidence-tier canonical name. Absent when found is false.
+    tier_2_available:
+      type: boolean
+      description: Whether officer and filing detail can be available for this record. Absent when found is false.
+    tier_2_available_reason:
+      type: string
+    ubo_availability:
+      type: string
+      description: Beneficial-ownership availability; always unavailable_no_registry for US records. Absent when found is false.
+    ubo_availability_reason:
+      type: string
 data_source: Cobalt Intelligence (50-state SoS live)
 data_source_type: api
 transparency_tag: algorithmic
@@ -133,6 +158,13 @@ output_field_reliability:
   officers: rare
   filings: rare
   sos_url: rare
+  legal_name: common
+  legal_form: common
+  registered_address: common
+  tier_2_available: common
+  tier_2_available_reason: common
+  ubo_availability: common
+  ubo_availability_reason: common
 limitations:
   - title: State is required
     text: >-
@@ -156,6 +188,20 @@ limitations:
       false.
     category: coverage
     severity: info
+  - title: Monthly lookup budget
+    text: >-
+      Strale sends at most 25 of these lookups a calendar month (UTC) to its upstream provider. When the
+      month's lookups are used up, a call is refused before it is sent, you are not charged, and lookups
+      resume on the first of the next month (UTC).
+    category: availability
+    severity: warning
+  - title: Live state portal lookups
+    text: >-
+      Each lookup reads the state's Secretary of State portal live through an upstream provider, so a
+      slow or unavailable state portal makes the call fail (not charged) rather than answer from a
+      cache. Records are as current as the state portal at the time of the call.
+    category: availability
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
@@ -163,4 +209,4 @@ data_access:
   acquisition_method: vendor_aggregation
   upstream_vendor: cobaltintelligence.com
   checks: pending
-  checks_note: "Pending: Petter confirmed Cobalt's redistribution rights by email (docs/research/2026-04-28-us-business-data-vendor-longlist.md); not yet in vendor-terms.ts, and the rule's vendor conditions (no logins, vendor not sued over circumvention) are not recorded. The research row describes Cobalt as live Secretary of State scraping."
+  checks_note: "Pending. Petter relayed Cobalt's email of 2026-04-21 on 2026-12-21 (DEC-20261221-C): USD 2.00 a lookup pay as you go, redistribution permitted; recorded as attestation-required in config/vendors.yaml and as resale unverified in apps/api/src/lib/vendor-terms.data.json until the email is archived as a written permission. The rule's vendor conditions (no logins, vendor not sued over circumvention) are not recorded. The research row (docs/research/2026-04-28-us-business-data-vendor-longlist.md) describes Cobalt as live Secretary of State scraping."
