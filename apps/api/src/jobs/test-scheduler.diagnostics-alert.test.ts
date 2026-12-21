@@ -30,7 +30,8 @@ describe("diagnostic findings reach a person", () => {
     expect(alertOnce).toHaveBeenCalledTimes(1);
     const [key, windowMs, alert] = alertOnce.mock.calls[0];
     expect(key).toBe("diagnostics-findings");
-    expect(windowMs).toBe(24 * 60 * 60 * 1000);
+    // Under the daily cadence, so one slow run cannot skip the next day.
+    expect(windowMs).toBe(23 * 60 * 60 * 1000);
     expect(alert.subject).toContain("2 check(s) failed");
     expect(alert.body).toContain("a: FAILED");
     expect(alert.body).toContain("b: FAILED");

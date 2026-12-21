@@ -38,13 +38,15 @@ async function main() {
     const html = renderDigestEmail(data, analysis);
     jobLog.info({ label: "digest-render-done", html_chars: html.length }, "digest-render-done");
 
-    jobLog.info({ label: "digest-send-start" }, "digest-send-start");
-    await sendDigestEmail(html, new Date());
-    jobLog.info({ label: "digest-send-done" }, "digest-send-done");
-
+    // Snapshot first: a failed send must not cost tomorrow's digest its
+    // baseline (review of batch 0.6).
     jobLog.info({ label: "digest-snapshot-start" }, "digest-snapshot-start");
     await saveSnapshot(data);
     jobLog.info({ label: "digest-snapshot-done" }, "digest-snapshot-done");
+
+    jobLog.info({ label: "digest-send-start" }, "digest-send-start");
+    await sendDigestEmail(html, new Date());
+    jobLog.info({ label: "digest-send-done" }, "digest-send-done");
 
     jobLog.info({ label: "digest-complete", total_elapsed_ms: Date.now() - startTime }, "digest-complete");
   } catch (error) {

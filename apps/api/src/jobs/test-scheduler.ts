@@ -1082,6 +1082,9 @@ async function pollCycle(): Promise<void> {
  * dormant) while the heartbeat stayed green. The heartbeat still means "the
  * diagnostic ran"; the findings now reach a person, at most once a day.
  */
+/** Under the 24h diagnostics cadence; see reportDiagnosticFindings. */
+export const DIAGNOSTIC_ALERT_COOLDOWN_MS = 23 * 60 * 60 * 1000;
+
 export async function reportDiagnosticFindings(report: {
   failed: number; passed: number; checksRun: number; criticalFindings: string[];
 }): Promise<void> {
@@ -1091,7 +1094,9 @@ export async function reportDiagnosticFindings(report: {
     { passed: report.passed, checks_run: report.checksRun, critical_count: report.criticalFindings.length },
   );
   const { alertOnce } = await import("../lib/alert-once.js");
-  await alertOnce("diagnostics-findings", 24 * 60 * 60 * 1000, {
+  // 23h, under the daily cadence, so a slow run yesterday cannot hold
+  // today's alert back for a second day (review of batch 0.6).
+  await alertOnce("diagnostics-findings", DIAGNOSTIC_ALERT_COOLDOWN_MS, {
     subject: `Self-heal diagnostic: ${report.failed} check(s) failed`,
     body:
       `${report.criticalFindings.join("\n")}\n\n` +
