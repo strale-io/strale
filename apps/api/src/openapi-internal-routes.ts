@@ -3,6 +3,7 @@ const groups: Array<{ reason: string; routes: string[] }> = [
   { reason: "Deployment/operations probe; jobs requires admin authentication.", routes: [
     "GET /health/jobs",
     "GET /health/deep",
+    "GET /health/ready",
   ] },
   { reason: "Read-only operator checks behind STRALE_OPS_READ_TOKEN; answers 404 without it and is deliberately absent from public docs (routes/ops-read.ts).", routes: [
     "ALL /v1/ops-read/*",

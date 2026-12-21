@@ -141,7 +141,7 @@ test("unguarded fetch: test-only source set fails", () => runCase(`${api}check-n
 test("shape contracts: present frontend with empty matching interfaces fails", () => {
   const front = "shape-fixture-frontend";
   mkdirSync(join(fixture, front, "src/lib"), { recursive: true });
-  write(`${front}/src/lib/compliance-types.ts`, "export interface AuditRecord { /* no fields */ }\n");
+  write(`${front}/src/lib/audit-record.ts`, "export interface AuditRecord { /* no fields */ }\n");
   runCase(`${api}check-shape-contracts.mjs`, ["apps/api/src/routes/audit.ts"], () => {
     write("apps/api/src/routes/audit.ts", "export interface AuditRecord { /* no fields */ }\n");
   }, /EMPTY_INPUT/, { STRALE_FRONTEND_PATH: join(fixture, front) });

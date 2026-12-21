@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describeCheck, diffChecks, expectedFieldsToChecks } from "./known-answer-checks.js";
+import { describeCheck, diffChecks, expectedFieldsToChecks, runKnownAnswerCheck } from "./known-answer-checks.js";
 
 describe("expectedFieldsToChecks", () => {
   it("copies field, operator, value and values, and drops reliability", () => {
@@ -74,4 +74,29 @@ describe("one mapping, both writers", () => {
       expect(src).not.toMatch(/expected_fields\.map\s*\(/);
     });
   }
+});
+
+describe("runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)", () => {
+  it("holds a frozen vendor release stamp to presence, not to its old value", () => {
+    const check = { field: "overture_release", operator: "equals", value: "2026-10-21.0" } as const;
+    expect(runKnownAnswerCheck(check, { overture_release: "2026-12-16.0" }).passed).toBe(true);
+    expect(runKnownAnswerCheck(check, {}).passed).toBe(false);
+  });
+
+  it("does the same for a frozen as_of / accessed_at / updated stamp", () => {
+    for (const field of ["as_of", "accessed_at", "updated"]) {
+      const check = { field, operator: "equals", value: "2026-10-30T09:46:31.924Z" } as const;
+      expect(runKnownAnswerCheck(check, { [field]: "2026-12-21T01:00:00.000Z" }).passed).toBe(true);
+    }
+  });
+
+  it("still enforces a fixed ISO timestamp on a non-clock field (certificate dates)", () => {
+    const check = { field: "registration_date", operator: "equals", value: "2018-03-15T14:26:04.877" } as const;
+    expect(runKnownAnswerCheck(check, { registration_date: "2019-01-01T00:00:00" }).passed).toBe(false);
+  });
+
+  it("still enforces equals on ordinary fields, plain dates included", () => {
+    expect(runKnownAnswerCheck({ field: "status", operator: "equals", value: "active" }, { status: "closed" }).passed).toBe(false);
+    expect(runKnownAnswerCheck({ field: "date", operator: "equals", value: "2024-03-01" }, { date: "2024-03-02" }).passed).toBe(false);
+  });
 });

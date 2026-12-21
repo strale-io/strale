@@ -65,7 +65,7 @@ tracks:
       serviceName, tags, iconUrl and extensions.bazaar, and Coinbase's validator
       accepts /x402/v2/vat-validate; it rejects the legacy /x402/<slug> paths, which
       serve x402 v1. The CDP email is drafted as OUTBOX row cdp-bazaar-curation
-      (status draft). The inbox routine sends it, never this lane. The x402 docs
+      (status draft). Petter sends it from the draft (DEC-20261221-A), never this lane. The x402 docs
       publish no CDP support email and route help to Discord, which D3 rules out,
       so the address is asked of Petter on needs-founder. Measured from the send
       date are featured placement (baseline not featured as far as can be seen, no

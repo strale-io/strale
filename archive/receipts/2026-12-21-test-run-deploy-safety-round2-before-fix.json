@@ -1,0 +1,227 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "vitest",
+    "commit": "29ca7771185a675ca15950b0095d20303b3b20da"
+  },
+  "at": "2026-12-21T07:49:11.214Z",
+  "inputs": "startup-migrations-lock test against the 60 s fatal version",
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 14,
+    "numPassedTests": 13,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797839314416,
+    "success": false
+  },
+  "topic": "deploy-safety-round2-before-fix",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 14,
+    "numPassedTests": 13,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797839314416,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock serializes concurrent runners, then visits every idempotent block again",
+            "status": "passed",
+            "title": "serializes concurrent runners, then visits every idempotent block again",
+            "duration": 20.48541399999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock keeps polling for the lock across the whole wait, then refuses to boot, running no block",
+            "status": "failed",
+            "title": "keeps polling for the lock across the whole wait, then refuses to boot, running no block",
+            "duration": 19.158276000000114,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/apps/api/src/lib/startup-migrations-lock.test.ts:128:23\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock unlocks and closes the reserved session when a migration throws",
+            "status": "passed",
+            "title": "unlocks and closes the reserved session when a migration throws",
+            "duration": 5.226392999999916,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "startup migration session lock"
+            ],
+            "fullName": "startup migration session lock keeps Date and Buffer out of SQL bindings across real migration blocks",
+            "status": "passed",
+            "title": "keeps Date and Buffer out of SQL bindings across real migration blocks",
+            "duration": 44.00723599999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention retries wrapped 55P03, then succeeds",
+            "status": "passed",
+            "title": "retries wrapped 55P03, then succeeds",
+            "duration": 6.34139899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention retries wrapped 40P01, then succeeds",
+            "status": "passed",
+            "title": "retries wrapped 40P01, then succeeds",
+            "duration": 10.612039999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention does not retry a non-lock error and logs the underlying cause",
+            "status": "passed",
+            "title": "does not retry a non-lock error and logs the underlying cause",
+            "duration": 2.796820999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention exhausts retries and propagates the original error",
+            "status": "passed",
+            "title": "exhausts retries and propagates the original error",
+            "duration": 4.320324000000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention shares the retry budget across blocks but always gives a first attempt the full wait",
+            "status": "passed",
+            "title": "shares the retry budget across blocks but always gives a first attempt the full wait",
+            "duration": 4.892648000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention keeps the stack for non-database fatal errors and names the failing block",
+            "status": "passed",
+            "title": "keeps the stack for non-database fatal errors and names the failing block",
+            "duration": 2.1813200000001416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "migration lock contention"
+            ],
+            "fullName": "migration lock contention executes on the reserved session and passes the original pool to concurrent blocks",
+            "status": "passed",
+            "title": "executes on the reserved session and passes the original pool to concurrent blocks",
+            "duration": 3.1507709999998497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "charges successful retries against the shared contention budget",
+            "status": "passed",
+            "title": "charges successful retries against the shared contention budget",
+            "duration": 11.03083700000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "closes the runner pool on reset failure and preserves original 42P01",
+            "status": "passed",
+            "title": "closes the runner pool on reset failure and preserves original 42P01",
+            "duration": 4.048614999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "closes the runner pool on reset failure and preserves original 55P03",
+            "status": "passed",
+            "title": "closes the runner pool on reset failure and preserves original 55P03",
+            "duration": 2.7952609999999822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797839315979,
+        "endTime": 1797839316120.7952,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/startup-migrations-lock.test.ts"
+      }
+    ]
+  }
+}

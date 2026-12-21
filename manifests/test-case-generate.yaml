@@ -24,47 +24,51 @@ output_schema:
   type: object
   example:
     test_cases:
-      - name: Empty function call
-        input: {}
+      - name: Adds two positive numbers
+        input:
+          a: 2
+          b: 3
         category: happy_path
-        description: Tests calling test() with no arguments
-        expected_output: null
-      - name: Null input
-        input: null
-        category: edge_case
-        description: Tests behavior when null is passed
-        expected_output: null
-      - name: Undefined input
-        input: undefined
-        category: edge_case
-        description: Tests behavior when undefined is passed
-        expected_output: null
-      - name: Empty string input
-        input: ""
+        description: Returns the sum of two positive integers
+        expected_output: 5
+      - name: Adds a negative number
+        input:
+          a: -4
+          b: 1
+        category: happy_path
+        description: Handles negative operands
+        expected_output: -3
+      - name: Zero is the identity
+        input:
+          a: 0
+          b: 7
         category: boundary
-        description: Tests behavior with empty string
-        expected_output: null
-      - name: Empty array input
-        input: []
+        description: Adding zero returns the other operand
+        expected_output: 7
+      - name: Very large integers
+        input:
+          a: 9007199254740991
+          b: 1
         category: boundary
-        description: Tests behavior with empty array
-        expected_output: null
-      - name: Empty object input
-        input: {}
-        category: boundary
-        description: Tests behavior with empty object
-        expected_output: null
-      - name: Invalid parameter type
-        input: invalid_type
+        description: Documents the safe-integer limit
+        expected_output: 9007199254740992
+      - name: Missing second argument
+        input:
+          a: 1
         category: error_case
-        description: Tests behavior with unexpected parameter type
+        description: Rejects a call without both operands
         expected_output: null
-    total_cases: 7
+      - name: Non-numeric input
+        input:
+          a: '1'
+          b: 2
+        category: edge_case
+        description: Rejects or coerces strings consistently
+        expected_output: null
+    total_cases: 6
     coverage_notes: >-
-      Limited coverage due to insufficient function signature information. The function name 'test' is generic with no
-      parameters defined. Test cases cover basic null/undefined handling, boundary conditions with empty values, and
-      type validation. Actual coverage would improve with concrete parameter types and return type specification.
-      Consider providing the full function implementation for comprehensive testing.
+      Covers normal use, zero and sign handling, the integer precision limit and two invalid-input cases. Add cases for
+      floating-point rounding if the function accepts decimals.
     language_detected: JavaScript/TypeScript
   properties:
     test_cases:
