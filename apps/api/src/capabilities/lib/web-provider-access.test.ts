@@ -209,19 +209,19 @@ describe("a site block is a refusal to every health consumer", () => {
     expect(isUserInputError(err.message), "would open the circuit breaker").toBe(true);
     expect(categorizeError(err), "would count on the trust surfaces").toBe("capability_refusal");
     const cls = classifyTransactionFailure(err.message);
-    expect(cls).toBe("tos_policy");
+    expect(cls).toBe("target_blocked");
     expect(countsAgainstCapability(cls), "would count against the quality floor").toBe(false);
   });
 
   it("still recognised when an executor wraps the message in its own sentence", () => {
     const wrapped = `Could not fetch site.test: Site refused automated access: site.test refuses automated access (HTTP 403). Strale stops at a site's block and does not retry it through another route, so retrying the same URL will not succeed.`;
     expect(isCapabilityRefusal(wrapped)).toBe(true);
-    expect(classifyTransactionFailure(wrapped)).toBe("tos_policy");
+    expect(classifyTransactionFailure(wrapped)).toBe("target_blocked");
   });
 
   it("NEGATIVE CONTROL: a genuine upstream failure still counts", () => {
     const cls = classifyTransactionFailure("The target site (site.test) returned a server error (HTTP 503).");
-    expect(cls).not.toBe("tos_policy");
+    expect(cls).not.toBe("target_blocked");
   });
 });
 
@@ -257,7 +257,7 @@ describe("a non-block 4xx is terminal but stays an ordinary failure", () => {
     pageResponse = () => html("bad", 400);
     const err = (await fetchPage(PAGE).catch((e: unknown) => e)) as Error;
     expect(err).not.toBeInstanceOf(SiteAccessRefusedError);
-    expect(classifyTransactionFailure(err.message)).not.toBe("tos_policy");
+    expect(classifyTransactionFailure(err.message)).not.toBe("target_blocked");
   });
 });
 

@@ -91,14 +91,12 @@ export function noteUnknownCost(reason: string): void {
   const cost = scope.getStore();
   if (cost && !cost.unknowns.includes(reason)) cost.unknowns.push(reason);
 }
-export function recordLlmUsage(model: string, usage?: Record<string, unknown>): void {
-  const cost = scope.getStore();
-  if (!cost) return;
-  const expectation = llmScope.getStore();
-  if (expectation && !expectation.recorded) {
-    expectation.recorded = true;
-    cost.llm_unmetered_scopes--;
-  }
+/**
+ * Estimated USD cost of one Messages response from its usage block, or null
+ * when the model has no price entry or the usage is incomplete. Shared by the
+ * per-call cost record and the daily AI spend breaker (ai-spend-breaker.ts).
+ */
+export function llmUsageDollars(model: string, usage?: Record<string, unknown>): number | null {
   const role = Object.keys(MODELS).find((key) => MODELS[key as keyof typeof MODELS].id === model) as keyof typeof MODELS | undefined;
   const price = role ? MODEL_PRICES[role] : undefined;
   let dollars: number | null = null;
@@ -113,6 +111,17 @@ export function recordLlmUsage(model: string, usage?: Record<string, unknown>): 
     dollars = (input * rates.input + output * rates.output + (cache - hour) * rates.cache_write_5m + hour * rates.cache_write_1h + read * rates.cache_read) / 1_000_000;
     if (!Number.isFinite(dollars) || dollars < 0) dollars = null;
   }
+  return dollars;
+}
+export function recordLlmUsage(model: string, usage?: Record<string, unknown>): void {
+  const cost = scope.getStore();
+  if (!cost) return;
+  const expectation = llmScope.getStore();
+  if (expectation && !expectation.recorded) {
+    expectation.recorded = true;
+    cost.llm_unmetered_scopes--;
+  }
+  const dollars = llmUsageDollars(model, usage);
   if (dollars === null) noteUnknownCost("llm_price_or_usage_unavailable");
   cost.llm.push({ provider: "anthropic", model, usage: usage ?? {}, native_currency: "USD", native_cost: dollars ?? undefined,
     cost_cents: dollars === null ? null : dollars * 100 / cost.usd_per_eur });

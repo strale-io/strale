@@ -1,0 +1,2720 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "17569216b238276e9348d1b173dc75325e226476"
+  },
+  "at": "2026-12-21T08:28:36.635Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/282729427132/scratchpad/b.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 219,
+    "numPassedTests": 219,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797841714318,
+    "success": true
+  },
+  "topic": "ai-tools-hardening-review-fixes",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 219,
+    "numPassedTests": 219,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797841714318,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening accepts a well-formed answer, counts checks from the input and keeps only real sources",
+            "status": "passed",
+            "title": "accepts a well-formed answer, counts checks from the input and keeps only real sources",
+            "duration": 9.634227999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back to the deterministic assessment when a flag cites a check that is not in the input",
+            "status": "passed",
+            "title": "falls back to the deterministic assessment when a flag cites a check that is not in the input",
+            "duration": 2.0044339999999465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back when a flag has no source_check",
+            "status": "passed",
+            "title": "falls back when a flag has no source_check",
+            "duration": 1.6742830000000595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on an unknown risk level",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on an unknown risk level",
+            "duration": 1.1465590000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on a score above 100",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on a score above 100",
+            "duration": 0.9703669999998965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on a missing summary",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on a missing summary",
+            "duration": 0.9348489999999856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on flags that are not a list",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on flags that are not a list",
+            "duration": 0.6421510000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening falls back (and never invents a default level) on passed_checks that are not strings",
+            "status": "passed",
+            "title": "falls back (and never invents a default level) on passed_checks that are not strings",
+            "duration": 0.6593439999999191,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening refuses an oversized check_results before calling the model, as a caller-input refusal",
+            "status": "passed",
+            "title": "refuses an oversized check_results before calling the model, as a caller-input refusal",
+            "duration": 1.1857340000001386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening lets a typed refusal from the model call through instead of a billed fallback",
+            "status": "passed",
+            "title": "lets a typed refusal from the model call through instead of a billed fallback",
+            "duration": 1.2961700000000747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "risk-narrative-generate hardening"
+            ],
+            "fullName": "risk-narrative-generate hardening sends the check results inside a fenced data block",
+            "status": "passed",
+            "title": "sends the check results inside a fenced data block",
+            "duration": 0.9099530000000868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841715529,
+        "endTime": 1797841715550.91,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/risk-narrative-generate.hardening.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data deleted is not a passed company check",
+            "status": "passed",
+            "title": "norwegian-company-data deleted is not a passed company check",
+            "duration": 7.928236999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data bankrupt is not a passed company check",
+            "status": "passed",
+            "title": "norwegian-company-data bankrupt is not a passed company check",
+            "duration": 1.2309439999999086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data compulsory_dissolution is not a passed company check",
+            "status": "passed",
+            "title": "norwegian-company-data compulsory_dissolution is not a passed company check",
+            "duration": 0.9087079999999332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data dissolving is not a passed company check",
+            "status": "passed",
+            "title": "norwegian-company-data dissolving is not a passed company check",
+            "duration": 0.9514639999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives polish-company-data deregistered is not a passed company check",
+            "status": "passed",
+            "title": "polish-company-data deregistered is not a passed company check",
+            "duration": 1.0133109999999306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives cz-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "cz-company-data dissolved is not a passed company check",
+            "duration": 0.7386610000000928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives cz-company-data insolvency is not a passed company check",
+            "status": "passed",
+            "title": "cz-company-data insolvency is not a passed company check",
+            "duration": 0.691993999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives cz-company-data liquidation is not a passed company check",
+            "status": "passed",
+            "title": "cz-company-data liquidation is not a passed company check",
+            "duration": 0.617964000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "finnish-company-data inactive is not a passed company check",
+            "duration": 0.8845949999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data bankrupt is not a passed company check",
+            "status": "passed",
+            "title": "finnish-company-data bankrupt is not a passed company check",
+            "duration": 0.49824999999987085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data liquidation is not a passed company check",
+            "status": "passed",
+            "title": "finnish-company-data liquidation is not a passed company check",
+            "duration": 0.6257040000000416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data restructuring is not a passed company check",
+            "status": "passed",
+            "title": "finnish-company-data restructuring is not a passed company check",
+            "duration": 0.49935600000003433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "greek-company-data inactive is not a passed company check",
+            "duration": 0.44318599999996877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data bankrupt is not a passed company check",
+            "status": "passed",
+            "title": "greek-company-data bankrupt is not a passed company check",
+            "duration": 0.30487600000014936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data liquidation is not a passed company check",
+            "status": "passed",
+            "title": "greek-company-data liquidation is not a passed company check",
+            "duration": 0.34268500000007407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "greek-company-data dissolved is not a passed company check",
+            "duration": 0.49970799999982773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives danish-company-data ceased is not a passed company check",
+            "status": "passed",
+            "title": "danish-company-data ceased is not a passed company check",
+            "duration": 0.44260400000007394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives french-company-data closed is not a passed company check",
+            "status": "passed",
+            "title": "french-company-data closed is not a passed company check",
+            "duration": 0.4490809999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives german-company-data terminated is not a passed company check",
+            "status": "passed",
+            "title": "german-company-data terminated is not a passed company check",
+            "duration": 0.6981180000000222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives swedish-company-data deregistered is not a passed company check",
+            "status": "passed",
+            "title": "swedish-company-data deregistered is not a passed company check",
+            "duration": 0.6115219999999226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data dissolved is not a passed company check",
+            "duration": 0.5276989999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data in_liquidation is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data in_liquidation is not a passed company check",
+            "duration": 0.3313949999999295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data receivership is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data receivership is not a passed company check",
+            "duration": 0.36300899999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data closed is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data closed is not a passed company check",
+            "duration": 0.500772999999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data voluntary_arrangement is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data voluntary_arrangement is not a passed company check",
+            "duration": 0.359279000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data insolvency is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data insolvency is not a passed company check",
+            "duration": 0.48435700000004545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uk-company-data administration is not a passed company check",
+            "status": "passed",
+            "title": "uk-company-data administration is not a passed company check",
+            "duration": 0.3994870000001356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives estonian-company-data in_liquidation is not a passed company check",
+            "status": "passed",
+            "title": "estonian-company-data in_liquidation is not a passed company check",
+            "duration": 0.5032119999998486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives estonian-company-data deleted is not a passed company check",
+            "status": "passed",
+            "title": "estonian-company-data deleted is not a passed company check",
+            "duration": 0.4791569999999865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives estonian-company-data in_bankruptcy is not a passed company check",
+            "status": "passed",
+            "title": "estonian-company-data in_bankruptcy is not a passed company check",
+            "duration": 0.4591729999999643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives lithuanian-company-data Išregistruotas is not a passed company check",
+            "status": "passed",
+            "title": "lithuanian-company-data Išregistruotas is not a passed company check",
+            "duration": 0.7031190000000151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Dissolved is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Dissolved is not a passed company check",
+            "duration": 0.5413300000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Dissolved-20 years is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Dissolved-20 years is not a passed company check",
+            "duration": 0.4019510000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Dissolved PostMerger is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Dissolved PostMerger is not a passed company check",
+            "duration": 0.47389399999997295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Dissolved by Divis is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Dissolved by Divis is not a passed company check",
+            "duration": 0.45461500000010346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Struck Off is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Struck Off is not a passed company check",
+            "duration": 0.5908480000000509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Liquidation is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Liquidation is not a passed company check",
+            "duration": 0.35255499999993845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Liquidation(Receivership) is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Liquidation(Receivership) is not a passed company check",
+            "duration": 0.47416999999995824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Liquidation stayed is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Liquidation stayed is not a passed company check",
+            "duration": 0.48298700000009376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Liquidation (UK) is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Liquidation (UK) is not a passed company check",
+            "duration": 0.4924399999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Strike Off Listed is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Strike Off Listed is not a passed company check",
+            "duration": 0.44447700000000623,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Ceased is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Ceased is not a passed company check",
+            "duration": 0.3906200000001263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Ceased IRL is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Ceased IRL is not a passed company check",
+            "duration": 0.4020299999999679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Administration is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Administration is not a passed company check",
+            "duration": 0.37830299999995987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Administration (UK) is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Administration (UK) is not a passed company check",
+            "duration": 0.4830340000000888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Examinership is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Examinership is not a passed company check",
+            "duration": 0.3471469999999499,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Deleted CB Merger is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Deleted CB Merger is not a passed company check",
+            "duration": 0.4935219999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Deleted per SE merge is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Deleted per SE merge is not a passed company check",
+            "duration": 0.39024700000004486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Deleted as per SE Tr is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Deleted as per SE Tr is not a passed company check",
+            "duration": 0.4866349999999784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Deleted CB Conversion is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Deleted CB Conversion is not a passed company check",
+            "duration": 0.4158270000000357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data De-Registered ICAV is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data De-Registered ICAV is not a passed company check",
+            "duration": 0.5070550000000367,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data De-Registered Investment Company is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data De-Registered Investment Company is not a passed company check",
+            "duration": 0.41793699999993805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data InActive is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data InActive is not a passed company check",
+            "duration": 0.3519619999999577,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information) is not a passed company check",
+            "status": "passed",
+            "title": "irish-company-data Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information) is not a passed company check",
+            "duration": 0.5667620000001534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives brazilian-company-data BAIXADA is not a passed company check",
+            "status": "passed",
+            "title": "brazilian-company-data BAIXADA is not a passed company check",
+            "duration": 0.5122619999999642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives brazilian-company-data INAPTA is not a passed company check",
+            "status": "passed",
+            "title": "brazilian-company-data INAPTA is not a passed company check",
+            "duration": 0.49162599999999657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives brazilian-company-data SUSPENSA is not a passed company check",
+            "status": "passed",
+            "title": "brazilian-company-data SUSPENSA is not a passed company check",
+            "duration": 0.3319619999999759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives brazilian-company-data NULA is not a passed company check",
+            "status": "passed",
+            "title": "brazilian-company-data NULA is not a passed company check",
+            "duration": 0.5197229999998854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives au-company-data Cancelled is not a passed company check",
+            "status": "passed",
+            "title": "au-company-data Cancelled is not a passed company check",
+            "duration": 0.41119700000012926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives singapore-company-data Deregistered is not a passed company check",
+            "status": "passed",
+            "title": "singapore-company-data Deregistered is not a passed company check",
+            "duration": 0.4473170000001119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives swiss-company-data CANCELLED is not a passed company check",
+            "status": "passed",
+            "title": "swiss-company-data CANCELLED is not a passed company check",
+            "duration": 0.36780399999997826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives swiss-company-data BEING_CANCELLED is not a passed company check",
+            "status": "passed",
+            "title": "swiss-company-data BEING_CANCELLED is not a passed company check",
+            "duration": 0.41272700000013174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data Dissolved is not a passed company check",
+            "status": "passed",
+            "title": "canadian-company-data Dissolved is not a passed company check",
+            "duration": 0.41795600000000377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data Inactive - Amalgamated is not a passed company check",
+            "status": "passed",
+            "title": "canadian-company-data Inactive - Amalgamated is not a passed company check",
+            "duration": 0.48117900000011105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data Inactive - Discontinued is not a passed company check",
+            "status": "passed",
+            "title": "canadian-company-data Inactive - Discontinued is not a passed company check",
+            "duration": 0.46060300000021925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives latvian-company-data Likvidēts is not a passed company check",
+            "status": "passed",
+            "title": "latvian-company-data Likvidēts is not a passed company check",
+            "duration": 0.5015869999999722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives latvian-company-data Slēgts is not a passed company check",
+            "status": "passed",
+            "title": "latvian-company-data Slēgts is not a passed company check",
+            "duration": 0.5803690000000188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives croatian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "croatian-company-data inactive is not a passed company check",
+            "duration": 0.4231959999999617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives slovak-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "slovak-company-data inactive is not a passed company check",
+            "duration": 0.9617339999999786,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives austrian-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "austrian-company-data dissolved is not a passed company check",
+            "duration": 0.5681340000001001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives spanish-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "spanish-company-data inactive is not a passed company check",
+            "duration": 0.3951990000000478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives belgian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "belgian-company-data inactive is not a passed company check",
+            "duration": 0.4481180000000222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives bulgarian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "bulgarian-company-data inactive is not a passed company check",
+            "duration": 0.45143999999982043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives cypriot-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "cypriot-company-data inactive is not a passed company check",
+            "duration": 0.5106439999999566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives dutch-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "dutch-company-data inactive is not a passed company check",
+            "duration": 0.3494630000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives hungarian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "hungarian-company-data inactive is not a passed company check",
+            "duration": 0.6246000000001004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives italian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "italian-company-data inactive is not a passed company check",
+            "duration": 0.47353899999984606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives luxembourgish-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "luxembourgish-company-data inactive is not a passed company check",
+            "duration": 0.600112000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives maltese-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "maltese-company-data inactive is not a passed company check",
+            "duration": 0.35776700000019446,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives portuguese-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "portuguese-company-data inactive is not a passed company check",
+            "duration": 0.4630459999998493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives romanian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "romanian-company-data inactive is not a passed company check",
+            "duration": 0.31553200000007564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives australian-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "australian-company-data inactive is not a passed company check",
+            "duration": 0.4297080000001188,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives australian-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "australian-company-data dissolved is not a passed company check",
+            "duration": 0.35798899999986133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives japanese-company-data inactive is not a passed company check",
+            "status": "passed",
+            "title": "japanese-company-data inactive is not a passed company check",
+            "duration": 0.3600250000001779,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives japanese-company-data dissolved is not a passed company check",
+            "status": "passed",
+            "title": "japanese-company-data dissolved is not a passed company check",
+            "duration": 0.41286200000013196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives japanese-company-data closed is not a passed company check",
+            "status": "passed",
+            "title": "japanese-company-data closed is not a passed company check",
+            "duration": 0.36304900000004636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data recorded/synthetic source no-deleted reaches the narrative through its executor",
+            "status": "passed",
+            "title": "norwegian-company-data recorded/synthetic source no-deleted reaches the narrative through its executor",
+            "duration": 6.035816000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives polish-company-data recorded/synthetic source pl-deleted reaches the narrative through its executor",
+            "status": "passed",
+            "title": "polish-company-data recorded/synthetic source pl-deleted reaches the narrative through its executor",
+            "duration": 2.16838000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives cz-company-data recorded/synthetic source cz-liquidation reaches the narrative through its executor",
+            "status": "passed",
+            "title": "cz-company-data recorded/synthetic source cz-liquidation reaches the narrative through its executor",
+            "duration": 2.4247760000000653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data recorded/synthetic source fi-distress reaches the narrative through its executor",
+            "status": "passed",
+            "title": "finnish-company-data recorded/synthetic source fi-distress reaches the narrative through its executor",
+            "duration": 1.6776680000000397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data recorded/synthetic source gr-distress reaches the narrative through its executor",
+            "status": "passed",
+            "title": "greek-company-data recorded/synthetic source gr-distress reaches the narrative through its executor",
+            "duration": 2.3760540000000674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives singapore-company-data recorded/synthetic source sg-dead reaches the narrative through its executor",
+            "status": "passed",
+            "title": "singapore-company-data recorded/synthetic source sg-dead reaches the narrative through its executor",
+            "duration": 1.8070769999999357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives irish-company-data recorded/synthetic source ie-dead reaches the narrative through its executor",
+            "status": "passed",
+            "title": "irish-company-data recorded/synthetic source ie-dead reaches the narrative through its executor",
+            "duration": 2.1977180000001226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives brazilian-company-data recorded/synthetic source br-dead reaches the narrative through its executor",
+            "status": "passed",
+            "title": "brazilian-company-data recorded/synthetic source br-dead reaches the narrative through its executor",
+            "duration": 1.3604729999999563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives au-company-data recorded/synthetic source au-dead reaches the narrative through its executor",
+            "status": "passed",
+            "title": "au-company-data recorded/synthetic source au-dead reaches the narrative through its executor",
+            "duration": 3.537712000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data recorded/synthetic source ca-dissolved reaches the narrative through its executor",
+            "status": "passed",
+            "title": "canadian-company-data recorded/synthetic source ca-dissolved reaches the narrative through its executor",
+            "duration": 11.135730000000194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data recorded/synthetic source ca-amalgamated reaches the narrative through its executor",
+            "status": "passed",
+            "title": "canadian-company-data recorded/synthetic source ca-amalgamated reaches the narrative through its executor",
+            "duration": 0.9296319999998559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives canadian-company-data recorded/synthetic source ca-discontinued reaches the narrative through its executor",
+            "status": "passed",
+            "title": "canadian-company-data recorded/synthetic source ca-discontinued reaches the narrative through its executor",
+            "duration": 0.8106370000000425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives Zefix documented CANCELLED reaches narrative through the production provider parser",
+            "status": "passed",
+            "title": "Zefix documented CANCELLED reaches narrative through the production provider parser",
+            "duration": 0.5495200000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives Zefix documented BEING_CANCELLED reaches narrative through the production provider parser",
+            "status": "passed",
+            "title": "Zefix documented BEING_CANCELLED reaches narrative through the production provider parser",
+            "duration": 0.2021420000000944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for CANCELLED",
+            "status": "passed",
+            "title": "renders the mapped phrase for CANCELLED",
+            "duration": 0.42471900000009555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for BEING_CANCELLED",
+            "status": "passed",
+            "title": "renders the mapped phrase for BEING_CANCELLED",
+            "duration": 0.12317800000005263,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for insolvency",
+            "status": "passed",
+            "title": "renders the mapped phrase for insolvency",
+            "duration": 0.2488700000001245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for liquidation",
+            "status": "passed",
+            "title": "renders the mapped phrase for liquidation",
+            "duration": 0.14625200000000405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for administration",
+            "status": "passed",
+            "title": "renders the mapped phrase for administration",
+            "duration": 0.18796199999997043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for examinership",
+            "status": "passed",
+            "title": "renders the mapped phrase for examinership",
+            "duration": 0.2844140000001971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for receivership",
+            "status": "passed",
+            "title": "renders the mapped phrase for receivership",
+            "duration": 0.13743399999998474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for restructuring",
+            "status": "passed",
+            "title": "renders the mapped phrase for restructuring",
+            "duration": 0.13691399999993337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Liquidation stayed",
+            "status": "passed",
+            "title": "renders the mapped phrase for Liquidation stayed",
+            "duration": 0.24097099999994498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Inactive - Amalgamated",
+            "status": "passed",
+            "title": "renders the mapped phrase for Inactive - Amalgamated",
+            "duration": 0.13640699999996286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Inactive - Discontinued",
+            "status": "passed",
+            "title": "renders the mapped phrase for Inactive - Discontinued",
+            "duration": 0.08756599999992432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for BAIXADA",
+            "status": "passed",
+            "title": "renders the mapped phrase for BAIXADA",
+            "duration": 0.12879500000008193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for INAPTA",
+            "status": "passed",
+            "title": "renders the mapped phrase for INAPTA",
+            "duration": 0.11770199999978104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for SUSPENSA",
+            "status": "passed",
+            "title": "renders the mapped phrase for SUSPENSA",
+            "duration": 0.09115399999996043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for NULA",
+            "status": "passed",
+            "title": "renders the mapped phrase for NULA",
+            "duration": 0.07831900000019232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Išregistruotas",
+            "status": "passed",
+            "title": "renders the mapped phrase for Išregistruotas",
+            "duration": 0.2557039999999233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Likvidēts",
+            "status": "passed",
+            "title": "renders the mapped phrase for Likvidēts",
+            "duration": 0.20193799999992734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Slēgts",
+            "status": "passed",
+            "title": "renders the mapped phrase for Slēgts",
+            "duration": 0.10030699999992976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for compulsory_dissolution",
+            "status": "passed",
+            "title": "renders the mapped phrase for compulsory_dissolution",
+            "duration": 0.1233519999998407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for dissolving",
+            "status": "passed",
+            "title": "renders the mapped phrase for dissolving",
+            "duration": 0.08133100000009108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for in_liquidation",
+            "status": "passed",
+            "title": "renders the mapped phrase for in_liquidation",
+            "duration": 0.07664299999987634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for in_bankruptcy",
+            "status": "passed",
+            "title": "renders the mapped phrase for in_bankruptcy",
+            "duration": 0.07132200000000921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for voluntary_arrangement",
+            "status": "passed",
+            "title": "renders the mapped phrase for voluntary_arrangement",
+            "duration": 0.08601900000007845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Strike Off Listed",
+            "status": "passed",
+            "title": "renders the mapped phrase for Strike Off Listed",
+            "duration": 0.08558000000016364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Liquidation(Receivership)",
+            "status": "passed",
+            "title": "renders the mapped phrase for Liquidation(Receivership)",
+            "duration": 0.11366600000019389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Liquidation (UK)",
+            "status": "passed",
+            "title": "renders the mapped phrase for Liquidation (UK)",
+            "duration": 0.0893989999999576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Administration (UK)",
+            "status": "passed",
+            "title": "renders the mapped phrase for Administration (UK)",
+            "duration": 0.07075200000008408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Deleted CB Merger",
+            "status": "passed",
+            "title": "renders the mapped phrase for Deleted CB Merger",
+            "duration": 0.14197300000000723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Deleted per SE merge",
+            "status": "passed",
+            "title": "renders the mapped phrase for Deleted per SE merge",
+            "duration": 0.0875469999998586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Deleted as per SE Tr",
+            "status": "passed",
+            "title": "renders the mapped phrase for Deleted as per SE Tr",
+            "duration": 0.07354600000007849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Deleted CB Conversion",
+            "status": "passed",
+            "title": "renders the mapped phrase for Deleted CB Conversion",
+            "duration": 0.07096999999998843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Dissolved by Divis",
+            "status": "passed",
+            "title": "renders the mapped phrase for Dissolved by Divis",
+            "duration": 0.06373699999994642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Dissolved PostMerger",
+            "status": "passed",
+            "title": "renders the mapped phrase for Dissolved PostMerger",
+            "duration": 0.06224900000006528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Dissolved-20 years",
+            "status": "passed",
+            "title": "renders the mapped phrase for Dissolved-20 years",
+            "duration": 0.06105000000002292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for Ceased IRL",
+            "status": "passed",
+            "title": "renders the mapped phrase for Ceased IRL",
+            "duration": 0.06626500000015767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for De-Registered ICAV",
+            "status": "passed",
+            "title": "renders the mapped phrase for De-Registered ICAV",
+            "duration": 0.06767700000000332,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives renders the mapped phrase for De-Registered Investment Company",
+            "status": "passed",
+            "title": "renders the mapped phrase for De-Registered Investment Company",
+            "duration": 0.10919699999999466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives covers every company-data executor with a fixture and a sourced living status (or absent status)",
+            "status": "passed",
+            "title": "covers every company-data executor with a fixture and a sourced living status (or absent status)",
+            "duration": 1.7163649999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'au-company-data' living fixture status 'Active' retains both narrative routes",
+            "status": "passed",
+            "title": "'au-company-data' living fixture status 'Active' retains both narrative routes",
+            "duration": 8.585977999999841,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'australian-company-data' living fixture status 'unknown' retains both narrative routes",
+            "status": "passed",
+            "title": "'australian-company-data' living fixture status 'unknown' retains both narrative routes",
+            "duration": 1.5913020000000415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'austrian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'austrian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 3.1835660000001553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'belgian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'belgian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 1.2264410000000225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'brazilian-company-data' living fixture status 'ATIVA' retains both narrative routes",
+            "status": "passed",
+            "title": "'brazilian-company-data' living fixture status 'ATIVA' retains both narrative routes",
+            "duration": 0.8649149999998826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'bulgarian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'bulgarian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.7037579999998798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'canadian-company-data' living fixture status 'Active' retains both narrative routes",
+            "status": "passed",
+            "title": "'canadian-company-data' living fixture status 'Active' retains both narrative routes",
+            "duration": 0.6559999999999491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'croatian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'croatian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.792459000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'cypriot-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'cypriot-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 1.1682490000000598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'cz-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'cz-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.7693930000000364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'danish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'danish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.7401909999998679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'dutch-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'dutch-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5307870000001458,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'estonian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'estonian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5748009999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'finnish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'finnish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.4881529999997838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'french-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'french-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.56856700000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'german-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'german-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.46348299999999654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'greek-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'greek-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.739460999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'hungarian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'hungarian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.6843499999999949,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'irish-company-data' living fixture status 'Normal' retains both narrative routes",
+            "status": "passed",
+            "title": "'irish-company-data' living fixture status 'Normal' retains both narrative routes",
+            "duration": 0.5494429999998829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'italian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'italian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5540270000001328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'japanese-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'japanese-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.595258000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'latvian-company-data' living fixture status 'Reģistrēts' retains both narrative routes",
+            "status": "passed",
+            "title": "'latvian-company-data' living fixture status 'Reģistrēts' retains both narrative routes",
+            "duration": 0.6570239999998648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'lithuanian-company-data' living fixture status 'Teisinis statusas neįregistruotas' retains both narrative routes",
+            "status": "passed",
+            "title": "'lithuanian-company-data' living fixture status 'Teisinis statusas neįregistruotas' retains both narrative routes",
+            "duration": 0.6299810000000434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'luxembourgish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'luxembourgish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5706419999999071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'maltese-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'maltese-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5421420000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'norwegian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'norwegian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5460029999999279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'polish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'polish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 2.0575240000000576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'portuguese-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'portuguese-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5400430000001961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'romanian-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'romanian-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5815440000001217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'singapore-company-data' living fixture status 'Registered' retains both narrative routes",
+            "status": "passed",
+            "title": "'singapore-company-data' living fixture status 'Registered' retains both narrative routes",
+            "duration": 0.6562179999998534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'slovak-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'slovak-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.46759099999985665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'slovenian-company-data' living fixture status undefined retains both narrative routes",
+            "status": "passed",
+            "title": "'slovenian-company-data' living fixture status undefined retains both narrative routes",
+            "duration": 0.7339549999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'spanish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'spanish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.6140640000000985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'swedish-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'swedish-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.5951709999999366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'swiss-company-data' living fixture status 'ACTIVE' retains both narrative routes",
+            "status": "passed",
+            "title": "'swiss-company-data' living fixture status 'ACTIVE' retains both narrative routes",
+            "duration": 0.7514390000001185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'uk-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'uk-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.49038000000018656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives 'us-company-data' living fixture status 'active' retains both narrative routes",
+            "status": "passed",
+            "title": "'us-company-data' living fixture status 'active' retains both narrative routes",
+            "duration": 0.6091939999998885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives greek-company-data unfamiliar/non-distress unrecognised registry description does not trigger registry review",
+            "status": "passed",
+            "title": "greek-company-data unfamiliar/non-distress unrecognised registry description does not trigger registry review",
+            "duration": 0.35994000000005144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data unfamiliar/non-distress pending does not trigger registry review",
+            "status": "passed",
+            "title": "finnish-company-data unfamiliar/non-distress pending does not trigger registry review",
+            "duration": 0.2764839999999822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives finnish-company-data unfamiliar/non-distress unknown does not trigger registry review",
+            "status": "passed",
+            "title": "finnish-company-data unfamiliar/non-distress unknown does not trigger registry review",
+            "duration": 0.1736359999999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives singapore-company-data unfamiliar/non-distress Live Company does not trigger registry review",
+            "status": "passed",
+            "title": "singapore-company-data unfamiliar/non-distress Live Company does not trigger registry review",
+            "duration": 0.14778000000001157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives singapore-company-data unfamiliar/non-distress Registered does not trigger registry review",
+            "status": "passed",
+            "title": "singapore-company-data unfamiliar/non-distress Registered does not trigger registry review",
+            "duration": 0.1156860000000961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives austrian-company-data unfamiliar/non-distress aufrecht does not trigger registry review",
+            "status": "passed",
+            "title": "austrian-company-data unfamiliar/non-distress aufrecht does not trigger registry review",
+            "duration": 0.10108100000002196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives estonian-company-data unfamiliar/non-distress R does not trigger registry review",
+            "status": "passed",
+            "title": "estonian-company-data unfamiliar/non-distress R does not trigger registry review",
+            "duration": 0.09670500000015636,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives norwegian-company-data unfamiliar/non-distress unfamiliar does not trigger registry review",
+            "status": "passed",
+            "title": "norwegian-company-data unfamiliar/non-distress unfamiliar does not trigger registry review",
+            "duration": 0.18030700000008437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives unknown-company-data unfamiliar/non-distress deleted does not trigger registry review",
+            "status": "passed",
+            "title": "unknown-company-data unfamiliar/non-distress deleted does not trigger registry review",
+            "duration": 0.25458099999991646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives dns-lookup unfamiliar/non-distress deleted does not trigger registry review",
+            "status": "passed",
+            "title": "dns-lookup unfamiliar/non-distress deleted does not trigger registry review",
+            "duration": 0.14411800000016228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives toString unfamiliar/non-distress deleted does not trigger registry review",
+            "status": "passed",
+            "title": "toString unfamiliar/non-distress deleted does not trigger registry review",
+            "duration": 0.1129070000001775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives a model safety decline falls back to the algorithmic assessment, recorded as llm_refusal",
+            "status": "passed",
+            "title": "a model safety decline falls back to the algorithmic assessment, recorded as llm_refusal",
+            "duration": 1.451340000000073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives unrecognised registry statuses still reach AI synthesis when a key is available",
+            "status": "passed",
+            "title": "unrecognised registry statuses still reach AI synthesis when a key is available",
+            "duration": 0.6917950000001838,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives Norway distress is not a passed bankruptcy check: {\"is_deleted\":true,\"has_any_distress_signal\":false,\"has_bankruptcy_filing\":false}",
+            "status": "passed",
+            "title": "Norway distress is not a passed bankruptcy check: {\"is_deleted\":true,\"has_any_distress_signal\":false,\"has_bankruptcy_filing\":false}",
+            "duration": 0.3712760000000799,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives Norway distress is not a passed bankruptcy check: {\"is_deleted\":false,\"has_any_distress_signal\":true,\"has_bankruptcy_filing\":false}",
+            "status": "passed",
+            "title": "Norway distress is not a passed bankruptcy check: {\"is_deleted\":false,\"has_any_distress_signal\":true,\"has_bankruptcy_filing\":false}",
+            "duration": 0.1834080000000995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives preserves sanctions flag severity and cites every mixed-result finding",
+            "status": "passed",
+            "title": "preserves sanctions flag severity and cites every mixed-result finding",
+            "duration": 0.40325000000007094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives uses plain language for deletion and explains a pending strike-off notice",
+            "status": "passed",
+            "title": "uses plain language for deletion and explains a pending strike-off notice",
+            "duration": 0.2645309999998062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives preserves critical input flags on the forced deterministic path",
+            "status": "passed",
+            "title": "preserves critical input flags on the forced deterministic path",
+            "duration": 0.24620200000003933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives keeps the pre-round-1 aggregate risk for a sanctions-only fallback",
+            "status": "passed",
+            "title": "keeps the pre-round-1 aggregate risk for a sanctions-only fallback",
+            "duration": 0.23234899999988556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "registry lifecycle consumers in KYB and invoice narratives"
+            ],
+            "fullName": "registry lifecycle consumers in KYB and invoice narratives active companies still pass; unrelated status values are not company lifecycle",
+            "status": "passed",
+            "title": "active companies still pass; unrelated status values are not company lifecycle",
+            "duration": 0.6284709999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841716170,
+        "endTime": 1797841716310.6284,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/capabilities/risk-narrative-generate.registry-status.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed allows a request while today's spend is under the cap",
+            "status": "passed",
+            "title": "allows a request while today's spend is under the cap",
+            "duration": 4.0242150000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "status": "passed",
+            "title": "refuses with a typed, unbilled refusal once the cap is reached, and raises a critical alert",
+            "duration": 4.258423999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the refusal is health-neutral and not filed as an upstream or internal fault",
+            "status": "passed",
+            "title": "the refusal is health-neutral and not filed as an upstream or internal fault",
+            "duration": 4.397714999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed the cap can be raised by env without a deploy; bad values fall back",
+            "status": "passed",
+            "title": "the cap can be raised by env without a deploy; bad values fall back",
+            "duration": 0.6663300000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed a new UTC day starts from zero",
+            "status": "passed",
+            "title": "a new UTC day starts from zero",
+            "duration": 1.0793110000000752,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertAiSpendAllowed"
+            ],
+            "fullName": "assertAiSpendAllowed fails open when the store is down, and still counts this process's own spend",
+            "status": "passed",
+            "title": "fails open when the store is down, and still counts this process's own spend",
+            "duration": 7.616570000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "status": "passed",
+            "title": "writes the estimated cost to the store and trips the breaker without waiting for a re-read",
+            "duration": 1.0899530000000368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend alerts at 50% and 80% once each, as warnings",
+            "status": "passed",
+            "title": "alerts at 50% and 80% once each, as warnings",
+            "duration": 12.15954099999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recordAiSpend"
+            ],
+            "fullName": "recordAiSpend ignores a missing or unknown usage block without throwing",
+            "status": "passed",
+            "title": "ignores a missing or unknown usage block without throwing",
+            "duration": 1.6633640000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) never sends a Date to the SQL bind encoder",
+            "status": "passed",
+            "title": "never sends a Date to the SQL bind encoder",
+            "duration": 11.871508999999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "default database store: bind-parameter shape (DEC-20260504-A)"
+            ],
+            "fullName": "default database store: bind-parameter shape (DEC-20260504-A) reads the cache at most once per window",
+            "status": "passed",
+            "title": "reads the cache at most once per window",
+            "duration": 0.49653699999998935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841715005,
+        "endTime": 1797841715054.4966,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/ai-spend-breaker.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Anthropic client is wrapped by the daily AI spend breaker"
+            ],
+            "fullName": "Anthropic client is wrapped by the daily AI spend breaker does not reach the SDK once the cap is reached",
+            "status": "passed",
+            "title": "does not reach the SDK once the cap is reached",
+            "duration": 4.320534000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Anthropic client is wrapped by the daily AI spend breaker"
+            ],
+            "fullName": "Anthropic client is wrapped by the daily AI spend breaker records spend after a successful response",
+            "status": "passed",
+            "title": "records spend after a successful response",
+            "duration": 5.110432999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797841715728,
+        "endTime": 1797841715738.1104,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/apps/api/src/lib/anthropic-client.breaker-wiring.test.ts"
+      }
+    ]
+  }
+}

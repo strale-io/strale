@@ -2,6 +2,7 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { createConnection } from "node:net";
 import { MAX_WHOIS_RESPONSE_BYTES, ResourceLimitError, createCappedTextSink } from "../lib/resource-limits.js";
+import { toBareHost } from "../lib/target-input.js";
 import { getRdapBase, lookupRdapDomain, type RdapDomainResult } from "../lib/rdap/domain.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED } from "./lib/whois-replies.js";
@@ -168,7 +169,12 @@ function resultFromDates(domain: string, source: "rdap" | "whois", upstream: str
 }
 
 registerCapability("domain-age-check", async (input: CapabilityInput) => {
-  const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  // First non-empty value, then scheme/credentials/path/query/port/trailing dot/www stripped:
+  // "https://www.Example.COM.:443/x" is example.com (its TLD was "com:443").
+  const domain = toBareHost(
+    [input.domain, input.task, input.url, input.host]
+      .find((v): v is string => typeof v === "string" && v.trim() !== "") ?? "",
+  );
   if (!domain) throw inputRefusal("'domain' is required.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
   const tld = domain.split(".").pop() ?? "";
