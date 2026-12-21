@@ -1,0 +1,566 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "16ad6d9d0fcb310a7eef47f7ed711a849ee0b273"
+  },
+  "at": "2026-12-21T15:10:58.179Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/integration-run.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 14,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 38,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797865847551,
+    "success": true
+  },
+  "topic": "money-paths-round2-integration",
+  "raw": {
+    "numTotalTestSuites": 14,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 38,
+    "numPassedTests": 38,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797865847551,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable recovers a settlement whose transaction row was lost to a crash",
+            "status": "passed",
+            "title": "recovers a settlement whose transaction row was lost to a crash",
+            "duration": 89.88547699999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable preserves the v1_do receipt rail on a stranded claim",
+            "status": "passed",
+            "title": "preserves the v1_do receipt rail on a stranded claim",
+            "duration": 27.339064000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable preserves the x402 receipt rail on a stranded claim",
+            "status": "passed",
+            "title": "preserves the x402 receipt rail on a stranded claim",
+            "duration": 14.82834099999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable does not recover it twice when the discharge itself was lost",
+            "status": "passed",
+            "title": "does not recover it twice when the discharge itself was lost",
+            "duration": 21.194696999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable takes an unresolvable intent OUT of the sweep",
+            "status": "passed",
+            "title": "takes an unresolvable intent OUT of the sweep",
+            "duration": 12.802552000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable discharges an intent whose transaction row already exists",
+            "status": "passed",
+            "title": "discharges an intent whose transaction row already exists",
+            "duration": 18.734980999999834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable REFUSES to guess when the crash happened mid-facilitator",
+            "status": "passed",
+            "title": "REFUSES to guess when the crash happened mid-facilitator",
+            "duration": 13.139678000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable a settlement-id collision does not fail the request",
+            "status": "passed",
+            "title": "a settlement-id collision does not fail the request",
+            "duration": 26.04324500000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a crashed x402 settlement is recoverable"
+            ],
+            "fullName": "a crashed x402 settlement is recoverable leaves a fresh in-flight intent alone",
+            "status": "passed",
+            "title": "leaves a fresh in-flight intent alone",
+            "duration": 8.487874000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865853223,
+        "endTime": 1797865853455.4878,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/jobs/settlement-recovery.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Round 2 durable x402 claims against Postgres"
+            ],
+            "fullName": "Round 2 durable x402 claims against Postgres admits one concurrent owner, deletes rejected claims, and allows exactly two failed executions",
+            "status": "passed",
+            "title": "admits one concurrent owner, deletes rejected claims, and allows exactly two failed executions",
+            "duration": 91.96815100000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Round 2 durable x402 claims against Postgres"
+            ],
+            "fullName": "Round 2 durable x402 claims against Postgres releases stale claims, retains every intent and settlement, and fences late settlement",
+            "status": "passed",
+            "title": "releases stale claims, retains every intent and settlement, and fences late settlement",
+            "duration": 42.21012899999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865854000,
+        "endTime": 1797865854134.2102,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/lib/x402-payment-claims.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a gated solution bills identically on both rails"
+            ],
+            "fullName": "a gated solution bills identically on both rails wallet rail: the caller keeps their money",
+            "status": "passed",
+            "title": "wallet rail: the caller keeps their money",
+            "duration": 217.33211800000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a gated solution bills identically on both rails"
+            ],
+            "fullName": "a gated solution bills identically on both rails x402 rail: settlement is never reached",
+            "status": "passed",
+            "title": "x402 rail: settlement is never reached",
+            "duration": 721.4952160000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a gated solution bills identically on both rails"
+            ],
+            "fullName": "a gated solution bills identically on both rails the two rails agree — which is the whole point",
+            "status": "passed",
+            "title": "the two rails agree — which is the whole point",
+            "duration": 163.3354250000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a gated solution bills identically on both rails"
+            ],
+            "fullName": "a gated solution bills identically on both rails and both still charge when the gate does NOT trip",
+            "status": "passed",
+            "title": "and both still charge when the gate does NOT trip",
+            "duration": 107.61841100000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a capability returning an unusable output bills on neither rail"
+            ],
+            "fullName": "a capability returning an unusable output bills on neither rail the x402 capability rail does not settle",
+            "status": "passed",
+            "title": "the x402 capability rail does not settle",
+            "duration": 55.26898800000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a withheld component is unbillable on the x402 rail too"
+            ],
+            "fullName": "a withheld component is unbillable on the x402 rail too does not settle when one component was quarantined",
+            "status": "passed",
+            "title": "does not settle when one component was quarantined",
+            "duration": 95.44192800000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865851986,
+        "endTime": 1797865853363.442,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/billing-parity.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item charges every item once when all succeed, in input order",
+            "status": "passed",
+            "title": "charges every item once when all succeed, in input order",
+            "duration": 285.26270400000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item captures only the items that succeeded and releases the rest (DEC-14)",
+            "status": "passed",
+            "title": "captures only the items that succeeded and releases the rest (DEC-14)",
+            "duration": 147.35784599999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "status": "passed",
+            "title": "fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)",
+            "duration": 88.05115500000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "status": "passed",
+            "title": "refuses the whole batch when the wallet cannot fund the quote, reserving nothing",
+            "duration": 41.781566999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a quote above max_total_price_cents before reserving",
+            "status": "passed",
+            "title": "refuses a quote above max_total_price_cents before reserving",
+            "duration": 28.291293999999652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the whole batch when any item is invalid, naming it by index",
+            "status": "passed",
+            "title": "refuses the whole batch when any item is invalid, naming it by index",
+            "duration": 27.461781999999403,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts every item against the hourly spend cap",
+            "status": "passed",
+            "title": "counts every item against the hourly spend cap",
+            "duration": 30.57886800000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item holds the spend cap for items that have not started yet",
+            "status": "passed",
+            "title": "holds the spend cap for items that have not started yet",
+            "duration": 417.67703299999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item replays a batch for the same Idempotency-Key without charging again",
+            "status": "passed",
+            "title": "replays a batch for the same Idempotency-Key without charging again",
+            "duration": 115.87910999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses the same Idempotency-Key for different inputs",
+            "status": "passed",
+            "title": "refuses the same Idempotency-Key for different inputs",
+            "duration": 80.04642400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a key already spent on a single call",
+            "status": "passed",
+            "title": "refuses a key already spent on a single call",
+            "duration": 62.05367599999954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item counts the whole quote against an additional key's total limit, and debits under that key",
+            "status": "passed",
+            "title": "counts the whole quote against an additional key's total limit, and debits under that key",
+            "duration": 105.44280900000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "status": "passed",
+            "title": "releases items the time budget never reached, with no transaction row, and replays them as not_run",
+            "duration": 29.364565000000766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item answers a retry 409 request_in_progress while the first batch's holds are open",
+            "status": "passed",
+            "title": "answers a retry 409 request_in_progress while the first batch's holds are open",
+            "duration": 110.80034599999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item lets only one of two concurrent batches reserve when the wallet funds one",
+            "status": "passed",
+            "title": "lets only one of two concurrent batches reserve when the wallet funds one",
+            "duration": 81.35285500000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item refuses a single call that reuses a key already spent on a batch",
+            "status": "passed",
+            "title": "refuses a single call that reuses a key already spent on a batch",
+            "duration": 60.49967100000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do/batch — reserve once, capture per succeeded item"
+            ],
+            "fullName": "POST /v1/do/batch — reserve once, capture per succeeded item leaves holds the reconciler can release when a crash strands them",
+            "status": "passed",
+            "title": "leaves holds the reconciler can release when a crash strands them",
+            "duration": 94.63711899999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865851986,
+        "endTime": 1797865853792.6372,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.batch.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "/v1/do x402 concurrent payment hash against Postgres"
+            ],
+            "fullName": "/v1/do x402 concurrent payment hash against Postgres allows exactly one execution and settlement while the same hash is in flight",
+            "status": "passed",
+            "title": "allows exactly one execution and settlement while the same hash is in flight",
+            "duration": 88.40379199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865854292,
+        "endTime": 1797865854380.4038,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/do.x402-concurrency.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "status": "passed",
+            "title": "refuses a bundle that would take the primary key past the hourly cap, and charges nothing",
+            "duration": 132.18289899999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key treats a cap of 0 as no paid spend, not as no cap",
+            "status": "passed",
+            "title": "treats a cap of 0 as no paid spend, not as no cap",
+            "duration": 39.05013700000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "solutions honour the account hourly cap on the primary key"
+            ],
+            "fullName": "solutions honour the account hourly cap on the primary key runs the bundle when it fits under the cap",
+            "status": "passed",
+            "title": "runs the bundle when it fits under the cap",
+            "duration": 105.66913999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797865851984,
+        "endTime": 1797865852260.6692,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aedd6945dc8c6d8fd/apps/api/src/routes/solution-spend-cap.integration.test.ts"
+      }
+    ]
+  }
+}

@@ -149,6 +149,13 @@ describe("validateBatchItem", () => {
     expect(validateBatchItem(cap, "a")?.error_code).toBe("invalid_request");
     expect(validateBatchItem(cap, { capability_slug: "probe", inputs: {} })?.details?.confused_keys).toEqual(["capability_slug", "inputs"]);
   });
+
+  it("accepts an envelope-named key the tool's own schema declares (Google round-2 report 01)", () => {
+    const withTask = { slug: "probe", inputSchema: { type: "object", properties: { task: { type: "string" }, cvr: { type: "string" } }, anyOf: [{ required: ["cvr"] }, { required: ["task"] }] } };
+    expect(validateBatchItem(withTask, { task: "Novo Nordisk" })).toBeNull();
+    // An undeclared envelope key is still the confusion it always was.
+    expect(validateBatchItem(cap, { probe: "a", task: "x" })?.details?.confused_keys).toEqual(["task"]);
+  });
 });
 
 describe("computeBatchFingerprint", () => {

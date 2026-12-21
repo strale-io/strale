@@ -36,6 +36,7 @@ import {
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
+import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
 /**
@@ -524,9 +525,12 @@ export async function executeSolution(
         // (a solution advertising 14 steps audited 13 with no gap marker).
         stepResults[step.capabilitySlug] = {
           unavailable: true,
-          // Distinguished because the two mean different things for BILLING.
-          // A capability we withheld is our decision, not partial delivery.
-          ...(servable ? {} : { platform_withheld: true }),
+          // Withheld either way, for BILLING: a step we cannot run is our
+          // gap, not partial delivery. Google round-2 report 07: a servable
+          // step with no deployed executor used to omit this flag, so the
+          // bundle billed with that component missing; a step we did not
+          // deploy is as much Strale's decision as one we quarantined.
+          platform_withheld: true,
           reason: servable
             ? "capability unavailable (not deployed) — this step did not run"
             : "capability was withheld by Strale (quarantined or deactivated) — this step did not run",
@@ -571,7 +575,7 @@ export async function executeSolution(
       // used to be an unrecorded step failure into a row an armed floor reads.
       // Without this, a bug in our own plumbing counts toward delisting a
       // capability that did nothing wrong.
-      let phase: "input" | "executor" | "enrich" = "input";
+      let phase: "input" | "executor" | "deliver" | "enrich" = "input";
       try {
         // Map solution inputs to step inputs using seed-data syntax
         const stepInput: Record<string, unknown> = {};
@@ -617,6 +621,13 @@ export async function executeSolution(
         const result = await executeWithTransientRetry(executor, stepInput, {
           slug: step.capabilitySlug, capabilityType: fresh?.capabilityType,
         });
+        // Google round-2 report 07: a step that returns files cannot deliver
+        // them inside a bundle (sync path, no job to attach them to). Same
+        // guard /v1/do and x402 apply. Thrown into the catch below, which
+        // marks the step withheld rather than failed: the gap is the rail's,
+        // so the bundle is not charged for a component it dropped.
+        phase = "deliver";
+        assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
         const output = enrichCompanyOutput(
@@ -659,6 +670,17 @@ export async function executeSolution(
             phase === "executor" ? outcomeFromError(err) : outcomeFromPlatformFault(err),
         });
         stepErrors.push(`${step.capabilitySlug}: ${sliceStorable(msg, 200)}`);
+        if (err instanceof FileOutputError) {
+          stepFailures.push(stepFailure(step.capabilitySlug, err, { final: true }));
+          stepResults[step.capabilitySlug] = {
+            unavailable: true,
+            platform_withheld: true,
+            reason: "capability returned files, which a solution cannot deliver — this step's output was withheld",
+          };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: Date.now() - stepStartMs });
+          return;
+        }
         stepFailures.push(stepFailure(step.capabilitySlug, err));
         stepResults[step.capabilitySlug] = { error: sanitizeFailureReason(msg) };
         // F-B-016: on error, still mark the slot with an error marker so

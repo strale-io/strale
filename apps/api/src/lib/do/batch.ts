@@ -62,6 +62,8 @@ import {
 } from "./dispatch.js";
 import { spendCapWouldExceed } from "./idempotency.js";
 import type { CapabilityInfo } from "./types.js";
+import { envelopeKeysIn } from "./envelope-keys.js";
+import { assertNoFilesOffAsyncPath } from "../jobs/files.js";
 
 /** Most inputs one batch may carry. */
 export const BATCH_MAX_ITEMS = 100;
@@ -119,7 +121,7 @@ export function validateBatchItem(
   }
   const item = input as Record<string, unknown>;
   const schema = capability.inputSchema as { required?: string[]; properties?: Record<string, unknown>; anyOf?: unknown; oneOf?: unknown } | null;
-  const confused = Object.keys(item).filter((k) => DO_BODY_KEYS.has(k));
+  const confused = envelopeKeysIn(item, DO_BODY_KEYS, schema?.properties);
   if (confused.length > 0 && schema?.properties) {
     return apiError("invalid_request", "This item looks like a request envelope; an item holds only the tool's parameters.", {
       confused_keys: confused,
@@ -366,6 +368,10 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
     if (Date.now() >= deadline) throw new ExecutionTimeoutError(itemBudgetMs);
     assertBillableOutput(capability.slug, capResult.output);
+    // Google round-2 report 07: same guard /v1/do and x402 apply. A batch item
+    // is a sync call, so files would be dropped while the item is captured.
+    // Throwing here lands in the catch below: item failed, hold released.
+    assertNoFilesOffAsyncPath(capability.slug, capResult.files);
     const latencyMs = Date.now() - startTime;
 
     const audit = buildFullAudit({
