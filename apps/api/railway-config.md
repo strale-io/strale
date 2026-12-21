@@ -41,7 +41,7 @@ Key vars:
 
 ### Build configuration
 
-- Image: the root `Dockerfile` (multi-stage, Node 22, runs as the non-root `strale` user). There is no `apps/api/Dockerfile`. Confirm in a deploy's build log that Railway says it is using the detected Dockerfile.
+- Image: the root `Dockerfile` (multi-stage, Node 22, starts as root so the OCR step can drop its children to the `strale-ocr` user). There is no `apps/api/Dockerfile`. `railway.json` sets the builder to Dockerfile; the deploy build log must show a Dockerfile build, not Railpack.
 - Start command: `node apps/api/dist/index.js` (the Dockerfile `CMD`)
 - Health check: `GET /health/ready` (database reachable, writes nothing), 300 s window. Set by `railway.json` at the repo root, which overrides the dashboard values. `/health/deep` (writes a probe row, 6 calls per minute per IP) is for operators and the CI boot probe only.
 
