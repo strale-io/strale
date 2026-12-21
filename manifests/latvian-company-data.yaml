@@ -187,7 +187,7 @@ output_field_reliability:
   # and "lookup failed" are different KYB answers.
   legal_representatives: common
   total_legal_representatives: common
-  officers_unavailable: guaranteed
+  officers_unavailable: common
   tier_2_available: guaranteed
   tier_2_available_reason: guaranteed
   ubo_availability: guaranteed
