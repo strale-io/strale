@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 // GEMI Open Data API — Γενικό Εμπορικό Μητρώο (Greek Business Registry)
 // Operated by GEMI/UHC under the Greek Ministry of Development.
@@ -72,7 +73,7 @@ async function gemiFetch(path: string): Promise<unknown> {
   }
   const url = `${GEMI_BASE_URL}${path}`;
   const response = await fetch(url, {
-    headers: { api_key: apiKey, Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { api_key: apiKey, Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     signal: AbortSignal.timeout(15000),
   });
   if (response.status === 401) {

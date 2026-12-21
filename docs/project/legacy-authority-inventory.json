@@ -371,7 +371,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "1a5bab49205d46dccd3a51ff865a3f59a0a9aa03efba928f706a5fe419ff931d",
+      "sha256": "d5834b8a60303989a0da2afebed2c378ea5a776068cc1f83769ddfe73347682f",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -584,7 +584,6 @@
         "docs/strategy/2026-10-27-platform-and-distribution-adoption.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
-        "docs/strategy/2026-12-20-audit-founder-approvals.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",

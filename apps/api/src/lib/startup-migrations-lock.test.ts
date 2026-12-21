@@ -3,6 +3,7 @@ import { PgDialect } from "drizzle-orm/pg-core";
 import { sql, type SQL } from "drizzle-orm";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { formatStartupError } from "./startup-error.js";
+import { StartupFatalError } from "./startup-fatal.js";
 
 const state = vi.hoisted(() => ({
   held: false,
@@ -111,13 +112,25 @@ describe("startup migration session lock", () => {
     }
   });
 
-  it("times out after a bounded wait and skips all blocks", async () => {
+  it("keeps polling for the lock across the whole wait, then refuses to boot, running no block", async () => {
+    // FAIL-BEFORE: this used to RETURN a "skipped (advisory lock timeout)"
+    // result that boot ignored, so an un-migrated process went on to serve.
     state.held = true;
     const fixture = stubBlocks(async () => {});
     try {
-      const pending = runStartupMigrations();
-      await vi.advanceTimersByTimeAsync(60_000);
-      expect(await pending).toEqual([expect.objectContaining({ block: "startup-migrations-lock", outcome: "skipped (advisory lock timeout; no migrations ran)" })]);
+      const pending = runStartupMigrations({ lockWaitMs: 600_000 });
+      const outcome = pending.then(() => null, (err: unknown) => err);
+      // Still polling after the old 60 s limit: the stuck lock must not hand
+      // the restart loop a fatal exit while the retry budget has time left.
+      let settled = false;
+      void outcome.then(() => { settled = true; });
+      await vi.advanceTimersByTimeAsync(120_000);
+      expect(settled).toBe(false);
+      await vi.advanceTimersByTimeAsync(480_000);
+      const err = await outcome;
+      expect(err).toBeInstanceOf(StartupFatalError);
+      expect((err as StartupFatalError).message).toContain("Startup migrations did not run");
+      expect((err as StartupFatalError).operatorGuidance).toMatch(/pg_terminate_backend/);
       for (const block of fixture.blocks) expect(block).not.toHaveBeenCalled();
       expect(log.warn).toHaveBeenCalledWith(expect.objectContaining({ label: "startup-migrations-lock-timeout" }), "startup-migrations-lock-timeout");
       expect(state.sessions[0].release).toHaveBeenCalledOnce();

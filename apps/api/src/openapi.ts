@@ -249,6 +249,50 @@ export const openApiSpec = {
           callback_url: { type: "string" as const, format: "uri", description: "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge." },
         },
       },
+      DoAcceptedResponse: {
+        type: "object" as const,
+        required: ["result", "meta"],
+        description: "HTTP 202: the run continues in the background. Poll result.poll_url.",
+        properties: {
+          result: {
+            type: "object" as const,
+            required: ["transaction_id", "status", "capability_used", "price_cents", "wallet_balance_cents", "poll_url"],
+            properties: {
+              transaction_id: { type: "string" as const, format: "uuid" },
+              status: { type: "string" as const, enum: ["executing"] },
+              capability_used: { type: "string" as const },
+              price_cents: { type: "integer" as const },
+              wallet_balance_cents: { type: "integer" as const },
+              poll_url: { type: "string" as const, example: "/v1/transactions/{transaction_id}" },
+            },
+          },
+          meta: {
+            type: "object" as const,
+            required: ["audit"],
+            properties: {
+              callback: {
+                type: "object" as const,
+                description: "Present only when a callback URL was registered.",
+                properties: {
+                  registered: { type: "boolean" as const },
+                  signature_header: { type: "string" as const },
+                  secret_url: { type: "string" as const },
+                },
+              },
+              audit: {
+                type: "object" as const,
+                required: ["status", "shareable_url", "shareable_url_expires_at", "poll_url"],
+                properties: {
+                  status: { type: "string" as const, enum: ["pending"] },
+                  shareable_url: { type: "string" as const },
+                  shareable_url_expires_at: { type: "integer" as const, description: "Unix seconds." },
+                  poll_url: { type: "string" as const },
+                },
+              },
+            },
+          },
+        },
+      },
       DoResponse: {
         type: "object" as const,
         description: "Response from POST /v1/do. Core execution data in `result`, trust metadata in `meta`.",
@@ -409,7 +453,7 @@ export const openApiSpec = {
           // No slug list here: it drifted (it named 5 when 11 were free).
           // GET /v1/platform/facts is the canonical list.
           `Free-tier capabilities work without authentication, within ${STATIC_FACTS.free_tier_monthly_limit} calls per calendar month (UTC) per IP. The current list is \`capability_counts.free_tier_slugs\` in GET /v1/platform/facts; GET /v1/capabilities marks them \`is_free_tier: true\`.\n\n` +
-          "For long-running capabilities (>10s), the response has `status: \"pending\"` with a `transaction_id`. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
+          "For long-running capabilities (>10s), the answer is HTTP 202 with `result.status: \"executing\"`, `result.transaction_id` and `result.poll_url`; `meta.audit` carries the audit link. Poll `GET /v1/transactions/{id}` until `status` is `completed` or `failed`.\n\n" +
           "Supports `Idempotency-Key` header for safe retries.",
         security: [{ BearerAuth: [] }, {}],
         "x-ratelimit": { limit: 10, window: "1s", scope: "per API key" },
@@ -431,16 +475,7 @@ export const openApiSpec = {
             description: "Capability execution started (asynchronous). Poll GET /v1/transactions/{transaction_id} for result.",
             content: {
               "application/json": {
-                schema: {
-                  type: "object" as const,
-                  properties: {
-                    transaction_id: { type: "string" as const, format: "uuid" },
-                    status: { type: "string" as const, enum: ["pending"] },
-                    capability_used: { type: "string" as const },
-                    price_cents: { type: "integer" as const },
-                    poll_url: { type: "string" as const },
-                  },
-                },
+                schema: { $ref: "#/components/schemas/DoAcceptedResponse" },
               },
             },
           },

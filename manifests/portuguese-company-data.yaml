@@ -2,7 +2,7 @@ slug: portuguese-company-data
 name: Portuguese Company Data
 description: "Look up a Portuguese company by NIPC, returning identity, status, address, industry code and latest filing date where available."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 6
 is_free_tier: false
 avg_latency_ms: 2400

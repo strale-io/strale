@@ -8,7 +8,7 @@ export async function probe({ startedAt, commit, fetchFn = fetch, now = Date.now
   assert.match(commit, /^[0-9a-f]{40}$/);
   assert.ok(Number.isFinite(startedAt));
   // CI boot budget; slow boots warn separately in the workflow.
-  const budgetMs = 30_000;
+  const budgetMs = 20_000;
   let health;
   while (now() - startedAt < budgetMs) {
     try {

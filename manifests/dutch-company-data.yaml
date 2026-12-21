@@ -2,7 +2,7 @@ slug: dutch-company-data
 name: Dutch Company Data
 description: "Look up Dutch company identity and registration details by NL-format VAT number. KvK registration numbers are not accepted."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 16
 is_free_tier: false
 avg_latency_ms: 2200

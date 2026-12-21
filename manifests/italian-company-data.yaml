@@ -2,7 +2,7 @@ slug: italian-company-data
 name: Italian Company Data
 description: "Look up Italian company details by tax or VAT number, including financial and shareholder information where available. Directors are not included."
 category: company-data
-cost_class: paid_per_call
+cost_class: paid_prepaid
 price_cents: 12
 is_free_tier: false
 avg_latency_ms: 2000

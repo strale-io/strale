@@ -32,6 +32,7 @@
 import { CapabilityRefusalError, ROBOTS_UNAVAILABLE_DETAILS } from "./capability-refusal.js";
 import { peekTextPrefix } from "./resource-limits.js";
 import { SITE_BLOCK_MARKER } from "./tos-blocklist.js";
+import { STRALE_USER_AGENT } from "./user-agent.js";
 
 /**
  * The user agent on every route that fetches a third-party page: plain HTTP,
@@ -42,7 +43,7 @@ import { SITE_BLOCK_MARKER } from "./tos-blocklist.js";
  * while keeping sites that refuse an unprefixed UA from serving an error page
  * for a reason that has nothing to do with automation.
  */
-export const STRALE_USER_AGENT = "Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.dev)";
+export { STRALE_USER_AGENT };
 
 /** The product token robots.txt groups are matched against (RFC 9309 §2.2.1). */
 export const STRALE_ROBOTS_TOKEN = "StraleBot";

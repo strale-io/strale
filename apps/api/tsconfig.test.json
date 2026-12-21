@@ -1,0 +1,16 @@
+{
+  // Type-checking only, for the API's test files and test helpers, which
+  // tsconfig.json excludes from the build. Rolled out in slices: the whole
+  // set is listed here so an editor sees real types, but CI enforces only the
+  // slices named in scripts/check-test-typecheck.mjs, against an error-count
+  // baseline (test-typecheck-baseline.json) that can only shrink.
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "declaration": false,
+    "declarationMap": false,
+    "sourceMap": false
+  },
+  "include": ["src/**/*.test.ts", "src/test-helpers/**/*.ts"],
+  "exclude": ["node_modules", "dist"]
+}
