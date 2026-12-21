@@ -20,7 +20,7 @@ sessions, and they never edit that program's files. Retail is out of scope
 here because that program covers it.
 
 Like that program, this is research. It creates no authority, builds nothing
-and spends nothing beyond the existing weekly envelope. Its output is evidence
+and spends nothing. Its output is evidence
 in `docs/research/` and a ranked list of verticals and capabilities. Anything it
 recommends building goes to Petter first when it touches product direction,
 spend or public claims.
@@ -48,7 +48,7 @@ Sectors T1 must at least consider:
 
 - travel and hospitality booking
 - business purchasing and supplier onboarding
-- food and grocery ordering
+- restaurant and meal delivery (grocery retail stays with agentic-commerce)
 - insurance, lending and account opening
 - property sales and rentals
 - logistics, freight and parcel shipping
@@ -69,7 +69,8 @@ T1 may add any sector it finds evidence for.
 ## Scorecard (T1, and again in T2)
 
 1. **Live activity:** is there evidence that agents act or pay in this sector
-   now? Count only live use, not pilots or announcements.
+   now? Score on live use; list pilots and announcements separately, marked
+   as such, so an early sector is not dropped unseen.
 2. **Pull for checkable facts:** does the sector need facts an agent or a
    business must check before acting (who the counterparty is, licences,
    rules, prices, availability)?
