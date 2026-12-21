@@ -20,26 +20,33 @@ input_schema:
 output_schema:
   type: object
   example:
-    source_url: https://github.com/en/site-policy/github-terms
-    user_rights: []
-    company_name: null
+    source_url: https://example.com/terms
+    user_rights:
+      - Use the service for personal or internal business purposes
+      - Export your content at any time
+      - Close your account at any time
+    company_name: Example Software Inc.
     key_concerns:
-      - Page not found error - the requested Terms of Service document is not accessible at the provided URL
-      - Unable to extract any substantive ToS content due to 404 error
-    last_updated: null
-    governing_law: null
-    age_restriction: null
-    extraction_status: >-
-      FAILED - The URL returns a 404 Page Not Found error. The actual GitHub Terms of Service content is not present in
-      the provided page text. Only navigation menus, login forms, and footer links are visible. The correct URL for
-      GitHub's Terms of Service may be different from the one provided.
-    readability_score: null
-    arbitration_clause: false
-    class_action_waiver: false
-    liability_limitations: []
-    termination_conditions: []
-    data_collection_practices: []
-    intellectual_property_notes: []
+      - The company may change the terms with 14 days' notice by email
+      - Disputes go to individual arbitration; class actions are waived
+    last_updated: '2025-09-01'
+    governing_law: State of Delaware, USA
+    age_restriction: 16+
+    readability_score: moderate
+    arbitration_clause: true
+    class_action_waiver: true
+    liability_limitations:
+      - Liability is limited to the fees paid in the previous 12 months
+      - No liability for indirect or consequential loss
+    termination_conditions:
+      - Either side may terminate on 30 days' notice
+      - The company may suspend accounts that breach the acceptable use policy
+    data_collection_practices:
+      - Collects account details, usage data and device information
+      - Shares data with service providers under contract
+    intellectual_property_notes:
+      - Users keep ownership of their content and grant the company a licence to host it
+      - The service and its software remain the company's property
   properties:
     governing_law:
       type: string

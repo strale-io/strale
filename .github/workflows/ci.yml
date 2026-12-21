@@ -572,6 +572,9 @@ jobs:
       # CODE (cross-checks manifests/ against executor source in apps/api/src).
       - if: needs.classify.outputs.docs_only == 'false'
         run: node apps/api/scripts/check-cost-class-coherence.mjs
+      # Audit #14 (2026-12-21): an example output must be a successful answer.
+      - if: needs.classify.outputs.docs_only == 'false'
+        run: node apps/api/scripts/check-example-outputs.mjs
 
       # 2026-08-22 production-authorization incident. The whole authority model
       # rests on one property: the production write credential is readable in

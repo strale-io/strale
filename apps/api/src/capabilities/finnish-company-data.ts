@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatFI } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 // PRH (Finnish Patent and Registration Office) open data API — new v3 endpoint
 const PRH_API = "https://avoindata.prh.fi/opendata-ytj-api/v3/companies";
@@ -38,7 +39,7 @@ async function prhNameQuery(name: string): Promise<any[]> {
   // production on 2026-08-12.
   const url = `${PRH_API}?name=${encodeURIComponent(name)}&totalResults=false`;
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error(`PRH API search returned HTTP ${response.status}`);
@@ -140,7 +141,7 @@ async function searchPrh(name: string): Promise<PrhNameResolution> {
 async function fetchCompany(businessId: string): Promise<Record<string, unknown>> {
   const url = `${PRH_API}?businessId=${encodeURIComponent(businessId)}&totalResults=false&maxResults=1`;
   const response = await fetch(url, {
-    headers: { Accept: "application/json", "User-Agent": "Strale/1.0 (+https://strale.dev)" },
+    headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
     signal: AbortSignal.timeout(10000),
   });
   if (!response.ok) throw new Error(`PRH API returned HTTP ${response.status}`);

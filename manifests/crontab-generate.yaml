@@ -20,11 +20,16 @@ input_schema:
 output_schema:
   type: object
   example:
-    next_5_runs: []
-    timezone_note: Cannot calculate without a valid cron expression or schedule details
-    human_readable: No valid schedule information provided in the description
-    cron_expression: Unable to determine - no schedule specified
-    input_description: This is a test input for automated capability testing.
+    next_5_runs:
+      - '2026-03-02T09:00:00Z'
+      - '2026-03-03T09:00:00Z'
+      - '2026-03-04T09:00:00Z'
+      - '2026-03-05T09:00:00Z'
+      - '2026-03-06T09:00:00Z'
+    timezone_note: Cron runs in the server's timezone, usually UTC. Convert if you mean a local time.
+    human_readable: At 09:00, Monday to Friday
+    cron_expression: 0 9 * * 1-5
+    input_description: every weekday at 9am
   properties:
     next_5_runs:
       type: array
