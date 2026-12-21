@@ -234,6 +234,7 @@ disputeRoute.post("/:transactionId/dispute", async (c) => {
   fireAndForget(
     () => sendAlert({
       severity: "warning",
+      audience: "founder", // a GDPR Art. 22(3) human-review request with a 30-day clock
       subject: `Dispute received — ${txn.capabilitySlug ?? "unknown capability"} (txn ${transactionId.slice(0, 8)})`,
       body: [
         `A new dispute was submitted under GDPR Art. 22(3) (right to obtain human intervention).`,

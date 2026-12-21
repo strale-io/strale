@@ -264,7 +264,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "7c6c6f6e3b5090396246e32c8bcaf493b84085780175d2e08b0f802c53d7928d",
+      "sha256": "6119a5b3515464670c96144fcbb423eda9aa99c73f23ee1eae0a2d279232d47f",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -416,6 +416,7 @@
         "docs/research/2026-10-29-transcription-and-bulk-ocr-vendors.md",
         "docs/research/2026-11-06-distribution-listings-audit.md",
         "docs/research/2026-12-21-agent-verticals-screen.md",
+        "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",

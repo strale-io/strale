@@ -181,6 +181,12 @@ export async function openIntent(
      * operator reading the row.
      */
     priceUsd?: number | null;
+    /**
+     * Block 0164: what the reconciler needs to ask the chain whether the
+     * payer's authorization was spent. Absent for payloads the chain cannot
+     * answer for; those intents keep the older "a person checks" path.
+     */
+    authorization?: { payerAddress: string; nonce: string; validBefore: Date } | null;
   },
 ): Promise<SettlementIntent> {
   try {
@@ -193,6 +199,9 @@ export async function openIntent(
       priceCents: params.priceCents,
       priceUsd: params.priceUsd != null ? params.priceUsd.toFixed(4) : null,
       state: "settling",
+      payerAddress: params.authorization?.payerAddress ?? null,
+      authorizationNonce: params.authorization?.nonce ?? null,
+      authorizationValidBefore: params.authorization?.validBefore ?? null,
     })
     .onConflictDoUpdate({
       target: x402SettlementIntents.paymentHash,
@@ -317,7 +326,7 @@ export async function markSettled(
 export async function markFailed(
   db: WalletTx,
   params: { intentId: string; reason: string },
-): Promise<void> {
+): Promise<boolean> {
   const applied = await bestEffort(
     "x402-intent-mark-failed-failed",
     { intent_id: params.intentId },
@@ -342,6 +351,7 @@ export async function markFailed(
   reportNoOp("x402-intent-mark-failed-noop", applied, {
     intent_id: params.intentId,
   });
+  return applied > 0;
 }
 
 /**
@@ -377,6 +387,13 @@ export interface AbandonedIntent {
   slug: string;
   solutionSlug: string | null;
   priceCents: number;
+  priceUsd: string | null;
+  /** Block 0164. Null on intents opened before it, and on payloads the chain cannot answer for. */
+  payerAddress: string | null;
+  authorizationNonce: string | null;
+  authorizationValidBefore: Date | null;
+  chainChecks: number;
+  createdAt: Date;
 }
 
 /**
@@ -406,6 +423,12 @@ export async function findAbandonedIntents(
       slug: x402SettlementIntents.slug,
       solutionSlug: x402SettlementIntents.solutionSlug,
       priceCents: x402SettlementIntents.priceCents,
+      priceUsd: x402SettlementIntents.priceUsd,
+      payerAddress: x402SettlementIntents.payerAddress,
+      authorizationNonce: x402SettlementIntents.authorizationNonce,
+      authorizationValidBefore: x402SettlementIntents.authorizationValidBefore,
+      chainChecks: x402SettlementIntents.chainChecks,
+      createdAt: x402SettlementIntents.createdAt,
     })
     .from(x402SettlementIntents)
     .where(
@@ -472,10 +495,16 @@ export async function markRecordedBySettlement(
 export async function escalateIntent(
   db: WalletTx,
   intentId: string,
+  reason?: string,
 ): Promise<boolean> {
   const rows = await db
     .update(x402SettlementIntents)
-    .set({ state: "escalated", escalatedAt: new Date(), updatedAt: new Date() })
+    .set({
+      state: "escalated",
+      escalatedAt: new Date(),
+      updatedAt: new Date(),
+      ...(reason ? { failureReason: reason.slice(0, 500) } : {}),
+    })
     .where(
       and(
         eq(x402SettlementIntents.id, intentId),
@@ -492,4 +521,67 @@ export async function countEscalated(db: WalletTx): Promise<number> {
     sql`SELECT count(*)::int AS c FROM x402_settlement_intents WHERE state = 'escalated'`,
   )) as unknown as Array<{ c: number }>;
   return rows[0]?.c ?? 0;
+}
+
+/**
+ * The chain could not settle the question yet. Count the attempt and push
+ * `updated_at` forward so the row leaves the stale window for another five
+ * minutes — without this an unresolved row would be the oldest in every sweep
+ * and starve newer ones (the same defect `escalated` exists to fix).
+ * Returns the new attempt count, or null if the row had already moved on.
+ */
+export async function recordChainCheck(
+  db: WalletTx,
+  intentId: string,
+): Promise<number | null> {
+  const rows = await db
+    .update(x402SettlementIntents)
+    .set({
+      chainChecks: sql`${x402SettlementIntents.chainChecks} + 1`,
+      lastChainCheckAt: new Date(),
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(x402SettlementIntents.id, intentId),
+        eq(x402SettlementIntents.state, "settling"),
+      ),
+    )
+    .returning({ n: x402SettlementIntents.chainChecks });
+  return rows[0]?.n ?? null;
+}
+
+/**
+ * The chain says the authorization was spent and names the transfer.
+ * settling → settled with that settlement id, so the existing "money moved,
+ * no row" recovery takes over. Returns false if the row moved on meanwhile
+ * or the settlement id is already held by another intent (unique index).
+ */
+export async function markSettledFromChain(
+  db: WalletTx,
+  params: { intentId: string; settlementId: string },
+): Promise<boolean> {
+  try {
+    const rows = await db
+      .update(x402SettlementIntents)
+      .set({
+        state: "settled",
+        settlementId: params.settlementId,
+        failureReason: null,
+        updatedAt: new Date(),
+      })
+      .where(
+        and(
+          eq(x402SettlementIntents.id, params.intentId),
+          eq(x402SettlementIntents.state, "settling"),
+        ),
+      )
+      .returning({ id: x402SettlementIntents.id });
+    return rows.length > 0;
+  } catch (err) {
+    logError("x402-intent-mark-settled-from-chain-failed", err, {
+      intent_id: params.intentId,
+    });
+    return false;
+  }
 }

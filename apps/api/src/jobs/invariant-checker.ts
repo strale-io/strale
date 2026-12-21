@@ -984,7 +984,8 @@ async function checkFreeTierCircuitBreakers(): Promise<{ alerts: number; checked
     )
     .join("\n");
 
-  await sendAlert({
+  // Keyed and cooldown-gated so it escalates to Petter if no session fixes it.
+  await alertOnce("invariant-free-tier-breakers", 6 * 60 * 60 * 1000, {
     subject: `Free-tier capability degraded: ${slugs.join(", ")}`,
     body: `${degraded.length} free-tier capability(s) have open circuit breakers:\n\n${details}\n\nFree-tier capabilities are the first thing users try. Fix these urgently.`,
     severity: "warning",
@@ -1068,6 +1069,8 @@ async function checkSuspendedCapabilityTTL(): Promise<{ healed: number; alerts: 
         subject: `Capability auto-deactivated: ${cap.slug}`,
         body: `${cap.slug} was auto-deactivated after ${Math.floor(daysSuspended)} days suspended.\n\nReason: ${reason}\nDependent solutions have been cascade-deactivated.`,
         severity: "critical",
+        // Sent directly (no alertOnce, so no escalation) and a revenue-relevant state change.
+        audience: "founder",
       });
       alerts++;
 
@@ -1547,6 +1550,7 @@ export async function checkFixtureInputDrift(): Promise<{ alerts: number; checke
   // checkPartialQuarantineState above; the health-monitor event above is
   // written on every run regardless of the cooldown.
   await alertOnce("invariant-fixture-input-drift", 24 * 60 * 60 * 1000, {
+    busOnly: true, // a repair for a session (onboard.ts --backfill), not a decision for Petter
     subject: `${findings.length} dependency_health suite(s) drifted from their manifest fixture`,
     body:
       `${findings.map((f) => f.slug).join(", ")}: each suite's stored input differs from its ` +

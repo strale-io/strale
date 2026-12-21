@@ -48,6 +48,7 @@ function notifyIfCreditExhausted(error: unknown, model: string): void {
     lastCreditAlertAtMs = now;
     void alertOnce(ANTHROPIC_CREDIT_ALERT_KEY, ANTHROPIC_CREDIT_ALERT_COOLDOWN_MS, {
       severity: "critical",
+      audience: "founder", // only new money fixes it
       subject: "Anthropic API credit balance exhausted — LLM-backed tools failing",
       body: [
         `An Anthropic API request (model: ${model}) failed because the Anthropic credit balance is too low.`,
