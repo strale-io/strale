@@ -8,14 +8,20 @@ been told to look at it. Duplicated authority is one of the failure families in
 [LESSONS.md](LESSONS.md), and this file exists partly to stop being an instance
 of it.
 
-**The scheduled task now points here instead of restating this.** Its definition
-lives at `~/.claude/scheduled-tasks/strale-checkin-morning/SKILL.md`, on the
-machine that runs it and therefore **outside version control** — so this
-paragraph is a claim about a file no reviewer of this repo can see, which is
-precisely the shape of the state-drift family (LESSONS.md F7). Treat it as
-unverified from here: a session that wants to rely on it should open that file
-and confirm it still defers to this one. If the two ever disagree, this file is
-the authority and the task is wrong.
+**Source of truth for the scheduled task: `config/claude-routines.yaml`.** The
+"Strale daily run" entry there holds the full prompt and the cron, so a session
+on any Claude account recreates the task from the repo
+(`docs/operations/claude-account-switch.md`). The old PC copy at
+`~/.claude/scheduled-tasks/strale-checkin-morning/SKILL.md` is an optional local
+copy only; if it disagrees with this file or the routines file, it is wrong.
+The daily run had not run since 2026-12-05 because it existed only as a PC task
+(noted 2026-12-21).
+
+A cloud session has no database connection. It takes the business numbers from
+production's daily business summary (bus channel `strale-planning`, and the mail
+to petter@strale.io) and skips, then lists, the steps that need the PC or the
+operator database: step A's dashboard and commercial pack, step B's vendor
+status, Part 2's table queries, and B2b. Skipped steps are listed, never faked.
 
 Authority above this file: [CHARTER.md](CHARTER.md). Ranking: [GOALS.md](GOALS.md).
 
@@ -27,6 +33,8 @@ it is overdue; whichever session sees that runs it, then sets `last_run` and
 described above, where it still exists, is one more runner, not the authority:
 it also sets `last_run`, and a session that finds a run already in flight (an
 open PR or today's operating record) does not start a second one.
+
+The weekly failed-calls check (digest on the bus, fix our-side causes, re-check the access rules) is a separate row, `weekly-failed-calls`; its procedure is the last section of [fetch-access-rules-review.md](../operations/fetch-access-rules-review.md).
 
 ---
 
@@ -68,10 +76,10 @@ list below is the minimum the run must be able to answer.
 **A2. Inbox (DEC-20261027-A).** Search petter@strale.io, including Junk Email, for replies to every `awaiting_reply` row in `docs/company/OUTBOX.yaml`, and sweep both folders for new mail about Strale's tools, sources, vendors, registries, accounts or listings. Ignore marketing and resellers.
 - Record each reply on its row.
 - Act on it if the action is within delegated authority; otherwise raise it.
-- Send one follow-up when a row's `follow_up_by` has passed, then set the next date. After two unanswered follow-ups, put it to Petter.
+- Draft one follow-up when a row's `follow_up_by` has passed, then set the next date. After two unanswered follow-ups, put it to Petter.
 - Close finished rows.
 
-Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261027-C this step runs only in the one Strale inbox routine, the only session with the Microsoft 365 connector switched on; until that routine exists and a probe confirms no other session sees the connector, the local "Strale checkin morning" session on the PC runs it. It sends any rows other sessions left as `draft`. Any other run skips A2 in one line and carries on.
+Procedure: `docs/operations/accounts-and-email.md`. Under DEC-20261221-A this step runs in any session whose account has the Microsoft 365 connector: it reads, and it writes drafts into Petter's Outlook (replies and follow-ups) with an OUTBOX row; it never sends, and Petter sends from the drafts. It confirms rows Petter has sent from Sent Items. A run without the connector skips A2 in one line and carries on.
 
 **B. Overnight health.** First run the Vendor Control Tower report
 (`cd apps/api && npm run vendor:status`, production read-only). Treat every
@@ -82,7 +90,8 @@ these automated checks replace the manual production/main SHA comparison.
 Pending first failures carry `production-watch-pending` and are not confirmed
 alarms. Keep the CEO brief format below. Then check
 open breakers, newly quarantined capabilities, failing CI on main, and invariant
-alerts. For each: is it a defect, a correct refusal, or an instrument fault —
+alerts (alerts reach sessions on the bus first; see
+`docs/operations/alert-routing.md`). For each: is it a defect, a correct refusal, or an instrument fault —
 **and who it actually happened to**? Answering those questions is the run's job,
 not the brief's. The report is the account-balance authority; never rely on
 remembering which vendor dashboard needs a manual check.

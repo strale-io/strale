@@ -169,6 +169,8 @@ async function observeGuaranteedFields(slug: string, misses: string[], reportOnl
   if (!breach) return;
   log.warn({ label: "guaranteed-fields-missing", slug, ...breach }, "Guaranteed output fields missing on real traffic");
   const delivered = await sendAlert({ severity: "warning", subject: `Guaranteed output fields missing: ${slug}`,
+    // Compliance capabilities need Petter's call on public claims; the rest is a session's to fix.
+    audience: reportOnly ? "founder" : "agent",
     body: `${slug}: ${JSON.stringify(breach)}. Per-field miss rate exceeds 10% after at least 20 calls in a process-local hour. ` +
       (reportOnly ? "Compliance/methodology: Petter decides any public claim change." : "Proposal: investigate the executor and consider narrowing reliability only after review.") });
   if (!delivered) guaranteedWindow.deliveryFailed(slug);

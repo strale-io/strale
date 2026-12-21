@@ -565,7 +565,7 @@ describe("failure taxonomy", () => {
   it("an anti-bot challenge at tier 3 is a site-access refusal, not caller input (DEC-20261023-A)", async () => {
     // Until 2026-10-24 this pinned the challenge as counting against the
     // capability. Under the data-access rule the fetch path STOPS at a
-    // challenge on purpose, so it is the site's policy answer: tos_policy,
+    // challenge on purpose, so it is the site's policy answer: target_blocked,
     // floor-exempt — and still not rebadged as the caller's input.
     const challenge = Buffer.from(
       `<html><body>${"x".repeat(300)} Checking your browser before accessing example.test</body></html>`,
@@ -573,7 +573,7 @@ describe("failure taxonomy", () => {
     browserlessFetchMock.mockResolvedValue(streamingResponseOf(challenge).response);
     const err = await fetchPage(URL_UNDER_TEST, { skipFallback: true }).catch((e: Error) => e);
     const cls = classifyTransactionFailure((err as Error).message);
-    expect(cls).toBe("tos_policy");
+    expect(cls).toBe("target_blocked");
     expect(countsAgainstCapability(cls)).toBe(false);
   });
 });
