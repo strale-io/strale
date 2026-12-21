@@ -12,7 +12,7 @@
  *     it is always a proposal, and for revenue-earning capabilities it is a
  *     Petter-only decision under the escalation contract.
  *
- * "Eligible" excludes failures the caller caused (caller_input, tos_policy —
+ * "Eligible" excludes failures the caller caused (caller_input, target_blocked, policy_blocked —
  * see transaction-failure-taxonomy.ts) and free-tier traffic (anonymous,
  * €0-cost — the cheapest way to fabricate failures; review H-1).
  *

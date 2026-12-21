@@ -450,7 +450,9 @@ export function outcomeFromError(error: unknown): ExecutionOutcome {
     return {
       ...base,
       failure_class:
-        taxonomyClass === "tos_policy" ? "capability_refused" : "caller_input_invalid",
+        taxonomyClass === "target_blocked" || taxonomyClass === "policy_blocked"
+          ? "capability_refused"
+          : "caller_input_invalid",
       billable: false,
       retryable: false,
       fault: "caller",
