@@ -351,6 +351,20 @@ export const BENEFICIAL_OWNERSHIP_LOOKUP_0169: Publication0169 = {
       "category": "accuracy",
       "severity": "info",
       "workaround": null
+    },
+    {
+      "title": "PSC data is self-reported by companies to Companies House",
+      "limitationText": "PSC data is self-reported by companies to Companies House. Accuracy depends on the filing company; the data is not independently verified.",
+      "category": "accuracy",
+      "severity": "info",
+      "workaround": "Cross-reference with other compliance data sources for high-value due diligence."
+    },
+    {
+      "title": "Companies listed on regulated markets are exempt from PSC filing",
+      "limitationText": "Companies listed on regulated markets (for example the London Stock Exchange) are exempt from PSC filing requirements, so they return no beneficial owners here.",
+      "category": "coverage",
+      "severity": "info",
+      "workaround": "For listed companies, check shareholder registers and annual reports instead."
     }
   ],
 };
