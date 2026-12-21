@@ -8,7 +8,9 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
   const cronExpression = ((input.cron_expression as string) ?? (input.cron as string) ?? (input.task as string) ?? "").trim();
   if (!cronExpression) throw new Error("'cron_expression' is required.");
 
-  const timezone = ((input.timezone as string) ?? "UTC").trim();
+  // Next runs are computed in UTC only; a requested timezone is reported, never applied.
+  const requestedTimezone = typeof input.timezone === "string" ? input.timezone.trim() : "";
+  const timezoneApplied = !requestedTimezone || requestedTimezone.toUpperCase() === "UTC";
   const numNext = Math.min((input.num_next as number) ?? 5, 20);
 
   const parts = cronExpression.split(/\s+/);
@@ -28,7 +30,14 @@ registerCapability("cron-explain", async (input: CapabilityInput) => {
       cron_expression: cronExpression,
       is_valid: true,
       explanation,
-      timezone,
+      timezone: "UTC",
+      ...(requestedTimezone
+        ? {
+            requested_timezone: requestedTimezone,
+            timezone_applied: timezoneApplied,
+            ...(timezoneApplied ? {} : { timezone_note: `Timezone '${requestedTimezone}' is not applied: next_runs are computed and shown in UTC.` }),
+          }
+        : {}),
       next_runs: nextRuns.map((d) => d.toISOString()),
       field_breakdown: parts.slice(0, 5).map((p, i) => ({
         field: FIELD_NAMES[i],
