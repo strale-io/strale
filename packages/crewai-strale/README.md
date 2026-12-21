@@ -68,7 +68,12 @@ Plus two meta-tools:
 
 ## Solutions (KYB & Invoice Verify)
 
-available solutions are available, including KYB Essentials, KYB Complete, and Invoice Verify across available countries. Use `strale_search` to discover them.
+Strale also offers bundled solutions such as KYB Essentials, KYB Complete and
+Invoice Verify. This toolkit does not include them: its tools are single
+capabilities, and `strale_search` searches capabilities only. List solutions
+with `GET https://api.strale.io/v1/solutions` and run one with
+`POST /v1/solutions/{slug}/execute`, or connect CrewAI to the Strale MCP server,
+whose `strale_execute` runs solutions too.
 
 ## Get an API key
 
@@ -78,13 +83,18 @@ Sign up at [strale.io](https://strale.io?src=pypi-readme&utm_source=pypi-readme&
 
 ## Try for Free
 
-available capabilities work without an API key or signup:
+`StraleToolkit` always needs an API key. With a key, these free-tier
+capabilities are not charged:
 
 - `email-validate` — verify email deliverability
 - `dns-lookup` — DNS record lookup
 - `json-repair` — fix malformed JSON
 - `url-to-markdown` — convert any URL to markdown
 - `iban-validate` — validate international bank account numbers
+
+They also run with no key or signup (within a monthly per-IP allowance) when
+called over the REST API or the Strale MCP server directly; the current list is
+`free_tier_slugs` in [`/v1/platform/facts`](https://api.strale.io/v1/platform/facts).
 
 For all available capabilities, [sign up](https://strale.io/signup?src=pypi-readme&utm_source=pypi-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) for paid access; trial eligibility is determined at signup.
 
@@ -97,8 +107,8 @@ When you need to verify a business, validate an IBAN or VAT number, screen
 against sanctions/PEP lists, extract data from a URL or document, or check
 compliance — use your Strale tools. Call strale_search to find the right
 capability, then call it by name. Returns structured JSON with execution metadata.
-Coverage and free-tier eligibility are listed in platform facts. Free tier: email-validate, dns-lookup,
-json-repair, url-to-markdown, iban-validate (no API key needed).
+Coverage and free-tier eligibility are listed in platform facts. Free tier (not
+charged): email-validate, dns-lookup, json-repair, url-to-markdown, iban-validate.
 ```
 
 ## x402 pay-per-use access

@@ -4,7 +4,7 @@ import {registerStraleTools,stralePost,executeBatch,TOPUP_PAGE_URL,readPackageVe
 import {readFileSync} from 'node:fs';
 test('every shared tool has a title and complete safety annotations',()=>{
   const tools=[];
-  registerStraleTools({registerTool:(name,config)=>tools.push({name,...config})},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100});
+  registerStraleTools({registerTool:(name,config)=>tools.push({name,...config})},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,web3Assurance:true});
   assert.equal(tools.length,10);
   for(const tool of tools){assert.ok(tool.title);assert.equal(tool.annotations.readOnlyHint,!['strale_execute','strale_execute_batch'].includes(tool.name));assert.equal(Object.keys(tool.annotations).length,4);}
 });
@@ -69,4 +69,63 @@ test('the connector does not offer strale_execute_batch',()=>{
   const names=[];
   registerStraleTools({registerTool:(name)=>names.push(name)},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,connector:true});
   assert.ok(!names.includes('strale_execute_batch'));
+});
+test('strale_execute runs a solution slug at the bundle route, not POST /v1/do',async t=>{
+  const handlers={};
+  const sols=[{slug:'kyb-essentials-se',name:'KYB',description:'k',category:'compliance',price_cents:150,geography:'nordic',step_count:4,capabilities:[],transparency_tag:null}];
+  registerStraleTools({registerTool:(name,_c,h)=>{handlers[name]=h;}},[],sols,{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:200});
+  const calls=[];
+  t.mock.method(globalThis,'fetch',async(url,init)=>{calls.push({url,init});return Response.json({result:{transaction_id:'tx-1',solution_slug:'kyb-essentials-se',status:'completed',steps:{'swedish-company-data':{name:'A'}},step_count:4,latency_ms:900,price_cents:150,wallet_balance_cents:50},meta:{solution_used:'kyb-essentials-se'}});});
+  const res=await handlers.strale_execute({slug:'kyb-essentials-se',inputs:{org_number:'5591674668'}});
+  assert.equal(calls.length,1);
+  assert.equal(new URL(calls[0].url).pathname,'/v1/solutions/kyb-essentials-se/execute');
+  assert.deepEqual(JSON.parse(calls[0].init.body),{inputs:{org_number:'5591674668'},max_price_cents:200});
+  assert.equal(res.isError,undefined);
+  const body=JSON.parse(res.content[0].text);
+  assert.equal(body.output.status,'completed');
+  assert.deepEqual(body.output.steps,{'swedish-company-data':{name:'A'}});
+  assert.equal(body.price_cents,150);
+  assert.equal(body.transaction_id,'tx-1');
+  assert.ok(body.next_steps[0].includes('transaction_id "tx-1"'));
+});
+test('strale_execute without a catalogue reroutes a slug /v1/do names as a solution',async t=>{
+  const handlers={};
+  registerStraleTools({registerTool:(name,_c,h)=>{handlers[name]=h;}},[],[],{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:200});
+  const paths=[];
+  t.mock.method(globalThis,'fetch',async(url)=>{
+    const path=new URL(url).pathname;paths.push(path);
+    if(path==='/v1/do')return Response.json({error_code:'invalid_request',message:"'kyb-essentials-se' is a solution",details:{solution_slug:'kyb-essentials-se'}},{status:400});
+    return Response.json({result:{transaction_id:'tx-2',solution_slug:'kyb-essentials-se',status:'partial',steps:{},price_cents:150}});
+  });
+  const res=await handlers.strale_execute({slug:'kyb-essentials-se',inputs:{org_number:'1'}});
+  assert.deepEqual(paths,['/v1/do','/v1/solutions/kyb-essentials-se/execute']);
+  assert.equal(JSON.parse(res.content[0].text).output.status,'partial');
+});
+test('a 400 from /v1/do is not retried at the solution route unless details.solution_slug names the same slug',async t=>{
+  for(const details of [{solution_slug:'kyb-complete-se'},{},undefined]){
+    const handlers={};
+    registerStraleTools({registerTool:(name,_c,h)=>{handlers[name]=h;}},[],[],{baseUrl:'https://example.test',apiKey:'fixture',maxPriceCents:200});
+    const paths=[];
+    const mock=t.mock.method(globalThis,'fetch',async(url)=>{
+      paths.push(new URL(url).pathname);
+      return Response.json({error_code:'invalid_request',message:'bad input',...(details===undefined?{}:{details})},{status:400});
+    });
+    const res=await handlers.strale_execute({slug:'kyb-essentials-se',inputs:{org_number:'1'}});
+    mock.mock.restore();
+    assert.deepEqual(paths,['/v1/do'],`no retry for details=${JSON.stringify(details)}`);
+    assert.equal(res.isError,true);
+  }
+});
+test('strale_web3_assurance is listed only when the endpoint is switched on, and ping counts what was registered',async()=>{
+  const list=(opts)=>{const tools={};registerStraleTools({registerTool:(name,c,h)=>{tools[name]={c,h};}},[],[],{baseUrl:'https://example.test',apiKey:'',maxPriceCents:100,...opts});return tools;};
+  const off=list({});
+  assert.ok(!('strale_web3_assurance' in off));
+  assert.equal(Object.keys(off).length,9);
+  assert.equal(JSON.parse((await off.strale_ping.h()).content[0].text).tools_registered,9);
+  const on=list({web3Assurance:true});
+  assert.ok('strale_web3_assurance' in on);
+  assert.equal(JSON.parse((await on.strale_ping.h()).content[0].text).tools_registered,10);
+  const conn=list({connector:true,web3Assurance:true});
+  assert.equal(JSON.parse((await conn.strale_ping.h()).content[0].text).tools_registered,Object.keys(conn).length);
+  assert.doesNotMatch(off.strale_ping.c.description,/API is reachable\./);
 });

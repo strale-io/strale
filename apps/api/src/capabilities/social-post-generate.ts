@@ -2,6 +2,7 @@ import { createAnthropicClient } from "../lib/anthropic-client.js";
 import { MODELS } from "../lib/models.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import type Anthropic from "@anthropic-ai/sdk";
+import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
@@ -34,6 +35,9 @@ registerCapability("social-post-generate", async (input: CapabilityInput) => {
       } else {
         // Body unread on the non-2xx path (#434) — cancel it.
         await discardBody(res, "social-post-generate: non-2xx");
+        // A page that did not answer is not a page to write about: the
+        // fallback below would bill a post written from the URL string alone.
+        throw targetUnavailable("URL", res.status);
       }
     } catch (err) {
       // Terminal, unlike the other fetch failures here (#432). The fallback
@@ -41,8 +45,11 @@ registerCapability("social-post-generate", async (input: CapabilityInput) => {
       // swallowing a size refusal would return a confidently-written post
       // about a page nobody read — worse than an error, because it looks
       // like a success.
-      if (err instanceof ResourceLimitError) throw err;
-      /* fall through */
+      if (err instanceof UpstreamUnavailableError) throw err;
+      // Never swallowed: an SSRF/URL refusal is the caller's input error, a
+      // size refusal stays a refusal, and a 5xx or network failure is an
+      // unbilled upstream error (failure-billing audit, 2026-12-21).
+      throw targetUnavailable("URL", err);
     }
     if (!sourceContent) sourceContent = `Content from URL: ${url}`;
   }

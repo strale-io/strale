@@ -52,10 +52,15 @@ npm install straleio
 ```
 
 ```typescript
-import Strale from "straleio";
+import { Strale } from "straleio";
 
-const strale = new Strale({ apiKey: process.env.STRALE_API_KEY });
-const result = await strale.do("eu-vat-validate", { vat_number: "SE556000000001" });
+const strale = new Strale({ apiKey: process.env.STRALE_API_KEY! });
+const result = await strale.do({
+  capability_slug: "vat-validate",
+  inputs: { vat_number: "DE811128135" },
+  max_price_cents: 10, // most you will pay for this call, in EUR cents
+});
+console.log(result.output, result.price_cents);
 ```
 
 Full reference: [`packages/sdk-typescript/README.md`](packages/sdk-typescript/README.md).
@@ -67,10 +72,17 @@ pip install straleio
 ```
 
 ```python
-from straleio import Strale
+import os
 
-strale = Strale(api_key="your_api_key")
-result = strale.do("eu-vat-validate", {"vat_number": "SE556000000001"})
+from straleio import DoRequest, Strale
+
+strale = Strale(api_key=os.environ["STRALE_API_KEY"])
+result = strale.do(DoRequest(
+    capability_slug="vat-validate",
+    inputs={"vat_number": "DE811128135"},
+    max_price_cents=10,  # most you will pay for this call, in EUR cents
+))
+print(result.output, result.price_cents)
 ```
 
 Full reference: [`packages/sdk-python/README.md`](packages/sdk-python/README.md).

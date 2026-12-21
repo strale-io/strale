@@ -561,10 +561,14 @@ describe("seo-audit negative: a site without robots.txt keeps its exact output",
 
 // ─── startup-domain-check (row 24) ──────────────────────────────────────────
 
-/** DNS: `dnsAnswer` for every extension. Handles: `handle(url)`; domain websites answer 200. */
+/**
+ * DNS: `dnsAnswer` for every extension. Handles: `handle(url)`; domain websites answer 200.
+ * Every HTTP probe in the executor goes through safeFetch (SSRF guard on each
+ * redirect hop, executor safety audit 2026-12-21), so the handler sits there.
+ */
 function domains(dnsAnswer: () => Promise<string[]>, handle: (url: string) => Promise<Response> | Response = () => status(404)) {
   resolve4.mockImplementation(dnsAnswer);
-  fetchMock.mockImplementation(async (url: string) => {
+  safeFetchMock.mockImplementation(async (url: string) => {
     const u = String(url);
     if (u.startsWith("https://github.com/") || u.startsWith("https://registry.npmjs.org/") || u.startsWith("https://pypi.org/")) {
       return handle(u);
@@ -634,7 +638,8 @@ describe("startup-domain-check negative: answers that were given keep their outp
     lookupRdapDomain.mockResolvedValue({ status: "found" });
     const out = await billed("startup-domain-check", exec("startup-domain-check")({ company_name: "Acme" }));
     expect(out.domains.every((d: Out) => d.available === false && d.current_owner === "Registered (no DNS)")).toBe(true);
-    expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith("https://acme."))).toBe(false);
+    expect(safeFetchMock).toHaveBeenCalled();
+    expect(safeFetchMock.mock.calls.some(([url]) => String(url).startsWith("https://acme."))).toBe(false);
   });
 
   it("NXDOMAIN plus an RDAP failure is unchecked and names RDAP", async () => {

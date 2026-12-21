@@ -9,6 +9,9 @@ import { assertPlainPreflightAllowed, assertRenderedTargetAllowed } from "./lib/
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_PDF_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
 
+/** Matches every request URL except inline data:, blob: and about: ones. */
+export const HTML_MODE_REJECT_PATTERN = "^(?!data:|blob:|about:).*";
+
 registerCapability("html-to-pdf", async (input: CapabilityInput) => {
   const html = (input.html as string) ?? undefined;
   const url = (input.url as string) ?? undefined;
@@ -55,6 +58,13 @@ registerCapability("html-to-pdf", async (input: CapabilityInput) => {
     bodyObj.gotoOptions = { waitUntil: "networkidle0", timeout: 25000 };
   } else {
     bodyObj.html = html;
+    // Caller markup runs in Browserless's own network, where our SSRF guard
+    // cannot see the requests it makes. Refuse every subresource that is not
+    // inline (data:, blob:, about:), so markup cannot make the renderer call
+    // internal, link-local or metadata addresses, and turn scripts off. The
+    // manifest states the limitation (executor safety audit, 2026-12-21).
+    bodyObj.rejectRequestPattern = [HTML_MODE_REJECT_PATTERN];
+    bodyObj.setJavaScriptEnabled = false;
   }
 
   // unguarded-fetch-ok: our Browserless /pdf endpoint; caller URL gated by assertTargetAllowed above

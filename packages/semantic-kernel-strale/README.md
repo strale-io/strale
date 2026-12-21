@@ -100,13 +100,17 @@ Plus two meta-functions:
 
 ## Solutions (KYB & Invoice Verify)
 
+This plugin and `StraleClient` run single capabilities only, and
+`strale_search` searches capabilities, not solutions. Run a bundled solution
+over REST; `GET /v1/solutions` lists them with their prices and inputs:
+
 ```typescript
-// Solutions are discoverable via strale_search
-// available solutions: KYB Essentials, KYB Complete, Invoice Verify × available countries
-const result = await client.execute({
-  solution: "kyb-essentials-se",
-  inputs: { org_number: "5591674668" },
+const res = await fetch("https://api.strale.io/v1/solutions/kyb-essentials-se/execute", {
+  method: "POST",
+  headers: { Authorization: `Bearer ${process.env.STRALE_API_KEY}`, "Content-Type": "application/json" },
+  body: JSON.stringify({ inputs: { org_number: "5591674668" }, max_price_cents: 200 }),
 });
+const { result } = await res.json(); // result.status, result.steps, result.price_cents
 ```
 
 ## Get an API key

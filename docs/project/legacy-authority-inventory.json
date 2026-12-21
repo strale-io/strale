@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "de3e564884f99a390ea48f2de40ab3036074bd73eee2c5f3a2e4c97a5a20f556",
+      "sha256": "a17ff836ce52efd28420719fc11a32b25bdea7013e6e10ea7d78c2b0a07c8920",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -349,6 +349,7 @@
         "docs/research/2026-11-06-customer-promise-inventory.md",
         "docs/research/2026-11-06-distribution-listings-audit.md",
         "docs/research/2026-11-06-reference-data-inventory.md",
+        "docs/research/2026-12-21-agent-verticals-synthesis.md",
         "docs/research/2026-12-21-agentic-commerce-rules.md",
         "docs/strategy/2026-08-31-repo-native-operating-model-migration.md",
         "docs/strategy/2026-09-10-m3-vendor-state-model.md",

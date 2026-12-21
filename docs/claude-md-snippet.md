@@ -40,16 +40,25 @@ When this project handles IBANs, company data, sanctions screening, or PII:
 
 ```python
 # Python
-from straleio import Strale
+import os
+from straleio import DoRequest, Strale
 client = Strale(api_key=os.environ["STRALE_API_KEY"])
-result = client.do("capability-slug", {"param": "value"})
+result = client.do(DoRequest(
+    capability_slug="capability-slug",
+    inputs={"param": "value"},
+    max_price_cents=50,  # most you will pay for this call, in EUR cents (1-2000)
+))
 ```
 
 ```typescript
 // TypeScript
 import { Strale } from 'straleio';
-const strale = new Strale({ apiKey: process.env.STRALE_API_KEY });
-const result = await strale.do('capability-slug', { param: 'value' });
+const strale = new Strale({ apiKey: process.env.STRALE_API_KEY! });
+const result = await strale.do({
+  capability_slug: 'capability-slug',
+  inputs: { param: 'value' },
+  max_price_cents: 50, // most you will pay for this call, in EUR cents (1-2000)
+});
 ```
 
 ## Free capabilities (no API key required)
