@@ -1,0 +1,193 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c68898ad46363760ca569c84013889077278a249"
+  },
+  "at": "2026-12-21T14:47:32.250Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/v2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 6,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797864451354,
+    "success": false
+  },
+  "topic": "welcome-package-name",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 10,
+    "numPassedTests": 6,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797864451354,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill serves both URLs as cached Markdown with front matter and live facts",
+            "status": "passed",
+            "title": "serves both URLs as cached Markdown with front matter and live facts",
+            "duration": 70.94114100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill changes all catalogue figures when facts change and handles an empty paid catalogue",
+            "status": "passed",
+            "title": "changes all catalogue figures when facts change and handles an empty paid catalogue",
+            "duration": 1.8949409999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill contains no digit-count or price literals in the template",
+            "status": "passed",
+            "title": "contains no digit-count or price literals in the template",
+            "duration": 0.4677220000000091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public agent skill"
+            ],
+            "fullName": "public agent skill returns 503 without a good cache, then serves stale instructions during an outage",
+            "status": "passed",
+            "title": "returns 503 without a good cache, then serves stale instructions during an outage",
+            "duration": 7.57904400000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging uses live coverage and adopted framing in llms.txt, welcome, catalog and MCP card",
+            "status": "failed",
+            "title": "uses live coverage and adopted framing in llms.txt, welcome, catalog and MCP card",
+            "duration": 255.02559799999997,
+            "failureMessages": [
+              "Error: Cannot find package 'strale-mcp/entry-points' imported from /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts\n    at reviveInvokeError (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:538:14)\n    at Object.invoke (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:554:33)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at VitestModuleRunner.getModuleInformation (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1187:7)\n    at request (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1204:83)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts:12:1\n    at VitestModuleEvaluator._runInlinedModule (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vitest/dist/module-evaluator.js:206:4)\n    at VitestModuleRunner.directRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1247:59)\n    at VitestModuleRunner.cachedRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1154:73)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/llms-txt.ts:17:1"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging recommends the current TypeScript package, not the deprecated scoped one (2026-12-21)",
+            "status": "passed",
+            "title": "recommends the current TypeScript package, not the deprecated scoped one (2026-12-21)",
+            "duration": 22.89773299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)",
+            "status": "failed",
+            "title": "names the strale-io GitHub repository and claims no regulation in llms.txt and the MCP card (2026-12-19)",
+            "duration": 5.460291999999981,
+            "failureMessages": [
+              "Error: Cannot find package 'strale-mcp/entry-points' imported from /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts\n    at reviveInvokeError (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:538:14)\n    at Object.invoke (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:554:33)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at VitestModuleRunner.getModuleInformation (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1187:7)\n    at request (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1204:83)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts:12:1\n    at VitestModuleEvaluator._runInlinedModule (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vitest/dist/module-evaluator.js:206:4)\n    at VitestModuleRunner.directRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1247:59)\n    at VitestModuleRunner.cachedRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1154:73)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/llms-txt.ts:17:1"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging removes retired framing and fixed coverage from the OpenAPI description and solution catalogue",
+            "status": "passed",
+            "title": "removes retired framing and fixed coverage from the OpenAPI description and solution catalogue",
+            "duration": 115.57614699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list",
+            "status": "failed",
+            "title": "states the free allowance from facts in OpenAPI /v1/do and the MCP card, with no fixed slug list",
+            "duration": 15.364535000000046,
+            "failureMessages": [
+              "Error: Cannot find package 'strale-mcp/tools' imported from /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/mcp-server-card.ts\n    at reviveInvokeError (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:538:14)\n    at Object.invoke (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:554:33)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at VitestModuleRunner.getModuleInformation (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1187:7)\n    at request (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1204:83)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/mcp-server-card.ts:1:1\n    at VitestModuleEvaluator._runInlinedModule (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vitest/dist/module-evaluator.js:206:4)\n    at VitestModuleRunner.directRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1247:59)\n    at VitestModuleRunner.cachedRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1154:73)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/agent-surfaces.test.ts:144:36"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "API discovery messaging"
+            ],
+            "fullName": "API discovery messaging lists the scoped MCP servers with a use-when line in llms.txt and the MCP card",
+            "status": "failed",
+            "title": "lists the scoped MCP servers with a use-when line in llms.txt and the MCP card",
+            "duration": 7.186947999999916,
+            "failureMessages": [
+              "Error: Cannot find package 'strale-mcp/entry-points' imported from /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts\n    at reviveInvokeError (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:538:14)\n    at Object.invoke (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:554:33)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at VitestModuleRunner.getModuleInformation (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1187:7)\n    at request (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1204:83)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/lib/scoped-mcp-servers.ts:12:1\n    at VitestModuleEvaluator._runInlinedModule (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vitest/dist/module-evaluator.js:206:4)\n    at VitestModuleRunner.directRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1247:59)\n    at VitestModuleRunner.cachedRequest (file:///home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/node_modules/vite/dist/node/module-runner.js:1154:73)\n    at /home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/llms-txt.ts:17:1"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797864451540,
+        "endTime": 1797864452042.187,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aafac9dc23fb61af5/apps/api/src/routes/agent-surfaces.test.ts"
+      }
+    ]
+  }
+}

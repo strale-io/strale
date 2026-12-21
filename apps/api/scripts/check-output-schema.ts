@@ -37,4 +37,11 @@ async function main() {
     process.exit(1);
   }
 }
-main().catch((e) => { console.error(e); process.exit(1); });
+// One sanitized line only: the weekly workflow tees this output into a public
+// issue, and a raw postgres error can carry connection or query detail.
+main().catch((e) => {
+  const code = e && typeof e === "object" && "code" in e ? String((e as { code?: unknown }).code) : "unknown";
+  const name = e instanceof Error ? e.name : "Error";
+  console.error(`check-output-schema failed: ${name} (code ${code}); details withheld, see the workflow run logs.`);
+  process.exit(1);
+});

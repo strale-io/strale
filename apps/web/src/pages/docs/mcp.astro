@@ -14,8 +14,8 @@ const data = await getSiteData();
 const { tool, inputs, output } = firstCallTool(data);
 const hosted = `${API_BASE}/mcp`;
 const hostedNoKey = json({ mcpServers: { strale: { type: "streamableHttp", url: hosted } } });
-const hostedKey = json({ mcpServers: { strale: { type: "streamableHttp", url: hosted, headers: { Authorization: "Bearer sk_live_your_key_here" } } } });
-const local = json({ mcpServers: { strale: { command: "npx", args: ["-y", PACKAGES.mcp], env: { STRALE_API_KEY: "sk_live_your_key_here" } } } });
+const hostedKey = json({ mcpServers: { strale: { type: "streamableHttp", url: hosted, headers: { Authorization: "Bearer <your sk_live_ key>" } } } });
+const local = json({ mcpServers: { strale: { command: "npx", args: ["-y", PACKAGES.mcp] } } });
 const claudeCode = [
   "# Hosted, no key (free tools)",
   `claude mcp add --transport http strale ${hosted}`,
@@ -63,8 +63,8 @@ const toc = [
     <p class="t-body">The hosted server is listed in Glama’s directory of remote MCP servers: <a class="link" href="https://glama.ai/mcp/connectors/io.github.strale-io/strale">Strale on Glama</a>.</p>
     <CodeBlock id="mcp-config" title="MCP client config" panels={[
       { label: "Hosted, no key", lang: "json", code: hostedNoKey },
-      { label: "Hosted, with key", lang: "json", code: hostedKey },
-      { label: "Local (npx)", lang: "json", code: local },
+      { label: "Hosted, with key (optional)", lang: "json", code: hostedKey },
+      { label: "Local (npx, no key)", lang: "json", code: local },
       { label: "Claude Code", lang: "shell", code: claudeCode },
     ]} />
     <ul class="doc-list t-body">
