@@ -88,9 +88,13 @@ export const AMAZON_STORE_HOST_RE = /^(?:(?:www|smile|m)\.)?amazon\.[a-z]{2,3}(?
 
 /**
  * Ticketmaster in every market: `ticketmaster.com`, `www.ticketmaster.co.uk`,
- * `ticketmaster.de`. Bounded the same way as {@link GOOGLE_HOST_RE}.
+ * `ticketmaster.de`. Bounded the same way as {@link GOOGLE_HOST_RE}, except
+ * that the official Discovery API (`app.ticketmaster.com`) and the developer
+ * portal (`developer.ticketmaster.com`) are not matched: an official API is the
+ * preferred lane of DEC-20261023-A.
  */
-export const TICKETMASTER_HOST_RE = /^(?:[a-z0-9-]+\.)*ticketmaster\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
+export const TICKETMASTER_HOST_RE =
+  /^(?:(?!app\.|developer\.)[a-z0-9-]+\.)*ticketmaster\.[a-z]{2,3}(?:\.[a-z]{2})?$/;
 
 export const PROHIBITED_TARGETS: readonly ProhibitedTarget[] = [
   {
@@ -214,13 +218,20 @@ export const PROHIBITED_TARGETS: readonly ProhibitedTarget[] = [
     site: "North Data",
     decision: "DEC-20261023-A",
     alternatives: "Use the company-data capability for the company's country, which reads its official register.",
-  },  // DEC-20261221-B (Petter, 2026-12-21: "Yes to all of them"), applying the
-  // DEC-20261023-A never lane. Amazon is suing an AI shopping agent over
-  // automated access (Amazon v. Perplexity, N.D. Cal. and 9th Cir., 2026), so
-  // it is a litigating platform (item 4). Ticketmaster's terms forbid
-  // automated access to its sites. Equasis' terms rule out robots and reuse
-  // of its data. Sources: docs/research/2026-12-21-agentic-commerce-synthesis.md
-  // and docs/research/2026-12-21-agent-verticals-synthesis.md.
+  },
+  // DEC-20261221-B (Petter, 2026-12-21: "Yes to all of them" to blocking
+  // amazon.com, Ticketmaster and equasis.org), applying the DEC-20261023-A
+  // never lane. The session extended "amazon.com" to Amazon's storefronts in
+  // every market and its short links, and Ticketmaster to every market.
+  // - Amazon sued Perplexity over its AI shopping agent (Nov 2025); a district
+  //   court enjoined the agent in March 2026, and the case status after appeal
+  //   is unverified. Amazon is a platform that forbids and enforces against
+  //   agent access (docs/research/2026-12-21-agentic-commerce-rules.md).
+  // - Ticketmaster: reported (news source, its terms not read here) to bar bots
+  //   and enforce against them (docs/research/2026-12-21-agent-verticals-screen.md).
+  //   Its official API hosts (app., developer.) are not matched.
+  // - Equasis: secondary sources report that its terms rule out web robots and
+  //   reuse; its own terms were not read (research PR strale-io/strale#1174).
   {
     hostRe: AMAZON_STORE_HOST_RE,
     testHost: "www.amazon.de",

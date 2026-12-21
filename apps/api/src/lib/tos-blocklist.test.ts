@@ -13,6 +13,9 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import yaml from "js-yaml";
+import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import {
   findProhibitedTarget,
   assertTargetAllowed,
@@ -158,6 +161,9 @@ describe("Amazon, Ticketmaster and Equasis (DEC-20261221-B)", () => {
       expect(findProhibitedTarget(url)?.site, url).toBe("Ticketmaster");
     }
     expect(findProhibitedTarget("https://ticketmaster.com.example.org/")).toBeNull();
+    // Official API hosts stay reachable (DEC-20261023-A preferred lane).
+    expect(findProhibitedTarget("https://app.ticketmaster.com/discovery/v2/events.json")).toBeNull();
+    expect(findProhibitedTarget("https://developer.ticketmaster.com/products-and-docs/")).toBeNull();
   });
 
   it("REGRESSION: blocks equasis.org", () => {
@@ -268,5 +274,39 @@ describe("fetch-layer enforcement", () => {
     ]) {
       expect(() => assertTargetAllowed(u), u).toThrow(TOS_REFUSAL_MARKER);
     }
+  });
+});
+
+describe("manifest test inputs never target a blocked site (DEC-20261221-B review)", () => {
+  // When Amazon joined the list, two live tools still used Amazon pages as
+  // their known-answer and health-check inputs, so every run of those
+  // fixtures would have been refused. This keeps a new block from silently
+  // breaking a tool's own tests.
+  function urlsIn(value: unknown, out: string[]): string[] {
+    if (typeof value === "string") {
+      if (/^https?:\/\//i.test(value)) out.push(value);
+    } else if (Array.isArray(value)) {
+      for (const v of value) urlsIn(v, out);
+    } else if (value && typeof value === "object") {
+      for (const v of Object.values(value)) urlsIn(v, out);
+    }
+    return out;
+  }
+
+  it("no active manifest's test_fixtures input is a prohibited target", () => {
+    // A capability on the DEACTIVATED list never runs, so its fixtures are
+    // history (linkedin-url-validate was switched off for this very reason).
+    const deactivated = getDeactivatedCapabilities();
+    const dir = new URL("../../../../manifests/", import.meta.url);
+    const hits: string[] = [];
+    for (const name of readdirSync(dir).filter((f) => f.endsWith(".yaml"))) {
+      const m = yaml.load(readFileSync(new URL(name, dir), "utf8")) as { slug?: string; test_fixtures?: unknown } | null;
+      if (m?.slug && deactivated.has(m.slug)) continue;
+      for (const url of urlsIn(m?.test_fixtures, [])) {
+        const rule = findProhibitedTarget(url);
+        if (rule) hits.push(`${name}: ${url} (${rule.site})`);
+      }
+    }
+    expect(hits).toEqual([]);
   });
 });

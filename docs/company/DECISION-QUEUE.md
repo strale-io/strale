@@ -14,7 +14,7 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-48** · `answered` · owner Petter · raised 2026-11-07 · answered 2026-12-21 (go) · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
+**DQ-48** · `your_call` · owner Petter · raised 2026-11-07 · answered 2026-12-21 (go; stays `your_call` until the Commission replies, because the tool still runs on unconfirmed terms, as DQ-40 did) · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
 
 *Answered 2026-12-21:* Petter said go ("Yes to all of them", recorded in `docs/strategy/2026-12-21-founder-approvals.md`, DEC-20261221-B). The recipient is the Access2Markets contact form, so Petter submits the drafted text from OUTBOX row `a2m-terms-confirmation` himself (DEC-20261221-A); the row moves to `awaiting_reply` once he has.
 

@@ -18,20 +18,22 @@ input_schema:
       type: string
       description: >-
         Product or review page URL. Sites whose Terms of Service forbid automated access
-        (Trustpilot, Glassdoor, LinkedIn) are rejected without being fetched.
+        (Trustpilot, Glassdoor, LinkedIn, Amazon) are rejected without being fetched.
 # Example reconciled to the DB-canonical value on 2026-08-05 (captured from a
-# real --discover run) so sync-manifest-text-to-db.ts carries only the
-# intentional ToS copy change and does not regress this to a placeholder.
+# real --discover run). On 2026-12-21 Amazon joined the ToS blocklist
+# (DEC-20261221-B), so the example and fixtures moved to an IKEA product page;
+# rating and review count are the page's published values that day, and the
+# fixture's known answer needs a --backfill --discover run to re-verify.
 output_schema:
   type: object
   example:
-    url: https://www.amazon.com/dp/B0CHX3QBCH
-    source: amazon.com
+    url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
+    source: ikea.com
     common_cons: null
     common_pros: null
-    product_name: Apple iPhone 15 Plus FineWoven Case with MagSafe - Pacific Blue
-    review_count: null
-    average_rating: null
+    product_name: BILLY Bookcase, white
+    review_count: 2175
+    average_rating: 4.5
     recent_reviews: []
     sentiment_summary: No customer reviews available on this product page
     rating_distribution:
@@ -62,7 +64,7 @@ geography: global
 test_fixtures:
   known_answer:
     input:
-      url: https://www.amazon.com/dp/B0CHX3QBCH
+      url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
     expected_fields:
       - field: common_cons
         operator: not_null
@@ -97,7 +99,7 @@ test_fixtures:
         reliability: guaranteed
         value: number
   health_check_input:
-    url: https://www.amazon.com/dp/B0CHX3QBCH
+    url: https://www.ikea.com/us/en/p/billy-bookcase-white-00263850/
 output_field_reliability:
   common_cons: guaranteed
   common_pros: guaranteed
