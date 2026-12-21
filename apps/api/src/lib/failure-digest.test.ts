@@ -4,7 +4,7 @@ import { buildFailureDigest, normalizeErrorSignature, renderFailureDigest, SIGNA
 /** Strings that must never survive normalisation, whatever the message around them says. */
 const SECRETS = [
   "acme-secret-corp.example", "customer-site.io", "10.20.30.40", "jane.doe@example.com", "SE5567037486",
-  "Volvo Cars Corporation", "Storgatan 12", "acme-gmbh", "bigcustomer", "intranet", "octocatsecret", "Anna", "Svensson", "jsmith", "Volvo", "Acme", "sk_live_abc123", "2001:db8::ff00:42", "/private/path/file.pdf",
+  "Volvo Cars Corporation", "Storgatan 12", "acme-gmbh", "bigcustomer", "55 67", "11 22", "Record Image", "Recordé", "intranet", "octocatsecret", "Anna", "Svensson", "jsmith", "Volvo", "Acme", "sk_live_abc123", "2001:db8::ff00:42", "/private/path/file.pdf",
 ];
 
 const NASTY: string[] = [
@@ -33,6 +33,13 @@ const NASTY: string[] = [
   "Person Anna Svensson matched no records",
   "User not found jsmith",
   "lookup failed Acme",
+  "Invalid org number 55 67 03 74 85",
+  "Invalid phone +46 70 12 34 56",
+  "Company 55 67 03 not found",
+  "Postal code 11 22 not found",
+  "Could not find Record Image Corp",
+  "Domain Record Image not found",
+  "Recordé not found",
 ];
 
 describe("normalizeErrorSignature — privacy boundary", () => {

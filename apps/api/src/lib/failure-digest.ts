@@ -105,10 +105,12 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
   s = s
     .split(/\s+/)
     .filter(Boolean)
-    .map((w) => {
+    .map((w, i) => {
       const bare = w.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g, "");
       if (!bare) return "";
-      if (/^\d{1,2}$/.test(bare)) return bare;
+      // any digit, non-ASCII letter, or capitalised word past the first is a possible name or id
+      if (/\d/.test(bare) || /[^\x00-\x7F]/.test(w)) return "#";
+      if (i > 0 && /^[A-Z][a-z]/.test(bare)) return "#";
       if (KEEP_CAPS.has(bare)) return bare;
       if (!VOCAB.has(bare.toLowerCase().replace(/['’]s$/, ""))) return "#";
       return w.replace(/[^A-Za-z0-9'’().,;!?-]/g, "");
