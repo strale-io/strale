@@ -181,7 +181,13 @@ export async function assertAiSpendAllowed(): Promise<void> {
 export function recordAiSpend(model: string, usage: Record<string, unknown> | undefined): void {
   try {
     const dollars = llmUsageDollars(model, usage);
-    if (dollars === null || dollars <= 0) return;
+    if (dollars === null) {
+      // An unpriced model or a response without token counts cannot be costed;
+      // say so rather than letting it pass the cap unseen.
+      logWarn("ai-spend-unpriced", `AI spend not counted: no price or usage for model ${model}`);
+      return;
+    }
+    if (dollars <= 0) return;
     const cents = (dollars * 100) / EUR_USD_RATE;
     const s = current();
     s.pending += cents;

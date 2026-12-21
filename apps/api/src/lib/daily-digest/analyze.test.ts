@@ -43,6 +43,15 @@ describe("digest analysis", () => {
     expect(body.system).toBeTruthy();
   });
 
+  it("still returns the fallback when the double-fallback alert itself throws", async () => {
+    alertOnce.mockRejectedValue(new Error("alert down"));
+    answer("not json");
+    await analyzeDigest(data);
+    answer("not json");
+    await expect(analyzeDigest(data)).resolves.toBeDefined();
+    alertOnce.mockImplementation(async () => true);
+  });
+
   it("accepts a valid answer and fills defaults", async () => {
     answer("```json\n" + JSON.stringify(good) + "\n```");
     const a = await analyzeDigest(data);

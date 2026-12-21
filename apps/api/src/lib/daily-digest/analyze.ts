@@ -184,11 +184,15 @@ export function resetDigestFallbackCount(): void {
 async function fallback(reason: string): Promise<DigestAnalysis> {
   consecutiveFallbacks += 1;
   if (consecutiveFallbacks >= 2) {
-    await alertOnce("digest-analysis-fallback", 20 * 60 * 60 * 1000, {
-      severity: "warning",
-      subject: "Daily digest has had no AI analysis two runs in a row",
-      body: `The digest analysis fell back to the plain data view ${consecutiveFallbacks} times in a row. Last reason: ${reason}.`,
-    });
+    try {
+      await alertOnce("digest-analysis-fallback", 20 * 60 * 60 * 1000, {
+        severity: "warning",
+        subject: "Daily digest has had no AI analysis two runs in a row",
+        body: `The digest analysis fell back to the plain data view ${consecutiveFallbacks} times in a row. Last reason: ${reason}.`,
+      });
+    } catch (error) {
+      logWarn("digest-fallback-alert-failed", error instanceof Error ? error.message : "alert failed");
+    }
   }
   return FALLBACK;
 }
