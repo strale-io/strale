@@ -95,7 +95,8 @@ decisions:
 
 T1 of the agent verticals program (`docs/programs/agent-verticals/PROGRAM.md`, proposed in PR 1170, not yet on `main`).
 Retail is out of scope; the [agentic commerce program](../programs/agentic-commerce/PROGRAM.md)
-covers it. Read-only desk research, done on 2026-12-21. Every date below is
+covers it, including grocery. Read-only desk research, done on 2026-12-21; it
+spent nothing. Every date below is
 the date a source says something was true, not the date I read it.
 
 ## 1. Answer first
@@ -121,7 +122,7 @@ the date a source says something was true, not the date I read it.
   AP; (2) cross-border trade, customs and freight as one dive; (3) agents
   buying tools and data, Strale's own market; (4) public tenders, as a cheap
   test of paid monitors on fully open data. Crypto is the reserve pick.
-- **Drop:** food and grocery, event ticketing, hiring, cars and EV charging,
+- **Drop:** restaurant and meal delivery, event ticketing, hiring, cars and EV charging,
   energy switching. In these, agents either don't need checkable facts, or the
   data sits in the never lane, or rules work against us.
 
@@ -151,7 +152,7 @@ open field and 1 for a crowded one.
 | 14 | Energy, telecom and subscription switching | 1 | 3 | 2 | 3 | 2 | 4 | 2 | **17** |
 | 15 | Cars, mobility and EV charging | 2 | 3 | 2 | 4 | 2 | 2 | 1 | **16** |
 | 16 | Hiring and staffing | 3 | 3 | 2 | 1 | 2 | 2 | 1 | **14** |
-| 17 | Food and grocery ordering | 4 | 1 | 1 | 3 | 1 | 1 | 1 | **12** |
+| 17 | Restaurant and meal delivery | 4 | 1 | 1 | 3 | 1 | 1 | 1 | **12** |
 | 18 | Event and transport ticketing | 2 | 2 | 1 | 1 | 1 | 2 | 1 | **10** |
 
 How much to trust the scores: they are my judgement from the sources below.
@@ -165,6 +166,25 @@ customers or real money went through it. Many sectors have agents that
 research, compare or draft, then hand the final click to a person. I scored
 those lower, because an agent that only drafts rarely buys a fact itself; the
 business behind it might.
+
+### Pilots and announcements (not scored as live)
+
+Live activity is scored on live use only. These are listed so an early
+sector is not dropped unseen. Each is marked as what it is.
+
+| Sector | Item | Status | Source |
+|---|---|---|---|
+| Business purchasing | Coupa supplier-onboarding agent with sanctions checks (September 2026) | Announced; vendor claim | [Coupa](https://www.coupa.com/blog/september-2026-procurement-automation/) |
+| Insurance | Fletch end-to-end policy purchase by an agent | Pilot, controlled production | [IIR](https://iireporter.com/fletch-takes-first-step-toward-agentic-ai-insurance-transactions/) |
+| Account opening | JPMorgan agent-run KYC onboarding targeted for 2026; DBS Hong Kong SME onboarding | Announced; vendor blog | [TechAhead](https://www.techaheadcorp.com/blog/ai-agents-kyc-onboarding/) |
+| Agent payments | Visa, Mastercard and Ant work on a shared way to identify agents (September 2026) | Announced; secondary source | [Agentic Commerce Daily](https://agenticcommercedaily.com/visa-mastercard-agentic-commerce-strategy/) |
+| Agent payments | Mastercard and Santander agent payment in Europe | Pilot, controlled; secondary source | [Shatale](https://shatale.com/blog/mastercard-agent-pay-visa-intelligent-commerce) |
+| Tools and APIs | Pay-per-call proposal for Stripe's MCP server | Proposal, not shipped | [Stripe RFC #347](https://github.com/stripe/ai/issues/347) |
+| Advertising | Czech autonomous buy (June 2026), publisher approving each campaign | Pilot with human approval | [PPC Land](https://ppc.land/adcp-3-3-lets-ai-agents-buy-tv-spots-and-print-alongside-programmatic/) |
+| Energy switching | Regulators and consultants expect agents to switch tariffs | Discussion only | [Ofgem](https://ofgem.gov.uk/blog/switching-future-bot) |
+| EV charging | AMPECO operator agent (March 2026); no consumer agent found | Live on the operator side only | [AMPECO](https://www.ampeco.com/blog/introducing-cooperator-the-ai-operations-agent-for-ev-charging-networks/) |
+
+None of these would move a dropped sector into the top group on its own.
 
 ## 3. Sector by sector
 
@@ -617,16 +637,25 @@ the catalogue lists a `hr-candidate-screen` solution; whether it fits the
 current data-access rule is worth a separate check. I did not open it.
 **14.** Drop.
 
-### 3.17 Food and grocery ordering (12)
+### 3.17 Restaurant and meal delivery (12)
 
-Instacart launched in-chat checkout in ChatGPT in December 2025, with
-DoorDash's app a week later handing checkout to its own app
+Grocery stays with the agentic commerce program; this covers restaurant meals
+and meal delivery. DoorDash launched an app inside ChatGPT in December 2025;
+the person browses in chat and pays in DoorDash's own app
 ([DoorDash](https://about.doordash.com/en-us/news/openai);
 [Fox Business](https://foxbusiness.com/lifestyle/doordash-unveils-chatgpt-grocery-app-one-week-after-instacart-debut)).
-This is real agent shopping, but it is retail in all but name, the facts an
-agent needs (stock, price, delivery slot) belong to the platform, and only
-UK food-hygiene ratings (`food-safety-rating-uk`) are a fit. **12.** Drop;
-it belongs to the retail program.
+Status: *live, with the purchase handed back to the platform*. I found no
+2026 source showing an agent booking restaurant tables or paying for meals
+on its own; that is unknown, not ruled out.
+
+The facts an agent needs here (menu, price, delivery time, availability)
+belong to the delivery platforms and the restaurants. The one open, official
+fact is a food-hygiene rating, which Strale already sells for the UK
+(`food-safety-rating-uk`, official Food Standards Agency data, preferred
+lane). Allergen and opening-hours data live on restaurant sites and on
+platforms whose terms I did not check; reading them through Google would be
+never lane. **12.** Drop. Revisit only if per-country hygiene-rating tools
+show demand.
 
 ### 3.18 Event and transport ticketing (10)
 
@@ -679,7 +708,7 @@ infrastructure to the agentic commerce program.
 
 | Sector | Why dropped | Never-lane or gate issue |
 |---|---|---|
-| Food and grocery | Retail in all but name; facts belong to the platform | None; just no fit |
+| Restaurant and meal delivery | Purchase handed back to the platform; facts belong to platforms and restaurants | None; just no fit |
 | Event and transport ticketing | Sites ban bots; facts sit behind the seller | Never lane (platforms that forbid automated access); BOTS Act |
 | Hiring and staffing | Facts are about people; main source blocklisted | Never lane (people data, LinkedIn); EU AI Act high-risk |
 | Cars and EV charging | No live agent buying; history reports are aggregators | Vehicle history reports: never lane (commercial aggregators) |
@@ -694,7 +723,7 @@ Rejected capability ideas met along the way:
 - Tenant screening (credit, identity): never lane, people data for resale.
 - Candidate sourcing from LinkedIn or job boards: never lane, blocklisted
   platform and people data.
-- Reading ticket, grocery or travel-booking sites per call: never lane where
+- Reading ticket, meal-delivery or travel-booking sites per call: never lane where
   the site forbids and enforces against automated access; Ticketmaster is a
   blocklist candidate.
 - Vehicle history from commercial history-report firms: never lane,
