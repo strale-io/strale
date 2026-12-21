@@ -8,8 +8,8 @@ import type { MigrationExecutor } from "./types.js";
  * catalogue and /v1/do queries. So the drop waits for proof that a build
  * without those fields is the live one right now, not merely one that booted:
  *
- * - Listening is not proof: Railway cuts over only after /health/ready passes
- *   (its healthcheck window is set in railway.json, see index.ts) and stops a
+ * - Listening is not proof: Railway cuts over only after /health/deep passes
+ *   (its healthcheck retry window is 20 s, see index.ts) and stops a
  *   deployment that fails it. So the first beat is written
  *   FIRST_BEAT_DELAY_MS after listen, which only a deployment that went live
  *   survives to.
