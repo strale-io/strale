@@ -22,7 +22,7 @@ import { anyStepRetryable } from "./solution-step-failure.js";
 import { targetUnavailable } from "./upstream-result.js";
 import { inputRefusal } from "./capability-refusal.js";
 import { recoveryDetails } from "./errors.js";
-import { assertGuardedAllow, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
+import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 it("a solution step succeeds after one real Anthropic 429", async () => {
@@ -101,6 +101,7 @@ describe("follow-up 42: a failed step's own advice", () => {
   it.each([
     ["refused by the allow matrix", () => new CapabilityInvocationRefusedError("test-llm", "paid" as never, "customer_paid")],
     ["unclassified", () => new CapabilityNotClassifiedError("test-llm", { kind: "customer_paid", userId: null, transactionId: null })],
+    ["over its budget", () => new BudgetExhaustedError("test-llm", { slug: "test-llm", cost_class: "paid" as never, quota_window: "monthly" as never, quota_cap: 10, quota_reset_dom: 1 }, { kind: "customer_paid", userId: null, transactionId: null })],
   ])("a step the dispatcher gate refuses (%s) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)", async (_label, makeErr) => {
     vi.mocked(assertGuardedAllow).mockRejectedValueOnce(makeErr());
     const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });

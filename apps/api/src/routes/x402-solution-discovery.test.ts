@@ -24,6 +24,8 @@ const state = vi.hoisted(() => ({
   solRows: [] as Record<string, unknown>[],
   stepRows: [] as Record<string, unknown>[],
   failSteps: false,
+  throwFor: new Set<string>(),
+  logError: vi.fn(),
 }));
 
 function chain(rows: unknown[] | (() => unknown[])) {
@@ -54,6 +56,20 @@ vi.mock("../db/index.js", () => ({
       return chain([]);
     },
   }),
+}));
+vi.mock("../lib/x402-discovery-metadata.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("../lib/x402-discovery-metadata.js")>();
+  return {
+    ...real,
+    metadataFromSolution: (...args: Parameters<typeof real.metadataFromSolution>) => {
+      if (state.throwFor.has(args[0].slug)) throw new Error(`metadata exploded for ${args[0].slug}`);
+      return real.metadataFromSolution(...args);
+    },
+  };
+});
+vi.mock("../lib/log.js", async (importOriginal) => ({
+  ...await importOriginal<typeof import("../lib/log.js")>(),
+  logError: (...args: unknown[]) => state.logError(...args),
 }));
 vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   ...await importOriginal<typeof import("../lib/x402-gateway.js")>(),
@@ -91,6 +107,8 @@ beforeEach(() => {
   state.solRows = [{ ...SOLUTION }];
   state.stepRows = COMPONENTS.map((row) => ({ ...row }));
   state.failSteps = false;
+  state.throwFor = new Set();
+  state.logError.mockClear();
 });
 afterEach(() => { __resetX402CacheForTests(); });
 
@@ -133,6 +151,35 @@ describe("x402 solution challenge carries Bazaar discovery", () => {
     expect(body.accepts[0].amount).toBeDefined();
     expect(body.extensions).toEqual({});
     expect(getDiscoveryMetadata("solution", SOLUTION.slug)?.inputOmission).toBe("solution components unknown");
+  });
+});
+
+describe("a discovery build that throws never stops the payment catalogue", () => {
+  it("withholds only the failing solutions, logs once, and still refreshes payments", async () => {
+    const second = { ...SOLUTION, id: "sol-two", slug: "site-check-two" };
+    const third = { ...SOLUTION, id: "sol-three", slug: "site-check-three" };
+    state.solRows = [{ ...SOLUTION }, second, third];
+    state.stepRows = [...COMPONENTS, ...COMPONENTS.map((row) => ({ ...row, solutionId: second.id })), ...COMPONENTS.map((row) => ({ ...row, solutionId: third.id }))];
+    state.throwFor = new Set([second.slug, third.slug]);
+
+    // The failing solutions are still in the payment catalogue (402, not 404)...
+    for (const slug of [second.slug, third.slug]) {
+      const { res, body } = await challenge(slug);
+      expect(res.status).toBe(402);
+      expect(body.accepts[0].amount).toBeDefined();
+      expect(body.extensions).toEqual({});
+      expect(getDiscoveryMetadata("solution", slug)?.inputOmission).toBe("discovery metadata failed");
+    }
+    // ...and the healthy one still publishes.
+    const { body } = await challenge();
+    expect(validateDiscoveryExtension(body.extensions.bazaar)).toEqual({ valid: true });
+    // One log line per refresh, not one per failing solution.
+    __resetX402CacheForTests();
+    state.logError.mockClear();
+    await challenge();
+    const labels = state.logError.mock.calls.map(([label]) => label);
+    expect(labels.filter((label) => label === "x402-solution-discovery-metadata-failed")).toHaveLength(1);
+    expect(labels).not.toContain("x402-cache-refresh-failed");
   });
 });
 

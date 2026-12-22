@@ -35,3 +35,12 @@ Code only: no migration block and no env var. The solution metadata is rebuilt o
 - **How many solutions publish is decided by data, not code.** KYB, invoice-verify and other compliance solutions stay withheld: their category is compliance and their components process personal data. Publishing them would be a change to the privacy screen policy, not a bug fix.
 - **POST tools without an example.** No usable example remains in the manifests without editing them. The other causes are personal data (111), placeholder examples (56), personal-data fields (26), compliance category (22) and possible names (11). Ten POST tools have only a `known_answer`, which is never published, and no `health_check_input`; among those with required inputs are contract-verify-check, phishing-site-check, token-security-check, protocol-fees-lookup, protocol-tvl-lookup, stablecoin-flow-check, vasp-non-compliant-check and vasp-verify. Adding one is a manifest edit under the onboarding protocol, with validation and readiness, which need a DB.
 - **The @x402/core upgrade.** 2.10.0 strips serviceName, tags and iconUrl (the conformance report, finding 1). Not upgraded here, per the brief.
+
+## Review fixes (PR 1254, review verdict PASS WITH NITS)
+
+- **Discovery can no longer stall the payment catalogue.** Each solution's metadata build has its own try/catch. If one throws, only that solution's example is withheld ("discovery metadata failed"), with one log line per refresh (`x402-solution-discovery-metadata-failed`); the capability and solution payment caches still swap. Test: "a discovery build that throws never stops the payment catalogue" in `apps/api/src/routes/x402-solution-discovery.test.ts`.
+- **A test case for `BudgetExhaustedError`** in the gate-refusal `it.each` of `apps/api/src/lib/solution-executor-retry.test.ts`.
+- **Neutral refund advice for a withheld step** in `apps/api/src/routes/solution-execute.ts`. The old text said a retry "stops the same way", which is wrong for a budget refusal, since that one clears when the window resets.
+- **Receipts.** These are condensed: counts, per-file results and failing test names. The earlier 1 MB receipt stays as committed.
+  - `archive/receipts/2026-12-22-test-run-x402-do-and-bazaar-review-fixes.json`: 40 files, all passed.
+  - `archive/receipts/2026-12-22-test-run-x402-do-and-bazaar-review-fail-before.json`: before the fix, the 3 gate-refusal cases and the throwing-metadata test fail.

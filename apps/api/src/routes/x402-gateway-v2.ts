@@ -282,15 +282,23 @@ async function ensureCache(): Promise<void> {
 
     const newSolCache = new Map<string, X402Solution>();
     const newSolDiscovery = new Map<string, DiscoveryMetadata>();
+    let discoveryBuildFailures = 0;
     for (const row of solRows) {
-      newSolDiscovery.set(row.slug, metadataFromSolution({
-        slug: row.slug,
-        name: row.name,
-        description: row.description ?? "",
-        category: row.category ?? null,
-        inputSchema: row.inputSchema as Record<string, unknown> | null,
-        exampleInput: row.exampleInput ?? undefined,
-      }, componentsBySolution.get(row.id)));
+      // Discovery is never allowed to stop the payment catalogue refreshing:
+      // a throw here withholds this solution's example and nothing else.
+      try {
+        newSolDiscovery.set(row.slug, metadataFromSolution({
+          slug: row.slug,
+          name: row.name,
+          description: row.description ?? "",
+          category: row.category ?? null,
+          inputSchema: row.inputSchema as Record<string, unknown> | null,
+          exampleInput: row.exampleInput ?? undefined,
+        }, componentsBySolution.get(row.id)));
+      } catch (err) {
+        newSolDiscovery.set(row.slug, { name: row.name, description: row.description ?? "", tags: [], inputOmission: "discovery metadata failed", outputOmission: "solutions publish no output schema" });
+        if (discoveryBuildFailures++ === 0) logError("x402-solution-discovery-metadata-failed", err, { slug: row.slug });
+      }
       newSolCache.set(row.slug, {
         id: row.id,
         slug: row.slug,
