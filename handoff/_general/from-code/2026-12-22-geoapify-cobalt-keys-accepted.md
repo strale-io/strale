@@ -1,6 +1,7 @@
 Intent: record that Petter set GEOAPIFY_API_KEY and COBALT_API_KEY in Railway on 2026-12-22, which accepts both vendors' written resale permissions.
 
-- Production: Petter's Railway deploy at 13:43 CET (commit 7ab2a24d) booted with both keys. Block 0170 logged "COBALT_API_KEY set; listed us-company-data-cobalt (1 first listing)"; the catalogue lists it at 250 cents and x402 at $2.70.
+- Petter's words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md.
+- Production (from the Railway deploy list and logs): Petter's Railway deploy at 13:43 CET (commit 7ab2a24d) booted with both keys. Block 0170 logged "COBALT_API_KEY set; listed us-company-data-cobalt (1 first listing)"; the catalogue lists it at 250 cents and x402 at $2.70.
 - `vendor-terms.data.json`: Geoapify and Cobalt move from `unverified` to `permitted`, basis `written_permission`, accepted_by petter on 2026-12-22, with evidence at docs/operations/vendor-permissions/2026-12-22-geoapify.md and 2026-04-21-cobalt.md.
 - `config/vendors.yaml`: redistribution for both is now verified, outcome conditional; VENDORS.md regenerated.
 - `config/env-manifest.yaml`: both keys `set_in: railway`.

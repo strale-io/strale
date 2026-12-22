@@ -2703,7 +2703,7 @@ vendors:
         status: unknown
       redistribution:
         status: verified
-        verified_at: 2026-12-22
+        verified_at: "2026-12-22"
         verified_by: petter
         evidence: docs/operations/vendor-permissions/2026-12-22-geoapify.md
         outcome: conditional
