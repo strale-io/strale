@@ -260,6 +260,14 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["foundWithSameRootAlternative", { found: false, slot: 1 }],
   ["foundWithSameRootPossibleAlternative", { found: false, slot: 1 }],
   ["foundWithHarmlessAlternatives", { found: true, slot: 1 }],
+  ["acmeLpLlcOnly", { found: false, slot: 1 }],
+  ["smithPcPllcOnly", { found: false, slot: 1 }],
+  ["acmePlcIncOnly", { found: false, slot: 1 }],
+  ["acmeCoLlcOnly", { found: false, slot: 1 }],
+  ["acmeLpDottedOnly", { found: false, slot: 1 }],
+  ["smithPcDottedOnly", { found: false, slot: 1 }],
+  ["foundWithSameRootResult", { found: false, slot: 1 }],
+  ["variantWithSameRootResult", { found: false, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -671,6 +679,72 @@ describe("third review 2026-12-22: a different legal form is a different company
 
   it("control: an alternative that is the same registration, or another root name, does not make it ambiguous", async () => {
     reply("foundWithHarmlessAlternatives");
+    expect((await settle()).output).toMatchObject({ found: true, company_id: "0801234567", name_match: "exact" });
+  });
+});
+
+describe("fourth review 2026-12-22: a request ending in an undropped form word names that form (S1)", () => {
+  it.each([
+    ["Acme LP", "acmeLpLlcOnly", { name: "ACME LP LLC", company_id: "0802000001", status: "In existence" }],
+    ["Smith PC", "smithPcPllcOnly", { name: "SMITH PC PLLC", company_id: "0802000002", status: "In existence" }],
+    ["Acme PLC", "acmePlcIncOnly", { name: "ACME PLC INC", company_id: "0802000003", status: "In existence" }],
+    ["Acme Co", "acmeCoLlcOnly", { name: "ACME CO LLC", company_id: "0802000004", status: "In existence" }],
+  ] as const)('"%s" against a row that adds a form word (%s) is found:false, the row listed, billed', async (company_name, fixture, alternative) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name });
+    expect(r.output!.alternatives).toEqual([alternative]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+
+  it.each([
+    // The same name in a dotted spelling, no form word added.
+    ["Acme LP", "acmeLpDottedOnly", "0802000005", "legal_form_variant"],
+    ["Smith PC", "smithPcDottedOnly", "0802000006", "legal_form_variant"],
+    ["Acme Roofing LP", "limitedPartnershipDotted", "0803333333", "legal_form_variant"],
+    // A request with no form word still matches any single form of its root.
+    ["Acme", "acmeLlcOnly", "0805555555", "legal_form_variant"],
+    ["Acme", "acmeIncOnly", "0804444444", "legal_form_variant"],
+    ["Acme Roofing", "found", "0801234567", "legal_form_variant"],
+    // Families unchanged.
+    ["Acme Corp", "acmeIncOnly", "0804444444", "legal_form_variant"],
+    ["Acme Roofing L.L.C.", "found", "0801234567", "legal_form_variant"],
+  ] as const)('control: "%s" against %s is still found, name_match %s', async (company_name, fixture, id, nameMatch) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: true, company_id: id, name_match: nameMatch });
+  });
+});
+
+describe("fourth review 2026-12-22: a same-root rival makes a pick ambiguous wherever Cobalt lists it (N1)", () => {
+  const PICK = { name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" };
+  it.each([
+    ["results", "foundWithSameRootResult", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    ["alternativeResults", "foundWithSameRootAlternative", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    ["possibleAlternatives", "foundWithSameRootPossibleAlternative", { name: "Acme Roofing, L.L.C.", company_id: "0800000002", status: "Active" }],
+  ] as const)("an exact row with a same-root, different-sosId row in %s: found:false, both listed, billed", async (_where, fixture, rival) => {
+    reply(fixture);
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([PICK, rival]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+
+  it("a legal-form-variant pick with a same-root row in results is ambiguous too", async () => {
+    reply("variantWithSameRootResult");
+    const r = await settle({ company_name: "Acme Roofing Corporation", state: "TX" });
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([{ name: "ACME ROOFING INC", company_id: "0807777777", status: "In existence" }, PICK]);
+  });
+
+  it.each([
+    ["the same registration listed twice in results", "sameNameOneEntity"],
+    ["another root name in results", "foundExactAmongOthers"],
+    ["the same registration and another root name in the alternatives", "foundWithHarmlessAlternatives"],
+  ] as const)("control: %s does not make it ambiguous", async (_what, fixture) => {
+    reply(fixture);
     expect((await settle()).output).toMatchObject({ found: true, company_id: "0801234567", name_match: "exact" });
   });
 });

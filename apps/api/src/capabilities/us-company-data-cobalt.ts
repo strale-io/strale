@@ -302,11 +302,18 @@ function namesOf(r: Body): string[] {
  * "ACME LLC". Never the vendor's first row on its own: that is how a
  * different company would be sold as the one asked for.
  *
+ * A request that ends in a form word this lookup does not drop (LP, PC, PA,
+ * PLC, Co and the like; see NAME_FORM_WORDS) names that form itself, so it
+ * matches only a row with no further form word: "Acme LP" is "ACME, L.P.",
+ * never "ACME LP LLC", and "Acme Co" is never "ACME CO LLC".
+ *
  * The pick is then ambiguous, so found: false with the rows listed, when
- * the matching rows carry more than one sosId, or when a row of Cobalt's
- * `alternativeResults` or `possibleAlternatives` has the same root name and a
- * different (or no) sosId: the registry holds another registration so close
- * that the caller should choose it by company_id.
+ * the matching rows carry more than one sosId, or when any other row, in
+ * `results` or in Cobalt's `alternativeResults` or `possibleAlternatives`,
+ * has the same root name and a different (or no) sosId: the registry holds
+ * another registration so close that the caller should choose it by
+ * company_id. `results` and the alternatives are treated alike, so where
+ * Cobalt puts a rival does not change the answer.
  */
 function pickMatch(results: Body[], companyId: string, companyName: string, alternatives: Body[]): Match {
   if (companyId) {
@@ -315,17 +322,23 @@ function pickMatch(results: Body[], companyId: string, companyName: string, alte
     return row ? { row, nameMatch: null } : { row: null, candidates: [] };
   }
   const wanted = looseName(companyName);
+  const rivalPool = [...results, ...alternatives];
   const exact = results.filter((r) => titleOf(r) !== null && looseName(titleOf(r)!) === wanted);
-  if (exact.length > 0) return withoutCloseAlternative(oneEntity(exact, "exact"), alternatives);
+  if (exact.length > 0) return withoutCloseRival(oneEntity(exact, "exact"), rivalPool);
   const asked = legalFormOf(companyName);
   if (!asked.root) return { row: null, candidates: [] };
+  // A request ending in a form word that is not dropped ("Acme LP") names
+  // that form: only a row with no further form word is the same name.
+  const namesItsForm = asked.family === null && endsInNameFormWord(companyName);
   const close = results.filter((r) => {
     const title = titleOf(r);
     if (title === null) return false;
     const form = legalFormOf(title);
-    return form.root === asked.root && (asked.family === null || form.family === asked.family);
+    if (form.root !== asked.root) return false;
+    if (asked.family !== null) return form.family === asked.family;
+    return namesItsForm ? form.family === null : true;
   });
-  return close.length > 0 ? withoutCloseAlternative(oneEntity(close, "legal_form_variant"), alternatives) : { row: null, candidates: [] };
+  return close.length > 0 ? withoutCloseRival(oneEntity(close, "legal_form_variant"), rivalPool) : { row: null, candidates: [] };
 }
 
 /**
@@ -340,17 +353,23 @@ function oneEntity(rows: Body[], nameMatch: NameMatch): Match {
   return ids.size === 1 ? { row: rows[0], nameMatch } : { row: null, candidates: rows };
 }
 
-/** A pick stands only if no alternative row is another registration with its root name. */
-function withoutCloseAlternative(match: Match, alternatives: Body[]): Match {
+/**
+ * A pick stands only if no other row, in `results` or the alternatives, is
+ * another registration with its root name. Rows of the picked registration
+ * (the row itself, or the same sosId) are not rivals.
+ */
+function withoutCloseRival(match: Match, pool: Body[]): Match {
   if (match.row === null) return match;
-  const root = legalFormOf(titleOf(match.row) ?? "").root;
-  const id = str(match.row.sosId);
-  const rivals = alternatives.filter((a) => {
+  const picked = match.row;
+  const root = legalFormOf(titleOf(picked) ?? "").root;
+  const id = str(picked.sosId);
+  const rivals = pool.filter((a, i) => {
+    if (a === picked || pool.indexOf(a) !== i) return false;
     const aid = str(a.sosId);
     if (id !== null && aid !== null && looseId(aid) === looseId(id)) return false;
     return namesOf(a).some((n) => legalFormOf(n).root === root);
   });
-  return rivals.length === 0 ? match : { row: null, candidates: [match.row, ...rivals] };
+  return rivals.length === 0 ? match : { row: null, candidates: [picked, ...rivals] };
 }
 
 type NameMatch = "exact" | "legal_form_variant";
@@ -379,9 +398,20 @@ const LEGAL_FORM_FAMILY: ReadonlyMap<string, string> = new Map([
   ["pllc", "pllc"],
 ]);
 
-/** The name without one final legal-form word, and that word's family (null when none). */
-function legalFormOf(name: string): { root: string; family: string | null } {
-  const words = name
+/**
+ * Form words that are never dropped (they are also ordinary name words, see
+ * above) but that, ending a request, still name a legal form: "Acme LP",
+ * "Smith PC", "Acme PLC", "Acme Co". Such a request matches only a row with
+ * no further form word, so "Acme LP" is never "ACME LP LLC". A request that
+ * ends in neither these nor a LEGAL_FORM_FAMILY word names no form and
+ * matches any single form of its root ("Acme" is "ACME LLC").
+ */
+const NAME_FORM_WORDS: ReadonlySet<string> = new Set([
+  "lp", "pc", "pa", "plc", "co", "company", "lc", "l3c", "pbc", "chtd", "chartered", "sc", "na", "pty",
+]);
+
+function formWords(name: string): string[] {
+  return name
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
@@ -390,6 +420,17 @@ function legalFormOf(name: string): { root: string; family: string | null } {
     .trim()
     .split(" ")
     .filter(Boolean);
+}
+
+/** Whether the name's last word is one of NAME_FORM_WORDS (a name of one word never is). */
+function endsInNameFormWord(name: string): boolean {
+  const words = formWords(name);
+  return words.length > 1 && NAME_FORM_WORDS.has(words[words.length - 1]);
+}
+
+/** The name without one final legal-form word, and that word's family (null when none). */
+function legalFormOf(name: string): { root: string; family: string | null } {
+  const words = formWords(name);
   const family = words.length > 1 ? LEGAL_FORM_FAMILY.get(words[words.length - 1]) ?? null : null;
   if (family !== null) words.pop();
   return { root: words.join(" "), family };

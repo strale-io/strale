@@ -282,9 +282,18 @@ type ExecuteFreeTierOptions = {
   executionInput: Record<string, unknown>;
   outputSchema: Record<string, unknown>;
   freshness: FreshnessInfo | null;
+  /**
+   * The call's budget (timeout_seconds), restarted right before the executor
+   * runs. POST /v1/do sets the deadline when it parses the request, and an
+   * x402-paid call then spends part of it on payment verification, the claim
+   * and the transaction row; without the restart a tool with a minimum budget
+   * (us-company-data-cobalt, 40 s) refuses a caller who sent exactly that.
+   * The wallet path restarts its budget the same way (executeSync).
+   */
+  timeoutMs?: number;
 };
 
-export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness }: ExecuteFreeTierOptions) {
+export async function executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs }: ExecuteFreeTierOptions) {
   const startTime = Date.now();
   const marker = getTransparencyMarker(capability.transparencyTag);
 
@@ -372,6 +381,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
     if (!txnRecord) throw new Error("Payment claim is no longer owned by this request");
 
     try {
+      if (timeoutMs !== undefined) setCostDeadline(timeoutMs);
       const capResult = await executeWithRetry(async input => {
         if (claimId && paymentHash) await beginX402Execution(claimId, paymentHash);
         executionStarted = true;

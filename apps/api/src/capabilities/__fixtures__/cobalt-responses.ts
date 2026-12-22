@@ -139,6 +139,31 @@ export const COBALT = {
     http: 200, charged: "yes",
     body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW], alternativeResults: [alt("ACME ROOFING LLC", "0801234567"), alt("ACME ROOFING SUPPLY CO", "0809999999")] },
   },
+  /**
+   * Fourth review S1: the request ends in a form word that is not dropped
+   * ("Acme LP", "Smith PC", "Acme PLC", "Acme Co"); the only row adds a
+   * recognised form word after it. A different name, so not found.
+   */
+  acmeLpLlcOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME LP LLC", sosId: "0802000001" }], verificationId } },
+  smithPcPllcOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "SMITH PC PLLC", sosId: "0802000002" }], verificationId } },
+  acmePlcIncOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME PLC INC", sosId: "0802000003" }], verificationId } },
+  acmeCoLlcOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME CO LLC", sosId: "0802000004" }], verificationId } },
+  /** S1 controls: the same name in a dotted spelling, no form word added. */
+  acmeLpDottedOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME, L.P.", sosId: "0802000005" }], verificationId } },
+  smithPcDottedOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "SMITH, P.C.", sosId: "0802000006" }], verificationId } },
+  /**
+   * Fourth review N1: the exact row, and in `results` (not the
+   * alternatives) another registration with the same root name.
+   */
+  foundWithSameRootResult: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW, { ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777", status: "Active" }] },
+  },
+  /** N1: a legal-form-variant pick ("Acme Roofing Corporation" is ACME ROOFING INC) with a same-root LLC in `results`. */
+  variantWithSameRootResult: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777" }, ACME_ROW] },
+  },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */

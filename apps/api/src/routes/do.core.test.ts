@@ -142,7 +142,11 @@ vi.mock("../db/index.js", () => {
           return result;
         },
       }),
-      update: () => ({ set: () => ({ where: async () => [] }) }),
+      update: () => ({ set: () => ({ where: () => {
+        const result = Promise.resolve([]) as any;
+        result.returning = async () => [{ id: "44444444-4444-4444-4444-444444444444" }];
+        return result;
+      } }) }),
       execute: async (query: any) => {
         if (new PgDialect().sqlToQuery(query).sql.includes("wallet_reservations r")) {
           const row = mocks.snapshotRows.shift();
@@ -206,6 +210,22 @@ vi.mock("../lib/x402-gateway.js", () => ({
   verifyX402PaymentOnly: vi.fn(),
   settleX402Payment: vi.fn(),
   extractPaymentHeader: vi.fn(() => null),
+  hashPaymentHeader: vi.fn(() => "payment-hash-test"),
+  extractPayerAddress: vi.fn(() => null),
+  eurCentsToUsd: vi.fn((cents: number) => cents / 100),
+}));
+// Only the x402-paid /v1/do test below reaches these; the claim and the
+// settlement are the payment plumbing around the executor, not under test.
+vi.mock("../lib/x402-payment-claims.js", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  claimX402Payment: vi.fn(async () => "44444444-4444-4444-4444-444444444444"),
+  findCachedX402Response: vi.fn(async () => null),
+  beginX402Execution: vi.fn(async () => undefined),
+  releaseX402Claim: vi.fn(async () => undefined),
+  x402PaymentBoundElsewhere: vi.fn(() => false),
+}));
+vi.mock("../lib/x402-settle.js", () => ({
+  settleX402Execution: vi.fn(async () => ({ valid: false, settlementUnknown: true, error: "not settled in this test" })),
 }));
 vi.mock("../lib/progressive-unlock.js", () => ({
   recordUnlock: vi.fn(() => []),
@@ -459,7 +479,7 @@ function makeApp() {
 // Imports after the mocks/helpers above so vi.mock hoisting applies cleanly.
 import { doRoute } from "./do.js";
 import { matchCapability } from "../lib/matching.js";
-import { isX402Configured, build402Response } from "../lib/x402-gateway.js";
+import { isX402Configured, build402Response, extractPaymentHeader, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
 import { resetFreeTierCache } from "../lib/free-tier.js";
 import { enforceFreeTierAllowance } from "../lib/free-tier-allowance.js";
 import { getExecutor } from "../capabilities/index.js";
@@ -1742,5 +1762,54 @@ describe("POST /v1/do — per-tool default timeout_seconds", () => {
     expect(await budgetFor("us-company-data-cobalt", { capability_slug: "us-company-data-cobalt", timeout_seconds: 20 })).toBe(20_000);
     expect(await budgetFor("us-company-data-cobalt", { capability_slug: "us-company-data-cobalt", timeout_seconds: 300 })).toBe(60_000);
     expect(await budgetFor("test-capability", { capability_slug: "test-capability", timeout_seconds: 45 })).toBe(45_000);
+  });
+});
+
+// Fourth review 2026-12-22 (N2): on an x402-paid POST /v1/do the deadline was
+// set when the request was parsed, so payment verification ate into it, and
+// executeFreeTier never restarted it. A caller sending timeout_seconds 40 to
+// us-company-data-cobalt (minimum 40) could then be refused. The budget now
+// restarts right before the executor, as the wallet path's does.
+describe("POST /v1/do — x402-paid: payment verification does not eat the call budget", () => {
+  async function budgetAfterSlowVerification(verifyMs: number, extra: Record<string, unknown>): Promise<{ status: number; budget: number | undefined }> {
+    vi.useFakeTimers();
+    vi.stubEnv("COBALT_API_KEY", "offline-test-placeholder");
+    try {
+      resetFreeTierCache();
+      const { withCallCost, currentCallCost } = await import("../lib/call-cost.js");
+      const slug = "us-company-data-cobalt";
+      const payable = { ...CAPABILITY_FIXTURE, slug, priceCents: 250, x402Enabled: true, marketplaceEligible: true };
+      // The early auth gate's lookup by slug.
+      mocks.outerSelectQueue.push([{ isFreeTier: false, isActive: true, priceCents: 250, name: "US company data", x402Enabled: true, marketplaceEligible: true, visible: true, lifecycleState: "active" }]);
+      mockMatchCapability.mockResolvedValue({ capability: payable });
+      vi.mocked(isX402Configured).mockReturnValue(true);
+      vi.mocked(extractPaymentHeader).mockReturnValue("signed-payment-placeholder");
+      vi.mocked(verifyX402PaymentOnly).mockImplementation(async () => {
+        vi.advanceTimersByTime(verifyMs); // the facilitator round trip
+        return { valid: true, verified: { payload: {}, requirements: {} } } as any;
+      });
+      let budget: number | undefined;
+      const executor = vi.fn(async () => {
+        const deadline = currentCallCost()?.deadline;
+        budget = deadline === undefined ? undefined : deadline - Date.now();
+        return { output: { found: false }, provenance: { source: "test", fetched_at: new Date().toISOString() } };
+      });
+      mockGetExecutor.mockReturnValue(executor);
+      const response = await withCallCost(() => makeApp().request("/v1/do", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ capability_slug: slug, inputs: { company_name: "Acme Roofing LLC", state: "TX" }, max_price_cents: 1000, ...extra }),
+      }), 1);
+      expect(executor).toHaveBeenCalledTimes(1);
+      return { status: response.status, budget };
+    } finally { vi.unstubAllEnvs(); vi.useRealTimers(); }
+  }
+
+  it("timeout_seconds 40 gives the executor its 40 s after a 5 s payment verification", async () => {
+    expect((await budgetAfterSlowVerification(5_000, { timeout_seconds: 40 })).budget).toBe(40_000);
+  });
+
+  it("with no timeout_seconds, the tool's own 60 s default restarts too", async () => {
+    expect((await budgetAfterSlowVerification(5_000, {})).budget).toBe(60_000);
   });
 });

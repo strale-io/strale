@@ -893,7 +893,9 @@ doRoute.post(
 
   // x402 paid: on-chain settlement already verified — execute like free-tier (no wallet debit)
   if (!user && (c.get("x402_paid"))) {
-    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness });
+    // The budget restarts at execution: payment verification above must not
+    // eat into the caller's timeout_seconds (dispatch.ts, as executeSync does).
+    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
   }
 
   // Free-tier or progressively unlocked: enforce monthly allowance (DB-based, restart-safe)

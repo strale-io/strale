@@ -228,7 +228,9 @@ limitations:
       Inc does not match ACME LLC, and Acme LLP does not match ACME LLC. `name_match` says which
       kind of match it was. A company_id search returns the company only when the registry ID
       matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or PLC, are part of the
-      name. When no row matches, when two registrations share the name, or when the search's other
+      name, and a name that ends in PA, PC, LP, PLC, Co, Company or a similar word matches only a
+      registration with no further legal form after it: Acme LP does not match ACME LP LLC. When no
+      row matches, when two registrations share the name, or when the search's results or other
       suggestions include another registration with the same name in a different legal form, the
       answer is found false with up to five candidates in `alternatives`, never one of them as the
       company. That answer is a completed live search and is charged; resend a candidate's
