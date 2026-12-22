@@ -87,7 +87,7 @@ describe("with GEOAPIFY_API_KEY set", () => {
 
     const [url] = requested();
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(`${url.origin}${url.pathname}`).toBe("https://api.geoapify.com/v1/geocode/search");
+    expect(`${url.origin}${url.pathname}`).toBe("https://api-eu.geoapify.com/v1/geocode/search");
     expect(Object.fromEntries(url.searchParams)).toEqual({ text: "Eiffel Tower, Paris", format: "json", limit: "1", apiKey: TEST_KEY });
     expect((fetchMock.mock.calls[0][1] as RequestInit).signal).toBeInstanceOf(AbortSignal);
 
@@ -125,7 +125,7 @@ describe("with GEOAPIFY_API_KEY set", () => {
     const r = await validate({ address: "10 Downing Street, London, UK", country_code: "GB" });
 
     const [url] = requested();
-    expect(url.hostname).toBe("api.geoapify.com");
+    expect(url.hostname).toBe("api-eu.geoapify.com");
     expect(url.searchParams.get("filter")).toBe("countrycode:gb");
     expect(url.searchParams.get("text")).toBe("10 Downing Street, London, UK");
     expect(r.output).toEqual({
@@ -313,7 +313,7 @@ describe("the address-geocode cache", () => {
 
     const r = await geocode({ address: "10 Downing Street, London" });
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(requested()[0].hostname).toBe("api.geoapify.com");
+    expect(requested()[0].hostname).toBe("api-eu.geoapify.com");
     expect(r.provenance).toMatchObject({ source: "geoapify" });
     expect(r.output).toMatchObject({ display_name: "10 Downing Street, London, SW1A 2AA, United Kingdom", attribution: GEOAPIFY_ATTRIBUTION });
 
@@ -357,6 +357,6 @@ describe("with GEOAPIFY_API_KEY unset", () => {
     fetchMock.mockImplementation(async () => json({ results: [] }));
     await geocode({ address: "Flat 4, Drottninggatan 1, Stockholm" });
     await validate({ address: "Flat 4, Drottninggatan 1, Stockholm" });
-    expect(requested().map((u) => u.hostname)).toEqual(["api.geoapify.com", "api.geoapify.com"]);
+    expect(requested().map((u) => u.hostname)).toEqual(["api-eu.geoapify.com", "api-eu.geoapify.com"]);
   });
 });
