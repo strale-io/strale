@@ -28,6 +28,7 @@ Intent: DEC-20261220-B layer 1, round 3. Fewer paid calls should fail for reason
 - After: `archive/receipts/2026-12-22-test-run-failed-calls-round3-after.json` (462 passed, 0 failed, 10 files).
 - Lint fix: `archive/receipts/2026-12-22-test-run-failed-calls-round3-catches-before-fix.json` (2 failed) and `…-catches-after.json` (2187 passed, 16 files).
 - Review fixes: `archive/receipts/2026-12-22-test-run-failed-calls-round3-review-before-fix.json` and `…-review-after.json` (2219 passed, 0 failed, 24 files).
+- fetch-target-forms.test.ts pinned the old upper-case-scheme behaviour and failed CI on e1337a20; its expectation now reads `https://Example.com/a` (host and path unchanged): `archive/receipts/2026-12-22-test-run-failed-calls-round3-fetch-forms-after.json` (94 passed, 0 failed, 4 files).
 - Checkers passed: claims, context, design, docs, models, env, migrations, vendors, vendor-terms, coverage-matrix.
 - tsc reports errors only in files untouched here, all from the strale-mcp package link that is missing in this worktree.
 - `src/lib/actionable-errors.test.ts` fails here for the same missing link ("Cannot find package 'strale-mcp/tools'"). That is environmental.
