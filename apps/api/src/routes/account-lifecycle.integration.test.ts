@@ -31,6 +31,8 @@ import {
   autoTopupSettings,
   disputeRequests,
   failedRequests,
+  monitorRuns,
+  monitors,
   transactions,
   trialGrants,
   users,
@@ -194,6 +196,9 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     await db.delete(failedRequests).where(like(failedRequests.task, `${RUN_TAG}%`));
 
     if (ids.length > 0) {
+      // Monitor runs reference monitors and users, so they go first.
+      await db.delete(monitorRuns).where(inArray(monitorRuns.userId, ids));
+      await db.delete(monitors).where(inArray(monitors.userId, ids));
       const ws = await db
         .select({ id: wallets.id })
         .from(wallets)
@@ -1146,6 +1151,78 @@ describeMaybe("WP11 — account lifecycle against a real database", () => {
     // does foreign keys innermost-first. Duplicating a subset of that here
     // reintroduces the ordering bug and, being inline, skips entirely when an
     // assertion above fails.
+  });
+
+  it("closure stops every paid monitor, clears what it watched and keeps its runs as billing records", async () => {
+    const email = emailFor("closure-monitors");
+    const created = await register({ email });
+    const { api_key, user_id } = (await created.json()) as { api_key: string; user_id: string };
+
+    const [mon] = await db
+      .insert(monitors)
+      .values({
+        userId: user_id,
+        capabilitySlug: "uptime-check",
+        inputs: { url: "https://customer.example.test/status" },
+        name: "my status page",
+        intervalSeconds: 3600,
+        maxPriceCents: 2,
+        monthlyCapCents: 100,
+        webhookUrl: "https://hooks.example.test/secret-token",
+        status: "active",
+        nextRunAt: new Date(Date.now() + 3_600_000),
+        lastSnapshot: { status: "up" },
+      })
+      .returning({ id: monitors.id });
+    const [run] = await db
+      .insert(monitorRuns)
+      .values({
+        monitorId: mon!.id,
+        userId: user_id,
+        scheduledFor: new Date(),
+        idempotencyKey: `monitor:${mon!.id}:1`,
+        state: "completed",
+        billedCents: 2,
+        changedFields: ["status"],
+        alertEvent: "monitor.changed",
+        alertState: "pending",
+        alertNextAttemptAt: new Date(),
+        alertLastError: "remote said: token abc is invalid",
+      })
+      .returning({ id: monitorRuns.id });
+
+    const closed = await app.request("http://localhost/v1/auth/me", {
+      method: "DELETE",
+      headers: { Authorization: `Bearer ${api_key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ reason: "wp11 test" }),
+    });
+    expect(closed.status).toBe(200);
+
+    const [m] = await db.select().from(monitors).where(eq(monitors.id, mon!.id));
+    expect(m!.status).toBe("deleted");
+    expect(m!.deletedAt).not.toBeNull();
+    const [r] = await db.select().from(monitorRuns).where(eq(monitorRuns.id, run!.id));
+    // Kept: the run is the billing record for its debit, as transactions are.
+    expect(r!.billedCents).toBe(2);
+    expect(r!.alertState).toBe("cancelled");
+    expect(r!.alertNextAttemptAt).toBeNull();
+
+    // Every column the plan says it clears, read from the plan itself.
+    const { countUnclearedColumns, clearedColumnsByTable } = await import("../lib/account-closure.js");
+    expect(clearedColumnsByTable().get("monitors")).toEqual(
+      expect.arrayContaining(["inputs", "name", "webhook_url", "last_snapshot"]),
+    );
+    for (const [table, id] of [["monitors", mon!.id], ["monitor_runs", run!.id]] as const) {
+      const uncleared = await countUnclearedColumns(db, table, [id]);
+      expect(Object.keys(uncleared).length, `${table} has no cleared columns declared`).toBeGreaterThan(0);
+      for (const [column, count] of Object.entries(uncleared)) {
+        expect(count, `${table}.${column} survived closure`).toBe(0);
+      }
+    }
+
+    // And the receipt tells the subject so.
+    const body = (await closed.json()) as Record<string, unknown>;
+    expect(JSON.stringify(body)).toContain("monitors (inputs, name, webhook_url, last_snapshot)");
   });
 
   it("the closure plan accounts for every identifier column the DATABASE has", async () => {

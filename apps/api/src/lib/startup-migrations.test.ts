@@ -1564,6 +1564,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0170_listCobaltWhenKeyed",
       "runMigration0171_repairBrokenBundles",
       "runMigration0172_dpaTestSuitesRefresh",
+      "runMigration0175_paidMonitors",
       "runMigration0176_x402EnableWebDevTools",
     ]);
   });

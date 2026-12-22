@@ -1794,3 +1794,89 @@ export const jobCallbacks = pgTable(
     index("job_callbacks_due_idx").on(table.state, table.nextAttemptAt),
   ],
 );
+
+// ─── Paid recurring monitors (DEC-20261220-B layer 2) ───────────────────────
+//
+// A monitor is an existing tool, a fixed input and an interval. Each run is an
+// ordinary wallet call through POST /v1/do (lib/monitors/dispatch.ts), so the
+// wallet hold, the hourly spend cap, key policies, idempotency and the audit
+// trail are the ones every call gets. Design:
+// docs/strategy/2026-12-22-paid-monitors-design.md. Dark-launched behind
+// STRALE_MONITORS_ENABLED.
+//
+// `inputs` and `last_snapshot` are the only content the monitor holds; both
+// are cleared when the monitor is deleted. Run rows carry no tool output, only
+// which watched fields changed; the output lives on the run's transaction row
+// and is redacted with it at 90 days.
+export const monitors = pgTable(
+  "monitors",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** The key that created it; null for the primary key. Runs bill under it. */
+    apiKeyId: uuid("api_key_id"),
+    capabilitySlug: varchar("capability_slug", { length: 128 }).notNull(),
+    inputs: jsonb("inputs").$type<Record<string, unknown> | null>(),
+    name: varchar("name", { length: 120 }),
+    intervalSeconds: integer("interval_seconds").notNull(),
+    /** The tool's price when the monitor was created; a run never pays more. */
+    maxPriceCents: integer("max_price_cents").notNull(),
+    /** Most this monitor may be billed in one calendar month (UTC). */
+    monthlyCapCents: integer("monthly_cap_cents").notNull(),
+    webhookUrl: text("webhook_url"),
+    /** active | paused | deleted */
+    status: varchar("status", { length: 16 }).notNull().default("active"),
+    pauseReason: varchar("pause_reason", { length: 48 }),
+    pausedAt: timestamp("paused_at", { withTimezone: true }),
+    nextRunAt: timestamp("next_run_at", { withTimezone: true }).notNull(),
+    lastRunAt: timestamp("last_run_at", { withTimezone: true }),
+    /** Watched fields of the last successful run, for change detection. */
+    lastSnapshot: jsonb("last_snapshot").$type<Record<string, unknown> | null>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    index("monitors_due_idx").on(table.status, table.nextRunAt),
+    index("monitors_user_idx").on(table.userId),
+  ],
+);
+
+export const monitorRuns = pgTable(
+  "monitor_runs",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    monitorId: uuid("monitor_id").notNull().references(() => monitors.id),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    /** The slot this run is for. One run per (monitor, slot), ever. */
+    scheduledFor: timestamp("scheduled_for", { withTimezone: true }).notNull(),
+    /** Sent to /v1/do, so a re-dispatch after a crash replays, never re-charges. */
+    idempotencyKey: varchar("idempotency_key", { length: 255 }).notNull(),
+    /** dispatching | completed | failed | skipped */
+    state: varchar("state", { length: 16 }).notNull(),
+    outcome: varchar("outcome", { length: 48 }),
+    transactionId: uuid("transaction_id"),
+    httpStatus: integer("http_status"),
+    /** Counted against the monthly cap while the run is dispatching. */
+    reservedCents: integer("reserved_cents").notNull().default(0),
+    /** What the wallet was actually charged: the tool price on success, else 0. */
+    billedCents: integer("billed_cents").notNull().default(0),
+    /** Names of watched fields that differ from the previous successful run. */
+    changedFields: jsonb("changed_fields").$type<string[] | null>(),
+    /** monitor.changed | monitor.paused, when a webhook is due for this run. */
+    alertEvent: varchar("alert_event", { length: 32 }),
+    /** none | pending | delivered | failed */
+    alertState: varchar("alert_state", { length: 16 }).notNull().default("none"),
+    alertAttempts: integer("alert_attempts").notNull().default(0),
+    alertNextAttemptAt: timestamp("alert_next_attempt_at", { withTimezone: true }),
+    alertLastStatusCode: integer("alert_last_status_code"),
+    alertLastError: text("alert_last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+  },
+  (table) => [
+    uniqueIndex("monitor_runs_monitor_slot_unique").on(table.monitorId, table.scheduledFor),
+    index("monitor_runs_state_idx").on(table.state, table.createdAt),
+    index("monitor_runs_alert_due_idx").on(table.alertState, table.alertNextAttemptAt),
+  ],
+);
