@@ -141,4 +141,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0171_repairBrokenBundles: { policy: "once", reason: "delists five bundles and rewrites steps, copy and prices guarded on the exact old values; a re-run must not re-delist a bundle that was later relisted or undo a later edit" },
   runMigration0172_dpaTestSuitesRefresh: { policy: "once", reason: "rewrites one capability's test suites, each statement matching exact old values; a re-run changes nothing and must not undo a later edit" },
   runMigration0175_paidMonitors: { policy: "every_boot", reason: "creates the UNIQUE (monitor_id, scheduled_for) index that keeps one run, and so one debit, per monitor slot; schema validation does not check unique indexes, so a re-run is what restores a dropped one" },
+  runMigration0178_relistCobalt: { policy: "every_boot", reason: "reads COBALT_API_KEY at the boot it acts on; relists the row the pause left off exactly once through its own ledger row, so a later quarantine or delisting is never undone" },
 };
