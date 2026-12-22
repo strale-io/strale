@@ -1,0 +1,130 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "057f94ef5994fa2d7d8fe68ae9090251ab88f91c"
+  },
+  "at": "2026-12-22T20:23:56.067Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/receipt-input.json"
+  },
+  "summary": {
+    "ok": true,
+    "fix_commit": "057f94ef",
+    "before_failed_s1_n1": 8,
+    "before_failed_n2": 2,
+    "before_failed_n3_per_attempt": 1,
+    "before_failed_n3_no_deadline": 1,
+    "after_tests": 3151,
+    "after_failed": 0
+  },
+  "topic": "cobalt-fourth-review",
+  "raw": {
+    "ok": true,
+    "fix_commit": "057f94ef",
+    "base": "11a0b93a (origin/main)",
+    "findings": "fourth independent review of us-company-data-cobalt (PR #1253 merged): S1 a request ending in an undropped form word (LP, PC, PA, PLC, Co) matched a row with an extra recognised form word; N1 same-root rivals in results ignored when an exact row exists, unlike the same rivals in alternatives; N2 x402-paid POST /v1/do spent part of timeout_seconds on payment verification (deadline never restarted before execution); N3 the x402 gateway's one-deadline-per-call wiring had only a source-order test",
+    "before_code": {
+      "s1_n1": "origin/main 11a0b93a apps/api/src/capabilities/us-company-data-cobalt.ts written over the fix (tests and fixtures from the fix); restored afterwards",
+      "n2": "origin/main 11a0b93a apps/api/src/routes/do.ts and apps/api/src/lib/do/dispatch.ts restored with git checkout origin/main -- <path> (tests from the fix); restored afterwards",
+      "n3": "main's gateway wiring is already correct, so N3 adds a test only; its fail-before is two mutations of apps/api/src/routes/x402-gateway-v2.ts: (a) setCostDeadline moved inside the retry closure (a fresh deadline per attempt), (b) setCostDeadline removed; restored afterwards"
+    },
+    "s1_n1_before": {
+      "file": "src/capabilities/us-company-data-cobalt.test.ts",
+      "passed": 135,
+      "failed": 8,
+      "failing": [
+        "us-company-data-cobalt: each documented Cobalt answer foundWithSameRootResult",
+        "us-company-data-cobalt: each documented Cobalt answer variantWithSameRootResult",
+        "fourth review 2026-12-22: a request ending in an undropped form word names that form (S1) \"Acme LP\" against a row that adds a form word (acmeLpLlcOnly) is found:false, the row listed, billed",
+        "fourth review 2026-12-22: a request ending in an undropped form word names that form (S1) \"Smith PC\" against a row that adds a form word (smithPcPllcOnly) is found:false, the row listed, billed",
+        "fourth review 2026-12-22: a request ending in an undropped form word names that form (S1) \"Acme PLC\" against a row that adds a form word (acmePlcIncOnly) is found:false, the row listed, billed",
+        "fourth review 2026-12-22: a request ending in an undropped form word names that form (S1) \"Acme Co\" against a row that adds a form word (acmeCoLlcOnly) is found:false, the row listed, billed",
+        "fourth review 2026-12-22: a same-root rival makes a pick ambiguous wherever Cobalt lists it (N1) an exact row with a same-root, different-sosId row in results: found:false, both listed, billed",
+        "fourth review 2026-12-22: a same-root rival makes a pick ambiguous wherever Cobalt lists it (N1) a legal-form-variant pick with a same-root row in results is ambiguous too"
+      ]
+    },
+    "n2_before": {
+      "file": "src/routes/do.core.test.ts",
+      "passed": 59,
+      "failed": 2,
+      "failing": [
+        "POST /v1/do — x402-paid: payment verification does not eat the call budget timeout_seconds 40 gives the executor its 40 s after a 5 s payment verification",
+        "POST /v1/do — x402-paid: payment verification does not eat the call budget with no timeout_seconds, the tool's own 60 s default restarts too"
+      ]
+    },
+    "n3_before_per_attempt_deadline": {
+      "file": "src/routes/x402-gateway-v2.call-deadline.test.ts",
+      "passed": 1,
+      "failed": 1,
+      "failing": [
+        "POST /x402/:slug — one deadline per paid call, not per attempt (fourth review N3) the retry sees the first attempt's deadline: 55 s from the start, minus what the first attempt used"
+      ]
+    },
+    "n3_before_no_deadline": {
+      "file": "src/routes/x402-gateway-v2.call-deadline.test.ts",
+      "passed": 1,
+      "failed": 1,
+      "failing": [
+        "POST /x402/:slug — one deadline per paid call, not per attempt (fourth review N3) the retry sees the first attempt's deadline: 55 s from the start, minus what the first attempt used"
+      ]
+    },
+    "after_run": {
+      "files": 31,
+      "tests": 3151,
+      "passed": 3151,
+      "failed": 0,
+      "file_list": [
+        "src/capabilities/capability-answers-a2.test.ts",
+        "src/capabilities/offline-contract.test.ts",
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts",
+        "src/capabilities/upstream-failure-replay.test.ts",
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/jobs/paid-vendor-suite-cost.test.ts",
+        "src/lib/actionable-errors-round2.test.ts",
+        "src/lib/body-reader-ratchet.test.ts",
+        "src/lib/capability-manifest.test.ts",
+        "src/lib/capability-output-contracts.test.ts",
+        "src/lib/data-access-manifests.test.ts",
+        "src/lib/do/batch.test.ts",
+        "src/lib/do/upgrade.test.ts",
+        "src/lib/free-upstreams.test.ts",
+        "src/lib/limitations-sync.test.ts",
+        "src/lib/manifest-completeness.test.ts",
+        "src/lib/paid-call-guard.test.ts",
+        "src/lib/platform-facts.test.ts",
+        "src/lib/retry.test.ts",
+        "src/lib/startup-migration-0170.test.ts",
+        "src/lib/startup-migrations.test.ts",
+        "src/lib/vendor-monthly-cap.test.ts",
+        "src/lib/x402-eligibility.guard.test.ts",
+        "src/routes/do.async.test.ts",
+        "src/routes/do.core.test.ts",
+        "src/routes/do.spend-cap.test.ts",
+        "src/routes/x402-gateway-v2.call-deadline.test.ts",
+        "src/routes/x402-gateway-v2.catalog.test.ts",
+        "src/routes/x402-gateway-v2.never-persist.test.ts",
+        "src/routes/x402-gateway-v2.payer-hash.test.ts",
+        "src/routes/x402-gateway-v2.settlement-order.test.ts"
+      ]
+    },
+    "checks_passed": [
+      "tsc --noEmit -p apps/api",
+      "check-manifest-guaranteed-consistency.mjs --strict",
+      "check-migration-ledger.mjs",
+      "check-no-bare-catch.mjs",
+      "check-upstream-catches.mjs",
+      "claims:check",
+      "env:check",
+      "models:check",
+      "migrations:check",
+      "vendors:check",
+      "vendor-terms:check",
+      "docs:check",
+      "context:check",
+      "protocols:check",
+      "coverage-matrix:check"
+    ],
+    "not_run": "no call to Cobalt or any paid API; no production database; validate-capability.ts and checkReadiness need the database and were not run (the tool stays paused)"
+  }
+}
