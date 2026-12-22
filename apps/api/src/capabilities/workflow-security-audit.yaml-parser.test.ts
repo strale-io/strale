@@ -26,7 +26,7 @@ const doc = (...lines: string[]) => ["name: x", "permissions: {}", ...lines].joi
 async function refused(workflow: string, why: RegExp) {
   const started = performance.now();
   await expect(run(workflow)).rejects.toThrow(why);
-  await expect(run(workflow)).rejects.toThrow(/^Invalid YAML: /);
+  await expect(run(workflow)).rejects.toThrow(/^'workflow' must be valid YAML\. Invalid YAML: /);
   expect(performance.now() - started).toBeLessThan(2000);
 }
 

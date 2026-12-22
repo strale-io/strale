@@ -1,6 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { isAlias, isMap, isNode, isScalar, isSeq, parseDocument, Scalar, visit, type Alias, type Node, type Pair } from "yaml";
 import { ResourceLimitError } from "../lib/resource-limits.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 
 /**
  * Audits GitHub Actions workflow YAML for supply chain security risks.
@@ -16,6 +18,14 @@ import { ResourceLimitError } from "../lib/resource-limits.js";
  * bytes can reference megabytes, and anything that stringifies or re-walks
  * those references pays for all of them. So:
  *   - input over MAX_WORKFLOW_BYTES is refused before parsing;
+ *   - line breaks are normalised to LF, because `yaml` does not treat a lone CR
+ *     as one and a comment would swallow the line after it;
+ *   - control characters other than tab and LF are refused, and so is a run of
+ *     more than MAX_WHITESPACE_RUN spaces or tabs: `yaml`'s scalar folding
+ *     (`foldLines`) takes run length times scalar length, which was 10 s for
+ *     62,000 spaces;
+ *   - every refusal is a caller-input refusal (`refuseInput`), so it is not
+ *     billed and counts neither against the capability nor its circuit breaker;
  *   - the parsed tree is checked before it is converted to objects
  *     (`loadWorkflow`): no list or mapping as a key, bounded nesting, anchors,
  *     aliases and merge-key expansion;
@@ -32,12 +42,21 @@ import { ResourceLimitError } from "../lib/resource-limits.js";
  * step cap left steps unexamined, `incomplete` is true and the level is
  * "critical" when a critical finding was seen and "unknown" otherwise, because
  * an unexamined step could hold a critical one.
- * Tests: workflow-security-audit.alias-bomb.test.ts, .hostile.test.ts and
- * .yaml-parser.test.ts.
+ * Tests: workflow-security-audit.alias-bomb.test.ts, .hostile.test.ts,
+ * .yaml-parser.test.ts and .input-limits.test.ts.
  */
 
 /** 64 KB. Real workflows are a few KB; GitHub's own limit on a file is far above any we need. */
 export const MAX_WORKFLOW_BYTES = 64 * 1024;
+/**
+ * Consecutive spaces or tabs. Real workflows indent by tens at most. At this
+ * bound the library's folding costs about 0.6 s on a full-size input.
+ */
+export const MAX_WHITESPACE_RUN = 1000;
+/** The lookbehind tries each run once; without it this check is itself quadratic. */
+const LONG_WHITESPACE_RE = new RegExp(`(?<![ \t])[ \t]{${MAX_WHITESPACE_RUN + 1}}`);
+/** C0 control characters other than tab (09) and LF (0A). CR is normalised first. */
+const CONTROL_CHAR_RE = /[\x00-\x08\x0B-\x1F]/;
 /** Steps walked across all jobs. */
 export const MAX_STEPS_AUDITED = 2000;
 /** Findings returned. */
@@ -198,6 +217,36 @@ function loadWorkflow(text: string): unknown {
   return doc.toJS({ maxAliasCount: -1 });
 }
 
+/**
+ * A refusal of the caller's input. The message opens with the quoted field name
+ * (the house style `lib/capability-refusal.ts` recognises), because the circuit
+ * breaker and the failure records keep only the string.
+ */
+function refuseInput(message: string): never {
+  throw inputRefusal(message, "workflow", "Send one GitHub Actions workflow file as plain YAML in 'workflow'.");
+}
+
+const YAML_REFUSAL = "'workflow' must be valid YAML. Invalid YAML: ";
+
+/**
+ * A refusal for anything `loadWorkflow` threw. The parser's reason can quote the
+ * workflow (a key, a tag, an alias name), and a quoted word such as "timeout" or
+ * an env-var name would have the string classifier read it as our failure. When
+ * that happens the reason is left out.
+ */
+function refuseYaml(error: unknown): never {
+  const reason =
+    error instanceof RangeError || (error instanceof Error && error.message.includes("Maximum call stack"))
+      ? `nested more than ${MAX_DEPTH} levels deep`
+      : clip(error instanceof Error ? error.message : String(error), 1000);
+  const message = YAML_REFUSAL + reason;
+  refuseInput(
+    classifyTransactionFailure(message) === "caller_input"
+      ? message
+      : `${YAML_REFUSAL}the document could not be parsed.`,
+  );
+}
+
 registerCapability("workflow-security-audit", async (input: CapabilityInput) => {
   const raw = (input.workflow as string) ?? (input.yaml as string) ?? (input.content as string) ?? (input.task as string) ?? "";
   // Before trim and before parse: the cap is what keeps the parser's own work bounded.
@@ -210,20 +259,29 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
       );
     }
   }
-  const workflow = typeof raw === "string" ? raw.trim() : "";
+  // CRLF and lone CR become LF, as GitHub reads them. After the byte cap, which
+  // applies to the input as sent.
+  const workflow = typeof raw === "string" ? raw.replace(/\r\n?/g, "\n").trim() : "";
   if (!workflow || workflow.length < 20) {
-    throw new Error("'workflow' is required. Provide GitHub Actions workflow YAML content.");
+    refuseInput("'workflow' is required. Provide GitHub Actions workflow YAML content.");
+  }
+  // Both before the parser sees the text.
+  if (CONTROL_CHAR_RE.test(workflow)) {
+    refuseInput("'workflow' must be plain text: it contains a control character other than tab or newline.");
+  }
+  if (LONG_WHITESPACE_RE.test(workflow)) {
+    refuseInput(`'workflow' must be free of runs of more than ${MAX_WHITESPACE_RUN} spaces or tabs.`);
   }
 
   let parsed: Record<string, unknown>;
   try {
     parsed = loadWorkflow(workflow) as Record<string, unknown>;
-  } catch (e: any) {
-    throw new Error(`Invalid YAML: ${clip(String(e.message), 1000)}`);
+  } catch (e) {
+    refuseYaml(e);
   }
 
   if (!parsed || typeof parsed !== "object") {
-    throw new Error("Workflow YAML must be a valid object with 'jobs' key.");
+    refuseInput("'workflow' must be a YAML mapping with a 'jobs' key.");
   }
 
   const findings = new Findings();

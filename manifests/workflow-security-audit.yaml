@@ -102,11 +102,19 @@ limitations:
     text: >-
       Workflows over 64 KB are refused before parsing. Also refused: a list or mapping used as a key,
       repeated keys, custom or binary tags, more than one document, over 100 levels of nesting, over
-      5,000 anchors and aliases, and very large merge-key expansion. At most 2,000 steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
+      5,000 anchors and aliases, very large merge-key expansion, control characters other than tab, CR and
+      LF, and runs of more than 1,000 spaces or tabs. These refusals are not charged. At most 2,000 steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
       unknown unless a critical finding was already seen.
     category: coverage
     severity: info
     workaround: Audit one workflow file per call
+  - title: Non-standard indentation may be refused
+    text: >-
+      Workflows with non-standard indentation inside flow collections or quoted strings may be refused as
+      invalid YAML; such refusals are not charged.
+    category: coverage
+    severity: info
+    workaround: Indent continuation lines further than the key they belong to
   - title: Returned findings are capped
     text: >-
       At most 500 findings (768 KB) are returned, most severe first, and truncated is true when some are
