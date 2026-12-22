@@ -23,6 +23,8 @@ import { apiKeys, users } from "../../db/schema.js";
 import { doRoute } from "../../routes/do.js";
 import type { AppEnv, User } from "../../types.js";
 import { log } from "../log.js";
+import { withCallCost } from "../call-cost.js";
+import { EUR_USD_RATE } from "../currency.js";
 
 export interface DispatchRequest {
   userId: string;
@@ -60,15 +62,35 @@ export async function loadActor(userId: string, apiKeyId: string | null): Promis
 /** The loopback peer the node server would report for a same-host call. */
 const LOOPBACK_ENV = { incoming: { socket: { remoteAddress: "127.0.0.1", remotePort: 0, remoteFamily: "IPv4" } } };
 
-export async function dispatchToolCall(user: User, req: DispatchRequest): Promise<DispatchResult> {
+/**
+ * The private app a run is sent through. Exported for tests (`route`).
+ *
+ * - The call-cost scope is opened the way `requestContext()` opens it for a
+ *   customer's request, so the run's transaction records its cost instead of
+ *   `cost_context_missing`.
+ * - A throw is rethrown, not turned into a 500. Hono's `app.request` never
+ *   rejects on its own: a route that threw after capture would come back as
+ *   an ordinary 500 and be recorded as failed and unbilled while the ledger
+ *   says charged. Rethrown, the runner leaves the run `dispatching` and
+ *   recovery settles it from the ledger.
+ */
+export function dispatchApp(user: User, apiKeyId: string | null, route: Hono<AppEnv> = doRoute): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
   app.use("*", async (c, next) => {
     c.set("user", user);
-    c.set("apiKeyId", req.apiKeyId);
+    c.set("apiKeyId", apiKeyId);
     c.set("log", log.child({ user_id: user.id, source: "monitor" }));
-    await next();
+    await withCallCost(next, EUR_USD_RATE);
   });
-  app.route("/v1", doRoute);
+  app.route("/v1", route);
+  app.onError((err) => {
+    throw err;
+  });
+  return app;
+}
+
+export async function dispatchToolCall(user: User, req: DispatchRequest): Promise<DispatchResult> {
+  const app = dispatchApp(user, req.apiKeyId);
 
   const headers: Record<string, string> = {
     "Content-Type": "application/json",

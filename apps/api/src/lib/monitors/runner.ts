@@ -242,8 +242,10 @@ export async function executeClaimedRun(run: ClaimedRun, db: Db = getDb()): Prom
     });
   } catch (err) {
     // An unexpected throw from the route (a DB error, not a tool failure) is a
-    // 500 to a customer; here it leaves the run for recovery, which reads the
-    // ledger and so cannot mis-bill.
+    // 500 to a customer; dispatch.ts rethrows it instead of answering 500, so
+    // it lands here and leaves the run `dispatching` (its reservation still
+    // counts against the cap) for recovery, which reads the ledger and so
+    // cannot mis-bill.
     logError("monitor-run-dispatch-threw", err, { monitor_id: run.monitorId, run_id: run.runId });
     return { state: null, outcome: "dispatch_threw", billedCents: 0, pause: null, output: null, transactionId: null };
   }
@@ -381,7 +383,7 @@ export async function runMonitorTick(
   }
 
   try {
-    summary.alerts = await deliverDueAlerts(db, 20, opts.alertFetch);
+    summary.alerts = await deliverDueAlerts(db, { limit: 20, fetchImpl: opts.alertFetch });
   } catch (err) {
     logWarn("monitor-alerts-failed", "monitor alert delivery failed", { err: String(err) });
   }

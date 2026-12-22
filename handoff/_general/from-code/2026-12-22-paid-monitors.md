@@ -36,3 +36,11 @@ the design doc.
 - Block 0175 is declared `every_boot` in `apps/api/src/startup-migrations/run-policy.ts`: it creates the UNIQUE (monitor_id, scheduled_for) index that keeps one run, and so one debit, per slot, and schema validation does not check unique indexes, so a re-run is what restores a dropped one (same rule as 0135 and 0096). No test count changed; the integration test derives its count from the policy. Added to the money-path list in `startup-migrations/applied.test.ts`.
 - Account closure (`apps/api/src/lib/account-closure.ts`): every monitor is set to `deleted` and its inputs, name, webhook URL and last snapshot cleared; runs are retained as billing records like `transactions` and `batch_orders`, with pending alerts cancelled and `alert_last_error` cleared. Test: "closure stops every paid monitor..." in `routes/account-lifecycle.integration.test.ts`; fail-before `archive/receipts/2026-12-22-test-run-paid-monitors-closure-fail-before.json`, pass `archive/receipts/2026-12-22-test-run-paid-monitors-ci-fixes.json`.
 - `scripts/provision-verify-role.mjs`: `monitors` and `monitor_runs` excluded from the verify role.
+
+## Review fixes (2026-12-22, third push)
+
+- Alerts (`lib/monitors/alerts.ts`): each alert is claimed right before its send (the claim checks pending, monitor not deleted, webhook set), every settle is guarded on `alert_state = 'pending'`, and the phase has a 20 s budget (`ALERT_BUDGET_MS`); the rest stay pending, unclaimed. The one gap left is between the claim's commit and the HTTP request: closing it would mean holding the row lock across the call.
+- Dispatch (`lib/monitors/dispatch.ts`, `dispatchApp`): opens the call-cost scope as `requestContext()` does, and rethrows a route throw so the runner leaves the run `dispatching` for ledger recovery instead of recording a 500 as failed and unbilled.
+- Closure text narrowed in `lib/account-closure.ts`.
+- New cap test covers the in-flight reserved amount.
+- Receipts: pass `archive/receipts/2026-12-22-test-run-paid-monitors-review-fixes.json`; fail-before against the previous source `...-review-fixes-fail-before.json`, against the previous alert logic with the new signature `...-review-fixes-fail-before-alerts.json`, and the `SUM(billed_cents)` mutation `...-review-fixes-fail-before-cap.json`.

@@ -61,28 +61,59 @@ export function alertBody(a: ClaimedAlert): string {
 const defaultFetch: CallbackFetch = (url, init) =>
   safeFetch(url, { ...init, maxRedirects: 0, returnOnRedirectCap: true, timeoutMs: DELIVERY_TIMEOUT_MS });
 
-export async function deliverDueAlerts(db: Db = getDb(), limit = 20, fetchImpl: CallbackFetch = defaultFetch): Promise<number> {
-  const claimed = rowsOf<ClaimedAlert>(await db.execute(sql`
-    UPDATE monitor_runs r
-    SET alert_attempts = r.alert_attempts + 1,
-        alert_next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
-    FROM (
-      SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason
-      FROM monitor_runs r2 JOIN monitors m ON m.id = r2.monitor_id
-      WHERE r2.alert_state = 'pending' AND r2.alert_next_attempt_at <= now()
-        AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL
-      ORDER BY r2.alert_next_attempt_at
-      LIMIT ${limit}
-      FOR UPDATE OF r2 SKIP LOCKED
-    ) AS due
-    WHERE r.id = due.id
-    RETURNING r.id AS run_id, r.monitor_id, r.user_id, due.webhook_url AS url, r.alert_attempts AS attempts,
-              r.alert_event AS event, due.capability_slug, due.pause_reason,
-              to_char(r.scheduled_for AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS scheduled_for,
-              r.outcome, r.changed_fields
-  `));
+/** No new alert is sent once this much of the alert phase has passed. */
+export const ALERT_BUDGET_MS = 20_000;
 
-  for (const a of claimed) {
+export interface DeliverOptions {
+  limit?: number;
+  fetchImpl?: CallbackFetch;
+  /** Alerts not reached stay pending for the next tick. One send can add DELIVERY_TIMEOUT_MS. */
+  budgetMs?: number;
+  now?: () => number;
+}
+
+/**
+ * Send due alerts, one at a time: each is claimed right before its send, so
+ * the claim's checks (alert still pending, monitor not deleted, webhook URL
+ * set) are read at send time, and an account closed or a monitor deleted
+ * while an earlier alert was being sent is not called. The one gap left is
+ * between the claim's commit and the HTTP request itself; closing it would
+ * mean holding the row lock across a call to the customer's endpoint (up to
+ * DELIVERY_TIMEOUT_MS), which this does not do. Every settle is guarded on
+ * `alert_state = 'pending'`, so a cancel that lands during a send stays
+ * cancelled.
+ */
+export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = {}): Promise<number> {
+  const limit = opts.limit ?? 20;
+  const fetchImpl = opts.fetchImpl ?? defaultFetch;
+  const budget = opts.budgetMs ?? ALERT_BUDGET_MS;
+  const now = opts.now ?? Date.now;
+  const started = now();
+  let attempted = 0;
+
+  while (attempted < limit && now() - started < budget) {
+    const [a] = rowsOf<ClaimedAlert>(await db.execute(sql`
+      UPDATE monitor_runs r
+      SET alert_attempts = r.alert_attempts + 1,
+          alert_next_attempt_at = now() + make_interval(secs => ${CLAIM_LEASE_SECONDS})
+      FROM (
+        SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason
+        FROM monitor_runs r2 JOIN monitors m ON m.id = r2.monitor_id
+        WHERE r2.alert_state = 'pending' AND r2.alert_next_attempt_at <= now()
+          AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL
+        ORDER BY r2.alert_next_attempt_at
+        LIMIT 1
+        FOR UPDATE OF r2 SKIP LOCKED
+      ) AS due
+      WHERE r.id = due.id
+      RETURNING r.id AS run_id, r.monitor_id, r.user_id, due.webhook_url AS url, r.alert_attempts AS attempts,
+                r.alert_event AS event, due.capability_slug, due.pause_reason,
+                to_char(r.scheduled_for AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS scheduled_for,
+                r.outcome, r.changed_fields
+    `));
+    if (!a) break;
+    attempted++;
+
     const body = alertBody(a);
     const t = Math.floor(Date.now() / 1000);
     let statusCode: number | null = null;
@@ -109,13 +140,13 @@ export async function deliverDueAlerts(db: Db = getDb(), limit = 20, fetchImpl: 
       await db.execute(sql`
         UPDATE monitor_runs SET alert_state = 'delivered', alert_next_attempt_at = NULL,
           alert_last_status_code = ${statusCode}, alert_last_error = NULL
-        WHERE id = ${a.run_id}
+        WHERE id = ${a.run_id} AND alert_state = 'pending'
       `);
     } else if (a.attempts >= MAX_ATTEMPTS) {
       await db.execute(sql`
         UPDATE monitor_runs SET alert_state = 'failed', alert_next_attempt_at = NULL,
           alert_last_status_code = ${statusCode}, alert_last_error = ${error}
-        WHERE id = ${a.run_id}
+        WHERE id = ${a.run_id} AND alert_state = 'pending'
       `);
       logWarn("monitor-alert-gave-up", "monitor alert not delivered after the last attempt", {
         monitor_id: a.monitor_id, run_id: a.run_id, last_status_code: statusCode,
@@ -125,9 +156,9 @@ export async function deliverDueAlerts(db: Db = getDb(), limit = 20, fetchImpl: 
       await db.execute(sql`
         UPDATE monitor_runs SET alert_next_attempt_at = now() + make_interval(secs => ${delay}),
           alert_last_status_code = ${statusCode}, alert_last_error = ${error}
-        WHERE id = ${a.run_id}
+        WHERE id = ${a.run_id} AND alert_state = 'pending'
       `);
     }
   }
-  return claimed.length;
+  return attempted;
 }

@@ -1,0 +1,299 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "268f0238daaef306661cbb0ea02871eba8b2870e"
+  },
+  "at": "2026-12-22T21:01:44.661Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/review-fixes-fail-before-alerts.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 0,
+    "numFailedTests": 3,
+    "numPendingTests": 17,
+    "numTodoTests": 0,
+    "startTime": 1797973256885,
+    "success": false
+  },
+  "topic": "paid-monitors-review-fixes-fail-before-alerts",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 0,
+    "numFailedTests": 3,
+    "numPendingTests": 17,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797973256885,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path bills a successful run once, at the tool price, through the normal call path",
+            "status": "skipped",
+            "title": "bills a successful run once, at the tool price, through the normal call path",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not bill a failed run and keeps the monitor running",
+            "status": "skipped",
+            "title": "does not bill a failed run and keeps the monitor running",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "status": "skipped",
+            "title": "skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path charges once when two ticks race for the same due slot",
+            "status": "skipped",
+            "title": "charges once when two ticks race for the same due slot",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not charge again when a restart re-reads a slot that already ran",
+            "status": "skipped",
+            "title": "does not charge again when a restart re-reads a slot that already ran",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "status": "skipped",
+            "title": "spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path never runs a paused or deleted monitor",
+            "status": "skipped",
+            "title": "never runs a paused or deleted monitor",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "status": "skipped",
+            "title": "drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path pauses on insufficient balance without charging",
+            "status": "skipped",
+            "title": "pauses on insufficient balance without charging",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records which watched field changed and queues one signed alert",
+            "status": "skipped",
+            "title": "records which watched field changed and queues one signed alert",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a crashed run from the ledger and never re-sends it",
+            "status": "skipped",
+            "title": "settles a crashed run from the ledger and never re-sends it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path counts a run still in flight against the monthly cap",
+            "status": "skipped",
+            "title": "counts a run still in flight against the monthly cap",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records the run's cost on its transaction, as a customer's call does",
+            "status": "skipped",
+            "title": "records the run's cost on its transaction, as a customer's call does",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path hands a route that throws back to the runner instead of answering 500",
+            "status": "skipped",
+            "title": "hands a route that throws back to the runner instead of answering 500",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "status": "failed",
+            "title": "keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "duration": 30.310849999999846,
+            "failureMessages": [
+              "AssertionError: expected 'delivered' to be 'cancelled' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.integration.test.ts:427:47\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not call a closed account's webhook after the closure commits",
+            "status": "failed",
+            "title": "does not call a closed account's webhook after the closure commits",
+            "duration": 18.843415999999706,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to not include 'https://hooks.example.test/117a5da1-d…'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.integration.test.ts:453:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery stops sending when its time budget is spent and leaves the rest pending",
+            "status": "failed",
+            "title": "stops sending when its time budget is spent and leaves the rest pending",
+            "duration": 19.101227999999992,
+            "failureMessages": [
+              "AssertionError: expected 3 to be 2 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.integration.test.ts:474:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path puts no Date or Buffer in a sql`` bind on any write it makes",
+            "status": "skipped",
+            "title": "puts no Date or Buffer in a sql`` bind on any write it makes",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes answers 404 when the launch switch is off",
+            "status": "skipped",
+            "title": "answers 404 when the launch switch is off",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes creates, lists, pauses and deletes a monitor without charging for the check run",
+            "status": "skipped",
+            "title": "creates, lists, pauses and deletes a monitor without charging for the check run",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973260227,
+        "endTime": 1797973260295.1013,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.integration.test.ts"
+      }
+    ]
+  }
+}

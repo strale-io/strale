@@ -335,6 +335,151 @@ describeMaybe("paid monitors — real wallet path", () => {
     expect(await balance(userId)).toBe(100);
   }, 60_000);
 
+  it("counts a run still in flight against the monthly cap", async () => {
+    const { userId } = await seedUser(100);
+    // Room for one run, and one is already dispatching this month.
+    const m = await seedMonitor(userId, { cap: PRICE });
+    await client`
+      INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, reserved_cents)
+      VALUES (${m.id}, ${userId}, date_trunc('month', now()) + interval '1 second', ${"monitor:" + m.id + ":inflight"},
+              'dispatching', ${PRICE})
+    `;
+    const callsBefore = probeCalls;
+    await tick();
+
+    const runs = (await runsOf(m.id)).filter((r) => r.state !== "dispatching");
+    expect(runs).toHaveLength(1);
+    expect(runs[0]!.outcome).toBe("monthly_cap_reached");
+    expect(probeCalls).toBe(callsBefore);
+    expect(await balance(userId)).toBe(100);
+    expect((await monitorRow(m.id)).status).toBe("paused");
+  }, 60_000);
+
+  it("records the run's cost on its transaction, as a customer's call does", async () => {
+    const { userId } = await seedUser(100);
+    const m = await seedMonitor(userId);
+    await tick();
+    const [run] = await runsOf(m.id);
+    expect(run!.state).toBe("completed");
+    const [txn] = await db
+      .select({ costCents: transactions.costCents, costBreakdown: transactions.costBreakdown })
+      .from(transactions)
+      .where(eq(transactions.id, run!.transactionId!));
+    expect(JSON.stringify(txn!.costBreakdown ?? {})).not.toContain("cost_context_missing");
+    // The scope was open: the breakdown is the scope's own (the test tool has
+    // no vendor price on record, so cost_cents itself may stay unknown).
+    expect(txn!.costBreakdown).toMatchObject({ currency: "EUR" });
+  }, 60_000);
+
+  it("hands a route that throws back to the runner instead of answering 500", async () => {
+    const { Hono } = await import("hono");
+    const { dispatchApp } = await import("./dispatch.js");
+    const throwing = new Hono<import("../../types.js").AppEnv>();
+    throwing.post("/do", () => {
+      throw new Error("failed after capture");
+    });
+    const { userId } = await seedUser(0);
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    const app = dispatchApp(user as never, null, throwing);
+    await expect(app.request("http://localhost/v1/do", { method: "POST", body: "{}" })).rejects.toThrow("failed after capture");
+  });
+
+  describe("alert delivery", () => {
+    async function pendingAlert(monitorId: string, userId: string, ageDays: number) {
+      const [r] = await db
+        .insert(monitorRuns)
+        .values({
+          monitorId,
+          userId,
+          scheduledFor: new Date(Date.now() - ageDays * 86_400_000),
+          idempotencyKey: `monitor:${monitorId}:alert-${ageDays}`,
+          state: "completed",
+          alertEvent: "monitor.changed",
+          alertState: "pending",
+          alertNextAttemptAt: new Date(Date.now() - ageDays * 86_400_000),
+        })
+        .returning();
+      return r!;
+    }
+    async function withWebhook(userId: string, url: string) {
+      const m = await seedMonitor(userId);
+      await client`UPDATE monitors SET webhook_url = ${url}, next_run_at = now() + interval '1 day' WHERE id = ${m.id}`;
+      return m;
+    }
+    async function runRow(id: string) {
+      const [r] = await db.select().from(monitorRuns).where(eq(monitorRuns.id, id));
+      return r!;
+    }
+
+    it("keeps an alert cancelled when the monitor is deleted while it is being sent", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const url = `https://hooks.example.test/${randomUUID()}`;
+      const m = await withWebhook(userId, url);
+      const r = await pendingAlert(m.id, userId, 30);
+      await alerts.deliverDueAlerts(undefined, {
+        limit: 1,
+        fetchImpl: async (u) => {
+          if (u === url) await client`UPDATE monitor_runs SET alert_state = 'cancelled' WHERE id = ${r.id}`;
+          return new Response(null, { status: 204 });
+        },
+      });
+      expect((await runRow(r.id)).alertState).toBe("cancelled");
+    }, 60_000);
+
+    it("does not call a closed account's webhook after the closure commits", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const urlA = `https://hooks.example.test/${randomUUID()}`;
+      const urlB = `https://hooks.example.test/${randomUUID()}`;
+      const a = await withWebhook(userId, urlA);
+      const b = await withWebhook(userId, urlB);
+      const ra = await pendingAlert(a.id, userId, 29);
+      const rb = await pendingAlert(b.id, userId, 28);
+      const called: string[] = [];
+      await alerts.deliverDueAlerts(undefined, {
+        limit: 2,
+        fetchImpl: async (u) => {
+          called.push(u);
+          if (u === urlA) {
+            // The account closes while the first alert is being sent.
+            await client`UPDATE monitors SET status = 'deleted', webhook_url = NULL WHERE user_id = ${userId}`;
+            await client`UPDATE monitor_runs SET alert_state = 'cancelled' WHERE user_id = ${userId} AND alert_state = 'pending'`;
+          }
+          return new Response(null, { status: 204 });
+        },
+      });
+      expect(called).toContain(urlA);
+      expect(called).not.toContain(urlB);
+      expect((await runRow(ra.id)).alertState).toBe("cancelled");
+      expect((await runRow(rb.id)).alertState).toBe("cancelled");
+    }, 60_000);
+
+    it("stops sending when its time budget is spent and leaves the rest pending", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const urls = [0, 1, 2].map(() => `https://hooks.example.test/${randomUUID()}`);
+      const runs = [];
+      for (const [i, u] of urls.entries()) runs.push(await pendingAlert((await withWebhook(userId, u)).id, userId, 40 - i));
+      let clock = 0;
+      const sent = await alerts.deliverDueAlerts(undefined, {
+        limit: 20,
+        budgetMs: 20_000,
+        now: () => clock,
+        fetchImpl: async () => {
+          clock += 15_000; // each send takes 15 s
+          return new Response(null, { status: 204 });
+        },
+      });
+      expect(sent).toBe(2);
+      expect((await runRow(runs[0]!.id)).alertState).toBe("delivered");
+      expect((await runRow(runs[1]!.id)).alertState).toBe("delivered");
+      const left = await runRow(runs[2]!.id);
+      expect(left.alertState).toBe("pending");
+      expect(left.alertAttempts).toBe(0);
+    }, 60_000);
+  });
+
   it("puts no Date or Buffer in a sql`` bind on any write it makes", async () => {
     const { userId } = await seedUser(100);
     const m = await seedMonitor(userId);
