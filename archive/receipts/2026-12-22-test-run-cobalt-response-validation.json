@@ -1,0 +1,78 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/capabilities/us-company-data-cobalt.test.ts",
+    "commit": "39dbb82333cf8a21e744ef86e3198f4e205b96a7"
+  },
+  "at": "2026-12-22T16:08:23.003Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/receipt-src.json"
+  },
+  "summary": {
+    "ok": true,
+    "fixtures": "alternatives (no exact match), incomplete (202 with retryId), sandboxIncomplete (HTTP 200, statusCode 202 in body), alternatives list",
+    "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts -t '<filter>'",
+    "before_executor": "git show origin/main:apps/api/src/capabilities/us-company-data-cobalt.ts (39dbb823)",
+    "after_executor": "branch claude/cobalt-response-validation",
+    "before_failed": 4,
+    "after_failed": 0,
+    "full_file_passed": 65,
+    "full_file_failed": 0
+  },
+  "topic": "cobalt-response-validation",
+  "raw": {
+    "ok": true,
+    "fixtures": "alternatives (no exact match), incomplete (202 with retryId), sandboxIncomplete (HTTP 200, statusCode 202 in body), alternatives list",
+    "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts -t '<filter>'",
+    "before_executor": "git show origin/main:apps/api/src/capabilities/us-company-data-cobalt.ts (39dbb823)",
+    "after_executor": "branch claude/cobalt-response-validation",
+    "before_failed": 4,
+    "after_failed": 0,
+    "full_file_passed": 65,
+    "full_file_failed": 0,
+    "before": [
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer alternatives",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(19) } to match object { found: false, state: 'TX' }"
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer incomplete",
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality"
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer sandboxIncomplete",
+        "status": "failed",
+        "failure": "AssertionError: expected true to be false // Object.is equality"
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer the no-match answer lists the close matches, never one of them as found",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(19) } to match object { found: false, …(3) }"
+      }
+    ],
+    "after": [
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer alternatives",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer incomplete",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer sandboxIncomplete",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer the no-match answer lists the close matches, never one of them as found",
+        "status": "passed",
+        "failure": ""
+      }
+    ]
+  }
+}

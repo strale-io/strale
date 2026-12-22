@@ -144,21 +144,27 @@ describe("invoice-extract and resume-parse send PDFs as documents", () => {
   });
 });
 
-describe("us-company-data-cobalt reports an empty result as not found", () => {
+describe("us-company-data-cobalt never reports an empty result as found", () => {
+  // Cobalt's documented answers (2026-12-22 review): an empty or shapeless
+  // body is not a no-match answer, so it throws unbilled rather than resolve.
+  // The full shape table lives in us-company-data-cobalt.test.ts.
   async function call(body: unknown, name = "Acme Inc") {
     vi.stubEnv("COBALT_API_KEY", "k");
     fetchMock.mockResolvedValue(json(body));
     const exec = await load("us-company-data-cobalt", "./us-company-data-cobalt.js");
     return (await exec({ company_name: name, state: "CA" })).output;
   }
-  it("{results: []} gives found:false", async () => {
-    expect(await call({ results: [] })).toMatchObject({ found: false });
+  it("{results: []} is not an answer: unbilled throw, never found:true", async () => {
+    await expect(call({ status: "Complete", statusCode: 200, results: [] })).rejects.toThrow(/Upstream unavailable/);
   });
-  it("[] gives found:false", async () => {
-    expect(await call([])).toMatchObject({ found: false });
+  it("[] is not an answer: unbilled throw", async () => {
+    await expect(call([])).rejects.toThrow(/Upstream unavailable/);
+  });
+  it("the no-exact-match answer gives found:false", async () => {
+    expect(await call({ status: "Complete", statusCode: 200, alternativeResults: [] })).toMatchObject({ found: false });
   });
   it("prefers the exact-name match over the first row", async () => {
-    const out = await call({ results: [{ title: "Acme Holdings" }, { title: "Acme Inc" }] });
+    const out = await call({ status: "Complete", statusCode: 200, results: [{ title: "Acme Holdings" }, { title: "Acme Inc" }] });
     expect(out).toMatchObject({ found: true, company_name: "Acme Inc" });
   });
 });

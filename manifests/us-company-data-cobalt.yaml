@@ -54,6 +54,14 @@ output_schema:
       type:
         - string
         - "null"
+      description: The state's own status word, verbatim (for example "Active", "Good Standing", "Forfeited").
+    normalized_status:
+      type:
+        - string
+        - "null"
+      description: >-
+        The status read into Active, Inactive or "No status found" by the upstream provider; null
+        when it gives none (every Delaware answer, for one). Absent when found is false.
     entity_type:
       type:
         - string
@@ -62,6 +70,12 @@ output_schema:
       type:
         - string
         - "null"
+      description: Filing (formation) date, ISO 8601 when the provider normalises it, otherwise as the state writes it.
+    inactive_date:
+      type:
+        - string
+        - "null"
+      description: Date the record became inactive (dissolution, expiry), as the state writes it; null when none. Absent when found is false.
     address:
       type:
         - string
@@ -84,12 +98,25 @@ output_schema:
         - array
         - "null"
       description: >-
-        Up to 25 most-recent filings when surfaced by the state's SoS feed;
-        null when the feed does not carry filing data OR when found=false.
+        Up to 25 filing documents (name, date, url, comment) when surfaced by
+        the state's SoS feed; null when the feed does not carry filing data
+        OR when found=false.
     sos_url:
       type:
         - string
         - "null"
+      description: Link to the record on the state's Secretary of State site. Absent when found is false.
+    last_verified_at:
+      type:
+        - string
+        - "null"
+      description: Date (YYYY-MM-DD, UTC) the provider last checked the record with the state. Absent when found is false.
+    alternatives:
+      type: array
+      description: >-
+        Only when found is false: up to 5 close matches the search returned (name, company_id,
+        status), none of which is the company asked for. Resend one's company_id to look it up
+        (a new, charged lookup).
     data_source:
       type: string
     legal_name:
@@ -151,13 +178,17 @@ output_field_reliability:
   company_name: common
   company_id: common
   status: common
+  normalized_status: common
   entity_type: common
   formed_date: common
+  inactive_date: rare
   address: common
   registered_agent: common
   officers: rare
   filings: rare
   sos_url: rare
+  last_verified_at: rare
+  alternatives: rare
   legal_name: common
   legal_form: common
   registered_address: common
@@ -168,9 +199,19 @@ output_field_reliability:
 limitations:
   - title: State is required
     text: >-
-      Each call searches one state’s Secretary of State registry; cross-state name search is not
-      supported. Supply the state of incorporation, or search states separately when it is unknown,
-      starting with Delaware, New York, California or Texas.
+      Each call searches one state’s Secretary of State registry (the 50 states, DC and Puerto Rico,
+      by 2-letter code); cross-state name search is not supported. Supply the state of incorporation,
+      or search states separately when it is unknown, starting with Delaware, New York, California or
+      Texas. South Carolina is searched by company name only, not by company ID.
+    category: coverage
+    severity: info
+  - title: Exact match only, and a no-match is charged
+    text: >-
+      A name search returns the company only when the registry holds that exact name (case,
+      punctuation and legal-form words such as LLC or Inc aside); a company_id search only when the
+      registry ID matches. Otherwise the answer is found false with up to five close matches in
+      `alternatives`, never one of them as the company. That answer is a completed live search and
+      is charged; resend a match's company_id to look it up. Names need at least 3 characters.
     category: coverage
     severity: info
   - title: Status definitions vary per state
@@ -199,7 +240,9 @@ limitations:
     text: >-
       Each lookup reads the state's Secretary of State portal live through an upstream provider, so a
       slow or unavailable state portal makes the call fail (not charged) rather than answer from a
-      cache. Records are as current as the state portal at the time of the call.
+      cache: a slow state is waited for within the call's timeout, and when the provider can only
+      offer stored records the call fails. Records are as current as the state portal at the time of
+      the call.
     category: availability
     severity: info
 

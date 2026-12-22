@@ -1,20 +1,27 @@
 /**
  * us-company-data-cobalt: the monthly hard cap (DEC-20261221-C) is enforced
- * before the request reaches Cobalt, and the key gate refuses every rail
- * while COBALT_API_KEY is unset.
+ * before the request reaches Cobalt, the key gate refuses every rail while
+ * COBALT_API_KEY is unset, and every documented Cobalt answer is read into a
+ * billed answer, or an unbilled throw that keeps or releases the slot as
+ * Cobalt bills it (2026-12-22 response-validation review).
  *
  * Cobalt bills USD 2.00 a lookup; these tests never call it. fetch is a mock
- * and the counter lives in a fake database that applies each statement
- * atomically, as Postgres does, but yields before each one so concurrent
- * calls interleave.
+ * fed the offline fixtures in __fixtures__/cobalt-responses.ts, and the
+ * counter lives in a fake database that applies each statement atomically, as
+ * Postgres does, but yields before each one so concurrent calls interleave.
+ *
+ * Cobalt's sandbox always answers HTTP 200 with the scenario's code in the
+ * body's statusCode; the sandbox* fixtures cover that, the others use the
+ * HTTP code the docs name for the answer.
  */
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { PgDialect } from "drizzle-orm/pg-core";
 
 const state = vi.hoisted(() => ({ counts: new Map<string, number>(), statements: 0 }));
 vi.mock("../lib/log.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/log.js")>()),
   logError: vi.fn(),
+  logWarn: vi.fn(),
 }));
 vi.mock("../db/index.js", () => ({ getDb: () => ({ execute }) }));
 
@@ -38,34 +45,53 @@ async function execute(q: any) {
 }
 
 import type { CapabilityExecutor } from "./index.js";
-import { outcomeFromError } from "../lib/execution-outcome.js";
+import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
+import { executeWithTransientRetry } from "../lib/retry.js";
 import { COBALT_MONTHLY_CAP } from "../lib/vendor-monthly-cap.js";
+import { cobaltResponse, type CobaltFixtureName } from "./__fixtures__/cobalt-responses.js";
 
+const SLUG = "us-company-data-cobalt";
 let exec: CapabilityExecutor;
 let fetchMock: ReturnType<typeof vi.fn>;
-const json = (body: unknown, status = 200) =>
-  new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
-const FOUND = { results: [{ title: "Acme Inc", status: "Active" }] };
-const INPUT = { company_name: "Acme Inc", state: "CA" };
+let timing: Record<string, number>;
+let timingDefaults: Record<string, number>;
+const INPUT = { company_name: "Acme Roofing LLC", state: "TX" };
 const used = () => [...state.counts.values()].reduce((a, b) => a + b, 0);
+const urlOf = (i: number) => new URL(String(fetchMock.mock.calls[i][0]));
+const reply = (...names: CobaltFixtureName[]) => {
+  for (const n of names) fetchMock.mockImplementationOnce(async () => cobaltResponse(n));
+};
+const settle = (input: Record<string, unknown> = INPUT) =>
+  exec(input).then((r) => ({ ok: true as const, output: r.output, error: null }), (error: unknown) => ({ ok: false as const, output: null, error }));
+const billed = (r: Awaited<ReturnType<typeof settle>>) =>
+  r.ok ? outcomeFromOutput(SLUG, r.output).billable : outcomeFromError(r.error).billable;
 
 beforeAll(async () => {
   const index = await import("./index.js");
-  await import("./us-company-data-cobalt.js");
-  exec = index.getDirectExecutor("us-company-data-cobalt")!;
+  const mod = await import("./us-company-data-cobalt.js");
+  // `?? {}` lets this file run against an executor without the knobs (the
+  // pre-fix one, for the fail-before receipt).
+  timing = ((mod as Record<string, unknown>).cobaltTiming ?? {}) as Record<string, number>;
+  timingDefaults = { ...timing };
+  exec = index.getDirectExecutor(SLUG)!;
   expect(exec).toBeTypeOf("function");
 });
 beforeEach(() => {
   state.counts.clear();
   state.statements = 0;
-  fetchMock = vi.fn(async () => json(FOUND));
+  // No polling unless a test asks for it: the budget is shorter than a poll.
+  Object.assign(timing, { defaultBudgetMs: 200, pollIntervalMs: 1_000, marginMs: 0, minPollMs: 1 });
+  fetchMock = vi.fn(async () => cobaltResponse("found"));
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("COBALT_API_KEY", "test-key-not-real");
 });
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+});
+afterAll(() => {
+  Object.assign(timing, timingDefaults);
 });
 
 describe("us-company-data-cobalt monthly cap", () => {
@@ -91,13 +117,13 @@ describe("us-company-data-cobalt monthly cap", () => {
   });
 
   it("a key Cobalt rejects (unbilled) gives its slot back", async () => {
-    fetchMock.mockImplementationOnce(async () => json({ message: "Forbidden" }, 403));
+    reply("forbidden");
     await expect(exec(INPUT)).rejects.toThrow(/Cobalt rejected the API key/);
     expect(used()).toBe(0);
   });
 
   it("a 429 from Cobalt's gateway (unbilled) gives its slot back, unbilled to the caller", async () => {
-    fetchMock.mockImplementationOnce(async () => json({ message: "Too Many Requests" }, 429));
+    reply("throttle");
     const err = await exec(INPUT).then(() => null, (e: unknown) => e);
     expect(String(err)).toMatch(/HTTP 429/);
     expect(outcomeFromError(err)).toMatchObject({ billable: false });
@@ -125,11 +151,21 @@ describe("us-company-data-cobalt monthly cap", () => {
   });
 
   it("refuses bad input before taking a slot or calling Cobalt", async () => {
-    await expect(exec({ company_name: "A", state: "CA" })).rejects.toThrow(/at least 2 characters/);
+    await expect(exec({ company_name: "AB", state: "CA" })).rejects.toThrow(/'company_name' must be at least 3 characters/);
+    await expect(exec({ company_id: "1", state: "CA" })).rejects.toThrow(/'company_id' must be at least 2 characters/);
     await expect(exec({ company_name: "Acme Inc" })).rejects.toThrow(/'state' is required/);
+    await expect(exec({ company_name: "Acme Inc", state: "XX" })).rejects.toThrow(/'state' must be a 2-letter US state code/);
+    await expect(exec({ company_name: "Acme Inc", state: "California" })).rejects.toThrow(/'state' must be/);
+    await expect(exec({ company_id: "00123", state: "SC" })).rejects.toThrow(/'company_id' must be omitted for South Carolina/);
     await expect(exec({ state: "CA" })).rejects.toThrow(/is required/);
+    const err = await exec({ company_name: "AB", state: "CA" }).catch((e: unknown) => e);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
     expect(state.statements).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("accepts every state Cobalt supports, DC and PR included", async () => {
+    for (const s of ["DC", "PR", "WY", "ak"]) await expect(exec({ company_name: "Acme Roofing LLC", state: s })).resolves.toBeDefined();
   });
 
   it("without COBALT_API_KEY refuses before taking a slot or calling Cobalt", async () => {
@@ -137,6 +173,251 @@ describe("us-company-data-cobalt monthly cap", () => {
     await expect(exec(INPUT)).rejects.toThrow(/COBALT_API_KEY is required/);
     expect(state.statements).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("us-company-data-cobalt request shape", () => {
+  it("a company_id lookup sends sosId, not searchQuery", async () => {
+    await exec({ company_id: "0801234567", state: "TX" });
+    const url = urlOf(0);
+    expect(url.pathname).toBe("/v1/search");
+    expect(url.searchParams.get("sosId")).toBe("0801234567");
+    expect(url.searchParams.has("searchQuery")).toBe(false);
+    expect(url.searchParams.get("state")).toBe("TX");
+    expect(url.searchParams.get("liveData")).toBe("true");
+  });
+  it("a name lookup sends searchQuery", async () => {
+    await exec(INPUT);
+    expect(urlOf(0).searchParams.get("searchQuery")).toBe("Acme Roofing LLC");
+    expect(urlOf(0).searchParams.has("sosId")).toBe(false);
+  });
+});
+
+describe("us-company-data-cobalt reads the documented result fields", () => {
+  it("maps filingDate, physicalAddress*, agentName, url, status, officers and documents", async () => {
+    const { output, provenance } = await exec(INPUT);
+    expect(output).toMatchObject({
+      found: true,
+      company_name: "ACME ROOFING LLC",
+      company_id: "0801234567",
+      state: "TX",
+      status: "In existence",
+      normalized_status: "Active",
+      entity_type: "Domestic Limited Liability Company (LLC)",
+      formed_date: "2011-03-14",
+      inactive_date: null,
+      address: "200 Sample Ave, Austin, TX, 78702",
+      registered_agent: "SAMPLE REGISTERED AGENTS INC",
+      sos_url: "https://example.invalid/sos/acme-roofing",
+      last_verified_at: "2026-12-22",
+      legal_name: "ACME ROOFING LLC",
+      legal_form: "Domestic Limited Liability Company (LLC)",
+      registered_address: "200 Sample Ave, Austin, TX, 78702",
+    });
+    expect(output.officers).toEqual([{ name: "JANE SAMPLE", title: "Managing Member", address: "200 Sample Ave, Austin, TX, 78702", current: "true" }]);
+    expect(output.filings).toEqual([{ name: "Certificate of Formation", date: "03/14/2011", url: "https://example.invalid/doc/1", comment: null }]);
+    expect(provenance).toMatchObject({ primary_source_reference: "https://example.invalid/sos/acme-roofing", source_note: expect.stringContaining("verification id") });
+  });
+  it("an id lookup matches the sosId, ignoring punctuation and leading zeros", async () => {
+    const { output } = await exec({ company_id: "08-01234567", state: "TX" });
+    expect(output).toMatchObject({ found: true, company_id: "0801234567" });
+  });
+  it("an id lookup whose results carry another sosId is not found", async () => {
+    const { output } = await exec({ company_id: "0805555555", state: "TX" });
+    expect(output).toMatchObject({ found: false, company_name: null, company_id: "0805555555" });
+    expect(output.alternatives).toEqual([{ name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" }]);
+  });
+  it("a name that matches after dropping legal-form words is found when it is the only such row", async () => {
+    const { output } = await exec({ company_name: "Acme Roofing", state: "TX" });
+    expect(output).toMatchObject({ found: true, company_name: "ACME ROOFING LLC" });
+  });
+});
+
+/**
+ * Every documented shape, one Cobalt answer each (no polling). `slot` is the
+ * monthly-cap slots still taken after the call: 1 kept (Cobalt bills it, or
+ * may have), 0 released (Cobalt documents it as not charged).
+ */
+type Expect =
+  | { found: boolean; slot: 0 | 1 }
+  | { throws: RegExp; slot: 0 | 1; fault?: "caller" | "provider"; retryable?: boolean };
+const CASES: Array<[CobaltFixtureName, Expect]> = [
+  ["found", { found: true, slot: 1 }],
+  ["foundExactAmongOthers", { found: true, slot: 1 }],
+  ["foundNonExactOnly", { found: false, slot: 1 }],
+  ["alternatives", { found: false, slot: 1 }],
+  ["alternativesEmpty", { found: false, slot: 1 }],
+  ["emptyResults", { throws: /does not recognise/, slot: 1 }],
+  ["storedNoResults", { throws: /could not be searched live/, slot: 0 }],
+  ["storedRecent", { throws: /does not answer from stored records/, slot: 1 }],
+  ["maintenanceRecent", { throws: /does not answer from stored records/, slot: 0 }],
+  ["incomplete", { throws: /still running/, slot: 1 }],
+  ["incompleteNoRetryId", { throws: /still running/, slot: 1 }],
+  ["failed", { throws: /search failed/, slot: 0 }],
+  ["maintenanceFailed", { throws: /search failed/, slot: 0 }],
+  ["failedWithStoredOthers", { throws: /search failed/, slot: 0 }],
+  ["error500NoStatus", { throws: /search failed/, slot: 0 }],
+  ["gateway502", { throws: /HTTP 502/, slot: 1 }],
+  ["badRequest", { throws: /refused the request Strale sent/, slot: 0, fault: "provider" }],
+  ["shortQuery", { throws: /'company_name' must be at least 3 characters/, slot: 0, fault: "caller" }],
+  ["retryIdInvalid", { throws: /no longer holds/, slot: 0 }],
+  ["stateNotAvailable", { throws: /cannot search TX right now/, slot: 0 }],
+  ["trialLimit", { throws: /usage limit/, slot: 0, retryable: false }],
+  ["usageCap", { throws: /usage limit/, slot: 0, retryable: false }],
+  ["throttle", { throws: /HTTP 429/, slot: 0, retryable: true }],
+  ["forbidden", { throws: /rejected the API key \(HTTP 403\)/, slot: 0 }],
+  ["wrongPath", { throws: /rejected the API key \(HTTP 403\)/, slot: 0 }],
+  ["unauthorized", { throws: /rejected the API key \(HTTP 401\)/, slot: 0 }],
+  ["malformedJson", { throws: /does not recognise/, slot: 1 }],
+  ["unexpected2xx", { throws: /does not recognise/, slot: 1 }],
+  ["resultsWithoutStatus", { throws: /does not recognise/, slot: 1 }],
+  ["bareArray", { throws: /does not recognise/, slot: 1 }],
+  ["sandboxComplete", { found: true, slot: 1 }],
+  ["sandboxIncomplete", { throws: /still running/, slot: 1 }],
+  ["sandboxFailed", { throws: /search failed/, slot: 0 }],
+  ["sandboxRetryIdInvalid", { throws: /no longer holds/, slot: 0 }],
+  ["sandboxBadRequest", { throws: /refused the request Strale sent/, slot: 0 }],
+  ["sandboxStateNotAvailable", { throws: /cannot search TX right now/, slot: 0 }],
+  ["sandboxTrialLimit", { throws: /usage limit/, slot: 0 }],
+];
+
+describe("us-company-data-cobalt: each documented Cobalt answer", () => {
+  it.each(CASES)("%s", async (name, want) => {
+    reply(name);
+    const r = await settle();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(used()).toBe(want.slot);
+    if ("found" in want) {
+      expect(r.error).toBeNull();
+      expect(r.output).toMatchObject({ found: want.found, state: "TX" });
+      // Never a different company under found: true.
+      if (want.found) expect(r.output!.company_name).toBe("ACME ROOFING LLC");
+      else expect(Array.isArray(r.output!.alternatives)).toBe(true);
+      expect(billed(r)).toBe(true);
+    } else {
+      expect(r.ok).toBe(false);
+      expect(String((r.error as Error).message)).toMatch(want.throws);
+      expect(billed(r)).toBe(false);
+      const outcome = outcomeFromError(r.error);
+      expect(outcome.fault).toBe(want.fault ?? "provider");
+      // A kept slot must never be retried: one caller call, one slot.
+      if (want.slot === 1 || want.retryable === false) expect(outcome.retryable).toBe(false);
+      if (want.retryable === true) expect(outcome.retryable).toBe(true);
+      // Upstream wording must not read as the caller's fault downstream.
+      if (outcome.fault === "provider") expect((r.error as Error).message).not.toMatch(/not found|invalid|missing|required/i);
+    }
+  });
+
+  it("the no-match answer lists the close matches, never one of them as found", async () => {
+    reply("alternatives");
+    const { output } = await exec(INPUT);
+    expect(output).toMatchObject({ found: false, company_name: "Acme Roofing LLC", status: null, registered_agent: null });
+    expect(output).not.toHaveProperty("officers");
+    expect(output.alternatives).toEqual([
+      { name: "ACME ROOFING SUPPLY CO", company_id: "0809999999", status: "Active" },
+      { name: "ACME ROOF REPAIR LLC", company_id: "0807777777", status: "Active" },
+    ]);
+  });
+});
+
+describe("us-company-data-cobalt polls an Incomplete search with its retryId", () => {
+  beforeEach(() => {
+    Object.assign(timing, { defaultBudgetMs: 2_000, pollIntervalMs: 5, minPollMs: 1 });
+  });
+
+  it("collects the completed result without a second slot", async () => {
+    reply("incomplete", "found");
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: true, company_name: "ACME ROOFING LLC" });
+    expect(billed(r)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(urlOf(1).searchParams.get("retryId")).toBe("retry-0000");
+    expect(urlOf(1).searchParams.has("searchQuery")).toBe(false);
+    expect(used()).toBe(1);
+  });
+
+  it("keeps polling with the first retryId when a later 202 omits it", async () => {
+    reply("sandboxIncomplete", "incompleteNoRetryId", "alternatives");
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: false });
+    expect(urlOf(2).searchParams.get("retryId")).toBe("sandbox-retry");
+    expect(used()).toBe(1);
+  });
+
+  it("gives up unbilled when the budget ends, keeping the slot Cobalt bills", async () => {
+    Object.assign(timing, { defaultBudgetMs: 60, pollIntervalMs: 10 });
+    fetchMock.mockImplementation(async () => cobaltResponse("incomplete"));
+    const r = await settle();
+    expect(String(r.error)).toMatch(/still running/);
+    expect(billed(r)).toBe(false);
+    expect(outcomeFromError(r.error).retryable).toBe(false);
+    expect(fetchMock.mock.calls.length).toBeGreaterThan(1);
+    for (let i = 1; i < fetchMock.mock.calls.length; i++) expect(urlOf(i).searchParams.has("searchQuery")).toBe(false);
+    expect(used()).toBe(1);
+  });
+
+  it("a poll that fails (not charged) releases the slot", async () => {
+    reply("incomplete", "failed");
+    expect(String((await settle()).error)).toMatch(/search failed/);
+    expect(used()).toBe(0);
+  });
+
+  it("a poll Cobalt answers Retry Id invalid keeps the slot (the search was charged)", async () => {
+    reply("incomplete", "retryIdInvalid");
+    const r = await settle();
+    expect(String(r.error)).toMatch(/no longer holds/);
+    expect(billed(r)).toBe(false);
+    expect(used()).toBe(1);
+  });
+
+  it("a throttled poll is not retried and keeps the slot", async () => {
+    reply("incomplete", "throttle");
+    const r = await settle();
+    expect(outcomeFromError(r.error)).toMatchObject({ billable: false, retryable: false });
+    expect(used()).toBe(1);
+  });
+
+  it("a poll that answers from stored data keeps the slot of a charged answer", async () => {
+    reply("incomplete", "storedRecent");
+    expect(String((await settle()).error)).toMatch(/stored records/);
+    expect(used()).toBe(1);
+  });
+});
+
+describe("us-company-data-cobalt under the rail's transient retry (lib/retry.ts)", () => {
+  const cap = { slug: SLUG, capabilityType: "live" };
+  const run = () => executeWithTransientRetry(exec, INPUT, cap);
+
+  it("a gateway 5xx is not retried, so one call takes one slot", async () => {
+    fetchMock.mockImplementation(async () => cobaltResponse("gateway502"));
+    await expect(run()).rejects.toThrow(/HTTP 502/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(used()).toBe(1);
+  });
+
+  it("a timeout or reset connection is not retried", async () => {
+    fetchMock.mockImplementation(async () => {
+      throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNRESET" } });
+    });
+    await expect(run()).rejects.toThrow(/ECONNRESET/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(used()).toBe(1);
+  });
+
+  it("a throttle 429 is retried once and the call still takes one slot", async () => {
+    reply("throttle", "found");
+    await expect(run()).resolves.toMatchObject({ output: { found: true } });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(used()).toBe(1);
+  });
+
+  it("a connection that never reached Cobalt gives its slot back and may be retried", async () => {
+    fetchMock.mockImplementationOnce(async () => {
+      throw Object.assign(new TypeError("fetch failed"), { cause: { code: "ECONNREFUSED" } });
+    });
+    await expect(run()).resolves.toMatchObject({ output: { found: true } });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(used()).toBe(1);
   });
 });
 

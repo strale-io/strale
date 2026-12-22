@@ -1,5 +1,10 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { remainingCallMs } from "../lib/call-cost.js";
+import { normalizeCompanyName } from "../lib/company-name-match.js";
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
-import { COBALT_MONTHLY_CAP, reserveMonthlyVendorCall } from "../lib/vendor-monthly-cap.js";
+import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { COBALT_MONTHLY_CAP, reserveMonthlyVendorCall, type MonthlyCapReservation } from "../lib/vendor-monthly-cap.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 
 /**
@@ -27,11 +32,278 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * registries (~33M+ private LLCs/corporations).
  *
  * Two input modes:
- *   1. company_id + state: SoS-issued business ID (registration number)
- *   2. company_name + state: name search; returns ranked candidates
+ *   1. company_id + state: SoS-issued business ID, sent as Cobalt's `sosId`
+ *   2. company_name + state: name search, sent as `searchQuery`
+ *
+ * Response contract (2026-12-22 review). Billing charges a resolved output and
+ * never a throw (lib/execution-outcome.ts), so this executor resolves ONLY for
+ * the two documented answers and throws, unbilled, for everything else:
+ *
+ *   - `status: "Complete"` with a `results` row that is the entity asked for
+ *     (exact sosId, or the same name) -> found: true.
+ *   - `status: "Complete"` with no exact match (`alternativeResults`, the "No
+ *     result found with exact name" message, or results that name other
+ *     companies) -> found: false, with up to five `alternatives`. Cobalt bills
+ *     this live search, and it is a genuine answer.
+ *   - Incomplete (202, a `retryId`): polled with the retryId inside the call's
+ *     time budget (a poll is not a new search and takes no second slot); if it
+ *     is still running when the budget ends, an unbilled throw that keeps the
+ *     slot, because Cobalt bills the search whether or not it is collected.
+ *   - Stored-data answers ("unable to complete a live search ... recent
+ *     results", "down for maintenance ... recent results"): an unbilled throw.
+ *     This is a live lookup and the manifest promises it never answers from a
+ *     cache. The slot is kept when Cobalt documents the answer as charged.
+ *   - Failed (`status: "Failed"`, statusCode >= 500 with "not been charged"),
+ *     the stored "other businesses" a failed search attaches included: an
+ *     unbilled throw; the slot is released, as Cobalt does not charge it.
+ *   - Request errors (400, 404 state not available, 401/403 key, 429 throttle
+ *     or usage cap, "Retry Id invalid"): unbilled throws; the slot is released
+ *     (Cobalt documents none of them as charged) except for a retryId poll,
+ *     whose search was already charged.
+ *   - Anything else, malformed JSON and an unrecognised 2xx body included: an
+ *     unbilled throw that KEEPS the slot. Strale cannot tell whether Cobalt
+ *     billed an answer it does not recognise, and the monthly cap is the hard
+ *     spend ceiling (vendor-monthly-cap.ts), so an unknown answer must not
+ *     let it be exceeded.
+ *
+ * Cobalt's sandbox (`test=` parameter) always answers HTTP 200 and puts the
+ * scenario's code in the body's `statusCode`; production may use real HTTP
+ * codes. Both are read: the body's statusCode wins when it is present.
+ *
+ * Retries: every error thrown after a slot is kept says retryable: false, so
+ * the rail's transient retry (lib/retry.ts) never sends a second search and
+ * one caller call never takes two slots. A slot that was released may be
+ * retried (Cobalt's 429 throttle), which again takes one slot in total.
+ *
+ * Vendor docs: https://help.cobaltintelligence.com/response-guide and the
+ * Postman collection at https://documentation.cobaltintelligence.com/.
  */
 
 const COBALT_API = "https://apigateway.cobaltintelligence.com/v1";
+const UPSTREAM = COBALT_MONTHLY_CAP.upstream;
+const DATA_SOURCE = "Cobalt Intelligence (50-state SoS live)";
+
+/**
+ * The jurisdictions Cobalt's SoS search supports: the 50 states, DC and
+ * Puerto Rico ("bad-state" in Cobalt's response guide), by 2-letter code.
+ */
+export const COBALT_STATES: ReadonlySet<string> = new Set([
+  "AL", "AK", "AZ", "AR", "CA", "CO", "CT", "DE", "FL", "GA", "HI", "ID", "IL", "IN", "IA", "KS", "KY",
+  "LA", "ME", "MD", "MA", "MI", "MN", "MS", "MO", "MT", "NE", "NV", "NH", "NJ", "NM", "NY", "NC", "ND",
+  "OH", "OK", "OR", "PA", "RI", "SC", "SD", "TN", "TX", "UT", "VT", "VA", "WA", "WV", "WI", "WY",
+  "DC", "PR",
+]);
+
+/**
+ * Timing. Cobalt answers a search that is not done after about 20 seconds
+ * with a retryId, so the first request waits up to 25 s (inside the call's
+ * budget); polls follow every few seconds while the budget lasts. Mutable
+ * only so tests can shorten the waits.
+ */
+export const cobaltTiming = {
+  firstRequestMaxMs: 25_000,
+  pollIntervalMs: 5_000,
+  /** Budget when no call deadline is set (scripts, tests). */
+  defaultBudgetMs: 30_000,
+  /** Time kept back from the deadline for building the answer. */
+  marginMs: 500,
+  /** A poll needs at least this long to be worth sending. */
+  minPollMs: 2_000,
+  maxPolls: 20,
+};
+
+const MIN_NAME_CHARS = 3; // Cobalt: "searchQuery must be at least 3 characters long."
+const MIN_ID_CHARS = 2;
+const MAX_ALTERNATIVES = 5;
+
+type Body = Record<string, unknown>;
+
+type Classified =
+  | { kind: "found"; body: Body; results: Body[] }
+  | { kind: "no_match"; body: Body }
+  | { kind: "pending"; retryId: string | null }
+  | { kind: "stored"; charged: boolean }
+  | { kind: "failed" }
+  | { kind: "bad_request"; callerField: string | null }
+  | { kind: "retry_invalid" }
+  | { kind: "state_unavailable" }
+  | { kind: "key_refused"; status: number }
+  | { kind: "usage_cap" }
+  | { kind: "throttled" }
+  | { kind: "unknown"; detail: string };
+
+function str(v: unknown): string | null {
+  return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
+}
+
+function isObject(v: unknown): v is Body {
+  return typeof v === "object" && v !== null && !Array.isArray(v);
+}
+
+/** The body's statusCode when it carries a real one (the sandbox always does). */
+function bodyStatusCode(body: Body | null): number | null {
+  if (!body) return null;
+  const raw = body.statusCode;
+  const n = typeof raw === "number" ? raw : typeof raw === "string" && /^\d{3}$/.test(raw.trim()) ? Number(raw) : NaN;
+  return Number.isInteger(n) && n >= 100 && n <= 599 ? n : null;
+}
+
+/**
+ * Read one Cobalt answer into the documented shapes. Exported for tests.
+ * `body` is the parsed JSON object, or null when the body was not a JSON
+ * object (malformed, an array, oversized, unreadable).
+ */
+export function classifyCobaltResponse(httpStatus: number, body: Body | null): Classified {
+  const inBody = bodyStatusCode(body);
+  // A failing HTTP status wins over a body that claims success.
+  const code = inBody !== null && !(httpStatus >= 400 && inBody < 400) ? inBody : httpStatus;
+  const status = str(body?.status)?.toLowerCase() ?? null;
+  const message = str(body?.message) ?? "";
+  const results = Array.isArray(body?.results) ? (body!.results as unknown[]).filter(isObject) : null;
+  const hasResults = results !== null && results.length > 0;
+
+  if (httpStatus === 401 || httpStatus === 403 || code === 401 || code === 403) {
+    return { kind: "key_refused", status: code === 401 || code === 403 ? code : httpStatus };
+  }
+  if (code === 429) {
+    // The usage cap and the trial limit carry status/statusCode in the body;
+    // the gateway's throttle has only {"message":"Too Many Requests"}.
+    return inBody !== null || /cap exceeded|limit exceeded/i.test(message) ? { kind: "usage_cap" } : { kind: "throttled" };
+  }
+  if (code === 404) return { kind: "state_unavailable" };
+  if (code === 400) {
+    if (status === "retry id invalid" || /retry ?id/i.test(message)) return { kind: "retry_invalid" };
+    if (/searchQuery must be at least/i.test(message)) return { kind: "bad_request", callerField: "company_name" };
+    return { kind: "bad_request", callerField: null };
+  }
+  if (code >= 500 || status === "failed") {
+    // Documented failures say "You have not been charged"; a gateway 5xx with
+    // no such body is not documented and may have been billed.
+    if (body && (status === "failed" || /not been charged/i.test(message))) return { kind: "failed" };
+    return { kind: "unknown", detail: `HTTP ${code}` };
+  }
+  if (code >= 400 || httpStatus >= 300 || httpStatus < 200) return { kind: "unknown", detail: `HTTP ${httpStatus}` };
+  if (!body) return { kind: "unknown", detail: "an answer that is not a JSON object" };
+
+  if (code === 202 || httpStatus === 202 || status === "incomplete" || (str(body.retryId) !== null && !hasResults)) {
+    return { kind: "pending", retryId: str(body.retryId) };
+  }
+  if (code !== 200 || status !== "complete") {
+    return { kind: "unknown", detail: `status ${JSON.stringify(status)} with statusCode ${code}` };
+  }
+  // Stored-data answers to a live search (liveData=true): not a live lookup.
+  if (/unable to complete a live search/i.test(message)) return { kind: "stored", charged: true };
+  if (/down for maintenance/i.test(message)) return { kind: "stored", charged: false };
+  if (/no business found in database/i.test(message)) return { kind: "stored", charged: false };
+  if (hasResults) return { kind: "found", body, results: results! };
+  if (Array.isArray(body.alternativeResults) || /no result found with exact name/i.test(message)) {
+    return { kind: "no_match", body };
+  }
+  return { kind: "unknown", detail: "a complete answer with neither results nor alternativeResults" };
+}
+
+/** Case, accents, punctuation and spacing folded; legal-form words kept. */
+function looseName(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+function looseId(s: string): string {
+  return s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^0+(?=.)/, "");
+}
+
+function namesOf(r: Body): string[] {
+  return [str(r.title), str(r.searchResultTitle), str(r.businessName)].filter((n): n is string => n !== null);
+}
+
+/**
+ * The row that is the entity asked for, or null. An id lookup needs the same
+ * sosId. A name lookup takes the row with the same name; failing that, the one
+ * row whose name matches once legal-form words are dropped. Never the vendor's
+ * first row on its own: that is how a different company would be sold as
+ * the one asked for.
+ */
+function pickMatch(results: Body[], companyId: string, companyName: string): Body | null {
+  if (companyId) {
+    const wanted = looseId(companyId);
+    return results.find((r) => str(r.sosId) !== null && looseId(str(r.sosId)!) === wanted) ?? null;
+  }
+  const wanted = looseName(companyName);
+  const exact = results.find((r) => namesOf(r).some((n) => looseName(n) === wanted));
+  if (exact) return exact;
+  const normWanted = normalizeCompanyName(companyName);
+  if (!normWanted) return null;
+  const close = results.filter((r) => namesOf(r).some((n) => normalizeCompanyName(n) === normWanted));
+  return close.length === 1 ? close[0] : null;
+}
+
+function alternativesOf(rows: unknown[]): Array<{ name: string | null; company_id: string | null; status: string | null }> {
+  return rows
+    .filter(isObject)
+    .slice(0, MAX_ALTERNATIVES)
+    .map((r) => ({ name: namesOf(r)[0] ?? null, company_id: str(r.sosId), status: str(r.status) }));
+}
+
+function joinAddress(r: Body, prefix: string): string | null {
+  const parts = ["Street", "City", "State", "Zip"].map((p) => str(r[`${prefix}${p}`])).filter(Boolean);
+  return parts.length > 0 ? parts.join(", ") : null;
+}
+
+function officersOf(r: Body): Array<Record<string, string | null>> | null {
+  if (!Array.isArray(r.officers)) return null;
+  const rows = r.officers.filter(isObject).slice(0, 50).map((o) => ({
+    name: str(o.name),
+    title: str(o.title),
+    address: [str(o.streetAddress), str(o.city), str(o.state), str(o.zip)].filter(Boolean).join(", ") || null,
+    current: str(o.current),
+  }));
+  return rows.length > 0 ? rows : null;
+}
+
+function filingsOf(r: Body): Array<Record<string, string | null>> | null {
+  if (!Array.isArray(r.documents)) return null;
+  const rows = r.documents.filter(isObject).slice(0, 25).map((d) => ({
+    name: str(d.name),
+    date: str(d.date),
+    url: str(d.url),
+    comment: str(d.comment),
+  }));
+  return rows.length > 0 ? rows : null;
+}
+
+function notFoundOutput(companyName: string, companyId: string, state: string, alternatives: ReturnType<typeof alternativesOf>) {
+  // found: false carries no officers/filings — empty arrays would claim "the
+  // entity has no officers" when the truth is "we didn't find an entity to
+  // query" (DEC-20260428-B).
+  return {
+    found: false,
+    company_name: companyName || null,
+    company_id: companyId || null,
+    state,
+    status: null,
+    entity_type: null,
+    formed_date: null,
+    address: null,
+    registered_agent: null,
+    alternatives,
+    data_source: DATA_SOURCE,
+  };
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The cause code of a fetch rejection (undici puts it on `cause`). */
+function causeCode(err: unknown): string | null {
+  const cause = (err as { cause?: { code?: unknown } } | null)?.cause;
+  return typeof cause?.code === "string" ? cause.code : null;
+}
+
+/** Connection failures that prove the request never reached Cobalt. */
+const NEVER_SENT = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
 
 registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
   // Trimmed: a pasted value with a trailing newline would otherwise make fetch
@@ -43,153 +315,229 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     );
   }
 
-  const companyId = ((input.company_id as string) ?? (input.business_id as string) ?? "").trim();
-  const companyName = ((input.company_name as string) ?? (input.business_name as string) ?? "").trim();
-  const state = ((input.state as string) ?? "").trim().toUpperCase();
+  const companyId = String(input.company_id ?? input.business_id ?? "").trim();
+  const companyName = companyId ? "" : String(input.company_name ?? input.business_name ?? "").trim();
+  const state = String(input.state ?? "").trim().toUpperCase();
 
+  // Principle B: every check that can refuse runs before a slot of the monthly
+  // cap is taken or Cobalt is called.
   if (!companyId && !companyName) {
     throw new Error("'company_id' or 'company_name' is required.");
   }
-  // Principle B: never spend a paid lookup (or a slot of the monthly cap) on
-  // a one-character query.
-  if ((companyId || companyName).length < 2) {
-    throw new Error("'company_id' or 'company_name' must be at least 2 characters.");
+  if (companyId && companyId.length < MIN_ID_CHARS) {
+    throw inputRefusal(`'company_id' must be at least ${MIN_ID_CHARS} characters.`, "company_id", "Send 'company_id' as the state's registration number for the company (at least 2 characters), or 'company_name' instead.");
   }
-  if (!state || state.length !== 2) {
+  if (companyName && companyName.length < MIN_NAME_CHARS) {
+    throw inputRefusal(
+      `'company_name' must be at least ${MIN_NAME_CHARS} characters.`,
+      "company_name",
+      "Send 'company_name' as the company's full name (at least 3 characters), or 'company_id' as its state registration number.",
+    );
+  }
+  if (!state) {
     throw new Error("'state' is required (2-letter US state code, e.g. \"CA\").");
   }
+  if (!COBALT_STATES.has(state)) {
+    throw inputRefusal(
+      `'state' must be a 2-letter US state code (one of the 50 states, DC or PR), e.g. "CA".`,
+      "state",
+      "Send 'state' as the 2-letter code of the state the company is registered in, e.g. \"CA\", \"DC\" or \"PR\".",
+    );
+  }
+  if (companyId && state === "SC") {
+    throw inputRefusal(
+      "'company_id' must be omitted for South Carolina (SC): its registry is searched by company name only.",
+      "company_id",
+      "Send 'company_name' instead of 'company_id' for South Carolina.",
+    );
+  }
 
-  const headers = {
-    "x-api-key": apiKey,
-    Accept: "application/json",
-  };
-
-  const endpoint = companyId
-    ? `${COBALT_API}/search?searchQuery=${encodeURIComponent(companyId)}&state=${state}&liveData=true`
-    : `${COBALT_API}/search?searchQuery=${encodeURIComponent(companyName)}&state=${state}&liveData=true`;
+  const deadline = Date.now() + remainingCallMs(cobaltTiming.defaultBudgetMs);
+  const headers = { "x-api-key": apiKey, Accept: "application/json" };
+  const query = companyId ? `sosId=${encodeURIComponent(companyId)}` : `searchQuery=${encodeURIComponent(companyName)}`;
+  const searchUrl = `${COBALT_API}/search?${query}&state=${state}&liveData=true`;
 
   assertPaidCallAllowed("cobalt"); // billed per call; never from Strale's own tests
-  // Monthly hard cap (DEC-20261221-C): one slot per call sent to Cobalt,
+  // Monthly hard cap (DEC-20261221-C): one slot per search sent to Cobalt,
   // taken atomically in the database before the request; throws, unbilled,
-  // when this month's calls are used up.
-  const slot = await reserveMonthlyVendorCall(COBALT_MONTHLY_CAP);
-  const res = await fetch(endpoint, {
-    headers,
-    signal: AbortSignal.timeout(20000),
-  });
+  // when this month's calls are used up. retryId polls take no slot.
+  const slot: MonthlyCapReservation = await reserveMonthlyVendorCall(COBALT_MONTHLY_CAP);
 
-  if (res.status === 401 || res.status === 403) {
-    // Cobalt refused the key, so it did not bill the lookup: give the slot back.
-    await slot.release();
-    throw new Error(`Cobalt rejected the API key (HTTP ${res.status}). Verify COBALT_API_KEY.`);
-  }
-  if (res.status === 429) {
-    // Cobalt's API gateway throttled the request before it reached a lookup,
-    // so it was not billed: give the slot back, or a retry would use two.
-    await slot.release();
-    throw new Error("Cobalt is rate-limiting requests (HTTP 429); retry shortly.");
-  }
-  if (res.status === 404) {
-    // found: false envelope carries no officers/filings — empty arrays would
-    // claim "the entity has no officers" when the truth is "we didn't find an
-    // entity to query" (DEC-20260428-B).
-    return {
-      output: {
-        found: false,
-        company_name: companyName || null,
-        company_id: companyId || null,
-        state,
-        status: null,
-        entity_type: null,
-        formed_date: null,
-        address: null,
-        registered_agent: null,
-        data_source: "Cobalt Intelligence (50-state SoS live)",
-      },
-      provenance: { source: "cobaltintelligence.com", fetched_at: new Date().toISOString() },
-    };
-  }
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`Cobalt returned HTTP ${res.status}: ${body.slice(0, 200)}`);
+  /** Throw unbilled; `release` gives the slot back (Cobalt did not bill it). */
+  async function fail(release: boolean, detail: string, code: string, retryable = false): Promise<never> {
+    if (release) await slot.release();
+    throw new UpstreamUnavailableError(UPSTREAM, detail, { code, retryable });
   }
 
-  const data = (await res.json()) as any;
-  // Cobalt typically returns a results array; first match is canonical
-  // An empty results array (or empty top-level array) means no match, never
-  // "the envelope itself is the entity". When several come back, prefer an
-  // exact (case-insensitive) name match over the vendor's first row.
-  const candidates: any[] | null = Array.isArray(data)
-    ? data
-    : Array.isArray(data?.results)
-      ? data.results
-      : null;
-  let result: any;
-  if (candidates) {
-    const wanted = companyName.trim().toLowerCase();
-    result =
-      (wanted
-        ? candidates.find((c) => String(c?.title ?? c?.businessName ?? c?.name ?? "").trim().toLowerCase() === wanted)
-        : undefined) ?? candidates[0];
-  } else {
-    result = data;
+  async function send(url: string, polled: boolean): Promise<{ status: number; body: Body | null }> {
+    const timeoutMs = Math.max(1, Math.min(cobaltTiming.firstRequestMaxMs, deadline - Date.now() - cobaltTiming.marginMs));
+    let res: Response;
+    try {
+      res = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
+    } catch (err) {
+      const cc = causeCode(err);
+      if (!polled && cc !== null && NEVER_SENT.has(cc)) {
+        // Nothing reached Cobalt: give the slot back; the rail may retry.
+        await slot.release();
+        throw new UpstreamUnavailableError(UPSTREAM, `the lookup service could not be reached (${cc}), so nothing was sent; retry shortly.`, { code: cc, retryable: true, cause: err });
+      }
+      // The request may have reached Cobalt and been billed: keep the slot,
+      // and never let the rail retry (a retry would take a second slot).
+      const timedOut = (err as { name?: string } | null)?.name === "TimeoutError";
+      throw new UpstreamUnavailableError(
+        UPSTREAM,
+        timedOut
+          ? `Cobalt did not answer within ${Math.round(timeoutMs / 1000)} s. You were not charged.`
+          : `the connection to Cobalt failed (${cc ?? "network error"}). You were not charged.`,
+        { code: timedOut ? "timeout" : (cc ?? "network"), retryable: false, cause: err },
+      );
+    }
+    let body: Body | null = null;
+    try {
+      const parsed = await readJsonWithLimit<unknown>(res);
+      body = isObject(parsed) ? parsed : null;
+    } catch {
+      // degraded-ok: an unreadable or malformed body classifies as unknown below and throws, unbilled.
+      body = null;
+    }
+    return { status: res.status, body };
   }
+
+  let answer = await send(searchUrl, false);
+  let verdict = classifyCobaltResponse(answer.status, answer.body);
+  let polled = false;
+  let retryId: string | null = verdict.kind === "pending" ? verdict.retryId : null;
+  let polls = 0;
+
+  while (verdict.kind === "pending") {
+    // The search is running and Cobalt bills it whether or not it is
+    // collected, so the slot stays taken. Poll with the retryId from the first
+    // answer (later 202s omit it) while the budget allows; never resend the
+    // search, which would be a second charged lookup.
+    const left = deadline - Date.now() - cobaltTiming.marginMs;
+    if (!retryId || polls >= cobaltTiming.maxPolls || left < cobaltTiming.pollIntervalMs + cobaltTiming.minPollMs) {
+      return fail(
+        false,
+        "the state's registry is slow and the lookup was still running when this call's time ran out. You were not charged; try again later.",
+        "incomplete",
+      );
+    }
+    await sleep(cobaltTiming.pollIntervalMs);
+    polls++;
+    polled = true;
+    answer = await send(`${COBALT_API}/search?retryId=${encodeURIComponent(retryId)}`, true);
+    verdict = classifyCobaltResponse(answer.status, answer.body);
+    if (verdict.kind === "pending" && verdict.retryId) retryId = verdict.retryId;
+  }
+
+  switch (verdict.kind) {
+    case "found":
+    case "no_match":
+      break;
+    case "stored":
+      return fail(
+        !verdict.charged,
+        "the state's registry could not be searched live, and this lookup does not answer from stored records. You were not charged; try again later.",
+        "stored_data_only",
+      );
+    case "failed":
+      return fail(true, "the state's registry search failed. You were not charged; try again in a few minutes.", "search_failed");
+    case "bad_request":
+      if (verdict.callerField && !polled) {
+        await slot.release();
+        throw inputRefusal(
+          `'company_name' must be at least ${MIN_NAME_CHARS} characters.`,
+          "company_name",
+          "Send 'company_name' as the company's full name (at least 3 characters), or 'company_id' as its state registration number.",
+        );
+      }
+      return fail(!polled, "Cobalt refused the request Strale sent. You were not charged.", "HTTP 400");
+    case "retry_invalid":
+      // Only a poll can meet this, and the search it polls was charged.
+      return fail(!polled, "Cobalt no longer holds the running lookup's result. You were not charged; try again later.", "retry_id_rejected");
+    case "state_unavailable":
+      return fail(!polled, `Cobalt cannot search ${state} right now. You were not charged.`, "state_unavailable");
+    case "key_refused":
+      return fail(!polled, `Cobalt rejected the API key (HTTP ${verdict.status}). You were not charged.`, `HTTP ${verdict.status}`);
+    case "usage_cap":
+      return fail(!polled, "Strale's account with the lookup service has reached its usage limit. You were not charged.", "vendor_usage_cap");
+    case "throttled":
+      // The gateway refused before a lookup ran, so the slot is given back
+      // and a retry takes one slot in total. A throttled poll is not retried:
+      // its search is already paid for.
+      return fail(!polled, "Cobalt is rate-limiting requests (HTTP 429); retry shortly. You were not charged.", "HTTP 429", !polled);
+    case "unknown":
+      return fail(false, `Cobalt sent an answer this lookup does not recognise (${verdict.detail}). You were not charged.`, "unrecognised_answer");
+  }
+
+  const body = verdict.body;
+  const results = verdict.kind === "found" ? verdict.results : [];
+  const result = verdict.kind === "found" ? pickMatch(results, companyId, companyName) : null;
+  const verificationId = str(body.verificationId);
+  const fetchedAt = new Date().toISOString();
 
   if (!result) {
+    // A live search found no business with that exact name or id: a genuine,
+    // billed answer. The close matches go back so the caller can choose and
+    // search again by company_id.
+    const rows = [
+      ...(verdict.kind === "found" ? results : []),
+      ...(Array.isArray(body.alternativeResults) ? body.alternativeResults : []),
+      ...(Array.isArray(body.possibleAlternatives) ? body.possibleAlternatives : []),
+    ];
     return {
-      output: {
-        found: false,
-        company_name: companyName || null,
-        company_id: companyId || null,
-        state,
-        status: null,
-        entity_type: null,
-        formed_date: null,
-        address: null,
-        registered_agent: null,
-        data_source: "Cobalt Intelligence (50-state SoS live)",
+      output: notFoundOutput(companyName, companyId, state, alternativesOf(rows)),
+      provenance: {
+        source: "cobaltintelligence.com",
+        fetched_at: fetchedAt,
+        ...(verificationId ? { source_note: `Cobalt verification id ${verificationId}` } : {}),
       },
-      provenance: { source: "cobaltintelligence.com", fetched_at: new Date().toISOString() },
     };
   }
 
+  const name = namesOf(result)[0] ?? null;
+  const entityType = str(result.entityType);
+  const address = joinAddress(result, "physicalAddress") ?? joinAddress(result, "mailingAddress");
+  const sosUrl = str(result.url);
   return {
     output: {
       found: true,
-      company_name: result.title ?? result.businessName ?? result.name ?? null,
-      company_id: result.sosId ?? result.entityId ?? result.businessId ?? companyId ?? null,
+      company_name: name,
+      company_id: str(result.sosId) ?? (companyId || null),
       state,
-      status: result.status ?? result.businessStatus ?? null,
-      entity_type: result.businessType ?? result.entityType ?? null,
-      formed_date: result.formedDate ?? result.registrationDate ?? null,
-      address:
-        result.address ??
-        (result.principalAddress ? Object.values(result.principalAddress).filter(Boolean).join(", ") : null),
-      registered_agent: result.registeredAgent ?? result.agent ?? null,
+      status: str(result.status),
+      normalized_status: str(result.normalizedStatus),
+      entity_type: entityType,
+      formed_date: str(result.normalizedFilingDate) ?? str(result.filingDate),
+      inactive_date: str(result.inactiveDate),
+      address,
+      registered_agent: str(result.agentName),
       // Cobalt's response shape varies by US state — some SoS feeds carry
       // officers/filings, some don't. Null is the honest answer to "this
       // state's feed didn't surface this data" (DEC-20260428-B).
-      officers: result.officers ?? null,
-      filings: result.filings?.slice(0, 25) ?? null,
-      sos_url: result.sosUrl ?? null,
-      data_source: "Cobalt Intelligence (50-state SoS live)",
+      officers: officersOf(result),
+      filings: filingsOf(result),
+      sos_url: sosUrl,
+      last_verified_at: str(result.lastVerifiedAt),
+      data_source: DATA_SOURCE,
       // Evidence Tier 1 canonical aliases (DEC-20260518-A)
-      legal_name: result.title ?? result.businessName ?? result.name ?? null,
-      legal_form: result.businessType ?? result.entityType ?? null,
-      registered_address: result.address ??
-        (result.principalAddress ? Object.values(result.principalAddress).filter(Boolean).join(", ") : null),
+      legal_name: name,
+      legal_form: entityType,
+      registered_address: address,
       // Evidence Tier framework labels (DEC-20260518-A)
       tier_2_available: true,
-      tier_2_available_reason: "Cobalt Intelligence exposes officers and filings per state; signing_authority not currently extracted",
+      tier_2_available_reason: "Cobalt Intelligence exposes officers and filing documents per state; signing_authority not currently extracted",
       ubo_availability: "unavailable_no_registry",
       ubo_availability_reason: "US has no federal UBO register operational at v1; CTA implementation deferred; verification pending per-state register evaluation",
     },
     provenance: {
       source: "cobaltintelligence.com",
-      fetched_at: new Date().toISOString(),
+      fetched_at: fetchedAt,
       acquisition_method: "vendor_aggregation" as const,
       upstream_vendor: "cobaltintelligence.com",
       attribution: "Data sourced live from US Secretary of State portals via Cobalt Intelligence",
+      ...(sosUrl ? { primary_source_reference: sosUrl } : {}),
+      ...(verificationId ? { source_note: `Cobalt verification id ${verificationId}` } : {}),
     },
   };
 });

@@ -782,12 +782,6 @@
       "line": 163
     },
     {
-      "file": "apps/api/src/capabilities/us-company-data-cobalt.ts",
-      "fingerprint": "7c1dd2b359c0d1590d85349450c3133eec9153475a5803e8246d199968a2b579",
-      "count": 1,
-      "line": 89
-    },
-    {
       "file": "apps/api/src/capabilities/us-sec-filings-extended.ts",
       "fingerprint": "7c1dd2b359c0d1590d85349450c3133eec9153475a5803e8246d199968a2b579",
       "count": 1,
