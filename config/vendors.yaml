@@ -356,12 +356,12 @@ vendors:
         status: unknown
       pricing:
         status: attestation-required
-        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): USD 2.00 a lookup pay as you go, month to month, no minimum stated, overage not applicable to pay as you go. The email is private and not archived in the repo; the facts as relayed are in docs/strategy/2026-12-21-founder-approvals.md."
+        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): USD 2.00 a lookup pay as you go, month to month, no minimum stated, overage not applicable to pay as you go. Archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md (2026-12-22)."
       licensing:
         status: unknown
       redistribution:
         status: attestation-required
-        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): redistribution permitted. The email is private and not archived in the repo; until it is archived as a written permission, apps/api/src/lib/vendor-terms.data.json keeps Cobalt's resale unverified."
+        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): redistribution permitted, archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md; apps/api/src/lib/vendor-terms.data.json keeps resale unverified until Petter accepts it (DQ-50)."
     authorization:
       status: unknown
   - id: einsearch

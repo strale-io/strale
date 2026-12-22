@@ -599,13 +599,14 @@
     ],
     "resale": "unverified",
     "terms_url": "https://cobaltintelligence.com/",
-    "accessed": "2026-12-21",
-    "how_read": "Not read by this session: no copy of Cobalt's terms or emails is in the repository. Recorded from what Petter relayed in session on 2026-12-21 of Cobalt's email of 2026-04-21, and from the vendor long-list's quotes of a 2026-04-28 exchange with Cobalt's founder (docs/research/2026-04-28-us-business-data-vendor-longlist.md).",
+    "accessed": "2026-12-22",
+    "how_read": "Written reply of 2026-04-21 from Cobalt's founder (cc support@cobaltintelligence.com) to Petter's email of the same day, read from Petter's mailbox on 2026-12-22 and archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md. The 2026-04-28 exchange is quoted in docs/research/2026-04-28-us-business-data-vendor-longlist.md.",
     "findings": [
-      "As relayed by Petter: USD 2.00 a lookup pay as you go, month to month, no minimum stated, redistribution permitted, overage not applicable to pay as you go.",
-      "Per the long-list, Cobalt's founder wrote that Cobalt facilitates access to public data, does not view itself as its owner, and that use need only be legal and lawful; and that Cobalt reads each state's Secretary of State portal live. DEC-20261023-A's vendor conditions (no logins, no getting around blocks, vendor not sued over circumvention) are not recorded, so the manifest's data_access checks stay pending.",
-      "Resale stays unverified until Cobalt's email is archived under docs/operations/vendor-permissions/ as a written permission accepted by Petter."
+      "Cobalt, in writing, answering whether its standard licence lets Strale return US registry data to paying customers through its REST API, MCP and agent-to-agent integrations: \"It does permit that. We are facilitating access to public data and don't view ourselves as owners of that data. Use of that data would just be required to be legal and lawful.\"",
+      "Pay as you go at USD 2.00 a lookup, month to month; no minimum stated. A request parameter lets the API be tested without using credits.",
+      "Cobalt reads each state's Secretary of State portal live. DEC-20261023-A's vendor conditions (no logins, no getting around blocks, vendor not sued over circumvention) are not addressed, so the manifest's data_access checks stay pending.",
+      "Resale stays unverified until Petter accepts the archived permission, which he does by setting COBALT_API_KEY in Railway (DQ-50)."
     ],
-    "decision_ref": "DEC-20261221-C (docs/strategy/2026-12-21-founder-approvals.md); DQ-50 (archive Cobalt's 2026-04-21 email as written permission)"
+    "decision_ref": "DEC-20261221-C (docs/strategy/2026-12-21-founder-approvals.md); DQ-50 (accept the archived 2026-04-21 permission by setting the key)"
   }
 ]
