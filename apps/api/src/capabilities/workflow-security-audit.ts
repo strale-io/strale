@@ -11,26 +11,68 @@ import { ResourceLimitError } from "../lib/resource-limits.js";
  * - Third-party actions from unverified publishers
  * - Dangerous patterns (pull_request_target, workflow_dispatch with code checkout)
  *
- * Bounded work on hostile input (PR #1259 review, 2026-12-22):
- * js-yaml resolves an alias to the same object rather than a copy, so
- * `s: &S [N steps]` with M jobs set to `steps: *S` hands the audit N x M steps
- * from N + M lines (1000 x 1000, 37 KB, cost 6.1 s and 1.35 GB). So:
+ * Bounded work and output on hostile input (PR #1259 reviews, 2026-12-22).
+ * js-yaml resolves an alias to the same object rather than a copy, so a few
+ * hundred bytes can reference megabytes, and anything that stringifies or
+ * re-walks those references pays for all of them. So:
  *   - input over MAX_WORKFLOW_BYTES is refused before parsing;
- *   - an aliased job, step list, env map or permissions map is audited once
- *     (`seen`), under the first location that reaches it;
- *   - at most MAX_STEPS_AUDITED steps are walked and MAX_FINDINGS findings
- *     returned, and `truncated` says when either cap was hit;
- *   - the echoed-secret check is a linear pass, memoised per `run` string (the
- *     old per-reference `echo.*REF` regex backtracked: 94 KB took 60 s).
- * Tests: workflow-security-audit.alias-bomb.test.ts.
+ *   - a list used as a mapping key is refused while parsing (loadWorkflow);
+ *   - only strings from the YAML are ever interpolated into the output, each
+ *     clipped to MAX_ECHO_CHARS (`clip`);
+ *   - an aliased job, step list, env map or permissions map is audited once per
+ *     role, under the first location that reaches it;
+ *   - `uses` and `run` strings are analysed once each (memoised);
+ *   - at most MAX_STEPS_AUDITED steps are walked;
+ *   - at most MAX_FINDINGS findings and MAX_FINDINGS_BYTES bytes of them are
+ *     returned, most severe first, while every detected finding is counted.
+ *
+ * Risk level: computed over every finding DETECTED, returned or not. If the
+ * step cap left steps unexamined, `incomplete` is true and the level is
+ * "critical" when a critical finding was seen and "unknown" otherwise, because
+ * an unexamined step could hold a critical one.
+ * Tests: workflow-security-audit.alias-bomb.test.ts and .hostile.test.ts.
  */
 
 /** 64 KB. Real workflows are a few KB; GitHub's own limit on a file is far above any we need. */
 export const MAX_WORKFLOW_BYTES = 64 * 1024;
-/** Steps walked across all jobs, aliases counted once. */
+/** Steps walked across all jobs. */
 export const MAX_STEPS_AUDITED = 2000;
-/** Findings returned. Summary counts and risk level are over the returned findings. */
+/** Findings returned. */
 export const MAX_FINDINGS = 500;
+/** Serialised size of the returned findings. */
+export const MAX_FINDINGS_BYTES = 768 * 1024;
+/** Characters of any one workflow string echoed into the output. */
+export const MAX_ECHO_CHARS = 200;
+
+/** A workflow string as it appears in output: never longer than MAX_ECHO_CHARS. */
+function clip(value: string, max: number = MAX_ECHO_CHARS): string {
+  return value.length <= max ? value : `${value.slice(0, max - 1)}…`;
+}
+
+const asString = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+
+/**
+ * js-yaml turns a list used as a mapping key into `String(list)`, joining every
+ * aliased element into a new string for each such key: 41 KB of input cost 96 MB
+ * a key. Workflows never use list keys, so refuse the join. `load` is
+ * synchronous, so nothing else runs while the two methods are replaced
+ * (`!!binary` keys are typed arrays, which have their own `toString` slot).
+ */
+function loadWorkflow(text: string): unknown {
+  const protos = [Array.prototype, Object.getPrototypeOf(Uint8Array.prototype)] as Array<{ toString: unknown }>;
+  const originals = protos.map((p) => p.toString);
+  const refuse = () => {
+    throw new Error("a list cannot be used as a mapping key");
+  };
+  try {
+    for (const p of protos) p.toString = refuse;
+    return jsYaml.load(text);
+  } finally {
+    protos.forEach((p, i) => {
+      p.toString = originals[i];
+    });
+  }
+}
 
 registerCapability("workflow-security-audit", async (input: CapabilityInput) => {
   const raw = (input.workflow as string) ?? (input.yaml as string) ?? (input.content as string) ?? (input.task as string) ?? "";
@@ -51,62 +93,67 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
 
   let parsed: Record<string, unknown>;
   try {
-    parsed = jsYaml.load(workflow) as Record<string, unknown>;
+    parsed = loadWorkflow(workflow) as Record<string, unknown>;
   } catch (e: any) {
-    throw new Error(`Invalid YAML: ${e.message}`);
+    throw new Error(`Invalid YAML: ${clip(String(e.message), 1000)}`);
   }
 
   if (!parsed || typeof parsed !== "object") {
     throw new Error("Workflow YAML must be a valid object with 'jobs' key.");
   }
 
-  const findings = new Findings(MAX_FINDINGS);
-  const seen = new WeakSet<object>();
-  /** True the first time an object is reached; aliases reach the same object again. */
-  const firstVisit = (v: unknown): boolean => {
+  const findings = new Findings();
+  // One set per role: a map first seen as `env` is still checked when it is
+  // reused as `permissions`.
+  const seenPermissions = new WeakSet<object>();
+  const seenJobs = new WeakSet<object>();
+  const seenStepLists = new WeakSet<object>();
+  const seenEnv = new WeakSet<object>();
+  /** True the first time an object is reached in a role; aliases reach the same object again. */
+  const firstVisit = (seen: WeakSet<object>, v: unknown): boolean => {
     if (!v || typeof v !== "object") return true;
     if (seen.has(v)) return false;
     seen.add(v);
     return true;
   };
+  const usesMemo = new Map<string, UsesAnalysis>();
   const runMemo = new Map<string, RunAnalysis>();
   let stepsAudited = 0;
   let stepCapHit = false;
 
   // Check top-level permissions
-  if (firstVisit(parsed.permissions)) checkPermissions(parsed.permissions, "workflow", findings);
+  if (firstVisit(seenPermissions, parsed.permissions)) checkPermissions(parsed.permissions, "workflow", findings);
 
   // Check each job
   const jobs = (parsed.jobs ?? {}) as Record<string, Record<string, unknown>>;
-  walk: for (const [jobName, job] of Object.entries(jobs)) {
-    if (findings.full) break;
+  for (const [rawJobName, job] of Object.entries(jobs)) {
     if (!job || typeof job !== "object") continue;
-    if (!firstVisit(job)) continue;
+    if (!firstVisit(seenJobs, job)) continue;
+    const jobName = clip(rawJobName);
 
     // Job-level permissions
-    if (firstVisit(job.permissions)) checkPermissions(job.permissions, `jobs.${jobName}`, findings);
+    if (firstVisit(seenPermissions, job.permissions)) checkPermissions(job.permissions, `jobs.${jobName}`, findings);
 
     // Runner
     checkRunner(job["runs-on"], jobName, findings);
 
-    // Steps
+    // Steps. After the step cap, later jobs still get the two checks above.
     const steps = (job.steps ?? []) as Array<Record<string, unknown>>;
-    if (!firstVisit(steps) || !Array.isArray(steps)) continue;
+    if (stepCapHit || !firstVisit(seenStepLists, steps) || !Array.isArray(steps)) continue;
     for (let i = 0; i < steps.length; i++) {
-      if (findings.full) break walk;
       if (stepsAudited >= MAX_STEPS_AUDITED) {
         stepCapHit = true;
-        break walk;
+        break;
       }
       stepsAudited++;
       const step = steps[i];
       if (!step) continue;
-      const stepId = (step.name as string) ?? (step.id as string) ?? `step ${i + 1}`;
+      const stepId = clip(asString(step.name) ?? asString(step.id) ?? `step ${i + 1}`);
       const location = `jobs.${jobName}.steps[${i}]`;
 
       // Check action references
       if (step.uses) {
-        checkActionRef(step.uses as string, location, stepId, findings);
+        checkActionRef(step.uses, location, stepId, findings, usesMemo);
       }
 
       // Check for secret usage in run steps
@@ -115,36 +162,37 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
       }
 
       // Check environment variable secret exposure
-      if (step.env && typeof step.env === "object" && firstVisit(step.env)) {
+      if (step.env && typeof step.env === "object" && firstVisit(seenEnv, step.env)) {
         checkEnvSecrets(step.env as Record<string, unknown>, location, stepId, findings);
       }
     }
   }
 
-  // Check triggers for dangerous patterns
+  // Check triggers for dangerous patterns. Running last only fixes their place
+  // in the output: Findings keeps room by severity, not by arrival.
   checkTriggers(parsed.on ?? parsed.true, findings);
 
-  const list = findings.list;
-  const truncated = stepCapHit || findings.dropped;
+  const list = findings.select();
+  const { counts, total } = findings;
+  const incomplete = stepCapHit;
+  const truncated = incomplete || list.length < total;
+  const detected = counts.critical > 0 ? "critical" : counts.high > 0 ? "high" : counts.medium > 0 ? "medium" : "low";
+  const riskLevel = incomplete && detected !== "critical" ? "unknown" : detected;
 
-  // Compute risk level
-  const critical = list.filter((f) => f.severity === "critical").length;
-  const high = list.filter((f) => f.severity === "high").length;
-  const medium = list.filter((f) => f.severity === "medium").length;
-  const riskLevel = critical > 0 ? "critical" : high > 0 ? "high" : medium > 0 ? "medium" : "low";
+  const reasons: string[] = [];
+  if (stepCapHit) {
+    reasons.push(`Stopped after ${MAX_STEPS_AUDITED} steps; later steps were not audited.`);
+  }
+  if (list.length < total) {
+    reasons.push(`Returned the ${list.length} most severe of ${total} findings.`);
+  }
 
   return {
     output: {
       risk_level: riskLevel,
       findings_count: list.length,
       findings: list,
-      summary: {
-        critical,
-        high,
-        medium,
-        low: list.filter((f) => f.severity === "low").length,
-        info: list.filter((f) => f.severity === "info").length,
-      },
+      summary: { ...counts },
       checks_performed: [
         "action_pinning",
         "permissions_scope",
@@ -154,13 +202,8 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
         "runner_security",
       ],
       truncated,
-      ...(truncated
-        ? {
-            truncation_reason: stepCapHit
-              ? `Stopped after ${MAX_STEPS_AUDITED} steps; later steps were not audited.`
-              : `Stopped at ${MAX_FINDINGS} findings; later findings were not returned.`,
-          }
-        : {}),
+      ...(truncated ? { truncation_reason: reasons.join(" ") } : {}),
+      incomplete,
       steps_audited: stepsAudited,
     },
     provenance: { source: "static-analysis", fetched_at: new Date().toISOString() },
@@ -169,28 +212,58 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
+type Severity = "critical" | "high" | "medium" | "low" | "info";
+/** Most severe first: the order findings claim room in the output. */
+const SEVERITIES: readonly Severity[] = ["critical", "high", "medium", "low", "info"];
+
 interface Finding {
-  severity: "critical" | "high" | "medium" | "low" | "info";
+  severity: Severity;
   category: string;
   location: string;
   description: string;
   recommendation: string;
 }
 
-/** A findings list that stops accepting at its cap and remembers that it did. */
+/**
+ * Counts every finding and keeps up to MAX_FINDINGS of each severity, so low
+ * findings can never push out a critical one, whatever order they arrive in.
+ */
 class Findings {
-  readonly list: Finding[] = [];
-  dropped = false;
-  constructor(private readonly cap: number) {}
-  get full(): boolean {
-    return this.list.length >= this.cap;
-  }
-  push(f: Finding): void {
-    if (this.full) {
-      this.dropped = true;
-      return;
+  readonly counts: Record<Severity, number> = { critical: 0, high: 0, medium: 0, low: 0, info: 0 };
+  total = 0;
+  private readonly kept: Record<Severity, Array<{ at: number; finding: Finding }>> = {
+    critical: [], high: [], medium: [], low: [], info: [],
+  };
+
+  /** `copies` identical occurrences; `build` runs only for those there is room to keep. */
+  add(severity: Severity, build: () => Omit<Finding, "severity">, copies = 1): void {
+    this.counts[severity] += copies;
+    const bucket = this.kept[severity];
+    const n = Math.min(copies, MAX_FINDINGS - bucket.length);
+    if (n > 0) {
+      const finding = { severity, ...build() };
+      for (let i = 0; i < n; i++) bucket.push({ at: this.total + i, finding });
     }
-    this.list.push(f);
+    this.total += copies;
+  }
+
+  push(f: Finding): void {
+    const { severity, ...rest } = f;
+    this.add(severity, () => rest);
+  }
+
+  /** The most severe findings that fit both caps, in the order they were detected. */
+  select(): Finding[] {
+    const chosen: Array<{ at: number; finding: Finding }> = [];
+    let bytes = 0;
+    fill: for (const severity of SEVERITIES) {
+      for (const entry of this.kept[severity]) {
+        bytes += Buffer.byteLength(JSON.stringify(entry.finding), "utf8") + 1;
+        if (chosen.length >= MAX_FINDINGS || bytes > MAX_FINDINGS_BYTES) break fill;
+        chosen.push(entry);
+      }
+    }
+    return chosen.sort((a, b) => a.at - b.at).map((e) => e.finding);
   }
 }
 
@@ -211,48 +284,86 @@ const TRUSTED_PUBLISHERS = new Set([
 
 // ─── Check functions ────────────────────────────────────────────────────────
 
-function checkActionRef(uses: string, location: string, stepName: string, findings: Findings): void {
+/** What a `uses` string says about itself, independent of the step using it. */
+type UsesAnalysis =
+  | { kind: "local" }
+  | { kind: "unrecognised"; uses: string }
+  | { kind: "action"; uses: string; owner: string; repo: string; ref: string; isSha: boolean; refClass: "branch" | "version" | "other" };
+
+function analyseUses(uses: string): UsesAnalysis {
   // Skip Docker and local path references
-  if (uses.startsWith("docker://") || uses.startsWith("./") || uses.startsWith("../")) return;
+  if (uses.startsWith("docker://") || uses.startsWith("./") || uses.startsWith("../")) return { kind: "local" };
 
   const match = uses.match(/^([^/]+)\/([^@]+)@(.+)$/);
-  if (!match) {
+  if (!match) return { kind: "unrecognised", uses: clip(uses) };
+
+  const [, owner, repo, ref] = match as unknown as [string, string, string, string];
+  return {
+    kind: "action",
+    uses: clip(uses),
+    owner: clip(owner),
+    repo: clip(repo),
+    ref: clip(ref),
+    isSha: /^[a-f0-9]{40}$/.test(ref),
+    refClass: ref === "main" || ref === "master" ? "branch" : /^v\d+(\.\d+)*$/.test(ref) ? "version" : "other",
+  };
+}
+
+function checkActionRef(
+  uses: unknown,
+  location: string,
+  stepName: string,
+  findings: Findings,
+  memo: Map<string, UsesAnalysis>,
+): void {
+  if (typeof uses !== "string") {
     findings.push({
       severity: "medium",
       category: "action_pinning",
       location,
-      description: `Unrecognized action reference format: ${uses}`,
+      description: `Step "${stepName}" has a 'uses' value that is not a string.`,
+      recommendation: "Use owner/repo@sha format for third-party actions.",
+    });
+    return;
+  }
+  let a = memo.get(uses);
+  if (!a) {
+    a = analyseUses(uses);
+    memo.set(uses, a);
+  }
+  if (a.kind === "local") return;
+
+  if (a.kind === "unrecognised") {
+    findings.push({
+      severity: "medium",
+      category: "action_pinning",
+      location,
+      description: `Unrecognized action reference format: ${a.uses}`,
       recommendation: "Use owner/repo@sha format for third-party actions.",
     });
     return;
   }
 
-  const [, owner, , ref] = match;
+  const { owner, repo, ref, isSha, refClass } = a;
 
   // Check SHA pinning
-  const isSha = /^[a-f0-9]{40}$/.test(ref);
-  const isMutableTag = !isSha;
-
-  if (isMutableTag) {
-    const isVersionTag = /^v\d+(\.\d+)*$/.test(ref);
-    const severity = ref === "main" || ref === "master" ? "critical" : isVersionTag ? "high" : "critical";
-
+  if (!isSha) {
     findings.push({
-      severity,
+      severity: refClass === "version" ? "high" : "critical",
       category: "action_pinning",
       location,
-      description: `Action "${stepName}" uses mutable ref "${ref}" (${uses}). ${ref === "main" || ref === "master" ? "Branch references can be force-pushed by the action maintainer." : "Version tags can be moved to point to different commits."}`,
-      recommendation: `Pin to a full commit SHA: ${owner}/${match[2]}@<commit-sha> # ${ref}`,
+      description: `Action "${stepName}" uses mutable ref "${ref}" (${a.uses}). ${refClass === "branch" ? "Branch references can be force-pushed by the action maintainer." : "Version tags can be moved to point to different commits."}`,
+      recommendation: `Pin to a full commit SHA: ${owner}/${repo}@<commit-sha> # ${ref}`,
     });
   }
 
   // Check trusted publisher
-  if (!TRUSTED_PUBLISHERS.has(owner!)) {
+  if (!TRUSTED_PUBLISHERS.has(owner)) {
     findings.push({
       severity: isSha ? "info" : "medium",
       category: "trusted_publishers",
       location,
-      description: `Action from third-party publisher "${owner}" (${uses}).`,
+      description: `Action from third-party publisher "${owner}" (${a.uses}).`,
       recommendation: `Verify ${owner} is a trusted publisher. Consider forking critical actions into your org.`,
     });
   }
@@ -295,7 +406,7 @@ function checkPermissions(
         severity: "high",
         category: "permissions_scope",
         location,
-        description: `${writeScopes.length} scopes have write access: ${writeScopes.map(([k]) => k).join(", ")}.`,
+        description: `${writeScopes.length} scopes have write access: ${clip(writeScopes.map(([k]) => clip(k)).join(", "))}.`,
         recommendation: "Review whether all write scopes are necessary. Reduce to minimum required.",
       });
     }
@@ -323,8 +434,11 @@ function checkRunner(
 }
 
 interface RunAnalysis {
-  refs: string[];
-  echoed: Set<string>;
+  refCount: number;
+  /** One entry per echoed occurrence, clipped; only the first MAX_FINDINGS can ever be returned. */
+  echoedRefs: string[];
+  /** All echoed occurrences. */
+  echoedCount: number;
   exfil: boolean;
 }
 
@@ -363,7 +477,14 @@ function analyseRun(run: string): RunAnalysis {
   }
   const exfil =
     refs.length > 0 && (run.includes("curl") || run.includes("wget")) && /https?:\/\/(?!github\.com|api\.github\.com)/.test(run);
-  return { refs, echoed, exfil };
+  const echoedRefs: string[] = [];
+  let echoedCount = 0;
+  for (const ref of refs) {
+    if (!echoed.has(asciiLower(ref))) continue;
+    echoedCount++;
+    if (echoedRefs.length < MAX_FINDINGS) echoedRefs.push(clip(ref));
+  }
+  return { refCount: refs.length, echoedRefs, echoedCount, exfil };
 }
 
 function checkSecretUsage(
@@ -379,21 +500,20 @@ function checkSecretUsage(
     a = analyseRun(run);
     memo.set(run, a);
   }
-  if (a.refs.length === 0) return;
+  if (a.refCount === 0) return;
 
-  // Check if secrets are echoed/logged (one finding per occurrence, as before)
-  for (const ref of a.refs) {
-    if (findings.full) return;
-    if (a.echoed.has(asciiLower(ref))) {
-      findings.push({
-        severity: "critical",
-        category: "secret_exposure",
-        location,
-        description: `Step "${stepName}" appears to echo secret ${ref} to output.`,
-        recommendation: "Never echo secrets. Use them directly in environment variables or command arguments.",
-      });
-    }
-  }
+  // Check if secrets are echoed/logged (one finding per occurrence, as before).
+  // Occurrences there is no room to return are counted without being built.
+  const room = Math.max(0, MAX_FINDINGS - findings.counts.critical);
+  const shown = Math.min(room, a.echoedRefs.length);
+  const finding = (ref: string) => ({
+    category: "secret_exposure",
+    location,
+    description: `Step "${stepName}" appears to echo secret ${ref} to output.`,
+    recommendation: "Never echo secrets. Use them directly in environment variables or command arguments.",
+  });
+  for (let i = 0; i < shown; i++) findings.add("critical", () => finding(a.echoedRefs[i]!));
+  if (a.echoedCount > shown) findings.add("critical", () => finding(a.echoedRefs[shown]!), a.echoedCount - shown);
 
   // Check if run step uses secrets with curl/wget (data exfiltration risk)
   if (a.exfil) {
@@ -419,17 +539,28 @@ function checkEnvSecrets(
         severity: "low",
         category: "secret_exposure",
         location,
-        description: `Step "${stepName}" maps secret to non-uppercase env var "${key}". Convention: secret env vars should be UPPER_CASE.`,
-        recommendation: `Rename to ${key.toUpperCase()}.`,
+        description: `Step "${stepName}" maps secret to non-uppercase env var "${clip(key)}". Convention: secret env vars should be UPPER_CASE.`,
+        recommendation: `Rename to ${clip(key).toUpperCase()}.`,
       });
     }
   }
 }
 
 function checkTriggers(on: unknown, findings: Findings): void {
-  if (!on || typeof on !== "object") return;
-
-  const triggers = on as Record<string, unknown>;
+  // `on:` may be a map, a single event name, or a list of names.
+  let triggers: Record<string, unknown>;
+  if (typeof on === "string") {
+    triggers = { [on]: null };
+  } else if (Array.isArray(on)) {
+    triggers = {};
+    for (const name of ["pull_request_target", "workflow_dispatch"]) {
+      if (on.includes(name)) triggers[name] = null;
+    }
+  } else if (on && typeof on === "object") {
+    triggers = on as Record<string, unknown>;
+  } else {
+    return;
+  }
 
   // pull_request_target is dangerous — runs in the context of the base branch
   if ("pull_request_target" in triggers) {

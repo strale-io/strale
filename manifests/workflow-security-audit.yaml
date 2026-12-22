@@ -20,6 +20,9 @@ output_schema:
   properties:
     risk_level:
       type: string
+      description: >-
+        critical, high, medium or low, over every finding detected; unknown when steps were left unaudited
+        and no critical finding was seen
     findings_count:
       type: number
     findings:
@@ -30,10 +33,13 @@ output_schema:
       type: array
     truncated:
       type: boolean
-      description: True when the step or findings cap was reached and the audit stopped early
+      description: True when findings were left out of the list or steps were not audited
+    incomplete:
+      type: boolean
+      description: True when the step cap left some steps unaudited
     truncation_reason:
       type: string
-      description: Which cap was reached; present only when truncated is true
+      description: What was left out; present only when truncated is true
     steps_audited:
       type: number
       description: Steps examined, counting a step list shared by a YAML alias once
@@ -88,21 +94,29 @@ output_field_reliability:
   summary: guaranteed
   checks_performed: guaranteed
   truncated: guaranteed
+  incomplete: guaranteed
   steps_audited: guaranteed
   truncation_reason: rare
 limitations:
   - title: Input and work are capped
     text: >-
-      Workflows over 64 KB are refused before parsing. At most 2,000 steps are examined and 500 findings
-      returned; when either cap is reached the audit stops, truncated is true, and the summary counts
-      and risk level cover only the findings returned.
+      Workflows over 64 KB are refused before parsing, as is a list used as a mapping key. At most 2,000
+      steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
+      unknown unless a critical finding was already seen.
     category: coverage
     severity: info
     workaround: Audit one workflow file per call
+  - title: Returned findings are capped
+    text: >-
+      At most 500 findings (768 KB) are returned, most severe first, and truncated is true when some are
+      left out. risk_level and the summary counts cover every finding detected, so the summary can add up
+      to more than findings_count. Text copied from the workflow is cut to 200 characters.
+    category: coverage
+    severity: info
   - title: Shared YAML anchors are audited once
     text: >-
-      A job, step list, env map or permissions block reused through a YAML alias is audited once, at
-      the first place it appears, so its findings are not repeated for every job that reuses it.
+      A job, step list, env map or permissions block reused through a YAML alias is audited once in that
+      role, at the first place it appears, so its findings are not repeated for every job that reuses it.
     category: coverage
     severity: info
   - title: GitHub Actions only

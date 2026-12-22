@@ -43,3 +43,14 @@ Intent: put more of the listed web and developer tools on x402 (item 8 of the 20
 - **Bazaar examples are missing for both tools.** Their input examples are withheld by the privacy screen as false positives: `@@` reads as an email address and YAML as a personal name. Neither tool has an output example. This belongs to the discovery-examples builder (`claude/x402-discovery-examples`).
 - **Dark web and dev tools need a listing decision before x402.** Block 0099's CHECK forbids putting an invisible row on x402. The tools are `secure-random`, `cert-transparency-search`, `google-news-search`, `serp-related-questions` and `package-docs`. `email-pattern-discover` is also dark, but it processes personal data and stays off x402.
 - **Anthropic vendor terms are recorded as "unknown".** `config/vendors.yaml` has no `vendor-terms.ts` record. `diff-review` resells model output the way the other 74 AI-generated tools on x402 already do.
+
+## Review round 2 (FAIL on fb087b8f), fixed
+
+`workflow-security-audit` is already live on the wallet rail, so these reach production with the deploy.
+
+- **Memory bomb under 1 KB:** only strings from the YAML are interpolated, each cut to 200 characters.
+- **False "low":** every detected finding is counted. 500 findings (768 KB) are returned, most severe first. Past the 2,000-step cap, `incomplete` is true and `risk_level` is `unknown` unless a critical finding was seen.
+- **`on: pull_request_target` in string or list form** was never flagged; it is now.
+- **Repeated work:** `uses` and `run` are analysed once each; dedupe is per role.
+- **Found while fixing:** `js-yaml` joins a list used as a mapping key into one string while parsing (41 KB of input, 96 MB a key). Such keys are now refused.
+- Tests: `workflow-security-audit.hostile.test.ts`, 22 cases, all failing against fb087b8f (`archive/receipts/2026-12-22-test-run-wsa-review2-fail-before.json`). Pass-after: `archive/receipts/2026-12-22-test-run-wsa-review2-pass-after.json`.

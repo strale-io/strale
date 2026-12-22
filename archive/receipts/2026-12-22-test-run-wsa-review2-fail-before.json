@@ -1,0 +1,373 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "fb087b8ffd4faac0d5590cd56c0c5bfbed0f284d"
+  },
+  "at": "2026-12-22T23:18:28.344Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/fb.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 22,
+    "numPassedTests": 0,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797981486500,
+    "success": false
+  },
+  "topic": "wsa-review2-fail-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 22,
+    "numPassedTests": 0,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797981486500,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a nested-alias name is not expanded",
+            "status": "failed",
+            "title": "a nested-alias name is not expanded",
+            "duration": 56.30499800000001,
+            "failureMessages": [
+              "AssertionError: expected 2000822 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:61:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a nested-alias id is not expanded",
+            "status": "failed",
+            "title": "a nested-alias id is not expanded",
+            "duration": 43.76086299999997,
+            "failureMessages": [
+              "AssertionError: expected 2000822 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:61:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a non-string uses is reported without being echoed",
+            "status": "failed",
+            "title": "a non-string uses is reported without being echoed",
+            "duration": 3.3477510000000166,
+            "failureMessages": [
+              "TypeError: uses.startsWith is not a function\n    at checkActionRef (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.ts:216:12)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.ts:109:9\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/index.ts:81:138\n    at withAcquisitionMethod (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/lib/data-access.ts:182:57)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/index.ts:81:19\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:33:61)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:69:23\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a list used as a mapping key is refused instead of joined",
+            "status": "failed",
+            "title": "a list used as a mapping key is refused instead of joined",
+            "duration": 385.931412,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'low', …(6) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:82:32\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide a later @main step",
+            "status": "failed",
+            "title": "500 low findings do not hide a later @main step",
+            "duration": 8.92989799999998,
+            "failureMessages": [
+              "AssertionError: expected 'low' to be 'critical' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:92:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: pull_request_target\"",
+            "status": "failed",
+            "title": "500 low findings do not hide the trigger in \"on: pull_request_target\"",
+            "duration": 5.219343000000094,
+            "failureMessages": [
+              "AssertionError: expected 'low' to be 'critical' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:105:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: [push, pull_request_target]\"",
+            "status": "failed",
+            "title": "500 low findings do not hide the trigger in \"on: [push, pull_request_target]\"",
+            "duration": 4.282783999999992,
+            "failureMessages": [
+              "AssertionError: expected 'low' to be 'critical' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:105:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: { pull_request_target: null }\"",
+            "status": "failed",
+            "title": "500 low findings do not hide the trigger in \"on: { pull_request_target: null }\"",
+            "duration": 4.211427999999955,
+            "failureMessages": [
+              "AssertionError: expected 'low' to be 'critical' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:105:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept more critical findings than the cap: all counted, 500 returned",
+            "status": "failed",
+            "title": "more critical findings than the cap: all counted, 500 returned",
+            "duration": 7.949555999999916,
+            "failureMessages": [
+              "AssertionError: expected 250 to be 601 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:114:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk past the step cap the level is unknown, and incomplete is set",
+            "status": "failed",
+            "title": "past the step cap the level is unknown, and incomplete is set",
+            "duration": 5.575147999999899,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:135:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk a critical finding already seen stays critical",
+            "status": "failed",
+            "title": "a critical finding already seen stays critical",
+            "duration": 5.064244000000031,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:143:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk later jobs still have their permissions checked after the step cap",
+            "status": "failed",
+            "title": "later jobs still have their permissions checked after the step cap",
+            "duration": 3.2677509999999756,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'jobs.b'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:149:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised a 30 KB job name does not repeat in every location",
+            "status": "failed",
+            "title": "a 30 KB job name does not repeat in every location",
+            "duration": 3.9325019999999995,
+            "failureMessages": [
+              "AssertionError: expected 1014 to be less than 230\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:160:46\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long uses stays small",
+            "status": "failed",
+            "title": "an aliased long uses stays small",
+            "duration": 127.00769099999991,
+            "failureMessages": [
+              "AssertionError: expected 30128221 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:172:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long unrecognised uses stays small",
+            "status": "failed",
+            "title": "an aliased long unrecognised uses stays small",
+            "duration": 67.03143,
+            "failureMessages": [
+              "AssertionError: expected 15103185 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:172:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long step name stays small",
+            "status": "failed",
+            "title": "an aliased long step name stays small",
+            "duration": 27.737420999999813,
+            "failureMessages": [
+              "AssertionError: expected 7637829 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:172:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long non-ASCII step name stays small",
+            "status": "failed",
+            "title": "an aliased long non-ASCII step name stays small",
+            "duration": 49.181511,
+            "failureMessages": [
+              "AssertionError: expected 12137829 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:172:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long env key stays small",
+            "status": "failed",
+            "title": "an aliased long env key stays small",
+            "duration": 2.011434999999892,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:173:69\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long echoed ref stays small",
+            "status": "failed",
+            "title": "an aliased long echoed ref stays small",
+            "duration": 798.21028,
+            "failureMessages": [
+              "AssertionError: expected 15136079 to be less than 1048576\n    at run (/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:36:17)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:172:19\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised long write scope names are clipped",
+            "status": "failed",
+            "title": "long write scope names are clipped",
+            "duration": 0.9991999999999734,
+            "failureMessages": [
+              "AssertionError: expected 3643 to be less than 400\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:180:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised 2,000 secret refs aliased over 2,000 steps are analysed once",
+            "status": "failed",
+            "title": "2,000 secret refs aliased over 2,000 steps are analysed once",
+            "duration": 7.23677500000008,
+            "failureMessages": [
+              "AssertionError: expected 500 to be 4000000 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:188:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "aliases are de-duplicated per role, not across roles"
+            ],
+            "fullName": "aliases are de-duplicated per role, not across roles a map seen first as env is still checked as permissions",
+            "status": "failed",
+            "title": "a map seen first as env is still checked as permissions",
+            "duration": 1.1610839999998461,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'jobs.b' ]\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts:208:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797981486912,
+        "endTime": 1797981488532.1611,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts"
+      }
+    ]
+  }
+}
