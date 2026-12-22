@@ -454,6 +454,13 @@ export async function verifyX402PaymentOnly(
   priceCentsEur: number,
   priceUsdOverride?: number,
   requirementOverrides?: X402PaymentRequirement,
+  /**
+   * `timeoutMs`: give up on the facilitator after this long and answer a
+   * failed verification. The facilitator client takes no AbortSignal, so the
+   * request is raced, not cancelled; that is safe because verify moves no
+   * money. Omitted, the wait is the HTTP client's own.
+   */
+  options: { timeoutMs?: number } = {},
 ): Promise<X402VerifyOnlyResult> {
   if (!isX402Configured()) {
     return { valid: false, error: "x402 not configured (no wallet address)" };
@@ -529,7 +536,11 @@ export async function verifyX402PaymentOnly(
     }
 
     const facilitator = getFacilitator();
-    const verifyResult = await facilitator.verify(payload as any, requirements as any);
+    const verifyResult = await withTimeout(
+      facilitator.verify(payload as any, requirements as any),
+      options.timeoutMs,
+      "facilitator verify",
+    );
     if (!verifyResult.isValid) {
       return { valid: false, error: verifyResult.invalidReason ?? "Payment invalid" };
     }
@@ -542,6 +553,18 @@ export async function verifyX402PaymentOnly(
       error: err instanceof Error ? err.message : "Payment verification failed",
     };
   }
+}
+
+/** `promise`, or a rejection naming `what` once `ms` pass (no bound when `ms` is undefined). */
+async function withTimeout<T>(promise: Promise<T>, ms: number | undefined, what: string): Promise<T> {
+  if (ms === undefined) return promise;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`${what} timed out after ${ms}ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
 }
 
 /** The facilitator's non-terminal settle outcome (x402 v2 spec §9; CDP "settlement pending"). */

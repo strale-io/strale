@@ -33,7 +33,7 @@ import { isUnlocked } from "../lib/progressive-unlock.js";
 import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Configured, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
 import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
-import { doTimeoutSeconds } from "../lib/do/timeout.js";
+import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
@@ -458,7 +458,12 @@ doRoute.post(
       if (paymentHeader && isX402Configured() && x402Payable) {
         // Verify x402 payment WITHOUT broadcasting settlement — the settle
         // step runs only after the capability has produced output (DEC-14).
-        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents);
+        // Bounded: the call's budget restarts after this, so a slow
+        // facilitator must not add its whole wait to it. A timeout is a
+        // failed verification, answered below like any other.
+        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents, undefined, undefined, {
+          timeoutMs: X402_VERIFY_TIMEOUT_MS,
+        });
         if (!verification.valid || !verification.verified) {
           return c.json({
             error_code: "payment_failed",

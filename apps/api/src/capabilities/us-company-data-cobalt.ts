@@ -303,15 +303,19 @@ function namesOf(r: Body): string[] {
  * different company would be sold as the one asked for.
  *
  * A request that ends in a form word this lookup does not drop (LP, PC, PA,
- * PLC, Co and the like; see NAME_FORM_WORDS) names that form itself, so it
+ * PLC and the like; see NAME_FORM_WORDS) names that form itself, so it
  * matches only a row with no further form word: "Acme LP" is "ACME, L.P.",
- * never "ACME LP LLC", and "Acme Co" is never "ACME CO LLC".
+ * never "ACME LP LLC". Co, Company, Pty and PBC are not such words: they
+ * are usually part of the name, with the form after them ("Goldman Sachs &
+ * Co" is "GOLDMAN SACHS & CO. LLC").
  *
  * The pick is then ambiguous, so found: false with the rows listed, when
- * the matching rows carry more than one sosId, or when any other row, in
+ * the matching rows carry more than one sosId, or when another row, in
  * `results` or in Cobalt's `alternativeResults` or `possibleAlternatives`,
- * has the same root name and a different (or no) sosId: the registry holds
- * another registration so close that the caller should choose it by
+ * is a rival: the same root name, a different (or no) sosId, and, when the
+ * request names a legal form, that form or none (a different form is a
+ * different company, as above, so "Acme Inc" stays ACME INC beside ACME
+ * LLC, but not beside ACME CORP). The caller should then choose by
  * company_id. `results` and the alternatives are treated alike, so where
  * Cobalt puts a rival does not change the answer.
  */
@@ -324,8 +328,8 @@ function pickMatch(results: Body[], companyId: string, companyName: string, alte
   const wanted = looseName(companyName);
   const rivalPool = [...results, ...alternatives];
   const exact = results.filter((r) => titleOf(r) !== null && looseName(titleOf(r)!) === wanted);
-  if (exact.length > 0) return withoutCloseRival(oneEntity(exact, "exact"), rivalPool);
   const asked = legalFormOf(companyName);
+  if (exact.length > 0) return withoutCloseRival(oneEntity(exact, "exact"), rivalPool, asked.family);
   if (!asked.root) return { row: null, candidates: [] };
   // A request ending in a form word that is not dropped ("Acme LP") names
   // that form: only a row with no further form word is the same name.
@@ -338,7 +342,9 @@ function pickMatch(results: Body[], companyId: string, companyName: string, alte
     if (asked.family !== null) return form.family === asked.family;
     return namesItsForm ? form.family === null : true;
   });
-  return close.length > 0 ? withoutCloseRival(oneEntity(close, "legal_form_variant"), rivalPool) : { row: null, candidates: [] };
+  return close.length > 0
+    ? withoutCloseRival(oneEntity(close, "legal_form_variant"), rivalPool, asked.family)
+    : { row: null, candidates: [] };
 }
 
 /**
@@ -355,10 +361,11 @@ function oneEntity(rows: Body[], nameMatch: NameMatch): Match {
 
 /**
  * A pick stands only if no other row, in `results` or the alternatives, is
- * another registration with its root name. Rows of the picked registration
- * (the row itself, or the same sosId) are not rivals.
+ * another registration with its root name and, when the request names a
+ * legal form (`askedFamily`), with that form or with none. Rows of the
+ * picked registration (the row itself, or the same sosId) are not rivals.
  */
-function withoutCloseRival(match: Match, pool: Body[]): Match {
+function withoutCloseRival(match: Match, pool: Body[], askedFamily: string | null): Match {
   if (match.row === null) return match;
   const picked = match.row;
   const root = legalFormOf(titleOf(picked) ?? "").root;
@@ -367,7 +374,10 @@ function withoutCloseRival(match: Match, pool: Body[]): Match {
     if (a === picked || pool.indexOf(a) !== i) return false;
     const aid = str(a.sosId);
     if (id !== null && aid !== null && looseId(aid) === looseId(id)) return false;
-    return namesOf(a).some((n) => legalFormOf(n).root === root);
+    return namesOf(a).some((n) => {
+      const form = legalFormOf(n);
+      return form.root === root && (askedFamily === null || form.family === null || form.family === askedFamily);
+    });
   });
   return rivals.length === 0 ? match : { row: null, candidates: [picked, ...rivals] };
 }
@@ -400,14 +410,19 @@ const LEGAL_FORM_FAMILY: ReadonlyMap<string, string> = new Map([
 
 /**
  * Form words that are never dropped (they are also ordinary name words, see
- * above) but that, ending a request, still name a legal form: "Acme LP",
- * "Smith PC", "Acme PLC", "Acme Co". Such a request matches only a row with
+ * above) but that, ending a request, still name a legal form on their own:
+ * "Acme LP", "Smith PC", "Acme PLC". Such a request matches only a row with
  * no further form word, so "Acme LP" is never "ACME LP LLC". A request that
  * ends in neither these nor a LEGAL_FORM_FAMILY word names no form and
  * matches any single form of its root ("Acme" is "ACME LLC").
+ *
+ * Deliberately not co, company, pty or pbc: those usually belong to the
+ * name, with the registered form after them ("Bain & Company" is "BAIN &
+ * COMPANY, INC.", "Acme Pty" is "ACME PTY LTD", "Acme PBC" is "ACME PBC
+ * INC"), so a request ending in one matches any single form of its root.
  */
 const NAME_FORM_WORDS: ReadonlySet<string> = new Set([
-  "lp", "pc", "pa", "plc", "co", "company", "lc", "l3c", "pbc", "chtd", "chartered", "sc", "na", "pty",
+  "lp", "pc", "pa", "plc", "lc", "l3c", "chtd", "chartered", "sc", "na",
 ]);
 
 function formWords(name: string): string[] {

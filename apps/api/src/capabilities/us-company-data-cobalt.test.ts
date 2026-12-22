@@ -257,7 +257,8 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["limitedPartnershipDotted", { found: false, slot: 1 }],
   ["displayNameOnly", { found: false, slot: 1 }],
   ["roofingIncOnly", { found: false, slot: 1 }],
-  ["foundWithSameRootAlternative", { found: false, slot: 1 }],
+  // Its rival is ACME ROOFING INC, another form than the LLC asked for: not a rival (fourth review, second round).
+  ["foundWithSameRootAlternative", { found: true, slot: 1 }],
   ["foundWithSameRootPossibleAlternative", { found: false, slot: 1 }],
   ["foundWithHarmlessAlternatives", { found: true, slot: 1 }],
   ["acmeLpLlcOnly", { found: false, slot: 1 }],
@@ -266,8 +267,27 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["acmeCoLlcOnly", { found: false, slot: 1 }],
   ["acmeLpDottedOnly", { found: false, slot: 1 }],
   ["smithPcDottedOnly", { found: false, slot: 1 }],
-  ["foundWithSameRootResult", { found: false, slot: 1 }],
-  ["variantWithSameRootResult", { found: false, slot: 1 }],
+  ["foundWithSameRootResult", { found: true, slot: 1 }],
+  ["variantWithSameRootResult", { found: true, slot: 1 }],
+  ["acmePaIncOnly", { found: false, slot: 1 }],
+  ["goldmanSachsCoLlc", { found: false, slot: 1 }],
+  ["morganStanleyCoLlc", { found: false, slot: 1 }],
+  ["bainCompanyInc", { found: false, slot: 1 }],
+  ["mckinseyCompanyInc", { found: false, slot: 1 }],
+  ["smithCoLlc", { found: false, slot: 1 }],
+  ["acmeHoldingsCoInc", { found: false, slot: 1 }],
+  ["pacCoInc", { found: false, slot: 1 }],
+  ["acmePtyLtd", { found: false, slot: 1 }],
+  ["acmePbcInc", { found: false, slot: 1 }],
+  ["acmeCoAndCoLlc", { found: false, slot: 1 }],
+  ["bainCompanyAndInc", { found: false, slot: 1 }],
+  ["acmeIncAndLlc", { found: false, slot: 1 }],
+  ["acmeIncAndCorp", { found: false, slot: 1 }],
+  ["appleIncLlcCorporation", { found: false, slot: 1 }],
+  ["foundWithSameFamilyResult", { found: false, slot: 1 }],
+  ["foundWithSameFamilyAlternative", { found: false, slot: 1 }],
+  ["foundWithNoFormResult", { found: false, slot: 1 }],
+  ["variantWithSameFamilyAlternative", { found: false, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -666,9 +686,11 @@ describe("third review 2026-12-22: a different legal form is a different company
   });
 
   it.each([
-    ["foundWithSameRootAlternative", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    // ACME ROOFING INC beside "Acme Roofing LLC" is another form, so no longer a rival
+    // (fourth review, second round); the same-form rival takes its place.
+    ["foundWithSameFamilyAlternative", { name: "ACME ROOFING, L.L.C.", company_id: "0800000003", status: "Active" }],
     ["foundWithSameRootPossibleAlternative", { name: "Acme Roofing, L.L.C.", company_id: "0800000002", status: "Active" }],
-  ] as const)("an exact row with a same-root, different-sosId registration in %s is ambiguous: found:false, both listed", async (fixture, rival) => {
+  ] as const)("an exact row with a same-root, same-form, different-sosId registration in %s is ambiguous: found:false, both listed", async (fixture, rival) => {
     reply(fixture);
     const r = await settle();
     expect(r.output).toMatchObject({ found: false });
@@ -688,7 +710,7 @@ describe("fourth review 2026-12-22: a request ending in an undropped form word n
     ["Acme LP", "acmeLpLlcOnly", { name: "ACME LP LLC", company_id: "0802000001", status: "In existence" }],
     ["Smith PC", "smithPcPllcOnly", { name: "SMITH PC PLLC", company_id: "0802000002", status: "In existence" }],
     ["Acme PLC", "acmePlcIncOnly", { name: "ACME PLC INC", company_id: "0802000003", status: "In existence" }],
-    ["Acme Co", "acmeCoLlcOnly", { name: "ACME CO LLC", company_id: "0802000004", status: "In existence" }],
+    ["Acme PA", "acmePaIncOnly", { name: "ACME PA INC", company_id: "0802000010", status: "In existence" }],
   ] as const)('"%s" against a row that adds a form word (%s) is found:false, the row listed, billed', async (company_name, fixture, alternative) => {
     reply(fixture);
     const r = await settle({ company_name, state: "TX" });
@@ -720,10 +742,11 @@ describe("fourth review 2026-12-22: a request ending in an undropped form word n
 describe("fourth review 2026-12-22: a same-root rival makes a pick ambiguous wherever Cobalt lists it (N1)", () => {
   const PICK = { name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" };
   it.each([
-    ["results", "foundWithSameRootResult", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
-    ["alternativeResults", "foundWithSameRootAlternative", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    ["results", "foundWithSameFamilyResult", { name: "ACME ROOFING, L.L.C.", company_id: "0800000003", status: "In existence" }],
+    ["alternativeResults", "foundWithSameFamilyAlternative", { name: "ACME ROOFING, L.L.C.", company_id: "0800000003", status: "Active" }],
     ["possibleAlternatives", "foundWithSameRootPossibleAlternative", { name: "Acme Roofing, L.L.C.", company_id: "0800000002", status: "Active" }],
-  ] as const)("an exact row with a same-root, different-sosId row in %s: found:false, both listed, billed", async (_where, fixture, rival) => {
+    ["results, with no form", "foundWithNoFormResult", { name: "ACME ROOFING", company_id: "0800000004", status: "In existence" }],
+  ] as const)("an exact row with a same-root, same-form, different-sosId row in %s: found:false, both listed, billed", async (_where, fixture, rival) => {
     reply(fixture);
     const r = await settle();
     expect(r.output).toMatchObject({ found: false });
@@ -732,11 +755,14 @@ describe("fourth review 2026-12-22: a same-root rival makes a pick ambiguous whe
     expect(used()).toBe(1);
   });
 
-  it("a legal-form-variant pick with a same-root row in results is ambiguous too", async () => {
-    reply("variantWithSameRootResult");
+  it("a legal-form-variant pick with a same-form rival is ambiguous too", async () => {
+    reply("variantWithSameFamilyAlternative");
     const r = await settle({ company_name: "Acme Roofing Corporation", state: "TX" });
     expect(r.output).toMatchObject({ found: false });
-    expect(r.output!.alternatives).toEqual([{ name: "ACME ROOFING INC", company_id: "0807777777", status: "In existence" }, PICK]);
+    expect(r.output!.alternatives).toEqual([
+      { name: "ACME ROOFING INC", company_id: "0807777777", status: "In existence" },
+      { name: "ACME ROOFING CORP", company_id: "0800000005", status: "Active" },
+    ]);
   });
 
   it.each([
@@ -746,6 +772,87 @@ describe("fourth review 2026-12-22: a same-root rival makes a pick ambiguous whe
   ] as const)("control: %s does not make it ambiguous", async (_what, fixture) => {
     reply(fixture);
     expect((await settle()).output).toMatchObject({ found: true, company_id: "0801234567", name_match: "exact" });
+  });
+});
+
+describe("fourth review, second round: Co, Company, Pty and PBC are part of the name (S1)", () => {
+  it.each([
+    ["Goldman Sachs & Co", "goldmanSachsCoLlc", "0802000011"],
+    ["Morgan Stanley & Co", "morganStanleyCoLlc", "0802000012"],
+    ["Bain & Company", "bainCompanyInc", "0802000013"],
+    ["McKinsey & Company", "mckinseyCompanyInc", "0802000014"],
+    ["Smith & Co", "smithCoLlc", "0802000015"],
+    ["Acme Holdings Co", "acmeHoldingsCoInc", "0802000016"],
+    ["Pac Co", "pacCoInc", "0802000017"],
+    ["Acme Pty", "acmePtyLtd", "0802000018"],
+    ["Acme PBC", "acmePbcInc", "0802000019"],
+    ["Acme Co", "acmeCoLlcOnly", "0802000004"],
+  ] as const)('"%s" against %s is found, name_match legal_form_variant', async (company_name, fixture, id) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: true, company_id: id, name_match: "legal_form_variant" });
+  });
+
+  it.each([
+    ["Acme Co", "acmeCoAndCoLlc", [
+      { name: "ACME CO", company_id: "0802000020", status: "In existence" },
+      { name: "ACME CO LLC", company_id: "0802000004", status: "In existence" },
+    ]],
+    ["Bain & Company", "bainCompanyAndInc", [
+      { name: "BAIN & COMPANY", company_id: "0802000021", status: "In existence" },
+      { name: "BAIN & COMPANY, INC.", company_id: "0802000013", status: "In existence" },
+    ]],
+  ] as const)('"%s" with the bare name and the name plus a form both in results (%s) is found:false through the rival rule, billed', async (company_name, fixture, listed) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name });
+    expect(r.output!.alternatives).toEqual(listed);
+    expect(billed(r)).toBe(true);
+  });
+});
+
+describe("fourth review, second round: a rival in another legal form than the one asked for is a different company (N1)", () => {
+  const PICK = { name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" };
+  it.each([
+    ["Acme Inc", "acmeIncAndLlc", "0804444444", "exact"],
+    ["Acme Roofing LLC", "foundWithSameRootResult", "0801234567", "exact"],
+    ["Acme Roofing LLC", "foundWithSameRootAlternative", "0801234567", "exact"],
+    ["Acme Roofing Corporation", "variantWithSameRootResult", "0807777777", "legal_form_variant"],
+  ] as const)('"%s" with a same-root row in another form (%s) is found', async (company_name, fixture, id, nameMatch) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: true, company_id: id, name_match: nameMatch });
+  });
+
+  it('"Acme Inc" with ACME INC and ACME CORP (one form family) is found:false, both listed', async () => {
+    reply("acmeIncAndCorp");
+    const r = await settle({ company_name: "Acme Inc", state: "TX" });
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([
+      { name: "ACME INC", company_id: "0804444444", status: "In existence" },
+      { name: "ACME CORP", company_id: "0804444445", status: "In existence" },
+    ]);
+  });
+
+  it('"Apple Inc" with APPLE INC., APPLE LLC and APPLE CORPORATION is found:false: CORPORATION is in the Inc family, so the two come first and APPLE LLC after them', async () => {
+    reply("appleIncLlcCorporation");
+    const r = await settle({ company_name: "Apple Inc", state: "TX" });
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([
+      { name: "APPLE INC.", company_id: "0806000001", status: "In existence" },
+      { name: "APPLE CORPORATION", company_id: "0806000003", status: "In existence" },
+      { name: "APPLE LLC", company_id: "0806000002", status: "In existence" },
+    ]);
+  });
+
+  it.each([
+    ["foundWithSameRootResult", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    ["foundWithSameRootAlternative", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+  ] as const)("a request with no form keeps the root-only rule: \"Acme Roofing\" against %s is found:false", async (fixture, other) => {
+    reply(fixture);
+    const r = await settle({ company_name: "Acme Roofing", state: "TX" });
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([PICK, other]);
   });
 });
 

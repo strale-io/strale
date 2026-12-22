@@ -164,6 +164,67 @@ export const COBALT = {
     http: 200, charged: "yes",
     body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777" }, ACME_ROW] },
   },
+  /** Fourth review S1, second round: "Acme PA" against a row that adds a form word after PA. */
+  acmePaIncOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME PA INC", sosId: "0802000010" }], verificationId } },
+  /**
+   * Fourth review S1, second round: Co, Company, Pty and PBC are part of
+   * the name, with the registered form after them. Each is found for the
+   * request without the form ("Goldman Sachs & Co").
+   */
+  goldmanSachsCoLlc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "GOLDMAN SACHS & CO. LLC", sosId: "0802000011" }], verificationId } },
+  morganStanleyCoLlc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "MORGAN STANLEY & CO. LLC", sosId: "0802000012" }], verificationId } },
+  bainCompanyInc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "BAIN & COMPANY, INC.", sosId: "0802000013" }], verificationId } },
+  mckinseyCompanyInc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "MCKINSEY & COMPANY, INC.", sosId: "0802000014" }], verificationId } },
+  smithCoLlc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "SMITH & CO., LLC", sosId: "0802000015" }], verificationId } },
+  acmeHoldingsCoInc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME HOLDINGS CO., INC.", sosId: "0802000016" }], verificationId } },
+  pacCoInc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "PAC CO INC", sosId: "0802000017" }], verificationId } },
+  acmePtyLtd: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME PTY LTD", sosId: "0802000018" }], verificationId } },
+  acmePbcInc: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME PBC INC", sosId: "0802000019" }], verificationId } },
+  /** S1 second round: ACME CO and ACME CO LLC both in results (asked: "Acme Co"): a rival, so ambiguous. */
+  acmeCoAndCoLlc: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME CO", sosId: "0802000020" }, { ...ACME_ROW, title: "ACME CO LLC", sosId: "0802000004" }] },
+  },
+  /** The same for "Bain & Company". */
+  bainCompanyAndInc: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "BAIN & COMPANY", sosId: "0802000021" }, { ...ACME_ROW, title: "BAIN & COMPANY, INC.", sosId: "0802000013" }] },
+  },
+  /** N1 second round: ACME INC beside ACME LLC (asked: "Acme Inc"): another form, not a rival. */
+  acmeIncAndLlc: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME INC", sosId: "0804444444" }, { ...ACME_ROW, title: "ACME LLC", sosId: "0805555555" }] },
+  },
+  /** N1 second round: ACME INC beside ACME CORP, the same form family: a rival. */
+  acmeIncAndCorp: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME INC", sosId: "0804444444" }, { ...ACME_ROW, title: "ACME CORP", sosId: "0804444445" }] },
+  },
+  /** N1 second round: "Apple Inc" with APPLE INC., APPLE LLC and APPLE CORPORATION (Inc family): ambiguous. */
+  appleIncLlcCorporation: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "APPLE INC.", sosId: "0806000001" }, { ...ACME_ROW, title: "APPLE LLC", sosId: "0806000002" }, { ...ACME_ROW, title: "APPLE CORPORATION", sosId: "0806000003" }] },
+  },
+  /** N1 second round: the exact row and, in results, another registration in the same form (L.L.C. is LLC). */
+  foundWithSameFamilyResult: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW, { ...ACME_ROW, title: "ACME ROOFING, L.L.C.", sosId: "0800000003" }] },
+  },
+  /** The same, the rival in alternativeResults. */
+  foundWithSameFamilyAlternative: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW], alternativeResults: [alt("ACME ROOFING, L.L.C.", "0800000003")] },
+  },
+  /** N1 second round: the exact row and, in results, the same root with no form: a rival. */
+  foundWithNoFormResult: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW, { ...ACME_ROW, title: "ACME ROOFING", sosId: "0800000004" }] },
+  },
+  /** N1 second round: a legal-form-variant pick ("Acme Roofing Corporation" is ACME ROOFING INC) with ACME ROOFING CORP in alternativeResults. */
+  variantWithSameFamilyAlternative: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777" }], alternativeResults: [alt("ACME ROOFING CORP", "0800000005")] },
+  },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */
