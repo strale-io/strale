@@ -5,6 +5,7 @@ import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
 import { assertNotBlockStatus, isChallengeResponse, siteAccessRefusal } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * The fields output_field_reliability marks guaranteed, as a site without a
@@ -34,7 +35,7 @@ registerCapability("robots-txt-parse", async (input: CapabilityInput) => {
   if (!url) throw new Error("'url' (website URL or domain) is required.");
 
   // Normalize to robots.txt URL
-  if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+  url = toFetchUrl(url);
   const base = new URL(url);
   const robotsUrl = `${base.protocol}//${base.hostname}/robots.txt`;
   await validateUrl(robotsUrl);

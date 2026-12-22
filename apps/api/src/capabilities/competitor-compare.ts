@@ -5,6 +5,7 @@ import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { ResultCache } from "./lib/result-cache.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * 24h result cache, keyed on the normalized domain pair.
@@ -72,8 +73,8 @@ registerCapability("competitor-compare", async (input: CapabilityInput) => {
     };
   }
 
-  const url1 = domain1.startsWith("http") ? domain1 : `https://${domain1}`;
-  const url2 = domain2.startsWith("http") ? domain2 : `https://${domain2}`;
+  const url1 = toFetchUrl(domain1);
+  const url2 = toFetchUrl(domain2);
 
   // Scrape both sites in parallel
   // allSettled, not all: when one site refuses, the other fetch must finish

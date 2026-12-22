@@ -14,6 +14,7 @@ import {
 import type Anthropic from "@anthropic-ai/sdk";
 import { messageText } from "../lib/llm-response.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /** Named in unavailable_sources when the model's page analysis is unusable. */
 const PAGE_ANALYSIS = "page analysis";
@@ -142,10 +143,7 @@ registerCapability("cookie-scan", async (input: CapabilityInput) => {
   }
 
   // Normalize URL
-  let url = rawUrl;
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    url = `https://${url}`;
-  }
+  const url = toFetchUrl(rawUrl);
   // Per-source ToS policy gates every arbitrary-URL fetch path (P1 review, 2026-08-12).
   assertTargetAllowed(url);
 

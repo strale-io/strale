@@ -5,6 +5,7 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // Extract links via HTTP GET (no Browserless — fast and cheap)
 registerCapability("link-extract", async (input: CapabilityInput) => {
@@ -13,7 +14,7 @@ registerCapability("link-extract", async (input: CapabilityInput) => {
 
   const filter = ((input.filter as string) ?? "both").toLowerCase(); // internal, external, both
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   const baseUrl = new URL(fullUrl);
 
   // The caller's own page. Its failures are the caller's target: unbilled and

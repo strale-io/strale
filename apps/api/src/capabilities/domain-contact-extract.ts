@@ -9,6 +9,7 @@ import { looksLikeJsChallenge } from "./lib/web-provider.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { ROLE_PREFIXES } from "./email-validate.js";
 import { straleCapabilityUserAgent } from "../lib/user-agent.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Domain Contact Extract — organisation-level public contact channels.
@@ -370,7 +371,7 @@ registerCapability("domain-contact-extract", async (input: CapabilityInput) => {
 
   let hostname: string;
   try {
-    hostname = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`).hostname;
+    hostname = new URL(toFetchUrl(trimmed)).hostname;
   } catch {
     hostname = trimmed;
   }

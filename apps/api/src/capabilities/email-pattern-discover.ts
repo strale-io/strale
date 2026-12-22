@@ -7,6 +7,7 @@ import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { ResourceLimitError, readPageHtml } from "../lib/resource-limits.js";
 import { TOS_REFUSAL_MARKER } from "../lib/tos-blocklist.js";
 import { UrlValidationError } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Email Pattern Discovery — detect email format for a domain.
@@ -43,7 +44,7 @@ registerCapability("email-pattern-discover", async (input: CapabilityInput) => {
   let targetDomain = domain;
   if (!targetDomain && url) {
     try {
-      targetDomain = new URL(url.startsWith("http") ? url : `https://${url}`).hostname;
+      targetDomain = new URL(toFetchUrl(url)).hostname;
     } catch {
       targetDomain = url;
     }

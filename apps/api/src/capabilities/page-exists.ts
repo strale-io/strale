@@ -6,6 +6,7 @@ import { logWarn } from "../lib/log.js";
 import { readTextTruncated } from "../lib/resource-limits.js";
 import { assertNotBlockStatus } from "../lib/site-access.js";
 import { ssrfBlocked, targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * page-exists — content-aware existence check.
@@ -145,12 +146,12 @@ interface PageExistsOutput {
 }
 
 registerCapability("page-exists", async (input: CapabilityInput) => {
-  const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
-  if (!url) throw new Error("'url' (URL to check) is required.");
+  const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
+  if (!rawUrl) throw new Error("'url' (URL to check) is required.");
 
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    throw new Error("URL must start with http:// or https://");
-  }
+  // A bare domain gets https:// (it used to be refused outright); any other
+  // scheme is left as typed, and validateUrl refuses it with private hosts.
+  const url = toFetchUrl(rawUrl);
   await validateUrl(url);
 
   // Clamp to [1s, 30s]. `?? default` alone would let 0 / NaN / negative

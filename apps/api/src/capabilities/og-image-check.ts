@@ -5,12 +5,13 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("og-image-check", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!rawUrl) throw new Error("'url' is required. Provide a URL to check Open Graph / Twitter Card metadata.");
 
-  const url = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const url = toFetchUrl(rawUrl);
 
   // The caller's own page. Its failures are the caller's target: unbilled and
   // never counted against this capability. Before, a non-2xx was a plain

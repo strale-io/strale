@@ -2,14 +2,15 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { validateUrl } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("uptime-check", async (input: CapabilityInput) => {
-  const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
-  if (!url) throw new Error("'url' (URL to check) is required.");
+  const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
+  if (!rawUrl) throw new Error("'url' (URL to check) is required.");
 
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    throw new Error("URL must start with http:// or https://");
-  }
+  // A bare domain gets https:// (it used to be refused outright); any other
+  // scheme is left as typed, and validateUrl refuses it with private hosts.
+  const url = toFetchUrl(rawUrl);
   await validateUrl(url);
 
   const timeout = Math.min(Number(input.timeout_ms ?? 10000), 30000);
@@ -46,7 +47,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
           content_type: headers["content-type"] ?? null,
           x_powered_by: headers["x-powered-by"] ?? null,
         },
-        tls: url.startsWith("https://"),
+        tls: /^https:/i.test(url),
         checked_at: new Date().toISOString(),
       },
       provenance: { source: "http-check", fetched_at: new Date().toISOString() },
@@ -64,7 +65,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
         status_code: null,
         error: isTimeout ? "timeout" : message,
         latency_ms: latencyMs,
-        tls: url.startsWith("https://"),
+        tls: /^https:/i.test(url),
         checked_at: new Date().toISOString(),
       },
       provenance: { source: "http-check", fetched_at: new Date().toISOString() },
