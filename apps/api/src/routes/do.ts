@@ -334,7 +334,8 @@ doRoute.post(
   // If the capability is progressively unlocked for this IP, allow its price through.
   const preAuthIpHash = c.get("requestContext")?.ipHash;
   const isPreUnlocked = !user && capabilitySlug && preAuthIpHash && isUnlocked(preAuthIpHash, capabilitySlug);
-  const effectiveMaxPrice = maxPriceCents ?? (isPreUnlocked ? 10000 : 0);
+  // `let`: a verified x402 payment below becomes the budget when none was sent.
+  let effectiveMaxPrice = maxPriceCents ?? (isPreUnlocked ? 10000 : 0);
 
   // ── 2. Idempotency check (authenticated only) ─────────────────────────
   const idempotencyKey = c.req.header("Idempotency-Key") || null;
@@ -473,6 +474,13 @@ doRoute.post(
         // is, because the settle happens far from where the header is in scope.
         c.set("x402_payment_hash", hashPaymentHeader(paymentHeader));
         c.set("x402_paid", true);
+        // The payment just verified covers this capability's price, so it is
+        // the caller's budget when they sent none. Without this the anonymous
+        // default of 0 above refused every paid call that omitted
+        // max_price_cents with budget_exceeded after the payment verified.
+        // An explicit max_price_cents still wins, and still refuses a price
+        // above it (no payment was settled, so nothing is taken).
+        if (maxPriceCents == null) effectiveMaxPrice = lookedUp.priceCents;
         // Fall through to normal execution — the capability will execute
         // and the transaction will be logged with payment_method: "x402"
       } else {
