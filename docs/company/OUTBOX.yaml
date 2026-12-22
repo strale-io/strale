@@ -21,16 +21,16 @@ threads:
     asked: Approve adding invoice Web-API use to the existing ID; usage document attached
     unblocks: Japan qualified-invoice-issuer (T-number) check, portfolio plan 1.13
     sent: 2026-12-22
-    sent_by: petter (form filled by browser agent from session-drafted answers; Petter accepted the terms and submitted)
+    sent_by: petter (browser agent filled and submitted the form from session-drafted answers; Petter accepted the terms and authorised the submission)
     follow_up_by: 2027-01-12
     status: awaiting_reply
     note: >-
       Provisional registration 2026-12-22 about 13:51 CET, main registration submitted about 15:05 CET.
       The completion screen read アプリケーションID登録情報変更届出本登録受付完了 (received, not approved).
       NTA emails a change-completion notice after checking and may ask questions first. The existing
-      individual-format registration was kept. Usage document: Strale-NTA-usage-document.docx (session
-      scratchpad; text matches the 2026-10-27 email). Do not treat the invoice API as available until
-      the completion email arrives.
+      individual-format registration was kept. Usage document: Strale-NTA-usage-document.docx, attached
+      to the submission (purpose, per-query acquisition, use; drafted from the 2026-10-27 email). Do not
+      treat the invoice API as available until the completion email arrives.
   - id: hmrc-production-cns433
     to: softwaredevelopersupport@service.hmrc.gov.uk
     subject: Chase on production credentials, support ref 2026-CNS433

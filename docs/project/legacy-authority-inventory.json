@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "0e80d4c60fa229098c33b8a44ff1e8bfcf8b468aabb8738ab7aeab37e2dd4906",
+      "sha256": "799862ac8912400afbf7ca888c32ae90a7d55c11ffd5f1623fdf64abbcd49ed2",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
