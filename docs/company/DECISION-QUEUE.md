@@ -37,8 +37,10 @@ fill the expanded panel.
 - The switch is built on branch `claude/geoapify-address-tools` and takes effect only when `GEOAPIFY_API_KEY` is set: until then the tools behave exactly as before; once it is set they use Geoapify, and the Nominatim path is removed in a follow-up.
 - The email asking Geoapify to confirm resale, to info@geoapify.com, is in your Outlook Drafts for you to send (`docs/company/OUTBOX.yaml` row `geoapify-resale-confirmation`; follow-up due 2026-12-29).
 
+*Update 2026-12-22:* Geoapify answered yes to all three questions in writing (co-founder Alfiya Tarasenko, 2026-12-22 00:52 CET; OUTBOX row `geoapify-resale-confirmation`, now closed): per-call resale is allowed on the Free plan with no written agreement, the JSON attribution field meets the requirement, and keeping results 90 days is fine. Item 1 below is done; item 2 is the only remaining step.
+
 *What waits for you:*
-1. **Send the drafted email** to info@geoapify.com (three questions: per-call resale allowed and on which plan; whether the JSON attribution field is enough on the free plan; whether keeping results 90 days for audit is allowed).
+1. ~~**Send the drafted email**~~ (sent 2026-12-21, answered 2026-12-22) to info@geoapify.com (three questions: per-call resale allowed and on which plan; whether the JSON attribution field is enough on the free plan; whether keeping results 90 days for audit is allowed).
 2. **Set `GEOAPIFY_API_KEY` in Railway** once the reply says yes. The switch takes effect when you set it. If the answer is no, or yes only on a paid plan, it comes back here as a spend or vendor choice.
 3. **Open question, your call:** whether the addresses customers send, which go to Geoapify once the key is set, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
 
