@@ -119,6 +119,26 @@ export const COBALT = {
     http: 200, charged: "yes",
     body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...OTHER_ROW, searchResultTitle: "ACME ROOFING LLC", businessName: "ACME ROOFING LLC" }] },
   },
+  /** Third review: the only row is "ACME ROOFING INC" (a corporation; asked: "Acme Roofing Corporation" or "Acme Roofing LLC"). */
+  roofingIncOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777" }], verificationId } },
+  /**
+   * Third review: the exact row, and among Cobalt's alternativeResults
+   * another registration with the same root name in another legal form.
+   */
+  foundWithSameRootAlternative: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW], alternativeResults: [alt("ACME ROOFING INC", "0807777777")] },
+  },
+  /** The same, the rival in possibleAlternatives. */
+  foundWithSameRootPossibleAlternative: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW], possibleAlternatives: [alt("Acme Roofing, L.L.C.", "0800000002")] },
+  },
+  /** Control: the alternative is the same registration (same sosId) and a different-root name. */
+  foundWithHarmlessAlternatives: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [ACME_ROW], alternativeResults: [alt("ACME ROOFING LLC", "0801234567"), alt("ACME ROOFING SUPPLY CO", "0809999999")] },
+  },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */

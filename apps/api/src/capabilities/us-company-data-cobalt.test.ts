@@ -256,6 +256,10 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["acmeIncOnly", { found: false, slot: 1 }],
   ["limitedPartnershipDotted", { found: false, slot: 1 }],
   ["displayNameOnly", { found: false, slot: 1 }],
+  ["roofingIncOnly", { found: false, slot: 1 }],
+  ["foundWithSameRootAlternative", { found: false, slot: 1 }],
+  ["foundWithSameRootPossibleAlternative", { found: false, slot: 1 }],
+  ["foundWithHarmlessAlternatives", { found: true, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -346,8 +350,10 @@ describe("review 2026-12-22: a different company is never sold as found (finding
     expect(r.output).toMatchObject({ found: false, company_name: "Acme Inc" });
     expect(r.output!.alternatives).toEqual([{ name: "THE ACME GROUP COMPANY", company_id: "0806666666", status: "In existence" }]);
   });
-  it("legal-form words still match: \"Acme Roofing\" and \"Acme Roofing Inc\" find \"ACME ROOFING LLC\"", async () => {
-    for (const name of ["Acme Roofing", "Acme Roofing Inc.", "acme roofing, l.l.c."]) {
+  it("legal-form spellings still match: \"Acme Roofing\" and \"acme roofing, l.l.c.\" find \"ACME ROOFING LLC\"", async () => {
+    // "Acme Roofing Inc." matched here until the third review; a corporation
+    // is not an LLC (see "third review ... finding 2").
+    for (const name of ["Acme Roofing", "acme roofing, l.l.c."]) {
       reply("found");
       expect((await settle({ company_name: name, state: "TX" })).output).toMatchObject({ found: true, company_id: "0801234567" });
     }
@@ -382,7 +388,7 @@ describe("review 2026-12-22: time budget (finding 3)", () => {
   it("refuses a budget under the floor before taking a slot or calling Cobalt, unbilled, the caller's", async () => {
     Object.assign(timing, { minBudgetMs: 25_000, maxBudgetMs: 90_000, defaultBudgetMs: 90_000 });
     const r = await inScope(5_000, () => settle());
-    expect(String((r.error as Error)?.message)).toMatch(/'timeout_seconds' must be at least 25/);
+    expect(String((r.error as Error)?.message)).toMatch(/^'timeout_seconds' must be at least 25 for this lookup/);
     expect(outcomeFromError(r.error)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
     expect(state.statements).toBe(0);
     expect(fetchMock).not.toHaveBeenCalled();
@@ -574,9 +580,9 @@ describe("second review 2026-12-22: PA, PC, LP and PLC are name words (finding A
     expect(billed(r)).toBe(true);
     expect(used()).toBe(1);
   });
-  it("controls: another legal form, a dotted form and a dotted LP still match", async () => {
+  it("controls: another spelling of the same form, a dotted form and a dotted LP still match", async () => {
     for (const [name, fixture, id] of [
-      ["Acme Roofing Inc", "found", "0801234567"],
+      ["Acme Roofing Corporation", "roofingIncOnly", "0807777777"],
       ["Acme Roofing LLC", "dottedLegalForm", "0801234567"],
       ["acme roofing, l.l.c.", "found", "0801234567"],
       ["Acme Roofing LP", "limitedPartnershipDotted", "0803333333"],
@@ -615,5 +621,175 @@ describe("second review 2026-12-22: the x402 budget stays under common 60 s clie
     expect(budget()).toBe(55_000);
     expect(await withCallCost(async () => { setCostDeadline(60_000); return budget(); }, 1.08)).toBe(55_000);
     expect(timing.minBudgetMs).toBeLessThan(timing.maxBudgetMs);
+  });
+});
+
+describe("third review 2026-12-22: a different legal form is a different company (finding 2)", () => {
+  it.each([
+    ["Acme LLP", "acmeLlcOnly", { name: "ACME LLC", company_id: "0805555555", status: "In existence" }],
+    ["Acme Inc", "acmeLlcOnly", { name: "ACME LLC", company_id: "0805555555", status: "In existence" }],
+    ["Acme Roofing LLC", "roofingIncOnly", { name: "ACME ROOFING INC", company_id: "0807777777", status: "In existence" }],
+    ["Acme Roofing Inc.", "found", { name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" }],
+  ] as const)('"%s" against the one row of %s is found:false, the row listed', async (company_name, fixture, alternative) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name });
+    expect(r.output!.alternatives).toEqual([alternative]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+
+  it.each([
+    ["Acme Roofing LLC", "found", "0801234567", "exact"],
+    ["ACME ROOFING, LLC", "found", "0801234567", "exact"],
+    ["Acme Roofing L.L.C.", "found", "0801234567", "legal_form_variant"],
+    ["Acme Roofing Corporation", "roofingIncOnly", "0807777777", "legal_form_variant"],
+    ["Acme Corp", "acmeIncOnly", "0804444444", "legal_form_variant"],
+    ["Acme", "acmeLlcOnly", "0805555555", "legal_form_variant"],
+  ] as const)('"%s" against %s is found, name_match %s', async (company_name, fixture, id, nameMatch) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: true, company_id: id, name_match: nameMatch });
+  });
+
+  it("a company_id lookup reports name_match null", async () => {
+    reply("found");
+    expect((await settle({ company_id: "0801234567", state: "TX" })).output).toMatchObject({ found: true, name_match: null });
+  });
+
+  it.each([
+    ["foundWithSameRootAlternative", { name: "ACME ROOFING INC", company_id: "0807777777", status: "Active" }],
+    ["foundWithSameRootPossibleAlternative", { name: "Acme Roofing, L.L.C.", company_id: "0800000002", status: "Active" }],
+  ] as const)("an exact row with a same-root, different-sosId registration in %s is ambiguous: found:false, both listed", async (fixture, rival) => {
+    reply(fixture);
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([{ name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" }, rival]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+
+  it("control: an alternative that is the same registration, or another root name, does not make it ambiguous", async () => {
+    reply("foundWithHarmlessAlternatives");
+    expect((await settle()).output).toMatchObject({ found: true, company_id: "0801234567", name_match: "exact" });
+  });
+});
+
+describe("third review 2026-12-22: the minimum budget covers the first hold and one poll (findings 3 and 5)", () => {
+  const inScope = <T>(deadlineMs: number, run: () => Promise<T>) =>
+    withCallCost(async () => {
+      setCostDeadline(deadlineMs);
+      return run();
+    }, 1.08);
+
+  it("the shipped floor is 40 s: Cobalt's ~20 s first hold + one 15 s poll interval + the poll's own request", () => {
+    Object.assign(timing, timingDefaults);
+    expect(timing.minBudgetMs).toBe(40_000);
+    expect(timing.minBudgetMs).toBeGreaterThanOrEqual(20_000 + timing.pollIntervalMs + timing.minPollMs);
+    expect(timing.minBudgetMs).toBeLessThan(timing.maxBudgetMs);
+  });
+
+  it("timeout_seconds 34 is refused before a slot or a request, unbilled, saying the minimum and what was left", async () => {
+    Object.assign(timing, timingDefaults);
+    const r = await inScope(34_000, () => settle());
+    const error = r.error as { message?: string; details?: { field?: string; fix?: string } } | null;
+    expect(String(error?.message)).toMatch(/^'timeout_seconds' must be at least 40 for this lookup, and this call had 3[34] seconds left/);
+    expect(outcomeFromError(r.error)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+    expect(error?.details?.field).toBe("timeout_seconds");
+    expect(error?.details?.fix).toMatch(/^Send 'timeout_seconds' between 40 and 60 \(on POST \/v1\/do\/batch it is per item/);
+    expect(state.statements).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("timeout_seconds equal to the minimum, read a few ms later, is not refused (finding 5)", async () => {
+    Object.assign(timing, timingDefaults, { minBudgetMs: 40_000, maxPolls: 0 });
+    let clock = Date.now();
+    const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
+    try {
+      const r = await withCallCost(async () => {
+        setCostDeadline(40_000);
+        clock += 7; // the route set the deadline; the executor reads it a little later
+        return settle();
+      }, 1.08);
+      expect(r.output).toMatchObject({ found: true });
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      now.mockRestore();
+    }
+  });
+});
+
+describe("third review 2026-12-22: on x402 the budget is per call, not per attempt (finding 4)", () => {
+  const cap = { slug: SLUG, capabilityType: "live" };
+  /** What the x402 gateway does for this tool: one deadline, then the rail's retry. */
+  const asX402 = async () => {
+    const { x402CallBudgetMs } = await import("../lib/do/timeout.js");
+    return withCallCost(async () => {
+      setCostDeadline(x402CallBudgetMs(SLUG)!);
+      return executeWithTransientRetry(exec, INPUT, cap).then(
+        (r) => ({ ok: true as const, output: r.output, error: null }),
+        (error: unknown) => ({ ok: false as const, output: null, error }),
+      );
+    }, 1.08);
+  };
+
+  it("the gateway sets the tool's one deadline before the retry (source order)", async () => {
+    const { readFileSync } = await import("node:fs");
+    const src = readFileSync(new URL("../routes/x402-gateway-v2.ts", import.meta.url), "utf8");
+    const budget = src.indexOf("x402CallBudgetMs(cap.slug)");
+    const set = src.indexOf("setCostDeadline(callBudgetMs)");
+    const retry = src.indexOf("await executeWithTransientRetry(async input");
+    expect(budget).toBeGreaterThan(-1);
+    expect(set).toBeGreaterThan(budget);
+    expect(retry).toBeGreaterThan(set);
+    const { x402CallBudgetMs } = await import("../lib/do/timeout.js");
+    expect(x402CallBudgetMs(SLUG)).toBe(55_000);
+    expect(x402CallBudgetMs("email-validate")).toBeNull();
+  });
+
+  it("a 429 after 20 s leaves the retry 35 s, under the floor: refused, one request, slot given back, unbilled", async () => {
+    Object.assign(timing, timingDefaults, { maxPolls: 0 });
+    let clock = Date.now();
+    const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
+    try {
+      fetchMock.mockImplementation(async () => {
+        clock += 20_000;
+        return cobaltResponse("throttle");
+      });
+      const r = await asX402();
+      expect(r.ok).toBe(false);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(outcomeFromError(r.error).billable).toBe(false);
+      expect(used()).toBe(0);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("a 429 after 2 s: the retry runs on what is left, so the call ends within 55 s of the first attempt", async () => {
+    Object.assign(timing, timingDefaults, { maxPolls: 0 });
+    const mod = await import("./us-company-data-cobalt.js");
+    let clock = Date.now();
+    const start = clock;
+    const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
+    const seen: number[] = [];
+    try {
+      fetchMock.mockImplementationOnce(async () => {
+        clock += 2_000;
+        return cobaltResponse("throttle");
+      });
+      fetchMock.mockImplementationOnce(async () => {
+        seen.push(mod.cobaltBudgetMs());
+        return cobaltResponse("found");
+      });
+      const r = await asX402();
+      expect(r.output).toMatchObject({ found: true });
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(seen[0]).toBeLessThanOrEqual(55_000 - 2_000);
+      expect(clock - start + seen[0]).toBeLessThanOrEqual(55_000);
+      expect(used()).toBe(1);
+    } finally {
+      now.mockRestore();
+    }
   });
 });

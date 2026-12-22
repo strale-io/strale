@@ -4,6 +4,8 @@ import { settleX402Execution } from "../lib/x402-settle.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere } from "../lib/x402-payment-claims.js";
 import { persistCallCost } from "../lib/persist-call-cost.js";
+import { setCostDeadline } from "../lib/call-cost.js";
+import { x402CallBudgetMs } from "../lib/do/timeout.js";
 /**
  * x402 Scalable Gateway — DB-driven capability exposure via USDC payments.
  *
@@ -1816,6 +1818,11 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // failure path below; the 300 s authorization window absorbs the ~1 s wait.
     const payer = verified ? extractPayerAddress(verified) : null;
     const callerIp = clientIpOrNull(c);
+    // A tool with a per-call budget gets ONE deadline for the whole paid
+    // call, set here, before the retry, so a retry gets only what the first
+    // attempt left (lib/do/timeout.ts). Other tools keep no deadline.
+    const callBudgetMs = x402CallBudgetMs(cap.slug);
+    if (callBudgetMs !== null) setCostDeadline(callBudgetMs);
     result = await runAsCaller(callerKeyForRequest(callerIp, payer), async () => await executeWithTransientRetry(async input => {
       if (claimId && paymentHash) await beginX402Execution(claimId, paymentHash);
       executionStarted = true;

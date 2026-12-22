@@ -13,7 +13,7 @@ Branch: `claude/cobalt-response-validation`, cut from origin/main at 39dbb823. P
     - A South Carolina search by id is refused, because Cobalt does not offer it.
   - An id lookup now sends `sosId`, not `searchQuery`.
   - A match must be exact (as changed after the review):
-    - A name matches the title exactly. Failing that, it matches after dropping legal-form words only (LLC, Inc, Corp, Ltd, LP, LLP, LLLP, PLLC, PC, PA, PLC and their dotted spellings). It does not use `normalizeCompanyName`, which also drops Holdings, Group, Company, Co and The.
+    - A name matches the title exactly. Failing that, it matches when only the spelling of the same legal form differs, after dropping one final legal-form word (narrowed by the second and third reviews; see below). It does not use `normalizeCompanyName`, which also drops Holdings, Group, Company, Co and The.
     - When the matching rows carry more than one distinct sosId (two registrations with the same name), the answer is found:false with those rows first in `alternatives`.
     - An id matches the `sosId`, ignoring punctuation and leading zeros.
     - The first row is never taken as a fallback.
@@ -22,7 +22,7 @@ Branch: `claude/cobalt-response-validation`, cut from origin/main at 39dbb823. P
   - An Incomplete search is polled with its retryId while the call's time budget lasts. Polls are 15 s apart, per Cobalt's guidance; the last poll comes sooner if that is what fits the budget. Polling never sends a second search and never takes a second slot.
   - Time budget (review finding 3):
     - The call uses all of its remaining budget, up to 55 s (90 s before the second review), instead of a fixed 30 s.
-    - Before a slot is taken, it refuses, unbilled and as the caller's fault, when less than 25 s remain. Cobalt holds a search open for about 20 s before answering Incomplete; 25 s is that plus network and margin. With less, the first request could time out after Cobalt billed it.
+    - Before a slot is taken, it refuses, unbilled and as the caller's fault, when less than 40 s remain (25 s until the third review). Cobalt holds a search open for about 20 s before answering Incomplete; 40 s is that plus one 15 s poll interval, the poll's own request and margin. With less, the search could be billed and never collected.
     - The outer limits as found:
       - POST /v1/do sync runs the executor outside the wallet transaction under `executeWithHardTimeout(timeout_seconds)`. The default is 30 s and the maximum 60; `routes/do.ts` sets the cost deadline.
       - The 15 s `idle_in_transaction` wall in `execution-routing.ts` only covers the reservation transaction now.
@@ -58,7 +58,7 @@ The caller is billed only for a live answer: either found, or not found.
 | Complete with an exact match | found:true | yes | kept |
 | Complete with only non-exact rows (Holdings, Group, Company or The do not match away) | found:false with `alternatives` | yes | kept |
 | Complete with two exact-name rows with different sosIds | found:false, both rows first in `alternatives` | yes | kept |
-| Call budget under 25 s (POST /v1/do timeout_seconds) | caller refusal, before the slot | no | none taken |
+| Call budget under 40 s (POST /v1/do timeout_seconds; 1 s tolerance) | caller refusal, before the slot | no | none taken |
 | "No result found with exact name…" with `alternativeResults` (empty or not) | found:false with `alternatives` | yes | kept |
 | Incomplete / 202 with a retryId, still running when the budget ends | throw | no | kept (Cobalt bills it) |
 | Incomplete, then completes on a poll | as Complete | yes | one slot |
@@ -126,6 +126,34 @@ The second independent review, of 683976c2, failed on B0 and asked for A, B and 
 - **Nit, fetch that never left.** On the first request, a TypeError with no `cause` releases the slot and is not retryable. undici puts every network failure on `cause`, so a TypeError without one is fetch refusing to build the request, as with a bad header value.
 - The error text and the manifest limitation no longer tell callers to send 60. They say this tool waits up to 55 s, that its default is 60, and that a smaller value shortens the wait.
 
+## Third review fixes (fourth commit on this branch)
+
+The third independent review, of ef584d7e, failed on one blocker and asked for five more fixes. Evidence, fail-before against the ef584d7e source and pass-after: `archive/receipts/2026-12-22-test-run-cobalt-third-review.json`.
+
+- **1, BLOCKER: the apps/web build.** `apps/web/src/content/docs-facts.ts` read `DEFAULT_TIMEOUT_SECONDS` and `MAX_TIMEOUT_SECONDS` out of `routes/do.ts` at build time. They moved to `lib/do/timeout.ts` as `DO_DEFAULT_TIMEOUT_SECONDS` and `DO_MAX_TIMEOUT_SECONDS`, so the import threw.
+  - It now reads them from `lib/do/timeout.ts`, together with the new `COBALT_DEFAULT_TIMEOUT_SECONDS` (60) and `COBALT_MIN_TIMEOUT_SECONDS` (40).
+  - The docs page's `timeout_seconds` row now reads: "Default 30, unless a tool needs longer (`us-company-data-cobalt` defaults to 60 and refuses, unbilled, a budget under 40); maximum 60. A value you send always wins over the default."
+  - The CI web job's steps pass in this worktree: `npm ci`, `npm test`, `npm run check`, `npm run build:preview-data` and `npm run test:built`. The Playwright browser steps were not run.
+  - A search found no other reader of these names. `code-facts.ts` reads `MAX_PRICE_CAP_CENTS` from `do.ts`, which is still there.
+- **2, legal forms.** A legal form is now matched within its family: {Inc, Incorporated, Corp, Corporation}, {LLC, L.L.C.}, {Ltd, Limited}, {LLP}, {LLLP} and {PLLC}.
+  - A name sent without a form matches any single form. A different family is a different company, so the call answers found false with the row in `alternatives`. Examples: "Acme LLP" against "ACME LLC", "Acme Inc" against "ACME LLC", and "Acme Roofing Inc." against "ACME ROOFING LLC". The last one was still found after the second review; that is superseded.
+  - A request with a form does not match a row with none.
+  - A pick, exact or close, is ambiguous (found false, both listed) when a row in Cobalt's `alternativeResults` or `possibleAlternatives` has the same root name and a different sosId, or none.
+  - The new output field `name_match` is `exact` or `legal_form_variant`, and null for a company_id lookup. The manifest declares it in `output_schema` and in `output_field_reliability` (common), and the limitation was rewritten.
+- **3, minimum budget 40 s.** `cobaltTiming.minBudgetMs` is now 40 s, defined as `COBALT_MIN_TIMEOUT_SECONDS` in `lib/do/timeout.ts`. It covers Cobalt's ~20 s first hold, one 15 s poll interval, 3 s for that poll's request and 2 s of margin; the comment at `cobaltTiming` spells out the sum.
+  - The refusal text, the manifest limitation, `openapi.ts`, `docs/api-quickstart.md` and the apps/web docs state the minimum.
+  - `POST /v1/do/batch` keeps its 30 s per-item default. A Cobalt item there is now refused unless the batch sends `timeout_seconds` of 40 or more; the refusal is unbilled, before the slot. The fix text says so.
+- **4, one deadline per x402 call.** The x402 gateway now calls `setCostDeadline(x402CallBudgetMs(cap.slug))` once, before `executeWithTransientRetry`. Only `us-company-data-cobalt` is listed, at 55 s.
+  - A retry gets only what the first attempt left. A 429 after 20 s leaves 35 s, under the floor, so the retry is refused unbilled with its slot given back. A 429 after 2 s leaves the retry 53 s.
+  - Other x402 tools still get no deadline. Solution steps set none either; no solution uses this tool, per the repository's manifests (the solutions table was not read).
+- **5, the floor has a 1 s tolerance.** `timeout_seconds` equal to the minimum is no longer refused because a few ms passed between the route and the executor.
+  - The message now says how long the call had left ("…and this call had N seconds left"), which is accurate for batch items and for retries where the caller sent no timeout.
+  - The fix names the 40–60 range and the batch's per-item rule.
+- **6, openapi wording.** The budget now applies to "synchronous paid calls". The description says how it works on each rail:
+  - on a wallet call, expiry is the 503 `timeout_exceeded` with no charge;
+  - on an x402-paid call through `/v1/do`, it bounds the tool's own waits (Anthropic SDK calls, the Cobalt lookup) but is not enforced as a 503. The x402 path in `executeFreeTier` has no `executeWithHardTimeout`.
+  - It names Cobalt's 40 s minimum. The quickstart says the same.
+
 ## Not verified
 
 - What production Cobalt actually sends. The help pages say HTTP 200 with the code in the body for Incomplete and Retry Id invalid; I could not re-find that sentence in my saved copies of the docs and took it from the review's citation. Real HTTP codes are handled too. No production answer was observed.
@@ -133,7 +161,9 @@ The second independent review, of 683976c2, failed on B0 and asked for A, B and 
 - How `sosId` formats differ between states. The loose id match strips punctuation and leading zeros, which may be too loose or too strict for some states.
 - A caller with a very short `timeout_seconds` gets a short first request. A timeout there keeps the slot, unbilled to the caller.
 - The first request now waits up to 30 s, within the budget; Cobalt sends its 202 after about 20 s. Neither was measured in production.
-- Whether 25 s is the right floor. It comes from Cobalt's documented ~20 s, not from measured latencies.
+- Whether 40 s is the right floor (25 s until the third review). It comes from Cobalt's documented ~20 s hold and 15–30 s poll spacing, not from measured latencies.
+- The ambiguity rule for Cobalt's alternatives compares root names only, as the third review asked. Rows in `results` are compared by legal-form family instead. So "Acme Inc", with ACME INC and ACME LLC both in `results`, finds ACME INC; with ACME LLC only in `alternativeResults`, it answers found false. This asymmetry is deliberate but untested against real Cobalt answers.
+- A request that names a form does not match a row with no form ("Acme LLC" against "ACME"). That is safe, but it may turn some genuine matches into charged no-matches.
 - A real /v1/do or x402 run end to end. The per-tool default is tested through the real `/v1/do` route with mocked matching and executor (`do.core.test.ts`). The executor's budget is tested with a scoped deadline and a fake clock. The x402 limits were read from code, not exercised.
 - Whether 55 s actually beats the timeouts of the agents that call x402. 60 s is a common default, not a measured one, and settlement adds a few seconds after the executor returns.
 - Relisting is still open. Reinstate only after this PR is reviewed and merged and the deploy is verified. A sandbox smoke test with `test=complete|incomplete|failed|retryIdInvalid|badRequest`, which Cobalt does not bill, is the cheapest live check before the first paid call.

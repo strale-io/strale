@@ -1,5 +1,6 @@
 import { CapabilityRefusalError, inputRefusal } from "../lib/capability-refusal.js";
 import { remainingCallMs } from "../lib/call-cost.js";
+import { COBALT_MAX_BUDGET_SECONDS, COBALT_MIN_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
 import { assertPaidCallAllowed } from "../lib/paid-call-guard.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -39,7 +40,8 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * the two documented answers and throws, unbilled, for everything else:
  *
  *   - `status: "Complete"` with a `results` row that is the entity asked for
- *     (exact sosId, or the same name) -> found: true.
+ *     (exact sosId, or the same name, or the same name in another spelling of
+ *     the same legal form; see pickMatch) -> found: true, with `name_match`.
  *   - `status: "Complete"` with no exact match (`alternativeResults`, the "No
  *     result found with exact name" message, or results that name other
  *     companies) -> found: false, with up to five `alternatives`. Cobalt bills
@@ -75,24 +77,28 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  *
  * Time budget. Cobalt holds a search open for about 20 s before answering
  * Incomplete, and asks for polls 15-30 s apart. Before a slot is taken, a call
- * whose remaining budget is under `minBudgetMs` (25 s: the 20 s Cobalt may
- * hold the first request, plus network and margin) is refused, unbilled, as
- * the caller's: with less, the first request could time out after Cobalt
- * billed it. Otherwise the call uses ALL of its remaining budget, up to
- * `maxBudgetMs` (55 s), not a fixed 30 s:
+ * whose remaining budget is under `minBudgetMs` (40 s; the sum is spelled out
+ * at cobaltTiming) is refused, unbilled, as the caller's: with less, the
+ * search could be billed by Cobalt and never collected. Otherwise the call
+ * uses ALL of its remaining budget, up to `maxBudgetMs` (55 s), not a fixed
+ * 30 s. The budget is the call's, not the attempt's: it is read from the
+ * call's one deadline, so the rail's transient retry gets only what the first
+ * attempt left.
  *   - POST /v1/do (sync; this tool is not routed async, which would take it
  *     off x402): the caller's timeout_seconds, maximum 60. When the caller
  *     sends none, this tool's default is 60, not 30 (lib/do/timeout.ts), so
  *     every MCP entry point, which never sends one, gets the full budget. A
- *     caller value below 60 shortens it; under 25 is refused.
- *   - x402: the gateway sets no call deadline, so 55 s. That stays below the
- *     60 s at which common HTTP clients give up: the gateway settles the
- *     payment after the executor returns even when the client has gone, so a
- *     longer budget would widen the window in which a caller who gave up is
+ *     caller value below 60 shortens it; under 40 is refused.
+ *   - x402: the gateway sets the call's deadline once, 55 s, before the
+ *     rail's transient retry (lib/do/timeout.ts x402CallBudgetMs). That stays
+ *     below the 60 s at which common HTTP clients give up: the gateway settles
+ *     the payment after the executor returns even when the client has gone, so
+ *     a longer budget would widen the window in which a caller who gave up is
  *     still charged. Well inside the payment authorization's 300 s window.
  *     (Skipping settlement when the client has disconnected was considered
  *     and left out: it changes the payment-claim and replay handling of every
  *     x402 tool, not only this one.)
+ *   - Anywhere no deadline is set at all, 55 s per attempt.
  *
  * Retries: every error thrown after a slot is kept says retryable: false, so
  * the rail's transient retry (lib/retry.ts) never sends a second search and
@@ -123,10 +129,24 @@ export const COBALT_STATES: ReadonlySet<string> = new Set([
  * waits.
  */
 export const cobaltTiming = {
-  /** Below this remaining budget the call is refused before a slot is taken. */
-  minBudgetMs: 25_000,
-  /** The most a call uses; also the budget when no call deadline is set (x402). Below common 60 s client timeouts. */
-  maxBudgetMs: 55_000,
+  /**
+   * Below this remaining budget the call is refused before a slot is taken:
+   * 40 s = the ~20 s Cobalt holds the first request before answering
+   * Incomplete + one 15 s wait (pollIntervalMs, the lower end of Cobalt's
+   * 15-30 s spacing) + 3 s for that poll's own request (minPollMs) + 2 s for
+   * network and building the answer. With 25 s, the floor until the third
+   * review, a call could be billed by Cobalt and run out before its first
+   * poll, which is a slot spent for nothing.
+   */
+  minBudgetMs: COBALT_MIN_TIMEOUT_SECONDS * 1000,
+  /** The most a call uses; also x402's per-call budget. Below common 60 s client timeouts. */
+  maxBudgetMs: COBALT_MAX_BUDGET_SECONDS * 1000,
+  /**
+   * The floor is compared with this much slack, so a caller who sends exactly
+   * the minimum is not refused because a few milliseconds passed between the
+   * route setting the deadline and the executor reading it.
+   */
+  floorToleranceMs: 1_000,
   /** Cobalt answers Incomplete after about 20 s; never wait longer than this. */
   firstRequestMaxMs: 30_000,
   /** Cobalt's guidance: poll 15-30 s apart. The last poll may come sooner, to fit the budget. */
@@ -273,24 +293,39 @@ function namesOf(r: Body): string[] {
 
 /**
  * The row that is the entity asked for, or null. An id lookup needs the same
- * sosId. A name lookup takes the row with the same name; failing that, the one
- * row whose name matches once one final legal-form word is dropped from each
- * side. Never the vendor's first row on its own: that is how a different
- * company would be sold as the one asked for.
+ * sosId. A name lookup takes the row with the same name; failing that, the
+ * row with the same root name (one final legal-form word dropped from each
+ * side) whose legal form is the one asked for, in any spelling ("Acme Inc"
+ * is "ACME CORPORATION", "Acme LLC" is "ACME, L.L.C."), or any single form
+ * when the request names none ("Acme" is "ACME LLC"). A different form is a
+ * different company: "Acme Inc" is not "ACME LLC", and "Acme LLP" is not
+ * "ACME LLC". Never the vendor's first row on its own: that is how a
+ * different company would be sold as the one asked for.
+ *
+ * The pick is then ambiguous, so found: false with the rows listed, when
+ * the matching rows carry more than one sosId, or when a row of Cobalt's
+ * `alternativeResults` or `possibleAlternatives` has the same root name and a
+ * different (or no) sosId: the registry holds another registration so close
+ * that the caller should choose it by company_id.
  */
-function pickMatch(results: Body[], companyId: string, companyName: string): Match {
+function pickMatch(results: Body[], companyId: string, companyName: string, alternatives: Body[]): Match {
   if (companyId) {
     const wanted = looseId(companyId);
     const row = results.find((r) => str(r.sosId) !== null && looseId(str(r.sosId)!) === wanted);
-    return row ? { row } : { row: null, candidates: [] };
+    return row ? { row, nameMatch: null } : { row: null, candidates: [] };
   }
   const wanted = looseName(companyName);
   const exact = results.filter((r) => titleOf(r) !== null && looseName(titleOf(r)!) === wanted);
-  if (exact.length > 0) return oneEntity(exact);
-  const formWanted = withoutLegalForm(companyName);
-  if (!formWanted) return { row: null, candidates: [] };
-  const close = results.filter((r) => titleOf(r) !== null && withoutLegalForm(titleOf(r)!) === formWanted);
-  return close.length > 0 ? oneEntity(close) : { row: null, candidates: [] };
+  if (exact.length > 0) return withoutCloseAlternative(oneEntity(exact, "exact"), alternatives);
+  const asked = legalFormOf(companyName);
+  if (!asked.root) return { row: null, candidates: [] };
+  const close = results.filter((r) => {
+    const title = titleOf(r);
+    if (title === null) return false;
+    const form = legalFormOf(title);
+    return form.root === asked.root && (asked.family === null || form.family === asked.family);
+  });
+  return close.length > 0 ? withoutCloseAlternative(oneEntity(close, "legal_form_variant"), alternatives) : { row: null, candidates: [] };
 }
 
 /**
@@ -300,19 +335,34 @@ function pickMatch(results: Body[], companyId: string, companyName: string): Mat
  * and lists them, rather than sell the first as the one asked for. A row
  * without a sosId counts as its own entity.
  */
-function oneEntity(rows: Body[]): Match {
+function oneEntity(rows: Body[], nameMatch: NameMatch): Match {
   const ids = new Set(rows.map((r, i) => (str(r.sosId) !== null ? looseId(str(r.sosId)!) : `row-${i}`)));
-  return ids.size === 1 ? { row: rows[0] } : { row: null, candidates: rows };
+  return ids.size === 1 ? { row: rows[0], nameMatch } : { row: null, candidates: rows };
 }
 
-type Match = { row: Body } | { row: null; candidates: Body[] };
+/** A pick stands only if no alternative row is another registration with its root name. */
+function withoutCloseAlternative(match: Match, alternatives: Body[]): Match {
+  if (match.row === null) return match;
+  const root = legalFormOf(titleOf(match.row) ?? "").root;
+  const id = str(match.row.sosId);
+  const rivals = alternatives.filter((a) => {
+    const aid = str(a.sosId);
+    if (id !== null && aid !== null && looseId(aid) === looseId(id)) return false;
+    return namesOf(a).some((n) => legalFormOf(n).root === root);
+  });
+  return rivals.length === 0 ? match : { row: null, candidates: [match.row, ...rivals] };
+}
+
+type NameMatch = "exact" | "legal_form_variant";
+type Match = { row: Body; nameMatch: NameMatch | null } | { row: null; candidates: Body[] };
 
 /**
  * Legal-form words that may be dropped from the end of a name, at most ONE
- * per name. Deliberately not the wider suffix list of
- * lib/company-name-match.ts, which also drops "holdings", "group",
- * "company", "co" and "the": "Acme Roofing Holdings LLC" is not "Acme
- * Roofing LLC", and "The Acme Group Company" is not "Acme Inc".
+ * per name, each with its family: the spellings of one form. Deliberately
+ * not the wider suffix list of lib/company-name-match.ts, which also drops
+ * "holdings", "group", "company", "co" and "the": "Acme Roofing Holdings
+ * LLC" is not "Acme Roofing LLC", and "The Acme Group Company" is not "Acme
+ * Inc".
  *
  * PA, PC, LP and PLC are never dropped: they are also ordinary name words
  * (a state, a computer, a record), so "Acme PC" is not "Acme LLC". They
@@ -320,11 +370,17 @@ type Match = { row: Body } | { row: null; candidates: Body[] };
  * dots are removed before comparing. Dropping only one word keeps "Acme PA
  * Inc" from becoming "Acme Inc" and "Acme LP LLC" from becoming "Acme LLC".
  */
-const DROPPABLE_LEGAL_FORMS = new Set([
-  "llc", "inc", "incorporated", "corp", "corporation", "ltd", "limited", "llp", "lllp", "pllc",
+const LEGAL_FORM_FAMILY: ReadonlyMap<string, string> = new Map([
+  ["inc", "corporation"], ["incorporated", "corporation"], ["corp", "corporation"], ["corporation", "corporation"],
+  ["llc", "llc"], // L.L.C. reads as llc once dots are removed
+  ["ltd", "limited"], ["limited", "limited"],
+  ["llp", "llp"],
+  ["lllp", "lllp"],
+  ["pllc", "pllc"],
 ]);
 
-function withoutLegalForm(name: string): string {
+/** The name without one final legal-form word, and that word's family (null when none). */
+function legalFormOf(name: string): { root: string; family: string | null } {
   const words = name
     .toLowerCase()
     .normalize("NFD")
@@ -334,8 +390,9 @@ function withoutLegalForm(name: string): string {
     .trim()
     .split(" ")
     .filter(Boolean);
-  if (words.length > 1 && DROPPABLE_LEGAL_FORMS.has(words[words.length - 1])) words.pop();
-  return words.join(" ");
+  const family = words.length > 1 ? LEGAL_FORM_FAMILY.get(words[words.length - 1]) ?? null : null;
+  if (family !== null) words.pop();
+  return { root: words.join(" "), family };
 }
 
 function alternativesOf(rows: unknown[]): Array<{ name: string | null; company_id: string | null; status: string | null }> {
@@ -473,14 +530,17 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
 
   // Refuse a budget too short for Cobalt's first answer before a slot is
   // taken: with less, the search could be billed and never collected.
+  // The budget is what is left of the call's deadline, so a batch item gets
+  // its share of the batch and a retry what the first attempt left, whatever
+  // the caller sent.
   const budgetMs = cobaltBudgetMs();
-  if (budgetMs < cobaltTiming.minBudgetMs) {
+  if (budgetMs + cobaltTiming.floorToleranceMs < cobaltTiming.minBudgetMs) {
     const seconds = Math.ceil(cobaltTiming.minBudgetMs / 1000);
     throw new CapabilityRefusalError(
-      `'timeout_seconds' must be at least ${seconds} for this lookup: a state's registry can take 20 seconds to answer.`,
+      `'timeout_seconds' must be at least ${seconds} for this lookup, and this call had ${Math.floor(budgetMs / 1000)} seconds left: a state's registry can hold the first answer for 20 seconds, and the result comes from a poll 15 seconds later.`,
       {
         field: "timeout_seconds",
-        fix: "Send 'timeout_seconds': 60, or leave it out (this tool's default is 60 seconds); nothing was charged.",
+        fix: `Send 'timeout_seconds' between ${seconds} and 60 (on POST /v1/do/batch it is per item, and later items also share the batch's time), or leave it out on POST /v1/do, where this tool's default is 60; nothing was charged.`,
         retryable: false,
       },
     );
@@ -612,7 +672,11 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
 
   const body = verdict.body;
   const results = verdict.kind === "found" ? verdict.results : [];
-  const match = verdict.kind === "found" ? pickMatch(results, companyId, companyName) : null;
+  const alternativeRows = [
+    ...(Array.isArray(body.alternativeResults) ? body.alternativeResults : []),
+    ...(Array.isArray(body.possibleAlternatives) ? body.possibleAlternatives : []),
+  ].filter(isObject);
+  const match = verdict.kind === "found" ? pickMatch(results, companyId, companyName, alternativeRows) : null;
   const result = match?.row ?? null;
   const verificationId = str(body.verificationId);
   const fetchedAt = new Date().toISOString();
@@ -626,8 +690,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     const rows = [
       ...ambiguous,
       ...(verdict.kind === "found" ? results.filter((r) => !ambiguous.includes(r)) : []),
-      ...(Array.isArray(body.alternativeResults) ? body.alternativeResults : []),
-      ...(Array.isArray(body.possibleAlternatives) ? body.possibleAlternatives : []),
+      ...alternativeRows.filter((r) => !ambiguous.includes(r)),
     ];
     return {
       output: notFoundOutput(companyName, companyId, state, alternativesOf(rows)),
@@ -647,6 +710,9 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     output: {
       found: true,
       company_name: name,
+      // How the name matched (null for a company_id lookup): "exact", or
+      // "legal_form_variant" when only the legal form's spelling differs.
+      name_match: match && match.row !== null ? match.nameMatch : null,
       company_id: str(result.sosId) ?? (companyId || null),
       state,
       status: str(result.status),

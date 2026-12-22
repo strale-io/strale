@@ -13,6 +13,16 @@ export const DO_MIN_TIMEOUT_SECONDS = 5;
 export const DO_MAX_TIMEOUT_SECONDS = 60;
 
 /**
+ * us-company-data-cobalt: its POST /v1/do default; the least budget it runs
+ * with (a smaller one is refused, unbilled, before the lookup; the sum is in
+ * the executor's cobaltTiming); and the most one call uses, which is also its
+ * x402 budget. apps/web's docs read these three by name.
+ */
+export const COBALT_DEFAULT_TIMEOUT_SECONDS = 60;
+export const COBALT_MIN_TIMEOUT_SECONDS = 40;
+export const COBALT_MAX_BUDGET_SECONDS = 55;
+
+/**
  * Tools whose answer routinely takes longer than the 30-second default.
  * Values stay inside DO_MAX_TIMEOUT_SECONDS.
  *
@@ -22,13 +32,13 @@ export const DO_MAX_TIMEOUT_SECONDS = 60;
  *   that runs out of time before the result costs a slot of the monthly cap
  *   and earns nothing.
  */
-const LONGER_DEFAULT_SECONDS: Readonly<Record<string, number>> = Object.freeze({
-  "us-company-data-cobalt": 60,
-});
+const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
+  ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
+]);
 
 /** The default budget for `slug` when the caller sends no timeout_seconds. */
 export function defaultTimeoutSeconds(slug: string | null | undefined): number {
-  const longer = slug ? LONGER_DEFAULT_SECONDS[slug] : undefined;
+  const longer = slug ? LONGER_DEFAULT_SECONDS.get(slug) : undefined;
   return longer === undefined ? DO_DEFAULT_TIMEOUT_SECONDS : Math.min(longer, DO_MAX_TIMEOUT_SECONDS);
 }
 
@@ -39,4 +49,21 @@ export function defaultTimeoutSeconds(slug: string | null | undefined): number {
 export function doTimeoutSeconds(requested: number | undefined, slug: string | null | undefined): number {
   const seconds = requested ?? defaultTimeoutSeconds(slug);
   return Math.min(Math.max(DO_MIN_TIMEOUT_SECONDS, seconds), DO_MAX_TIMEOUT_SECONDS);
+}
+
+/**
+ * x402 has no timeout_seconds, so the gateway sets no deadline and an
+ * executor that reads one gets its own default on every attempt, the rail's
+ * transient retry included. A tool listed here gets one deadline per paid
+ * call instead, set by the gateway before that retry, so the retry gets only
+ * what the first attempt left.
+ */
+const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
+  ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+]);
+
+/** The one budget for a whole x402 call of `slug`, in ms, or null for none. */
+export function x402CallBudgetMs(slug: string): number | null {
+  const seconds = X402_CALL_BUDGET_SECONDS.get(slug);
+  return seconds === undefined ? null : seconds * 1000;
 }

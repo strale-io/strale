@@ -111,6 +111,19 @@ output_schema:
         - string
         - "null"
       description: Date (YYYY-MM-DD, UTC) the provider last checked the record with the state. Absent when found is false.
+    name_match:
+      type:
+        - string
+        - "null"
+      enum:
+        - exact
+        - legal_form_variant
+        - null
+      description: >-
+        How a name search matched: exact (the same name, case and punctuation aside), or
+        legal_form_variant (the same name with the same legal form spelled differently, such as
+        Inc for Corporation or L.L.C. for LLC, or a form the request did not name). Null for a
+        company_id search; absent when found is false.
     alternatives:
       type: array
       description: >-
@@ -188,6 +201,7 @@ output_field_reliability:
   filings: rare
   sos_url: rare
   last_verified_at: rare
+  name_match: common
   alternatives: rare
   legal_name: common
   legal_form: common
@@ -207,14 +221,18 @@ limitations:
     severity: info
   - title: Exact match only, and a no-match is charged
     text: >-
-      A name search returns the company only when the registry holds that exact name (case,
-      punctuation and one final legal-form word such as LLC or Inc aside); a company_id search only
-      when the registry ID matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or
-      PLC, are part of the name. When
-      no row matches, or two registrations share the name, the answer is found false with up to five
-      candidates in `alternatives`, never one of them as the company. That answer is a completed
-      live search and is charged; resend a candidate's company_id to look it up. Names need at least
-      3 characters.
+      A name search returns the company only when the registry holds that exact name, case and
+      punctuation aside, or the same name with the same legal form spelled another way (Inc,
+      Incorporated, Corp or Corporation; LLC or L.L.C.; Ltd or Limited); a name sent without a legal
+      form matches one registration with any. A different legal form is a different company: Acme
+      Inc does not match ACME LLC, and Acme LLP does not match ACME LLC. `name_match` says which
+      kind of match it was. A company_id search returns the company only when the registry ID
+      matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or PLC, are part of the
+      name. When no row matches, when two registrations share the name, or when the search's other
+      suggestions include another registration with the same name in a different legal form, the
+      answer is found false with up to five candidates in `alternatives`, never one of them as the
+      company. That answer is a completed live search and is charged; resend a candidate's
+      company_id to look it up. Names need at least 3 characters.
     category: coverage
     severity: info
   - title: Status definitions vary per state
@@ -246,8 +264,9 @@ limitations:
       cache: a slow state is waited for within the call's timeout, and when the provider can only
       offer stored records the call fails. A state can take 20 seconds or more, so a lookup waits
       up to 55 seconds: on POST /v1/do this tool's default timeout_seconds is 60, and a smaller
-      value shortens the wait; a call with less than 25 seconds to run is refused before the
-      lookup (not charged). Records are as current as the state portal at the time of the call.
+      value shortens the wait. A call with less than 40 seconds to run (timeout_seconds under 40,
+      the 30-second default of POST /v1/do/batch included) is refused before the lookup and not
+      charged: 40 seconds covers the state's first answer and one poll for the result. Records are as current as the state portal at the time of the call.
     category: availability
     severity: info
 
