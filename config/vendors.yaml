@@ -360,8 +360,12 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: attestation-required
-        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): redistribution permitted, archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md; apps/api/src/lib/vendor-terms.data.json keeps resale unverified until Petter accepts it (DQ-50)."
+        status: verified
+        verified_at: "2026-12-22"
+        verified_by: petter
+        evidence: docs/operations/vendor-permissions/2026-04-21-cobalt.md
+        outcome: conditional
+        note: "Cobalt's email of 2026-04-21 permits returning its data to paying customers, provided use is legal and lawful. Petter accepted it on 2026-12-22 by setting COBALT_API_KEY (DQ-50); apps/api/src/lib/vendor-terms.data.json records it as written permission."
     authorization:
       status: unknown
   - id: einsearch
@@ -2699,6 +2703,11 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: unknown
+        status: verified
+        verified_at: "2026-12-22"
+        verified_by: petter
+        evidence: docs/operations/vendor-permissions/2026-12-22-geoapify.md
+        outcome: conditional
+        note: "Geoapify's written reply of 2026-12-22 allows per-call resale to paying customers, on the Free plan within its limits, with the Geoapify and OpenStreetMap attribution on every answer. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY (DQ-49)."
     authorization:
       status: unknown

@@ -15,6 +15,22 @@ threads:
     follow_up_by: 2026-11-10
     status: closed
     reply: 2026-10-29 03:25 CET (inbox), NTA invoice-system office. Yes — the invoice Web-API permission can be added to the existing corporate-number application ID, same email address, via the application-ID change notification (provisional registration at https://www.invoice-kohyo.nta.go.jp/web-api/pre-change; leave the email-change fields empty). The usage document is the text of our 2026-10-27 email pasted into a Word file and uploaded on that form. Next step is a form submission for Moonlighter AB, raised as DQ-43 (2026-10-30 morning run).
+  - id: nta-invoice-app-id-change-form
+    to: invoice-kohyo.nta.go.jp web form (application ID change notification, main registration)
+    subject: Add the qualified-invoice-issuer Web-API to the existing corporate-number application ID
+    asked: Approve adding invoice Web-API use to the existing ID; usage document attached
+    unblocks: Japan qualified-invoice-issuer (T-number) check, portfolio plan 1.13
+    sent: 2026-12-22
+    sent_by: petter (browser agent filled and submitted the form from session-drafted answers; Petter accepted the terms and authorised the submission)
+    follow_up_by: 2027-01-12
+    status: awaiting_reply
+    note: >-
+      Provisional registration 2026-12-22 about 13:51 CET, main registration submitted about 15:05 CET.
+      The completion screen read アプリケーションID登録情報変更届出本登録受付完了 (received, not approved).
+      NTA emails a change-completion notice after checking and may ask questions first. The existing
+      individual-format registration was kept. Usage document: Strale-NTA-usage-document.docx, attached
+      to the submission (purpose, per-query acquisition, use; drafted from the 2026-10-27 email). Do not
+      treat the invoice API as available until the completion email arrives.
   - id: hmrc-production-cns433
     to: softwaredevelopersupport@service.hmrc.gov.uk
     subject: Chase on production credentials, support ref 2026-CNS433
@@ -149,8 +165,8 @@ threads:
     sent:
     sent_by:
     follow_up_by:
-    status: draft
-    note: D3 follow-up rule, which replaces the usual two follow-ups. Set follow_up_by to 45 days after sending; if no answer by then, send one follow-up, then close the row as dropped. Before sending, re-run Coinbase's validator on /x402/v2/vat-validate (POST https://api.cdp.coinbase.com/platform/v2/x402/validate) and send only if it still returns valid true. Earlier contact checked, docs/company/coinbase-bazaar-email.md, a draft to Coinbase about indexing withdrawn unsent on 2026-08-15 because its premise was wrong; this row asks about curation, a different question.
+    status: withdrawn
+    note: Withdrawn unsent 2026-12-22 (parked). Petter's browser agent checked portal.cdp.coinbase.com that day, and the Help menu offers only Documentation, Status, Privacy Policy, Terms and Feedback (which says it is not support), and docs.cdp.coinbase.com routes help to the CDP Discord, which D3 rules out. No permitted channel was found in those two places, so the row is parked; reopen as a new row if Coinbase publishes a support email or form. Earlier note follows. D3 follow-up rule, which replaces the usual two follow-ups. Set follow_up_by to 45 days after sending; if no answer by then, send one follow-up, then close the row as dropped. Before sending, re-run Coinbase's validator on /x402/v2/vat-validate (POST https://api.cdp.coinbase.com/platform/v2/x402/validate) and send only if it still returns valid true. Earlier contact checked, docs/company/coinbase-bazaar-email.md, a draft to Coinbase about indexing withdrawn unsent on 2026-08-15 because its premise was wrong; this row asks about curation, a different question.
     body: |
       Hello CDP team,
 
@@ -448,3 +464,17 @@ threads:
       JSON response with "Powered by Geoapify" (with link) and "© OpenStreetMap contributors" (with
       https://www.openstreetmap.org/copyright) meets the free-plan requirement. (3) Yes: keeping
       each call's result 90 days or longer is fine with the attribution kept.
+  - id: viasocket-built-in-tool
+    to: batman@viasocket.com
+    subject: "Re: Strale as a built-in tool on viaSocket"
+    asked: >-
+      Answer to viaSocket (Swapnil Soni), who asked on 2026-12-22 to add Strale as a built-in tool,
+      billed through them, and whether we offer volume or reseller pricing. Reply: yes; list price
+      for everyone for now, partners included, to be revisited once real volume comes through;
+      connect by API key with a prepaid wallet or by x402; email rather than a call.
+    unblocks: A partner channel listing Strale tools inside viaSocket
+    sent: 2026-12-22
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-05
+    status: awaiting_reply
+    note: Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision.

@@ -34,9 +34,9 @@ const GEOAPIFY_TIMEOUT_MS = 10_000;
 /**
  * What both tools throw while GEOAPIFY_API_KEY is unset. It names the
  * variable and says "not configured", so the failure taxonomy files it as
- * `config`, a fault on our side (CONFIG_ENV_RE in
- * lib/transaction-failure-taxonomy.ts), never as the caller's input. A throw
- * is never billed on any rail (lib/execution-outcome.ts).
+ * `config` (CONFIG_ENV_RE in lib/transaction-failure-taxonomy.ts), never as
+ * the caller's input; that category counts against the capability as a
+ * provider fault. A throw is never billed on any rail (lib/execution-outcome.ts).
  */
 export const GEOAPIFY_KEY_MISSING_MESSAGE =
   "Address lookups are unavailable: GEOAPIFY_API_KEY is not configured on this server.";

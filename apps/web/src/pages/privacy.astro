@@ -9,7 +9,7 @@ import LegalDoc from "../components/LegalDoc.astro";
 import { getSiteData } from "../lib/site-data";
 import { formatPeriod } from "../lib/audit-record";
 
-const LAST_UPDATED = "5 November 2026";
+const LAST_UPDATED = "22 December 2026";
 const CONTACT_EMAIL = "compliance@strale.io";
 
 const facts = (await getSiteData()).facts.static;
@@ -175,6 +175,12 @@ const maxPeriod = formatPeriod(maxDays);
               <td>Adverse-media fallback (Google Search wrapper)</td>
               <td>US</td>
               <td>Entity name; only when Dilisense unavailable</td>
+            </tr>
+            <tr>
+              <td>Geoapify (KEPTAGO LTD, Cyprus)</td>
+              <td>Address geocoding and validation (address-geocode, address-validate)</td>
+              <td>EU</td>
+              <td>Address text sent in the call; Geoapify keeps data for successful requests up to 24 hours</td>
             </tr>
             <tr>
               <td>Resend</td>
