@@ -290,18 +290,6 @@
       "line": 87
     },
     {
-      "file": "apps/api/src/capabilities/keyword-rank-check.ts",
-      "fingerprint": "71e3e20b2bc270d1a0fb936a7c05fe3aead892f125b7c2a0cb17f592e260864e",
-      "count": 1,
-      "line": 111
-    },
-    {
-      "file": "apps/api/src/capabilities/keyword-rank-check.ts",
-      "fingerprint": "f5e58a3fd7febf62b0c41da74dd62d55b204add03ca9286825a2f920742fc474",
-      "count": 1,
-      "line": 245
-    },
-    {
       "file": "apps/api/src/capabilities/keyword-suggest.ts",
       "fingerprint": "b6bf4a660e18e79fb4c6e9442ac9ed5d198ae7d886f156ec9badf49b54bfaed2",
       "count": 1,

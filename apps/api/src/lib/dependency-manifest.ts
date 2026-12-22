@@ -239,8 +239,8 @@ export const PROVIDERS: DependencyProvider[] = [
     },
     capabilities: [
       "google-search", "google-news-search", "serp-analyze",
-      "serp-related-questions", "keyword-rank-check", "brand-mention-search",
-      "backlink-check",
+      "serp-related-questions", "keyword-rank-check", "keyword-rank-batch",
+      "brand-mention-search", "backlink-check",
     ],
     fallbackCapabilities: ["adverse-media-check"],
     tier: "paid",

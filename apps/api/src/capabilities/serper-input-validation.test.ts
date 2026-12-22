@@ -25,6 +25,7 @@ import { getExecutor, type CapabilityInput } from "./index.js";
 import "./google-search.js";
 import "./serp-analyze.js";
 import "./keyword-rank-check.js";
+import "./keyword-rank-batch.js";
 
 /** Minimum valid input per capability, before `country` is layered on. */
 const CAPABILITIES: Array<{ slug: string; baseInput: CapabilityInput }> = [
@@ -33,6 +34,10 @@ const CAPABILITIES: Array<{ slug: string; baseInput: CapabilityInput }> = [
   {
     slug: "keyword-rank-check",
     baseInput: { domain: "example.com", keyword: "phone contact" },
+  },
+  {
+    slug: "keyword-rank-batch",
+    baseInput: { domain: "example.com", keywords: ["phone contact"] },
   },
 ];
 

@@ -2979,4 +2979,117 @@ export const SOLUTIONS: SolutionDef[] = [
       },
     ],
   },
+  {
+    // 2026-12-22, research #1228 bundle 3 (DEC-20261220-B layer 3, website
+    // bundles). Eight active web checks, none of which processes personal
+    // data; manifest prices 2+5+2+5+5+5+5+30 = 59 cents, sold at 75.
+    slug: "website-launch-check",
+    name: "Website Launch Check",
+    marketingName: "Website Launch Check",
+    description:
+      "Is this site ready to launch? Uptime, redirects, robots.txt, sitemap, security headers, social preview, speed and accessibility in one call.",
+    longDescription:
+      "Checks first that the site answers at all; if it does not, the run stops there and is not charged. Then, in parallel: the redirect chain, robots.txt rules, the sitemap at /sitemap.xml, HTTP security headers, the social preview tags, page speed, and an automated accessibility scan. Each check returns its own result, so an agent can name the specific fix. A site with no sitemap at /sitemap.xml returns that one check as failed while the rest still answer.",
+    agentDescription:
+      "is my website ready to launch, pre-launch website check, site launch checklist, check robots sitemap headers speed accessibility, website go-live audit",
+    category: "data-research",
+    priceCents: 75,
+    componentSumCents: 59,
+    valueTier: "data-lookup",
+    maintenanceLevel: "near-zero",
+    geography: "us-global",
+    targetAudience: "Developers building site-launch, agency QA, or deploy-check agents",
+    transparencyTag: "algorithmic",
+    extendsWith: ["page-seo-check", "seo-audit", "tech-stack-detect"],
+    inputSchema: {
+      type: "object",
+      properties: {
+        url: {
+          type: "string",
+          format: "uri",
+          description: "Full URL of the site, starting with https:// or http://",
+        },
+      },
+      required: ["url"],
+    },
+    exampleInput: { url: "https://strale.io" },
+    exampleOutput: {
+      status: "up",
+      status_code: 200,
+      redirect_count: 0,
+      blocks_all_crawlers: false,
+      total_urls: 42,
+      grade: "B",
+      performance_score: 91,
+      score: 88,
+    },
+    steps: [
+      // Availability runs alone and first, and gates the rest, as in
+      // page-seo-check: the platform refunds only when EVERY step fails, so
+      // without the gate an unreachable site would bill EUR 0.75 for one
+      // "down" answer and seven failures. uptime-check reports status "down"
+      // only when no HTTP response came back at all (a 5xx is still "up").
+      {
+        capabilitySlug: "uptime-check",
+        stepOrder: 1,
+        canParallel: false,
+        parallelGroup: null,
+        inputMap: { url: "$input.url" },
+        gateCondition: {
+          field: "status",
+          equals: "down",
+          reason: "The site is not reachable, so nothing further could be checked. You were not charged.",
+        },
+      },
+      {
+        capabilitySlug: "redirect-trace",
+        stepOrder: 2,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "robots-txt-parse",
+        stepOrder: 3,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "sitemap-parse",
+        stepOrder: 4,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "header-security-check",
+        stepOrder: 5,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "og-image-check",
+        stepOrder: 6,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "page-speed-test",
+        stepOrder: 7,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+      {
+        capabilitySlug: "accessibility-audit",
+        stepOrder: 8,
+        canParallel: true,
+        parallelGroup: 1,
+        inputMap: { url: "$input.url" },
+      },
+    ],
+  },
 ];

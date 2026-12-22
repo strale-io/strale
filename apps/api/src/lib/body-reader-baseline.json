@@ -47,7 +47,6 @@
     "capabilities/ip-geolocation.ts": 1,
     "capabilities/ip-risk-score.ts": 1,
     "capabilities/irish-company-data.ts": 1,
-    "capabilities/keyword-rank-check.ts": 2,
     "capabilities/keyword-suggest.ts": 1,
     "capabilities/latvian-company-data.ts": 2,
     "capabilities/lei-lookup.ts": 2,

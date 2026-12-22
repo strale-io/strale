@@ -873,10 +873,11 @@ datasets:
     note: "Corrected in PR #963. Each value's source is named in a comment next to it; a value that could not be confirmed is marked unverified there."
   - id: keyword-rank-check-bare-public-suffixes
     harm: C
-    file: apps/api/src/capabilities/keyword-rank-check.ts
+    file: apps/api/src/capabilities/lib/keyword-rank.ts
     symbol: BARE_PUBLIC_SUFFIXES
     tools:
       - keyword-rank-check
+      - keyword-rank-batch
     active: true
     holds: Public suffixes
     source: null
