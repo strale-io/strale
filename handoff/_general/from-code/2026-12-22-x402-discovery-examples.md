@@ -3,7 +3,8 @@ Intent: get CDP Bazaar to index more of the x402 inventory (branch `claude/x402-
 ## What landed
 
 - Five x402 POST tools now publish an input example, so their 402 challenge carries `extensions.bazaar` with `info.input.body`: cve-details, eth-address-validate, prompt-optimize (rows in `REVIEWED_PUBLIC_INPUT_EXAMPLES`, `apps/api/src/lib/x402-discovery-metadata.ts`), code-convert and structured-scrape (placeholder `health_check_input` replaced in `manifests/`). POST tools without an extension: 24 of 44 before, 19 after. All 19 left are deliberate exclusions (14 `processes_personal_data`, 5 compliance).
-- `@x402/core` and `@x402/extensions` 2.10.0 -> 2.35.0. The facilitator client's new 90 s default deadline is pinned to 120 s (`FACILITATOR_TIMEOUT_MS` = `SETTLE_TIMEOUT_MS`) in `getFacilitator`.
+- `@x402/core` and `@x402/extensions` 2.10.0 -> **2.34.0, exact pin** (published 2026-12-10; 2.35.0 was one day old at review). 2.34.0 already keeps `serviceName`, `iconUrl` and `tags` and has the same facilitator client as 2.35.0. The client's 90 s default deadline is set to `FACILITATOR_TIMEOUT_MS = SETTLE_TIMEOUT_MS` (120 s) in `getFacilitator`. The lockfile now holds one `@x402/core` (2.34.0, shared with `@coinbase/x402`, which only imports a type from it), and root `viem` moved 2.47.6 -> 2.58.15 inside our `^2.47.6` range because `@x402/extensions` 2.34 needs `^2.48.11`.
+- `discoveryTags` drops any tag the SDK's ResourceInfoSchema would refuse (over 32 characters, non-printable-ASCII, empty, a case duplicate; at most 5). A client echoes `resource` in its payment and we parse it with that schema, so a bad tag would make a tool unpayable. Guard: `apps/api/src/lib/x402-resource-tags.test.ts` runs every manifest and catalogue solution through the schema.
 - No migration block, no DB write.
 
 ## Solutions: finding, nothing changed
@@ -14,7 +15,8 @@ Eight solutions are blocked by exactly one component flag: email-audit and websi
 
 ## Next
 
-- After merge and deploy: unpaid `POST /x402/v2/cve-details` (and the other four) with `{}` must show `extensions.bazaar.info.input.body`; watch the facilitator's `[x402] extension responses:` log line, which 2.35 prints when CDP returns an EXTENSION-RESPONSES header.
+- **After deploy, operator step:** run `cd apps/api && npx tsx scripts/onboard.ts --backfill --manifest ../../manifests/<slug>.yaml` for code-convert, structured-scrape and prompt-optimize, so their stored dependency_health inputs match the new `health_check_input`. Until then `fixture_input_drift` reports the three.
+- After merge and deploy: unpaid `POST /x402/v2/cve-details` (and the other four) with `{}` must show `extensions.bazaar.info.input.body`; watch the facilitator's `[x402] extension responses:` log line, which 2.34 prints when CDP returns an EXTENSION-RESPONSES header.
 - 147 of 227 GET tools publish no query example (49 placeholder health inputs, 7 missing). Their challenge still carries the extension without `queryParams`; a placeholder-cleanup batch could add more.
 
-Receipt: `archive/receipts/2026-12-22-test-run-x402-discovery-examples.json`.
+Receipts: `archive/receipts/2026-12-22-test-run-x402-discovery-examples.json` (first round, on 2.35.0) and `archive/receipts/2026-12-22-test-run-x402-discovery-examples-round2.json` (review round, on 2.34.0).
