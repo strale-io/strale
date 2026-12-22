@@ -61,4 +61,16 @@ Checks:
 - Whether NAME_FORM_WORDS is the right list. "sc", "na" and "pty" were added on judgement. Each word only narrows matching, so a few genuine matches may become charged no-matches.
 - That the reset is right for every x402 caller of /v1/do. Total wall time can now exceed `timeout_seconds` by the verification time. The wallet path behaves the same.
 
+## Review round two (PR #1255, PASS WITH NITS)
+
+Commit 690d648b. Receipt: `archive/receipts/2026-12-22-test-run-cobalt-fourth-review-round-two.json`.
+
+- **S1, corrected.** co, company, pty and pbc left `NAME_FORM_WORDS`. They are usually part of the name, with the real form after them. Found again, as on main: "Goldman Sachs & Co" → GOLDMAN SACHS & CO. LLC, "Bain & Company" → BAIN & COMPANY, INC., "Acme Pty" → ACME PTY LTD, "Acme PBC" → ACME PBC INC, and five more, each a test. LP, PC, PA and PLC keep the protection; "Acme PA" against ACME PA INC replaced "Acme Co" in the S1 set. "Acme Co" with ACME CO and ACME CO LLC both in results is still found:false, through the rival rule, and so is "Bain & Company" with BAIN & COMPANY and BAIN & COMPANY, INC.
+- **N1, narrowed.** When the request names a legal form, only rows of that family or with no form are rivals. "Acme Inc" beside ACME LLC is found again, as on main. Beside ACME CORP it is not, and "Apple Inc" with APPLE INC., APPLE LLC and APPLE CORPORATION is found:false. A request with no form keeps the root-only rule. Three fixtures from earlier rounds (`foundWithSameRootAlternative`, `foundWithSameRootResult`, `variantWithSameRootResult`) now answer found:true for their own form; same-form and no-form fixtures took their place in the ambiguity tests, and the old ones are asserted found:false for "Acme Roofing", the request with no form. The earlier note above that "Acme Inc" beside ACME LLC is found:false is superseded. The manifest limitation was reworded.
+- **N2, bounded.** `X402_VERIFY_TIMEOUT_MS` (10 s) in `apps/api/src/lib/do/timeout.ts`. `verifyX402PaymentOnly` takes an optional `{ timeoutMs }` and races the facilitator (its client takes no AbortSignal). A timeout returns `{ valid: false }`, so POST /v1/do answers 402 payment_failed and nothing is run or settled. Only /v1/do passes the bound; the x402 gateway's two calls are unchanged.
+
+Fail-before: 18 cobalt tests against b71fbdf7's executor, and 3 N2 tests against b71fbdf7's gateway, timeout and route files. Pass-after: 53 files, 3928 tests, 0 failed.
+
+Not verified, in addition to the list above: the `/x402/:slug` gateway still verifies without a bound. Its 55 s cobalt budget is set after verification too, so the same unbounded-verify wall time applies there.
+
 Next: the relist PR, after this merges and the deploy is verified. The sandbox smoke test from the previous handoff is still the cheapest live check.
