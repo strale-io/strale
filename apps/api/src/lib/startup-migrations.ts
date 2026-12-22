@@ -160,6 +160,7 @@ import { runMigration0168_deactivateVendorTermsTools } from "../startup-migratio
 import { runMigration0169_publishComplianceTexts } from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 import { runMigration0170_listCobaltWhenKeyed } from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
 import { runMigration0171_repairBrokenBundles } from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
+import { runMigration0172_dpaTestSuitesRefresh } from "../startup-migrations/blocks/0172-dpa-test-suites-refresh.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -281,6 +282,7 @@ export * from "../startup-migrations/blocks/0168-deactivate-vendor-terms-tools.j
 export * from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 export * from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
 export * from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
+export * from "../startup-migrations/blocks/0172-dpa-test-suites-refresh.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -403,6 +405,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0169_publishComplianceTexts,
   runMigration0170_listCobaltWhenKeyed,
   runMigration0171_repairBrokenBundles,
+  runMigration0172_dpaTestSuitesRefresh,
 ];
 
 /**
