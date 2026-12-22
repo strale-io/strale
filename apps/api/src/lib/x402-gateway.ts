@@ -418,6 +418,11 @@ export interface X402VerifyOnlyResult {
   valid: boolean;
   /** Only present when `valid === true`. Hand to `settleX402Payment` to finalize. */
   verified?: X402VerifiedPayment;
+  /**
+   * The facilitator did not answer within the caller's `timeoutMs`. Nothing
+   * was consumed, so the same request can be sent again.
+   */
+  timedOut?: true;
   error?: string;
 }
 
@@ -550,19 +555,22 @@ export async function verifyX402PaymentOnly(
     logError("x402-verification-failed", err);
     return {
       valid: false,
+      ...(err instanceof TimeoutError ? { timedOut: true as const } : {}),
       error: err instanceof Error ? err.message : "Payment verification failed",
     };
   }
 }
 
-/** `promise`, or a rejection naming `what` once `ms` pass (no bound when `ms` is undefined). */
+class TimeoutError extends Error {}
+
+/** `promise`, or a TimeoutError naming `what` once `ms` pass (no bound when `ms` is undefined). */
 async function withTimeout<T>(promise: Promise<T>, ms: number | undefined, what: string): Promise<T> {
   if (ms === undefined) return promise;
   let timer: ReturnType<typeof setTimeout> | undefined;
   return Promise.race([
     promise,
     new Promise<never>((_, reject) => {
-      timer = setTimeout(() => reject(new Error(`${what} timed out after ${ms}ms`)), ms);
+      timer = setTimeout(() => reject(new TimeoutError(`${what} timed out after ${ms}ms`)), ms);
     }),
   ]).finally(() => clearTimeout(timer));
 }

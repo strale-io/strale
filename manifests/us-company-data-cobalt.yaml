@@ -222,12 +222,13 @@ limitations:
   - title: Exact match only, and a no-match is charged
     text: >-
       A name search returns the company only when the registry holds that exact name, case and
-      punctuation aside, or the same name with the same legal form spelled another way (Inc,
-      Incorporated, Corp or Corporation; LLC or L.L.C.; Ltd or Limited); a name sent without a legal
-      form matches one registration with any. A different legal form is a different company: Acme
-      Inc does not match ACME LLC, and Acme LLP does not match ACME LLC. `name_match` says which
-      kind of match it was. A company_id search returns the company only when the registry ID
-      matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or PLC, are part of the
+      punctuation aside (and with "and" or "&", Co or Company, a leading The, and initials with or
+      without dots and spaces read alike), or the same name with the same legal form spelled another
+      way (Inc, Incorporated, Corp or Corporation; LLC or L.L.C.; Ltd or Limited); a name sent
+      without a legal form matches one registration with any. A different legal form is a different
+      company: Acme Inc does not match ACME LLC, and Acme LLP does not match ACME LLC. `name_match`
+      says which kind of match it was. A company_id search returns the company only when the
+      registry ID matches. Words such as Holdings or Group, and PA, PC, LP or PLC, are part of the
       name, and a name that ends in PA, PC, LP, PLC or a similar word matches only a registration
       with no further legal form after it: Acme LP does not match ACME LP LLC. A name that ends in
       Co, Company, Pty or PBC still matches one with a legal form after it: Bain & Company matches

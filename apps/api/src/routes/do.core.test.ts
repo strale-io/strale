@@ -1823,7 +1823,7 @@ describe("POST /v1/do — x402-paid: payment verification does not eat the call 
       vi.mocked(isX402Configured).mockReturnValue(true);
       vi.mocked(extractPaymentHeader).mockReturnValue("signed-payment-placeholder");
       // What verifyX402PaymentOnly returns when the bound fires (x402-verify-timeout.test.ts).
-      vi.mocked(verifyX402PaymentOnly).mockResolvedValue({ valid: false, error: "facilitator verify timed out after 10000ms" });
+      vi.mocked(verifyX402PaymentOnly).mockResolvedValue({ valid: false, timedOut: true, error: "facilitator verify timed out after 10000ms" });
       const executor = vi.fn();
       mockGetExecutor.mockReturnValue(executor);
       const response = await makeApp().request("/v1/do", {
@@ -1833,7 +1833,35 @@ describe("POST /v1/do — x402-paid: payment verification does not eat the call 
       });
       expect(vi.mocked(verifyX402PaymentOnly)).toHaveBeenCalledWith("signed-payment-placeholder", 250, undefined, undefined, { timeoutMs: 10_000 });
       expect(response.status).toBe(402);
-      expect(await response.json()).toMatchObject({ error_code: "payment_failed", message: "facilitator verify timed out after 10000ms" });
+      expect(await response.json()).toMatchObject({
+        error_code: "payment_failed",
+        message: "facilitator verify timed out after 10000ms",
+        // Nothing was consumed, so the same request can be sent again (round three F5).
+        details: { retryable: true },
+      });
+      expect(executor).not.toHaveBeenCalled();
+    } finally { vi.unstubAllEnvs(); }
+  });
+
+  it("control: a facilitator decline stays retryable: false", async () => {
+    vi.stubEnv("COBALT_API_KEY", "offline-test-placeholder");
+    try {
+      resetFreeTierCache();
+      const slug = "us-company-data-cobalt";
+      mocks.outerSelectQueue.push([{ isFreeTier: false, isActive: true, priceCents: 250, name: "US company data", x402Enabled: true, marketplaceEligible: true, visible: true, lifecycleState: "active" }]);
+      mockMatchCapability.mockResolvedValue({ capability: { ...CAPABILITY_FIXTURE, slug, priceCents: 250, x402Enabled: true, marketplaceEligible: true } });
+      vi.mocked(isX402Configured).mockReturnValue(true);
+      vi.mocked(extractPaymentHeader).mockReturnValue("signed-payment-placeholder");
+      vi.mocked(verifyX402PaymentOnly).mockResolvedValue({ valid: false, error: "insufficient_funds" });
+      const executor = vi.fn();
+      mockGetExecutor.mockReturnValue(executor);
+      const response = await makeApp().request("/v1/do", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ capability_slug: slug, inputs: { company_name: "Acme Roofing LLC", state: "TX" }, max_price_cents: 1000 }),
+      });
+      expect(response.status).toBe(402);
+      expect(await response.json()).toMatchObject({ error_code: "payment_failed", message: "insufficient_funds", details: { retryable: false } });
       expect(executor).not.toHaveBeenCalled();
     } finally { vi.unstubAllEnvs(); }
   });

@@ -262,7 +262,11 @@ export function classifyCobaltResponse(httpStatus: number, body: Body | null): C
   return { kind: "unknown", detail: "a complete answer with neither results nor alternativeResults" };
 }
 
-/** Case, accents, punctuation and spacing folded; legal-form words kept. */
+/**
+ * Case, accents, punctuation and spacing folded; legal-form words kept. Used
+ * only to label a pick `exact` (the same name apart from case and
+ * punctuation); which rows match is decided on nameWords.
+ */
 function looseName(s: string): string {
   return s
     .toLowerCase()
@@ -293,7 +297,9 @@ function namesOf(r: Body): string[] {
 
 /**
  * The row that is the entity asked for, or null. An id lookup needs the same
- * sosId. A name lookup takes the row with the same name; failing that, the
+ * sosId. A name lookup takes the row with the same name, read by nameWords
+ * ("and" is "&", Co is Company, a leading The and the dots and spaces in
+ * initials aside), the same way for the request and every row; failing that, the
  * row with the same root name (one final legal-form word dropped from each
  * side) whose legal form is the one asked for, in any spelling ("Acme Inc"
  * is "ACME CORPORATION", "Acme LLC" is "ACME, L.L.C."), or any single form
@@ -325,11 +331,21 @@ function pickMatch(results: Body[], companyId: string, companyName: string, alte
     const row = results.find((r) => str(r.sosId) !== null && looseId(str(r.sosId)!) === wanted);
     return row ? { row, nameMatch: null } : { row: null, candidates: [] };
   }
-  const wanted = looseName(companyName);
+  const wanted = nameWords(companyName).join(" ");
   const rivalPool = [...results, ...alternatives];
-  const exact = results.filter((r) => titleOf(r) !== null && looseName(titleOf(r)!) === wanted);
+  // The same words (nameWords: "and" is "&", Company is Co, a leading The
+  // and dots aside). Rows that are the same text, case and punctuation
+  // aside, come first and are labelled `exact`; the others are spelling
+  // variants of the name, labelled `legal_form_variant`.
+  const literally = (r: Body) => looseName(titleOf(r)!) === looseName(companyName);
+  const exact = results
+    .filter((r) => titleOf(r) !== null && nameWords(titleOf(r)!).join(" ") === wanted)
+    .sort((a, b) => Number(literally(b)) - Number(literally(a)));
   const asked = legalFormOf(companyName);
-  if (exact.length > 0) return withoutCloseRival(oneEntity(exact, "exact"), rivalPool, asked.family);
+  if (exact.length > 0) {
+    const label: NameMatch = literally(exact[0]) ? "exact" : "legal_form_variant";
+    return withoutCloseRival(oneEntity(exact, label), rivalPool, asked.family);
+  }
   if (!asked.root) return { row: null, candidates: [] };
   // A request ending in a form word that is not dropped ("Acme LP") names
   // that form: only a row with no further form word is the same name.
@@ -425,27 +441,50 @@ const NAME_FORM_WORDS: ReadonlySet<string> = new Set([
   "lp", "pc", "pa", "plc", "lc", "l3c", "chtd", "chartered", "sc", "na",
 ]);
 
-function formWords(name: string): string[] {
-  return name
+/**
+ * The words a name is matched on, the same for the request, the picked row
+ * and every possible rival, so the three are always compared alike: case,
+ * accents and punctuation aside; dots removed (L.L.C. is LLC); a run of
+ * single letters joined (J.P., J. P. and J P are all JP); "&" read as "and";
+ * Company read as Co; and a leading The dropped ("The Procter & Gamble
+ * Company" is "Procter and Gamble Co").
+ */
+function nameWords(name: string): string[] {
+  const raw = name
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
+    .replace(/&/g, " and ")
     .replace(/\./g, "") // L.L.C. -> llc
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(" ")
     .filter(Boolean);
+  const words: string[] = [];
+  let letters = "";
+  for (const w of raw) {
+    if (w.length === 1 && /\p{L}/u.test(w)) {
+      letters += w;
+      continue;
+    }
+    if (letters) words.push(letters);
+    letters = "";
+    words.push(w === "company" ? "co" : w);
+  }
+  if (letters) words.push(letters);
+  if (words.length > 1 && words[0] === "the") words.shift();
+  return words;
 }
 
 /** Whether the name's last word is one of NAME_FORM_WORDS (a name of one word never is). */
 function endsInNameFormWord(name: string): boolean {
-  const words = formWords(name);
+  const words = nameWords(name);
   return words.length > 1 && NAME_FORM_WORDS.has(words[words.length - 1]);
 }
 
 /** The name without one final legal-form word, and that word's family (null when none). */
 function legalFormOf(name: string): { root: string; family: string | null } {
-  const words = formWords(name);
+  const words = nameWords(name);
   const family = words.length > 1 ? LEGAL_FORM_FAMILY.get(words[words.length - 1]) ?? null : null;
   if (family !== null) words.pop();
   return { root: words.join(" "), family };

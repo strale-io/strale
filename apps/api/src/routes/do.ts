@@ -465,9 +465,13 @@ doRoute.post(
           timeoutMs: X402_VERIFY_TIMEOUT_MS,
         });
         if (!verification.valid || !verification.verified) {
+          // A timeout consumed nothing: the same signed payment can be sent again.
+          const details = verification.timedOut
+            ? { retryable: true, fix: "The payment facilitator did not answer in time, and nothing was taken. Send the same request again; the same signed payment is still valid until it expires." }
+            : { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." };
           return c.json({
             error_code: "payment_failed",
-            details: { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." },
+            details,
             message: verification.error ?? "x402 payment verification failed",
           }, 402);
         }

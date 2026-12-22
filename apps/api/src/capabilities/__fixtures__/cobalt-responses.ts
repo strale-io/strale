@@ -225,6 +225,36 @@ export const COBALT = {
     http: 200, charged: "yes",
     body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME ROOFING INC", sosId: "0807777777" }], alternativeResults: [alt("ACME ROOFING CORP", "0800000005")] },
   },
+  /** Review round three F2: ACME CO LLC and ACME COMPANY LLC (asked: "Acme Co"). Company is Co, so two registrations. */
+  acmeCoAndCompanyLlc: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME CO LLC", sosId: "0802000004" }, { ...ACME_ROW, title: "ACME COMPANY LLC", sosId: "0802000022" }] },
+  },
+  /** F2: the exact ACME CO, and ACME COMPANY LLC as a rival. */
+  acmeCoAndCompanyLlcRival: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "ACME CO", sosId: "0802000020" }, { ...ACME_ROW, title: "ACME COMPANY LLC", sosId: "0802000022" }] },
+  },
+  /** Round three F4: Company is Co ("Ford Motor Co"). */
+  fordMotorCompany: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "FORD MOTOR COMPANY", sosId: "0802000023" }] },
+  },
+  /** F4: a leading The, & for "and" and Company for Co ("Procter & Gamble Co"). */
+  procterGambleCompany: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "THE PROCTER & GAMBLE COMPANY", sosId: "0802000024" }] },
+  },
+  /** F4: initials spaced out ("J.P. Morgan Inc"). */
+  jpMorganInc: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "J P MORGAN INC", sosId: "0802000025" }] },
+  },
+  /** F3/F4: the same initials spaced and run together, in one form family: a rival, so ambiguous. */
+  jpMorganIncAndCorp: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...ACME_ROW, title: "J P MORGAN INC", sosId: "0802000025" }, { ...ACME_ROW, title: "JP MORGAN CORP", sosId: "0802000026" }] },
+  },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */

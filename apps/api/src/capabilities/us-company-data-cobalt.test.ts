@@ -288,6 +288,12 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["foundWithSameFamilyAlternative", { found: false, slot: 1 }],
   ["foundWithNoFormResult", { found: false, slot: 1 }],
   ["variantWithSameFamilyAlternative", { found: false, slot: 1 }],
+  ["acmeCoAndCompanyLlc", { found: false, slot: 1 }],
+  ["acmeCoAndCompanyLlcRival", { found: false, slot: 1 }],
+  ["fordMotorCompany", { found: false, slot: 1 }],
+  ["procterGambleCompany", { found: false, slot: 1 }],
+  ["jpMorganInc", { found: false, slot: 1 }],
+  ["jpMorganIncAndCorp", { found: false, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -853,6 +859,54 @@ describe("fourth review, second round: a rival in another legal form than the on
     const r = await settle({ company_name: "Acme Roofing", state: "TX" });
     expect(r.output).toMatchObject({ found: false });
     expect(r.output!.alternatives).toEqual([PICK, other]);
+  });
+});
+
+describe("review round three: one spelling rule for the request, the pick and its rivals (F2, F3, F4)", () => {
+  it.each([
+    ["Ford Motor Co", "fordMotorCompany", "0802000023", "legal_form_variant"],
+    ["Bain and Company", "bainCompanyInc", "0802000013", "legal_form_variant"],
+    ["Procter & Gamble Co", "procterGambleCompany", "0802000024", "legal_form_variant"],
+    ["Goldman Sachs and Co", "goldmanSachsCoLlc", "0802000011", "legal_form_variant"],
+    ["The Ford Motor Company", "fordMotorCompany", "0802000023", "legal_form_variant"],
+    ["JP Morgan Inc", "jpMorganInc", "0802000025", "legal_form_variant"],
+    // The same text, case and punctuation aside (dots read as spaces): still labelled exact.
+    ["J.P. Morgan Inc", "jpMorganInc", "0802000025", "exact"],
+    ["Ford Motor Company", "fordMotorCompany", "0802000023", "exact"],
+  ] as const)('"%s" against %s is found as %s, name_match %s (not a billed miss)', async (company_name, fixture, id, nameMatch) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: true, company_id: id, name_match: nameMatch });
+  });
+
+  it.each([
+    ["Acme Co", "acmeCoAndCompanyLlc", [
+      { name: "ACME CO LLC", company_id: "0802000004", status: "In existence" },
+      { name: "ACME COMPANY LLC", company_id: "0802000022", status: "In existence" },
+    ]],
+    ["Acme Co", "acmeCoAndCompanyLlcRival", [
+      { name: "ACME CO", company_id: "0802000020", status: "In existence" },
+      { name: "ACME COMPANY LLC", company_id: "0802000022", status: "In existence" },
+    ]],
+    ["J.P. Morgan Inc", "jpMorganIncAndCorp", [
+      { name: "J P MORGAN INC", company_id: "0802000025", status: "In existence" },
+      { name: "JP MORGAN CORP", company_id: "0802000026", status: "In existence" },
+    ]],
+  ] as const)('"%s" against %s is found:false, both listed, billed (Company is Co; spaced initials are the initials)', async (company_name, fixture, listed) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name });
+    expect(r.output!.alternatives).toEqual(listed);
+    expect(billed(r)).toBe(true);
+  });
+
+  it.each([
+    ["Acme Roofing Holdings LLC", "found"],
+    ["Acme Roofing Supply", "found"],
+    ["Ford Motor", "fordMotorCompany"],
+  ] as const)('control: "%s" against %s is still found:false', async (company_name, fixture) => {
+    reply(fixture);
+    expect((await settle({ company_name, state: "TX" })).output).toMatchObject({ found: false });
   });
 });
 

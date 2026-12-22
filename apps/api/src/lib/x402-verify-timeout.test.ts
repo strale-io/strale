@@ -69,14 +69,14 @@ describe("x402 verification on POST /v1/do is bounded (N2)", () => {
     await vi.advanceTimersByTimeAsync(X402_VERIFY_TIMEOUT_MS - 1);
     expect(result).toBeUndefined();
     await vi.advanceTimersByTimeAsync(1);
-    expect(result).toEqual({ valid: false, error: "facilitator verify timed out after 10000ms" });
+    expect(result).toEqual({ valid: false, timedOut: true, error: "facilitator verify timed out after 10000ms" });
     expect(facilitator.verify).toHaveBeenCalledTimes(1);
     expect(facilitator.settle).not.toHaveBeenCalled();
 
     // A late answer changes nothing and raises no unhandled rejection.
     release({ isValid: true });
     await vi.advanceTimersByTimeAsync(0);
-    expect(result).toEqual({ valid: false, error: "facilitator verify timed out after 10000ms" });
+    expect(result).toEqual({ valid: false, timedOut: true, error: "facilitator verify timed out after 10000ms" });
   });
 
   it("an answer inside the bound is used as before, and leaves no timer behind", async () => {
