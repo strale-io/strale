@@ -79,13 +79,20 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * hold the first request, plus network and margin) is refused, unbilled, as
  * the caller's: with less, the first request could time out after Cobalt
  * billed it. Otherwise the call uses ALL of its remaining budget, up to
- * `maxBudgetMs` (90 s), not a fixed 30 s:
+ * `maxBudgetMs` (55 s), not a fixed 30 s:
  *   - POST /v1/do (sync; this tool is not routed async, which would take it
- *     off x402): the caller's timeout_seconds, default 30, maximum 60. A
- *     search that needs polls past 30 s completes only when the caller sends
- *     timeout_seconds 60; the refusal and the "still running" error say so.
- *   - x402: the gateway sets no call deadline, so 90 s, well inside the
- *     payment authorization's 300 s window (maxTimeoutSeconds).
+ *     off x402): the caller's timeout_seconds, maximum 60. When the caller
+ *     sends none, this tool's default is 60, not 30 (lib/do/timeout.ts), so
+ *     every MCP entry point, which never sends one, gets the full budget. A
+ *     caller value below 60 shortens it; under 25 is refused.
+ *   - x402: the gateway sets no call deadline, so 55 s. That stays below the
+ *     60 s at which common HTTP clients give up: the gateway settles the
+ *     payment after the executor returns even when the client has gone, so a
+ *     longer budget would widen the window in which a caller who gave up is
+ *     still charged. Well inside the payment authorization's 300 s window.
+ *     (Skipping settlement when the client has disconnected was considered
+ *     and left out: it changes the payment-claim and replay handling of every
+ *     x402 tool, not only this one.)
  *
  * Retries: every error thrown after a slot is kept says retryable: false, so
  * the rail's transient retry (lib/retry.ts) never sends a second search and
@@ -118,8 +125,8 @@ export const COBALT_STATES: ReadonlySet<string> = new Set([
 export const cobaltTiming = {
   /** Below this remaining budget the call is refused before a slot is taken. */
   minBudgetMs: 25_000,
-  /** The most a call uses; also the budget when no call deadline is set (x402). */
-  maxBudgetMs: 90_000,
+  /** The most a call uses; also the budget when no call deadline is set (x402). Below common 60 s client timeouts. */
+  maxBudgetMs: 55_000,
   /** Cobalt answers Incomplete after about 20 s; never wait longer than this. */
   firstRequestMaxMs: 30_000,
   /** Cobalt's guidance: poll 15-30 s apart. The last poll may come sooner, to fit the budget. */
@@ -249,6 +256,17 @@ function looseId(s: string): string {
   return s.toUpperCase().replace(/[^A-Z0-9]/g, "").replace(/^0+(?=.)/, "");
 }
 
+/**
+ * The registered name a result row is matched on: `title`, the state's
+ * record name. searchResultTitle and businessName are display text (the
+ * portal's search-list line, a filing's label) and are shown in
+ * `alternatives`, never used to decide that a row is the company asked for.
+ */
+function titleOf(r: Body): string | null {
+  return str(r.title);
+}
+
+/** Every name a row carries, title first: for display only. */
 function namesOf(r: Body): string[] {
   return [str(r.title), str(r.searchResultTitle), str(r.businessName)].filter((n): n is string => n !== null);
 }
@@ -256,9 +274,9 @@ function namesOf(r: Body): string[] {
 /**
  * The row that is the entity asked for, or null. An id lookup needs the same
  * sosId. A name lookup takes the row with the same name; failing that, the one
- * row whose name matches once legal-form words are dropped. Never the vendor's
- * first row on its own: that is how a different company would be sold as
- * the one asked for.
+ * row whose name matches once one final legal-form word is dropped from each
+ * side. Never the vendor's first row on its own: that is how a different
+ * company would be sold as the one asked for.
  */
 function pickMatch(results: Body[], companyId: string, companyName: string): Match {
   if (companyId) {
@@ -267,11 +285,11 @@ function pickMatch(results: Body[], companyId: string, companyName: string): Mat
     return row ? { row } : { row: null, candidates: [] };
   }
   const wanted = looseName(companyName);
-  const exact = results.filter((r) => namesOf(r).some((n) => looseName(n) === wanted));
+  const exact = results.filter((r) => titleOf(r) !== null && looseName(titleOf(r)!) === wanted);
   if (exact.length > 0) return oneEntity(exact);
   const formWanted = withoutLegalForm(companyName);
   if (!formWanted) return { row: null, candidates: [] };
-  const close = results.filter((r) => namesOf(r).some((n) => withoutLegalForm(n) === formWanted));
+  const close = results.filter((r) => titleOf(r) !== null && withoutLegalForm(titleOf(r)!) === formWanted);
   return close.length > 0 ? oneEntity(close) : { row: null, candidates: [] };
 }
 
@@ -290,15 +308,20 @@ function oneEntity(rows: Body[]): Match {
 type Match = { row: Body } | { row: null; candidates: Body[] };
 
 /**
- * Legal-form words only (LLC, Inc, Corp, Ltd, LP, LLP, PLLC, PC and their
- * spellings), dropped from the end of a name. Deliberately not the wider
- * suffix list of lib/company-name-match.ts, which also drops "holdings",
- * "group", "company", "co" and "the": "Acme Roofing Holdings LLC" is not
- * "Acme Roofing LLC", and "The Acme Group Company" is not "Acme Inc".
+ * Legal-form words that may be dropped from the end of a name, at most ONE
+ * per name. Deliberately not the wider suffix list of
+ * lib/company-name-match.ts, which also drops "holdings", "group",
+ * "company", "co" and "the": "Acme Roofing Holdings LLC" is not "Acme
+ * Roofing LLC", and "The Acme Group Company" is not "Acme Inc".
+ *
+ * PA, PC, LP and PLC are never dropped: they are also ordinary name words
+ * (a state, a computer, a record), so "Acme PC" is not "Acme LLC". They
+ * still match their dotted spelling ("Acme, L.P." is "Acme LP"), because
+ * dots are removed before comparing. Dropping only one word keeps "Acme PA
+ * Inc" from becoming "Acme Inc" and "Acme LP LLC" from becoming "Acme LLC".
  */
-const LEGAL_FORMS = new Set([
-  "llc", "inc", "incorporated", "corp", "corporation", "ltd", "limited",
-  "lp", "llp", "lllp", "pllc", "pc", "pa", "plc",
+const DROPPABLE_LEGAL_FORMS = new Set([
+  "llc", "inc", "incorporated", "corp", "corporation", "ltd", "limited", "llp", "lllp", "pllc",
 ]);
 
 function withoutLegalForm(name: string): string {
@@ -311,7 +334,7 @@ function withoutLegalForm(name: string): string {
     .trim()
     .split(" ")
     .filter(Boolean);
-  while (words.length > 1 && LEGAL_FORMS.has(words[words.length - 1])) words.pop();
+  if (words.length > 1 && DROPPABLE_LEGAL_FORMS.has(words[words.length - 1])) words.pop();
   return words.join(" ");
 }
 
@@ -378,6 +401,15 @@ function causeCode(err: unknown): string | null {
 
 /** Connection failures that prove the request never reached Cobalt. */
 const NEVER_SENT = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN"]);
+
+/**
+ * fetch refused to build the request (a bad header value or URL): a TypeError
+ * with no network cause. undici puts every network failure ("fetch failed")
+ * on `cause`, so a causeless TypeError means nothing was sent.
+ */
+function requestNotBuilt(err: unknown): boolean {
+  return err instanceof TypeError && (err as { cause?: unknown }).cause === undefined;
+}
 
 registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
   // Trimmed: a pasted value with a trailing newline would otherwise make fetch
@@ -448,7 +480,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
       `'timeout_seconds' must be at least ${seconds} for this lookup: a state's registry can take 20 seconds to answer.`,
       {
         field: "timeout_seconds",
-        fix: "Send 'timeout_seconds': 60 (or leave it out for the 30-second default); nothing was charged.",
+        fix: "Send 'timeout_seconds': 60, or leave it out (this tool's default is 60 seconds); nothing was charged.",
         retryable: false,
       },
     );
@@ -477,6 +509,12 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
       res = await fetch(url, { headers, signal: AbortSignal.timeout(timeoutMs) });
     } catch (err) {
       const cc = causeCode(err);
+      if (!polled && requestNotBuilt(err)) {
+        // Nothing left this process: give the slot back. Not retryable, as
+        // the same request would be refused the same way.
+        await slot.release();
+        throw new UpstreamUnavailableError(UPSTREAM, "the request to the lookup service could not be built, so nothing was sent. You were not charged.", { code: "request_not_built", retryable: false, cause: err });
+      }
       if (!polled && cc !== null && NEVER_SENT.has(cc)) {
         // Nothing reached Cobalt: give the slot back; the rail may retry.
         await slot.release();
@@ -519,7 +557,7 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     if (!retryId || polls >= cobaltTiming.maxPolls || left < cobaltTiming.minPollMs) {
       return fail(
         false,
-        "the state's registry is slow and the lookup was still running when this call's time ran out. You were not charged; try again later, with timeout_seconds 60 on POST /v1/do.",
+        "the state's registry is slow and the lookup was still running when this call's time ran out. You were not charged; try again later (on POST /v1/do, leave timeout_seconds out or send 60).",
         "incomplete",
       );
     }

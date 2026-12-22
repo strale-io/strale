@@ -104,6 +104,21 @@ export const COBALT = {
   sameNameOneEntity: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [ACME_ROW, { ...ACME_ROW, sosId: "801234567" }], verificationId } },
   /** "Acme Roofing L.L.C." for "Acme Roofing LLC": the same legal form spelt differently. */
   dottedLegalForm: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "Acme Roofing L.L.C." }], verificationId } },
+  /** Second review: the only row is "ACME LLC" (asked: "Acme PC", or "Acme LP LLC"). */
+  acmeLlcOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME LLC", sosId: "0805555555" }], verificationId } },
+  /** Second review: the only row is "ACME INC" (asked: "Acme PA Inc"). */
+  acmeIncOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME INC", sosId: "0804444444" }], verificationId } },
+  /** "ACME ROOFING, L.P.": LP is compared, never dropped, so it matches "Acme Roofing LP" only. */
+  limitedPartnershipDotted: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "ACME ROOFING, L.P.", sosId: "0803333333" }], verificationId } },
+  /**
+   * Second review nit: the row's registered name (title) is a different
+   * company; only its display fields carry the name asked for. Matched on
+   * title alone, so not found.
+   */
+  displayNameOnly: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, verificationId, results: [{ ...OTHER_ROW, searchResultTitle: "ACME ROOFING LLC", businessName: "ACME ROOFING LLC" }] },
+  },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */

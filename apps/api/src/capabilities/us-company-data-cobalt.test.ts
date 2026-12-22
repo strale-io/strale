@@ -252,6 +252,10 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["sameNameTwoEntities", { found: false, slot: 1 }],
   ["sameNameOneEntity", { found: true, slot: 1 }],
   ["dottedLegalForm", { found: true, slot: 1 }],
+  ["acmeLlcOnly", { found: false, slot: 1 }],
+  ["acmeIncOnly", { found: false, slot: 1 }],
+  ["limitedPartnershipDotted", { found: false, slot: 1 }],
+  ["displayNameOnly", { found: false, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -384,7 +388,7 @@ describe("review 2026-12-22: time budget (finding 3)", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("uses the caller's whole budget, not 30 s, and 90 s when no deadline is set (x402)", async () => {
+  it("uses the caller's whole budget, not 30 s, up to the cap", async () => {
     const mod = await import("./us-company-data-cobalt.js");
     Object.assign(timing, { maxBudgetMs: 90_000, defaultBudgetMs: 90_000 });
     const budget = (mod as Record<string, unknown>).cobaltBudgetMs as (() => number) | undefined;
@@ -554,5 +558,62 @@ describe("us-company-data-cobalt key gate", () => {
     expect(hasMissingRequiredCredential("us-company-data-cobalt")).toBe(true);
     vi.stubEnv("COBALT_API_KEY", "test-key-not-real");
     expect(hasMissingRequiredCredential("us-company-data-cobalt")).toBe(false);
+  });
+});
+
+describe("second review 2026-12-22: PA, PC, LP and PLC are name words (finding A)", () => {
+  it.each([
+    ["Acme PC", "TX", "acmeLlcOnly", { name: "ACME LLC", company_id: "0805555555", status: "In existence" }],
+    ["Acme PA Inc", "PA", "acmeIncOnly", { name: "ACME INC", company_id: "0804444444", status: "In existence" }],
+    ["Acme LP LLC", "TX", "acmeLlcOnly", { name: "ACME LLC", company_id: "0805555555", status: "In existence" }],
+  ] as const)('"%s" (%s) is not sold as found', async (company_name, st, fixture, alternative) => {
+    reply(fixture);
+    const r = await settle({ company_name, state: st });
+    expect(r.output).toMatchObject({ found: false, company_name, state: st });
+    expect(r.output!.alternatives).toEqual([alternative]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+  it("controls: another legal form, a dotted form and a dotted LP still match", async () => {
+    for (const [name, fixture, id] of [
+      ["Acme Roofing Inc", "found", "0801234567"],
+      ["Acme Roofing LLC", "dottedLegalForm", "0801234567"],
+      ["acme roofing, l.l.c.", "found", "0801234567"],
+      ["Acme Roofing LP", "limitedPartnershipDotted", "0803333333"],
+    ] as const) {
+      reply(fixture);
+      expect((await settle({ company_name: name, state: "TX" })).output, name).toMatchObject({ found: true, company_id: id });
+    }
+  });
+});
+
+describe("second review 2026-12-22: nits", () => {
+  it("matches on the registered name (title) only; display names are shown, not matched", async () => {
+    reply("displayNameOnly");
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([{ name: "ACME ROOFING SUPPLY CO", company_id: "0809999999", status: "In existence" }]);
+  });
+  it("a request fetch refuses to build (a causeless TypeError) gives the slot back, unbilled, not retried", async () => {
+    fetchMock.mockImplementation(async () => {
+      throw new TypeError("Headers.append: \"bad\\n\" is an invalid header value.");
+    });
+    const r = await settle();
+    expect(String((r.error as Error)?.message)).toMatch(/could not be built, so nothing was sent/);
+    expect(outcomeFromError(r.error)).toMatchObject({ billable: false, fault: "provider" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(used()).toBe(0);
+  });
+});
+
+describe("second review 2026-12-22: the x402 budget stays under common 60 s client timeouts (finding C)", () => {
+  it("the shipped cap is 55 s, with no call deadline (x402) and under /v1/do's 60 s", async () => {
+    const mod = await import("./us-company-data-cobalt.js");
+    const budget = (mod as Record<string, unknown>).cobaltBudgetMs as () => number;
+    Object.assign(timing, timingDefaults);
+    expect(timing.maxBudgetMs).toBe(55_000);
+    expect(budget()).toBe(55_000);
+    expect(await withCallCost(async () => { setCostDeadline(60_000); return budget(); }, 1.08)).toBe(55_000);
+    expect(timing.minBudgetMs).toBeLessThan(timing.maxBudgetMs);
   });
 });

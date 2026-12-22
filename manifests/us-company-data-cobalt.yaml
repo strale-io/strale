@@ -208,8 +208,9 @@ limitations:
   - title: Exact match only, and a no-match is charged
     text: >-
       A name search returns the company only when the registry holds that exact name (case,
-      punctuation and legal-form words such as LLC or Inc aside); a company_id search only when the
-      registry ID matches. Words such as Holdings, Group, Company or The are part of the name. When
+      punctuation and one final legal-form word such as LLC or Inc aside); a company_id search only
+      when the registry ID matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or
+      PLC, are part of the name. When
       no row matches, or two registrations share the name, the answer is found false with up to five
       candidates in `alternatives`, never one of them as the company. That answer is a completed
       live search and is charged; resend a candidate's company_id to look it up. Names need at least
@@ -243,8 +244,9 @@ limitations:
       Each lookup reads the state's Secretary of State portal live through an upstream provider, so a
       slow or unavailable state portal makes the call fail (not charged) rather than answer from a
       cache: a slow state is waited for within the call's timeout, and when the provider can only
-      offer stored records the call fails. A state can take 20 seconds or more, so on POST /v1/do
-      send timeout_seconds 60; a call with less than 25 seconds to run is refused before the
+      offer stored records the call fails. A state can take 20 seconds or more, so a lookup waits
+      up to 55 seconds: on POST /v1/do this tool's default timeout_seconds is 60, and a smaller
+      value shortens the wait; a call with less than 25 seconds to run is refused before the
       lookup (not charged). Records are as current as the state portal at the time of the call.
     category: availability
     severity: info

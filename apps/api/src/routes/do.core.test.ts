@@ -1698,3 +1698,49 @@ describe("POST /v1/do — a declared `task` input (Google round-2 report 01)", (
     expect(executor).not.toHaveBeenCalled();
   });
 });
+
+// Review 2026-12-22 (finding B): every MCP entry point posts /v1/do without
+// timeout_seconds, so a tool that needs longer than 30 s gets its own default.
+describe("POST /v1/do — per-tool default timeout_seconds", () => {
+  async function budgetFor(slug: string, extra: Record<string, unknown>): Promise<number | undefined> {
+    vi.useFakeTimers();
+    vi.stubEnv("COBALT_API_KEY", "offline-test-placeholder");
+    try {
+      const { withCallCost, currentCallCost } = await import("../lib/call-cost.js");
+      const user = buildUserRow();
+      mocks.txRef.current = buildMockTx({ walletRow: { id: randomUUID(), userId: user.id, balanceCents: 10000 }, transactionId: randomUUID() });
+      mockMatchCapability.mockResolvedValue({ capability: { ...CAPABILITY_FIXTURE, slug } });
+      let budget: number | undefined;
+      mockGetExecutor.mockReturnValue(async () => {
+        const deadline = currentCallCost()?.deadline;
+        budget = deadline === undefined ? undefined : deadline - Date.now();
+        return { output: { ok: true }, provenance: { source: "test", fetched_at: new Date().toISOString() } };
+      });
+      mocks.outerSelectQueue.push([user]);
+      const response = await withCallCost(() => makeApp().request("/v1/do", {
+        method: "POST", headers: authHeaders(),
+        body: JSON.stringify({ inputs: { value: "hello" }, max_price_cents: 1000, ...extra }),
+      }), 1);
+      expect(response.status).toBe(200);
+      return budget;
+    } finally { vi.unstubAllEnvs(); vi.useRealTimers(); }
+  }
+
+  it("gives us-company-data-cobalt 60 s when the caller sends no timeout_seconds", async () => {
+    expect(await budgetFor("us-company-data-cobalt", { capability_slug: "us-company-data-cobalt" })).toBe(60_000);
+  });
+
+  it("applies the tool's default to a task-routed call once the capability is known", async () => {
+    expect(await budgetFor("us-company-data-cobalt", { task: "look up a US company" })).toBe(60_000);
+  });
+
+  it("keeps the 30 s default for every other tool", async () => {
+    expect(await budgetFor("test-capability", { capability_slug: "test-capability" })).toBe(30_000);
+  });
+
+  it("lets an explicit timeout_seconds win, clamped as before", async () => {
+    expect(await budgetFor("us-company-data-cobalt", { capability_slug: "us-company-data-cobalt", timeout_seconds: 20 })).toBe(20_000);
+    expect(await budgetFor("us-company-data-cobalt", { capability_slug: "us-company-data-cobalt", timeout_seconds: 300 })).toBe(60_000);
+    expect(await budgetFor("test-capability", { capability_slug: "test-capability", timeout_seconds: 45 })).toBe(45_000);
+  });
+});
