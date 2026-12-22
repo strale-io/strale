@@ -21,16 +21,15 @@ Branch: `claude/cobalt-response-validation`, cut from origin/main at 39dbb823. P
   - These documented fields are now read: `filingDate`/`normalizedFilingDate`, `physicalAddress*` (falling back to `mailingAddress*`), `agentName`, `url`, `normalizedStatus`, `inactiveDate`, `lastVerifiedAt`, `documents` and `officers`. `verificationId` goes into provenance.
   - An Incomplete search is polled with its retryId while the call's time budget lasts. Polls are 15 s apart, per Cobalt's guidance; the last poll comes sooner if that is what fits the budget. Polling never sends a second search and never takes a second slot.
   - Time budget (review finding 3):
-    - The call uses all of its remaining budget, up to 90 s, instead of a fixed 30 s.
+    - The call uses all of its remaining budget, up to 55 s (90 s before the second review), instead of a fixed 30 s.
     - Before a slot is taken, it refuses, unbilled and as the caller's fault, when less than 25 s remain. Cobalt holds a search open for about 20 s before answering Incomplete; 25 s is that plus network and margin. With less, the first request could time out after Cobalt billed it.
     - The outer limits as found:
       - POST /v1/do sync runs the executor outside the wallet transaction under `executeWithHardTimeout(timeout_seconds)`. The default is 30 s and the maximum 60; `routes/do.ts` sets the cost deadline.
       - The 15 s `idle_in_transaction` wall in `execution-routing.ts` only covers the reservation transaction now.
       - The async path inherits the request's cost deadline and has a 300 s hard timeout.
-      - x402 sets no call deadline; its payment authorization window is 300 s (maxTimeoutSeconds). So x402 gets 90 s here.
+      - x402 sets no call deadline; its payment authorization window is 300 s (maxTimeoutSeconds). So x402 gets 55 s here (see the second review fixes).
     - The tool stays sync. Routing it async (avg_latency_ms over 10 s) would take it off x402 (`capability-promotion.ts` `runsAsync`), and x402 has no async path. The manifest's avg_latency_ms of 3000 is only a create-time seed (`capability-field-authority.ts`); the routing value is the DB's, so I did not change it.
-    - Result: on x402, a normal 20–60 s search completes and bills. On /v1/do it completes when the caller sends timeout_seconds 60. With the 30 s default, a search that answers within about 20 s completes, but one that needs polls past 30 s throws unbilled with the slot kept. The error text and the manifest tell callers to send 60.
-    - Raising /v1/do's default per capability would change the public API contract in `openapi.ts`. I left that for a decision.
+    - Result (after the second review): a search that finishes within about 55 s completes and bills on every rail. On /v1/do this tool's default `timeout_seconds` is 60, so MCP callers, which send none, get the full budget.
   - After a request that may have reached Cobalt, every throw is `retryable: false`, so `lib/retry.ts` cannot spend a second slot on one call.
 - `apps/api/src/capabilities/__fixtures__/cobalt-responses.ts` (new) holds one offline fixture for each documented shape, plus the sandbox's HTTP-200 variants.
 - `apps/api/src/capabilities/us-company-data-cobalt.test.ts` has a table test that checks, for every fixture:
@@ -103,6 +102,30 @@ The independent review of dfb03e72 failed on:
 
 All are fixed above. Fail-before (against dfb03e72) and pass-after evidence for findings 1–3 is in `archive/receipts/2026-12-22-test-run-cobalt-review-fixes.json`. The first receipt is left as written (receipts are write-once); its `produced_by.commit` is the base sha 39dbb823 rather than the fix commit.
 
+## Second review fixes (third commit on this branch)
+
+The second independent review, of 683976c2, failed on B0 and asked for A, B and C. Evidence for all four, fail-before against d4fa2a93 (683976c2 rebased) and pass-after: `archive/receipts/2026-12-22-test-run-cobalt-second-review.json`.
+
+- **B0, rebase.** The branch is rebased (not merged) onto main at c07c509c, which includes #1250 and the pause #1251. The pause's "Currently unavailable." description and its DEACTIVATED entry come from main and are untouched. #1250 also removed two body-reader entries, so the ratchet total is 210; the upstream-catch baseline needed no change, and its guard passes.
+- **A, legal-form words.** At most ONE final legal-form word is dropped from each name (LLC, Inc, Incorporated, Corp, Corporation, Ltd, Limited, LLP, LLLP, PLLC). PA, PC, LP and PLC are never dropped, because they are also ordinary name words. They still match their dotted spellings, since dots are removed first.
+  - Not found now: "Acme PC" against "ACME LLC", "Acme PA Inc" (state PA) against "ACME INC", "Acme LP LLC" against "ACME LLC", and "Acme Roofing LLC" against "ACME ROOFING, L.P.".
+  - Still found: "Acme Roofing Inc" against "ACME ROOFING LLC", "L.L.C." spellings, and "Acme Roofing LP" against "ACME ROOFING, L.P.".
+  - Nit taken: rows are matched on `title` only; `searchResultTitle` and `businessName` are display text for `alternatives`.
+- **B, MCP callers get 60 s.** `packages/mcp-server/src/tools.ts` posts /v1/do without `timeout_seconds`, and so does every MCP entry point: hosted `/mcp` and the connector run the same package's tools, which POST to `/v1/do` over HTTP. The fix is server-side, with no package publish.
+  - The new `apps/api/src/lib/do/timeout.ts` gives a tool its own default when the caller sends none: us-company-data-cobalt gets 60, every other tool keeps 30, and the result is clamped to 5–60.
+  - `routes/do.ts` applies it from `capability_slug` at parse time, and again once a task-routed call has resolved its capability.
+  - An explicit value always wins.
+  - The `openapi.ts` description and `docs/api-quickstart.md` now say the default is 30 unless a tool needs longer. That narrows the docs rather than making a new claim.
+  - Not changed: `POST /v1/do/batch` keeps its 30 s per-item default. A Cobalt item there gets 30 s; the 25 s floor still keeps it from losing a slot to a too-short first request.
+  - Tests in `apps/api/src/routes/do.core.test.ts`:
+    - "per-tool default": 60 for Cobalt by slug and when task-routed;
+    - 30 for other tools;
+    - explicit 20, 300 (clamped to 60) and 45 respected.
+- **C, x402 budget.** The Cobalt budget is capped at 55 s, below the 60 s at which common clients give up. The x402 gateway settles after the executor returns even when the client has left, so a 90 s budget widened that window.
+  - Skipping settlement when `c.req.raw.signal.aborted` was NOT done. It changes the payment-claim and replay handling (`beginX402Execution`, `releaseClaim` and the payment-hash replay) for every x402 tool. Whether the Node adapter aborts that signal on disconnect is also unverified. It needs its own change with route tests.
+- **Nit, fetch that never left.** On the first request, a TypeError with no `cause` releases the slot and is not retryable. undici puts every network failure on `cause`, so a TypeError without one is fetch refusing to build the request, as with a bad header value.
+- The error text and the manifest limitation no longer tell callers to send 60. They say this tool waits up to 55 s, that its default is 60, and that a smaller value shortens the wait.
+
 ## Not verified
 
 - What production Cobalt actually sends. The help pages say HTTP 200 with the code in the body for Incomplete and Retry Id invalid; I could not re-find that sentence in my saved copies of the docs and took it from the review's citation. Real HTTP codes are handled too. No production answer was observed.
@@ -111,5 +134,6 @@ All are fixed above. Fail-before (against dfb03e72) and pass-after evidence for 
 - A caller with a very short `timeout_seconds` gets a short first request. A timeout there keeps the slot, unbilled to the caller.
 - The first request now waits up to 30 s, within the budget; Cobalt sends its 202 after about 20 s. Neither was measured in production.
 - Whether 25 s is the right floor. It comes from Cobalt's documented ~20 s, not from measured latencies.
-- A real /v1/do or x402 run end to end. The budget behaviour is tested at the executor with a scoped deadline and a fake clock; the route and x402 limits were read from code, not exercised.
+- A real /v1/do or x402 run end to end. The per-tool default is tested through the real `/v1/do` route with mocked matching and executor (`do.core.test.ts`). The executor's budget is tested with a scoped deadline and a fake clock. The x402 limits were read from code, not exercised.
+- Whether 55 s actually beats the timeouts of the agents that call x402. 60 s is a common default, not a measured one, and settlement adds a few seconds after the executor returns.
 - Relisting is still open. Reinstate only after this PR is reviewed and merged and the deploy is verified. A sandbox smoke test with `test=complete|incomplete|failed|retryIdInvalid|badRequest`, which Cobalt does not bill, is the cheapest live check before the first paid call.
