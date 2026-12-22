@@ -6,6 +6,7 @@ import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { SOLUTIONS, DELISTED_SOLUTIONS } from "../db/solution-catalogue.js";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { runMigration0171_repairBrokenBundles } from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
+import { runMigration0170_listCobaltWhenKeyed } from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
 import {
   BUNDLE_REPAIRS_0171,
   DELISTED_BUNDLES_0171,
@@ -30,8 +31,10 @@ async function capture() {
 }
 
 describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
-  it("is registered last, with run policy once", () => {
-    expect(BLOCKS[BLOCKS.length - 1]).toBe(runMigration0171_repairBrokenBundles);
+  it("is registered right after block 0170, with run policy once", () => {
+    const at = BLOCKS.indexOf(runMigration0171_repairBrokenBundles);
+    expect(at).toBeGreaterThan(0);
+    expect(BLOCKS[at - 1]).toBe(runMigration0170_listCobaltWhenKeyed);
     expect(BLOCK_RUN_POLICY.runMigration0171_repairBrokenBundles?.policy).toBe("once");
   });
 
