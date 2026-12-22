@@ -44,3 +44,7 @@ the design doc.
 - Closure text narrowed in `lib/account-closure.ts`.
 - New cap test covers the in-flight reserved amount.
 - Receipts: pass `archive/receipts/2026-12-22-test-run-paid-monitors-review-fixes.json`; fail-before against the previous source `...-review-fixes-fail-before.json`, against the previous alert logic with the new signature `...-review-fixes-fail-before-alerts.json`, and the `SUM(billed_cents)` mutation `...-review-fixes-fail-before-cap.json`.
+
+## Ratchet fix (2026-12-22, fourth push)
+
+- `lib/monitors/dispatch.ts` reads the in-process /v1/do answer with `readJsonWithLimit` (4 MiB, `MAX_FETCHED_API_RESPONSE_BYTES`) through `readDispatchBody`, so the body-reader and shared-layer ratchets are unchanged. An unreadable answer throws, so the run is settled from the ledger rather than recorded as unbilled. `alerts.ts` only cancels the webhook response body and never reads it. Receipt: `archive/receipts/2026-12-22-test-run-paid-monitors-ratchet-fixes.json`.

@@ -384,6 +384,15 @@ describeMaybe("paid monitors — real wallet path", () => {
     await expect(app.request("http://localhost/v1/do", { method: "POST", body: "{}" })).rejects.toThrow("failed after capture");
   });
 
+  it("reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled", async () => {
+    const { readDispatchBody } = await import("./dispatch.js");
+    const { MAX_FETCHED_API_RESPONSE_BYTES } = await import("../resource-limits.js");
+    expect(await readDispatchBody(new Response(JSON.stringify({ result: { status: "completed" } })))).toEqual({ result: { status: "completed" } });
+    const huge = JSON.stringify({ pad: "x".repeat(MAX_FETCHED_API_RESPONSE_BYTES + 1) });
+    await expect(readDispatchBody(new Response(huge, { status: 200 }))).rejects.toThrow(/unreadable \/v1\/do answer \(HTTP 200\)/);
+    await expect(readDispatchBody(new Response("not json", { status: 200 }))).rejects.toThrow(/unreadable/);
+  });
+
   describe("alert delivery", () => {
     async function pendingAlert(monitorId: string, userId: string, ageDays: number) {
       const [r] = await db

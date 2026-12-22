@@ -25,6 +25,7 @@ import type { AppEnv, User } from "../../types.js";
 import { log } from "../log.js";
 import { withCallCost } from "../call-cost.js";
 import { EUR_USD_RATE } from "../currency.js";
+import { MAX_FETCHED_API_RESPONSE_BYTES, readJsonWithLimit } from "../resource-limits.js";
 
 export interface DispatchRequest {
   userId: string;
@@ -112,8 +113,23 @@ export async function dispatchToolCall(user: User, req: DispatchRequest): Promis
     },
     LOOPBACK_ENV,
   );
-  const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
-  return { httpStatus: res.status, body };
+  return { httpStatus: res.status, body: await readDispatchBody(res) };
+}
+
+/**
+ * Read the in-process /v1/do answer, bounded like every other response read.
+ *
+ * An answer that cannot be read (over the cap, or not JSON) throws rather than
+ * reading as null: a 200 with no body would otherwise be recorded as a failed,
+ * unbilled run while the ledger may say charged. Thrown, the runner leaves the
+ * run `dispatching` and recovery settles it from the ledger.
+ */
+export async function readDispatchBody(res: Response): Promise<Record<string, unknown> | null> {
+  try {
+    return await readJsonWithLimit<Record<string, unknown> | null>(res, MAX_FETCHED_API_RESPONSE_BYTES, "response", "a /v1/do answer that is");
+  } catch (err) {
+    throw new Error(`monitor dispatch: unreadable /v1/do answer (HTTP ${res.status})`, { cause: err });
+  }
 }
 
 /**
