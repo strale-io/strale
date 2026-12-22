@@ -68,3 +68,13 @@ The round-2 guard replaced `Array.prototype.toString` and the typed-array `toStr
 - **Dependency:** `yaml` `^2.8.1` added to `apps/api`; the lockfile only loses its `dev` mark on 2.9.0. The Dockerfile's `deps` stage runs `npm ci --omit=dev` with `apps/api/package.json`, so it ships. That same install, run on copies of the manifests and lockfile with `--ignore-scripts`, succeeds and installs yaml 2.9.0. The Docker image itself was not built here. `js-yaml` stays; other code uses it.
 - **Timings** (hostile inputs through the executor): the slowest is about 0.5 s (aliases at the limit); the others are at or under about 0.3 s.
 - **Tests:** new `workflow-security-audit.yaml-parser.test.ts`, including a check that neither prototype is assigned during or after a call. Against ceb6646a, 9 of its cases fail (`archive/receipts/2026-12-22-test-run-wsa-yaml-parser-fail-before.json`). The golden, merge-bomb, hostile and alias-bomb tests pass unchanged. Pass-after, with diff-review, startup-migration and manifest suites: `archive/receipts/2026-12-22-test-run-wsa-yaml-parser.json`. `tsc --noEmit` on `apps/api` is clean.
+
+## Review round 3 (FAIL on d2a1eb87), fixed
+
+All in `workflow-security-audit`, which is already live on the wallet rail.
+
+- **Event loop (high):** `yaml`'s scalar folding (`foldLines`) is quadratic in a whitespace run; 62,000 spaces took 10 to 13 s. Runs of more than 1,000 spaces or tabs are now refused before parsing. At the bound, the worst inputs measured take 0.4 to 0.9 s on the build machine. No other quadratic path turned up in the block-scalar resolver, lexer or parser across the adversarial shapes now in the tests.
+- **Lone CR (high):** a comment swallowed the next line, so a trigger could vanish and the result read "low". CRLF and CR are normalised to LF after the byte cap. U+2028, U+2029 and U+0085 are unchanged: js-yaml 4.3.2 did not treat them as line breaks either.
+- **Refusals counted (medium):** every refusal is now a `CapabilityRefusalError` whose message opens `'workflow' …`. A parser message that quotes a word the string classifier would read as our failure is replaced by a generic one.
+- **Nits:** C0 control characters are refused; a stack overflow is reported as the depth limit; the manifest says non-standard indentation may be refused.
+- Tests: `workflow-security-audit.input-limits.test.ts`. Against d2a1eb87, 34 of 55 fail (`archive/receipts/2026-12-22-test-run-wsa-input-limits-fail-before.json`). Pass-after, 15 files and 470 tests: `archive/receipts/2026-12-22-test-run-wsa-input-limits-pass-after.json`.
