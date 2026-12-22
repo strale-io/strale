@@ -342,8 +342,8 @@
   cost_class: metered
   required_in: []
   set_in:
-    - none
-  cost_note: "Required by us-company-data-cobalt only (no fallback); the rest of production runs without it. USD 2.00 a lookup, pay as you go, month to month (Cobalt's email of 2026-04-21). Petter approved activation on 2026-12-21 (DEC-20261221-C): sold at EUR 2.50, Strale's Cobalt spend capped at 25 lookups (USD 50) per UTC month in apps/api/src/lib/vendor-monthly-cap.ts. Not set in Railway yet; Petter sets it. Without it, us-company-data-cobalt answers capability_unavailable before any execution or settlement and block 0170 keeps it unlisted. Never log it."
+    - railway
+  cost_note: "Required by us-company-data-cobalt only (no fallback); the rest of production runs without it. USD 2.00 a lookup, pay as you go, month to month (Cobalt's email of 2026-04-21). Petter approved activation on 2026-12-21 (DEC-20261221-C): sold at EUR 2.50, Strale's Cobalt spend capped at 25 lookups (USD 50) per UTC month in apps/api/src/lib/vendor-monthly-cap.ts. Set in Railway by Petter on 2026-12-22. Without it, us-company-data-cobalt answers capability_unavailable before any execution or settlement and block 0170 keeps it unlisted. Never log it."
 - name: CODEX_CWD
   purpose: Working-directory hint from the Codex CLI's own turn-complete payload — not a Strale-owned variable; read by codex-notify.mjs to locate the repo when Codex doesn't pass one explicitly.
   provider: Codex CLI (OpenAI)
@@ -632,8 +632,8 @@
   cost_class: free
   required_in: []
   set_in:
-    - none
-  cost_note: "Free plan first (pricing page, read 2026-12-21: 3,000 credits a day, up to 5 requests a second, commercial use allowed with Geoapify and data-source attribution); a paid plan is a later spend decision. Petter sets it in Railway once Geoapify confirms per-call resale (DQ-49); required in production from then on."
+    - railway
+  cost_note: "Free plan first (pricing page, read 2026-12-21: 3,000 credits a day, up to 5 requests a second, commercial use allowed with Geoapify and data-source attribution); a paid plan is a later spend decision. Geoapify confirmed per-call resale in writing on 2026-12-22 and Petter set the key in Railway the same day (DQ-49); required in production from then on."
   docs: docs/company/DECISION-QUEUE.md
 - name: FS_TRACE_DIR
   purpose: Directory where scripts/ci/fs-trace-preload.mjs writes one ndjson trace per node process. Set only by scripts/ci/run-without-docs-reads.mjs for the child it runs; never set by hand.

@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "fa13371661e99d59026a647e0e88d946b070977ff8812fd6dcb682e62480f591",
+      "sha256": "31763b3943cb26dcc1621bd3455b8bcaf19d6216bff44ba9662ffff72f3862be",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -318,6 +318,7 @@
         "docs/operations/model-updates.md",
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/vendor-permissions/2026-10-27-serper.md",
+        "docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md",
         "docs/operations/vendor-permissions/2026-12-22-geoapify.md",
         "docs/operations/weekly-revenue-checks.md",
         "docs/plan/BASELINE-2026-11-11.md",
