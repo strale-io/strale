@@ -153,7 +153,9 @@ export function publicExampleFailure(manifest: DiscoveryManifest, schema: Record
  * Input examples that are public by construction, named one by one, for tools
  * the tool-level screen withholds by class (compliance category,
  * `processes_personal_data`) and whose field names (`name`, `entity_name`) the
- * field screen reads as personal data.
+ * field screen reads as personal data, or whose public value the value screen
+ * misreads (a CVE id read as a phone number, a wallet address field read as a
+ * street address, a short instruction read as a personal name).
  *
  * Why this exists: with no published example, agents invent one. The refusals
  * in `transaction-failure-taxonomy.test.ts` ('Invalid label "example_name"',
@@ -178,6 +180,22 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
   "ens-resolve": {
     value: { name: "vitalik.eth" },
     reason: "A well-known public ENS name, already quoted in the input schema description. ENS records are public on-chain.",
+  },
+  // The three rows below were added on 2026-12-22 so CDP Bazaar can index the
+  // POST tools: a POST challenge with required inputs and no example sends
+  // `extensions: {}`. Each tool passes the tool-class screen (no personal
+  // data, not compliance or screening); only the value screen withheld it.
+  "cve-details": {
+    value: { cve_id: "CVE-2021-44228" },
+    reason: "A public vulnerability id (Log4Shell), already quoted in the input schema description. The value screen read its digits as a phone number.",
+  },
+  "eth-address-validate": {
+    value: { address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+    reason: "The public address vitalik.eth resolves to (the ens-resolve row above), already quoted in this tool's input schema description and common in Ethereum documentation; it names no one. The field screen read the field name `address` as a street address; the tool only checks the format and checksum.",
+  },
+  "prompt-optimize": {
+    value: { current_prompt: "Summarize this article in three bullet points." },
+    reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
 };
 

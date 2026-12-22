@@ -154,6 +154,43 @@ describe("x402 solution challenge carries Bazaar discovery", () => {
   });
 });
 
+describe("a solution withheld only for a missing example (2026-12-22 discovery-examples batch)", () => {
+  it("sends extensions: {} while it has no example, and extensions.bazaar with info.input.body once it has one", async () => {
+    state.solRows = [{ ...SOLUTION, exampleInput: null }];
+    let { res, body } = await challenge();
+    expect(res.status).toBe(402);
+    expect(body.extensions).toEqual({});
+    expect(getDiscoveryMetadata("solution", SOLUTION.slug)?.inputOmission).toBe("missing example");
+
+    state.solRows = [{ ...SOLUTION, exampleInput: { domain: "strale.io" } }];
+    ({ res, body } = await challenge());
+    expect(res.status).toBe(402);
+    expect(body.extensions.bazaar.info.input).toMatchObject({ method: "POST", bodyType: "json", body: { domain: "strale.io" } });
+    expect(validateDiscoveryExtension(body.extensions.bazaar)).toEqual({ valid: true });
+    expect(validateOfflineDiscovery(body)).toEqual([]);
+  });
+
+  it("a personal-data component still withholds a supplied example", async () => {
+    state.solRows = [{ ...SOLUTION, exampleInput: { domain: "strale.io" } }];
+    state.stepRows[0] = { ...state.stepRows[0], stepSlug: "whois-lookup", stepName: "WHOIS lookup", stepProcessesPersonalData: true };
+    const { body } = await challenge();
+    expect(body.extensions).toEqual({});
+    expect(getDiscoveryMetadata("solution", SOLUTION.slug)?.inputOmission).toBe("component whois-lookup: processes_personal_data");
+  });
+
+  it("no listed catalogue solution lacks an example its own input schema accepts (so none is withheld for that reason)", async () => {
+    const { SOLUTIONS, DELISTED_SOLUTIONS } = await import("../db/solution-catalogue.js");
+    const { buildAllKybSolutions } = await import("../db/kyb-solution-builders.js");
+    const { exampleFailure } = await import("../lib/x402-discovery-metadata.js");
+    const listed = [...SOLUTIONS, ...buildAllKybSolutions()].filter((solution) => !DELISTED_SOLUTIONS[solution.slug]);
+    expect(listed.length).toBeGreaterThan(80);
+    const failures = listed
+      .map((solution) => [solution.slug, exampleFailure(solution.inputSchema, solution.exampleInput)] as const)
+      .filter(([, failure]) => failure !== undefined);
+    expect(failures).toEqual([]);
+  });
+});
+
 describe("a discovery build that throws never stops the payment catalogue", () => {
   it("withholds only the failing solutions, logs once, and still refreshes payments", async () => {
     const second = { ...SOLUTION, id: "sol-two", slug: "site-check-two" };
@@ -206,6 +243,34 @@ describe("metadataFromSolution screen", () => {
   });
   it("never publishes an output example (solutions have no output schema)", () => {
     expect(metadataFromSolution(base, components).outputExample).toBeUndefined();
+  });
+});
+
+// POST tools whose example the value screen withheld until 2026-12-22 (a CVE id
+// read as a phone number, `address` read as a street address, placeholder
+// health inputs). Without an example a POST challenge sends `extensions: {}`.
+const NEWLY_PUBLISHED_POST_TOOLS = ["cve-details", "eth-address-validate", "prompt-optimize", "code-convert", "structured-scrape"];
+// Deliberate exclusions that must stay withheld: personal data, compliance.
+const WITHHELD_POST_TOOLS = { "pubmed-search": "processes_personal_data", "breach-exposure-check": "compliance or screening category" };
+const loadManifest = (slug: string) => yaml.load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as any;
+const postChallenge = (manifest: any) => build402(manifest.name, manifest.description, 0.054, `https://api.strale.io/x402/v2/${manifest.slug}`, manifest.input_schema, "POST", manifest.output_schema, 2, { kind: "capability", slug: manifest.slug }).body as any;
+
+describe("x402 POST tools with a public example are indexable by Bazaar", () => {
+  it.each(NEWLY_PUBLISHED_POST_TOOLS)("%s sends extensions.bazaar with info.input.body", (slug) => {
+    const manifest = loadManifest(slug);
+    expect((manifest.input_schema.required as string[]).length).toBeGreaterThan(0);
+    const example = getDiscoveryMetadata("capability", slug)?.inputExample;
+    expect(example).toEqual(manifest.test_fixtures.health_check_input);
+    const body = postChallenge(manifest);
+    expect(body.extensions.bazaar.info.input).toMatchObject({ method: "POST", bodyType: "json", body: example });
+    expect(validateDiscoveryExtension(body.extensions.bazaar)).toEqual({ valid: true });
+    expect(validateOfflineDiscovery(body)).toEqual([]);
+  });
+
+  it.each(Object.entries(WITHHELD_POST_TOOLS))("%s stays withheld (%s)", (slug, reason) => {
+    const manifest = loadManifest(slug);
+    expect(getDiscoveryMetadata("capability", slug)?.inputOmission).toBe(reason);
+    expect(postChallenge(manifest).extensions).toEqual({});
   });
 });
 

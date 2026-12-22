@@ -70,7 +70,10 @@ test_fixtures:
   health_check_input:
     url: https://example.com
     schema:
-      key: value
+      type: object
+      properties:
+        title:
+          description: heading
 output_field_reliability:
   url: guaranteed
   data: guaranteed
