@@ -567,7 +567,7 @@
   {
     "vendor": "Geoapify",
     "hosts": [
-      "api.geoapify.com"
+      "api-eu.geoapify.com"
     ],
     "capabilities": [
       "address-geocode",
@@ -582,7 +582,8 @@
       "Pricing FAQ: 'You can use the Free plan for commercial websites, apps, and business projects, including in production', provided you 'provide the required Geoapify and data-source attribution'. Free plan: '3,000 credits / day', 'Up to 5 requests/second'.",
       "Terms: 'When using the Services, you must always provide' OpenStreetMap attribution; 'Geoapify attribution is mandatory when using Free subscription plan.' Both tools return them in an attribution field on every Geoapify answer.",
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation).",
-      "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2); his words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md."
+      "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2); his words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md.",
+      "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (written yes received 2026-12-22, accepted by Petter 2026-12-22 by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation",
     "basis": "written_permission",
