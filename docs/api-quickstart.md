@@ -316,11 +316,17 @@ key's hourly and total caps. The wallet balance and purchase ledger change
 only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
-`timeout_seconds` is documented as an integer and defaults to 30. The effective
+`timeout_seconds` is documented as an integer and defaults to 30, unless a tool
+needs longer (`us-company-data-cobalt` defaults to 60, and refuses a budget
+under 40 before its lookup, without charge); a value you send always
+wins. The effective
 deadline is clamped to 5–60 seconds: positive values below 5 (including legacy
 fractional values such as 0.01) are raised to 5; values above 60 are capped at 60.
 Non-positive or non-finite values are rejected. The budget starts immediately before synchronous
-paid execution, includes retries, and also bounds Anthropic SDK calls.
+paid execution, includes retries, and also bounds Anthropic SDK calls. On a
+call paid by x402 through `POST /v1/do`, it bounds the tool's own waits
+(Anthropic SDK calls, the `us-company-data-cobalt` lookup) but is not
+enforced as the 503 below.
 Validation, matching and wallet bookkeeping are outside that budget: it is
 not a deadline for the entire HTTP response. Free-tier, asynchronous and
 solution execution retain their existing behavior.

@@ -1,0 +1,153 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/capabilities/us-company-data-cobalt.test.ts",
+    "commit": "596aa940325130d87c2719b73138351abe64ebf5"
+  },
+  "at": "2026-12-22T16:30:48.868Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/receipt2-src.json"
+  },
+  "summary": {
+    "ok": true,
+    "filter": "finding 1|finding 2|finding 3|each documented Cobalt answer (holdingsOnly|sameNameTwoEntities)$",
+    "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts -t '<filter>'",
+    "before_executor": "git show dfb03e72:apps/api/src/capabilities/us-company-data-cobalt.ts (the reviewed commit)",
+    "after_executor": "596aa940 (this receipt's produced_by.commit)",
+    "before_failed": 8,
+    "before_passed_controls": 3,
+    "after_failed": 0,
+    "after_passed": 11,
+    "full_file_passed": 81,
+    "full_file_failed": 0
+  },
+  "topic": "cobalt-review-fixes",
+  "raw": {
+    "ok": true,
+    "findings": "review of dfb03e72: 1 legal-form-only close match; 2 same-name registrations with different sosIds; 3 call budget (25 s floor before the slot, whole caller budget up to 90 s)",
+    "filter": "finding 1|finding 2|finding 3|each documented Cobalt answer (holdingsOnly|sameNameTwoEntities)$",
+    "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts -t '<filter>'",
+    "before_executor": "git show dfb03e72:apps/api/src/capabilities/us-company-data-cobalt.ts (the reviewed commit)",
+    "after_executor": "596aa940 (this receipt's produced_by.commit)",
+    "before_failed": 8,
+    "before_passed_controls": 3,
+    "after_failed": 0,
+    "after_passed": 11,
+    "full_file_passed": 81,
+    "full_file_failed": 0,
+    "before": [
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer holdingsOnly",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, state: 'TX' }"
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer sameNameTwoEntities",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, state: 'TX' }"
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) \"Acme Roofing LLC\" against the one row \"ACME ROOFING HOLDINGS LLC\" is not found",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, …(1) }"
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) \"Acme Inc\" against the one row \"THE ACME GROUP COMPANY\" is not found",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, …(1) }"
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) legal-form words still match: \"Acme Roofing\" and \"Acme Roofing Inc\" find \"ACME ROOFING LLC\"",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: two registrations with the same name are not one answer (finding 2) returns found:false listing both, the exact-name rows first",
+        "status": "failed",
+        "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false }"
+      },
+      {
+        "name": "review 2026-12-22: two registrations with the same name are not one answer (finding 2) one registration listed twice is still found",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) refuses a budget under the floor before taking a slot or calling Cobalt, unbilled, the caller's",
+        "status": "failed",
+        "failure": "AssertionError: expected 'undefined' to match /'timeout_seconds' must be at least 25/"
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) uses the caller's whole budget, not 30 s, and 90 s when no deadline is set (x402)",
+        "status": "failed",
+        "failure": "AssertionError: expected undefined to be type of 'function'"
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) with timeout_seconds 60, a search answered on its third request (45 s) completes and bills one slot",
+        "status": "failed",
+        "failure": "AssertionError: expected null to match object { found: true, …(1) }"
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) spaces polls by Cobalt's interval when the budget allows",
+        "status": "passed",
+        "failure": ""
+      }
+    ],
+    "after": [
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer holdingsOnly",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "us-company-data-cobalt: each documented Cobalt answer sameNameTwoEntities",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) \"Acme Roofing LLC\" against the one row \"ACME ROOFING HOLDINGS LLC\" is not found",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) \"Acme Inc\" against the one row \"THE ACME GROUP COMPANY\" is not found",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: a different company is never sold as found (finding 1) legal-form words still match: \"Acme Roofing\" and \"Acme Roofing Inc\" find \"ACME ROOFING LLC\"",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: two registrations with the same name are not one answer (finding 2) returns found:false listing both, the exact-name rows first",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: two registrations with the same name are not one answer (finding 2) one registration listed twice is still found",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) refuses a budget under the floor before taking a slot or calling Cobalt, unbilled, the caller's",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) uses the caller's whole budget, not 30 s, and 90 s when no deadline is set (x402)",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) with timeout_seconds 60, a search answered on its third request (45 s) completes and bills one slot",
+        "status": "passed",
+        "failure": ""
+      },
+      {
+        "name": "review 2026-12-22: time budget (finding 3) spaces polls by Cobalt's interval when the budget allows",
+        "status": "passed",
+        "failure": ""
+      }
+    ]
+  }
+}

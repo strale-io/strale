@@ -54,6 +54,14 @@ output_schema:
       type:
         - string
         - "null"
+      description: The state's own status word, verbatim (for example "Active", "Good Standing", "Forfeited").
+    normalized_status:
+      type:
+        - string
+        - "null"
+      description: >-
+        The status read into Active, Inactive or "No status found" by the upstream provider; null
+        when it gives none (every Delaware answer, for one). Absent when found is false.
     entity_type:
       type:
         - string
@@ -62,6 +70,12 @@ output_schema:
       type:
         - string
         - "null"
+      description: Filing (formation) date, ISO 8601 when the provider normalises it, otherwise as the state writes it.
+    inactive_date:
+      type:
+        - string
+        - "null"
+      description: Date the record became inactive (dissolution, expiry), as the state writes it; null when none. Absent when found is false.
     address:
       type:
         - string
@@ -84,12 +98,38 @@ output_schema:
         - array
         - "null"
       description: >-
-        Up to 25 most-recent filings when surfaced by the state's SoS feed;
-        null when the feed does not carry filing data OR when found=false.
+        Up to 25 filing documents (name, date, url, comment) when surfaced by
+        the state's SoS feed; null when the feed does not carry filing data
+        OR when found=false.
     sos_url:
       type:
         - string
         - "null"
+      description: Link to the record on the state's Secretary of State site. Absent when found is false.
+    last_verified_at:
+      type:
+        - string
+        - "null"
+      description: Date (YYYY-MM-DD, UTC) the provider last checked the record with the state. Absent when found is false.
+    name_match:
+      type:
+        - string
+        - "null"
+      enum:
+        - exact
+        - legal_form_variant
+        - null
+      description: >-
+        How a name search matched: exact (the same name, case and punctuation aside), or
+        legal_form_variant (the same name with the same legal form spelled differently, such as
+        Inc for Corporation or L.L.C. for LLC, or a form the request did not name). Null for a
+        company_id search; absent when found is false.
+    alternatives:
+      type: array
+      description: >-
+        Only when found is false: up to 5 close matches the search returned (name, company_id,
+        status), none of which is the company asked for. Resend one's company_id to look it up
+        (a new, charged lookup).
     data_source:
       type: string
     legal_name:
@@ -151,13 +191,18 @@ output_field_reliability:
   company_name: common
   company_id: common
   status: common
+  normalized_status: common
   entity_type: common
   formed_date: common
+  inactive_date: rare
   address: common
   registered_agent: common
   officers: rare
   filings: rare
   sos_url: rare
+  last_verified_at: rare
+  name_match: common
+  alternatives: rare
   legal_name: common
   legal_form: common
   registered_address: common
@@ -168,9 +213,26 @@ output_field_reliability:
 limitations:
   - title: State is required
     text: >-
-      Each call searches one state’s Secretary of State registry; cross-state name search is not
-      supported. Supply the state of incorporation, or search states separately when it is unknown,
-      starting with Delaware, New York, California or Texas.
+      Each call searches one state’s Secretary of State registry (the 50 states, DC and Puerto Rico,
+      by 2-letter code); cross-state name search is not supported. Supply the state of incorporation,
+      or search states separately when it is unknown, starting with Delaware, New York, California or
+      Texas. South Carolina is searched by company name only, not by company ID.
+    category: coverage
+    severity: info
+  - title: Exact match only, and a no-match is charged
+    text: >-
+      A name search returns the company only when the registry holds that exact name, case and
+      punctuation aside, or the same name with the same legal form spelled another way (Inc,
+      Incorporated, Corp or Corporation; LLC or L.L.C.; Ltd or Limited); a name sent without a legal
+      form matches one registration with any. A different legal form is a different company: Acme
+      Inc does not match ACME LLC, and Acme LLP does not match ACME LLC. `name_match` says which
+      kind of match it was. A company_id search returns the company only when the registry ID
+      matches. Words such as Holdings, Group, Company or The, and PA, PC, LP or PLC, are part of the
+      name. When no row matches, when two registrations share the name, or when the search's other
+      suggestions include another registration with the same name in a different legal form, the
+      answer is found false with up to five candidates in `alternatives`, never one of them as the
+      company. That answer is a completed live search and is charged; resend a candidate's
+      company_id to look it up. Names need at least 3 characters.
     category: coverage
     severity: info
   - title: Status definitions vary per state
@@ -199,7 +261,12 @@ limitations:
     text: >-
       Each lookup reads the state's Secretary of State portal live through an upstream provider, so a
       slow or unavailable state portal makes the call fail (not charged) rather than answer from a
-      cache. Records are as current as the state portal at the time of the call.
+      cache: a slow state is waited for within the call's timeout, and when the provider can only
+      offer stored records the call fails. A state can take 20 seconds or more, so a lookup waits
+      up to 55 seconds: on POST /v1/do this tool's default timeout_seconds is 60, and a smaller
+      value shortens the wait. A call with less than 40 seconds to run (timeout_seconds under 40,
+      the 30-second default of POST /v1/do/batch included) is refused before the lookup and not
+      charged: 40 seconds covers the state's first answer and one poll for the result. Records are as current as the state portal at the time of the call.
     category: availability
     severity: info
 

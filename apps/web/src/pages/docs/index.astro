@@ -9,7 +9,7 @@ import artDocs from "../../assets/illustrations/developer-jobs.webp";
 import { getSiteData, tools as allTools, API_BASE } from "../../lib/site-data.ts";
 import { formatEur, json, plural } from "../../lib/format.ts";
 import { FREE_TIER_MONTHLY_LIMIT, MAX_PRICE_CAP_CENTS, MIN_TOPUP_CENTS } from "../../lib/code-facts.ts";
-import { firstCallTool, firstCallSnippets, KEY_REQUESTS_PER_SECOND, IDEMPOTENCY_KEY_MAX, DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, ASYNC_THRESHOLD_SECONDS, HOURLY_SPEND_CAP_CENTS } from "../../content/docs-facts.ts";
+import { firstCallTool, firstCallSnippets, KEY_REQUESTS_PER_SECOND, IDEMPOTENCY_KEY_MAX, DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, COBALT_DEFAULT_TIMEOUT_SECONDS, COBALT_MIN_TIMEOUT_SECONDS, ASYNC_THRESHOLD_SECONDS, HOURLY_SPEND_CAP_CENTS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
 const contact = data.facts.static.controller?.contact_email;
@@ -90,7 +90,7 @@ const toc = [
           <tr><th scope="row"><code>task</code></th><td>string</td><td>Describe the job in words and Strale picks the tool. Use <code>capability_slug</code> when you know the tool.</td></tr>
           <tr><th scope="row"><code>inputs</code></th><td>object</td><td>The tool’s inputs. Each tool page lists them.</td></tr>
           <tr><th scope="row"><code>max_price_cents</code></th><td>integer</td><td>The most you will pay for this call, in euro cents, from 1 to {MAX_PRICE_CAP_CENTS} ({formatEur(MAX_PRICE_CAP_CENTS)}). Required with an API key. Optional without one, where only free tools run.</td></tr>
-          <tr><th scope="row"><code>timeout_seconds</code></th><td>integer</td><td>How long to wait for the tool. Default {DEFAULT_TIMEOUT_SECONDS}, maximum {MAX_TIMEOUT_SECONDS}.</td></tr>
+          <tr><th scope="row"><code>timeout_seconds</code></th><td>integer</td><td>How long to wait for the tool. Default {DEFAULT_TIMEOUT_SECONDS}, unless a tool needs longer (<code>us-company-data-cobalt</code> defaults to {COBALT_DEFAULT_TIMEOUT_SECONDS} and refuses, unbilled, a budget under {COBALT_MIN_TIMEOUT_SECONDS}); maximum {MAX_TIMEOUT_SECONDS}. A value you send always wins over the default.</td></tr>
           <tr><th scope="row"><code>dry_run</code></th><td>boolean</td><td>Returns the tool that would run and its price. Nothing runs and nothing is charged.</td></tr>
         </tbody>
       </table>

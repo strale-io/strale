@@ -91,7 +91,6 @@
     "capabilities/uk-disqualified-director-check.ts": 2,
     "capabilities/uk-filing-events.ts": 3,
     "capabilities/uk-gazette-notice-search.ts": 1,
-    "capabilities/us-company-data-cobalt.ts": 2,
     "capabilities/us-company-data.ts": 2,
     "capabilities/us-court-search.ts": 1,
     "capabilities/us-ein-match.ts": 2,

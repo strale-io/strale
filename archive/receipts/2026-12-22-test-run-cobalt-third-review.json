@@ -1,0 +1,172 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/capabilities/us-company-data-cobalt.test.ts",
+    "commit": "641f115c3d8569647d1d533b016d026b4266d104"
+  },
+  "at": "2026-12-22T17:25:10.118Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r4/receipt4-src.json"
+  },
+  "summary": {
+    "ok": true,
+    "fix_commit": "641f115c",
+    "before_code": "ef584d7e: its us-company-data-cobalt.ts, lib/do/timeout.ts and routes/x402-gateway-v2.ts restored with git checkout ef584d7e -- <path> over the fix commit; tests and fixtures from the fix commit; restored afterwards with git checkout HEAD -- <path>",
+    "finding_6": "wording only (openapi.ts timeout_seconds, docs/api-quickstart.md); covered by openapi-routes and openapi-async-contract tests passing after"
+  },
+  "topic": "cobalt-third-review",
+  "raw": {
+    "ok": true,
+    "findings": "third review of ef584d7e: 1 (blocker) apps/web docs-facts read timeout constants from routes/do.ts after they moved to lib/do/timeout.ts; 2 legal forms match only within their family, a same-root different-sosId alternative makes the pick ambiguous, new name_match field; 3 minimum budget 40 s; 4 one deadline per x402 call (gateway, before the transient retry); 5 1 s tolerance on the floor and accurate wording; 6 openapi timeout_seconds wording",
+    "fix_commit": "641f115c",
+    "before_code": "ef584d7e: its us-company-data-cobalt.ts, lib/do/timeout.ts and routes/x402-gateway-v2.ts restored with git checkout ef584d7e -- <path> over the fix commit; tests and fixtures from the fix commit; restored afterwards with git checkout HEAD -- <path>",
+    "finding_1": {
+      "command": "cd apps/web && node --experimental-strip-types -e \"await import('./src/content/docs-facts.ts')\"",
+      "before": {
+        "tree": "ef584d7e (docs-facts.ts unchanged)",
+        "exit": 1,
+        "error": "Error: apps/web docs expected DEFAULT_TIMEOUT_SECONDS in apps/api/src/routes/do.ts; update src/content/docs-facts.ts if it moved"
+      },
+      "after": {
+        "tree": "641f115c",
+        "exit": 0,
+        "values": {
+          "DEFAULT_TIMEOUT_SECONDS": 30,
+          "MAX_TIMEOUT_SECONDS": 60,
+          "COBALT_DEFAULT_TIMEOUT_SECONDS": 60,
+          "COBALT_MIN_TIMEOUT_SECONDS": 40
+        }
+      },
+      "web_ci_steps_after": {
+        "npm ci": 0,
+        "npm test": "99 passed, 0 failed",
+        "npm run check": "0 errors, 0 warnings, 1 hint",
+        "npm run build:preview-data": "exit 0, 442 pages",
+        "npm run test:built": "19 passed, 0 failed",
+        "playwright browser steps": "not run"
+      },
+      "rendered_docs_row": "How long to wait for the tool. Default 30, unless a tool needs longer (us-company-data-cobalt defaults to 60 and refuses, unbilled, a budget under 40); maximum 60. A value you send always wins over the default."
+    },
+    "findings_2_to_5": {
+      "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts",
+      "before": {
+        "tests": 116,
+        "passed": 93,
+        "failed": 23,
+        "failing": [
+          "us-company-data-cobalt: each documented Cobalt answer roofingIncOnly",
+          "us-company-data-cobalt: each documented Cobalt answer foundWithSameRootAlternative",
+          "us-company-data-cobalt: each documented Cobalt answer foundWithSameRootPossibleAlternative",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme LLP\" against the one row of acmeLlcOnly is found:false, the row listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Inc\" against the one row of acmeLlcOnly is found:false, the row listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Roofing LLC\" against the one row of roofingIncOnly is found:false, the row listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Roofing Inc.\" against the one row of found is found:false, the row listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Roofing LLC\" against found is found, name_match 0801234567",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"ACME ROOFING, LLC\" against found is found, name_match 0801234567",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Roofing L.L.C.\" against found is found, name_match 0801234567",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Roofing Corporation\" against roofingIncOnly is found, name_match 0807777777",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme Corp\" against acmeIncOnly is found, name_match 0804444444",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) \"Acme\" against acmeLlcOnly is found, name_match 0805555555",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) a company_id lookup reports name_match null",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) an exact row with a same-root, different-sosId registration in foundWithSameRootAlternative is ambiguous: found:false, both listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) an exact row with a same-root, different-sosId registration in foundWithSameRootPossibleAlternative is ambiguous: found:false, both listed",
+          "third review 2026-12-22: a different legal form is a different company (finding 2) control: an alternative that is the same registration, or another root name, does not make it ambiguous",
+          "third review 2026-12-22: the minimum budget covers the first hold and one poll (findings 3 and 5) the shipped floor is 40 s: Cobalt's ~20 s first hold + one 15 s poll interval + the poll's own request",
+          "third review 2026-12-22: the minimum budget covers the first hold and one poll (findings 3 and 5) timeout_seconds 34 is refused before a slot or a request, unbilled, saying the minimum and what was left",
+          "third review 2026-12-22: the minimum budget covers the first hold and one poll (findings 3 and 5) timeout_seconds equal to the minimum, read a few ms later, is not refused (finding 5)",
+          "third review 2026-12-22: on x402 the budget is per call, not per attempt (finding 4) the gateway sets the tool's one deadline before the retry (source order)",
+          "third review 2026-12-22: on x402 the budget is per call, not per attempt (finding 4) a 429 after 20 s leaves the retry 35 s, under the floor: refused, one request, slot given back, unbilled",
+          "third review 2026-12-22: on x402 the budget is per call, not per attempt (finding 4) a 429 after 2 s: the retry runs on what is left, so the call ends within 55 s of the first attempt"
+        ],
+        "passing_controls": [
+          "us-company-data-cobalt: each documented Cobalt answer foundWithHarmlessAlternatives",
+          "review 2026-12-22: a different company is never sold as found (finding 1) legal-form spellings still match: \"Acme Roofing\" and \"acme roofing, l.l.c.\" find \"ACME ROOFING LLC\"",
+          "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) controls: another spelling of the same form, a dotted form and a dotted LP still match"
+        ],
+        "note": "The finding-4 behaviour tests fail before because x402CallBudgetMs does not exist; the source-order test is what pins the gateway change. Several finding-2 'found' tests fail before only on the new name_match field."
+      },
+      "after": {
+        "failed_in_scope": [],
+        "passed_in_scope": 26
+      }
+    },
+    "finding_6": "wording only (openapi.ts timeout_seconds, docs/api-quickstart.md); covered by openapi-routes and openapi-async-contract tests passing after",
+    "after_runs": {
+      "core_13_files": {
+        "tests": 2120,
+        "passed": 2120,
+        "failed": 0
+      },
+      "wider_27_files": {
+        "tests": 1590,
+        "passed": 1590,
+        "failed": 0,
+        "files": [
+          "src/capabilities/package-docs.test.ts",
+          "src/capabilities/paid-api-preflight.test.ts",
+          "src/lib/call-cost.test.ts",
+          "src/lib/capability-output-contracts.test.ts",
+          "src/lib/capability-refusal.test.ts",
+          "src/lib/idempotency-fingerprint.test.ts",
+          "src/lib/manifest-completeness.test.ts",
+          "src/lib/migration-artifact-audit.test.ts",
+          "src/lib/onboarding-workflow.test.ts",
+          "src/lib/platform-facts-live.test.ts",
+          "src/lib/public-descriptions.test.ts",
+          "src/lib/retry.test.ts",
+          "src/lib/tos-blocklist.test.ts",
+          "src/lib/vendor-monthly-cap.test.ts",
+          "src/lib/x402-example-inputs.test.ts",
+          "src/openapi-async-contract.test.ts",
+          "src/openapi-routes.test.ts",
+          "src/routes/do.async.test.ts",
+          "src/routes/do.core.test.ts",
+          "src/routes/do.spend-cap.test.ts",
+          "src/routes/mcp-agent-friendliness.test.ts",
+          "src/routes/mcp-connector.test.ts",
+          "src/routes/mcp-entry-points.test.ts",
+          "src/routes/x402-gateway-v2.catalog.test.ts",
+          "src/routes/x402-gateway-v2.never-persist.test.ts",
+          "src/routes/x402-gateway-v2.payer-hash.test.ts",
+          "src/routes/x402-gateway-v2.settlement-order.test.ts"
+        ]
+      },
+      "core_files": [
+        "src/capabilities/capability-answers-a2.test.ts",
+        "src/capabilities/offline-contract.test.ts",
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts",
+        "src/capabilities/upstream-failure-replay.test.ts",
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/jobs/paid-vendor-suite-cost.test.ts",
+        "src/lib/actionable-errors-round2.test.ts",
+        "src/lib/body-reader-ratchet.test.ts",
+        "src/lib/free-upstreams.test.ts",
+        "src/lib/paid-call-guard.test.ts",
+        "src/lib/platform-facts.test.ts",
+        "src/lib/startup-migration-0170.test.ts",
+        "src/lib/startup-migrations.test.ts"
+      ],
+      "tsc_noEmit_apps_api": 0,
+      "checks_exit_0": [
+        "claims:check",
+        "env:check",
+        "models:check",
+        "migrations:check",
+        "vendor-terms:check",
+        "vendors:check",
+        "docs:check",
+        "receipts:check",
+        "context:check",
+        "design:check",
+        "check-upstream-catches.mjs",
+        "check-no-bare-catch.mjs",
+        "check-platform-facts-drift.ts (frontend repo not present)"
+      ]
+    },
+    "not_run": [
+      "any Cobalt or paid call",
+      "production data",
+      "apps/web Playwright browser tests"
+    ]
+  }
+}

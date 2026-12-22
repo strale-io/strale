@@ -26,9 +26,13 @@ export const X402_PAYMENT_TIMEOUT_SECONDS = grab("apps/api/src/routes/x402-gatew
 export const KEY_REQUESTS_PER_SECOND = grab("apps/api/src/routes/do.ts", /rateLimitByKey\((\d+), 1000\)/, "the per-key rate limit");
 /** Longest Idempotency-Key the API accepts, in characters (do.ts). */
 export const IDEMPOTENCY_KEY_MAX = grab("apps/api/src/routes/do.ts", /idempotencyKey\.length > (\d+)/, "the Idempotency-Key length check");
-/** Default and largest timeout_seconds for POST /v1/do (do.ts). */
-export const DEFAULT_TIMEOUT_SECONDS = grab("apps/api/src/routes/do.ts", /const DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DEFAULT_TIMEOUT_SECONDS");
-export const MAX_TIMEOUT_SECONDS = grab("apps/api/src/routes/do.ts", /const MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "MAX_TIMEOUT_SECONDS");
+/** Default and largest timeout_seconds for POST /v1/do (lib/do/timeout.ts). */
+const TIMEOUT_FILE = "apps/api/src/lib/do/timeout.ts";
+export const DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_DEFAULT_TIMEOUT_SECONDS");
+export const MAX_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_MAX_TIMEOUT_SECONDS");
+/** The one tool with a longer default and a minimum budget (us-company-data-cobalt). */
+export const COBALT_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_DEFAULT_TIMEOUT_SECONDS");
+export const COBALT_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_MIN_TIMEOUT_SECONDS");
 /** Tools whose measured latency is above this run asynchronously, in seconds (lib/execution-routing.ts). */
 export const ASYNC_THRESHOLD_SECONDS = grab("apps/api/src/lib/execution-routing.ts", /ASYNC_THRESHOLD_MS\s*=\s*([\d_]+)/, "ASYNC_THRESHOLD_MS") / 1000;
 /** Each account's hourly spend limit, in EUR cents, until it is changed (db/schema.ts, users.max_spend_per_hour_cents). */

@@ -33,6 +33,7 @@ import { isUnlocked } from "../lib/progressive-unlock.js";
 import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Configured, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
 import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
+import { doTimeoutSeconds } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
@@ -187,8 +188,6 @@ function parseMcpClient(ua: string | null): string | null {
   return null;
 }
 
-const MAX_TIMEOUT_SECONDS = 60;
-const DEFAULT_TIMEOUT_SECONDS = 30;
 const MAX_PRICE_CAP_CENTS = 2000; // €20 absolute cap per request
 
 // DEC-22 routing policy now lives in lib/execution-routing.ts (#436), so the
@@ -262,9 +261,12 @@ doRoute.post(
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.",
       { fix: "Send 'timeout_seconds' as a positive number of seconds (maximum 60)." }), 400);
   }
-  const timeoutSeconds: number = Math.min(
-    Math.max(5, body.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS),
-    MAX_TIMEOUT_SECONDS,
+  // The caller's value wins; without one, the default is 30 s unless the tool
+  // needs longer (lib/do/timeout.ts). Settled again below once a task-routed
+  // call has resolved its capability.
+  let timeoutSeconds: number = doTimeoutSeconds(
+    body.timeout_seconds,
+    typeof body.capability_slug === "string" ? body.capability_slug : null,
   );
   setCostDeadline(timeoutSeconds * 1000);
   const dryRun: boolean = body.dry_run === true;
@@ -562,6 +564,11 @@ doRoute.post(
 
   const capability = match.capability;
   const isFreeTier = capability.isFreeTier;
+  const capabilityTimeoutSeconds = doTimeoutSeconds(body.timeout_seconds, capability.slug);
+  if (capabilityTimeoutSeconds !== timeoutSeconds) {
+    timeoutSeconds = capabilityTimeoutSeconds;
+    setCostDeadline(timeoutSeconds * 1000);
+  }
   const schemaFailure = validateDispatchInput(capability.slug, c.get("x402_paid") ? "x402" : user ? "wallet" : "free", capability.inputSchema, inputs ?? {});
   if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
 
