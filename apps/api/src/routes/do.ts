@@ -33,7 +33,7 @@ import { isUnlocked } from "../lib/progressive-unlock.js";
 import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Configured, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
 import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
-import { doTimeoutSeconds } from "../lib/do/timeout.js";
+import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
@@ -459,11 +459,19 @@ doRoute.post(
       if (paymentHeader && isX402Configured() && x402Payable) {
         // Verify x402 payment WITHOUT broadcasting settlement — the settle
         // step runs only after the capability has produced output (DEC-14).
-        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents);
+        // Bounded: the call's budget restarts after this, so a slow
+        // facilitator must not add its whole wait to it. A timeout is a
+        // failed verification, answered below as retryable.
+        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents, undefined, undefined, {
+          timeoutMs: X402_VERIFY_TIMEOUT_MS,
+        });
         if (!verification.valid || !verification.verified) {
+          // A timeout consumed nothing: the same signed payment can be sent again.
           return c.json({
             error_code: "payment_failed",
-            details: { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." },
+            details: verification.timedOut
+              ? { retryable: true, fix: "The payment facilitator did not answer in time, and nothing was taken. Send the same request again; the same signed payment is still valid until it expires." }
+              : { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." },
             message: verification.error ?? "x402 payment verification failed",
           }, 402);
         }
@@ -901,7 +909,9 @@ doRoute.post(
 
   // x402 paid: on-chain settlement already verified — execute like free-tier (no wallet debit)
   if (!user && (c.get("x402_paid"))) {
-    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness });
+    // The budget restarts at execution: payment verification above must not
+    // eat into the caller's timeout_seconds (dispatch.ts, as executeSync does).
+    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
   }
 
   // Free-tier or progressively unlocked: enforce monthly allowance (DB-based, restart-safe)
