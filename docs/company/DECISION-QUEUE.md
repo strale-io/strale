@@ -14,7 +14,7 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-50** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key, and Cobalt's email of 2026-04-21 permitting resale is now archived, and setting the key is also your acceptance of it**
+**DQ-50** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*
 - `us-company-data-cobalt` is built with a hard cap of 25 Cobalt lookups a calendar month (UTC), counted in the database before each request, so Strale's Cobalt spend stays under $50 at $2.00 a lookup. A call over the cap is refused before it is sent and the customer is not charged, on the wallet and on x402.
@@ -23,8 +23,7 @@ fill the expanded panel.
 - *Update 2026-12-22:* that email is now archived at `docs/operations/vendor-permissions/2026-04-21-cobalt.md`. The vendor-terms record stays `unverified` until you accept, then moves to `permitted` on written permission.
 
 *What waits for you:*
-1. **Set `COBALT_API_KEY` in Railway** (Strale API service). That is the activation.
-2. Done: Cobalt's email of 2026-04-21 is archived (2026-12-22). Setting the key in step 1 is also your acceptance of its permission.
+1. **Set `COBALT_API_KEY` in Railway** (Strale API service). That is the activation. Setting it is also your acceptance of Cobalt's permission.
 
 *My recommendation:* set the key.
 
