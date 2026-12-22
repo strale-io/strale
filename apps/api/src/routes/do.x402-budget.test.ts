@@ -136,7 +136,7 @@ describe("POST /v1/do — x402 payment without max_price_cents", () => {
     expect(body.error_code).not.toBe("budget_exceeded");
     expect(res.status).toBe(200);
     expect(body).toEqual({ rail: "x402" });
-    expect(vi.mocked(verifyX402PaymentOnly)).toHaveBeenCalledWith("signed-payment", CAPABILITY.priceCents);
+    expect(vi.mocked(verifyX402PaymentOnly)).toHaveBeenCalledWith("signed-payment", CAPABILITY.priceCents, undefined, undefined, { timeoutMs: 10_000 });
     expect(vi.mocked(matchCapability)).toHaveBeenCalledWith(expect.objectContaining({ maxPriceCents: CAPABILITY.priceCents }));
     expect(vi.mocked(executeFreeTier)).toHaveBeenCalledTimes(1);
   });

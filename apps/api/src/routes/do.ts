@@ -461,7 +461,7 @@ doRoute.post(
         // step runs only after the capability has produced output (DEC-14).
         // Bounded: the call's budget restarts after this, so a slow
         // facilitator must not add its whole wait to it. A timeout is a
-        // failed verification, answered below like any other.
+        // failed verification, answered below as retryable.
         const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents, undefined, undefined, {
           timeoutMs: X402_VERIFY_TIMEOUT_MS,
         });
