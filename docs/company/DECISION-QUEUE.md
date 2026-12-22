@@ -31,7 +31,7 @@ fill the expanded panel.
 
 *Consequence:* without the key nothing is sold and nothing is spent. With the key, the tool sells at €2.50 on an archived written permission.
 
-**DQ-49** · `your_call` · owner Petter · raised 2026-12-21 · judgement on Privacy text — **our two address tools switch to Geoapify now that the key is set (2026-12-22; no live call checked yet), and its written resale permission is accepted; one question is left: should the Privacy page name Geoapify as a processor?**
+**DQ-49** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (Privacy line added) — **our two address tools switch to Geoapify now that the key is set (2026-12-22; no live call checked yet), its written resale permission is accepted, and the Privacy page names Geoapify as a processor**
 
 *What is established (2026-12-21):*
 - `address-geocode` and `address-validate` call the public Nominatim instance, about 630 paid calls a week. Its usage policy lists "Reselling of geocoding results" and "API resellers" as forbidden uses. You approved moving both tools to Geoapify (KEPTAGO LTD, Paphos, Cyprus) on 2026-12-21.
@@ -46,9 +46,11 @@ fill the expanded panel.
 *What waits for you:*
 1. Done: the email to info@geoapify.com was sent 2026-12-21 and answered yes on 2026-12-22.
 2. Done 2026-12-22: **Create the free Geoapify account and set `GEOAPIFY_API_KEY` in Railway.** The switch takes effect when you set it; setting it is also your acceptance of Geoapify's written permission. If volume outgrows the Free plan, moving to a paid plan comes back here as a spend choice.
-3. **Open question, your call:** whether the addresses customers send, which go to Geoapify once the key is set, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
+3. Done 2026-12-22: Petter said yes to adding the line ("yes to both", answering "Privacy page. Should it name Geoapify as the company that handles address lookups? … I recommend adding one line."). The Privacy page's sub-processor table now has a Geoapify (KEPTAGO LTD, Cyprus) row: EU, address text sent in the call, data for successful requests kept up to 24 hours per Geoapify's privacy policy (PR #1247).
 
-*My recommendation on item 3:* add one line naming Geoapify (KEPTAGO LTD, Cyprus, EU) as the processor for address lookups. Customers send it addresses, which can be personal data. This is your call because it is Privacy text.
+*Closed 2026-12-22:* all three items are done. Open follow-ups are technical and Claude's: verify a first live call on Geoapify, then remove the Nominatim path; add Geoapify to the Security page's vendor list.
+
+*My recommendation on item 3 was:* add one line naming Geoapify (KEPTAGO LTD, Cyprus, EU) as the processor for address lookups. Customers send it addresses, which can be personal data. This is your call because it is Privacy text.
 
 *Consequence:* without the line, the Privacy page leaves out one processor that receives customer input. With it, the page is complete for the address tools.
 

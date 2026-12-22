@@ -448,3 +448,17 @@ threads:
       JSON response with "Powered by Geoapify" (with link) and "© OpenStreetMap contributors" (with
       https://www.openstreetmap.org/copyright) meets the free-plan requirement. (3) Yes: keeping
       each call's result 90 days or longer is fine with the attribution kept.
+  - id: viasocket-built-in-tool
+    to: batman@viasocket.com
+    subject: "Re: Strale as a built-in tool on viaSocket"
+    asked: >-
+      Answer to viaSocket (Swapnil Soni), who asked on 2026-12-22 to add Strale as a built-in tool,
+      billed through them, and whether we offer volume or reseller pricing. Reply: yes; list price
+      for everyone for now, partners included, to be revisited once real volume comes through;
+      connect by API key with a prepaid wallet or by x402; email rather than a call.
+    unblocks: A partner channel listing Strale tools inside viaSocket
+    sent: 2026-12-22
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-05
+    status: awaiting_reply
+    note: Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision.
