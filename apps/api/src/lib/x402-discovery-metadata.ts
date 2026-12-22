@@ -232,9 +232,96 @@ export function discoverySchema(value: unknown): any {
   ]));
 }
 
+/** A solution as the x402 rail loads it from the `solutions` table. */
+export interface DiscoverySolution {
+  slug: string;
+  name: string;
+  description: string;
+  category?: string | null;
+  inputSchema?: Record<string, unknown> | null;
+  exampleInput?: unknown;
+}
+/**
+ * One step of a solution, read from the step's `capabilities` row. A step
+ * whose row was not found arrives with `processesPersonalData: null`.
+ */
+export interface DiscoverySolutionComponent {
+  slug: string;
+  name: string | null;
+  category: string | null;
+  processesPersonalData: boolean | null;
+}
+
+const SOLUTION_DESCRIPTION_MAX = 256;
+
+/**
+ * Discovery metadata for a solution (Google x402-conformance report, finding
+ * 2): `getDiscoveryMetadata` read manifests only, so every solution's POST
+ * challenge had no example and sent `extensions: {}`, which Bazaar cannot
+ * index.
+ *
+ * The example is the solution's own `example_input`, which GET /v1/solutions
+ * already publishes. It passes the same screen a capability's example does,
+ * and is never laxer than it, because a bundle runs every component on the
+ * buyer's input:
+ *  - every component passes the tool-class screen (not compliance or
+ *    screening, not `processes_personal_data`, not a person lookup); a
+ *    component that could not be read withholds the example;
+ *  - the solution's own category reads as compliance when it names
+ *    compliance or screening (solution categories are spelled
+ *    `compliance-verification`, which the capability list would not match);
+ *  - then the field, value, size and input-schema checks of
+ *    `publicExampleFailure`.
+ * Solutions have no output schema, so no output example is published.
+ */
+export function metadataFromSolution(
+  solution: DiscoverySolution,
+  components: readonly DiscoverySolutionComponent[] | undefined,
+): DiscoveryMetadata {
+  const category = solution.category ?? undefined;
+  const screenCategory = category && /compliance|screening/i.test(category) ? "compliance" : category;
+  const self: DiscoveryManifest = {
+    slug: solution.slug, name: solution.name, description: solution.description,
+    category: screenCategory, processes_personal_data: false,
+    input_schema: solution.inputSchema ?? undefined,
+  };
+  let inputOmission: string | undefined;
+  if (!components || components.length === 0) inputOmission = "solution components unknown";
+  for (const component of components ?? []) {
+    if (inputOmission) break;
+    if (component.processesPersonalData == null || component.name == null) {
+      inputOmission = `component ${component.slug}: not found`;
+      break;
+    }
+    const reason = inputPrivacyFailure({
+      slug: component.slug, name: component.name,
+      category: component.category ?? undefined, processes_personal_data: component.processesPersonalData,
+    }, undefined);
+    if (reason) inputOmission = `component ${component.slug}: ${reason}`;
+  }
+  inputOmission ??= publicExampleFailure(self, self.input_schema, solution.exampleInput);
+  const description = solution.description.length > SOLUTION_DESCRIPTION_MAX
+    ? `${solution.description.slice(0, SOLUTION_DESCRIPTION_MAX - 1).trimEnd()}…`
+    : solution.description;
+  return {
+    name: solution.name, description,
+    tags: discoveryTags(solution.slug, category),
+    ...(inputOmission ? { inputOmission } : { inputExample: solution.exampleInput }),
+    outputOmission: "solutions publish no output schema",
+  };
+}
+
 export function metadataKey(kind: "capability" | "solution", slug: string): string { return `${kind}:${slug}`; }
+// Solutions live in the database, not in manifests: the x402 catalogue
+// refresh (routes/x402-gateway-v2.ts ensureCache) replaces this map on every
+// refresh, so the 402 challenge and the 400 envelope read one answer.
+let solutionMetadata = new Map<string, DiscoveryMetadata>();
+export function setSolutionDiscoveryMetadata(entries: Map<string, DiscoveryMetadata>): void {
+  solutionMetadata = entries;
+}
 let manifestMetadata: Map<string, DiscoveryMetadata> | undefined;
 export function getDiscoveryMetadata(kind: "capability" | "solution", slug: string): DiscoveryMetadata | undefined {
+  if (kind === "solution") return solutionMetadata.get(slug);
   if (!manifestMetadata) {
     // Same relative layout in src/ and dist/; Dockerfile COPY manifests/ makes
     // this available in production, as for capabilities/auto-register.ts.

@@ -1,0 +1,275 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/routes/x402-solution-discovery.test.ts",
+    "commit": "771deb21ea80eb17d5fe5697b16ecc9eb35aa179"
+  },
+  "at": "2026-12-22T20:42:10.224Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/review-unit.condensed.json"
+  },
+  "summary": {
+    "ok": true,
+    "runner": "vitest run --reporter=json (condensed: counts, per-file results, failing test names)",
+    "note": "PR 1254 review fixes, uncommitted on 771deb21 and committed as the next commit",
+    "file_count": 40,
+    "tests": 2294,
+    "passed": 2294,
+    "failed": 0,
+    "skipped": 0
+  },
+  "topic": "x402-do-and-bazaar-review-fixes",
+  "raw": {
+    "ok": true,
+    "runner": "vitest run --reporter=json (condensed: counts, per-file results, failing test names)",
+    "note": "PR 1254 review fixes, uncommitted on 771deb21 and committed as the next commit",
+    "file_count": 40,
+    "tests": 2294,
+    "passed": 2294,
+    "failed": 0,
+    "skipped": 0,
+    "files": [
+      {
+        "file": "apps/api/src/capabilities/image-resize.limits.test.ts",
+        "status": "passed",
+        "passed": 38,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/capabilities/us-company-data-cobalt.test.ts",
+        "status": "passed",
+        "passed": 116,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/actionable-errors-round2.test.ts",
+        "status": "passed",
+        "passed": 168,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/actionable-errors.test.ts",
+        "status": "passed",
+        "passed": 233,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/audit-key-coverage.test.ts",
+        "status": "passed",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/audit-regulation-claims.test.ts",
+        "status": "passed",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/call-cost-settlement.test.ts",
+        "status": "passed",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/cost-control-refusal-accounting.test.ts",
+        "status": "passed",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/execution-outcome.guard.test.ts",
+        "status": "passed",
+        "passed": 14,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/execution-outcome.test.ts",
+        "status": "passed",
+        "passed": 52,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/invocation-facts.test.ts",
+        "status": "passed",
+        "passed": 20,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/post-deploy-regressions.test.ts",
+        "status": "passed",
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/retry.executor-parity.test.ts",
+        "status": "passed",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor-retry.test.ts",
+        "status": "passed",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/source-block-advice.test.ts",
+        "status": "passed",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-discovery-metadata.test.ts",
+        "status": "passed",
+        "passed": 87,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-eligibility.guard.test.ts",
+        "status": "passed",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-example-inputs.test.ts",
+        "status": "passed",
+        "passed": 378,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-facilitator.test.ts",
+        "status": "passed",
+        "passed": 23,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-input-validation.test.ts",
+        "status": "passed",
+        "passed": 18,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-rail-limit.test.ts",
+        "status": "passed",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/x402-v2-challenge.test.ts",
+        "status": "passed",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/distribution-attribution.test.ts",
+        "status": "passed",
+        "passed": 19,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/do.async.test.ts",
+        "status": "passed",
+        "passed": 18,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/do.core.test.ts",
+        "status": "passed",
+        "passed": 59,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/do.spend-cap.test.ts",
+        "status": "passed",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/do.x402-budget.test.ts",
+        "status": "passed",
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/solution-execute.test.ts",
+        "status": "passed",
+        "passed": 23,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/solution-execute.validation.test.ts",
+        "status": "passed",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-body-limit.route.test.ts",
+        "status": "passed",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-body-limit.test.ts",
+        "status": "passed",
+        "passed": 21,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-free-tier-note.test.ts",
+        "status": "passed",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.catalog.test.ts",
+        "status": "passed",
+        "passed": 752,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.never-persist.test.ts",
+        "status": "passed",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.payer-hash.test.ts",
+        "status": "passed",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-gateway-v2.settlement-order.test.ts",
+        "status": "passed",
+        "passed": 13,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-money-path.test.ts",
+        "status": "passed",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-settlement-characterization.test.ts",
+        "status": "passed",
+        "passed": 64,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/routes/x402-solution-discovery.test.ts",
+        "status": "passed",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "file": "apps/api/src/lib/receipt/rail-coverage.test.ts",
+        "status": "passed",
+        "passed": 8,
+        "failed": 0
+      }
+    ],
+    "failed_tests": []
+  }
+}

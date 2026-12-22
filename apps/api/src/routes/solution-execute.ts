@@ -736,7 +736,7 @@ solutionExecuteRoute.post(
               : gated
                 ? "This run was refunded; the gate stops a retry with the same input at the same step. Check the gate's reason under 'gated' first."
                 : withheldStep
-                  ? "This run was refunded; Strale withheld a step of this bundle, so a retry with the same input stops the same way. Follow each step's advice under 'errors'."
+                  ? "This run was refunded; Strale withheld a step of this bundle. Whether a retry can succeed depends on that step's reason, so follow each step's advice under 'errors' first."
                   : "This run was refunded; a retry with the same input will not change the failed steps. Follow each step's advice under 'errors' first.",
           errors: stepFailureEntries(execResult.failures),
         } } : {}),

@@ -560,6 +560,13 @@ export async function executeSolution(
           // Same audit-visibility rule as the executor-unavailable branch.
           stepResults[step.capabilitySlug] = {
             unavailable: true,
+            // Withheld, for BILLING (the follow-up PR #1237 left open, Google
+            // round-2 report 07 finding 1): the gate refused the step before
+            // it executed, so the bundle could not deliver it, and the refusal
+            // is our cost policy, not the provider's partial delivery. A step
+            // that ran and failed still bills by the partial-delivery rule in
+            // aggregateSolutionOutcome; only a step that never ran is withheld.
+            platform_withheld: true,
             reason: sanitizeFailureReason(err.message),
           };
           completedSteps[stepIndex.get(step)!] = {};
