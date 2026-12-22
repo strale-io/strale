@@ -13,6 +13,14 @@ export const DO_MIN_TIMEOUT_SECONDS = 5;
 export const DO_MAX_TIMEOUT_SECONDS = 60;
 
 /**
+ * The longest POST /v1/do waits for the x402 facilitator to verify a payment.
+ * The call's budget restarts after verification, so without this bound a slow
+ * facilitator would add its whole wait to the budget. Verification moves no
+ * money: a timeout is answered as a failed verification, and nothing is settled.
+ */
+export const X402_VERIFY_TIMEOUT_MS = 10_000;
+
+/**
  * us-company-data-cobalt: its POST /v1/do default; the least budget it runs
  * with (a smaller one is refused, unbilled, before the lookup; the sum is in
  * the executor's cobaltTiming); and the most one call uses, which is also its

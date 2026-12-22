@@ -1,0 +1,53 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b54aed44e84865d34bce4f2715908cf4482ed0ae"
+  },
+  "at": "2026-12-22T22:04:42.099Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/h4/receipt5-input.json"
+  },
+  "summary": {
+    "ok": true,
+    "fix_commit": "b54aed44",
+    "base": "a8b56a20 (PR #1255 head before this nit)",
+    "before_code": "a8b56a20 apps/api/src/capabilities/us-company-data-cobalt.ts written over the fix, tests from the fix; restored afterwards"
+  },
+  "topic": "cobalt-fourth-review-round-four-nit",
+  "raw": {
+    "ok": true,
+    "fix_commit": "b54aed44",
+    "base": "a8b56a20 (PR #1255 head before this nit)",
+    "findings": "PR #1255 round-four review nit: nameWords' possessive rule took only ' and U+2019, so U+2018 and backtick split the s off and 'Joe‘s A C Repair' / 'Joe`s A C Repair' found JOE SAC REPAIR LLC",
+    "before_code": "a8b56a20 apps/api/src/capabilities/us-company-data-cobalt.ts written over the fix, tests from the fix; restored afterwards",
+    "before": {
+      "file": "src/capabilities/us-company-data-cobalt.match-regression.test.ts",
+      "tests": 33,
+      "failed": 4,
+      "failing": [
+        "Joe‘s A C Repair is Joes AC Repair, never Joe SAC Repair",
+        "Joe`s A C Repair is Joes AC Repair, never Joe SAC Repair",
+        "Joeʼs A C Repair is Joes AC Repair, never Joe SAC Repair",
+        "Joe´s A C Repair is Joes AC Repair, never Joe SAC Repair"
+      ]
+    },
+    "after_run": {
+      "files": 2,
+      "tests": 242,
+      "passed": 242,
+      "failed": 0,
+      "file_list": [
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/capabilities/us-company-data-cobalt.match-regression.test.ts"
+      ]
+    },
+    "checks_passed": [
+      "tsc --noEmit -p apps/api"
+    ],
+    "not_run": [
+      "the wider 58-file run (unchanged code outside nameWords' apostrophe class; recorded in the round-four receipt)",
+      "any live Cobalt call"
+    ]
+  }
+}
