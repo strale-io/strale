@@ -49,6 +49,7 @@ import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { COBALT_MONTHLY_CAP } from "../lib/vendor-monthly-cap.js";
+import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
 import { cobaltResponse, type CobaltFixtureName } from "./__fixtures__/cobalt-responses.js";
 
 const SLUG = "us-company-data-cobalt";
@@ -80,8 +81,10 @@ beforeAll(async () => {
 beforeEach(() => {
   state.counts.clear();
   state.statements = 0;
-  // No polling unless a test asks for it: the budget is shorter than a poll.
-  Object.assign(timing, { defaultBudgetMs: 200, pollIntervalMs: 1_000, marginMs: 0, minPollMs: 1 });
+  // No polling unless a test asks for it (maxPolls 0); a short budget that
+  // still clears a short floor. defaultBudgetMs is the pre-review knob name,
+  // set too so this file also runs against the reviewed commit dfb03e72.
+  Object.assign(timing, { maxBudgetMs: 200, defaultBudgetMs: 200, minBudgetMs: 50, pollIntervalMs: 1_000, marginMs: 0, minPollMs: 1, maxPolls: 0 });
   fetchMock = vi.fn(async () => cobaltResponse("found"));
   vi.stubGlobal("fetch", fetchMock);
   vi.stubEnv("COBALT_API_KEY", "test-key-not-real");
@@ -245,6 +248,10 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["found", { found: true, slot: 1 }],
   ["foundExactAmongOthers", { found: true, slot: 1 }],
   ["foundNonExactOnly", { found: false, slot: 1 }],
+  ["holdingsOnly", { found: false, slot: 1 }],
+  ["sameNameTwoEntities", { found: false, slot: 1 }],
+  ["sameNameOneEntity", { found: true, slot: 1 }],
+  ["dottedLegalForm", { found: true, slot: 1 }],
   ["alternatives", { found: false, slot: 1 }],
   ["alternativesEmpty", { found: false, slot: 1 }],
   ["emptyResults", { throws: /does not recognise/, slot: 1 }],
@@ -253,6 +260,7 @@ const CASES: Array<[CobaltFixtureName, Expect]> = [
   ["maintenanceRecent", { throws: /does not answer from stored records/, slot: 0 }],
   ["incomplete", { throws: /still running/, slot: 1 }],
   ["incompleteNoRetryId", { throws: /still running/, slot: 1 }],
+  ["incompleteHttp202", { throws: /still running/, slot: 1 }],
   ["failed", { throws: /search failed/, slot: 0 }],
   ["maintenanceFailed", { throws: /search failed/, slot: 0 }],
   ["failedWithStoredOthers", { throws: /search failed/, slot: 0 }],
@@ -291,7 +299,7 @@ describe("us-company-data-cobalt: each documented Cobalt answer", () => {
       expect(r.error).toBeNull();
       expect(r.output).toMatchObject({ found: want.found, state: "TX" });
       // Never a different company under found: true.
-      if (want.found) expect(r.output!.company_name).toBe("ACME ROOFING LLC");
+      if (want.found) expect(r.output!.company_id).toBe("0801234567");
       else expect(Array.isArray(r.output!.alternatives)).toBe(true);
       expect(billed(r)).toBe(true);
     } else {
@@ -320,9 +328,126 @@ describe("us-company-data-cobalt: each documented Cobalt answer", () => {
   });
 });
 
+describe("review 2026-12-22: a different company is never sold as found (finding 1)", () => {
+  it('"Acme Roofing LLC" against the one row "ACME ROOFING HOLDINGS LLC" is not found', async () => {
+    reply("holdingsOnly");
+    const r = await settle({ company_name: "Acme Roofing LLC", state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name: "Acme Roofing LLC" });
+    expect(r.output!.alternatives).toEqual([{ name: "ACME ROOFING HOLDINGS LLC", company_id: "0808888888", status: "In existence" }]);
+    expect(billed(r)).toBe(true);
+  });
+  it('"Acme Inc" against the one row "THE ACME GROUP COMPANY" is not found', async () => {
+    reply("groupCompanyOnly");
+    const r = await settle({ company_name: "Acme Inc", state: "TX" });
+    expect(r.output).toMatchObject({ found: false, company_name: "Acme Inc" });
+    expect(r.output!.alternatives).toEqual([{ name: "THE ACME GROUP COMPANY", company_id: "0806666666", status: "In existence" }]);
+  });
+  it("legal-form words still match: \"Acme Roofing\" and \"Acme Roofing Inc\" find \"ACME ROOFING LLC\"", async () => {
+    for (const name of ["Acme Roofing", "Acme Roofing Inc.", "acme roofing, l.l.c."]) {
+      reply("found");
+      expect((await settle({ company_name: name, state: "TX" })).output).toMatchObject({ found: true, company_id: "0801234567" });
+    }
+  });
+});
+
+describe("review 2026-12-22: two registrations with the same name are not one answer (finding 2)", () => {
+  it("returns found:false listing both, the exact-name rows first", async () => {
+    reply("sameNameTwoEntities");
+    const r = await settle();
+    expect(r.output).toMatchObject({ found: false });
+    expect(r.output!.alternatives).toEqual([
+      { name: "ACME ROOFING LLC", company_id: "0800000001", status: "Forfeited" },
+      { name: "ACME ROOFING LLC", company_id: "0801234567", status: "In existence" },
+    ]);
+    expect(billed(r)).toBe(true);
+    expect(used()).toBe(1);
+  });
+  it("one registration listed twice is still found", async () => {
+    reply("sameNameOneEntity");
+    expect((await settle()).output).toMatchObject({ found: true, company_id: "0801234567" });
+  });
+});
+
+describe("review 2026-12-22: time budget (finding 3)", () => {
+  const inScope = <T>(deadlineMs: number, run: () => Promise<T>) =>
+    withCallCost(async () => {
+      setCostDeadline(deadlineMs);
+      return run();
+    }, 1.08);
+
+  it("refuses a budget under the floor before taking a slot or calling Cobalt, unbilled, the caller's", async () => {
+    Object.assign(timing, { minBudgetMs: 25_000, maxBudgetMs: 90_000, defaultBudgetMs: 90_000 });
+    const r = await inScope(5_000, () => settle());
+    expect(String((r.error as Error)?.message)).toMatch(/'timeout_seconds' must be at least 25/);
+    expect(outcomeFromError(r.error)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+    expect(state.statements).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("uses the caller's whole budget, not 30 s, and 90 s when no deadline is set (x402)", async () => {
+    const mod = await import("./us-company-data-cobalt.js");
+    Object.assign(timing, { maxBudgetMs: 90_000, defaultBudgetMs: 90_000 });
+    const budget = (mod as Record<string, unknown>).cobaltBudgetMs as (() => number) | undefined;
+    expect(budget).toBeTypeOf("function");
+    expect(await inScope(60_000, async () => budget!())).toBeGreaterThan(59_000);
+    expect(budget!()).toBe(90_000);
+  });
+
+  it("with timeout_seconds 60, a search answered on its third request (45 s) completes and bills one slot", async () => {
+    // Cobalt takes 15 s per answer on a fake clock; real waits stay tiny.
+    let clock = Date.now();
+    const now = vi.spyOn(Date, "now").mockImplementation(() => clock);
+    try {
+      // defaultBudgetMs: 30_000 is what the reviewed commit capped every call at.
+      Object.assign(timing, { minBudgetMs: 25_000, maxBudgetMs: 90_000, defaultBudgetMs: 30_000, pollIntervalMs: 1, minPollMs: 3_000, marginMs: 500, maxPolls: 20 });
+      const answers: CobaltFixtureName[] = ["incomplete", "incompleteNoRetryId", "found"];
+      fetchMock.mockImplementation(async () => {
+        clock += 15_000;
+        return cobaltResponse(answers.shift() ?? "found");
+      });
+      const r = await inScope(60_000, () => settle());
+      expect(r.output).toMatchObject({ found: true, company_id: "0801234567" });
+      expect(billed(r)).toBe(true);
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      expect(used()).toBe(1);
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it("spaces polls by Cobalt's interval when the budget allows", async () => {
+    Object.assign(timing, { maxBudgetMs: 3_000, defaultBudgetMs: 3_000, pollIntervalMs: 60, minPollMs: 1, marginMs: 0, maxPolls: 20 });
+    const at: number[] = [];
+    const answers: CobaltFixtureName[] = ["incomplete", "incompleteNoRetryId", "found"];
+    fetchMock.mockImplementation(async () => {
+      at.push(Date.now());
+      return cobaltResponse(answers.shift() ?? "found");
+    });
+    expect((await settle()).output).toMatchObject({ found: true });
+    expect(at).toHaveLength(3);
+    expect(at[1] - at[0]).toBeGreaterThanOrEqual(55);
+    expect(at[2] - at[1]).toBeGreaterThanOrEqual(55);
+  });
+});
+
+describe("review 2026-12-22: input types (finding 4)", () => {
+  it("refuses an object or array before a slot, and never sends [object Object]", async () => {
+    for (const bad of [{ company_name: { a: 1 }, state: "TX" }, { company_id: ["1"], state: "TX" }, { company_name: "Acme Roofing LLC", state: { s: "TX" } }]) {
+      const r = await settle(bad);
+      expect(outcomeFromError(r.error)).toMatchObject({ billable: false, fault: "caller" });
+    }
+    expect(state.statements).toBe(0);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("accepts a numeric company_id", async () => {
+    await exec({ company_id: 801234567, state: "TX" });
+    expect(urlOf(0).searchParams.get("sosId")).toBe("801234567");
+  });
+});
+
 describe("us-company-data-cobalt polls an Incomplete search with its retryId", () => {
   beforeEach(() => {
-    Object.assign(timing, { defaultBudgetMs: 2_000, pollIntervalMs: 5, minPollMs: 1 });
+    Object.assign(timing, { maxBudgetMs: 2_000, defaultBudgetMs: 2_000, pollIntervalMs: 5, minPollMs: 1, maxPolls: 20 });
   });
 
   it("collects the completed result without a second slot", async () => {
@@ -345,7 +470,7 @@ describe("us-company-data-cobalt polls an Incomplete search with its retryId", (
   });
 
   it("gives up unbilled when the budget ends, keeping the slot Cobalt bills", async () => {
-    Object.assign(timing, { defaultBudgetMs: 60, pollIntervalMs: 10 });
+    Object.assign(timing, { maxBudgetMs: 60, defaultBudgetMs: 60, pollIntervalMs: 10 });
     fetchMock.mockImplementation(async () => cobaltResponse("incomplete"));
     const r = await settle();
     expect(String(r.error)).toMatch(/still running/);

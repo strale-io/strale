@@ -14,11 +14,14 @@
  * statusCodes and messages are Cobalt's. Nothing here was recorded from a
  * paid call.
  *
- * Cobalt's sandbox (`test=complete|incomplete|failed|retryIdInvalid|badRequest`)
- * ALWAYS answers HTTP 200 and carries the scenario's code in the body's
- * `statusCode`; the `sandbox*` fixtures reproduce that. Whether production
- * uses the same HTTP codes as the body is not documented, so the executor
- * reads both.
+ * HTTP codes: Cobalt's help pages say an Incomplete answer is HTTP 200 with
+ * statusCode 202 in the body ("The 202 is the statusCode in the response
+ * body. The HTTP status itself is 200") and "Retry Id invalid" is HTTP 200
+ * with statusCode 400; the `incomplete*` and `retryIdInvalid` fixtures use
+ * that. The sandbox (`test=complete|incomplete|failed|retryIdInvalid|badRequest`)
+ * answers every scenario with HTTP 200 and the code in the body; the
+ * `sandbox*` fixtures reproduce it. Other fixtures use the HTTP code the
+ * response guide names; the executor reads both, the body's statusCode first.
  *
  * `charged` is what Cobalt's response guide says about each answer; the
  * executor's slot handling follows it.
@@ -80,6 +83,27 @@ export const COBALT = {
   found: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [ACME_ROW], verificationId } },
   /** Several rows: one with the exact name, one a different company listed first. */
   foundExactAmongOthers: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [HOLDINGS_ROW, ACME_ROW], verificationId } },
+  /** A real-HTTP 202 variant of Incomplete, in case production ever sends one. */
+  incompleteHttp202: { http: 202, charged: "yes", body: { status: "Incomplete", statusCode: 202, retryId: "retry-0202", message: "texas is taking a longer time to acquire the data." } },
+  /** Review finding 1: "Acme Roofing LLC" asked; the only row is a different company whose name adds "Holdings". */
+  holdingsOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [HOLDINGS_ROW], verificationId } },
+  /** Review finding 1: "Acme Inc" asked; the only row is "THE ACME GROUP COMPANY". */
+  groupCompanyOnly: {
+    http: 200, charged: "yes",
+    body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "THE ACME GROUP COMPANY", sosId: "0806666666" }], verificationId },
+  },
+  /** Review finding 2: two registrations with the exact name, the forfeited one first. */
+  sameNameTwoEntities: {
+    http: 200, charged: "yes",
+    body: {
+      status: "Complete", statusCode: 200, verificationId,
+      results: [{ ...ACME_ROW, sosId: "0800000001", status: "Forfeited", normalizedStatus: "Inactive" }, ACME_ROW],
+    },
+  },
+  /** The same registration listed twice (one sosId): one entity, found. */
+  sameNameOneEntity: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [ACME_ROW, { ...ACME_ROW, sosId: "801234567" }], verificationId } },
+  /** "Acme Roofing L.L.C." for "Acme Roofing LLC": the same legal form spelt differently. */
+  dottedLegalForm: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [{ ...ACME_ROW, title: "Acme Roofing L.L.C." }], verificationId } },
   /** Results that name only a different company. */
   foundNonExactOnly: { http: 200, charged: "yes", body: { status: "Complete", statusCode: 200, results: [OTHER_ROW], verificationId } },
   /** "No exact match, but close matches" — charged. */
@@ -114,14 +138,14 @@ export const COBALT = {
     http: 200, charged: "no",
     body: { status: "Complete", statusCode: 200, message: "This state is currently down for maintenance. However, We do have recent results.", results: [{ ...ACME_ROW, updatedAt: 1765000000000 }], verificationId },
   },
-  /** "202 Response retryId" — charged yes (billed even if never collected). */
+  /** "202 Response retryId" — charged yes (billed even if never collected). HTTP 200, 202 in the body. */
   incomplete: {
-    http: 202, charged: "yes",
+    http: 200, charged: "yes",
     body: { status: "Incomplete", statusCode: 202, retryId: "retry-0000", message: "texas is taking a longer time to acquire the data. Use this retryId to check back in for your data.", verificationId: "retry-0000" },
   },
   /** A later poll that is still running: 202 without the retryId. */
   incompleteNoRetryId: {
-    http: 202, charged: "yes",
+    http: 200, charged: "yes",
     body: { status: "Incomplete", statusCode: 202, message: "texas is taking a longer time to acquire the data. Use this retryId to check back in for your data." },
   },
   /** "500 Response error with no results" — charged no. */
@@ -146,7 +170,7 @@ export const COBALT = {
   /** "400 Response: Search query to short" — charged no. */
   shortQuery: { http: 400, charged: "no", body: { status: "Bad request", statusCode: 400, message: "searchQuery must be at least 3 characters long." } },
   /** "400 Response: Invalid retry Id" — charged no. */
-  retryIdInvalid: { http: 400, charged: "no", body: { status: "Retry Id invalid", statusCode: 400 } },
+  retryIdInvalid: { http: 200, charged: "no", body: { status: "Retry Id invalid", statusCode: 400 } },
   /** "404 Response: State not available" — charged no. */
   stateNotAvailable: {
     http: 404, charged: "no",
