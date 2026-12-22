@@ -1,5 +1,5 @@
 /**
- * The facilitator client's request deadline after the @x402/core 2.10 → 2.35
+ * The facilitator client's request deadline after the @x402/core 2.10 → 2.34.0
  * upgrade (2026-12-22, PR "x402 discovery examples").
  *
  * 2.10's HTTPFacilitatorClient had no deadline of its own; settleX402Payment

@@ -216,13 +216,20 @@ export function getFacilitatorUrl(): string {
 let _facilitator: HTTPFacilitatorClient | null = null;
 
 /**
+ * How long settleX402Payment waits for the facilitator's settle before it gives
+ * up and records the settlement as unknown, resolved later against the chain.
+ * Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts).
+ */
+export const SETTLE_TIMEOUT_MS = 120_000;
+
+/**
  * The facilitator client's own per-request deadline for verify and settle.
  * @x402/core 2.10 had none; from 2.11 it aborts after 90 s by default and
- * throws FacilitatorTimeoutError. Pinned to SETTLE_TIMEOUT_MS so a slow settle
- * ends exactly as it did before the upgrade: our race below gives up at that
+ * throws FacilitatorTimeoutError. Set to SETTLE_TIMEOUT_MS itself, so a slow
+ * settle ends exactly as it did before the upgrade: our race gives up at that
  * moment and the settlement is resolved against the chain as unknown.
  */
-export const FACILITATOR_TIMEOUT_MS = 120_000;
+export const FACILITATOR_TIMEOUT_MS = SETTLE_TIMEOUT_MS;
 
 function getFacilitator(): HTTPFacilitatorClient {
   if (_facilitator) return _facilitator;
@@ -557,9 +564,6 @@ export async function verifyX402PaymentOnly(
 export function isSettlementPending(errorReason: string | undefined | null): boolean {
   return typeof errorReason === "string" && errorReason.trim().toLowerCase() === "settlement_pending";
 }
-
-/** Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts). */
-export const SETTLE_TIMEOUT_MS = 120_000;
 
 /**
  * Broadcast the settlement for a previously verified payment.
