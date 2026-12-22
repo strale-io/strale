@@ -626,11 +626,12 @@
     - railway
   cost_note: Cost tier not independently re-verified this session.
 - name: GEOAPIFY_API_KEY
-  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts). While it is unset both tools stay on the public Nominatim instance, whose usage policy forbids reselling its results; setting it switches them to Geoapify (DQ-49)."
+  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts), their only source since the Nominatim path was removed on 2026-12-22 (DQ-49). While it is unset both tools refuse every call, unbilled, before any request."
   provider: Geoapify
   holder: petter
   cost_class: free
-  required_in: []
+  required_in:
+    - production
   set_in:
     - railway
   cost_note: "Free plan first (pricing page, read 2026-12-21: 3,000 credits a day, up to 5 requests a second, commercial use allowed with Geoapify and data-source attribution); a paid plan is a later spend decision. Geoapify confirmed per-call resale in writing on 2026-12-22 and Petter set the key in Railway the same day (DQ-49); required in production from then on."

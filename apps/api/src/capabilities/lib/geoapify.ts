@@ -6,10 +6,12 @@
  * Strale sells these calls. Petter approved moving both to Geoapify
  * (KEPTAGO LTD, Cyprus) on 2026-12-21. Its free plan allows commercial use
  * with attribution: "Powered by Geoapify" is mandatory on the free plan and
- * OpenStreetMap attribution is always required, so every answer from this
- * path carries GEOAPIFY_ATTRIBUTION. Per-call resale is asked of Geoapify in
- * writing (docs/company/DECISION-QUEUE.md DQ-49); the switch takes effect
- * when Petter sets GEOAPIFY_API_KEY in Railway after the reply.
+ * OpenStreetMap attribution is always required, so every answer carries
+ * GEOAPIFY_ATTRIBUTION. Geoapify confirmed per-call resale in writing on
+ * 2026-12-22 (docs/company/DECISION-QUEUE.md DQ-49) and Petter set
+ * GEOAPIFY_API_KEY in Railway the same day, so the Nominatim path was
+ * removed: Geoapify is the only source, and without the key both tools
+ * refuse every call (requireGeoapifyKey) before any request is sent.
  *
  * Failures never become an empty answer: a status, timeout, network error or
  * unparseable body throws UpstreamUnavailableError (lib/upstream-result.ts),
@@ -29,10 +31,21 @@ export const GEOAPIFY_ATTRIBUTION =
   "Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)";
 const GEOAPIFY_TIMEOUT_MS = 10_000;
 
-/** The Geoapify key, or null while it is unset (the tools then stay on Nominatim). */
-export function geoapifyKey(): string | null {
+/**
+ * What both tools throw while GEOAPIFY_API_KEY is unset. It names the
+ * variable and says "not configured", so the failure taxonomy files it as
+ * `config` (CONFIG_ENV_RE in lib/transaction-failure-taxonomy.ts), never as
+ * the caller's input; that category counts against the capability as a
+ * provider fault. A throw is never billed on any rail (lib/execution-outcome.ts).
+ */
+export const GEOAPIFY_KEY_MISSING_MESSAGE =
+  "Address lookups are unavailable: GEOAPIFY_API_KEY is not configured on this server.";
+
+/** The Geoapify key. Throws, before any request is sent, while it is unset. */
+export function requireGeoapifyKey(): string {
   const key = process.env.GEOAPIFY_API_KEY?.trim();
-  return key ? key : null;
+  if (!key) throw new Error(GEOAPIFY_KEY_MISSING_MESSAGE);
+  return key;
 }
 
 /** The fields of a Geoapify `format=json` result that the address tools read. */
@@ -56,8 +69,9 @@ export interface GeoapifyResult {
 }
 
 /**
- * Geoapify's result_type in the OpenStreetMap vocabulary the Nominatim path
- * returns as place_type, so callers that branch on it keep working: a
+ * Geoapify's result_type in the OpenStreetMap vocabulary the tools returned
+ * as place_type when they ran on Nominatim, so callers that branch on it keep
+ * working: a
  * building is Nominatim's "house" and a street its "road" address type.
  * city, postcode, suburb, county, state and country are spelled the same in
  * both. Values with no Nominatim equivalent (amenity, district, unknown) pass

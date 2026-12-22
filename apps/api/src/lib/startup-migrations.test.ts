@@ -1800,6 +1800,14 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       "wallet-transactions-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "contract-verify-check": "Etherscan → Sourcify, 2026-09-11 (vendor-terms audit batch 2)",
     };
+    // Slugs that moved to an upstream with its own published limit, so the
+    // manifest carries that new citation instead of the block's. Same reason
+    // as above: the block is append-only and leaves free_quota rows alone.
+    const RECITED_ON_NEW_UPSTREAM: Record<string, RegExp> = {
+      // Nominatim → Geoapify, 2026-12-22 (DQ-49).
+      "address-geocode": /nominatim/i,
+      "address-validate": /nominatim/i,
+    };
 
     for (const source of PHASE_C1_THROTTLED_UPSTREAM_SOURCE as ReadonlyArray<{
       slug: string;
@@ -1817,6 +1825,15 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
         // so this block leaves the DB row alone.
         expect(manifest.data_source ?? "", `${source.slug} data_source`).not.toMatch(/etherscan/i);
         expect(manifest.known_rate_limit, `${source.slug} must not keep the stale citation`).toBeUndefined();
+        expect(manifest.cost_class, `${source.slug} cost_class`).toBe("free_quota");
+        continue;
+      }
+      if (source.slug in RECITED_ON_NEW_UPSTREAM) {
+        const oldUpstream = RECITED_ON_NEW_UPSTREAM[source.slug];
+        expect(manifest.data_source ?? "", `${source.slug} data_source`).not.toMatch(oldUpstream);
+        expect(manifest.known_rate_limit, `${source.slug} cites its new upstream's limit`).toBeDefined();
+        expect(manifest.known_rate_limit?.source_url, `${source.slug} must not keep the stale citation`).not.toBe(source.rateLimit.source_url);
+        expect(manifest.known_rate_limit?.source_url ?? "", `${source.slug} source_url`).not.toMatch(oldUpstream);
         expect(manifest.cost_class, `${source.slug} cost_class`).toBe("free_quota");
         continue;
       }

@@ -30,7 +30,8 @@ const UPSTREAM = "PubMed (NCBI E-utilities)";
 // "PubMed summary returned HTTP 429." counted against the tool.
 //
 // Every E-utilities request now reserves its send slot synchronously (the
-// pattern of the Nominatim throttle in address-validate.ts), at most one per
+// pattern of the former Nominatim throttle in address-validate.ts, removed
+// 2026-12-22), at most one per
 // `intervalMs`. A request whose slot is further away than `maxWaitMs` is not
 // sent: it throws UpstreamUnavailableError with ownBudget, which is unbilled
 // and recorded as Strale's own limit, not as a fault of the tool.

@@ -1,8 +1,6 @@
 {
   "raw_response_reads": {
     "app.ts": 1,
-    "capabilities/address-geocode.ts": 1,
-    "capabilities/address-validate.ts": 1,
     "capabilities/adverse-media-check.ts": 2,
     "capabilities/approval-security-check.ts": 1,
     "capabilities/au-company-data.ts": 1,
