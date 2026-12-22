@@ -100,8 +100,9 @@ output_field_reliability:
 limitations:
   - title: Input and work are capped
     text: >-
-      Workflows over 64 KB are refused before parsing, as is a list used as a mapping key. At most 2,000
-      steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
+      Workflows over 64 KB are refused before parsing. Also refused: a list or mapping used as a key,
+      repeated keys, custom or binary tags, more than one document, over 100 levels of nesting, over
+      5,000 anchors and aliases, and very large merge-key expansion. At most 2,000 steps are examined. When steps are left over, incomplete and truncated are true and risk_level is
       unknown unless a critical finding was already seen.
     category: coverage
     severity: info

@@ -54,3 +54,17 @@ Intent: put more of the listed web and developer tools on x402 (item 8 of the 20
 - **Repeated work:** `uses` and `run` are analysed once each; dedupe is per role.
 - **Found while fixing:** `js-yaml` joins a list used as a mapping key into one string while parsing (41 KB of input, 96 MB a key). Such keys are now refused.
 - Tests: `workflow-security-audit.hostile.test.ts`, 22 cases, all failing against fb087b8f (`archive/receipts/2026-12-22-test-run-wsa-review2-fail-before.json`). Pass-after: `archive/receipts/2026-12-22-test-run-wsa-review2-pass-after.json`.
+
+
+## Parser swap (follow-up to review round 2): no more prototype patch
+
+The round-2 guard replaced `Array.prototype.toString` and the typed-array `toString` around the js-yaml `load`. `workflow-security-audit` now parses with `yaml` (eemeli) v2 and patches nothing.
+
+- `parseDocument` runs with `schema: "core"` (YAML 1.2 even under `%YAML 1.1`, so `on:` stays the string "on"), `merge: true` and `resolveKnownTags: false`. Parse errors and unresolved tags are `Invalid YAML`.
+- The node tree is checked before `toJS`: no list or mapping as a key (also through an alias), no repeated key, at most 100 levels, 5,000 anchors and aliases, and 10,000 nodes of `<<` expansion, and no merge of a mapping into itself.
+- `uniqueKeys` is off. The library's check is quadratic and accepts `1` and `"1"` together; the tree check is linear and refuses what js-yaml refused.
+- `maxAliasCount` is -1. Aliases share one object, the library's counter would refuse a step anchor reused over 100 times, and counting scans the whole document per alias. The limit of 5,000 is ours: the library resolves aliases quadratically (21,000 took 4.8 s, 10,000 took 1.4 s).
+- **Behaviour differences from js-yaml:** an unquoted date stays a string (js-yaml built a Date), so it can now appear as a step name; `!!binary`, `!!set` and `!!timestamp` are refused; the new anchor and alias limit refuses inputs that were accepted before. The golden findings are unchanged.
+- **Dependency:** `yaml` `^2.8.1` added to `apps/api`; the lockfile only loses its `dev` mark on 2.9.0. The Dockerfile's `deps` stage runs `npm ci --omit=dev` with `apps/api/package.json`, so it ships. That same install, run on copies of the manifests and lockfile with `--ignore-scripts`, succeeds and installs yaml 2.9.0. The Docker image itself was not built here. `js-yaml` stays; other code uses it.
+- **Timings** (hostile inputs through the executor): the slowest is about 0.5 s (aliases at the limit); the others are at or under about 0.3 s.
+- **Tests:** new `workflow-security-audit.yaml-parser.test.ts`, including a check that neither prototype is assigned during or after a call. Against ceb6646a, 9 of its cases fail (`archive/receipts/2026-12-22-test-run-wsa-yaml-parser-fail-before.json`). The golden, merge-bomb, hostile and alias-bomb tests pass unchanged. Pass-after, with diff-review, startup-migration and manifest suites: `archive/receipts/2026-12-22-test-run-wsa-yaml-parser.json`. `tsc --noEmit` on `apps/api` is clean.
