@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 /**
  * Brazilian company data via ReceitaWS, a third-party JSON wrapper of the
@@ -25,12 +26,84 @@ function findCnpj(input: string): string | null {
   return null;
 }
 
+const UPSTREAM = "ReceitaWS";
+
+/*
+ * ReceitaWS's public API allows a few requests a minute per client address
+ * (3 a minute on the free tier) and answers HTTP 429 beyond that. Failed-calls
+ * round 3 (DEC-20261220-B layer 1): the 429 went out as a plain
+ * "ReceitaWS returned HTTP 429", which the rail filed as the provider failing
+ * and counted against this tool, and every queued call was still sent into
+ * the same refusal.
+ *
+ * Now: a 429 means Strale's own share of ReceitaWS's allowance is used up. It
+ * throws UpstreamUnavailableError marked `ownBudget` (unbilled, fault "strale",
+ * not counted against the tool, so it never moves the breaker or the quality
+ * floor). Until the wait ReceitaWS named (Retry-After) or, without one,
+ * RECEITAWS_DEFAULT_COOLDOWN_MS has passed, further calls are not sent at all:
+ * they get the same ownBudget refusal with the seconds left. A Retry-After of
+ * RECEITAWS_RETRY_AFTER_MAX_S or less is put on the error as
+ * `retryAfterSeconds`, and the rail's single retry (lib/retry.ts withRetry)
+ * waits exactly that long, inside the call budget, before trying once more.
+ * A longer or missing wait is not retried. Other statuses are unchanged.
+ */
+const RECEITAWS_DEFAULT_COOLDOWN_MS = 20_000;
+const RECEITAWS_MAX_COOLDOWN_MS = 120_000;
+const RECEITAWS_RETRY_AFTER_MAX_S = 10;
+
+let cooldownUntil = 0;
+
+/** Tests only: forget a 429 cooldown. */
+export function resetReceitawsCooldownForTests(): void {
+  cooldownUntil = 0;
+}
+
+/** Seconds from a Retry-After header (delta-seconds or an HTTP date), or null. */
+function retryAfterSeconds(header: string | null, now: number): number | null {
+  if (!header) return null;
+  const v = header.trim();
+  if (/^\d+$/.test(v)) return Number(v);
+  const at = Date.parse(v);
+  return Number.isFinite(at) ? Math.max(0, Math.ceil((at - now) / 1000)) : null;
+}
+
+function ownShareSpent(detail: string, code: string, retryAfter: number | null): UpstreamUnavailableError {
+  const retryable = retryAfter !== null && retryAfter <= RECEITAWS_RETRY_AFTER_MAX_S;
+  const err = new UpstreamUnavailableError(UPSTREAM, detail, { code, retryable, ownBudget: true });
+  if (retryable) Object.assign(err, { retryAfterSeconds: retryAfter });
+  return err;
+}
+
 async function fetchByCnpj(cnpj: string): Promise<Record<string, unknown>> {
+  const now = Date.now();
+  if (now < cooldownUntil) {
+    const wait = Math.ceil((cooldownUntil - now) / 1000);
+    // Not sent: ReceitaWS asked us to wait. Sending would only add to the refusal.
+    throw ownShareSpent(
+      `Strale's share of ReceitaWS's request allowance is used for now, so the call was not sent; retry in ${wait} seconds.`,
+      "rate_budget_spent",
+      wait,
+    );
+  }
+
   const response = await fetch(`${RECEITAWS_API}/${cnpj}`, {
     headers: { Accept: "application/json" },
     signal: AbortSignal.timeout(15000),
   });
 
+  if (response.status === 429) {
+    const after = retryAfterSeconds(response.headers.get("retry-after"), Date.now());
+    const cooldownMs = after === null
+      ? RECEITAWS_DEFAULT_COOLDOWN_MS
+      : Math.min(after * 1000, RECEITAWS_MAX_COOLDOWN_MS);
+    cooldownUntil = Date.now() + cooldownMs;
+    await response.body?.cancel().catch(() => undefined);
+    throw ownShareSpent(
+      `rate-limited (HTTP 429): Strale's share of ReceitaWS's request allowance is used for now; retry in ${Math.ceil(cooldownMs / 1000)} seconds.`,
+      "HTTP 429",
+      after,
+    );
+  }
   if (!response.ok) throw new Error(`ReceitaWS returned HTTP ${response.status}`);
   const data = (await response.json()) as any;
 
