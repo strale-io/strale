@@ -107,3 +107,9 @@ Still left out after tightening, with the reason:
 |---|---|
 | uptime-check, url-health-check | the output is the status code and headers; the body is never read, so no body perturbation can fail them |
 | fear-greed-index, slovenian-company-data, stablecoin-flow-check | the hollowed body destroys the lookup key or timestamp, so the executor throws under both perturbations; a throw does not count |
+
+## Removed (2026-12-22)
+
+| Slug | Reason |
+|---|---|
+| address-geocode, address-validate | recorded from the public Nominatim instance, which both executors stopped calling on 2026-12-22 (Geoapify only; Nominatim's usage policy forbids reselling its results). Re-capture on Geoapify needs a live `GEOAPIFY_API_KEY` and a recorder that redacts the key from the recorded request URL, where Geoapify requires it as the `apiKey` query parameter. |

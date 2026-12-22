@@ -6,9 +6,9 @@ cost_class: free_quota
 quota_window: daily
 quota_cap: 240
 known_rate_limit:
-  value: 4
-  unit: per_minute
-  source_url: https://operations.osmfoundation.org/policies/nominatim/
+  value: 3000
+  unit: per_day
+  source_url: https://www.geoapify.com/pricing/
 price_cents: 2
 is_free_tier: false
 input_schema:
@@ -38,7 +38,7 @@ output_schema:
       type: number
     attribution:
       type: string
-data_source: "The public Nominatim instance (OpenStreetMap); Geoapify (OpenStreetMap and open address data) once GEOAPIFY_API_KEY is set"
+data_source: "Geoapify (OpenStreetMap and open address data)"
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -76,16 +76,16 @@ output_field_reliability:
   confidence: common
   attribution: common
 limitations:
-  - title: Rate limited to 1 request per second
-    text: Until these tools switch to Geoapify, lookups go to the public Nominatim instance at about one per second, shared by address-validate and address-geocode. Concurrent calls are queued and sent about 1.1 seconds apart; a call that would wait more than 8 seconds is refused at once with a retry time and is not charged. Send bulk lookups one at a time.
+  - title: Daily and per-second lookup limits
+    text: Lookups run on Geoapify's free plan, about 3,000 a day and 5 a second, shared by address-geocode and address-validate. Past either limit Geoapify refuses the lookup; the call fails, is not charged and can be retried later. Spread bulk lookups out rather than sending them at once.
     category: dependency
     severity: info
   - title: Geocoding is approximate for vague queries
     text: Vague queries (e.g., just a city name) return approximate centre coordinates
     category: accuracy
     severity: info
-  - title: Ranking differs while answers come from Geoapify
-    text: While provenance.source is Geoapify, place_type and confidence/valid come from Geoapify's ranking; exact addresses may be judged valid more often than before.
+  - title: Match quality comes from Geoapify's ranking
+    text: place_type, importance_score and confidence come from Geoapify's ranking. When Geoapify could only match a coarser level than the address given (the street, postcode or city), match_relaxed is true.
     category: accuracy
     severity: info
 
@@ -93,5 +93,5 @@ limitations:
 data_access:
   lane: allowed_with_checks
   acquisition_method: vendor_api
-  upstream_vendor: osm-nominatim
+  upstream_vendor: geoapify
   checks: pending

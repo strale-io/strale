@@ -95,7 +95,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | openregister | OpenRegister | active | 2026-09-10 | unknown | unknown |
 | opensanctions | OpenSanctions | retired | 2026-09-10 | unknown | unknown |
 | opensanctions-self-host | OpenSanctions self-host | held | 2026-09-11 | DEC-20260429-A | unknown |
-| osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | active | 2026-12-21 | unknown | prohibited (verified 2026-12-21) |
+| osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | retired | 2026-12-22 | unknown | prohibited (verified 2026-12-21) |
 | overture-maps | Overture Maps Foundation (places theme) | active | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | persona | Persona | rejected | 2026-09-11 | unknown | unknown |
 | prh | PRH | active | 2026-09-10 | unknown | unknown |

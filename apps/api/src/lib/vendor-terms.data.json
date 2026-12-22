@@ -552,20 +552,17 @@
     "hosts": [
       "nominatim.openstreetmap.org"
     ],
-    "capabilities": [
-      "address-geocode",
-      "address-validate"
-    ],
+    "capabilities": [],
     "resale": "prohibited",
     "basis": "published_terms",
     "terms_url": "https://operations.osmfoundation.org/policies/nominatim/",
-    "accessed": "2026-12-21",
-    "how_read": "The usage policy clause was quoted in the 2026-12-21 founder-approved brief that ordered the move to Geoapify. A fetch of the policy page from this session on 2026-12-21 answered HTTP 503, so the quote was not re-read here; re-read it when the Nominatim path is removed.",
+    "accessed": "2026-12-22",
+    "how_read": "The usage policy clause was first quoted in the 2026-12-21 founder-approved brief that ordered the move to Geoapify (a fetch of the policy page that day answered HTTP 503). Re-read on 2026-12-22 from the policy page itself (HTTP 200, page-to-text), when the Nominatim path was removed; the quote below is from that read.",
     "findings": [
-      "OSMF Nominatim usage policy, as quoted in the brief: unacceptable uses include 'Reselling of geocoding results' and 'API resellers'. Strale sells address-geocode (EUR 0.02) and address-validate (EUR 0.03) per call, about 630 paid calls a week, so this use is on the wrong side of the policy.",
-      "Petter approved moving both tools to Geoapify on 2026-12-21. The Nominatim path stays only until GEOAPIFY_API_KEY is set in Railway (DQ-49), because removing it before then would take both tools off sale; it is then deleted and nominatim.openstreetmap.org joins PROHIBITED_UPSTREAM_HOSTS."
+      "OSMF Nominatim usage policy, under 'Unacceptable Use': 'Reselling of geocoding results. Applications and services whose primary function is related to geocoding must run their own service. This includes but is not limited to package/vehicle tracking applications and API resellers like Postman or Apify.' Strale sold address-geocode (EUR 0.02) and address-validate (EUR 0.03) per call from this instance, about 630 paid calls a week, which is on the wrong side of the policy.",
+      "Petter approved moving both tools to Geoapify on 2026-12-21 and set GEOAPIFY_API_KEY in Railway on 2026-12-22 (DQ-49). The Nominatim path and its throttle were removed the same day: both tools call Geoapify only and refuse every call while the key is unset, so no executor calls this host, and nominatim.openstreetmap.org is in PROHIBITED_UPSTREAM_HOSTS so it cannot quietly return."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (switch to Geoapify approved by Petter 2026-12-21; takes effect when GEOAPIFY_API_KEY is set)"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (switch to Geoapify approved by Petter 2026-12-21; GEOAPIFY_API_KEY set 2026-12-22; Nominatim path removed 2026-12-22)"
   },
   {
     "vendor": "Geoapify",

@@ -2,17 +2,17 @@
  * address-geocode and address-validate on Geoapify (DQ-49).
  *
  * The public Nominatim instance's usage policy forbids reselling its results,
- * so both tools move to Geoapify once GEOAPIFY_API_KEY is set. Until then they
- * must behave exactly as before. No network: fetch is a stub that answers with
- * recorded-shape Geoapify bodies (format=json, as documented at
- * https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
+ * so both tools run on Geoapify only; the Nominatim path was removed on
+ * 2026-12-22, once GEOAPIFY_API_KEY was set in Railway. Without the key both
+ * tools refuse, unbilled, before any request. No network: fetch is a stub
+ * that answers with recorded-shape Geoapify bodies (format=json, as
+ * documented at https://apidocs.geoapify.com/docs/geocoding/forward-geocoding/).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
 import "./address-validate.js";
-import { clearGeocodeCacheForTest } from "./address-geocode.js";
-import { resetNominatimThrottleForTest } from "./address-validate.js";
-import { GEOAPIFY_ATTRIBUTION } from "./lib/geoapify.js";
+import { clearGeocodeCacheForTest, GEOCODE_CACHE_TTL_MS, geocodeCacheKey, seedGeocodeCacheForTest } from "./address-geocode.js";
+import { GEOAPIFY_ATTRIBUTION, GEOAPIFY_KEY_MISSING_MESSAGE } from "./lib/geoapify.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
 
@@ -53,12 +53,6 @@ const DOWNING = {
   rank: { importance: 0.55, popularity: 9.4, confidence: 0.95, confidence_street_level: 1, match_type: "full_match" },
 };
 
-const NOMINATIM_HIT = [{
-  lat: "51.5034878", lon: "-0.1276965", display_name: "10 Downing Street, London", type: "house", importance: 0.55,
-  boundingbox: ["51.50", "51.51", "-0.13", "-0.12"],
-  address: { road: "Downing Street", house_number: "10", city: "London", postcode: "SW1A 2AA", country: "United Kingdom", country_code: "gb" },
-}];
-
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const fetchMock = vi.fn();
 const geocode = (input: Record<string, unknown>) => getDirectExecutor("address-geocode")!(input);
@@ -75,12 +69,12 @@ async function failure(p: Promise<unknown>): Promise<Error & { retryable?: boole
 const saved = process.env.GEOAPIFY_API_KEY;
 beforeEach(() => {
   clearGeocodeCacheForTest();
-  resetNominatimThrottleForTest();
   fetchMock.mockReset();
   vi.stubGlobal("fetch", fetchMock);
   process.env.GEOAPIFY_API_KEY = TEST_KEY;
 });
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   if (saved === undefined) delete process.env.GEOAPIFY_API_KEY;
   else process.env.GEOAPIFY_API_KEY = saved;
@@ -273,49 +267,96 @@ describe("with GEOAPIFY_API_KEY set", () => {
   });
 });
 
-describe("with GEOAPIFY_API_KEY unset", () => {
-  beforeEach(() => { delete process.env.GEOAPIFY_API_KEY; });
+describe("the address-geocode cache", () => {
+  it("serves an identical normalized lookup with its original fetched_at, and expires after the TTL", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout"] });
+    vi.setSystemTime(new Date("2026-12-22T12:00:00.000Z"));
+    fetchMock.mockImplementation(async () => json({ results: [EIFFEL] }));
 
-  it("address-geocode stays on Nominatim with the same output as before", async () => {
-    fetchMock.mockResolvedValue(json(NOMINATIM_HIT));
-    const r = await geocode({ address: "10 Downing Street, London" });
-    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
-    expect(r.output).toEqual({
-      latitude: 51.5034878,
-      longitude: -0.1276965,
-      display_name: "10 Downing Street, London",
-      bounding_box: { south: 51.5, north: 51.51, west: -0.13, east: -0.12 },
-      place_type: "house",
-      importance_score: 0.55,
-      found: true,
-      input_address: "10 Downing Street, London",
-    });
-    expect(r.provenance).toMatchObject({ source: "openstreetmap-nominatim" });
+    const first = await geocode({ address: "  Eiffel Tower,   Paris " });
+    vi.setSystemTime(new Date("2026-12-22T12:05:00.000Z"));
+    const second = await geocode({ address: "eiffel tower, paris" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(second.output).toMatchObject({ latitude: 48.8582603, input_address: "eiffel tower, paris", attribution: GEOAPIFY_ATTRIBUTION });
+    expect(second.provenance).toEqual(first.provenance);
+
+    // Mutating a returned bounding_box must not poison the cached entry.
+    (second.output.bounding_box as { south: number }).south = 0;
+    expect((await geocode({ address: "eiffel tower, paris" })).output.bounding_box).toMatchObject({ south: 48.8574753 });
+
+    vi.setSystemTime(new Date(Date.parse("2026-12-22T12:05:00.000Z") + GEOCODE_CACHE_TTL_MS + 1000));
+    const afterExpiry = await geocode({ address: "eiffel tower, paris" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(afterExpiry.provenance.fetched_at).not.toBe(first.provenance.fetched_at);
   });
 
-  it("address-validate stays on Nominatim with the same output as before", async () => {
-    fetchMock.mockResolvedValue(json(NOMINATIM_HIT));
-    const r = await validate({ address: "10 Downing Street, London" });
-    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
-    expect(r.output).toEqual({
-      valid: true,
-      confidence: 0.66,
-      formatted_address: "10 Downing Street, London",
-      components: {
-        street: "Downing Street", house_number: "10", city: "London", state: null,
-        postal_code: "SW1A 2AA", country: "United Kingdom", country_code: "GB",
+  it("does not cache a found:false answer", async () => {
+    fetchMock.mockImplementation(async () => json({ results: [] }));
+    expect((await geocode({ address: "Nowhere Atlas 99999" })).output).toMatchObject({ found: false });
+    await geocode({ address: "Nowhere Atlas 99999" });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("never serves a cached answer whose source is Nominatim, under either key it could sit at", async () => {
+    const nominatimEntry = {
+      output: {
+        latitude: 1, longitude: 2, display_name: "From Nominatim", bounding_box: null,
+        place_type: "house", importance_score: 0.5, found: true as const,
       },
-      latitude: 51.5034878,
-      longitude: -0.1276965,
-      match_type: "exact",
-      input_address: "10 Downing Street, London",
-    });
-    expect(r.provenance).toMatchObject({ source: "openstreetmap-nominatim" });
+      fetchedAt: "2026-12-21T10:00:00.000Z",
+      source: "openstreetmap-nominatim",
+    };
+    // The key the Geoapify path reads, and the bare key the Nominatim path wrote.
+    seedGeocodeCacheForTest(geocodeCacheKey("10 Downing Street, London"), nominatimEntry);
+    seedGeocodeCacheForTest("10 downing street, london", nominatimEntry);
+    fetchMock.mockResolvedValue(json({ results: [DOWNING] }));
+
+    const r = await geocode({ address: "10 Downing Street, London" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requested()[0].hostname).toBe("api.geoapify.com");
+    expect(r.provenance).toMatchObject({ source: "geoapify" });
+    expect(r.output).toMatchObject({ display_name: "10 Downing Street, London, SW1A 2AA, United Kingdom", attribution: GEOAPIFY_ATTRIBUTION });
+
+    // The Geoapify answer replaced the entry, so the next call is a Geoapify hit.
+    expect((await geocode({ address: "10 Downing Street, London" })).provenance).toMatchObject({ source: "geoapify" });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("with GEOAPIFY_API_KEY unset", () => {
+  it.each([
+    ["undefined", undefined],
+    ["empty", ""],
+    ["blank", "   "],
+  ])("both tools refuse, unbilled and as our configuration fault, before any fetch (key %s)", async (_label, value) => {
+    if (value === undefined) delete process.env.GEOAPIFY_API_KEY;
+    else process.env.GEOAPIFY_API_KEY = value;
+    fetchMock.mockResolvedValue(json({ results: [DOWNING] }));
+    for (const run of [geocode, validate]) {
+      const err = await failure(run({ address: "10 Downing Street, London" }));
+      expect(err.message).toBe(GEOAPIFY_KEY_MISSING_MESSAGE);
+      expect(classifyTransactionFailure(err.message)).toBe("config");
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("a one-letter address still reaches Nominatim as before (the Geoapify length rule applies only on Geoapify)", async () => {
-    fetchMock.mockResolvedValue(json([]));
-    await geocode({ address: "a" });
-    expect(requested().map((u) => u.hostname)).toEqual(["nominatim.openstreetmap.org"]);
+  it("a cached Geoapify answer is not served while the key is unset", async () => {
+    fetchMock.mockResolvedValue(json({ results: [DOWNING] }));
+    await geocode({ address: "10 Downing Street, London" });
+    delete process.env.GEOAPIFY_API_KEY;
+    expect((await failure(geocode({ address: "10 Downing Street, London" }))).message).toBe(GEOAPIFY_KEY_MISSING_MESSAGE);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("no request reaches the public Nominatim instance", async () => {
+    delete process.env.GEOAPIFY_API_KEY;
+    await failure(geocode({ address: "a, b" }));
+    await failure(validate({ address: "10 Downing Street" }));
+    process.env.GEOAPIFY_API_KEY = TEST_KEY;
+    fetchMock.mockImplementation(async () => json({ results: [] }));
+    await geocode({ address: "Flat 4, Drottninggatan 1, Stockholm" });
+    await validate({ address: "Flat 4, Drottninggatan 1, Stockholm" });
+    expect(requested().map((u) => u.hostname)).toEqual(["api.geoapify.com", "api.geoapify.com"]);
   });
 });

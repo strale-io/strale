@@ -132,11 +132,13 @@ export const REFUSAL_MESSAGE_PATTERNS = [
   // (stop_reason "refusal", newer models). Nothing is unhealthy and retrying
   // the same input gets the same answer; the input has to change.
   "The AI model declined this request",
-  // capabilities/address-validate.ts nominatimThrottle: our own one-per-second
-  // queue for OpenStreetMap Nominatim is full. The source is healthy; the
-  // caller is sending faster than the source's usage policy allows. Counting
-  // it as a failure would let a buyer's concurrent batch open the breaker or
-  // delist both address tools (2026-11-23: 294 calls in 16 minutes).
+  // The former Nominatim throttle in capabilities/address-validate.ts (removed
+  // 2026-12-22 with the Nominatim path; the address tools now run on
+  // Geoapify): our own one-per-second queue was full. The source was healthy;
+  // the caller was sending faster than its usage policy allowed. No code
+  // throws this any more. It stays so stored refusals with this text, such
+  // as the 2026-11-23 batch (294 calls in 16 minutes), keep being read as
+  // refusals and never count against the breaker or the quality floor.
   "Address lookups are limited to about one per second",
   // lib/ai-spend-breaker.ts (audit item 1.2): the platform's daily AI spend
   // cap was reached. The caller did nothing wrong and no source is unhealthy;

@@ -42,8 +42,16 @@ const NETWORK_SOURCE_TYPES = new Set(["api", "scrape"]);
  * Floor on the number of executors judged here. A gate whose input set
  * shrinks to nothing passes vacuously (LESSONS.md F5). Raise it as recordings
  * are added; never lower it to make a red run green.
+ *
+ * Lowered once, from 32 to 30, on 2026-12-22: the address-geocode and
+ * address-validate recordings were answers from the public Nominatim
+ * instance, which those executors no longer call (they run on Geoapify only;
+ * Nominatim's terms forbid reselling its results). A recording of a retired
+ * upstream proves nothing about the code that runs. Re-capturing both on
+ * Geoapify needs a live key and a recorder that redacts the `apiKey` query
+ * parameter; raise this back to 32 when they are added.
  */
-const MIN_RECORDED = 32;
+const MIN_RECORDED = 30;
 
 /**
  * Modules that reach the network without `fetch`. An executor whose import
