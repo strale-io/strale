@@ -1,7 +1,7 @@
 Intent: move address-geocode and address-validate to Geoapify's EU endpoint, approved by Petter on 2026-12-22 at 16:56 CET.
 
 ## What changed
-- `apps/api/src/capabilities/lib/geoapify.ts`: `GEOAPIFY_SEARCH_URL` is now `https://api-eu.geoapify.com/v1/geocode/search`. Geoapify's own page (https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/) names this host as its "EU-focused service-processing configuration", with the same key, path and parameters.
+- `apps/api/src/capabilities/lib/geoapify.ts`: `GEOAPIFY_SEARCH_URL` is now `https://api-eu.geoapify.com/v1/geocode/search`. Geoapify's own page (https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/) names this host as its "EU-focused service-processing configuration", and says the same key, path and parameters "generally continue to apply".
 - `apps/api/src/lib/vendor-terms.data.json`: Geoapify's host is `api-eu.geoapify.com`, with a finding that records the approval and the limit.
 - `apps/api/src/capabilities/address-geoapify.test.ts`: the expected host is updated.
 

@@ -28,7 +28,8 @@ export const GEOAPIFY_UPSTREAM = "Geoapify Geocoding API";
 export const GEOAPIFY_SOURCE = "geoapify";
 // EU endpoint, approved by Petter on 2026-12-22. Geoapify documents
 // api-eu.geoapify.com as its "EU-focused service-processing configuration"
-// (BunnyCDN plus its EU infrastructure; same key, path and parameters):
+// (BunnyCDN plus its EU infrastructure; the same key, path and parameters
+// "generally continue to apply"):
 // https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/
 // It covers processing inside Geoapify only. The Internet route is not
 // EU-only, and our own server runs in the US, so this is not end-to-end
