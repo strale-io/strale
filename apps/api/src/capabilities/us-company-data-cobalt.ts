@@ -476,7 +476,7 @@ const NAME_FORM_WORDS: ReadonlySet<string> = new Set([
  * and Gamble Co", but "Orange Co Roofing" is not "Orange Company Roofing").
  */
 function nameWords(name: string): string[] {
-  const words = joinLetters(tokens(name.replace(/['\u2019]s\b/giu, "s").replace(/&/g, " and ")));
+  const words = joinLetters(tokens(name.replace(/['\u2018\u2019\u02BC\u0060\u00B4]s\b/giu, "s").replace(/&/g, " and ")));
   if (words.length > 1 && words[0] === "the") words.shift();
   const last = words.length > 1 && LEGAL_FORM_FAMILY.has(words[words.length - 1]) ? words.length - 2 : words.length - 1;
   if (last >= 1 && words[last] === "company") words[last] = "co";

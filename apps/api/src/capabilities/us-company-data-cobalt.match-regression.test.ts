@@ -203,6 +203,14 @@ describe("round four: each named pair (fourth review)", () => {
     expect(show(both("Joe's A C Repair", [["JOES AC REPAIR LLC", "1"]]).now)).toBe("FOUND JOES AC REPAIR LLC (1) legal_form_variant");
   });
 
+  // Other apostrophe-like marks before the s: left single quote, backtick,
+  // modifier-letter apostrophe and acute accent.
+  it.each(["\u2018", "\u0060", "\u02BC", "\u00B4"])("Joe%ss A C Repair is Joes AC Repair, never Joe SAC Repair", (mark) => {
+    const request = `Joe${mark}s A C Repair`;
+    expect(show(both(request, [["JOE SAC REPAIR LLC", "1"]]).now)).toBe("miss");
+    expect(show(both(request, [["JOES AC REPAIR LLC", "1"]]).now)).toBe("FOUND JOES AC REPAIR LLC (1) legal_form_variant");
+  });
+
   // Known limitations, documented in the manifest: initials read alike
   // however they are spaced, so these two pairs match.
   it.each([
