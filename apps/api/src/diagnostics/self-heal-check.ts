@@ -152,7 +152,7 @@ async function check1() {
 
 // ─── Check 2: Self-heal remediation dry-run ──────────────────────────────────
 
-function check2() {
+export function check2(): CheckResult {
   const r = check("Self-heal remediation dry-run");
 
   interface TestCase {
@@ -176,7 +176,10 @@ function check2() {
       executionSucceeded: false,
       validationFailed: false,
       selfHealExpected: "missing_test_input",
-      adaptiveExpected: "unknown", // adaptive doesn't have missing_test_input
+      // The adaptive classifier has no missing_test_input verdict; its
+      // /is required/i pattern (failure-classifier.ts, added 2026-03-20) files
+      // an input rejection under test_design, which is the right bucket.
+      adaptiveExpected: "test_design",
     },
     {
       label: "Rate limited (HTTP 429)",
@@ -347,6 +350,7 @@ function check2() {
   r.details.unshift(`${passed}/${cases.length} test cases passed`);
   r.passed = failed === 0;
   r.details.push(r.passed ? "PASS" : `FAIL — ${failed} test case(s) failed`);
+  return r;
 }
 
 // ─── Check 3: Credential health registry accuracy ────────────────────────────
