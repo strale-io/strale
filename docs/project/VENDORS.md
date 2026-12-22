@@ -61,7 +61,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | foursquare-os-places | Foursquare Open Source Places | held | 2026-10-29 | unknown | unknown |
 | france-travail | France Travail | candidate | 2026-09-11 | unknown | unknown |
 | gemi | GEMI | active | 2026-09-10 | unknown | unknown |
-| geoapify | Geoapify | evaluating | 2026-12-21 | unknown | conditional (verified 2026-12-22) |
+| geoapify | Geoapify | active | 2026-12-22 | unknown | conditional (verified 2026-12-22) |
 | github | GitHub | active | 2026-09-10 | unknown | conditional (verified 2026-09-10) |
 | gladia | Gladia | rejected | 2026-10-29 | unknown | prohibited (verified 2026-10-29) |
 | gleif | GLEIF | active | 2026-09-10 | unknown | unknown |
