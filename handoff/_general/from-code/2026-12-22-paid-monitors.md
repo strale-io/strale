@@ -30,3 +30,9 @@ OpenAPI docs, a PATCH route, MCP tools, an internal week with the switch on.
 Founder questions (launch and claims, Privacy and Terms wording, email alerts,
 monitor pricing, page-speed-test terms, prepaid x402) are listed at the end of
 the design doc.
+
+## CI fixes (2026-12-22, second push)
+
+- Block 0175 is declared `every_boot` in `apps/api/src/startup-migrations/run-policy.ts`: it creates the UNIQUE (monitor_id, scheduled_for) index that keeps one run, and so one debit, per slot, and schema validation does not check unique indexes, so a re-run is what restores a dropped one (same rule as 0135 and 0096). No test count changed; the integration test derives its count from the policy. Added to the money-path list in `startup-migrations/applied.test.ts`.
+- Account closure (`apps/api/src/lib/account-closure.ts`): every monitor is set to `deleted` and its inputs, name, webhook URL and last snapshot cleared; runs are retained as billing records like `transactions` and `batch_orders`, with pending alerts cancelled and `alert_last_error` cleared. Test: "closure stops every paid monitor..." in `routes/account-lifecycle.integration.test.ts`; fail-before `archive/receipts/2026-12-22-test-run-paid-monitors-closure-fail-before.json`, pass `archive/receipts/2026-12-22-test-run-paid-monitors-ci-fixes.json`.
+- `scripts/provision-verify-role.mjs`: `monitors` and `monitor_runs` excluded from the verify role.

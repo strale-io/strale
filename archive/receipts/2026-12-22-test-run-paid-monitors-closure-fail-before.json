@@ -1,0 +1,431 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "24d02f5da947c7ab07083a3b91656d09f833786b"
+  },
+  "at": "2026-12-22T20:46:40.899Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/ci-fixes-fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 33,
+    "numPassedTests": 0,
+    "numFailedTests": 1,
+    "numPendingTests": 32,
+    "numTodoTests": 0,
+    "startTime": 1797972369137,
+    "success": false
+  },
+  "topic": "paid-monitors-closure-fail-before",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 33,
+    "numPassedTests": 0,
+    "numFailedTests": 1,
+    "numPendingTests": 32,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797972369137,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database creates the user, wallet, opening ledger row and entitlement together",
+            "status": "skipped",
+            "title": "creates the user, wallet, opening ledger row and entitlement together",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves no user row behind when the wallet write fails",
+            "status": "skipped",
+            "title": "leaves no user row behind when the wallet write fails",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long name",
+            "status": "skipped",
+            "title": "answers 400, not 500, for an over-long name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long email",
+            "status": "skipped",
+            "title": "answers 400, not 500, for an over-long email",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 409 for a duplicate email even when the pre-check races",
+            "status": "skipped",
+            "title": "answers 409 for a duplicate email even when the pre-check races",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database withholds the grant from an address that has already had one, even after closure",
+            "status": "skipped",
+            "title": "withholds the grant from an address that has already had one, even after closure",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database grants up to the per-IP cap and withholds beyond it",
+            "status": "skipped",
+            "title": "grants up to the per-IP cap and withholds beyond it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database refuses the account for a domain with no mail exchanger",
+            "status": "skipped",
+            "title": "refuses the account for a domain with no mail exchanger",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database applies the same entitlement authority to the agent self-signup channel",
+            "status": "skipped",
+            "title": "applies the same entitlement authority to the agent self-signup channel",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the unique index, not the handler, is what makes one-trial-per-email true",
+            "status": "skipped",
+            "title": "the unique index, not the handler, is what makes one-trial-per-email true",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the migration backfills entitlements for accounts that predate the rule",
+            "status": "skipped",
+            "title": "the migration backfills entitlements for accounts that predate the rule",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database requesting recovery does not rotate the key",
+            "status": "skipped",
+            "title": "requesting recovery does not rotate the key",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database rotates only on redemption, and the old key stops working",
+            "status": "skipped",
+            "title": "rotates only on redemption, and the old key stops working",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token redeems exactly once, even under concurrent redemption",
+            "status": "skipped",
+            "title": "a token redeems exactly once, even under concurrent redemption",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token issued for one account cannot rotate another",
+            "status": "skipped",
+            "title": "a token issued for one account cannot rotate another",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database an expired token does not rotate",
+            "status": "skipped",
+            "title": "an expired token does not rotate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a second request does not kill the first code — that would be a denial of service",
+            "status": "skipped",
+            "title": "a second request does not kill the first code — that would be a denial of service",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a flood of requests cannot displace a code the holder is already using",
+            "status": "skipped",
+            "title": "a flood of requests cannot displace a code the holder is already using",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a wrong email does not burn the code",
+            "status": "skipped",
+            "title": "a wrong email does not burn the code",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closed account cannot be recovered into",
+            "status": "skipped",
+            "title": "a closed account cannot be recovered into",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure actually clears every identifier its receipt says it clears",
+            "status": "skipped",
+            "title": "closure actually clears every identifier its receipt says it clears",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "status": "failed",
+            "title": "closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "duration": 164.4183269999994,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'deleted' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/routes/account-lifecycle.integration.test.ts:1202:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the closure plan accounts for every identifier column the DATABASE has",
+            "status": "skipped",
+            "title": "the closure plan accounts for every identifier column the DATABASE has",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "status": "skipped",
+            "title": "leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database stamps redacted_at without binding a Date into the SQL template",
+            "status": "skipped",
+            "title": "stamps redacted_at without binding a Date into the SQL template",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database no write can put customer content back on a redacted row",
+            "status": "skipped",
+            "title": "no write can put customer content back on a redacted row",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "status": "skipped",
+            "title": "closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure forfeits the balance through the ledger, not by zeroing it",
+            "status": "skipped",
+            "title": "closure forfeits the balance through the ledger, not by zeroing it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the operator path runs the same closure and refuses a second run",
+            "status": "skipped",
+            "title": "the operator path runs the same closure and refuses a second run",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database credits an account once and leaves its balance unchanged on an identical retry",
+            "status": "skipped",
+            "title": "credits an account once and leaves its balance unchanged on an identical retry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database does not restore a balance when closure commits while credit waits for the wallet lock",
+            "status": "skipped",
+            "title": "does not restore a balance when closure commits while credit waits for the wallet lock",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database two closures at once close the account once",
+            "status": "skipped",
+            "title": "two closures at once close the account once",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closure overlapping a paid call does not deadlock",
+            "status": "skipped",
+            "title": "a closure overlapping a paid call does not deadlock",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797972373760,
+        "endTime": 1797972373924.4182,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/routes/account-lifecycle.integration.test.ts"
+      }
+    ]
+  }
+}
