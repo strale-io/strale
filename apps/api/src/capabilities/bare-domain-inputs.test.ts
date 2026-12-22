@@ -192,6 +192,8 @@ describe.each(TOOLS)("%s: a bare domain is accepted and fetched over https", (sl
     ["example.com", "example.com"],
     ["httpbin.org", "httpbin.org"], // REGRESSION: startsWith("http") left the scheme off
     ["HTTPS://Example.com/a", "example.com"], // REGRESSION: upper-case scheme was re-prefixed
+    ["https:/example.com", "example.com"], // a scheme missing a slash still works, as on main
+    ["http:example.com", "example.com"],
   ])("%s reaches %s", async (raw, host) => {
     await run(slug, build(raw));
     expect(fetched.length, `${slug} fetched nothing for ${raw}`).toBeGreaterThan(0);
@@ -208,6 +210,22 @@ describe.each(TOOLS)("%s: a bare domain is accepted and fetched over https", (sl
     await run(slug, build(raw));
     expect(hostsFetched().filter((h) => ["127.0.0.1", "169.254.169.254", "10.0.0.1"].includes(h))).toEqual([]);
     expect(fetched.filter((u) => /^(ftp|file):/i.test(u))).toEqual([]);
+  });
+});
+
+describe("an upper-case https scheme is still https (PR #1257 review)", () => {
+  // Both tools test `startsWith("https://")`; an upper-case scheme read as
+  // plain http and returned a billed ssl_valid false or null.
+  it.each(["HTTPS://Example.com/api", "Https://example.com/api"])("paid-api-preflight: %s", async (raw) => {
+    const { output } = await getDirectExecutor("paid-api-preflight")!({ url: raw });
+    const out = output as { ssl_valid: boolean; issues: string[] };
+    expect(out.ssl_valid).toBe(true);
+    expect(out.issues).not.toContain("Endpoint does not use HTTPS");
+  });
+
+  it.each(["HTTPS://Example.com/", "Https://example.com/"])("url-health-check: %s", async (raw) => {
+    const { output } = await getDirectExecutor("url-health-check")!({ url: raw });
+    expect((output as { ssl_valid: boolean | null }).ssl_valid).toBe(true);
   });
 });
 
