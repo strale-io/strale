@@ -48,3 +48,8 @@ the design doc.
 ## Ratchet fix (2026-12-22, fourth push)
 
 - `lib/monitors/dispatch.ts` reads the in-process /v1/do answer with `readJsonWithLimit` (4 MiB, `MAX_FETCHED_API_RESPONSE_BYTES`) through `readDispatchBody`, so the body-reader and shared-layer ratchets are unchanged. An unreadable answer throws, so the run is settled from the ledger rather than recorded as unbilled. `alerts.ts` only cancels the webhook response body and never reads it. Receipt: `archive/receipts/2026-12-22-test-run-paid-monitors-ratchet-fixes.json`.
+
+## Review nits (2026-12-22, fifth push)
+
+- Alert settles also match the claim's own `alert_attempts`, so a stalled sender cannot overwrite a newer claim. The after-capture regression test makes the real receipt step throw: the run stays `dispatching` and recovery settles it completed, billed once. Either guard alone keeps it: the private app's rethrow, or `readDispatchBody` throwing on the default 500 text. The fail-before removes both. Closure text says "none is started again"; the job lease comment counts the alert phase.
+- Receipts: `archive/receipts/2026-12-22-test-run-paid-monitors-nits.json` (pass), `...-nits-fail-before.json` (attempts guard removed), `...-nits-fail-before-capture.json` (both dispatch guards removed).

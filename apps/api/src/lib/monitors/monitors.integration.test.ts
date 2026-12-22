@@ -16,7 +16,7 @@
  *
  * Runs in the integration-db CI lane (DATABASE_URL_TEST); skipped elsewhere.
  */
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq, SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -36,6 +36,19 @@ if (process.env.DATABASE_URL_TEST) {
 
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
+
+/** Makes the real /v1/do route throw after the charge is captured. */
+const failAfterCapture = vi.hoisted(() => ({ on: false }));
+vi.mock("../receipt/settle.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../receipt/settle.js")>();
+  return {
+    ...actual,
+    settleExecutionReceipt: async (...args: Parameters<typeof actual.settleExecutionReceipt>) => {
+      if (failAfterCapture.on) throw new Error("receipt store down after capture");
+      return actual.settleExecutionReceipt(...args);
+    },
+  };
+});
 
 const PRICE = 7;
 
@@ -393,6 +406,34 @@ describeMaybe("paid monitors — real wallet path", () => {
     await expect(readDispatchBody(new Response("not json", { status: 200 }))).rejects.toThrow(/unreadable/);
   });
 
+  it("settles a run whose call threw after capture from the ledger, billed once", async () => {
+    const { userId } = await seedUser(100);
+    const m = await seedMonitor(userId);
+    failAfterCapture.on = true;
+    try {
+      await tick();
+    } finally {
+      failAfterCapture.on = false;
+    }
+    let [run] = await runsOf(m.id);
+    // The charge was captured, so the run is not recorded as failed and unbilled.
+    expect(run!.state).toBe("dispatching");
+    expect(run!.reservedCents).toBe(PRICE);
+    expect(await balance(userId)).toBe(100 - PRICE);
+
+    await client`UPDATE monitor_runs SET created_at = now() - interval '1 hour' WHERE id = ${run!.id}`;
+    await runner.recoverStaleRuns();
+    [run] = await runsOf(m.id);
+    expect(run!.state).toBe("completed");
+    expect(run!.outcome).toBe("ok_recovered");
+    expect(run!.billedCents).toBe(PRICE);
+    expect(run!.reservedCents).toBe(0);
+    expect(await balance(userId)).toBe(100 - PRICE);
+    const txns = await db.select().from(transactions).where(eq(transactions.userId, userId));
+    expect(txns).toHaveLength(1);
+    expect(run!.transactionId).toBe(txns[0]!.id);
+  }, 60_000);
+
   describe("alert delivery", () => {
     async function pendingAlert(monitorId: string, userId: string, ageDays: number) {
       const [r] = await db
@@ -434,6 +475,31 @@ describeMaybe("paid monitors — real wallet path", () => {
         },
       });
       expect((await runRow(r.id)).alertState).toBe("cancelled");
+    }, 60_000);
+
+    it("does not let a stalled send overwrite a newer claim of the same alert", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const url = `https://hooks.example.test/${randomUUID()}`;
+      const m = await withWebhook(userId, url);
+      const r = await pendingAlert(m.id, userId, 31);
+      await alerts.deliverDueAlerts(undefined, {
+        limit: 1,
+        fetchImpl: async (u) => {
+          if (u === url) {
+            // This send stalls past its lease; another replica claims the alert again.
+            await client`UPDATE monitor_runs SET alert_attempts = alert_attempts + 1,
+                           alert_next_attempt_at = now() + interval '1 hour' WHERE id = ${r.id}`;
+          }
+          return new Response(null, { status: 500 });
+        },
+      });
+      const after = await runRow(r.id);
+      expect(after.alertState).toBe("pending");
+      expect(after.alertAttempts).toBe(2);
+      expect(after.alertLastError).toBeNull();
+      expect(after.alertLastStatusCode).toBeNull();
+      expect(after.alertNextAttemptAt!.getTime()).toBeGreaterThan(Date.now() + 50 * 60_000);
     }, 60_000);
 
     it("does not call a closed account's webhook after the closure commits", async () => {

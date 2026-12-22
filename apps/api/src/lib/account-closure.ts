@@ -305,7 +305,7 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
     reason:
       "Your recurring monitors: what each one watched (the inputs you gave the tool, such as a URL or search term), " +
       "its label, the webhook URL alerts went to, and the last result kept for change detection. " +
-      "Cleared by this request, and every monitor is stopped, so none is started or charged again.",
+      "Cleared by this request, and every monitor is stopped, so none is started again.",
   },
   {
     table: "monitors",

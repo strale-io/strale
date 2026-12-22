@@ -81,7 +81,8 @@ export interface DeliverOptions {
  * mean holding the row lock across a call to the customer's endpoint (up to
  * DELIVERY_TIMEOUT_MS), which this does not do. Every settle is guarded on
  * `alert_state = 'pending'`, so a cancel that lands during a send stays
- * cancelled.
+ * cancelled, and on the claim's own `alert_attempts`, so a stalled sender
+ * whose lease ran out cannot overwrite the result of a newer claim.
  */
 export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = {}): Promise<number> {
   const limit = opts.limit ?? 20;
@@ -140,13 +141,13 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
       await db.execute(sql`
         UPDATE monitor_runs SET alert_state = 'delivered', alert_next_attempt_at = NULL,
           alert_last_status_code = ${statusCode}, alert_last_error = NULL
-        WHERE id = ${a.run_id} AND alert_state = 'pending'
+        WHERE id = ${a.run_id} AND alert_state = 'pending' AND alert_attempts = ${a.attempts}
       `);
     } else if (a.attempts >= MAX_ATTEMPTS) {
       await db.execute(sql`
         UPDATE monitor_runs SET alert_state = 'failed', alert_next_attempt_at = NULL,
           alert_last_status_code = ${statusCode}, alert_last_error = ${error}
-        WHERE id = ${a.run_id} AND alert_state = 'pending'
+        WHERE id = ${a.run_id} AND alert_state = 'pending' AND alert_attempts = ${a.attempts}
       `);
       logWarn("monitor-alert-gave-up", "monitor alert not delivered after the last attempt", {
         monitor_id: a.monitor_id, run_id: a.run_id, last_status_code: statusCode,
@@ -156,7 +157,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
       await db.execute(sql`
         UPDATE monitor_runs SET alert_next_attempt_at = now() + make_interval(secs => ${delay}),
           alert_last_status_code = ${statusCode}, alert_last_error = ${error}
-        WHERE id = ${a.run_id} AND alert_state = 'pending'
+        WHERE id = ${a.run_id} AND alert_state = 'pending' AND alert_attempts = ${a.attempts}
       `);
     }
   }

@@ -19,7 +19,11 @@ import { runMonitorTick } from "../lib/monitors/runner.js";
 export const PAID_MONITORS_JOB = "paid-monitors";
 const TICK_INTERVAL_MS = 60_000;
 const TICK_BUDGET_MS = 25_000;
-/** Longer than the budget plus one sync call's ceiling. */
+/**
+ * Longer than a whole tick: the run phase (TICK_BUDGET_MS to start runs, plus
+ * one sync call's ceiling) and the alert phase (ALERT_BUDGET_MS, 20 s, plus
+ * one DELIVERY_TIMEOUT_MS send, 10 s).
+ */
 const LEASE_MS = 5 * 60_000;
 
 export function startPaidMonitors(): boolean {
