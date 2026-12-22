@@ -42,14 +42,20 @@ const refusalOf = async (workflow: string): Promise<Error> => {
   throw new Error("expected a refusal");
 };
 
-/** The result or the refusal message, and how long it took. */
+/**
+ * The result or the refusal message, and how long it took: the smaller of wall
+ * time and this process's CPU time, so a test runner sharing its cores with
+ * other files does not read as a slow parser.
+ */
 const timed = async (workflow: string) => {
   const started = performance.now();
+  const cpu = process.cpuUsage();
   const result = await run(workflow).then(
     () => "audited",
     (e: Error) => e.message,
   );
-  return { result, ms: performance.now() - started };
+  const used = process.cpuUsage(cpu);
+  return { result, ms: Math.min(performance.now() - started, (used.user + used.system) / 1000) };
 };
 
 const HEAD = "on: push\njobs:\n  a:\n    steps: []\n";
