@@ -1,0 +1,253 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c279588edf104ebb8cad9008526596d12d51694c"
+  },
+  "at": "2026-12-22T20:26:44.395Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/bazaar-fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 11,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797971023641,
+    "success": false
+  },
+  "topic": "x402-solution-bazaar-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 15,
+    "numPassedTests": 11,
+    "numFailedTests": 4,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797971023641,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "x402 solution challenge carries Bazaar discovery"
+            ],
+            "fullName": "x402 solution challenge carries Bazaar discovery sends a non-empty extensions.bazaar with the solution's example, valid for @x402/extensions",
+            "status": "failed",
+            "title": "sends a non-empty extensions.bazaar with the solution's example, valid for @x402/extensions",
+            "duration": 11.680770000000166,
+            "failureMessages": [
+              "AssertionError: expected 404 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/x402-solution-discovery.test.ts:100:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 solution challenge carries Bazaar discovery"
+            ],
+            "fullName": "x402 solution challenge carries Bazaar discovery withholds the example (and so the extension) when a component processes personal data",
+            "status": "failed",
+            "title": "withholds the example (and so the extension) when a component processes personal data",
+            "duration": 2.768101999999999,
+            "failureMessages": [
+              "AssertionError: expected 404 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/x402-solution-discovery.test.ts:117:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 solution challenge carries Bazaar discovery"
+            ],
+            "fullName": "x402 solution challenge carries Bazaar discovery withholds the example when a step's capability row is missing",
+            "status": "failed",
+            "title": "withholds the example when a step's capability row is missing",
+            "duration": 2.377508999999918,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal {}\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/x402-solution-discovery.test.ts:125:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 solution challenge carries Bazaar discovery"
+            ],
+            "fullName": "x402 solution challenge carries Bazaar discovery fails closed when the components cannot be read, and still answers the payment challenge",
+            "status": "failed",
+            "title": "fails closed when the components cannot be read, and still answers the payment challenge",
+            "duration": 1.7534879999998338,
+            "failureMessages": [
+              "AssertionError: expected 404 to be 402 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/x402-solution-discovery.test.ts:132:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen publishes a public example from clean components",
+            "status": "passed",
+            "title": "publishes a public example from clean components",
+            "duration": 22.398245999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for a compliance solution category",
+            "status": "passed",
+            "title": "withholds the example for a compliance solution category",
+            "duration": 0.6046899999998914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for a screening component",
+            "status": "passed",
+            "title": "withholds the example for a screening component",
+            "duration": 0.42836400000010144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for a component row that was not found",
+            "status": "passed",
+            "title": "withholds the example for a component row that was not found",
+            "duration": 0.21333099999992555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for no components",
+            "status": "passed",
+            "title": "withholds the example for no components",
+            "duration": 0.3655619999999544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for an email example",
+            "status": "passed",
+            "title": "withholds the example for an email example",
+            "duration": 0.7684610000001157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for a placeholder example",
+            "status": "passed",
+            "title": "withholds the example for a placeholder example",
+            "duration": 0.1782850000001872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for an example the schema rejects",
+            "status": "passed",
+            "title": "withholds the example for an example the schema rejects",
+            "duration": 1.361079000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen withholds the example for no example",
+            "status": "passed",
+            "title": "withholds the example for no example",
+            "duration": 0.17291399999999157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "metadataFromSolution screen"
+            ],
+            "fullName": "metadataFromSolution screen never publishes an output example (solutions have no output schema)",
+            "status": "passed",
+            "title": "never publishes an output example (solutions have no output schema)",
+            "duration": 0.14642299999991337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 POST capability challenge carries Bazaar discovery (guard)"
+            ],
+            "fullName": "x402 POST capability challenge carries Bazaar discovery (guard) a POST tool with required inputs and a screened manifest example sends a valid extension",
+            "status": "passed",
+            "title": "a POST tool with required inputs and a screened manifest example sends a valid extension",
+            "duration": 350.3750299999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797971025214,
+        "endTime": 1797971025610.375,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/x402-solution-discovery.test.ts"
+      }
+    ]
+  }
+}
