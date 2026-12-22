@@ -1,0 +1,164 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2af693360ab3e3466799ea7575ed78608eacfc6a"
+  },
+  "at": "2026-12-22T21:51:30.008Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/h4/receipt4-input.json"
+  },
+  "summary": {
+    "ok": true,
+    "fix_commit": "2af69336",
+    "base": "9038f2c6 (PR #1255 head before this round)",
+    "reference": "f3a1f26f matcher, frozen in apps/api/src/capabilities/__fixtures__/cobalt-match-f3a1f26f.ts"
+  },
+  "topic": "cobalt-fourth-review-round-four",
+  "raw": {
+    "ok": true,
+    "fix_commit": "2af69336",
+    "base": "9038f2c6 (PR #1255 head before this round)",
+    "reference": "f3a1f26f matcher, frozen in apps/api/src/capabilities/__fixtures__/cobalt-match-f3a1f26f.ts",
+    "findings": "PR #1255 review round four: HIGH rival check lost rivals f3a1f26f found (& read as and); MEDIUM billed misses where f3a1f26f found (looseName dropped from the exact set); LOW-MEDIUM Co folded to Company anywhere; LOW possessive 's split into a letter; LOW names with no letter or digit sent to Cobalt; CI actionable-errors.test.ts:252 payment_failed envelope details not readable",
+    "before_code": {
+      "matcher": "9038f2c6 apps/api/src/capabilities/us-company-data-cobalt.ts written over the fix, with a matchingForTest export adapting its withoutCloseRival(askedFamily) signature; tests and fixtures from the fix; restored afterwards",
+      "envelope": "9038f2c6 apps/api/src/routes/do.ts written over the fix; restored afterwards"
+    },
+    "matcher_before": {
+      "files": [
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/capabilities/us-company-data-cobalt.match-regression.test.ts"
+      ],
+      "tests": 238,
+      "failed": 28,
+      "failing": [
+        "loses no rival: every row f3a1f26f's rival check found is still a rival",
+        "loses no rival end to end: nothing f3a1f26f answered as ambiguous is now found",
+        "loses no match: every name f3a1f26f found is still found, or is ambiguous for a listed reason",
+        "loses no rival over generated names, against both f3a1f26f's reading and nameWords",
+        "Smith & Jones LLC beside a rival spelled without the & is ambiguous",
+        "Smith & Jones LLC beside a rival spelled without the & is ambiguous",
+        "AT&T Inc beside a rival spelled without the & is ambiguous",
+        "A&B Roofing LLC beside a rival spelled without the & is ambiguous",
+        "Johnson & Johnson beside a rival spelled without the & is ambiguous",
+        "Barnes & Noble Inc beside a rival spelled without the & is ambiguous",
+        "Amazon com Inc finds AMAZON.COM INC (exact)",
+        "Amazon.com Inc finds AMAZON COM INC (exact)",
+        "Example.io LLC finds EXAMPLE IO LLC (exact)",
+        "J.P.Morgan Inc finds J P MORGAN INC (exact)",
+        "Johnson Johnson finds JOHNSON & JOHNSON (exact)",
+        "Smith Jones LLC finds SMITH & JONES LLC (exact)",
+        "Smith & Jones finds SMITH JONES LLC (legal_form_variant)",
+        "AT&T Inc finds AT T INC (exact)",
+        "Orange Co Roofing is not ORANGE COMPANY ROOFING LLC",
+        "CO Roofing Inc is not COMPANY ROOFING INC",
+        "Co Op Services is not COMPANY OP SERVICES INC",
+        "reads Co as Company only at the end: nameWords",
+        "Joe's A C Repair is Joes AC Repair, never Joe SAC Repair",
+        "refuses a company_name with no letter or digit (\"...\"), unbilled, before a slot or a Cobalt call",
+        "refuses a company_name with no letter or digit (\"---\"), unbilled, before a slot or a Cobalt call",
+        "refuses a company_name with no letter or digit (\"&&&\"), unbilled, before a slot or a Cobalt call",
+        "refuses a company_name with no letter or digit (\"!!! ???\"), unbilled, before a slot or a Cobalt call",
+        "refuses a company_name with no letter or digit (\"́́́\"), unbilled, before a slot or a Cobalt call"
+      ]
+    },
+    "envelope_before": {
+      "file": "src/lib/actionable-errors.test.ts",
+      "tests": 233,
+      "failed": 1,
+      "failing": [
+        "do raw payment_failed envelope names recovery advice"
+      ]
+    },
+    "after_run": {
+      "files": 58,
+      "tests": 4255,
+      "passed": 4255,
+      "failed": 0,
+      "file_list": [
+        "src/capabilities/capability-answers-a2.test.ts",
+        "src/capabilities/offline-contract.test.ts",
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts",
+        "src/capabilities/upstream-failure-replay.test.ts",
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/jobs/paid-vendor-suite-cost.test.ts",
+        "src/lib/actionable-errors-round2.test.ts",
+        "src/lib/body-reader-ratchet.test.ts",
+        "src/lib/capability-manifest.test.ts",
+        "src/lib/capability-output-contracts.test.ts",
+        "src/lib/data-access-manifests.test.ts",
+        "src/lib/do/batch.test.ts",
+        "src/lib/do/upgrade.test.ts",
+        "src/lib/free-upstreams.test.ts",
+        "src/lib/limitations-sync.test.ts",
+        "src/lib/manifest-completeness.test.ts",
+        "src/lib/paid-call-guard.test.ts",
+        "src/lib/platform-facts.test.ts",
+        "src/lib/retry.test.ts",
+        "src/lib/solution-executor-retry.test.ts",
+        "src/lib/startup-migration-0170.test.ts",
+        "src/lib/startup-migrations.test.ts",
+        "src/lib/vendor-monthly-cap.test.ts",
+        "src/lib/x402-chain-authorization.test.ts",
+        "src/lib/x402-chain-status.test.ts",
+        "src/lib/x402-cors.test.ts",
+        "src/lib/x402-demand.test.ts",
+        "src/lib/x402-discovery-metadata.test.ts",
+        "src/lib/x402-eligibility.guard.test.ts",
+        "src/lib/x402-eligibility.test.ts",
+        "src/lib/x402-example-inputs.test.ts",
+        "src/lib/x402-facilitator.test.ts",
+        "src/lib/x402-gateway.test.ts",
+        "src/lib/x402-input-validation.test.ts",
+        "src/lib/x402-payment-identity.test.ts",
+        "src/lib/x402-rail-limit.test.ts",
+        "src/lib/x402-settlement-alerting.test.ts",
+        "src/lib/x402-settlement-pending.test.ts",
+        "src/lib/x402-v2-challenge.test.ts",
+        "src/lib/x402-verify-timeout.test.ts",
+        "src/lib/x402-visibility.test.ts",
+        "src/routes/do.async.test.ts",
+        "src/routes/do.core.test.ts",
+        "src/routes/do.spend-cap.test.ts",
+        "src/routes/do.x402-budget.test.ts",
+        "src/routes/x402-body-limit.route.test.ts",
+        "src/routes/x402-body-limit.test.ts",
+        "src/routes/x402-free-tier-note.test.ts",
+        "src/routes/x402-gateway-v2.call-deadline.test.ts",
+        "src/routes/x402-gateway-v2.catalog.test.ts",
+        "src/routes/x402-gateway-v2.never-persist.test.ts",
+        "src/routes/x402-gateway-v2.payer-hash.test.ts",
+        "src/routes/x402-gateway-v2.settlement-order.test.ts",
+        "src/routes/x402-money-path.test.ts",
+        "src/routes/x402-settlement-characterization.test.ts",
+        "src/routes/x402-solution-discovery.test.ts",
+        "src/capabilities/us-company-data-cobalt.match-regression.test.ts",
+        "src/lib/actionable-errors.test.ts"
+      ]
+    },
+    "harness": {
+      "name_result_sets": 139,
+      "generated_triples": 60000,
+      "lost_rivals": 0,
+      "found_now_ambiguous": 19,
+      "found_now_miss": 0,
+      "found_now_different_row_or_label": 0
+    },
+    "checks_passed": [
+      "tsc --noEmit -p apps/api",
+      "check-manifest-guaranteed-consistency.mjs --strict",
+      "claims:check",
+      "migrations:check",
+      "vendors:check",
+      "docs:check",
+      "context:check",
+      "env:check",
+      "models:check"
+    ],
+    "not_run": [
+      "the whole apps/api suite (CI runs it)",
+      "any live Cobalt call (the tool is paused; never called)"
+    ]
+  }
+}
