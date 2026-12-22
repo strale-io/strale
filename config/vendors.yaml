@@ -350,6 +350,10 @@ vendors:
         date: 2026-12-21
         decision: unknown
         reason: "Activation approved by Petter in session on 2026-12-21 (DEC-20261221-C, docs/strategy/2026-12-21-founder-approvals.md): us-company-data-cobalt sold at EUR 2.50 a call on the wallet and x402, Strale's Cobalt spend capped at 25 lookups (USD 50) a month in code, listed only once COBALT_API_KEY is set in Railway."
+      - state: held
+        date: 2026-12-22
+        decision: unknown
+        reason: "Its only capability, us-company-data-cobalt, is in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-22: a read-only review found the executor billed Cobalt's no-match, unfinished and failed lookups as found. Petter approved the pause on 2026-12-22 at 16:43 CET ('Yes, pause Cobalt and fix it'); handoff/_general/from-code/2026-12-22-pause-cobalt.md. COBALT_API_KEY stays set; relisted once the validation fix ships."
     reevaluation_triggers: []
     verification:
       terms:

@@ -5,3 +5,7 @@ Intent: take us-company-data-cobalt off sale until its response validation and b
 - How: `us-company-data-cobalt` added to DEACTIVATED in `apps/api/src/capabilities/auto-register.ts`. The boot sync clears is_active, visible and x402_enabled; block 0170 re-lists only a row carrying its own marker (and its once-only listing is already ledgered), so it cannot undo the pause. COBALT_API_KEY stays set in Railway. The manifest description now starts "Currently unavailable." (pinned in NARROWED_AFTER_0124 in startup-migrations.test.ts, under 160 characters).
 - Next: the fix PR (body status handling, documented field names, sosId lookups, 3-character minimum, offline fixtures for every documented Cobalt response). It relists by removing the DEACTIVATED entry and adding a block that sets the three flags back for this slug, once its checks pass and an independent review passes.
 - Verify after deploy: `GET /v1/capabilities/us-company-data-cobalt` and `/x402/catalog` no longer offer it; `POST /x402/v2/us-company-data-cobalt` no longer answers 402.
+
+## CI follow-up (same day)
+
+The vendor register check refused the first push: Cobalt was still "active" while its only tool sat in DEACTIVATED. Cobalt now has a `held` lifecycle entry in `config/vendors.yaml`. `STATIC_FACTS.vendors.us_company_registry` names SEC EDGAR (the free `us-company-data` source) while the pause holds, and `docs/project/VENDORS.md` is regenerated. **Relist PR:** add an `active` lifecycle entry and set `us_company_registry` back to "Cobalt Intelligence".
