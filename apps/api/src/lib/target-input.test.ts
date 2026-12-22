@@ -7,7 +7,11 @@ describe("toFetchUrl", () => {
     ["  example.com/path ", "https://example.com/path"],
     ["httpbin.org", "https://httpbin.org"],          // REGRESSION: startsWith("http") skipped the scheme
     ["httpstat.us/200", "https://httpstat.us/200"],
-    ["HTTPS://Example.com/a", "HTTPS://Example.com/a"], // REGRESSION: uppercase scheme was re-prefixed
+    ["HTTPS://Example.com/a", "https://Example.com/a"], // REGRESSION: uppercase scheme was re-prefixed, then kept upper-case
+    ["Http://Example.com", "http://Example.com"],
+    ["https:/example.com", "https://example.com/"],   // as on main: the URL parser completes the slashes
+    ["http:example.com/a", "http://example.com/a"],
+    ["HTTPS:/Example.com", "https://example.com/"],
     ["http://example.com", "http://example.com"],
     ["//example.com/x", "https://example.com/x"],
     ["", ""],

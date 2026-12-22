@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readSitemapXml } from "../lib/resource-limits.js";
 import { validateUrl } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Extract the contents of every `<tag>…</tag>` pair, LINEARLY (#434).
@@ -63,7 +64,7 @@ registerCapability("sitemap-parse", async (input: CapabilityInput) => {
   let url = ((input.url as string) ?? (input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' (sitemap URL or domain) is required.");
 
-  if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+  url = toFetchUrl(url);
   // If it's just a domain, try /sitemap.xml
   if (!url.includes("sitemap")) {
     const base = new URL(url);

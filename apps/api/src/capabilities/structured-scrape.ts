@@ -4,6 +4,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { messageText } from "../lib/llm-response.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("structured-scrape", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
@@ -12,7 +13,7 @@ registerCapability("structured-scrape", async (input: CapabilityInput) => {
   const schema = input.schema ?? input.extract_schema ?? input.fields;
   if (!schema) throw new Error("'schema' is required. Provide a JSON schema describing the data to extract.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   const html = await fetchRenderedHtml(fullUrl);
   const text = htmlToText(html);
 
