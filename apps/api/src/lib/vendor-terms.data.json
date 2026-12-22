@@ -576,7 +576,7 @@
       "address-geocode",
       "address-validate"
     ],
-    "resale": "unverified",
+    "resale": "permitted",
     "terms_url": "https://www.geoapify.com/terms-and-conditions/",
     "accessed": "2026-12-21",
     "how_read": "Read the Terms and Conditions page and the Pricing page (https://www.geoapify.com/pricing/) on 2026-12-21 through a page-to-text fetch; the quotes below are from those pages.",
@@ -585,9 +585,24 @@
       "Pricing FAQ: 'You can use the Free plan for commercial websites, apps, and business projects, including in production', provided you 'provide the required Geoapify and data-source attribution'. Free plan: '3,000 credits / day', 'Up to 5 requests/second'.",
       "Terms: 'When using the Services, you must always provide' OpenStreetMap attribution; 'Geoapify attribution is mandatory when using Free subscription plan.' Both tools return them in an attribution field on every Geoapify answer.",
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation).",
-      "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Stays unverified until Petter accepts it, which he does by setting the key (DQ-49 item 2)."
+      "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2)."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (open, your_call: written yes received 2026-12-22, awaiting Petter's acceptance by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (written yes received 2026-12-22, accepted by Petter 2026-12-22 by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation",
+    "basis": "written_permission",
+    "permission": {
+      "received_on": "2026-12-22",
+      "from": "info@geoapify.com",
+      "evidence_path": "docs/operations/vendor-permissions/2026-12-22-geoapify.md",
+      "condition": "Per-call results to paying customers on the Free plan within its limits (3,000 credits a day, 5 requests a second), a paid plan as volume grows; every answer carries the Geoapify and OpenStreetMap attribution; results kept 90 days or longer keep the attribution.",
+      "accepted_by": "petter",
+      "accepted_on": "2026-12-22",
+      "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49",
+      "reopen_only_if": [
+        "Geoapify revokes or narrows the permission in writing",
+        "Geoapify's published terms change to prohibit per-call resale",
+        "Strale stops returning the required attribution"
+      ]
+    }
   },
   {
     "vendor": "Cobalt Intelligence",
@@ -597,7 +612,7 @@
     "capabilities": [
       "us-company-data-cobalt"
     ],
-    "resale": "unverified",
+    "resale": "permitted",
     "terms_url": "https://cobaltintelligence.com/",
     "accessed": "2026-12-22",
     "how_read": "Written reply of 2026-04-21 from Cobalt's founder (cc support@cobaltintelligence.com) to Petter's email of the same day, read from Petter's mailbox on 2026-12-22 and archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md. The 2026-04-28 exchange is quoted in docs/research/2026-04-28-us-business-data-vendor-longlist.md.",
@@ -605,8 +620,23 @@
       "Cobalt, in writing, answering whether its standard licence lets Strale return US registry data to paying customers through its REST API, MCP and agent-to-agent integrations: \"It does permit that. We are facilitating access to public data and don't view ourselves as owners of that data. Use of that data would just be required to be legal and lawful.\"",
       "Pay as you go at USD 2.00 a lookup, month to month; no minimum stated. A request parameter lets the API be tested without using credits.",
       "Cobalt reads each state's Secretary of State portal live. DEC-20261023-A's vendor conditions (no logins, no getting around blocks, vendor not sued over circumvention) are not addressed, so the manifest's data_access checks stay pending.",
-      "Resale stays unverified until Petter accepts the archived permission, which he does by setting COBALT_API_KEY in Railway (DQ-50)."
+      "Petter accepted the archived permission on 2026-12-22 by setting COBALT_API_KEY in Railway (DQ-50)."
     ],
-    "decision_ref": "DEC-20261221-C (docs/strategy/2026-12-21-founder-approvals.md); DQ-50 (accept the archived 2026-04-21 permission by setting the key)"
+    "decision_ref": "DEC-20261221-C (docs/strategy/2026-12-21-founder-approvals.md); DQ-50 (archived 2026-04-21 permission accepted by Petter 2026-12-22 by setting the key)",
+    "basis": "written_permission",
+    "permission": {
+      "received_on": "2026-04-21",
+      "from": "support@cobaltintelligence.com",
+      "evidence_path": "docs/operations/vendor-permissions/2026-04-21-cobalt.md",
+      "condition": "Use of the data must be legal and lawful. Cobalt facilitates access to public Secretary of State data and does not claim to own it; DEC-20261023-A's vendor checks (no logins, no getting around blocks) stay pending in the manifest.",
+      "accepted_by": "petter",
+      "accepted_on": "2026-12-22",
+      "decision_ref": "docs/company/DECISION-QUEUE.md DQ-50",
+      "reopen_only_if": [
+        "Cobalt revokes or narrows the permission in writing",
+        "Cobalt's terms change to prohibit returning its data through Strale's API",
+        "Cobalt is found to log in to, or get around blocks on, a state portal"
+      ]
+    }
   }
 ]
