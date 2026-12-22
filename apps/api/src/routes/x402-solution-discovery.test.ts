@@ -274,6 +274,21 @@ describe("x402 POST tools with a public example are indexable by Bazaar", () => 
   });
 });
 
+describe("the x402 SDK keeps the provider metadata Bazaar indexes", () => {
+  it("PaymentRequiredV2Schema and PaymentPayloadV2Schema keep serviceName, tags and iconUrl (2.10 stripped them)", async () => {
+    const { PaymentRequiredV2Schema, PaymentPayloadV2Schema } = await import("@x402/core/schemas");
+    const manifest = loadManifest("cve-details");
+    const body = postChallenge(manifest);
+    const parsed = PaymentRequiredV2Schema.parse(body);
+    expect(parsed.resource).toMatchObject({ serviceName: "Strale", tags: body.resource.tags, iconUrl: "https://strale.io/favicon-32x32.png" });
+    expect(parsed.resource.tags.length).toBeGreaterThan(0);
+    // A v2 client echoes the resource in its payment payload, which is what the facilitator receives.
+    const payload = PaymentPayloadV2Schema.parse({ x402Version: 2, resource: body.resource, accepted: body.accepts[0], payload: { signature: "0x" }, extensions: body.extensions });
+    expect(payload.resource).toMatchObject({ serviceName: "Strale", iconUrl: "https://strale.io/favicon-32x32.png" });
+    expect(payload.extensions?.bazaar).toBeDefined();
+  });
+});
+
 describe("x402 POST capability challenge carries Bazaar discovery (guard)", () => {
   it("a POST tool with required inputs and a screened manifest example sends a valid extension", () => {
     const manifest = yaml.load(readFileSync(new URL("../../../../manifests/dns-lookup.yaml", import.meta.url), "utf8")) as any;

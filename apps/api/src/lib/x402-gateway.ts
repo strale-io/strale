@@ -215,6 +215,15 @@ export function getFacilitatorUrl(): string {
 
 let _facilitator: HTTPFacilitatorClient | null = null;
 
+/**
+ * The facilitator client's own per-request deadline for verify and settle.
+ * @x402/core 2.10 had none; from 2.11 it aborts after 90 s by default and
+ * throws FacilitatorTimeoutError. Pinned to SETTLE_TIMEOUT_MS so a slow settle
+ * ends exactly as it did before the upgrade: our race below gives up at that
+ * moment and the settlement is resolved against the chain as unknown.
+ */
+export const FACILITATOR_TIMEOUT_MS = 120_000;
+
 function getFacilitator(): HTTPFacilitatorClient {
   if (_facilitator) return _facilitator;
 
@@ -225,9 +234,9 @@ function getFacilitator(): HTTPFacilitatorClient {
       process.env.CDP_API_KEY_ID,
       process.env.CDP_API_KEY_SECRET,
     );
-    _facilitator = new HTTPFacilitatorClient(config);
+    _facilitator = new HTTPFacilitatorClient({ ...config, timeoutMs: FACILITATOR_TIMEOUT_MS });
   } else {
-    _facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_SELECTION.url });
+    _facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_SELECTION.url, timeoutMs: FACILITATOR_TIMEOUT_MS });
   }
   return _facilitator;
 }
@@ -568,6 +577,8 @@ export async function settleX402Payment(
     // the HTTP client's default (~300s) equals that threshold, so "stale" would
     // not prove this request is gone. A timeout is treated like any thrown
     // settle: settlement unknown, resolved against the chain by the reconciler.
+    // The facilitator client's own deadline (FACILITATOR_TIMEOUT_MS) is the
+    // same value, so whichever fires first the outcome is the same.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const settleResult = await Promise.race([
       facilitator.settle(verified.payload as any, verified.requirements as any),
