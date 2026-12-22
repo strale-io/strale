@@ -75,7 +75,8 @@ export const X402_ENABLE_0176: readonly X402Enable0176[] = [
     why:
       "developer-tools; reviews a caller-supplied git diff with the default Claude model. " +
       "No personal data, not free tier, data_lookup default. External cost 1 cent " +
-      "(llm-capability-costs.ts) against a 10 cent price.",
+      "(llm-capability-costs.ts) against a 10 cent price. The prompt is bounded: " +
+      "diff 12,000, context 2,000 and focus 200 characters.",
   },
   {
     slug: "workflow-security-audit",
@@ -83,8 +84,10 @@ export const X402_ENABLE_0176: readonly X402Enable0176[] = [
     why:
       "security (developer tool); static analysis of a caller-supplied GitHub Actions " +
       "workflow, pure computation, no upstream. No personal data, not free tier, " +
-      "data_lookup default, zero external cost. The js-yaml merge-key DoS is fixed " +
-      "(js-yaml 4.3.1, workflow-security-audit.merge-bomb.test.ts).",
+      "data_lookup default, zero external cost. Input is capped at 64 KB before " +
+      "parsing, an aliased job or step list is audited once, and steps walked and " +
+      "findings returned are capped (workflow-security-audit.alias-bomb.test.ts); " +
+      "js-yaml's merge-key budget refuses merge bombs (merge-bomb.test.ts).",
   },
 ];
 

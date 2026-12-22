@@ -28,6 +28,15 @@ output_schema:
       type: object
     checks_performed:
       type: array
+    truncated:
+      type: boolean
+      description: True when the step or findings cap was reached and the audit stopped early
+    truncation_reason:
+      type: string
+      description: Which cap was reached; present only when truncated is true
+    steps_audited:
+      type: number
+      description: Steps examined, counting a step list shared by a YAML alias once
 data_source: Static analysis (YAML parsing + pattern matching)
 data_source_type: computed
 transparency_tag: algorithmic
@@ -78,7 +87,24 @@ output_field_reliability:
   findings: guaranteed
   summary: guaranteed
   checks_performed: guaranteed
+  truncated: guaranteed
+  steps_audited: guaranteed
+  truncation_reason: rare
 limitations:
+  - title: Input and work are capped
+    text: >-
+      Workflows over 64 KB are refused before parsing. At most 2,000 steps are examined and 500 findings
+      returned; when either cap is reached the audit stops, truncated is true, and the summary counts
+      and risk level cover only the findings returned.
+    category: coverage
+    severity: info
+    workaround: Audit one workflow file per call
+  - title: Shared YAML anchors are audited once
+    text: >-
+      A job, step list, env map or permissions block reused through a YAML alias is audited once, at
+      the first place it appears, so its findings are not repeated for every job that reuses it.
+    category: coverage
+    severity: info
   - title: GitHub Actions only
     text: Only supports GitHub Actions workflow YAML. Does not audit GitLab CI, CircleCI, or other CI systems.
     category: coverage
