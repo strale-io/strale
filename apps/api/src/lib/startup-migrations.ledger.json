@@ -1525,6 +1525,14 @@
         "test_suites.validation_rules"
       ],
       "sha256": "b91397726b3e74c005425a022f1fdd0cbbc133837cfbe88560a4214866117ff9"
+    },
+    {
+      "id": "M115",
+      "function": "runMigration0175_paidMonitors",
+      "title": "paid recurring monitors (DEC-20261220-B layer 2)",
+      "added": "2026-12-22",
+      "columns_written": [],
+      "sha256": "b27a3d5b42fc47345d33256104c80768b0570d9d01cb1c91bfb300e67a5d9194"
     }
   ],
   "known_overlaps": [

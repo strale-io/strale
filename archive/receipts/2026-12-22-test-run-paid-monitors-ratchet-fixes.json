@@ -1,0 +1,1558 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "dd1c62cf2b8f77fad99f18c2e80c7d51373ef73f"
+  },
+  "at": "2026-12-22T21:08:33.601Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/ratchet-fixes.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 22,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 121,
+    "numPassedTests": 121,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797973689019,
+    "success": true
+  },
+  "topic": "paid-monitors-ratchet-fixes",
+  "raw": {
+    "numTotalTestSuites": 22,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 121,
+    "numPassedTests": 121,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797973689019,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "status": "passed",
+            "title": "raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "duration": 11.05544400000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "status": "passed",
+            "title": "no production file imports from test-helpers/ or test-support/ (those directories are not scanned)",
+            "duration": 0.4228570000000218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) response streams are only consumed inside resource-limits.ts",
+            "status": "passed",
+            "title": "response streams are only consumed inside resource-limits.ts",
+            "duration": 0.1825530000000981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "status": "passed",
+            "title": "every sharp( decode carries limitInputPixels, except on the platform's own output",
+            "duration": 0.21881499999994958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unbounded readers only ever go down (resource-limits.ts is the body reader)"
+            ],
+            "fullName": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw socket reads",
+            "status": "passed",
+            "title": "raw socket reads",
+            "duration": 0.2896650000000136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: awaited property call",
+            "status": "passed",
+            "title": "counts a raw read: awaited property call",
+            "duration": 0.6930549999999585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: returned without await",
+            "status": "passed",
+            "title": "counts a raw read: returned without await",
+            "duration": 0.38643499999989217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: string-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: string-literal element access",
+            "duration": 0.26700000000005275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: template-literal element access",
+            "status": "passed",
+            "title": "counts a raw read: template-literal element access",
+            "duration": 0.7136360000001787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: optional chain",
+            "status": "passed",
+            "title": "counts a raw read: optional chain",
+            "duration": 0.3408319999998639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: split over two lines",
+            "status": "passed",
+            "title": "counts a raw read: split over two lines",
+            "duration": 0.36932600000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: a promise chain",
+            "status": "passed",
+            "title": "counts a raw read: a promise chain",
+            "duration": 0.20486700000014935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a raw read: formData",
+            "status": "passed",
+            "title": "counts a raw read: formData",
+            "duration": 0.17762500000003456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling does not count calls with arguments, inbound requests or other methods",
+            "status": "passed",
+            "title": "does not count calls with arguments, inbound requests or other methods",
+            "duration": 0.6114430000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling a fetched response named request is still counted",
+            "status": "passed",
+            "title": "a fetched response named request is still counted",
+            "duration": 0.34069199999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: no options",
+            "status": "passed",
+            "title": "counts an unlimited decode: no options",
+            "duration": 0.38758199999983844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: limitInputPixels: false on a decode",
+            "status": "passed",
+            "title": "counts an unlimited decode: limitInputPixels: false on a decode",
+            "duration": 0.22929100000010294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "status": "passed",
+            "title": "counts an unlimited decode: false on a pipeline that is not .metadata()",
+            "duration": 1.017362999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a variable of unknown size",
+            "status": "passed",
+            "title": "counts an unlimited decode: a variable of unknown size",
+            "duration": 0.18848899999989044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: zero (sharp treats it as no limit)",
+            "status": "passed",
+            "title": "counts an unlimited decode: zero (sharp treats it as no limit)",
+            "duration": 0.23318300000005365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: options elsewhere",
+            "status": "passed",
+            "title": "counts an unlimited decode: options elsewhere",
+            "duration": 0.10062599999992017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: sharp.default",
+            "status": "passed",
+            "title": "counts an unlimited decode: sharp.default",
+            "duration": 0.23072500000012042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a literal above the platform's cap",
+            "status": "passed",
+            "title": "counts an unlimited decode: a literal above the platform's cap",
+            "duration": 0.21999800000003233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a negative literal",
+            "status": "passed",
+            "title": "counts an unlimited decode: a negative literal",
+            "duration": 0.11845099999982267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an import alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: an import alias",
+            "duration": 0.10644999999999527,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a namespace import",
+            "status": "passed",
+            "title": "counts an unlimited decode: a namespace import",
+            "duration": 0.13580099999990125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: a require alias",
+            "status": "passed",
+            "title": "counts an unlimited decode: a require alias",
+            "duration": 0.45532200000002376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts an unlimited decode: an aliased import's .default",
+            "status": "passed",
+            "title": "counts an unlimited decode: an aliased import's .default",
+            "duration": 0.19217600000001767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "status": "passed",
+            "title": "accepts a numeric cap, the shared constants, and false only on .metadata()",
+            "duration": 0.41997600000013335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: on",
+            "status": "passed",
+            "title": "counts a data listener: on",
+            "duration": 0.36401999999998225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: once",
+            "status": "passed",
+            "title": "counts a data listener: once",
+            "duration": 0.22454900000002453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: addListener",
+            "status": "passed",
+            "title": "counts a data listener: addListener",
+            "duration": 0.1208400000000438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts a data listener: prependListener",
+            "status": "passed",
+            "title": "counts a data listener: prependListener",
+            "duration": 0.08722199999988334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling allows exactly one listener per createCappedTextSink call",
+            "status": "passed",
+            "title": "allows exactly one listener per createCappedTextSink call",
+            "duration": 0.5522510000000693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling scans production files whatever their name, including *testutil.ts",
+            "status": "passed",
+            "title": "scans production files whatever their name, including *testutil.ts",
+            "duration": 18.098244000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling accepts an aliased sharp import that carries the cap",
+            "status": "passed",
+            "title": "accepts an aliased sharp import that carries the cap",
+            "duration": 0.46450599999980113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts imports from test-helpers/ and test-support/",
+            "status": "passed",
+            "title": "counts imports from test-helpers/ and test-support/",
+            "duration": 0.48708800000008523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the counting cannot be bypassed by spelling"
+            ],
+            "fullName": "the counting cannot be bypassed by spelling counts getReader() and ignores comments and strings",
+            "status": "passed",
+            "title": "counts getReader() and ignores comments and strings",
+            "duration": 0.20395299999995586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973702535,
+        "endTime": 1797973702577.2039,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/body-reader-ratchet.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "class A — a caller's URL is never read unbounded"
+            ],
+            "fullName": "class A — a caller's URL is never read unbounded no unbounded body read in any file that fetches on a caller's behalf",
+            "status": "passed",
+            "title": "no unbounded body read in any file that fetches on a caller's behalf",
+            "duration": 23.951090000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "class B — arrayBuffer() is reserved to the enforcement core"
+            ],
+            "fullName": "class B — arrayBuffer() is reserved to the enforcement core only the bodyless fallback inside consumeBody buffers with arrayBuffer()",
+            "status": "passed",
+            "title": "only the bodyless fallback inside consumeBody buffers with arrayBuffer()",
+            "duration": 0.9412409999999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "class B2 — reading a body by hand is reserved to the core"
+            ],
+            "fullName": "class B2 — reading a body by hand is reserved to the core no file outside resource-limits.ts calls getReader() on a body",
+            "status": "passed",
+            "title": "no file outside resource-limits.ts calls getReader() on a body",
+            "duration": 6.699305999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "class B2 — reading a body by hand is reserved to the core"
+            ],
+            "fullName": "class B2 — reading a body by hand is reserved to the core piping a body anywhere new is a review prompt",
+            "status": "passed",
+            "title": "piping a body anywhere new is a review prompt",
+            "duration": 6.55068899999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "class C — shared fetch layers are ledgered exactly"
+            ],
+            "fullName": "class C — shared fetch layers are ledgered exactly the shared-layer ledger matches reality exactly",
+            "status": "passed",
+            "title": "the shared-layer ledger matches reality exactly",
+            "duration": 0.7990999999999531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "class D — per-capability vendor reads are out of scope, on purpose"
+            ],
+            "fullName": "class D — per-capability vendor reads are out of scope, on purpose class A's filter still matches a real population",
+            "status": "passed",
+            "title": "class A's filter still matches a real population",
+            "duration": 21.548856999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973704209,
+        "endTime": 1797973704270.5488,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/unbounded-body-reads.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database creates the user, wallet, opening ledger row and entitlement together",
+            "status": "passed",
+            "title": "creates the user, wallet, opening ledger row and entitlement together",
+            "duration": 75.97187200000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves no user row behind when the wallet write fails",
+            "status": "passed",
+            "title": "leaves no user row behind when the wallet write fails",
+            "duration": 18.966832000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long name",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long name",
+            "duration": 7.729837000000089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long email",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long email",
+            "duration": 7.296068999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 409 for a duplicate email even when the pre-check races",
+            "status": "passed",
+            "title": "answers 409 for a duplicate email even when the pre-check races",
+            "duration": 23.019997999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database withholds the grant from an address that has already had one, even after closure",
+            "status": "passed",
+            "title": "withholds the grant from an address that has already had one, even after closure",
+            "duration": 57.312318000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database grants up to the per-IP cap and withholds beyond it",
+            "status": "passed",
+            "title": "grants up to the per-IP cap and withholds beyond it",
+            "duration": 30.35912600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database refuses the account for a domain with no mail exchanger",
+            "status": "passed",
+            "title": "refuses the account for a domain with no mail exchanger",
+            "duration": 8.341566999999941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database applies the same entitlement authority to the agent self-signup channel",
+            "status": "passed",
+            "title": "applies the same entitlement authority to the agent self-signup channel",
+            "duration": 21.552682999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the unique index, not the handler, is what makes one-trial-per-email true",
+            "status": "passed",
+            "title": "the unique index, not the handler, is what makes one-trial-per-email true",
+            "duration": 8.155266999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the migration backfills entitlements for accounts that predate the rule",
+            "status": "passed",
+            "title": "the migration backfills entitlements for accounts that predate the rule",
+            "duration": 879.6580009999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database requesting recovery does not rotate the key",
+            "status": "passed",
+            "title": "requesting recovery does not rotate the key",
+            "duration": 22.874315999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database rotates only on redemption, and the old key stops working",
+            "status": "passed",
+            "title": "rotates only on redemption, and the old key stops working",
+            "duration": 26.272387000000435,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token redeems exactly once, even under concurrent redemption",
+            "status": "passed",
+            "title": "a token redeems exactly once, even under concurrent redemption",
+            "duration": 22.669902000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token issued for one account cannot rotate another",
+            "status": "passed",
+            "title": "a token issued for one account cannot rotate another",
+            "duration": 32.56909799999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database an expired token does not rotate",
+            "status": "passed",
+            "title": "an expired token does not rotate",
+            "duration": 16.872473999999784,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a second request does not kill the first code — that would be a denial of service",
+            "status": "passed",
+            "title": "a second request does not kill the first code — that would be a denial of service",
+            "duration": 15.833380000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a flood of requests cannot displace a code the holder is already using",
+            "status": "passed",
+            "title": "a flood of requests cannot displace a code the holder is already using",
+            "duration": 26.751209000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a wrong email does not burn the code",
+            "status": "passed",
+            "title": "a wrong email does not burn the code",
+            "duration": 19.4925589999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closed account cannot be recovered into",
+            "status": "passed",
+            "title": "a closed account cannot be recovered into",
+            "duration": 30.156352999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure actually clears every identifier its receipt says it clears",
+            "status": "passed",
+            "title": "closure actually clears every identifier its receipt says it clears",
+            "duration": 39.88068300000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "status": "passed",
+            "title": "closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "duration": 30.030707999999777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the closure plan accounts for every identifier column the DATABASE has",
+            "status": "passed",
+            "title": "the closure plan accounts for every identifier column the DATABASE has",
+            "duration": 12.712597000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "status": "passed",
+            "title": "leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "duration": 29.92045599999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database stamps redacted_at without binding a Date into the SQL template",
+            "status": "passed",
+            "title": "stamps redacted_at without binding a Date into the SQL template",
+            "duration": 25.35880700000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database no write can put customer content back on a redacted row",
+            "status": "passed",
+            "title": "no write can put customer content back on a redacted row",
+            "duration": 30.708545999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "status": "passed",
+            "title": "closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "duration": 24.871434999999565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure forfeits the balance through the ledger, not by zeroing it",
+            "status": "passed",
+            "title": "closure forfeits the balance through the ledger, not by zeroing it",
+            "duration": 25.245049999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the operator path runs the same closure and refuses a second run",
+            "status": "passed",
+            "title": "the operator path runs the same closure and refuses a second run",
+            "duration": 33.319438999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database credits an account once and leaves its balance unchanged on an identical retry",
+            "status": "passed",
+            "title": "credits an account once and leaves its balance unchanged on an identical retry",
+            "duration": 27.359297999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database does not restore a balance when closure commits while credit waits for the wallet lock",
+            "status": "passed",
+            "title": "does not restore a balance when closure commits while credit waits for the wallet lock",
+            "duration": 80.75152200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database two closures at once close the account once",
+            "status": "passed",
+            "title": "two closures at once close the account once",
+            "duration": 25.452612000000045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closure overlapping a paid call does not deadlock",
+            "status": "passed",
+            "title": "a closure overlapping a paid call does not deadlock",
+            "duration": 49.91722299999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973698786,
+        "endTime": 1797973700573.9172,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/routes/account-lifecycle.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path bills a successful run once, at the tool price, through the normal call path",
+            "status": "passed",
+            "title": "bills a successful run once, at the tool price, through the normal call path",
+            "duration": 221.14041099999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not bill a failed run and keeps the monitor running",
+            "status": "passed",
+            "title": "does not bill a failed run and keeps the monitor running",
+            "duration": 88.2440660000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "status": "passed",
+            "title": "skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "duration": 105.48808499999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path charges once when two ticks race for the same due slot",
+            "status": "passed",
+            "title": "charges once when two ticks race for the same due slot",
+            "duration": 67.25228600000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not charge again when a restart re-reads a slot that already ran",
+            "status": "passed",
+            "title": "does not charge again when a restart re-reads a slot that already ran",
+            "duration": 60.78095800000028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "status": "passed",
+            "title": "spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "duration": 310.85197100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path never runs a paused or deleted monitor",
+            "status": "passed",
+            "title": "never runs a paused or deleted monitor",
+            "duration": 12.801127000000179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "status": "passed",
+            "title": "drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "duration": 13.094310999999834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path pauses on insufficient balance without charging",
+            "status": "passed",
+            "title": "pauses on insufficient balance without charging",
+            "duration": 26.66378900000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records which watched field changed and queues one signed alert",
+            "status": "passed",
+            "title": "records which watched field changed and queues one signed alert",
+            "duration": 103.47850400000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a crashed run from the ledger and never re-sends it",
+            "status": "passed",
+            "title": "settles a crashed run from the ledger and never re-sends it",
+            "duration": 14.455023000000438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path counts a run still in flight against the monthly cap",
+            "status": "passed",
+            "title": "counts a run still in flight against the monthly cap",
+            "duration": 22.055264999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records the run's cost on its transaction, as a customer's call does",
+            "status": "passed",
+            "title": "records the run's cost on its transaction, as a customer's call does",
+            "duration": 54.83698099999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path hands a route that throws back to the runner instead of answering 500",
+            "status": "passed",
+            "title": "hands a route that throws back to the runner instead of answering 500",
+            "duration": 8.354997999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "status": "passed",
+            "title": "reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "duration": 24.698346999999558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "status": "passed",
+            "title": "keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "duration": 17.975044000000707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not call a closed account's webhook after the closure commits",
+            "status": "passed",
+            "title": "does not call a closed account's webhook after the closure commits",
+            "duration": 25.68941300000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery stops sending when its time budget is spent and leaves the rest pending",
+            "status": "passed",
+            "title": "stops sending when its time budget is spent and leaves the rest pending",
+            "duration": 28.143707000000177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path puts no Date or Buffer in a sql`` bind on any write it makes",
+            "status": "passed",
+            "title": "puts no Date or Buffer in a sql`` bind on any write it makes",
+            "duration": 83.76347900000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes answers 404 when the launch switch is off",
+            "status": "passed",
+            "title": "answers 404 when the launch switch is off",
+            "duration": 411.21809699999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes creates, lists, pauses and deletes a monitor without charging for the check run",
+            "status": "passed",
+            "title": "creates, lists, pauses and deletes a monitor without charging for the check run",
+            "duration": 3660.309127999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973692260,
+        "endTime": 1797973697623.309,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run bills only a completed call, at the price it reports",
+            "status": "passed",
+            "title": "bills only a completed call, at the price it reports",
+            "duration": 1.8808050000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run reads an idempotent replay's top-level shape the same way",
+            "status": "passed",
+            "title": "reads an idempotent replay's top-level shape the same way",
+            "duration": 0.27641399999993155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 500 execution_failed → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 500 execution_failed → failed, pause null, never billed",
+            "duration": 0.277409999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "duration": 0.17713800000001356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "status": "passed",
+            "title": "HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "duration": 0.1355829999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "status": "passed",
+            "title": "HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "duration": 0.0774900000000116,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "status": "passed",
+            "title": "HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "duration": 0.06535100000007787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "status": "passed",
+            "title": "HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "duration": 0.0783809999999221,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "status": "passed",
+            "title": "HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "duration": 0.20895400000006248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "status": "passed",
+            "title": "HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "duration": 0.08707800000001953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "duration": 0.08929999999998017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 rate_limited → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 rate_limited → skipped, pause null, never billed",
+            "duration": 0.08933700000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "duration": 0.10239999999998872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run leaves a call still running elsewhere for recovery",
+            "status": "passed",
+            "title": "leaves a call still running elsewhere for recovery",
+            "duration": 0.08176399999990736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection treats the first run as the baseline",
+            "status": "passed",
+            "title": "treats the first run as the baseline",
+            "duration": 0.12283000000002176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection names only the fields that differ",
+            "status": "passed",
+            "title": "names only the fields that differ",
+            "duration": 0.07949700000006032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection ignores order in list-valued fields",
+            "status": "passed",
+            "title": "ignores order in list-valued fields",
+            "duration": 0.09614599999997608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored lists paid web tools only, none hourly-or-faster below the floor",
+            "status": "passed",
+            "title": "lists paid web tools only, none hourly-or-faster below the floor",
+            "duration": 0.6981429999999591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored gives two slots in the same second different idempotency keys",
+            "status": "passed",
+            "title": "gives two slots in the same second different idempotency keys",
+            "duration": 0.16208400000004985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alerts carry no output"
+            ],
+            "fullName": "alerts carry no output sends ids, the event and changed field names, never values",
+            "status": "passed",
+            "title": "sends ids, the event and changed field names, never values",
+            "duration": 0.12218699999993987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes claim, cap skip and finish bind only strings, numbers and null",
+            "status": "passed",
+            "title": "claim, cap skip and finish bind only strings, numbers and null",
+            "duration": 2.1493300000000772,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch answers 404 on every monitor route while the switch is off",
+            "status": "passed",
+            "title": "answers 404 on every monitor route while the switch is off",
+            "duration": 4.689314999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch does not start the scheduler while the switch is off",
+            "status": "passed",
+            "title": "does not start the scheduler while the switch is off",
+            "duration": 24.130386000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797973704974,
+        "endTime": 1797973705010.1304,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a3c4c35097efce4c1/apps/api/src/lib/monitors/monitors.test.ts"
+      }
+    ]
+  }
+}

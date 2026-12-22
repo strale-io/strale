@@ -19,6 +19,7 @@ import { doBatchRoute } from "./routes/do-batch.js";
 import { capabilitiesRoute } from "./routes/capabilities.js";
 import { walletRoute } from "./routes/wallet.js";
 import { jobsRoute } from "./routes/jobs.js";
+import { monitorsRoute } from "./routes/monitors.js";
 import { transactionsRoute } from "./routes/transactions.js";
 import { authRoute, agentSignupHandler } from "./routes/auth.js";
 import { webhookRoute } from "./routes/webhook.js";
@@ -560,6 +561,8 @@ app.route("/v1/capabilities", capabilitiesRoute);
 app.route("/v1/wallet", walletRoute);
 app.route("/v1/transactions", transactionsRoute);
 app.route("/v1", jobsRoute);
+// Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED=true (DEC-20261220-B).
+app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 // F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
