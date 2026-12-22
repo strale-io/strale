@@ -86,3 +86,17 @@ Commits 325e65db, the merge 250ec6f6 of origin/main after #1254 landed, and cf90
 - **F1.** #1254 merged first. Its `do.x402-budget.test.ts` now expects verify to be called with `("signed-payment", price, undefined, undefined, { timeoutMs: 10_000 })`. The merge was clean; #1254's budget change and this branch's deadline reset sit side by side in `do.ts`.
 
 Next: the relist PR, after this merges and the deploy is verified. The sandbox smoke test from the previous handoff is still the cheapest live check.
+
+## Review round four (FAIL on 9038f2c6)
+
+Fail-before: 28 of 238 tests in the cobalt test file and the new regression file fail against 9038f2c6's matcher; `actionable-errors.test.ts` fails against 9038f2c6's `do.ts`. Pass-after: see the round-four receipt `archive/receipts/2026-12-22-test-run-cobalt-fourth-review-round-four.json`.
+
+- **HIGH, no rival lost.** A row is a rival when any of three readings finds it so: the plain word split (`tokens`, f3a1f26f's `formWords`), `nameWords` (9038f2c6's), and the new `rivalForm`, which drops every "and" and "&", reads every Company as Co, drops a leading The and removes the spaces in the root. Each reading takes the request's form from the request read the same way, so every rival either earlier rule found is still found, by construction. SMITH JONES LLC beside SMITH & JONES LLC, AT T INC beside AT&T INC and the rest of the review's list are ambiguous again.
+- **MEDIUM, no match lost.** A row with the same `looseName` as the request is in the exact set again, beside the `nameWords` match, and the legal-form branch accepts the same root read either way (`nameWords` or `tokens`). So "Amazon com Inc", "Example.io LLC", "J.P.Morgan Inc", "Johnson Johnson", "Smith Jones LLC", "Smith & Jones" and "AT&T Inc" find their rows as they did on f3a1f26f.
+- **LOW-MEDIUM.** Co is read as Company only as the name's last word before any legal form. "Orange Co Roofing", "CO Roofing Inc" and "Co Op Services" no longer match the Company spellings.
+- **LOW.** The apostrophe of a final 's is removed before splitting ("Joe's A C Repair" is "joes ac repair", never "joe sac repair"). "Dr. Pepper Co" / D R PEPPER CO and "Vitamin C D Inc" / VITAMIN CD INC still match; they are the same shape as J.P. / JP, so they are known limitations, named in the manifest.
+- **LOW.** A company_name with no letter or digit ("...", "---", "&&&") is refused before any slot or Cobalt call, unbilled.
+- **CI.** The verify-timeout `payment_failed` envelope in `do.ts` named its advice through a `details` shorthand, which the source walk in `actionable-errors.test.ts` cannot read. `details:` is now inline.
+- **Harness.** `apps/api/src/capabilities/us-company-data-cobalt.match-regression.test.ts` compares the matcher with a frozen copy of it at f3a1f26f (`__fixtures__/cobalt-match-f3a1f26f.ts`) over 139 name/result sets (`__fixtures__/cobalt-name-cases.ts`, seeded from the reviewer's `run.ts`) and 60,000 seeded generated triples. Lost rivals: 0. Names found on f3a1f26f and now not found: 19, each ambiguous (none a plain miss), each listed in `NOW_AMBIGUOUS` with its reason.
+
+Labels unchanged. A row matches by name when it is the same text apart from case and punctuation (`looseName`) or the same words (`nameWords`). It is labelled `exact` only in the first case; every other accepted spelling is `legal_form_variant`. Next: unchanged, the relist PR after this merges and the deploy is verified.

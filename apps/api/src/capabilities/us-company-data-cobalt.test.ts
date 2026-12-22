@@ -167,6 +167,22 @@ describe("us-company-data-cobalt monthly cap", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it.each(["...", "---", "&&&", "!!! ???", "\u0301\u0301\u0301"])(
+    "refuses a company_name with no letter or digit (%j), unbilled, before a slot or a Cobalt call",
+    async (name) => {
+      const err = await exec({ company_name: name, state: "CA" }).catch((e: unknown) => e);
+      expect(String((err as Error).message)).toMatch(/'company_name' must contain at least one letter or digit/);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+      expect(state.statements).toBe(0);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  it("sends a name that has a letter or digit among its punctuation (control)", async () => {
+    await expect(exec({ ...INPUT, company_name: "A&B" })).resolves.toBeDefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
   it("accepts every state Cobalt supports, DC and PR included", async () => {
     for (const s of ["DC", "PR", "WY", "ak"]) await expect(exec({ company_name: "Acme Roofing LLC", state: s })).resolves.toBeDefined();
   });

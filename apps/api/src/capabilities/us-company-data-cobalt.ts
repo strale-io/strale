@@ -263,9 +263,11 @@ export function classifyCobaltResponse(httpStatus: number, body: Body | null): C
 }
 
 /**
- * Case, accents, punctuation and spacing folded; legal-form words kept. Used
- * only to label a pick `exact` (the same name apart from case and
- * punctuation); which rows match is decided on nameWords.
+ * Case, accents, punctuation and spacing folded; legal-form words kept. A
+ * row with the same looseName as the request is a match even where
+ * nameWords differ ("Amazon com Inc" is "AMAZON.COM INC", "Johnson Johnson"
+ * is "JOHNSON & JOHNSON"), and a match with the same looseName is labelled
+ * `exact`.
  */
 function looseName(s: string): string {
   return s
@@ -297,11 +299,13 @@ function namesOf(r: Body): string[] {
 
 /**
  * The row that is the entity asked for, or null. An id lookup needs the same
- * sosId. A name lookup takes the row with the same name, read by nameWords
- * ("and" is "&", Co is Company, a leading The and the dots and spaces in
- * initials aside), the same way for the request and every row; failing that, the
- * row with the same root name (one final legal-form word dropped from each
- * side) whose legal form is the one asked for, in any spelling ("Acme Inc"
+ * sosId. A name lookup takes the row with the same name: the same text
+ * apart from case and punctuation (looseName), or the same words (nameWords:
+ * "and" is "&", a final Co is Company, a leading The and the dots and spaces
+ * in initials aside), read the same way for the request and every row;
+ * failing that, the row with the same root name (one final legal-form word
+ * dropped from each side, read by nameWords or by the plain word split)
+ * whose legal form is the one asked for, in any spelling ("Acme Inc"
  * is "ACME CORPORATION", "Acme LLC" is "ACME, L.L.C."), or any single form
  * when the request names none ("Acme" is "ACME LLC"). A different form is a
  * different company: "Acme Inc" is not "ACME LLC", and "Acme LLP" is not
@@ -318,7 +322,8 @@ function namesOf(r: Body): string[] {
  * The pick is then ambiguous, so found: false with the rows listed, when
  * the matching rows carry more than one sosId, or when another row, in
  * `results` or in Cobalt's `alternativeResults` or `possibleAlternatives`,
- * is a rival: the same root name, a different (or no) sosId, and, when the
+ * is a rival: the same root name (read widely, see withoutCloseRival), a
+ * different (or no) sosId, and, when the
  * request names a legal form, that form or none (a different form is a
  * different company, as above, so "Acme Inc" stays ACME INC beside ACME
  * LLC, but not beside ACME CORP). The caller should then choose by
@@ -333,34 +338,45 @@ function pickMatch(results: Body[], companyId: string, companyName: string, alte
   }
   const wanted = nameWords(companyName).join(" ");
   const rivalPool = [...results, ...alternatives];
-  // The same words (nameWords: "and" is "&", Company is Co, a leading The
-  // and dots aside). Rows that are the same text, case and punctuation
-  // aside, come first and are labelled `exact`; the others are spelling
+  // The same name, read either way: the same text apart from case and
+  // punctuation (looseName), or the same words (nameWords: "and" is "&",
+  // a final Company is Co, a leading The and dots aside). Rows that are the
+  // same text come first and are labelled `exact`; the others are spelling
   // variants of the name, labelled `legal_form_variant`.
   const literally = (r: Body) => looseName(titleOf(r)!) === looseName(companyName);
   const exact = results
-    .filter((r) => titleOf(r) !== null && nameWords(titleOf(r)!).join(" ") === wanted)
+    .filter((r) => titleOf(r) !== null && (literally(r) || nameWords(titleOf(r)!).join(" ") === wanted))
     .sort((a, b) => Number(literally(b)) - Number(literally(a)));
-  const asked = legalFormOf(companyName);
   if (exact.length > 0) {
     const label: NameMatch = literally(exact[0]) ? "exact" : "legal_form_variant";
-    return withoutCloseRival(oneEntity(exact, label), rivalPool, asked.family);
+    return withoutCloseRival(oneEntity(exact, label), rivalPool, companyName);
   }
-  if (!asked.root) return { row: null, candidates: [] };
-  // A request ending in a form word that is not dropped ("Acme LP") names
-  // that form: only a row with no further form word is the same name.
-  const namesItsForm = asked.family === null && endsInNameFormWord(companyName);
+  // The same root name in the form asked for, read either way: by nameWords,
+  // or by the plain word split (tokens), so "Smith & Jones" is still "SMITH
+  // JONES LLC" as the plain split reads it.
   const close = results.filter((r) => {
     const title = titleOf(r);
-    if (title === null) return false;
-    const form = legalFormOf(title);
-    if (form.root !== asked.root) return false;
-    if (asked.family !== null) return form.family === asked.family;
-    return namesItsForm ? form.family === null : true;
+    return title !== null && (sameRootInForm(companyName, title, nameWords) || sameRootInForm(companyName, title, tokens));
   });
   return close.length > 0
-    ? withoutCloseRival(oneEntity(close, "legal_form_variant"), rivalPool, asked.family)
+    ? withoutCloseRival(oneEntity(close, "legal_form_variant"), rivalPool, companyName)
     : { row: null, candidates: [] };
+}
+
+/**
+ * Whether `title`, read by `read`, has the request's root name and the legal
+ * form the request names: the same family when the request ends in a
+ * LEGAL_FORM_FAMILY word; no further form when it ends in one of
+ * NAME_FORM_WORDS ("Acme LP" names that form, so only a row with no further
+ * form word is the same name); any single form when it ends in neither.
+ */
+function sameRootInForm(request: string, title: string, read: (name: string) => string[]): boolean {
+  const asked = legalFormOf(request, read);
+  if (!asked.root) return false;
+  const form = legalFormOf(title, read);
+  if (form.root !== asked.root) return false;
+  if (asked.family !== null) return form.family === asked.family;
+  return endsInNameFormWord(request, read) ? form.family === null : true;
 }
 
 /**
@@ -378,22 +394,31 @@ function oneEntity(rows: Body[], nameMatch: NameMatch): Match {
 /**
  * A pick stands only if no other row, in `results` or the alternatives, is
  * another registration with its root name and, when the request names a
- * legal form (`askedFamily`), with that form or with none. Rows of the
- * picked registration (the row itself, or the same sosId) are not rivals.
+ * legal form, with that form or with none. Rows of the picked registration
+ * (the row itself, or the same sosId) are not rivals.
+ *
+ * A row is a rival when any one of three readings finds it so: the plain
+ * word split (tokens), nameWords, and rivalForm, which reads more names
+ * alike than either. Each reading takes the request's form from the request
+ * read the same way. So every rival either of the first two finds is still
+ * found, whatever rivalForm does: a rival only makes the answer found:
+ * false, while a missed one sells one registration as another.
  */
-function withoutCloseRival(match: Match, pool: Body[], askedFamily: string | null): Match {
+function withoutCloseRival(match: Match, pool: Body[], request: string): Match {
   if (match.row === null) return match;
   const picked = match.row;
-  const root = legalFormOf(titleOf(picked) ?? "").root;
   const id = str(picked.sosId);
+  const readings = RIVAL_READINGS.map((read) => ({ read, root: read(titleOf(picked) ?? "").root, asked: read(request).family }));
   const rivals = pool.filter((a, i) => {
     if (a === picked || pool.indexOf(a) !== i) return false;
     const aid = str(a.sosId);
     if (id !== null && aid !== null && looseId(aid) === looseId(id)) return false;
-    return namesOf(a).some((n) => {
-      const form = legalFormOf(n);
-      return form.root === root && (askedFamily === null || form.family === null || form.family === askedFamily);
-    });
+    return namesOf(a).some((n) =>
+      readings.some(({ read, root, asked }) => {
+        const form = read(n);
+        return form.root === root && (asked === null || form.family === null || form.family === asked);
+      }),
+    );
   });
   return rivals.length === 0 ? match : { row: null, candidates: [picked, ...rivals] };
 }
@@ -442,49 +467,83 @@ const NAME_FORM_WORDS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The words a name is matched on, the same for the request, the picked row
- * and every possible rival, so the three are always compared alike: case,
- * accents and punctuation aside; dots removed (L.L.C. is LLC); a run of
- * single letters joined (J.P., J. P. and J P are all JP); "&" read as "and";
- * Company read as Co; and a leading The dropped ("The Procter & Gamble
- * Company" is "Procter and Gamble Co").
+ * The words a name is matched on, the same for the request and every row:
+ * case, accents and punctuation aside; an apostrophe before a final s
+ * removed (Joe's is Joes); dots removed (L.L.C. is LLC); a run of single
+ * letters joined (J.P., J. P. and J P are all JP); "&" read as "and"; a
+ * leading The dropped; and Company read as Co when it is the name's last
+ * word before any legal form ("The Procter & Gamble Company" is "Procter
+ * and Gamble Co", but "Orange Co Roofing" is not "Orange Company Roofing").
  */
 function nameWords(name: string): string[] {
-  const raw = name
+  const words = joinLetters(tokens(name.replace(/['\u2019]s\b/giu, "s").replace(/&/g, " and ")));
+  if (words.length > 1 && words[0] === "the") words.shift();
+  const last = words.length > 1 && LEGAL_FORM_FAMILY.has(words[words.length - 1]) ? words.length - 2 : words.length - 1;
+  if (last >= 1 && words[last] === "company") words[last] = "co";
+  return words;
+}
+
+/** Lowercase words, accents removed, dots dropped (L.L.C. is llc), any other non-letter, non-digit a break. */
+function tokens(name: string): string[] {
+  return name
     .toLowerCase()
     .normalize("NFD")
     .replace(/\p{M}+/gu, "")
-    .replace(/&/g, " and ")
-    .replace(/\./g, "") // L.L.C. -> llc
+    .replace(/\./g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim()
     .split(" ")
     .filter(Boolean);
-  const words: string[] = [];
+}
+
+/** Each run of one-letter words joined into one word: a b c is abc. */
+function joinLetters(words: string[]): string[] {
+  const out: string[] = [];
   let letters = "";
-  for (const w of raw) {
+  for (const w of words) {
     if (w.length === 1 && /\p{L}/u.test(w)) {
       letters += w;
       continue;
     }
-    if (letters) words.push(letters);
+    if (letters) out.push(letters);
     letters = "";
-    words.push(w === "company" ? "co" : w);
+    out.push(w);
   }
-  if (letters) words.push(letters);
-  if (words.length > 1 && words[0] === "the") words.shift();
-  return words;
+  if (letters) out.push(letters);
+  return out;
 }
 
+/**
+ * The widest reading of a name, for finding rivals only: every "and" and
+ * "&" dropped, every Company read as Co, a leading The dropped, and the
+ * spaces between the words of the root removed. So SMITH JONES LLC is a
+ * rival of SMITH & JONES LLC, AT T INC of AT&T INC, XRAY LABS LLC of X RAY
+ * LABS LLC and ACME COMPANY LLC of ACME CO LLC.
+ */
+function rivalForm(name: string): { root: string; family: string | null } {
+  const words = joinLetters(tokens(name).filter((w) => w !== "and")).map((w) => (w === "company" ? "co" : w));
+  const family = words.length > 1 ? LEGAL_FORM_FAMILY.get(words[words.length - 1]) ?? null : null;
+  if (family !== null) words.pop();
+  if (words.length > 1 && words[0] === "the") words.shift();
+  return { root: words.join(""), family };
+}
+
+/** The readings a possible rival is compared on; see withoutCloseRival. */
+const RIVAL_READINGS: ReadonlyArray<(name: string) => { root: string; family: string | null }> = [
+  (name) => legalFormOf(name, tokens),
+  (name) => legalFormOf(name),
+  rivalForm,
+];
+
 /** Whether the name's last word is one of NAME_FORM_WORDS (a name of one word never is). */
-function endsInNameFormWord(name: string): boolean {
-  const words = nameWords(name);
+function endsInNameFormWord(name: string, read: (name: string) => string[] = nameWords): boolean {
+  const words = read(name);
   return words.length > 1 && NAME_FORM_WORDS.has(words[words.length - 1]);
 }
 
 /** The name without one final legal-form word, and that word's family (null when none). */
-function legalFormOf(name: string): { root: string; family: string | null } {
-  const words = nameWords(name);
+function legalFormOf(name: string, read: (name: string) => string[] = nameWords): { root: string; family: string | null } {
+  const words = read(name);
   const family = words.length > 1 ? LEGAL_FORM_FAMILY.get(words[words.length - 1]) ?? null : null;
   if (family !== null) words.pop();
   return { root: words.join(" "), family };
@@ -603,6 +662,14 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
       `'company_name' must be at least ${MIN_NAME_CHARS} characters.`,
       "company_name",
       "Send 'company_name' as the company's full name (at least 3 characters), or 'company_id' as its state registration number.",
+    );
+  }
+  // "...", "---" or "&&&" names no company: Cobalt would bill a search for it.
+  if (companyName && !/[\p{L}\p{N}]/u.test(companyName)) {
+    throw inputRefusal(
+      "'company_name' must contain at least one letter or digit.",
+      "company_name",
+      "Send 'company_name' as the company's name, e.g. \"Acme Roofing LLC\", or 'company_id' as its state registration number.",
     );
   }
   if (!state) {
@@ -846,3 +913,6 @@ registerCapability("us-company-data-cobalt", async (input: CapabilityInput) => {
     },
   };
 });
+
+/** The name matcher, for the tests that compare it with earlier versions. */
+export const matchingForTest = { pickMatch, withoutCloseRival, nameWords, legalFormOf, rivalForm, tokens };
