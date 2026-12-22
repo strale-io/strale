@@ -3006,8 +3006,7 @@ export const SOLUTIONS: SolutionDef[] = [
       properties: {
         url: {
           type: "string",
-          format: "uri",
-          description: "Full URL of the site, starting with https:// or http://",
+          description: "The site to check: a full URL, or a bare domain such as example.com (https:// is added)",
         },
       },
       required: ["url"],

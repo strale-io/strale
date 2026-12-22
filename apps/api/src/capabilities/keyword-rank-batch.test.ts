@@ -12,6 +12,8 @@ import "./keyword-rank-batch.js";
 import "./keyword-rank-check.js";
 import { parseBatchKeywords, BATCH_CONCURRENCY, MAX_BATCH_KEYWORDS } from "./keyword-rank-batch.js";
 import { readFileSync } from "node:fs";
+import { executeWithTransientRetry } from "../lib/retry.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import yaml from "js-yaml";
 import Ajv from "ajv";
 import { validateManifest, validateCapabilityStructure } from "../lib/onboarding-gates.js";
@@ -209,6 +211,47 @@ describe("keyword-rank-batch", () => {
     );
     // One try and one retry for the failing keyword, one for the other.
     expect(searchCalls()).toHaveLength(3);
+  });
+
+  it("throws an error the rail's whole-call retry does not repeat (review F1)", async () => {
+    // Every customer rail runs the executor through executeWithTransientRetry,
+    // which re-runs it on "HTTP 503" text. One retry per keyword has already
+    // been spent, so a whole second run would double the searches (22, not 11)
+    // and run past the 15 s sync wall.
+    stubSearch((q) => (q === "term 3" ? new Response("busy", { status: 503 }) : okJson(serp(q, 1))));
+    const executor = getDirectExecutor("keyword-rank-batch")!;
+    const keywords = Array.from({ length: 10 }, (_, i) => `term ${i}`);
+
+    const error = await executeWithTransientRetry(
+      executor as (i: Record<string, unknown>) => Promise<unknown>,
+      { domain: "mysite.example", keywords },
+      { slug: "keyword-rank-batch", capabilityType: "stable_api" },
+    ).then(() => null, (e: unknown) => e);
+
+    expect(error).toBeInstanceOf(UpstreamUnavailableError);
+    expect((error as UpstreamUnavailableError).retryable).toBe(false);
+    expect((error as Error).message).toMatch(/"term 3": Serper API returned HTTP 503/);
+    // One run only: "term 3" is searched twice (its own retry), the keywords
+    // that started before it failed once each, and "term 9" is never started.
+    // A second whole run by the rail would make this 20.
+    const queries = searchCalls().map(([, init]) => JSON.parse(String(init.body)).q as string);
+    expect(queries.filter((q) => q === "term 3")).toHaveLength(2);
+    expect(queries).toHaveLength(10);
+    expect(queries).not.toContain("term 9");
+  });
+
+  it("does not retry a keyword once another keyword has definitely failed (review F5)", async () => {
+    stubSearch(async (q) => {
+      if (q === "alpha term") return new Response("bad key", { status: 401 });
+      await new Promise((r) => setTimeout(r, 20));
+      return new Response("busy", { status: 503 });
+    });
+
+    await expect(run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] })).rejects.toThrow(
+      /2 of 2 keyword lookups were not answered/,
+    );
+    // One search each; "beta term"'s 503 arrives after "alpha term" failed, so no retry.
+    expect(searchCalls()).toHaveLength(2);
   });
 
   it("does not retry an error that a retry cannot fix", async () => {

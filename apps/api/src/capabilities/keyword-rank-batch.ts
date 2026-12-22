@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { SERPER_SEARCH_TIMEOUT_MS } from "../lib/serper-links.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { resolveCountryOrThrow } from "./lib/iso-3166.js";
 import { resolveLanguageOrThrow } from "./lib/language-tag.js";
 import {
@@ -27,7 +28,16 @@ import {
  * fails after its one retry, the whole call throws an unbilled error that
  * names each failed keyword and why, so a caller never pays €0.20 for a
  * partial table it has to re-run anyway.
+ *
+ * That error is an UpstreamUnavailableError with retryable: false. Every
+ * customer rail wraps the executor in executeWithTransientRetry
+ * (lib/retry.ts), which re-runs the WHOLE executor on a message naming
+ * "HTTP 503"; this tool has already spent its one retry per keyword, so a
+ * second whole run would double the Serper searches and push the call past
+ * the 15 s sync wall (review of PR #1260, F1).
  */
+/** Upstream label in the unbilled error, as backlink-check names Serper. */
+export const SERPER_UPSTREAM = "Serper Google search API";
 
 export const MAX_BATCH_KEYWORDS = 10;
 /** Raw entries accepted before de-duplication; bounds the validation work. */
@@ -178,7 +188,9 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       // degraded-ok: the failure is kept as this keyword's outcome, and any
       // failed outcome makes the whole call throw below, unbilled.
       const reason = errorText(first);
-      if (RETRYABLE.test(reason) && deadline - Date.now() >= MIN_RETRY_MS) {
+      // No retry once another keyword has definitely failed: the call will
+      // throw unbilled either way, so a retry would only spend a credit.
+      if (!anyFailed && RETRYABLE.test(reason) && deadline - Date.now() >= MIN_RETRY_MS) {
         try {
           return { keyword, ok: true, result: await attempt(keyword) };
         } catch (second) {
@@ -201,11 +213,14 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
 
   const failed = outcomes.filter((o): o is Extract<Outcome, { ok: false }> => !o.ok);
   if (failed.length > 0) {
-    throw new Error(
+    throw new UpstreamUnavailableError(
+      SERPER_UPSTREAM,
       `${failed.length} of ${keywords.length} keyword lookups were not answered, so no rankings are ` +
         `reported and this call is not billed: ` +
         failed.map((f) => `"${f.keyword}": ${f.reason}`).join("; ") +
         `. Retry the call; these are upstream conditions.`,
+      // Not retryable by the rail: each keyword already had its one retry.
+      { code: "partial_batch", retryable: false },
     );
   }
 

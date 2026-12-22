@@ -5,7 +5,7 @@
  * billed, and carries a public example its x402 challenge can publish to
  * Bazaar. Pure: reads manifests and the catalogue module, no database.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import yaml from "js-yaml";
@@ -13,6 +13,24 @@ import { SOLUTIONS } from "./solution-catalogue.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import { metadataFromSolution } from "../lib/x402-discovery-metadata.js";
 import { evaluateGates } from "../lib/solution-executor.js";
+import { getDirectExecutor } from "../capabilities/index.js";
+import "../capabilities/uptime-check.js";
+
+// An unreachable host: DNS has no answer and the fetch cannot connect. No
+// network is touched.
+vi.mock("dns/promises", () => {
+  const fail = async () => {
+    throw Object.assign(new Error("queryA ENOTFOUND"), { code: "ENOTFOUND" });
+  };
+  const m = { resolve4: fail, resolve6: fail };
+  return { default: m, ...m };
+});
+vi.mock("../lib/safe-fetch.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/safe-fetch.js")>()),
+  safeFetch: vi.fn(async () => {
+    throw Object.assign(new Error("getaddrinfo ENOTFOUND no-such-launch.example"), { code: "ENOTFOUND" });
+  }),
+}));
 
 const MANIFEST_DIR = resolve(import.meta.dirname, "../../../../manifests");
 const manifest = (slug: string) =>
@@ -94,5 +112,18 @@ describe("website-launch-check", () => {
     );
     expect(metadata.inputOmission).toBeUndefined();
     expect(metadata.inputExample).toEqual({ url: "https://strale.io" });
+  });
+
+  it("refunds a bare host that cannot be reached: step 1 answers down and the gate trips (review F4)", async () => {
+    // A caller who types a bare host must not pay €0.75 for one failed step:
+    // uptime-check adds https:// (lib/target-input.ts toFetchUrl) and answers
+    // status "down" instead of throwing, so the down gate refunds the call.
+    const step1 = bundle.steps[0];
+    expect(step1.inputMap).toEqual({ url: "$input.url" });
+    const { output } = await getDirectExecutor("uptime-check")!({ url: "no-such-launch.example" });
+    expect(output).toMatchObject({ url: "https://no-such-launch.example", status: "down", status_code: null });
+    expect(
+      evaluateGates([{ capabilitySlug: "uptime-check", gateCondition: step1.gateCondition!, output: output as Record<string, unknown> }]),
+    ).toMatchObject({ capabilitySlug: "uptime-check", field: "status", observed: "down" });
   });
 });

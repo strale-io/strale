@@ -1,0 +1,436 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1bf5f386a21ec67987d49b69bc3d8d4e586f793f"
+  },
+  "at": "2026-12-22T23:51:24.341Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/f1-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 29,
+    "numPassedTests": 27,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797983476897,
+    "success": false
+  },
+  "topic": "keyword-batch-review-f1-fail-before",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 29,
+    "numPassedTests": 27,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797983476897,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no keywords without fetching",
+            "status": "passed",
+            "title": "rejects no keywords without fetching",
+            "duration": 7.138010000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects empty array without fetching",
+            "status": "passed",
+            "title": "rejects empty array without fetching",
+            "duration": 0.4476000000000795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a one-character keyword without fetching",
+            "status": "passed",
+            "title": "rejects a one-character keyword without fetching",
+            "duration": 0.4888149999999314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects an empty entry without fetching",
+            "status": "passed",
+            "title": "rejects an empty entry without fetching",
+            "duration": 0.2548869999999397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-string entry without fetching",
+            "status": "passed",
+            "title": "rejects a non-string entry without fetching",
+            "duration": 0.29700000000002547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-array, non-string value without fetching",
+            "status": "passed",
+            "title": "rejects a non-array, non-string value without fetching",
+            "duration": 0.32402799999999843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects eleven distinct keywords without fetching",
+            "status": "passed",
+            "title": "rejects eleven distinct keywords without fetching",
+            "duration": 0.3829920000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a huge raw list without fetching",
+            "status": "passed",
+            "title": "rejects a huge raw list without fetching",
+            "duration": 0.21461499999998068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no domain without fetching",
+            "status": "passed",
+            "title": "rejects no domain without fetching",
+            "duration": 0.6497150000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare public suffix without fetching",
+            "status": "passed",
+            "title": "rejects a bare public suffix without fetching",
+            "duration": 0.3034700000000612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare name without fetching",
+            "status": "passed",
+            "title": "rejects a bare name without fetching",
+            "duration": 0.31212700000003224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad country without fetching",
+            "status": "passed",
+            "title": "rejects a bad country without fetching",
+            "duration": 0.36142400000005637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad depth without fetching",
+            "status": "passed",
+            "title": "rejects a bad depth without fetching",
+            "duration": 0.31536499999992884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a missing key before fetching",
+            "status": "passed",
+            "title": "rejects a missing key before fetching",
+            "duration": 0.36398799999994935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords de-duplicates ignoring case and spacing, keeping the first spelling",
+            "status": "passed",
+            "title": "de-duplicates ignoring case and spacing, keeping the first spelling",
+            "duration": 0.5144030000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords splits a string on commas and new lines and skips blank pieces",
+            "status": "passed",
+            "title": "splits a string on commas and new lines and skips blank pieces",
+            "duration": 0.3090620000000399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords counts the cap after de-duplication",
+            "status": "passed",
+            "title": "counts the cap after de-duplication",
+            "duration": 0.595688999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch answers every keyword with the single tool's logic and one search each",
+            "status": "passed",
+            "title": "answers every keyword with the single tool's logic and one search each",
+            "duration": 22.127002999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch matches the single-keyword tool's answer for the same SERP",
+            "status": "passed",
+            "title": "matches the single-keyword tool's answer for the same SERP",
+            "duration": 1.1615399999999454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch keeps at most 5 Serper searches in flight",
+            "status": "passed",
+            "title": "keeps at most 5 Serper searches in flight",
+            "duration": 16.55168100000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch retries a keyword once on a transient upstream error and still bills a complete answer",
+            "status": "passed",
+            "title": "retries a keyword once on a transient upstream error and still bills a complete answer",
+            "duration": 0.8220969999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws (unbilled) and names the failed keyword when one stays unanswered",
+            "status": "passed",
+            "title": "throws (unbilled) and names the failed keyword when one stays unanswered",
+            "duration": 0.793399999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws an error the rail's whole-call retry does not repeat (review F1)",
+            "status": "failed",
+            "title": "throws an error the rail's whole-call retry does not repeat (review F1)",
+            "duration": 1069.568194,
+            "failureMessages": [
+              "AssertionError: expected Error: 2 of 10 keyword lookups were not a… to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:231:19\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry a keyword once another keyword has definitely failed (review F5)",
+            "status": "failed",
+            "title": "does not retry a keyword once another keyword has definitely failed (review F5)",
+            "duration": 44.21472799999992,
+            "failureMessages": [
+              "AssertionError: expected [ [ …(2) ], [ …(2) ], [ …(2) ] ] to have a length of 2 but got 3\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:254:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry an error that a retry cannot fix",
+            "status": "passed",
+            "title": "does not retry an error that a retry cannot fix",
+            "duration": 0.7071939999998449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch starts no further searches once a keyword has definitely failed",
+            "status": "passed",
+            "title": "starts no further searches once a keyword has definitely failed",
+            "duration": 11.42037500000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch refuses, like the single tool, when an opaque position could be the domain",
+            "status": "passed",
+            "title": "refuses, like the single tool, when an opaque position could be the domain",
+            "duration": 1.5753520000000663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) passes the authoring and structural gates",
+            "status": "passed",
+            "title": "passes the authoring and structural gates",
+            "duration": 0.8215339999999287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) schemas accept the fixtures and describe the executor's real output",
+            "status": "passed",
+            "title": "schemas accept the fixtures and describe the executor's real output",
+            "duration": 22.885769999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797983477778,
+        "endTime": 1797983478984.8857,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts"
+      }
+    ]
+  }
+}
