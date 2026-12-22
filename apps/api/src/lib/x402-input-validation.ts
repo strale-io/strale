@@ -92,7 +92,14 @@ export function validateX402Input(
   if (required.length > 0) {
     const missing = required.filter((f) => !fieldPresent(safeInputs, f));
     if (missing.length > 0) {
-      return { ok: false, error: `Missing required fields: ${missing.join(", ")}` };
+      // A field that was sent but empty ("", null) counts as missing. Say so,
+      // or a caller who sent `target_language=` reads "missing" and cannot
+      // see what to change (x402 GET 400s on translate, 2026-12-15 to 17).
+      const sentEmpty = missing.filter((f) => Object.prototype.hasOwnProperty.call(safeInputs, f));
+      const emptyNote = sentEmpty.length > 0
+        ? ` (${sentEmpty.join(", ")} ${sentEmpty.length === 1 ? "was" : "were"} sent empty; send a non-empty value)`
+        : "";
+      return { ok: false, error: `Missing required fields: ${missing.join(", ")}${emptyNote}` };
     }
   }
 

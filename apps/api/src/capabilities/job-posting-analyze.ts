@@ -5,6 +5,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("job-posting-analyze", async (input: CapabilityInput) => {
   const url = (input.url as string)?.trim();
@@ -14,7 +15,7 @@ registerCapability("job-posting-analyze", async (input: CapabilityInput) => {
 
   // Fetch job posting if URL provided
   if (url && !text) {
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const fullUrl = toFetchUrl(url);
     try {
       // F-0-006: safeFetch handles redirect re-validation; the old
       // `redirect: "follow"` was the classic SSRF bypass.

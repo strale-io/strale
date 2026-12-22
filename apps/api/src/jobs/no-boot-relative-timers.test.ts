@@ -39,6 +39,10 @@ const EXEMPT: Record<string, string> = {
   "integrity-hash-retry.ts": "30s tick loop — restart costs one tick",
   "async-jobs.ts": "60s tick loop (job callbacks, file purge) — restart costs one tick",
   "auto-topup.ts": "60s tick loop (auto top-up charges) — restart costs one tick",
+  "paid-monitors.ts":
+    "60s coordinator job (registerJobSync, no timer of its own), registered only when " +
+    "STRALE_MONITORS_ENABLED=true, so the always-on registration check cannot cover it; " +
+    "monitors.test.ts checks it stays off without the switch",
   "test-scheduler.ts":
     "60s poll loop; its seven long-period auxiliary tasks DO use the coordinator, " +
     "via consumeDueSlot",

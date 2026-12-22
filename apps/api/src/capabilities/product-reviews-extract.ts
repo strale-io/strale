@@ -5,6 +5,7 @@ import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import { assertTargetAllowed } from "./lib/tos-blocklist.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // Product review extraction from review and product pages via Browserless + Claude.
 // Trustpilot is NOT supported — see lib/tos-blocklist.ts.
@@ -18,7 +19,7 @@ registerCapability("product-reviews-extract", async (input: CapabilityInput) => 
     );
   }
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
 
   // Before any network work: refuse targets whose ToS forbids automated access,
   // so the caller gets a straight answer instead of the target's 403, and we

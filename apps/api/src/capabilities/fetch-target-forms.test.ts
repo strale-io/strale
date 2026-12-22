@@ -3,6 +3,8 @@
  *
  * `startsWith("http")` took "httpbin.org" for a URL and left "HTTPS://x" as
  * written; a target's 403/429 was reported as a bad address. Both were ours.
+ * toFetchUrl now lower-cases the scheme (PR #1257 review S1), keeping host and
+ * path as typed, so `startsWith("https://")` checks downstream see https.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -52,10 +54,10 @@ describe.each([
   ["tech-stack-detect", "url"],
   ["meta-extract", "url"],
   ["url-to-text", "url"],
-])("%s reads a bare domain or an upper-case scheme as written", (slug, field) => {
+])("%s reads a bare domain, and an upper-case scheme as its lower-case form", (slug, field) => {
   it.each([
     ["httpbin.org", "https://httpbin.org"],
-    ["HTTPS://Example.com/a", "HTTPS://Example.com/a"],
+    ["HTTPS://Example.com/a", "https://Example.com/a"],
     ["example.com", "https://example.com"],
   ])("%s is fetched as %s", async (raw, expected) => {
     safeFetchMock.mockImplementation(async () => html());

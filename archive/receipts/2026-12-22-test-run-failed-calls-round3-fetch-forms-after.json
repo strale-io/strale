@@ -1,0 +1,1220 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e1337a2015a00f570597e22e38a7091e6ec7372f"
+  },
+  "at": "2026-12-22T21:21:45.543Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3-forms-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 94,
+    "numPassedTests": 94,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797974478544,
+    "success": true
+  },
+  "topic": "failed-calls-round3-fetch-forms-after",
+  "raw": {
+    "numTotalTestSuites": 21,
+    "numPassedTestSuites": 21,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 94,
+    "numPassedTests": 94,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797974478544,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves https://example.com/path as example.com",
+            "status": "passed",
+            "title": "resolves https://example.com/path as example.com",
+            "duration": 3.0359090000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves HTTPS://WWW.Example.COM.:443/x?y=1#z as example.com",
+            "status": "passed",
+            "title": "resolves HTTPS://WWW.Example.COM.:443/x?y=1#z as example.com",
+            "duration": 0.5078259999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves www.Example.COM. as example.com",
+            "status": "passed",
+            "title": "resolves www.Example.COM. as example.com",
+            "duration": 0.28970200000000546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves example.com/ as example.com",
+            "status": "passed",
+            "title": "resolves example.com/ as example.com",
+            "duration": 0.22968900000000758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves example.com:8080 as example.com",
+            "status": "passed",
+            "title": "resolves example.com:8080 as example.com",
+            "duration": 0.30438099999997803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms reads 'hostname' when 'domain' is an empty string",
+            "status": "passed",
+            "title": "reads 'hostname' when 'domain' is an empty string",
+            "duration": 0.1555309999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms refuses an unusable hostname as caller input, not an internal error",
+            "status": "passed",
+            "title": "refuses an unusable hostname as caller input, not an internal error",
+            "duration": 0.572636000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797974479626,
+        "endTime": 1797974479630.5728,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/dns-lookup.input-forms.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback uses a registration event and registrar vCard from RDAP",
+            "status": "passed",
+            "title": "uses a registration event and registrar vCard from RDAP",
+            "duration": 22.39312599999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "status": "passed",
+            "title": "treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "duration": 1.5710599999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP HTTP 503",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP HTTP 503",
+            "duration": 1.5432009999999536,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP timeout",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP timeout",
+            "duration": 0.915636999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback cancels an unread RDAP error body before WHOIS fallback",
+            "status": "passed",
+            "title": "cancels an unread RDAP error body before WHOIS fallback",
+            "duration": 0.9876799999999548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback goes straight to WHOIS when the bootstrap has no TLD entry",
+            "status": "passed",
+            "title": "goes straight to WHOIS when the bootstrap has no TLD entry",
+            "duration": 0.625046999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback still succeeds through WHOIS when the bootstrap fetch fails",
+            "status": "passed",
+            "title": "still succeeds through WHOIS when the bootstrap fetch fails",
+            "duration": 0.4579949999999826,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "status": "passed",
+            "title": "refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "duration": 0.8143329999999196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback throws the RDAP failure when the TLD has no WHOIS fallback",
+            "status": "passed",
+            "title": "throws the RDAP failure when the TLD has no WHOIS fallback",
+            "duration": 1.6656340000000682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNRESET",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNRESET",
+            "duration": 4.686644999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNREFUSED",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNREFUSED",
+            "duration": 0.34460599999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ETIMEDOUT",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ETIMEDOUT",
+            "duration": 0.39071799999999257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names both public registry paths and the reset without sanitizer masking",
+            "status": "passed",
+            "title": "names both public registry paths and the reset without sanitizer masking",
+            "duration": 1.1778560000000198,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback caches the IANA bootstrap for 24 hours across calls",
+            "status": "passed",
+            "title": "caches the IANA bootstrap for 24 hours across calls",
+            "duration": 0.8860899999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "status": "passed",
+            "title": "shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "duration": 3.710128999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap within 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap within 60 seconds",
+            "duration": 0.4401589999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "status": "passed",
+            "title": "names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "duration": 0.37772500000005493,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap just before 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap just before 60 seconds",
+            "duration": 1.6900069999999232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback retries a failed bootstrap after 60 seconds",
+            "status": "passed",
+            "title": "retries a failed bootstrap after 60 seconds",
+            "duration": 9.422347999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses an oversized RDAP body cleanly",
+            "status": "passed",
+            "title": "refuses an oversized RDAP body cleanly",
+            "duration": 1.7883659999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "duration": 0.6525110000000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "duration": 0.5244260000000622,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "duration": 0.7089300000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "duration": 0.5562959999999748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails and the WHOIS connection resets",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails and the WHOIS connection resets",
+            "duration": 0.5018979999999829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS reply is empty",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS reply is empty",
+            "duration": 0.5668520000000399,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "duration": 5.646699000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "status": "passed",
+            "title": "throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "duration": 0.6062919999999394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "status": "passed",
+            "title": "keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "duration": 0.6364229999999225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "status": "passed",
+            "title": "reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "duration": 0.39147700000000896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "duration": 0.4833480000000918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "duration": 0.3821730000000798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "duration": 0.852215000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "duration": 0.5368650000000343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "status": "passed",
+            "title": "still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "duration": 0.46261600000002545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date keeps DENIC's not-registered reply as the real negative",
+            "status": "passed",
+            "title": "keeps DENIC's not-registered reply as the real negative",
+            "duration": 0.33814300000005915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats https://www.Example.COM/path?x=1 as example.com",
+            "status": "passed",
+            "title": "treats https://www.Example.COM/path?x=1 as example.com",
+            "duration": 1.4587649999999712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats www.Example.com. as example.com",
+            "status": "passed",
+            "title": "treats www.Example.com. as example.com",
+            "duration": 0.3846409999999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats example.com:443 as example.com",
+            "status": "passed",
+            "title": "treats example.com:443 as example.com",
+            "duration": 0.2024789999999257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats HTTPS://user@example.com:8443/#top as example.com",
+            "status": "passed",
+            "title": "treats HTTPS://user@example.com:8443/#top as example.com",
+            "duration": 0.14623099999994338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats   EXAMPLE.com/   as example.com",
+            "status": "passed",
+            "title": "treats   EXAMPLE.com/   as example.com",
+            "duration": 0.13966000000004897,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) reads 'url' when 'domain' is empty",
+            "status": "passed",
+            "title": "reads 'url' when 'domain' is empty",
+            "duration": 0.29221499999994194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797974479386,
+        "endTime": 1797974479459.2922,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/domain-age-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form httpbin.org is fetched as https://httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org is fetched as https://httpbin.org",
+            "duration": 21.56858699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "status": "passed",
+            "title": "HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "duration": 7.477330000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "tech-stack-detect reads a bare domain, and an upper-case scheme as its lower-case form example.com is fetched as https://example.com",
+            "status": "passed",
+            "title": "example.com is fetched as https://example.com",
+            "duration": 1.2253319999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form httpbin.org is fetched as https://httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org is fetched as https://httpbin.org",
+            "duration": 1.7476090000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "status": "passed",
+            "title": "HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "duration": 1.2159859999999298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "meta-extract reads a bare domain, and an upper-case scheme as its lower-case form example.com is fetched as https://example.com",
+            "status": "passed",
+            "title": "example.com is fetched as https://example.com",
+            "duration": 0.34937300000001414,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form httpbin.org is fetched as https://httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org is fetched as https://httpbin.org",
+            "duration": 1.1410640000000285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "status": "passed",
+            "title": "HTTPS://Example.com/a is fetched as https://Example.com/a",
+            "duration": 0.6216340000000855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form"
+            ],
+            "fullName": "url-to-text reads a bare domain, and an upper-case scheme as its lower-case form example.com is fetched as https://example.com",
+            "status": "passed",
+            "title": "example.com is fetched as https://example.com",
+            "duration": 0.8098280000000386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test"
+            ],
+            "fullName": "page-speed-test sends a bare domain starting with 'http' to Google as https://",
+            "status": "passed",
+            "title": "sends a bare domain starting with 'http' to Google as https://",
+            "duration": 0.8649010000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test"
+            ],
+            "fullName": "page-speed-test reads ERRORED_DOCUMENT_REQUEST from Lighthouse as the caller's page not loading, not as our fault",
+            "status": "passed",
+            "title": "reads ERRORED_DOCUMENT_REQUEST from Lighthouse as the caller's page not loading, not as our fault",
+            "duration": 3.1840720000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test"
+            ],
+            "fullName": "page-speed-test reads DNS_FAILURE from Lighthouse as the caller's page not loading, not as our fault",
+            "status": "passed",
+            "title": "reads DNS_FAILURE from Lighthouse as the caller's page not loading, not as our fault",
+            "duration": 0.3797669999999016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text: a blocking status is the target's rule"
+            ],
+            "fullName": "url-to-text: a blocking status is the target's rule HTTP 401 is target_blocked",
+            "status": "passed",
+            "title": "HTTP 401 is target_blocked",
+            "duration": 0.47053200000004836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text: a blocking status is the target's rule"
+            ],
+            "fullName": "url-to-text: a blocking status is the target's rule HTTP 403 is target_blocked",
+            "status": "passed",
+            "title": "HTTP 403 is target_blocked",
+            "duration": 0.1365890000000718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text: a blocking status is the target's rule"
+            ],
+            "fullName": "url-to-text: a blocking status is the target's rule HTTP 429 is target_blocked",
+            "status": "passed",
+            "title": "HTTP 429 is target_blocked",
+            "duration": 0.0805520000000115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-text: a blocking status is the target's rule"
+            ],
+            "fullName": "url-to-text: a blocking status is the target's rule a plain 404 stays a bad address",
+            "status": "passed",
+            "title": "a plain 404 stays a bad address",
+            "duration": 0.5659410000000662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797974479564,
+        "endTime": 1797974479605.566,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/fetch-target-forms.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget blocks the exact URL shape customers were retrying (the bug case)",
+            "status": "passed",
+            "title": "blocks the exact URL shape customers were retrying (the bug case)",
+            "duration": 1.1858869999999797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget blocks country subdomains, which callers also used",
+            "status": "passed",
+            "title": "blocks country subdomains, which callers also used",
+            "duration": 0.1786930000000666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget blocks a scheme-less host, since the executors prepend https://",
+            "status": "passed",
+            "title": "blocks a scheme-less host, since the executors prepend https://",
+            "duration": 0.12893400000007205,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget blocks linkedin.com, which tech-stack-detect was fetching successfully",
+            "status": "passed",
+            "title": "blocks linkedin.com, which tech-stack-detect was fetching successfully",
+            "duration": 0.16516599999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget is case-insensitive on the host",
+            "status": "passed",
+            "title": "is case-insensitive on the host",
+            "duration": 0.1199699999999666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget does not block the sources that legitimately succeeded in production",
+            "status": "passed",
+            "title": "does not block the sources that legitimately succeeded in production",
+            "duration": 0.36161200000003646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget does not block a lookalike host that merely contains a blocked name",
+            "status": "passed",
+            "title": "does not block a lookalike host that merely contains a blocked name",
+            "duration": 0.1342620000000352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget scopes a path-limited rule to that path only",
+            "status": "passed",
+            "title": "scopes a path-limited rule to that path only",
+            "duration": 0.15547800000001644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget returns null for unparseable input rather than claiming a policy hit",
+            "status": "passed",
+            "title": "returns null for unparseable input rather than claiming a policy hit",
+            "duration": 0.270069000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findProhibitedTarget"
+            ],
+            "fullName": "findProhibitedTarget ignores a trailing dot on the hostname (FQDN form)",
+            "status": "passed",
+            "title": "ignores a trailing dot on the hostname (FQDN form)",
+            "duration": 0.09247099999993225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Reddit (DEC-20261023-A never lane, item 4)"
+            ],
+            "fullName": "Reddit (DEC-20261023-A never lane, item 4) REGRESSION: blocks the commercial registry aggregators the rule names (never lane item 5)",
+            "status": "passed",
+            "title": "REGRESSION: blocks the commercial registry aggregators the rule names (never lane item 5)",
+            "duration": 0.702972999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Reddit (DEC-20261023-A never lane, item 4)"
+            ],
+            "fullName": "Reddit (DEC-20261023-A never lane, item 4) REGRESSION: blocks reddit.com, its subdomains and redd.it",
+            "status": "passed",
+            "title": "REGRESSION: blocks reddit.com, its subdomains and redd.it",
+            "duration": 0.15325900000004822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Reddit (DEC-20261023-A never lane, item 4)"
+            ],
+            "fullName": "Reddit (DEC-20261023-A never lane, item 4) does not block lookalikes",
+            "status": "passed",
+            "title": "does not block lookalikes",
+            "duration": 0.060183000000051834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Reddit (DEC-20261023-A never lane, item 4)"
+            ],
+            "fullName": "Reddit (DEC-20261023-A never lane, item 4) refuses through safeFetch's gate with the ToS marker",
+            "status": "passed",
+            "title": "refuses through safeFetch's gate with the ToS marker",
+            "duration": 0.07562400000006164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Amazon, Ticketmaster and Equasis (DEC-20261221-B)"
+            ],
+            "fullName": "Amazon, Ticketmaster and Equasis (DEC-20261221-B) REGRESSION: blocks Amazon's storefronts in every market and its short links",
+            "status": "passed",
+            "title": "REGRESSION: blocks Amazon's storefronts in every market and its short links",
+            "duration": 0.17205300000000534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Amazon, Ticketmaster and Equasis (DEC-20261221-B)"
+            ],
+            "fullName": "Amazon, Ticketmaster and Equasis (DEC-20261221-B) leaves Amazon's documentation hosts and AWS storage alone",
+            "status": "passed",
+            "title": "leaves Amazon's documentation hosts and AWS storage alone",
+            "duration": 0.1432200000000421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Amazon, Ticketmaster and Equasis (DEC-20261221-B)"
+            ],
+            "fullName": "Amazon, Ticketmaster and Equasis (DEC-20261221-B) REGRESSION: blocks Ticketmaster in every market",
+            "status": "passed",
+            "title": "REGRESSION: blocks Ticketmaster in every market",
+            "duration": 0.19496700000001965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Amazon, Ticketmaster and Equasis (DEC-20261221-B)"
+            ],
+            "fullName": "Amazon, Ticketmaster and Equasis (DEC-20261221-B) REGRESSION: blocks equasis.org",
+            "status": "passed",
+            "title": "REGRESSION: blocks equasis.org",
+            "duration": 0.1003210000000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertTargetAllowed"
+            ],
+            "fullName": "assertTargetAllowed passes an allowed target through silently",
+            "status": "passed",
+            "title": "passes an allowed target through silently",
+            "duration": 0.08611200000007102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertTargetAllowed"
+            ],
+            "fullName": "assertTargetAllowed throws an actionable message: what, why, retry won't help, what to use",
+            "status": "passed",
+            "title": "throws an actionable message: what, why, retry won't help, what to use",
+            "duration": 0.2021309999998948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "assertTargetAllowed"
+            ],
+            "fullName": "assertTargetAllowed does not leak the internal decision id to callers",
+            "status": "passed",
+            "title": "does not leak the internal decision id to callers",
+            "duration": 0.06756299999995008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocklist integrity"
+            ],
+            "fullName": "blocklist integrity every rule carries a governing decision and an alternative",
+            "status": "passed",
+            "title": "every rule carries a governing decision and an alternative",
+            "duration": 1.4789400000000796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocklist integrity"
+            ],
+            "fullName": "blocklist integrity every thrown message carries the marker the circuit breaker matches on",
+            "status": "passed",
+            "title": "every thrown message carries the marker the circuit breaker matches on",
+            "duration": 0.9137640000000147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocklist integrity"
+            ],
+            "fullName": "blocklist integrity the H-4 ruling covers Google ccTLDs, not just google.com (money-integrity 2026-08-12)",
+            "status": "passed",
+            "title": "the H-4 ruling covers Google ccTLDs, not just google.com (money-integrity 2026-08-12)",
+            "duration": 0.21313400000008187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "blocklist integrity"
+            ],
+            "fullName": "blocklist integrity the circuit breaker actually classifies a refusal as user-input, not a fault",
+            "status": "passed",
+            "title": "the circuit breaker actually classifies a refusal as user-input, not a fault",
+            "duration": 0.13968799999997827,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fetch-layer enforcement"
+            ],
+            "fullName": "fetch-layer enforcement safeFetch refuses a prohibited host before any network I/O",
+            "status": "passed",
+            "title": "safeFetch refuses a prohibited host before any network I/O",
+            "duration": 0.6470239999999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fetch-layer enforcement"
+            ],
+            "fullName": "fetch-layer enforcement the rendering pipeline (fetchPage) refuses a prohibited host",
+            "status": "passed",
+            "title": "the rendering pipeline (fetchPage) refuses a prohibited host",
+            "duration": 0.38371600000004946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "fetch-layer enforcement"
+            ],
+            "fullName": "fetch-layer enforcement scheme casing cannot bypass the gate (review H-1)",
+            "status": "passed",
+            "title": "scheme casing cannot bypass the gate (review H-1)",
+            "duration": 0.1620629999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest test inputs never target a blocked site (DEC-20261221-B review)"
+            ],
+            "fullName": "manifest test inputs never target a blocked site (DEC-20261221-B review) no active manifest's test_fixtures input is a prohibited target",
+            "status": "passed",
+            "title": "no active manifest's test_fixtures input is a prohibited target",
+            "duration": 140.89033900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797974479396,
+        "endTime": 1797974479546.8904,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/lib/tos-blocklist.test.ts"
+      }
+    ]
+  }
+}

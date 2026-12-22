@@ -105,6 +105,18 @@ describe("validateX402Input", () => {
     expect(validateX402Input({ url: "" }, schema).ok).toBe(false);
   });
 
+  it("names a required field that was sent empty, and leaves an absent one plain", () => {
+    const schema = {
+      type: "object",
+      required: ["a", "b", "c"],
+      properties: { a: { type: "string" }, b: { type: "string" }, c: { type: "string" } },
+    };
+    const one = validateX402Input({ a: "", c: "present" }, schema);
+    expect(one).toEqual({ ok: false, error: "Missing required fields: a, b (a was sent empty; send a non-empty value)" });
+    const two = validateX402Input({ a: "", b: null, c: "present" }, schema);
+    expect(two).toEqual({ ok: false, error: "Missing required fields: a, b (a, b were sent empty; send a non-empty value)" });
+  });
+
   it("lists every missing classic-required field", () => {
     const schema = {
       type: "object",

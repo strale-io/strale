@@ -13,7 +13,6 @@ input_schema:
   type: object
   required:
     - text
-    - target_language
   properties:
     text:
       type: string
@@ -23,7 +22,7 @@ input_schema:
       description: Source language (optional, auto-detected)
     target_language:
       type: string
-      description: Target language (e.g. English, Swedish, French)
+      description: Target language as a name or code (e.g. English, Swedish, pt-BR). Optional; defaults to English.
 output_schema:
   type: object
   example:

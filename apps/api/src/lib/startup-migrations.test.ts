@@ -1564,7 +1564,8 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0170_listCobaltWhenKeyed",
       "runMigration0171_repairBrokenBundles",
       "runMigration0172_dpaTestSuitesRefresh",
-      "runMigration0177_x402WebsiteLaunchCheck",
+      "runMigration0175_paidMonitors",
+      "runMigration0177_websiteLaunchCheckAndKeywordBatch",
     ]);
   });
 });
@@ -2484,8 +2485,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // retirement keys (exact keys, written by the build that removed the SQS
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
-    // same shape for us-company-data-cobalt.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY)\}/g)];
+    // same shape for us-company-data-cobalt, or block 0177's, the same shape
+    // for keyword-rank-batch.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);

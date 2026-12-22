@@ -6,6 +6,7 @@ import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-res
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("social-post-generate", async (input: CapabilityInput) => {
   const content = ((input.content as string) ?? (input.topic as string) ?? (input.task as string) ?? "").trim();
@@ -19,7 +20,7 @@ registerCapability("social-post-generate", async (input: CapabilityInput) => {
   // If URL provided, fetch content
   let sourceContent = content;
   if (url && !content) {
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const fullUrl = toFetchUrl(url);
     try {
       // F-0-006: safeFetch guards SSRF + DNS-rebinding.
       const res = await safeFetch(fullUrl, {

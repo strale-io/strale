@@ -1,11 +1,12 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml } from "./lib/browserless-extract.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("accessibility-audit", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   const html = await fetchRenderedHtml(fullUrl);
 
   const violations: Array<{ severity: string; rule: string; element: string; description: string; fix: string }> = [];

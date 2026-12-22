@@ -6,9 +6,10 @@ import { assertRedirectAllowed, assertRobotsAllowed } from "../lib/robots-txt.js
 import { assertNotBlockStatus, siteAccessRefusal, SiteAccessRefusedError } from "../lib/site-access.js";
 import { targetUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { looksLikeJsChallenge } from "./lib/web-provider.js";
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { ROLE_PREFIXES } from "./email-validate.js";
 import { straleCapabilityUserAgent } from "../lib/user-agent.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Domain Contact Extract — organisation-level public contact channels.
@@ -370,9 +371,16 @@ registerCapability("domain-contact-extract", async (input: CapabilityInput) => {
 
   let hostname: string;
   try {
-    hostname = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`).hostname;
+    hostname = new URL(toFetchUrl(trimmed)).hostname;
   } catch {
-    hostname = trimmed;
+    // Not readable as an address at all (a space in the host, a stray
+    // bracket): refuse it as the caller's input, unbilled, instead of
+    // fetching the raw text as a host name.
+    throw inputRefusal(
+      `'${trimmed}' does not look like a valid domain (e.g. stripe.com).`,
+      "domain",
+      "Send 'domain' as a bare company domain such as stripe.com.",
+    );
   }
   hostname = hostname.replace(/^www\./i, "").toLowerCase();
 
