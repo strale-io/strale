@@ -1,0 +1,93 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3c1fa246e11064d57d7e3a1141dc764042fcfce8"
+  },
+  "at": "2026-12-22T20:55:47.439Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3-catch-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 2,
+    "numPassedTests": 0,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797972525155,
+    "success": false
+  },
+  "topic": "failed-calls-round3-catches-before-fix",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 2,
+    "numPassedTests": 0,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797972525155,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "an unparseable address is refused as the caller's input"
+            ],
+            "fullName": "an unparseable address is refused as the caller's input domain-contact-extract refuses it unbilled and makes no network call",
+            "status": "failed",
+            "title": "domain-contact-extract refuses it unbilled and makes no network call",
+            "duration": 10.411178000000064,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/unparseable-address-refusal.test.ts:53:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unparseable address is refused as the caller's input"
+            ],
+            "fullName": "an unparseable address is refused as the caller's input email-pattern-discover refuses it unbilled and makes no network call",
+            "status": "failed",
+            "title": "email-pattern-discover refuses it unbilled and makes no network call",
+            "duration": 1.9009829999999965,
+            "failureMessages": [
+              "Error: expected the call to be refused\n    at failure (/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/unparseable-address-refusal.test.ts:39:9)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/unparseable-address-refusal.test.ts:52:17\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797972526910,
+        "endTime": 1797972526921.901,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/unparseable-address-refusal.test.ts"
+      }
+    ]
+  }
+}

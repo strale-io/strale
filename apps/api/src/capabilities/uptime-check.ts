@@ -53,6 +53,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
       provenance: { source: "http-check", fetched_at: new Date().toISOString() },
     };
   } catch (err: unknown) {
+    // degraded-ok: a site that cannot be reached is this check's answer: it is returned as status "down" with the cause ("timeout" or the error message) in error and status_code null; refusals rethrow.
     if (isCapabilityRefusal(err)) throw err;
     const latencyMs = Date.now() - start;
     const message = err instanceof Error ? err.message : String(err);

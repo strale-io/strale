@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { discardBody } from "../lib/safe-fetch.js";
 
 /**
  * Brazilian company data via ReceitaWS, a third-party JSON wrapper of the
@@ -97,7 +98,7 @@ async function fetchByCnpj(cnpj: string): Promise<Record<string, unknown>> {
       ? RECEITAWS_DEFAULT_COOLDOWN_MS
       : Math.min(after * 1000, RECEITAWS_MAX_COOLDOWN_MS);
     cooldownUntil = Date.now() + cooldownMs;
-    await response.body?.cancel().catch(() => undefined);
+    await discardBody(response, "brazilian-company-data: ReceitaWS 429");
     throw ownShareSpent(
       `rate-limited (HTTP 429): Strale's share of ReceitaWS's request allowance is used for now; retry in ${Math.ceil(cooldownMs / 1000)} seconds.`,
       "HTTP 429",

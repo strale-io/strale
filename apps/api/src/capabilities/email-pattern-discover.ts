@@ -8,6 +8,7 @@ import { ResourceLimitError, readPageHtml } from "../lib/resource-limits.js";
 import { TOS_REFUSAL_MARKER } from "../lib/tos-blocklist.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 
 /**
  * Email Pattern Discovery — detect email format for a domain.
@@ -46,7 +47,13 @@ registerCapability("email-pattern-discover", async (input: CapabilityInput) => {
     try {
       targetDomain = new URL(toFetchUrl(url)).hostname;
     } catch {
-      targetDomain = url;
+      // Not readable as an address: refuse it as the caller's input, unbilled,
+      // instead of running DNS lookups on the raw text.
+      throw inputRefusal(
+        `'url' could not be read as a web address (e.g. https://stripe.com).`,
+        "url",
+        "Send 'domain' as a bare domain such as stripe.com, or 'url' as a full address.",
+      );
     }
   }
   if (!targetDomain && task) {
