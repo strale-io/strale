@@ -1092,6 +1092,15 @@
   required_in: []
   set_in:
     - none
+- name: STRALE_MONITORS_ENABLED
+  purpose: "Dark-launch switch for paid recurring monitors (DEC-20261220-B layer 2). \"true\" mounts /v1/monitors and starts the paid-monitors scheduler; unset (the default) answers 404 and runs nothing. Each run bills the owner's wallet through POST /v1/do."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: "false"
 - name: STRALE_OPS_READ_TOKEN
   purpose: Bearer token for GET /v1/ops-read/:check, the fixed read-only production checks operator sessions run (routes/ops-read.ts). At least 32 characters; unset or short means every ops-read path answers 404. Read tier (it opens only read-only aggregates). Petter generates it in Bitwarden (project strale, same name) and sets the same value in Railway.
   provider: internal
