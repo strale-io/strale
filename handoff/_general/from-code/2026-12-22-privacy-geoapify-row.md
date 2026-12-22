@@ -3,7 +3,7 @@ Intent: name Geoapify as the processor for address lookups on the Privacy page (
 ## What changed
 
 - `apps/web/src/pages/privacy.astro`: one row added to the "Current named sub-processors" table, directly after Serper.dev:
-  Geoapify (KEPTAGO LTD, Cyprus) | Address geocoding and validation (address-geocode, address-validate) | EU | Address text sent in the call; Geoapify keeps request logs up to 24 hours.
+  Geoapify (KEPTAGO LTD, Cyprus) | Address geocoding and validation (address-geocode, address-validate) | EU | Address text sent in the call; Geoapify keeps data for successful requests up to 24 hours.
 - `LAST_UPDATED` moved from "5 November 2026" to "22 December 2026".
 - No other wording changed. The "last reviewed 30 April 2026" phrase is left as it was; the founder's approval covers only this row.
 
