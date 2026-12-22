@@ -67,7 +67,10 @@ export const STATIC_FACTS = {
     // Added 2026-05-07 as part of Phase B (drift-check refactor). Each entry
     // is gated by the platform-facts.test.ts assertion that the vendor name
     // corresponds to a shipped capability slug under apps/api/src/capabilities/.
-    us_company_registry: "Cobalt Intelligence",
+    // 2026-12-22: SEC EDGAR while us-company-data-cobalt is paused for its
+    // billing fix (Cobalt held in config/vendors.yaml); back to
+    // "Cobalt Intelligence" in the PR that relists it.
+    us_company_registry: "SEC EDGAR",
     us_ein: "Liberty Data",
     ubo_supplement_global: "GLEIF L2",
     fr_litigation: "BODACC",
