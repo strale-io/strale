@@ -437,15 +437,14 @@ threads:
     sent_by: petter
     follow_up_by: 2026-12-29
     status: closed
-    note: Drafted 2026-12-21 in petter@strale.io's Outlook; Petter sent it the same day. Geoapify's terms (read 2026-12-21) grant a non-sublicensable licence and do not address per-call resale or storage.
+    note: Drafted 2026-12-21 in petter@strale.io's Outlook; Petter sent it the same day. Geoapify's terms (read 2026-12-21) grant a non-sublicensable licence and do not address per-call resale or storage. Reply archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Next step, Petter's (DQ-49) - create the free Geoapify account and set GEOAPIFY_API_KEY in Railway.
     reply: >-
       2026-12-22 00:52 CET (inbox), Alfiya Tarasenko, Geoapify co-founder, cc info@geoapify.com.
-      (1) Yes: returning results per call to paying customers is allowed; no written agreement or
+      (1) Yes: returning results per call to paying customers, as we described, is allowed; no written agreement or
       partner plan needed; start on the Free plan within its limits (3,000 credits a day, 5
       requests a second, shared by the account) and upgrade as volume grows, same API key. The
       non-sublicensable clause covers access to their services (keys and accounts stay with us);
       the OSM (ODbL) attribution passes on with results. (2) Yes: an attribution field in every
       JSON response with "Powered by Geoapify" (with link) and "© OpenStreetMap contributors" (with
       https://www.openstreetmap.org/copyright) meets the free-plan requirement. (3) Yes: keeping
-      each call's result 90 days or longer is fine with the attribution kept. Next step: Petter
-      creates the free Geoapify account and sets GEOAPIFY_API_KEY in Railway (DQ-49).
+      each call's result 90 days or longer is fine with the attribution kept.
