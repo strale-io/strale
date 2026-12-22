@@ -73,4 +73,16 @@ Fail-before: 18 cobalt tests against b71fbdf7's executor, and 3 N2 tests against
 
 Not verified, in addition to the list above: the `/x402/:slug` gateway still verifies without a bound. Its 55 s cobalt budget is set after verification too, so the same unbounded-verify wall time applies there.
 
+## Review round three (PASS WITH NITS on f3a1f26f)
+
+Commits 325e65db, the merge 250ec6f6 of origin/main after #1254 landed, and cf906d62. Fail-before: 9 cobalt tests against f3a1f26f's matcher, 2 F5 tests, and #1254's budget test against this branch. Pass-after: 56 files, 3986 tests, 0 failed. Receipt: `archive/receipts/2026-12-22-test-run-cobalt-fourth-review-round-three.json`.
+
+- **F2, F3, F4: one spelling rule.** `nameWords` replaces `formWords`. It now decides the exact match, the legal-form match and the rival check alike, so the three can no longer drift apart. Dots are removed and runs of single letters joined (J.P., J. P. and J P are JP), "&" is read as "and", Company as Co, and a leading The is dropped.
+  - Now found (on f3a1f26f these were billed misses at €2.50): "Ford Motor Co" → FORD MOTOR COMPANY, "Bain and Company" → BAIN & COMPANY, INC., "Procter & Gamble Co" → THE PROCTER & GAMBLE COMPANY, "Goldman Sachs and Co" → GOLDMAN SACHS & CO. LLC.
+  - Now found:false: "Acme Co" with ACME CO LLC and ACME COMPANY LLC (and with ACME CO plus ACME COMPANY LLC), and "J.P. Morgan Inc" with J P MORGAN INC and JP MORGAN CORP.
+  - The `name_match` label is unchanged: `exact` only when the pick is the same text, case and punctuation aside (`looseName`); every other accepted spelling is `legal_form_variant`. No earlier test changed its answer or its label.
+  - The manifest limitation says so, and no longer lists Company and The among the words that are part of the name.
+- **F5.** `verifyX402PaymentOnly` returns `timedOut: true` when the bound fires. POST /v1/do then answers 402 payment_failed with `retryable: true`, since nothing was consumed; other verify failures keep `retryable: false`.
+- **F1.** #1254 merged first. Its `do.x402-budget.test.ts` now expects verify to be called with `("signed-payment", price, undefined, undefined, { timeoutMs: 10_000 })`. The merge was clean; #1254's budget change and this branch's deadline reset sit side by side in `do.ts`.
+
 Next: the relist PR, after this merges and the deploy is verified. The sandbox smoke test from the previous handoff is still the cheapest live check.
