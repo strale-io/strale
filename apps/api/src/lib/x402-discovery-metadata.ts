@@ -122,7 +122,7 @@ export function inputPrivacyFailure(manifest: Pick<DiscoveryManifest, "slug" | "
   return walk(value);
 }
 
-const VOCABULARY: Record<string, string[]> = {
+export const VOCABULARY: Record<string, string[]> = {
   "email-validate": ["email validation"],
   "whois-lookup": ["WHOIS lookup"],
   "translate": ["translate text"],
@@ -138,9 +138,30 @@ const VOCABULARY: Record<string, string[]> = {
   "pep-check": ["PEP check"],
   "beneficial-ownership-lookup": ["beneficial ownership"],
 };
+/**
+ * The x402 SDK's rule for `resource.tags` (@x402/core 2.11 onward,
+ * ResourceInfoSchema): at most 5 tags, each 1 to 32 printable ASCII characters.
+ * A client echoes the resource block in its payment, and verifyX402Payment
+ * parses that payload with the same schema, so a tag outside the rule makes the
+ * tool impossible to pay (the payment is refused as an invalid payload).
+ */
+export const MAX_DISCOVERY_TAGS = 5;
+export const MAX_DISCOVERY_TAG_LENGTH = 32;
+const PRINTABLE_ASCII = /^[\x20-\x7e]+$/;
+
 export function discoveryTags(slug: string, category?: string): string[] {
   // DQ-39: no search/SEO vocabulary is added to Serper-backed tools.
-  return [...new Set([...(category ? [category] : []), ...(VOCABULARY[slug] ?? [])])].slice(0, 5);
+  const tags: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of [...(category ? [category] : []), ...(VOCABULARY[slug] ?? [])]) {
+    const tag = raw.trim();
+    // Drop, never truncate: a cut-off tag would be a word nobody searches for.
+    if (!tag || tag.length > MAX_DISCOVERY_TAG_LENGTH || !PRINTABLE_ASCII.test(tag)) continue;
+    if (seen.has(tag.toLowerCase())) continue;
+    seen.add(tag.toLowerCase());
+    tags.push(tag);
+  }
+  return tags.slice(0, MAX_DISCOVERY_TAGS);
 }
 
 /** Whole examples only: measure UTF-8 JSON bytes before validation/publication. */
