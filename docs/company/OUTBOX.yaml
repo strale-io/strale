@@ -31,6 +31,8 @@ threads:
       individual-format registration was kept. Usage document: Strale-NTA-usage-document.docx, attached
       to the submission (purpose, per-query acquisition, use; drafted from the 2026-10-27 email). Do not
       treat the invoice API as available until the completion email arrives.
+      2026-12-22 15:05 CET: NTA's email 本登録完了 confirmed the main registration was received and said
+      the approval notice takes about a month to arrive, longer if they have questions.
   - id: hmrc-production-cns433
     to: softwaredevelopersupport@service.hmrc.gov.uk
     subject: Chase on production credentials, support ref 2026-CNS433
@@ -318,10 +320,12 @@ threads:
     subject: Reuse of EU import tariff rows (TARIC) shown in My Trade Assistant
     asked: Whether the "may not be used for resale" footnote and the EU-location clause on the Sources and copyright page cover only the Mendel-sourced rows, so that EU import tariff rows (TARIC, DG TAXUD) may be reused per call under the Commission's CC BY 4.0 reuse policy, with attribution, including when the page is read from outside the EU
     unblocks: customs-duty-lookup data_access checks (pending until answered; PR #974, vendor-terms record "European Commission (Access2Markets)")
-    sent:
-    sent_by:
-    follow_up_by:
-    status: draft
+    sent: 2026-12-22
+    sent_by: petter (browser agent submitted the session-drafted text through the contact form)
+    follow_up_by: 2027-01-22
+    status: awaiting_reply
+    note: >-
+      The European Commission's service desk acknowledged it 2026-12-22 14:18 CET as request UR06809723 (A2M. Request for info); the acknowledgement quotes the body below unchanged. Reply arrives by email.
     body: |
       Hello,
 
@@ -477,4 +481,22 @@ threads:
     sent_by: petter (drafted by session)
     follow_up_by: 2027-01-05
     status: awaiting_reply
-    note: Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision.
+    note: >-
+      Their email arrived 2026-12-22 05:49 CET in Junk Email. Drafted in petter@strale.io's Outlook the same day; Petter sent it. Any discount or revenue share is Petter's decision. 2026-12-22 14:06 CET: Swapnil replied that he will pass it to his team and get back to us; nothing to answer.
+  - id: fishmesh-reseller-terms
+    to: 'Fishmesh (CEO), reply on "Fishmesh: offering selected Strale checks to our users"; address in the petter@strale.io mailbox'
+    subject: "RE: Fishmesh: offering selected Strale checks to our users"
+    asked: >-
+      Fishmesh (a unified API platform) asked on 2026-12-22 for written agreement to offer a selected set
+      of Strale's company registry and verification tools to its users, since the Terms bar reselling the
+      Service as one's own. Draft reply: yes in principle; send the tool list and we confirm in writing
+      per tool; list price for everyone for now; credit "Data via Strale" with a link and keep the
+      provenance fields; connect by API key with a prepaid wallet or by x402; per-tool upstream terms
+      checked against the vendor-terms record once the list arrives.
+    unblocks: A reseller channel for the company-data tools
+    sent:
+    sent_by:
+    follow_up_by:
+    status: draft
+    note: >-
+      Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
