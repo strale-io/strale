@@ -13,7 +13,20 @@ interface LicenseInfo {
   patentGrant: boolean;
 }
 
-const LICENSES: Record<string, LicenseInfo> = {};
+/**
+ * Ids and OSI flags compared on this date with the SPDX License List (list
+ * version 4103e93, released 2026-11-25):
+ * https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json
+ * Patent and network-use flags compared with the licence texts in the same
+ * repository (json/details/<id>.json). Not re-checked, because gnu.org could not
+ * be reached: further pairs the FSF calls incompatible (GPL-2.0-only with
+ * LGPL-3.0 or AGPL-3.0; CDDL-1.0 or EPL-2.0 with the GPL) are not in the pair
+ * rules below, unverified as of 2026-12-23. The manifest's limitation names
+ * them; change it when a rule is added.
+ */
+export const LICENSES_AS_OF = "2026-12-23";
+
+export const LICENSES: Record<string, LicenseInfo> = {};
 
 function add(spdx: string, type: LicenseInfo["type"], osi: boolean, copyleft: boolean, commercial: boolean, saas: boolean, patent: boolean) {
   LICENSES[spdx] = { spdxId: spdx, type, osiApproved: osi, copyleft, commercialOk: commercial, saasOk: saas, patentGrant: patent };
@@ -30,6 +43,7 @@ add("CC0-1.0", "permissive", false, false, true, true, false);
 add("0BSD", "permissive", true, false, true, true, false);
 add("BlueOak-1.0.0", "permissive", true, false, true, true, true);
 add("Zlib", "permissive", true, false, true, true, false);
+add("BSL-1.0", "permissive", true, false, true, true, false); // Boost; not Business Source (BUSL-1.1)
 
 // Weak copyleft
 add("LGPL-2.1-only", "weak_copyleft", true, true, true, true, false);
@@ -38,20 +52,22 @@ add("LGPL-3.0-only", "weak_copyleft", true, true, true, true, true);
 add("LGPL-3.0-or-later", "weak_copyleft", true, true, true, true, true);
 add("MPL-2.0", "weak_copyleft", true, true, true, true, true);
 add("EPL-2.0", "weak_copyleft", true, true, true, true, true);
-add("CDDL-1.0", "weak_copyleft", true, true, true, true, false);
+add("CDDL-1.0", "weak_copyleft", true, true, true, true, true);
 
-// Strong copyleft
-add("GPL-2.0-only", "strong_copyleft", true, true, false, false, false);
-add("GPL-2.0-or-later", "strong_copyleft", true, true, false, false, false);
-add("GPL-3.0-only", "strong_copyleft", true, true, false, false, true);
-add("GPL-3.0-or-later", "strong_copyleft", true, true, false, false, true);
+// Strong copyleft. The GPL's source duty follows distribution ("conveying" in
+// GPL-3.0 section 0: use over a network without passing on a copy is not
+// conveying), so SaaS use is allowed. AGPL-3.0 section 13 adds a network duty.
+add("GPL-2.0-only", "strong_copyleft", true, true, false, true, false);
+add("GPL-2.0-or-later", "strong_copyleft", true, true, false, true, false);
+add("GPL-3.0-only", "strong_copyleft", true, true, false, true, true);
+add("GPL-3.0-or-later", "strong_copyleft", true, true, false, true, true);
 add("AGPL-3.0-only", "strong_copyleft", true, true, false, false, true);
 add("AGPL-3.0-or-later", "strong_copyleft", true, true, false, false, true);
 
 // Proprietary / restrictive
-add("SSPL-1.0", "proprietary", false, true, false, false, false);
+add("SSPL-1.0", "proprietary", false, true, false, false, true);
 add("BUSL-1.1", "proprietary", false, false, false, false, false);
-add("Elastic-2.0", "proprietary", false, false, false, false, false);
+add("Elastic-2.0", "proprietary", false, false, false, false, true);
 
 // ── Alias normalization ───────────────────────────────────────────────────────
 
@@ -63,12 +79,17 @@ const ALIASES: Record<string, string> = {
   "gpl3": "GPL-3.0-only", "gplv3": "GPL-3.0-only", "gpl-3.0": "GPL-3.0-only", "gpl-3": "GPL-3.0-only",
   "agpl": "AGPL-3.0-only", "agpl3": "AGPL-3.0-only", "agplv3": "AGPL-3.0-only", "agpl-3.0": "AGPL-3.0-only",
   "lgpl": "LGPL-3.0-only", "lgpl3": "LGPL-3.0-only", "lgplv3": "LGPL-3.0-only", "lgpl-3.0": "LGPL-3.0-only",
-  "lgpl2.1": "LGPL-2.1-only", "lgplv2.1": "LGPL-2.1-only",
+  "lgpl2.1": "LGPL-2.1-only", "lgpl-2.1": "LGPL-2.1-only", "lgplv2.1": "LGPL-2.1-only",
   "mpl": "MPL-2.0", "mpl2": "MPL-2.0",
-  "unlicense": "Unlicense", "public domain": "Unlicense",
+  "unlicense": "Unlicense",
   "cc0": "CC0-1.0", "cc0-1": "CC0-1.0",
-  "sspl": "SSPL-1.0", "bsl": "BUSL-1.1",
+  "sspl": "SSPL-1.0", "boost": "BSL-1.0",
+  // "bsl" is left out on purpose: SPDX uses BSL-1.0 for Boost (permissive) and
+  // BUSL-1.1 for Business Source (restrictive). "public domain" is no licence.
 };
+
+/** Family names without a version: the answer names the version it assumed. */
+const VERSIONLESS = new Set(["bsd", "apache", "agpl", "lgpl", "mpl"]);
 
 function resolve(input: string): { spdxId: string; info: LicenseInfo | null } {
   const trimmed = input.trim();
@@ -115,6 +136,10 @@ function checkCompatibility(
       continue;
     }
 
+    if (VERSIONLESS.has(lic.input.trim().toLowerCase())) {
+      warnings.push(`'${lic.input}' names no version; ${lic.spdxId} was assumed. Give the exact SPDX id if it is another version.`);
+    }
+
     if (useCase === "commercial") {
       if (lic.info.type === "strong_copyleft") {
         conflicts.push({
@@ -139,12 +164,12 @@ function checkCompatibility(
       if (lic.spdxId.startsWith("AGPL")) {
         conflicts.push({
           licenses: [lic.spdxId],
-          reason: `${lic.spdxId} requires providing source code to network users. SaaS deployment triggers the AGPL's network copyleft clause.`,
+          reason: `${lic.spdxId} requires you to offer the source code to network users if you run a modified version (section 13). An unmodified copy does not trigger that clause.`,
           severity: "error",
         });
       }
       if (lic.info.type === "strong_copyleft" && !lic.spdxId.startsWith("AGPL")) {
-        warnings.push(`${lic.spdxId} is strong copyleft — SaaS may not trigger distribution obligations, but consult legal counsel.`);
+        warnings.push(`${lic.spdxId} is strong copyleft — running it as a service without giving out copies is not distribution, so the source-code duty does not arise from SaaS use alone. Consult legal counsel.`);
       }
       if (lic.info.type === "proprietary") {
         conflicts.push({

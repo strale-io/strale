@@ -176,6 +176,21 @@ describe("the KYB and invoice narratives see the legal situation", () => {
       expect(flag(output).finding).toBe(`The Belgian register lists the registration as ${status}, with the legal situation "${label}" (code ${code}).`);
     });
 
+  it.each([
+    ["stopped", "an ordinary", { juridical_situation_code: "000" }],
+    ["stopped", "a merger", { juridical_situation_code: "021" }],
+    ["stopped", "a missing", {}],
+    ["deleted", "an ordinary", { juridical_situation_code: "000" }],
+    ["deleted", "a merger", { juridical_situation_code: "021" }],
+    ["deleted", "a missing", {}],
+  ])("a %s registration with %s legal situation is never passed", async (status, _name, over) => {
+    const { output } = await narrate(await lookup({ status, ...over }));
+    expect(output.risk_level).toBe("critical");
+    expect(output.passed_checks).not.toContain("belgian company data");
+    expect(flag(output)).toMatchObject({ severity: "critical", finding: expect.stringContaining(status) });
+    expect(messageCreate).not.toHaveBeenCalled();
+  });
+
   it("a healthy company raises no flag and goes to the model as before", async () => {
     const { output } = await narrate(await lookup({ juridical_situation: "Situation normale", juridical_situation_code: "000" }));
     expect(output).toMatchObject({ risk_level: "none", flags: [] });

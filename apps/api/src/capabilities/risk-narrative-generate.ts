@@ -130,7 +130,17 @@ Respond ONLY with valid JSON matching this schema:
 
 /** Only known lifecycle findings bypass synthesis. Raw registry words and
  * unknown/pending values keep the pre-existing narrative behaviour.
- * References below are executor mappings, not a universal status vocabulary. */
+ * References below are executor mappings, not a universal status vocabulary.
+ *
+ * Checked on the date below against the register's or vendor's own status list:
+ * uk (Companies House api-enumerations), irish (CRO), canadian (Corporations
+ * Canada), belgian (CBEAPI's OpenAPI file), estonian (RIK), swiss (Zefix v3),
+ * au (ABR) and finnish (PRH code lists). The other rows were compared only with
+ * the words their executor emits. Unverified as of 2026-12-23: greek (GEMI's
+ * status list needs a key; an unmapped Greek label passes through unflagged),
+ * lithuanian (data.gov.lt answered 500, so the repo's stored copy was used),
+ * brazilian and japanese (official pages not re-read). */
+export const REGISTRY_STATUSES_AS_OF = "2026-12-23";
 const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> = {
   // norwegian-company-data.ts:120-124
   "norwegian-company-data": ["deleted", "bankrupt", "compulsory_dissolution", "dissolving"],
@@ -154,17 +164,21 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // Companies House company_status with no statusMap entry, so it passes through raw:
   // https://github.com/companieshouse/api-enumerations/blob/master/constants.yml (read 2026-12-21).
   "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration", "removed"],
-  // estonian-company-data.ts:222-227
+  // estonian-company-data.ts statusMap. RIK documents exactly R, L, N and K:
+  // https://avaandmed.ariregister.rik.ee/en/open-data-api/detailed-company-data-query
   "estonian-company-data": ["in_liquidation", "deleted", "in_bankruptcy"],
-  // lithuanian-company-data.ts:231 (other classifier labels pass through).
-  "lithuanian-company-data": ["Išregistruotas"],
+  // lithuanian-company-data.ts passes classifier labels through: the winding-up,
+  // insolvency, restructuring and removal labels of lib/lithuanian-classifiers.ts.
+  "lithuanian-company-data": ["Išregistruotas", "Likviduotas", "Bankrutavęs", "Bankrutuojantis",
+    "Likviduojamas dėl bankroto", "Likviduojamas", "Inicijuojamas likvidavimas", "Restruktūrizuojamas",
+    "Nepersiregistravęs"],
   // CRO passes descriptions through: https://services.cro.ie/companystatuses.aspx/1000
   // Strike Off Listed is a pending notice: review at high, never infer deletion.
   "irish-company-data": ["Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis",
     "Liquidation", "Liquidation(Receivership)", "Liquidation stayed", "Liquidation (UK)", "Struck Off",
     "Strike Off Listed", "Ceased", "Ceased IRL", "Administration", "Administration (UK)", "Examinership",
     "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion",
-    "De-Registered ICAV", "De-Registered Investment Company", "InActive",
+    "De-Registered ICAV", "De-Registered Investment Company", "InActive", "Conv. to IndProvSoc",
     "Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information)"],
   // latvian-company-data.ts:227-230
   "latvian-company-data": ["Likvidēts", "Slēgts"],
@@ -176,8 +190,11 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   "austrian-company-data": ["dissolved"],
   // spanish-company-data.ts:237-243
   "spanish-company-data": ["inactive"],
-  // belgian-company-data.ts:120,178-180 (vendor status / canonical alias).
-  "belgian-company-data": ["inactive"],
+  // belgian-company-data.ts keeps CBEAPI's stopped and deleted
+  // (https://cbeapi.be/docs/api.json); "inactive" is a ceased legal situation.
+  // Bankruptcy, liquidation and unclear legal situations are handled by
+  // belgianLegalSituationFinding (lib/belgian-legal-situation.ts), not here.
+  "belgian-company-data": ["inactive", "stopped", "deleted"],
   // These executors delegate to lib/openapi-resolver.ts:304-315, which maps
   // inactive/dissolved/ceased/terminated upstream values to inactive.
   // bulgarian-company-data.ts:49
@@ -217,22 +234,31 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   "swiss-company-data": ["CANCELLED", "BEING_CANCELLED"],
   // canadian-company-data.ts passes Corporations Canada JSON status through.
   // https://ised-isde.canada.ca/site/corporations-canada/en/search-tips
-  "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued"],
+  // The three "Active - ..." values are pending ends of the registration: review
+  // at high, like Ireland's Strike Off Listed.
+  "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued",
+    "Active - intent to dissolve filed", "Active - dissolution pending (non-compliance)", "Active - discontinuance pending"],
   // slovenian-company-data has no status output at all.
 
 };
+
+/** Registers do not keep one letter case across their pages and their API. */
+function isNonActiveStatus(checkName: string, status: string): boolean {
+  const wanted = status.trim().toLowerCase();
+  return NON_ACTIVE_REGISTRY_STATUSES[checkName]?.some((s) => s.toLowerCase() === wanted) ?? false;
+}
 
 function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
-    (NON_ACTIVE_REGISTRY_STATUSES[checkName]?.includes(result.status) ?? false);
+    isNonActiveStatus(checkName, result.status);
 }
 
 /** A terminal registration differs from distress while the company still exists. */
 function registryIsTerminal(result: any): boolean {
   return result?.is_deleted === true || (typeof result?.status === "string" &&
-    /^(?:deleted(?: .*)?|deregistered|de-registered(?: .*)?|struck off(?: - early dissolution)?|dissolved(?:[- ].*)?|ceased|closed|terminated|cancelled|baixada|nula|Išregistruotas|Likvidēts|Slēgts)$/i.test(result.status));
+    /^(?:deleted(?: .*)?|deregistered|de-registered(?: .*)?|struck off(?: - early dissolution)?|dissolved(?:[- ].*)?|ceased|stopped|closed|terminated|cancelled|baixada|nula|Išregistruotas|Likviduotas|Likvidēts|Slēgts)$/i.test(result.status));
 }
 
 export const REGISTRY_STATUS_PHRASES = {
@@ -244,6 +270,15 @@ export const REGISTRY_STATUS_PHRASES = {
   "Inactive - Amalgamated": "merged into another corporation",
   "Inactive - Discontinued": "no longer registered under federal legislation",
   BAIXADA: "deregistered", INAPTA: "ineligible for active registration", SUSPENSA: "suspended", NULA: "registration annulled",
+  "active - intent to dissolve filed": "active, with a filed intent to dissolve (a pending notice)",
+  "active - dissolution pending (non-compliance)": "active, with dissolution pending for non-compliance (a pending notice)",
+  "active - discontinuance pending": "active, with a pending move out of federal registration (a pending notice)",
+  "Conv. to IndProvSoc": "converted to an industrial and provident society",
+  stopped: "stopped (no longer active in the register)",
+  Likviduotas: "liquidated", Bankrutavęs: "bankrupt", Bankrutuojantis: "in bankruptcy proceedings",
+  "Likviduojamas dėl bankroto": "in liquidation because of bankruptcy", Likviduojamas: "in liquidation",
+  "Inicijuojamas likvidavimas": "having liquidation proceedings started", Restruktūrizuojamas: "undergoing restructuring",
+  Nepersiregistravęs: "not re-registered as required",
   Išregistruotas: "deregistered", Likvidēts: "liquidated", Slēgts: "closed",
   compulsory_dissolution: "being compulsorily dissolved", dissolving: "being wound up",
   in_liquidation: "in liquidation", in_bankruptcy: "bankrupt",

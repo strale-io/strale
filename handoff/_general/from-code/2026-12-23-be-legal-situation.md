@@ -9,7 +9,7 @@ Intent: stop `belgian-company-data` from reading a bankrupt or liquidating Belgi
 - Severity: high for bankruptcy, liquidation, reorganisation, mergers, a closed bankruptcy, and a code or label we do not recognise. Medium when the record gives no legal situation at all, or gives 020 (all shares held by one person) or 043 (end of a payment suspension).
 - The code list is in `apps/api/src/capabilities/lib/belgian-legal-situation.ts`, with a row in `config/reference-data.yaml`.
 
-**Waits for pull request 1269:** until it merges, a `stopped` or `deleted` company whose legal situation is ordinary or missing still passes the risk narrative. Merge 1269 first, then merge main into this branch, add the test in the pull request body, and update the two places in 1269 that say the tool does not return the legal situation yet.
+**Closed registrations:** a `stopped` or `deleted` company is never passed by the risk narrative, whatever its legal situation. Pull request 1269 added those two statuses; a test here pins it.
 
 **After merge:**
 1. The boot-time manifest text sync writes the output schema, reliability and limitations to the database. No migration block is needed.
@@ -21,4 +21,4 @@ Intent: stop `belgian-company-data` from reading a bankrupt or liquidating Belgi
 
 **Same gap in other countries (not fixed):** see the pull request.
 
-Receipts: `archive/receipts/2026-12-23-test-run-be-legal-situation-before.json` (old code, 17 of 19 fail) and `archive/receipts/2026-12-23-test-run-be-legal-situation.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-be-legal-situation-review-before.json` (first version, 14 of 33 fail) and `archive/receipts/2026-12-23-test-run-be-legal-situation-review.json` (all pass).
+Receipts: `archive/receipts/2026-12-23-test-run-be-legal-situation-before.json` (old code, 17 of 19 fail) and `archive/receipts/2026-12-23-test-run-be-legal-situation.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-be-legal-situation-review-before.json` (first version, 14 of 33 fail) and `archive/receipts/2026-12-23-test-run-be-legal-situation-review.json` (all pass). After merging main with 1269: `archive/receipts/2026-12-23-test-run-be-legal-situation-merged.json` (all pass).

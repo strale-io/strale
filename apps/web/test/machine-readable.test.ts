@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { API_PATHS, allMachineReadableText, renderAgentCard, renderLlmsTxt, renderMcpCard } from "../src/lib/machine-readable.ts";
+import { API_PATHS, NARROW_MCP_SERVERS, allMachineReadableText, narrowMcpUrl, renderAgentCard, renderLlmsTxt, renderMcpCard } from "../src/lib/machine-readable.ts";
 import { L1, SENTENCE } from "../src/content/positioning.ts";
 
 const repo = resolve(import.meta.dirname, "../../..");
@@ -81,6 +81,8 @@ test("the host comes from the site config: it changes with it, and no literal si
 // Where each linked API path is served. A path that is not here, or whose route is gone, fails.
 const ROUTES: Record<keyof typeof API_PATHS, [publicPath: string, file: string, needle: string]> = {
   llms: ["/llms.txt", "routes/llms-txt.ts", 'llmsTxtRoute.get("/llms.txt"'],
+  llmsFull: ["/llms-full.txt", "routes/llms-txt.ts", 'llmsTxtRoute.get("/llms-full.txt"'],
+  skill: ["/SKILL.md", "routes/skill.ts", 'for (const path of ["/SKILL.md"'],
   x402Catalog: ["/x402/catalog", "routes/x402-gateway-v2.ts", 'x402GatewayV2.get("/catalog"'],
   x402Discovery: ["/.well-known/x402.json", "app.ts", 'app.get("/.well-known/x402.json"'],
   facts: ["/v1/platform/facts", "app.ts", 'app.route("/v1/platform/facts"'],
@@ -100,6 +102,20 @@ test("every API path the files link to is a route in apps/api", () => {
   }
   // And the files link only to paths in the table.
   const linked = files.flatMap((f) => [...f.text.matchAll(/https:\/\/api\.strale\.io(\/[^\s"),]*)/g)].map((m) => m[1].replace(/\.$/, "")));
-  const known = new Set(Object.values(API_PATHS) as string[]);
+  const known = new Set([...(Object.values(API_PATHS) as string[]), ...NARROW_MCP_SERVERS.map((m) => narrowMcpUrl(m.id).replace("https://api.strale.io", ""))]);
   for (const p of linked) assert.ok(known.has(p), `${p} is linked but not in API_PATHS`);
+});
+
+test("the narrow MCP servers are the API's own list, in its order, with its use-when lines", () => {
+  const entry = readFileSync(resolve(repo, "packages/mcp-server/src/entry-points.ts"), "utf8");
+  const served = [...entry.matchAll(/id: "([a-z0-9-]+)",\s*src: "[^"]+",\s*serverName: "[^"]+",\s*title: "([^"]+)"/g)].map((m) => ({ id: m[1], title: m[2] }));
+  assert.ok(served.length > 0, "no entry points found in packages/mcp-server/src/entry-points.ts");
+  assert.deepEqual(NARROW_MCP_SERVERS.map(({ id, title }) => ({ id, title })), served);
+  const lines = readFileSync(resolve(repo, "apps/api/src/lib/scoped-mcp-servers.ts"), "utf8");
+  const useWhen = Object.fromEntries([...lines.matchAll(/"([a-z0-9-]+)":\s*"(Use when[^"]+)"/g)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.fromEntries(NARROW_MCP_SERVERS.map((m) => [m.id, m.useWhen])), useWhen);
+  const mcp = readFileSync(resolve(repo, "apps/api/src/routes/mcp.ts"), "utf8");
+  assert.match(mcp, /findEntryPoint\(/, "routes/mcp.ts no longer serves the entry points");
+  const llms = renderLlmsTxt(SITE);
+  for (const m of NARROW_MCP_SERVERS) assert.ok(llms.includes(`- [${m.title}](https://api.strale.io/mcp/${m.id}?src=website): ${m.useWhen}`), m.id);
 });
