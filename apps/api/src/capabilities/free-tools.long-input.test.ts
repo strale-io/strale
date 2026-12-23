@@ -40,7 +40,13 @@ describe("free tools answer long values within the time budget", () => {
     const inTime = await withinBudget(1_000, async (attempt) => {
       for (const value of longValues(60_000, attempt, prefix)) {
         // The tail is dropped as well, so that a value of one valid character is covered.
-        for (const v of [value, value.slice(0, -1)]) await run(slug, { [field]: v }).catch(() => {});
+        for (const v of [value, value.slice(0, -1)]) {
+          const answer = await run(slug, { [field]: v }).then(() => "answered", (err: unknown) => err);
+          if (answer === "answered") continue;
+          // A refusal is fine, as long as it is a message of ordinary length that does not repeat the value.
+          expect(answer).toBeInstanceOf(Error);
+          expect((answer as Error).message.length).toBeLessThan(1_000);
+        }
       }
     });
     expect(inTime).toBe(true);
