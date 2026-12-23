@@ -803,30 +803,6 @@
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
   },
   {
-    "vendor": "Contracts Finder (UK government)",
-    "hosts": [
-      "www.contractsfinder.service.gov.uk"
-    ],
-    "capabilities": [
-      "uk-tender-search"
-    ],
-    "resale": "permitted",
-    "basis": "published_terms",
-    "terms_url": "https://www.contractsfinder.service.gov.uk/Home/TermsAndConditions",
-    "accessed": "2026-12-23",
-    "how_read": "Terms page, API documentation and the Open Government Licence v3.0 page, read in full over HTTPS. The host has no robots.txt (404).",
-    "findings": [
-      "\"Most content on Contracts Finder and Find a Tender is subject to Crown copyright protection and is published under the Open Government Licence (OGL).\" The licence lets users \"exploit the Information commercially and non-commercially for example, by combining it with other Information, or by including it in your own product or application\", with attribution, which every answer carries. It does not cover personal data.",
-      "Permission is needed to \"charge your website’s users to click on a link to any page on Contracts Finder and Find a Tender\" or to \"say your website is associated with or endorsed by\" them. Answers carry notice references and no link, and say there is no endorsement.",
-      "\"We make most of the content on Contracts Finder and Find a Tender available through feeds for other websites and applications to use.\" The search API is documented and needs no key.",
-      "Buyers write contact names, phone numbers and emails into the description, so it is searched but never returned, and emails and phone numbers are taken out before the search. A person's name in it can still be matched.",
-      "The API answers 403 when asked too often and asks for five minutes without requests; the tool holds its calls for that long.",
-      "Find a Tender is under the same terms but is not read: its API has no keyword search."
-    ],
-    "deciding_quote": "You can reproduce content published on Contracts Finder and Find a Tender under the OGL as long as you follow the licence’s conditions.",
-    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
-  },
-  {
     "vendor": "OpenFIGI",
     "hosts": [
       "api.openfigi.com"

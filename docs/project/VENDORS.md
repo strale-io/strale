@@ -47,7 +47,6 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | coinbase-cdp | Coinbase CDP | active | 2026-09-10 | unknown | unknown |
 | companies-house | UK Companies House | active | 2026-09-10 | unknown | unknown |
 | complyadvantage | ComplyAdvantage | rejected | 2026-09-11 | unknown | unknown |
-| contracts-finder | Contracts Finder (UK government) | evaluating | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | courtlistener | CourtListener (Free Law Project) | active | 2026-09-10 | unknown | unknown |
 | cro | CRO | active | 2026-09-10 | unknown | unknown |
 | cvrapi-dk | cvrapi.dk | active | 2026-09-10 | unknown | unknown |
