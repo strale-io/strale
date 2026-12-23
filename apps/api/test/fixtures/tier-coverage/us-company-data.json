@@ -7,8 +7,17 @@
   "state": "CA",
   "address": "ONE APPLE PARK WAY, CUPERTINO, CA, 95014",
   "ein": "942404110",
-  "fiscal_year_end": "0926",
+  "fiscal_year_end": "0925",
   "ticker": "AAPL",
   "exchange": "Nasdaq",
-  "status": "active"
+  "status": "unknown",
+  "status_reason": "SEC EDGAR does not record whether a company legally exists, is in good standing or is insolvent. This is a limit of the source, not a finding about the company.",
+  "latest_periodic_report_form": "10-K",
+  "latest_periodic_report_date": "2026-11-03",
+  "reporting_end_notice_form": null,
+  "reporting_end_notice_date": null,
+  "searched_name": null,
+  "match_confidence": "exact",
+  "is_exact_match": true,
+  "resolution_method": "cik"
 }
