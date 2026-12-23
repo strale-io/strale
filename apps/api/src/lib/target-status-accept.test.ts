@@ -107,6 +107,9 @@ const EXPECTED_CALLS: Record<string, number> = {
   "lib/bounded-dns.ts": 0,
   "lib/web-provider.ts": 2,
   "page-exists.ts": 1,
+  // Files a page still loading after its 20 seconds as the target's failure. Its
+  // only plain request is web-provider's first look, which accepts */*.
+  "page-speed-test.ts": 0,
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
   "screenshot-url.ts": 0,
