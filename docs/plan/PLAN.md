@@ -10,7 +10,7 @@ Distribution: agents that pay per call over x402, wallet users through MCP and t
 
 Rules: only the master session edits this file, in a state PR. No revenue figures: the repository is public. An item is done with evidence, never by intention. Finished rows move to BACKLOG.md weekly.
 
-**The order.** Three tracks run side by side: correct answers and clean source terms, revenue work, and new tools. New tools are a standing track, not spare-time work: we do not know in advance what will sell, and a tool that is cheap to build and run costs little to try. Each one still meets the four conditions of DEC-20261223-A. A new tool never delays a fix for a wrong answer or a wrong charge.
+**The order.** Three tracks run side by side: correct answers and clean source terms, revenue work, and new tools. New tools are a standing track, not spare-time work: we do not know in advance what will sell, and a tool that is cheap to build and run costs little to try. Each one still meets the four conditions of DEC-20261223-A (recorded in #1278): the source's terms are checked, relevant tests are in place, the website is updated, and the tool description and outside texts are updated. A new tool never delays a fix for a wrong answer or a wrong charge.
 
 **The bar for new items.** Something enters this file ahead of the queue only if it charges wrongly, gives a wrong compliance answer, leaks data or takes the service down. Everything else goes to BACKLOG.md first. Hardening continues, but it does not crowd out revenue, and legal work that can be fixed along the way does not block.
 
@@ -26,7 +26,7 @@ Rules: only the master session edits this file, in a state PR. No revenue figure
 
 | Id | Class | Milestone | Owner | Item | Done when | Status |
 |---|---|---|---|---|---|---|
-| P-001 | launch-blocker | M1 | fleet | Failed companies shown as active: Denmark, Sweden, Poland, Austria (#1273), then Germany (#1275), then the US and Lithuania. Belgium is live. France, Latvia and Slovakia get a stated limitation | all merged, one live lookup per country | in-progress #1273 |
+| P-001 | launch-blocker | M1 | fleet | Failed companies shown as active: Denmark, Sweden, Poland, Austria (#1273), then Germany (#1275), then the US and Lithuania (#1281). Belgium is live. France, Latvia and Slovakia get a stated limitation | all merged, one live lookup per country | in-progress #1273 |
 | P-002 | launch-blocker | M1 | fleet | Source terms, part 1: pause four tools and bring them back on permitted sources (#1276); weather and email check move to permitted sources | four tools off sale in production, then back with a new source; weather and email check (#1282) live | in-progress #1280 |
 | P-003 | launch-blocker | M1 | founder | Source terms, part 2: answer on the three crypto-data tools, and the written agreement with the compliance-data supplier (was B-23) | the founder's answer is recorded; the supplier's reply is on file | open |
 | P-004 | soon-after | M2 | fleet | Source terms, part 3: run the page-speed test on our own Lighthouse | live on our own measurement; the three bundles that use it still pass | open |
@@ -52,18 +52,19 @@ Rules: only the master session edits this file, in a state PR. No revenue figure
 | P-024 | soon-after | M2 | founder | Listings that need a person: Claude connector directory, Zapier, the open directories (was B-11, B-14, A-11, B-17) | each submitted, or dropped | open |
 | P-025 | soon-after | M2 | fleet | Make supplier and invoice checks easy to find in search | "verify a supplier before paying" returns the right tools; in the search tests | open |
 | P-026 | soon-after | M3 | fleet | Reference answers for sanctions and PEP screening (was A-6) | a dated test set with its result on file | open |
-| P-027 | nice-to-have | M3 | fleet | Shorter instruction files for sessions (#1241), then close #730 | merged after the founder's yes | in-progress #1241 |
+| P-027 | nice-to-have | M3 | fleet | Shorter instruction files for sessions (#1241) | merged after the founder's yes | in-progress #1241 |
 
 ## Waiting on the founder
 
 Ordered by what matters most. Codes come last.
 
-1. Say whether to pause the three crypto-data tools now. One word. Recommended: yes. (P-003)
-2. Start one onboarding run and set one Railway value for the monitor trial, from written steps; about 10 minutes. The steps come when the changes are merged. (P-005, P-006)
-3. Send the drafted email to the compliance-data supplier; 2 minutes. Recommended: yes, it asks for the agreement our four screening tools need. (P-003)
+1. Decide on the source for the three crypto-data tools. One word. The question is with the founder. (P-003)
+2. Start one onboarding run and set one Railway value for the monitor trial, from written steps; about 10 minutes. The steps come when the changes are merged. After that, one onboarding run for each batch of new tools, a few minutes each. (P-005, P-006, P-010, P-011)
+3. Send the drafted email to the compliance-data supplier; 2 minutes. Recommended: yes, it confirms the written terms for the screening data. (P-003)
 4. Approve the composio-strale release. One word, once it is ready. (P-008)
 5. Decide on launching paid monitors, after the trial week. (P-021)
 6. Approve the Privacy and Terms wording, and choose what happens to a balance when an account closes. Drafts come first. (P-022)
 7. Submit the Claude connector and the Zapier app; about an hour together. Recommended: the connector first. (P-024)
+8. Say yes or no to the shorter instruction files. One word. (P-027)
 
 Smaller questions that can wait are listed in BACKLOG.md.

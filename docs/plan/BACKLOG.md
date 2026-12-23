@@ -16,6 +16,7 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 - Taiwan, Israel and Hong Kong company registers; Bulgaria, Cyprus and Romania open data; IP location (#1194, #1199).
 - Japanese invoice-number check, when the tax agency answers. UK VAT and EORI checks, when HMRC answers.
 - A source for stock prices whose terms allow resale. Two tools were switched off on 21 December for lack of one.
+- Rebuild us-sec-filings-extended on the SEC's own free EDGAR data, then relist it (switched off 21 December, #1217).
 - Audio transcription: approved 2026-12-21, self-hosted, not started.
 - Website bundles such as a site audit (DEC-20261220-B layer 3). The first, website-launch-check, is built.
 - Bank-account name check for the UK: works, but the supplier wants a fixed monthly fee, so it is a founder decision.
@@ -37,7 +38,7 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 - #1155 (check paid supplier answers, alert on refused keys): finish or close in January.
 - Input checks from report to enforce (#786), after seven clean days (was B-20).
 - About 82 AI tools without input fencing or output checks (left from #1153).
-- risk-narrative-generate can cost more to run than its price; check, and reprice inside the band.
+- risk-narrative-generate: check its price against its running cost.
 - Measure the top-up bonus around 17 January.
 - Tests that may still point at a blocked shop site; stored tests to refresh for code-convert, structured-scrape, prompt-optimize and workflow-security-audit.
 - Small bugs: uptime-check returns a null status against an integer field; the job check misses the failure digest; browsers cannot PATCH or DELETE; x402 gateway verify has no time limit; charged-back top-ups count as cash.
@@ -45,7 +46,8 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 - Dependency advisories left after #1206 (was B-21).
 - Harvest about 30 usable tests from #1185, #1190 and #1197, then close the 40 research report pull requests, linking #1214, #1219, #1227 and #1192.
 - Simplify: dead code, lighter CI, one path for a paid call, hollow tests (#1227, #1192).
-- Older programs with work left: promise-audit T1 to T7, robustness T2 to T6, platform-hardening T6 and T8, cto-readiness T16 to T18, brand-website T3 and T6.
+- Older programs with work left: promise-audit T1 to T7, robustness T2 to T7, platform-hardening T6 and T8, cto-readiness T16 to T18, brand-website T3, T6 and T8, distribution T2, T3, T7 (the Vercel AI SDK registry pull request) and T8.
+- Review the three narrow MCP servers on 21 January 2027: keep or retire (distribution T8).
 - Issues 246 and 247 (was B-9), 881 to 884 (was B-8), 4, 690 and 695 (was C-9), 856 (was B-4).
 - Stale branches: the founder said keep none (DEC-20261221-B); the deletion is not done (#687, was C-10).
 
@@ -53,7 +55,7 @@ Tools already researched, in rough order. Each needs the four conditions of DEC-
 
 Asked one at a time when they matter, not in a batch.
 
-- May a session pause an earning tool the same day when its source's terms clearly bar our use? Recommended: yes, reported the same day.
+- May a session pause an earning tool the same day when its source's terms do not cover our use? Recommended: yes, reported the same day.
 - One capped monthly live check of about 35 paid tools nobody has called yet? Recommended: yes; it changes DEC-20260503-B.
 - One live lookup of the US company tool, about two dollars. Recommended: yes.
 - Automatic refund for an x402 buyer who paid and got nothing.
@@ -66,18 +68,22 @@ Asked one at a time when they matter, not in a batch.
 - ai-act-assess: relist or retire. Outside lawyer's review of the data-access rule. Four old public gists and eight articles with old claims.
 - The line in CLAUDE.md that still calls Notion the only task list.
 - Test rows in the production database: approved for deletion on 20 December, then dropped by a session; confirm or reopen.
+- Passing on SpamCop answers in the paid email check (DQ-52, in #1282). Recommended: yes.
 - Two latency settings that need the database (DQ-27).
+- The five listing corrections in `handoff/_general/from-code/2026-12-23-weekly-listings.md` and the G2 account (distribution T2).
+- CourtListener key and the read-only token for the old website repository (DQ-14 items 1 and 3); the Gazette report (item 2) closes if #1263 holds.
+- The bus token for the alert job (was C-6), if it is still missing.
 
 ## Waiting for others
 
-Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n review by mid-January; mcp.so retry about 20 January; Activepieces #18512, Pipedream #22383 and awesome-remote-mcp #9214 have no date.
+Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n review by mid-January; mcp.so retry about 20 January; the EU Access2Markets team by 22 January (DQ-48); Activepieces #18512, Pipedream #22383 and awesome-remote-mcp #9214 have no date.
 
 ## Parked or dropped
 
 - Coinbase featured tier: withdrawn 22 December; there is no form (was B-13).
 - x402scan registration with an empty wallet: parked by the 19 December growth decisions (was B-12).
 - Clay template: past its stop date of 13 December. Smithery: no listing exists (was A-10). Docker's registry is archived (was A-11).
-- Large move of the operating model out of Notion (#730): closes once #1241 is merged (was C-11).
+- Moving the operating model out of Notion (#730, cto-readiness T7 to T9): parked. #1241 replaces only its instruction-file half; the digest readers and the end-session and vendor-switch flows are still owed (was C-11).
 - Brand kit extras, wordmark, HSTS on subdomains (was C-3).
 - The 204 price cuts proposed in #1202: no evidence that they raise volume.
 - Portfolio plan's bulk and paid sources (2026-10-23): a source list, not a plan.
@@ -88,7 +94,7 @@ Dates and full rows are in `docs/company/OUTBOX.yaml`. n8n review by mid-January
 
 | Old ids | Now |
 |---|---|
-| A-1 to A-5, A-7 to A-9 | Done, see the receipts and pull requests named in the version of PLAN.md at 9773d1da. One code test of dry-run prices is left from A-7 |
+| A-1 to A-5, A-7 to A-9 | Done, see the receipts and pull requests named in the version of PLAN.md at 9773d1da. One code test of dry-run prices is left from A-7; follow-ups to A-1 are in promise-audit T1 |
 | A-6 | P-026 |
 | A-10, A-11 | Parked; the open directories are in P-024 |
 | B-1, B-2 | Alert and drift checks: read them in the restarted routine, P-014 |
