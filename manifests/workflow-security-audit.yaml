@@ -128,6 +128,18 @@ limitations:
       role, at the first place it appears, so its findings are not repeated for every job that reuses it.
     category: coverage
     severity: info
+  - title: Some risky patterns are not detected
+    text: >-
+      A secret printed indirectly (through a variable, printf or a script action), or on the line after an echo
+      that ends in a backslash, is not reported as echoed. toJSON(secrets) in job outputs or container.env is
+      not reported. In the other direction, a secret tested inside parentheses, as in !(secrets.X), is still
+      reported as if its value were used.
+      A runner chosen by an expression, by a custom label or by a runner group alone is not recognised as
+      self-hosted. Images under container and services are not checked, and called workflows and local
+      actions are not opened.
+    category: coverage
+    severity: info
+    workaround: Review these parts of the workflow by hand
   - title: GitHub Actions only
     text: Only supports GitHub Actions workflow YAML. Does not audit GitLab CI, CircleCI, or other CI systems.
     category: coverage

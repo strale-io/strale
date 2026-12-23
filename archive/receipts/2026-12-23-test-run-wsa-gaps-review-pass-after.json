@@ -1,0 +1,2930 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "bfb33a33b7ab7996a097460f79e0df33e9d023c2"
+  },
+  "at": "2026-12-23T01:11:49.246Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r2-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 47,
+    "numPassedTestSuites": 47,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 232,
+    "numPassedTests": 232,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797988279304,
+    "success": true
+  },
+  "topic": "wsa-gaps-review-pass-after",
+  "raw": {
+    "numTotalTestSuites": 47,
+    "numPassedTestSuites": 47,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 232,
+    "numPassedTests": 232,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797988279304,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded a 200 x 300 step-list alias bomb audits the list once and returns bounded findings",
+            "status": "passed",
+            "title": "a 200 x 300 step-list alias bomb audits the list once and returns bounded findings",
+            "duration": 93.31126499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded aliased jobs are audited once, too",
+            "status": "passed",
+            "title": "aliased jobs are audited once, too",
+            "duration": 26.48530900000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded caps steps walked at 2,000 and findings at 500, and says so",
+            "status": "passed",
+            "title": "caps steps walked at 2,000 and findings at 500, and says so",
+            "duration": 172.17446200000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded the echoed-secret check is linear in the run string",
+            "status": "passed",
+            "title": "the echoed-secret check is linear in the run string",
+            "duration": 16.948987999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing refuses more than 64 KB, as an input refusal, without reaching js-yaml",
+            "status": "passed",
+            "title": "refuses more than 64 KB, as an input refusal, without reaching js-yaml",
+            "duration": 0.9695309999999608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing counts bytes, not characters",
+            "status": "passed",
+            "title": "counts bytes, not characters",
+            "duration": 1.2758800000000292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing accepts a workflow just under the cap",
+            "status": "passed",
+            "title": "accepts a workflow just under the cap",
+            "duration": 90.8211980000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix representative.yaml",
+            "status": "passed",
+            "title": "representative.yaml",
+            "duration": 11.019618000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix minimal.yaml",
+            "status": "passed",
+            "title": "minimal.yaml",
+            "duration": 1.6007250000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix a ref split across a line break after echo is still caught, as before",
+            "status": "passed",
+            "title": "a ref split across a line break after echo is still caught, as before",
+            "duration": 1.8631929999999102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix a step list shared by alias is reported once, under the first job",
+            "status": "passed",
+            "title": "a step list shared by alias is reported once, under the first job",
+            "duration": 1.3802580000000262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988282201,
+        "endTime": 1797988282621.3804,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a name with digits",
+            "status": "passed",
+            "title": "a name with digits",
+            "duration": 22.740451000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a lower-case name",
+            "status": "passed",
+            "title": "a lower-case name",
+            "duration": 3.451469999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a name with a hyphen",
+            "status": "passed",
+            "title": "a name with a hyphen",
+            "duration": 3.040858000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets the context in capitals",
+            "status": "passed",
+            "title": "the context in capitals",
+            "duration": 2.899022000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets single-quoted index",
+            "status": "passed",
+            "title": "single-quoted index",
+            "duration": 2.451412000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets double-quoted index",
+            "status": "passed",
+            "title": "double-quoted index",
+            "duration": 2.4548930000000837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets computed index",
+            "status": "passed",
+            "title": "computed index",
+            "duration": 2.3071069999999736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets no spaces",
+            "status": "passed",
+            "title": "no spaces",
+            "duration": 1.911254000000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets inside a function",
+            "status": "passed",
+            "title": "inside a function",
+            "duration": 2.8073499999999285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets after an operator",
+            "status": "passed",
+            "title": "after an operator",
+            "duration": 1.804858999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets the whole context, echoed",
+            "status": "passed",
+            "title": "the whole context, echoed",
+            "duration": 2.500850000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets sends one to an outside host that only starts like github.com",
+            "status": "passed",
+            "title": "sends one to an outside host that only starts like github.com",
+            "duration": 1.4625270000000228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets an indexed secret mapped to a lower-case env var",
+            "status": "passed",
+            "title": "an indexed secret mapped to a lower-case env var",
+            "duration": 2.125684999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets not text that only mentions secrets",
+            "status": "passed",
+            "title": "not text that only mentions secrets",
+            "duration": 5.643021999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a step env",
+            "status": "passed",
+            "title": "a step env",
+            "duration": 1.589270000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a step input",
+            "status": "passed",
+            "title": "a step input",
+            "duration": 5.196895999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context secrets.*",
+            "status": "passed",
+            "title": "secrets.*",
+            "duration": 1.1505579999999327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a job env",
+            "status": "passed",
+            "title": "a job env",
+            "duration": 1.5375950000000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context the workflow env",
+            "status": "passed",
+            "title": "the workflow env",
+            "duration": 1.536200000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a reusable workflow input",
+            "status": "passed",
+            "title": "a reusable workflow input",
+            "duration": 1.1685400000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a branch ref, with and without inherited secrets",
+            "status": "passed",
+            "title": "a branch ref, with and without inherited secrets",
+            "duration": 5.232790000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a version tag is high, and critical when secrets are inherited",
+            "status": "passed",
+            "title": "a version tag is high, and critical when secrets are inherited",
+            "duration": 1.8332169999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a pinned third-party workflow is reported as third-party only",
+            "status": "passed",
+            "title": "a pinned third-party workflow is reported as third-party only",
+            "duration": 1.0533159999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a local workflow is not unpinned",
+            "status": "passed",
+            "title": "a local workflow is not unpinned",
+            "duration": 0.9640509999999267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "container actions"
+            ],
+            "fullName": "container actions no tag or latest is critical, another tag is high",
+            "status": "passed",
+            "title": "no tag or latest is critical, another tag is high",
+            "duration": 3.8562440000000606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "container actions"
+            ],
+            "fullName": "container actions an image pinned by digest is not reported",
+            "status": "passed",
+            "title": "an image pinned by digest is not reported",
+            "duration": 1.0431029999999737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners not the first label",
+            "status": "passed",
+            "title": "not the first label",
+            "duration": 1.3932379999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners other capitals",
+            "status": "passed",
+            "title": "other capitals",
+            "duration": 0.9533180000000812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners object form, one label",
+            "status": "passed",
+            "title": "object form, one label",
+            "duration": 1.293329999999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners object form, a list",
+            "status": "passed",
+            "title": "object form, a list",
+            "duration": 1.2870040000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners not a hosted label or a group alone",
+            "status": "passed",
+            "title": "not a hosted label or a group alone",
+            "duration": 2.0288739999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear unclosed expressions",
+            "status": "passed",
+            "title": "unclosed expressions",
+            "duration": 89.18576199999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear unclosed indexes",
+            "status": "passed",
+            "title": "unclosed indexes",
+            "duration": 79.79663100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear many references",
+            "status": "passed",
+            "title": "many references",
+            "duration": 76.04703099999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear one long expression",
+            "status": "passed",
+            "title": "one long expression",
+            "duration": 73.27481999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo \"has_key=${{ secrets.KEY != '' }}\" >> \"$GITHUB_OUTPUT\"",
+            "status": "passed",
+            "title": "quiet: echo \"has_key=${{ secrets.KEY != '' }}\" >> \"$GITHUB_OUTPUT\"",
+            "duration": 1.0364989999999352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo \"mode=${{ secrets.KEY && 'full' || 'dry' }}\"",
+            "status": "passed",
+            "title": "quiet: echo \"mode=${{ secrets.KEY && 'full' || 'dry' }}\"",
+            "duration": 0.7539890000000469,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo ${{ secrets.KEY == '' }}",
+            "status": "passed",
+            "title": "quiet: echo ${{ secrets.KEY == '' }}",
+            "duration": 0.7137149999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo ${{ '' != secrets.KEY }}",
+            "status": "passed",
+            "title": "quiet: echo ${{ '' != secrets.KEY }}",
+            "duration": 0.463177000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo ${{ !secrets.KEY }}",
+            "status": "passed",
+            "title": "quiet: echo ${{ !secrets.KEY }}",
+            "duration": 0.5760920000000169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo ${{ secrets['KEY'] < 1 }}",
+            "status": "passed",
+            "title": "quiet: echo ${{ secrets['KEY'] < 1 }}",
+            "duration": 0.39680199999997967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: echo ${{ 1 >= secrets.KEY }}",
+            "status": "passed",
+            "title": "quiet: echo ${{ 1 >= secrets.KEY }}",
+            "duration": 0.4792449999999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed quiet: if [ \"${{ secrets.KEY == '' }}\" = true ]; then curl https://example.com; fi",
+            "status": "passed",
+            "title": "quiet: if [ \"${{ secrets.KEY == '' }}\" = true ]; then curl https://example.com; fi",
+            "duration": 0.3760780000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ secrets.KEY }}",
+            "status": "passed",
+            "title": "loud: echo ${{ secrets.KEY }}",
+            "duration": 0.8914740000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ secrets.KEY || 'd' }}",
+            "status": "passed",
+            "title": "loud: echo ${{ secrets.KEY || 'd' }}",
+            "duration": 0.6408200000000761,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ inputs.key || secrets.KEY }}",
+            "status": "passed",
+            "title": "loud: echo ${{ inputs.key || secrets.KEY }}",
+            "duration": 0.5648479999999836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ inputs.a == 'b' && secrets.KEY }}",
+            "status": "passed",
+            "title": "loud: echo ${{ inputs.a == 'b' && secrets.KEY }}",
+            "duration": 0.5643069999999852,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ secrets.OTHER && secrets.KEY }}",
+            "status": "passed",
+            "title": "loud: echo ${{ secrets.OTHER && secrets.KEY }}",
+            "duration": 0.6809779999999819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ secrets.KEY != '' && secrets.KEY || 'none' }}",
+            "status": "passed",
+            "title": "loud: echo ${{ secrets.KEY != '' && secrets.KEY || 'none' }}",
+            "duration": 0.5414600000000291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a secret that is only tested or compared is not echoed"
+            ],
+            "fullName": "a secret that is only tested or compared is not echoed loud: echo ${{ format('{0}', secrets.KEY) }}",
+            "status": "passed",
+            "title": "loud: echo ${{ format('{0}', secrets.KEY) }}",
+            "duration": 0.7213969999999108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "curl hosts that are not github.com"
+            ],
+            "fullName": "curl hosts that are not github.com github.com as userinfo or a prefix is reported",
+            "status": "passed",
+            "title": "github.com as userinfo or a prefix is reported",
+            "duration": 1.2783319999999776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "curl hosts that are not github.com"
+            ],
+            "fullName": "curl hosts that are not github.com github.com itself, with or without a port or path, is not",
+            "status": "passed",
+            "title": "github.com itself, with or without a port or path, is not",
+            "duration": 1.6014979999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long runner label",
+            "status": "passed",
+            "title": "a long runner label",
+            "duration": 477.96106599999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long runner list",
+            "status": "passed",
+            "title": "a long runner list",
+            "duration": 590.9030120000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a list of labels of the matching length",
+            "status": "passed",
+            "title": "a list of labels of the matching length",
+            "duration": 226.99417700000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long list in the labels form",
+            "status": "passed",
+            "title": "a long list in the labels form",
+            "duration": 508.9596190000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long job uses",
+            "status": "passed",
+            "title": "a long job uses",
+            "duration": 419.0371190000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long docker uses",
+            "status": "passed",
+            "title": "a long docker uses",
+            "duration": 147.4425940000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long job env string",
+            "status": "passed",
+            "title": "a long job env string",
+            "duration": 393.9205900000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "one long value on every job or step through an alias"
+            ],
+            "fullName": "one long value on every job or step through an alias a long step run, env and input",
+            "status": "passed",
+            "title": "a long step run, env and input",
+            "duration": 407.3931389999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988280017,
+        "endTime": 1797988283617.393,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a nested-alias name is not expanded",
+            "status": "passed",
+            "title": "a nested-alias name is not expanded",
+            "duration": 10.438568000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a nested-alias id is not expanded",
+            "status": "passed",
+            "title": "a nested-alias id is not expanded",
+            "duration": 2.3992729999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a non-string uses is reported without being echoed",
+            "status": "passed",
+            "title": "a non-string uses is reported without being echoed",
+            "duration": 2.5229929999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "only strings reach the output"
+            ],
+            "fullName": "only strings reach the output a list used as a mapping key is refused instead of joined",
+            "status": "passed",
+            "title": "a list used as a mapping key is refused instead of joined",
+            "duration": 52.10416700000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide a later @main step",
+            "status": "passed",
+            "title": "500 low findings do not hide a later @main step",
+            "duration": 25.518686000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: pull_request_target\"",
+            "status": "passed",
+            "title": "500 low findings do not hide the trigger in \"on: pull_request_target\"",
+            "duration": 16.74307399999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: [push, pull_request_target]\"",
+            "status": "passed",
+            "title": "500 low findings do not hide the trigger in \"on: [push, pull_request_target]\"",
+            "duration": 18.440412999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept 500 low findings do not hide the trigger in \"on: { pull_request_target: null }\"",
+            "status": "passed",
+            "title": "500 low findings do not hide the trigger in \"on: { pull_request_target: null }\"",
+            "duration": 15.826669000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "findings that do not fit are still counted, most severe kept"
+            ],
+            "fullName": "findings that do not fit are still counted, most severe kept more critical findings than the cap: all counted, 500 returned",
+            "status": "passed",
+            "title": "more critical findings than the cap: all counted, 500 returned",
+            "duration": 24.62186300000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk past the step cap the level is unknown, and incomplete is set",
+            "status": "passed",
+            "title": "past the step cap the level is unknown, and incomplete is set",
+            "duration": 55.952894000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk a critical finding already seen stays critical",
+            "status": "passed",
+            "title": "a critical finding already seen stays critical",
+            "duration": 45.20861500000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "unexamined steps never read as a lower risk"
+            ],
+            "fullName": "unexamined steps never read as a lower risk later jobs still have their permissions checked after the step cap",
+            "status": "passed",
+            "title": "later jobs still have their permissions checked after the step cap",
+            "duration": 43.13767900000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised a 30 KB job name does not repeat in every location",
+            "status": "passed",
+            "title": "a 30 KB job name does not repeat in every location",
+            "duration": 11.239732000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long uses stays small",
+            "status": "passed",
+            "title": "an aliased long uses stays small",
+            "duration": 21.203198999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long unrecognised uses stays small",
+            "status": "passed",
+            "title": "an aliased long unrecognised uses stays small",
+            "duration": 14.002296000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long step name stays small",
+            "status": "passed",
+            "title": "an aliased long step name stays small",
+            "duration": 20.640259000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long non-ASCII step name stays small",
+            "status": "passed",
+            "title": "an aliased long non-ASCII step name stays small",
+            "duration": 35.222767999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long env key stays small",
+            "status": "passed",
+            "title": "an aliased long env key stays small",
+            "duration": 14.900263000000109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised an aliased long echoed ref stays small",
+            "status": "passed",
+            "title": "an aliased long echoed ref stays small",
+            "duration": 29.77881000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised long write scope names are clipped",
+            "status": "passed",
+            "title": "long write scope names are clipped",
+            "duration": 1.6550790000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed strings are clipped and repeated work is memoised"
+            ],
+            "fullName": "echoed strings are clipped and repeated work is memoised 2,000 secret refs aliased over 2,000 steps are analysed once",
+            "status": "passed",
+            "title": "2,000 secret refs aliased over 2,000 steps are analysed once",
+            "duration": 92.33884699999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "aliases are de-duplicated per role, not across roles"
+            ],
+            "fullName": "aliases are de-duplicated per role, not across roles a map seen first as env is still checked as permissions",
+            "status": "passed",
+            "title": "a map seen first as env is still checked as permissions",
+            "duration": 1.9694660000000113,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988281302,
+        "endTime": 1797988281862.9695,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.hostile.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a single-quoted scalar",
+            "status": "passed",
+            "title": "spaces in a single-quoted scalar",
+            "duration": 1.3238619999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a double-quoted scalar",
+            "status": "passed",
+            "title": "spaces in a double-quoted scalar",
+            "duration": 0.30284999999980755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing spaces in a plain scalar",
+            "status": "passed",
+            "title": "spaces in a plain scalar",
+            "duration": 0.2322269999999662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing tabs in a single-quoted scalar",
+            "status": "passed",
+            "title": "tabs in a single-quoted scalar",
+            "duration": 0.20970299999999042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing tabs and spaces mixed",
+            "status": "passed",
+            "title": "tabs and spaces mixed",
+            "duration": 0.23483500000020285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing lone CRs around the run",
+            "status": "passed",
+            "title": "lone CRs around the run",
+            "duration": 0.20748600000001716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing one more than the bound",
+            "status": "passed",
+            "title": "one more than the bound",
+            "duration": 0.19704400000000533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing 101 tabs",
+            "status": "passed",
+            "title": "101 tabs",
+            "duration": 0.16156999999998334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "long whitespace runs are refused before parsing"
+            ],
+            "fullName": "long whitespace runs are refused before parsing a run of exactly the bound is audited",
+            "status": "passed",
+            "title": "a run of exactly the bound is audited",
+            "duration": 1.8225509999999758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a run at the bound, then a long single-quoted line",
+            "status": "passed",
+            "title": "a run at the bound, then a long single-quoted line",
+            "duration": 52.22697700000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a run at the bound, then a long plain line",
+            "status": "passed",
+            "title": "a run at the bound, then a long plain line",
+            "duration": 52.679075999999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly runs at the bound all along one line",
+            "status": "passed",
+            "title": "runs at the bound all along one line",
+            "duration": 56.02184699999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly many scalars each with a run at the bound",
+            "status": "passed",
+            "title": "many scalars each with a run at the bound",
+            "duration": 27.248544000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in single quotes",
+            "status": "passed",
+            "title": "short lines of spaces in single quotes",
+            "duration": 7.511655000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in double quotes",
+            "status": "passed",
+            "title": "short lines of spaces in double quotes",
+            "duration": 4.2638140000001385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly newline and space pairs in quotes",
+            "status": "passed",
+            "title": "newline and space pairs in quotes",
+            "duration": 6.342352000000119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly tabs and newlines mixed in quotes",
+            "status": "passed",
+            "title": "tabs and newlines mixed in quotes",
+            "duration": 2.8870660000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly escaped newlines in double quotes",
+            "status": "passed",
+            "title": "escaped newlines in double quotes",
+            "duration": 4.954304000000093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly short lines of spaces in a plain scalar",
+            "status": "passed",
+            "title": "short lines of spaces in a plain scalar",
+            "duration": 5.4798970000001646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly whitespace lines in a literal block",
+            "status": "passed",
+            "title": "whitespace lines in a literal block",
+            "duration": 13.987618999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly whitespace lines in a folded block",
+            "status": "passed",
+            "title": "whitespace lines in a folded block",
+            "duration": 5.754509000000098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly trailing blank lines in a kept block",
+            "status": "passed",
+            "title": "trailing blank lines in a kept block",
+            "duration": 25.145549999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly tab lines after a block",
+            "status": "passed",
+            "title": "tab lines after a block",
+            "duration": 6.679928000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly comment lines",
+            "status": "passed",
+            "title": "comment lines",
+            "duration": 150.02159899999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly flow sequence of commas",
+            "status": "passed",
+            "title": "flow sequence of commas",
+            "duration": 88.37747200000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly unbalanced closing brackets",
+            "status": "passed",
+            "title": "unbalanced closing brackets",
+            "duration": 1.333080000000109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly unterminated quotes on every line",
+            "status": "passed",
+            "title": "unterminated quotes on every line",
+            "duration": 180.48587999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly an error on every line of a flow mapping",
+            "status": "passed",
+            "title": "an error on every line of a flow mapping",
+            "duration": 152.38572999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly an error on every line of a flow sequence",
+            "status": "passed",
+            "title": "an error on every line of a flow sequence",
+            "duration": 150.82885600000031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the worst inputs that do reach the parser finish quickly"
+            ],
+            "fullName": "the worst inputs that do reach the parser finish quickly a directive on every line",
+            "status": "passed",
+            "title": "a directive on every line",
+            "duration": 146.39475200000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment before the trigger",
+            "status": "passed",
+            "title": "a comment before the trigger",
+            "duration": 2.6949670000003607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break CR only",
+            "status": "passed",
+            "title": "CR only",
+            "duration": 0.6990630000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break CRLF",
+            "status": "passed",
+            "title": "CRLF",
+            "duration": 0.677599999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment line of its own",
+            "status": "passed",
+            "title": "a comment line of its own",
+            "duration": 1.0253120000002127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lone CR is a line break"
+            ],
+            "fullName": "a lone CR is a line break a comment before write-all permissions",
+            "status": "passed",
+            "title": "a comment before write-all permissions",
+            "duration": 0.8739359999999579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+0085 cannot hide a trigger behind a comment",
+            "status": "passed",
+            "title": "U+0085 cannot hide a trigger behind a comment",
+            "duration": 0.37746900000001915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+2028 cannot hide a trigger behind a comment",
+            "status": "passed",
+            "title": "U+2028 cannot hide a trigger behind a comment",
+            "duration": 0.265777000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Unicode line breaks, which GitHub reads and `yaml` does not, are refused"
+            ],
+            "fullName": "Unicode line breaks, which GitHub reads and `yaml` does not, are refused U+2029 cannot hide a trigger behind a comment",
+            "status": "passed",
+            "title": "U+2029 cannot hide a trigger behind a comment",
+            "duration": 0.09737600000016755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+0000",
+            "status": "passed",
+            "title": "refuses U+0000",
+            "duration": 0.21511800000007497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+0001",
+            "status": "passed",
+            "title": "refuses U+0001",
+            "duration": 0.09193499999992127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+000b",
+            "status": "passed",
+            "title": "refuses U+000b",
+            "duration": 0.059354999999868596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+000c",
+            "status": "passed",
+            "title": "refuses U+000c",
+            "duration": 0.051609000000098604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+001b",
+            "status": "passed",
+            "title": "refuses U+001b",
+            "duration": 0.05287099999986822,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth refuses U+001f",
+            "status": "passed",
+            "title": "refuses U+001f",
+            "duration": 0.0489730000003874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth tab, CR and LF are allowed",
+            "status": "passed",
+            "title": "tab, CR and LF are allowed",
+            "duration": 0.7335349999998471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in flow sequences is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in flow sequences is reported as the depth limit",
+            "duration": 174.59998499999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in flow mappings is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in flow mappings is reported as the depth limit",
+            "duration": 109.02433299999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "control characters and depth"
+            ],
+            "fullName": "control characters and depth a stack overflow in compact sequences is reported as the depth limit",
+            "status": "passed",
+            "title": "a stack overflow in compact sequences is reported as the depth limit",
+            "duration": 89.40595300000041,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched empty input",
+            "status": "passed",
+            "title": "empty input",
+            "duration": 2.1875300000001516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched too large",
+            "status": "passed",
+            "title": "too large",
+            "duration": 0.6309529999998631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched control character",
+            "status": "passed",
+            "title": "control character",
+            "duration": 0.29721299999982875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched whitespace run",
+            "status": "passed",
+            "title": "whitespace run",
+            "duration": 0.2644319999999425,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched Unicode line break",
+            "status": "passed",
+            "title": "Unicode line break",
+            "duration": 0.18850700000029974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched error token",
+            "status": "passed",
+            "title": "error token",
+            "duration": 0.5580280000003768,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched second document",
+            "status": "passed",
+            "title": "second document",
+            "duration": 0.6422819999997955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched parse error",
+            "status": "passed",
+            "title": "parse error",
+            "duration": 0.581311999999798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched not a mapping",
+            "status": "passed",
+            "title": "not a mapping",
+            "duration": 0.4639440000000832,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched duplicate key",
+            "status": "passed",
+            "title": "duplicate key",
+            "duration": 1.2330090000000382,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched depth",
+            "status": "passed",
+            "title": "depth",
+            "duration": 6.208100000000286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched aliases",
+            "status": "passed",
+            "title": "aliases",
+            "duration": 61.756601000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched merge budget",
+            "status": "passed",
+            "title": "merge budget",
+            "duration": 45.992053999999825,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key named timeout",
+            "status": "passed",
+            "title": "key named timeout",
+            "duration": 0.9175829999999223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key named like a secret",
+            "status": "passed",
+            "title": "key named like a secret",
+            "duration": 0.5679079999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched key naming an upstream error",
+            "status": "passed",
+            "title": "key naming an upstream error",
+            "duration": 0.6892520000001241,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched tag naming an internal error",
+            "status": "passed",
+            "title": "tag naming an internal error",
+            "duration": 1.2984920000003513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "every refusal is the caller's: unbilled, not counted, breaker untouched"
+            ],
+            "fullName": "every refusal is the caller's: unbilled, not counted, breaker untouched alias named timeout",
+            "status": "passed",
+            "title": "alias named timeout",
+            "duration": 0.8206279999999424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988280501,
+        "endTime": 1797988282158.8206,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.input-limits.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "workflow-security-audit refuses merge-key bombs"
+            ],
+            "fullName": "workflow-security-audit refuses merge-key bombs rejects a chain that exceeds the merge-key budget",
+            "status": "passed",
+            "title": "rejects a chain that exceeds the merge-key budget",
+            "duration": 46.78044999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "workflow-security-audit refuses merge-key bombs"
+            ],
+            "fullName": "workflow-security-audit refuses merge-key bombs names the budget in the refusal, so the cause is diagnosable",
+            "status": "passed",
+            "title": "names the budget in the refusal, so the cause is diagnosable",
+            "duration": 29.046191999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "workflow-security-audit refuses merge-key bombs"
+            ],
+            "fullName": "workflow-security-audit refuses merge-key bombs POSITIVE CONTROL: the same generator under budget parses AND merges",
+            "status": "passed",
+            "title": "POSITIVE CONTROL: the same generator under budget parses AND merges",
+            "duration": 23.65919100000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the fix does not break legitimate workflows"
+            ],
+            "fullName": "the fix does not break legitimate workflows sees the runner that was inherited through the merge key",
+            "status": "passed",
+            "title": "sees the runner that was inherited through the merge key",
+            "duration": 3.474973000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the fix does not break legitimate workflows"
+            ],
+            "fullName": "the fix does not break legitimate workflows sees the permissions that were inherited through the merge key",
+            "status": "passed",
+            "title": "sees the permissions that were inherited through the merge key",
+            "duration": 1.1134609999999725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new limits, and what they cost"
+            ],
+            "fullName": "the new limits, and what they cost refuses YAML nested past maxDepth",
+            "status": "passed",
+            "title": "refuses YAML nested past maxDepth",
+            "duration": 4.4060309999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new limits, and what they cost"
+            ],
+            "fullName": "the new limits, and what they cost accepts nesting at a depth real workflows actually reach",
+            "status": "passed",
+            "title": "accepts nesting at a depth real workflows actually reach",
+            "duration": 1.013294999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the other production import site: manifest loading at boot"
+            ],
+            "fullName": "the other production import site: manifest loading at boot parses every real manifest, with a slug matching its filename",
+            "status": "passed",
+            "title": "parses every real manifest, with a slug matching its filename",
+            "duration": 155.983209,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "js-yaml is declared where production code can rely on it"
+            ],
+            "fullName": "js-yaml is declared where production code can rely on it is a dependency, not a devDependency",
+            "status": "passed",
+            "title": "is a dependency, not a devDependency",
+            "duration": 0.6209649999999556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "js-yaml is declared where production code can rely on it"
+            ],
+            "fullName": "js-yaml is declared where production code can rely on it resolves to a version at or above the one that added the merge-key budget",
+            "status": "passed",
+            "title": "resolves to a version at or above the one that added the merge-key budget",
+            "duration": 0.6750249999998914,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988282487,
+        "endTime": 1797988282755.675,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.merge-bomb.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "no global prototype is patched"
+            ],
+            "fullName": "no global prototype is patched Array.prototype.toString is not assigned during or after a call",
+            "status": "passed",
+            "title": "Array.prototype.toString is not assigned during or after a call",
+            "duration": 20.62109099999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no global prototype is patched"
+            ],
+            "fullName": "no global prototype is patched TypedArray.prototype.toString is not assigned during or after a call",
+            "status": "passed",
+            "title": "TypedArray.prototype.toString is not assigned during or after a call",
+            "duration": 4.0021789999999555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow 'on' is a string key",
+            "status": "passed",
+            "title": "'on' is a string key",
+            "duration": 3.02350100000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow 'on' is a string key even under %YAML 1.1",
+            "status": "passed",
+            "title": "'on' is a string key even under %YAML 1.1",
+            "duration": 1.7651799999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow yes stays a string; true and 7 do not become names",
+            "status": "passed",
+            "title": "yes stays a string; true and 7 do not become names",
+            "duration": 2.5715670000000728,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "YAML 1.2, as GitHub reads a workflow"
+            ],
+            "fullName": "YAML 1.2, as GitHub reads a workflow << merges a list of mappings; a written key wins over a merged one",
+            "status": "passed",
+            "title": "<< merges a list of mappings; a written key wins over a merged one",
+            "duration": 2.4484529999999722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses repeated keys, including 1 and \"1\"",
+            "status": "passed",
+            "title": "repeated keys, including 1 and \"1\"",
+            "duration": 3.826157999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses a mapping as a key, written or aliased",
+            "status": "passed",
+            "title": "a mapping as a key, written or aliased",
+            "duration": 3.9576150000000325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses tags that would build other object types, a second document, a missing anchor",
+            "status": "passed",
+            "title": "tags that would build other object types, a second document, a missing anchor",
+            "duration": 5.794385000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses a merge of a mapping into itself",
+            "status": "passed",
+            "title": "a merge of a mapping into itself",
+            "duration": 4.001621999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses 21,000 aliases: converting them took 4.8 s",
+            "status": "passed",
+            "title": "21,000 aliases: converting them took 4.8 s",
+            "duration": 432.83953999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses merge expansion that doubles at each level",
+            "status": "passed",
+            "title": "merge expansion that doubles at each level",
+            "duration": 9.349246000000107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses one large value merged many times",
+            "status": "passed",
+            "title": "one large value merged many times",
+            "duration": 137.12777400000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what the tree check refuses"
+            ],
+            "fullName": "what the tree check refuses thousands of levels of nesting",
+            "status": "passed",
+            "title": "thousands of levels of nesting",
+            "duration": 411.10549000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988279982,
+        "endTime": 1797988281026.1055,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.yaml-parser.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup",
+            "duration": 1.535743999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect",
+            "status": "passed",
+            "title": "company-id-detect",
+            "duration": 0.22341999999997597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify",
+            "status": "passed",
+            "title": "dangerous-goods-classify",
+            "duration": 0.16948899999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain",
+            "status": "passed",
+            "title": "incoterms-explain",
+            "duration": 0.10857199999998102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup",
+            "status": "passed",
+            "title": "iso-country-lookup",
+            "duration": 0.15386100000000624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse",
+            "status": "passed",
+            "title": "name-parse",
+            "duration": 0.12842800000001375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract",
+            "status": "passed",
+            "title": "skill-extract",
+            "duration": 0.11218000000002348,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup declares every key production returned",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup declares every key production returned",
+            "duration": 0.8443409999999858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect declares every key production returned",
+            "status": "passed",
+            "title": "company-id-detect declares every key production returned",
+            "duration": 3.244456999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify declares every key production returned",
+            "status": "passed",
+            "title": "dangerous-goods-classify declares every key production returned",
+            "duration": 0.3378620000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain declares every key production returned",
+            "status": "passed",
+            "title": "incoterms-explain declares every key production returned",
+            "duration": 0.24705800000000977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup declares every key production returned",
+            "status": "passed",
+            "title": "iso-country-lookup declares every key production returned",
+            "duration": 0.10481999999998948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse declares every key production returned",
+            "status": "passed",
+            "title": "name-parse declares every key production returned",
+            "duration": 0.18396200000000817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract declares every key production returned",
+            "status": "passed",
+            "title": "skill-extract declares every key production returned",
+            "duration": 0.18579699999997956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.7598420000000203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates company-id-detect annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "company-id-detect annotates reliability for exactly its declared fields",
+            "duration": 0.16991600000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "dangerous-goods-classify annotates reliability for exactly its declared fields",
+            "duration": 0.14523499999998535,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates incoterms-explain annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "incoterms-explain annotates reliability for exactly its declared fields",
+            "duration": 0.06129100000001131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates iso-country-lookup annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "iso-country-lookup annotates reliability for exactly its declared fields",
+            "duration": 0.04576099999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates name-parse annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "name-parse annotates reliability for exactly its declared fields",
+            "duration": 0.050053000000019665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "capability output contracts — production shapes pass both gates"
+            ],
+            "fullName": "capability output contracts — production shapes pass both gates skill-extract annotates reliability for exactly its declared fields",
+            "status": "passed",
+            "title": "skill-extract annotates reliability for exactly its declared fields",
+            "duration": 0.0518690000000106,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor iso-country-lookup: an empty envelope still fails the sentinel",
+            "status": "passed",
+            "title": "iso-country-lookup: an empty envelope still fails the sentinel",
+            "duration": 0.21837099999999054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor dangerous-goods-classify: losing `matches` entirely still fails",
+            "status": "passed",
+            "title": "dangerous-goods-classify: losing `matches` entirely still fails",
+            "duration": 0.29018899999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor incoterms-explain: a hollowed-out response still fails on null ratio",
+            "status": "passed",
+            "title": "incoterms-explain: a hollowed-out response still fails on null ratio",
+            "duration": 0.2157630000000097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: losing the actual name parts still fails",
+            "status": "passed",
+            "title": "name-parse: losing the actual name parts still fails",
+            "duration": 0.09925699999999438,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor name-parse: an ordinary name with no prefix or nickname PASSES",
+            "status": "passed",
+            "title": "name-parse: an ordinary name with no prefix or nickname PASSES",
+            "duration": 0.07343699999998421,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor skill-extract: extracting nothing from a real résumé still fails",
+            "status": "passed",
+            "title": "skill-extract: extracting nothing from a real résumé still fails",
+            "duration": 0.06471999999999412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor beneficial-ownership-lookup: dropping the identity fields still fails",
+            "status": "passed",
+            "title": "beneficial-ownership-lookup: dropping the identity fields still fails",
+            "duration": 0.072070999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: dropping the echo or the verdict still fails",
+            "status": "passed",
+            "title": "company-id-detect: dropping the echo or the verdict still fails",
+            "duration": 0.09079700000000912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the corrections still catch a broken executor"
+            ],
+            "fullName": "the corrections still catch a broken executor company-id-detect: the not-detected branch is legitimate and passes",
+            "status": "passed",
+            "title": "company-id-detect: the not-detected branch is legitimate and passes",
+            "duration": 0.0822989999999777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/beneficial-ownership-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/beneficial-ownership-lookup.yaml matches",
+            "duration": 4.9594450000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/company-id-detect.yaml matches",
+            "status": "passed",
+            "title": "manifests/company-id-detect.yaml matches",
+            "duration": 0.818366999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/dangerous-goods-classify.yaml matches",
+            "status": "passed",
+            "title": "manifests/dangerous-goods-classify.yaml matches",
+            "duration": 0.7302609999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/incoterms-explain.yaml matches",
+            "status": "passed",
+            "title": "manifests/incoterms-explain.yaml matches",
+            "duration": 0.7796069999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/iso-country-lookup.yaml matches",
+            "status": "passed",
+            "title": "manifests/iso-country-lookup.yaml matches",
+            "duration": 0.4830729999999903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/name-parse.yaml matches",
+            "status": "passed",
+            "title": "manifests/name-parse.yaml matches",
+            "duration": 0.7574450000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module manifests/skill-extract.yaml matches",
+            "status": "passed",
+            "title": "manifests/skill-extract.yaml matches",
+            "duration": 1.1559469999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifests agree with the contract module"
+            ],
+            "fullName": "manifests agree with the contract module no manifest still carries a placeholder known-answer input",
+            "status": "passed",
+            "title": "no manifest still carries a placeholder known-answer input",
+            "duration": 7.76124200000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988282834,
+        "endTime": 1797988282862.7612,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/lib/capability-output-contracts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) reads the catalogue",
+            "status": "passed",
+            "title": "reads the catalogue",
+            "duration": 1.8523999999999887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) every active manifest declares a valid data_access block",
+            "status": "passed",
+            "title": "every active manifest declares a valid data_access block",
+            "duration": 2.384053999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) every block present on a deactivated manifest is still valid",
+            "status": "passed",
+            "title": "every block present on a deactivated manifest is still valid",
+            "duration": 0.7282940000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) names the vendor on every capability whose terms are recorded in vendor-terms.ts",
+            "status": "passed",
+            "title": "names the vendor on every capability whose terms are recorded in vendor-terms.ts",
+            "duration": 0.9551610000000323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) claims recorded checks for vendor data only where vendor-terms.ts records resale as permitted for that tool",
+            "status": "passed",
+            "title": "claims recorded checks for vendor data only where vendor-terms.ts records resale as permitted for that tool",
+            "duration": 1.3270019999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) claims recorded checks for a customer-directed fetch only on the checked fetch path",
+            "status": "passed",
+            "title": "claims recorded checks for a customer-directed fetch only on the checked fetch path",
+            "duration": 1.1795379999999795,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988283368,
+        "endTime": 1797988283376.1794,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/lib/data-access-manifests.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) loads at least 275 manifests (catalog size guard)",
+            "status": "passed",
+            "title": "loads at least 275 manifests (catalog size guard)",
+            "duration": 2.14391999999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest passes validateManifest() in strict (non-discover) mode",
+            "status": "passed",
+            "title": "every manifest passes validateManifest() in strict (non-discover) mode",
+            "duration": 4.6956219999999576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest completeness gate (Phase 4b.1)"
+            ],
+            "fullName": "manifest completeness gate (Phase 4b.1) every manifest slug matches its filename",
+            "status": "passed",
+            "title": "every manifest slug matches its filename",
+            "duration": 0.7839950000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988284171,
+        "endTime": 1797988284178.784,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/lib/manifest-completeness.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "public manifest descriptions"
+            ],
+            "fullName": "public manifest descriptions keeps all catalogue summaries within the public length guidance and free of internal/vendor/model copy",
+            "status": "passed",
+            "title": "keeps all catalogue summaries within the public length guidance and free of internal/vendor/model copy",
+            "duration": 20.64802000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "public manifest descriptions"
+            ],
+            "fullName": "public manifest descriptions explicitly marks deactivated implementations unavailable",
+            "status": "passed",
+            "title": "explicitly marks deactivated implementations unavailable",
+            "duration": 2.2879859999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797988283074,
+        "endTime": 1797988283097.288,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/lib/public-descriptions.test.ts"
+      }
+    ]
+  }
+}

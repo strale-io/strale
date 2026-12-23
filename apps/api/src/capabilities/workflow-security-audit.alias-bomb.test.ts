@@ -179,8 +179,10 @@ describe("ordinary workflows give the same findings as before the fix", () => {
   for (const name of ["representative", "minimal"]) {
     it(`${name}.yaml`, async () => {
       // expected-findings.json was captured from the executor BEFORE this
-      // change. Pinned rules it covers: mutable tags and branches, untrusted
-      // publishers, an unrecognised ref, docker and local refs skipped,
+      // change; the one finding for the tagged docker image was added with the
+      // detection-gap fixes (workflow-security-audit.detection.test.ts).
+      // Pinned rules it covers: mutable tags and branches, untrusted
+      // publishers, an unrecognised ref, a local ref skipped,
       // write-all, more than three write scopes, a self-hosted runner merged
       // in through `<<`, echoed secrets (including ECHO in capitals and a ref
       // echoed twice, which yields two findings), a secret echoed only on an
