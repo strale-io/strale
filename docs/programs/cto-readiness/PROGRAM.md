@@ -155,8 +155,10 @@ done.
    to break the work, not to praise it. Findings are fixed or explicitly
    carried. Claude is never invoked as the independent reviewer of
    Codex-authored work; that is the founder's 2026-09-01 review-routing rule
-   recorded in `AGENTS.md` and `CLAUDE.md`, and it stands until a recorded
-   supersession says otherwise. Where an older handoff says "do not invoke
+   archived in
+   `archive/sessions/2026-12-21-entrypoints-before-contract-cut/CLAUDE.md`. The
+   2026-09-07 founder policy since allows a same-provider review in a separate
+   context (`REVIEW.md`). Where an older handoff says "do not invoke
    Claude for review" without qualification, it means this independent
    review; same-tool self-verification of Claude-authored work is permitted.
 6. **Independent review.** A fresh, separate, read-only reviewer that did not
@@ -204,4 +206,4 @@ depends on it.
 No M4 cutover, Notion retirement, or dual-write before T7. No production write,
 vendor switch, routing change, or credential mutation. No secrets in Git or
 evidence. No editing existing Notion Journal or Decision content. Shared-checkout
-and no-stash rules from `CLAUDE.md` apply to every batch.
+and no-stash rules in `AGENTS.md` apply to every batch.

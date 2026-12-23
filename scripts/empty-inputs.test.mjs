@@ -69,7 +69,7 @@ for (const [script, dir, keep] of [
   ["scripts/check-program-tracks.mjs", "docs/programs", (n) => !readdirSync(join(fixture, "docs/programs"), { withFileTypes: true }).find((e) => e.name === n)?.isDirectory()],
   ["scripts/check-research.mjs", "docs/research", (n) => n === "README.md" || n.endsWith(".json")],
   ["scripts/check-receipts.mjs", "archive/receipts", (n) => n === "receipt.schema.json" || !n.endsWith(".json")],
-  ["scripts/check-protocol-extraction.mjs", "docs/governance/protocols", () => false],
+  ["scripts/check-agent-instructions.mjs", "docs/governance/protocols", () => false],
   ["scripts/check-docs-index.mjs", "docs", (n) => !readdirSync(join(fixture, "docs"), { withFileTypes: true }).find((e) => e.name === n)?.isDirectory()],
   [`${api}check-framework-packages.mjs`, "packages", () => false],
   [`${api}validate-coverage-matrix.mjs`, "apps/api/coverage-matrix", (n) => !n.endsWith(".yaml")],
@@ -104,7 +104,6 @@ test("shared helper rejects each empty collection shape", () => {
 
 for (const [script, file, key] of [
   ["scripts/check-scheduled-reachability.mjs", "config/scheduled-mechanisms.yaml", "mechanisms"],
-  ["scripts/check-protocol-coverage.mjs", "docs/project/protocol-coverage.yaml", "protocols"],
 ]) test(`${script}: empty record collection fails`, () => runCase(script, [file], () => {
   const data = parseYaml(readFileSync(join(fixture, file), "utf8"));
   data[key] = []; write(file, stringifyYaml(data));
