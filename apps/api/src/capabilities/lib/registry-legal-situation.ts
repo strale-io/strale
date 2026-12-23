@@ -191,7 +191,7 @@ const endText = (end: any): string =>
  */
 const PL_APPROVED = /\bzatwierdz(?:eni(?:e|u|em)|ajac\w*|ono|il\w*)\s+uklad(?:u|em)?\b|\buklad\s+(?:zostal\s+)?(?:prawomocnie\s+)?zatwierdzony\b/;
 const PL_COMPLETED = /\bukonczeni\w+\s+postepowani|\bpostepowani[\s\S]*\bukonczone\b/;
-const PL_DOUBT = /\bnie\b|\bnie(?:zatwierdz|ukoncz)|\bbrak|\bbez\b|oddal|niewazn|rozwiaz|zmian|umorz|umarza|uchyl|odmow|odmaw|wygas|odrzuc|cofn|wnios/;
+const PL_DOUBT = /\bnie|\bbrak|\bbez|oddal|niewazn|rozwiaz|zmian|umorz|umarza|uchyl|odmow|odmaw|wygas|odrzuc|cofn|wnios|wstrzym|zaskarz|zazal/;
 const PL_DISCONTINUED = /umorz|umarza/;
 const says = (phrase: RegExp, end: any): boolean => phrase.test(endText(end)) && !PL_DOUBT.test(endText(end));
 const isApproved = (end: any): boolean => says(PL_APPROVED, end);
