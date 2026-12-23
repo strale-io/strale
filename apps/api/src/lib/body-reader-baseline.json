@@ -96,7 +96,6 @@
     "capabilities/us-product-recall-search.ts": 1,
     "capabilities/us-sec-filings-extended.ts": 2,
     "capabilities/wallet-risk-score.ts": 1,
-    "capabilities/weather-lookup.ts": 2,
     "lib/alert-bus.ts": 1,
     "lib/brreg-fetch.ts": 3,
     "lib/daily-digest/fetch-beacon.ts": 2,
