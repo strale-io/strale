@@ -15,6 +15,7 @@ from .tools import (
     StraleSearchTool,
     StraleTool,
     build_args_schema,
+    with_idempotency_key,
 )
 
 _CACHE_TTL = 300  # 5 minutes
@@ -35,7 +36,7 @@ class StraleToolkit(BaseToolkit):
     a key, search and the free tools work.
     """
 
-    api_key: Optional[str] = None
+    api_key: Optional[str] = Field(default=None, repr=False)
     base_url: str = DEFAULT_BASE_URL
     max_price_cents: int = Field(default=DEFAULT_MAX_PRICE_CENTS, ge=1, le=MAX_PRICE_CAP_CENTS)
     """Highest price in EUR cents strale_execute may be charged per call. Default 200 (€2.00)."""
@@ -89,6 +90,9 @@ class StraleToolkit(BaseToolkit):
             schema, is_generic = build_args_schema(
                 cap["slug"], cap.get("input_schema")
             )
+            # A free tool is never charged, so there is nothing to collect with a key.
+            is_free = cap.get("is_free_tier") is True or cap["price_cents"] == 0
+            schema, takes_key = (schema, False) if is_free else with_idempotency_key(schema)
             price_eur = cap["price_cents"] / 100
             tool = StraleTool(
                 name=cap["slug"],
@@ -97,6 +101,8 @@ class StraleToolkit(BaseToolkit):
                 capability_slug=cap["slug"],
                 price_cents=cap["price_cents"],
                 uses_generic_schema=is_generic,
+                is_free=is_free,
+                takes_idempotency_key=takes_key,
                 client=client,
             )
             tools.append(tool)

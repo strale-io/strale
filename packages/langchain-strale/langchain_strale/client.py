@@ -8,6 +8,9 @@ from typing import Any
 
 import requests
 
+from ._charge_call import Answer, post_charged
+from ._charge_safety import clean_api_key, without_api_key
+
 DEFAULT_BASE_URL = "https://api.strale.io"
 DEFAULT_MAX_PRICE_CENTS = 200
 # Server-side ceiling for max_price_cents on /v1/do.
@@ -35,7 +38,8 @@ class StraleClient:
         base_url: str = DEFAULT_BASE_URL,
         timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
-        self.api_key = api_key if api_key is not None else (os.environ.get("STRALE_API_KEY") or None)
+        given = api_key if api_key is not None else os.environ.get("STRALE_API_KEY")
+        self.api_key = clean_api_key(given) or None
         self.base_url = base_url.rstrip("/")
         self.timeout = timeout
         # Attribution: every request this package makes carries X-Strale-Client
@@ -74,7 +78,7 @@ class StraleClient:
         try:
             parsed = resp.json() if resp.content else {}
         except ValueError:
-            parsed = {"error_code": "non_json_response", "message": resp.text[:300]}
+            parsed = {"error_code": "non_json_response", "message": without_api_key(resp.text, self.api_key or "")[:300]}
         body = parsed if isinstance(parsed, dict) else {"value": parsed}
         return resp.status_code, body
 
@@ -84,14 +88,41 @@ class StraleClient:
         resp.raise_for_status()
         return resp.json()["capabilities"]
 
+    def post_charged(
+        self,
+        path: str,
+        payload: dict[str, Any],
+        *,
+        idempotency_key: str | None = None,
+        free: bool = False,
+        again: str = "Call again",
+    ) -> Answer:
+        """POST a call that can cost money. See :func:`._charge_call.post_charged`."""
+        return post_charged(
+            self._session,
+            f"{self.base_url}{path}",
+            payload,
+            api_key=self.api_key,
+            timeout=self.timeout,
+            idempotency_key=idempotency_key,
+            free=free,
+            again=again,
+        )
+
     def execute(
         self,
         capability_slug: str,
         task: str | None = None,
         inputs: dict[str, Any] | None = None,
         max_price_cents: int | None = None,
+        idempotency_key: str | None = None,
     ) -> dict[str, Any]:
-        """Execute a capability via POST /v1/do."""
+        """Execute a capability via POST /v1/do.
+
+        When no clear answer comes back, the call may have been charged. The
+        error then names an ``idempotency_key``: call again with the same inputs
+        and that key to collect the result without a second charge.
+        """
         payload: dict[str, Any] = {"capability_slug": capability_slug}
         if task:
             payload["task"] = task
@@ -100,14 +131,7 @@ class StraleClient:
         if max_price_cents is not None:
             payload["max_price_cents"] = max_price_cents
 
-        _, data = self.request("POST", "/v1/do", json_body=payload, auth=True)
-        # Unwrap nested { result, meta } response shape
-        if "result" in data and isinstance(data["result"], dict):
-            flat = {**data["result"], "meta": data.get("meta", {})}
-            if "free_tier" in data:
-                flat["free_tier"] = data["free_tier"]
-            data = flat
-        return data
+        return self.post_charged("/v1/do", payload, idempotency_key=idempotency_key).body
 
     def get_balance(self) -> dict[str, Any]:
         """Get wallet balance via GET /v1/wallet/balance."""

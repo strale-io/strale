@@ -1,0 +1,275 @@
+"""Nobody pays twice for one call, and the API key stays out of every text."""
+
+import json
+import re
+import time
+import traceback
+from pathlib import Path
+
+import pytest
+import requests
+
+from langchain_strale import StraleClient, StraleToolkit
+
+from .conftest import hangs_up, sends
+
+TOOLS = ["vat-validate", "strale_execute"]
+
+
+def use(tools, name, **key):
+    """Calls the tool the way an agent does. Returns whether it is a result, and the text the model reads."""
+    tool = next(t for t in (tools if isinstance(tools, list) else tools.get_tools()) if t.name == name)
+    args = {"slug": "vat-validate", "inputs": {"text": "SE1"}} if name == "strale_execute" else {"text": "SE1"}
+    msg = tool.invoke({"name": name, "args": {**args, **key}, "id": "c1", "type": "tool_call"})
+    ok = msg.status != "error" and json.loads(msg.content).get("ok", True)
+    return ok, msg.content
+
+
+def client_of(kit):
+    return kit._get_client()
+
+
+KEY = "sk_live_fixture"
+REFUSED = "The Strale API key contains a line break or another character that cannot be sent. Copy it again."
+RESULT = {"transaction_id": "t-1", "status": "completed", "price_cents": 2, "output": {"valid": True}}
+BROKEN = {
+    "a 200 cut off inside its JSON": sends(200, '{"result": {"transaction_id": "t-1", "outp'),
+    "a 200 whose connection drops": sends(200, '{"result": {', length=500),
+    "a 200 with an empty object": sends(200, {}),
+    "a 200 nested too deep to read": sends(200, "[" * 200_000),
+    "a gateway 502 in JSON": sends(502, {"status": "error", "code": 502, "message": "Application failed"}),
+    "a gateway 502 with a numeric error_code": sends(502, {"error_code": 502, "message": "Bad gateway"}),
+    "a gateway 504 page": sends(504, "<html>504</html>"),
+    "an internal_error": sends(500, {"error_code": "internal_error", "message": "Something went wrong"}),
+    "a dropped connection": hangs_up,
+}
+
+
+def toolkit(url, api_key=KEY):
+    return StraleToolkit(api_key=api_key, base_url=url)
+
+
+def key_in(text):
+    """The key a model would read from the tool's answer."""
+    return re.search(r'idempotency_key(?:": "|: )([^"\s]+)', text)[1]
+
+
+@pytest.mark.parametrize("name", BROKEN)
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_unclear_answer_gives_the_key_and_warns_of_a_charge(api, tool, name):
+    url, calls = api(BROKEN[name])
+    ok, text = use(toolkit(url), tool)
+    assert not ok
+    assert f"may still have completed and been charged. Call {tool} again with the same inputs" in text
+    assert len(calls) == 1
+    assert calls[0]["key"] == key_in(text)
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_timeout_gives_the_key(api, tool):
+    url, calls = api(lambda handler: time.sleep(1))
+    kit = toolkit(url)
+    client_of(kit).timeout = 0.2
+    ok, text = use(kit, tool)
+    assert not ok
+    assert "No answer within 0.2 seconds. The call may still have completed and been charged." in text
+    assert calls[0]["key"] == key_in(text)
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_the_returned_key_collects_the_result(api, tool):
+    answers = [BROKEN["a gateway 504 page"], sends(200, {**RESULT, "meta": {"idempotency_replay": True}})]
+    url, calls = api(lambda handler: answers.pop(0)(handler))
+    kit = toolkit(url)
+    _, text = use(kit, tool)
+    ok, text = use(kit, tool, idempotency_key=key_in(text))
+    assert ok and json.loads(text)["output"] == {"valid": True}
+    assert calls[0]["key"] == calls[1]["key"]
+    assert calls[0]["body"] == calls[1]["body"]
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_slow_tool_is_paid_for_once_and_its_result_collected(api, tool):
+    # Charged up front: 202 now, 409 while it runs, then the result.
+    charged = []
+
+    def answer(handler):
+        key = handler.headers["Idempotency-Key"]
+        if key not in charged:
+            charged.append(key)
+            sends(202, {"result": {"transaction_id": "t-9", "status": "executing", "poll_url": "/x"}, "meta": {}})(handler)
+        elif len(calls) == 2:
+            sends(409, {"error_code": "request_in_progress", "message": "Still running."})(handler)
+        else:
+            sends(200, {**RESULT, "meta": {"idempotency_replay": True}})(handler)
+
+    url, calls = api(answer)
+    kit = toolkit(url)
+    ok, first = use(kit, tool)
+    assert ok
+    assert json.loads(first)["status"] == "executing"
+    assert f"The call is still running and is already paid for. Call {tool} again" in first
+    ok, second = use(kit, tool, idempotency_key=key_in(first))
+    assert not ok
+    assert "The earlier call is still running." in second
+    ok, third = use(kit, tool, idempotency_key=key_in(second))
+    assert ok and json.loads(third)["output"] == {"valid": True}
+    assert charged == [key_in(first)]
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_retry_that_meets_another_error_keeps_the_key(api, tool):
+    url, _ = api(sends(429, {"error_code": "rate_limited", "message": "Slow down."}))
+    kit = toolkit(url)
+    _, text = use(kit, tool, idempotency_key="k-1")
+    assert "rate_limited" in text and "Slow down. The earlier call may still have been charged." in text
+    assert key_in(text) == "k-1"
+    _, text = use(kit, tool)
+    assert "Slow down." in text and "earlier call" not in text and "idempotency_key" not in text
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_key_sent_with_other_inputs_asks_for_the_original_ones(api, tool):
+    error = {"error_code": "idempotency_key_reused", "message": "Use a new key.", "details": {"fix": "Send a new key."}}
+    url, _ = api(sends(409, error))
+    _, text = use(toolkit(url), tool, idempotency_key="k-1")
+    assert f"may already have been charged. Call {tool} again with the original inputs" in text
+    assert key_in(text) == "k-1"
+    assert "Use a new key" not in text and "Send a new key" not in text
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_the_recorded_answer_of_a_failed_call_is_an_error(api, tool):
+    url, _ = api(sends(200, {"transaction_id": "t-1", "status": "failed", "meta": {"idempotency_replay": True}}))
+    ok, text = use(toolkit(url), tool, idempotency_key="k-1")
+    assert not ok
+    assert "failed and was not charged" in text
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_error_that_settles_the_call_is_passed_on(api, tool):
+    url, _ = api(sends(500, {"error_code": "execution_failed", "message": "You were not charged."}))
+    for key in ({}, {"idempotency_key": "k-1"}):
+        ok, text = use(toolkit(url), tool, **key)
+        assert not ok
+        assert "You were not charged." in text and "idempotency_key" not in text
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_call_that_never_left_says_nothing_was_charged(api, closed_port, tool):
+    url, _ = api(sends(200, {}))
+    kit = toolkit(url)
+    kit_client = client_of(kit)
+    tools = kit.get_tools()  # loads the catalogue while the server is there
+    for base in (f"http://127.0.0.1:{closed_port}", "http://nowhere.invalid", "nowhere"):
+        kit_client.base_url = base
+        ok, text = use(tools, tool)
+        assert not ok
+        assert "Nothing was sent, so nothing was charged." in text, base
+        assert "idempotency_key" not in text
+    _, text = use(tools, tool, idempotency_key="k-1")
+    assert "An earlier call with this idempotency_key may still have been charged." in text
+    assert key_in(text) == "k-1"
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_blank_or_damaged_key_is_refused_before_sending(api, tool):
+    url, calls = api(sends(200, {"result": RESULT}))
+    for key in ("", "  ", "a\nb", "k\u20131"):
+        ok, text = use(toolkit(url), tool, idempotency_key=key)
+        assert not ok
+        assert "idempotency_key is blank or has a character that cannot be sent. Nothing was sent." in text
+    assert calls == []
+
+
+def test_a_free_tool_takes_no_key_and_never_warns_of_a_charge(api):
+    url, _ = api(BROKEN["a gateway 502 in JSON"])
+    kit = toolkit(url)
+    ok, text = use(kit, "iban-validate")
+    assert not ok
+    assert "Nothing was charged. Try again." in text and "idempotency_key" not in text
+    fields = {t.name: set(t.args_schema.model_fields) for t in kit.get_tools()}
+    assert fields["iban-validate"] == {"text"}
+    assert fields["vat-validate"] == {"text", "idempotency_key"}
+
+
+def test_the_key_is_not_an_input_of_the_capability(api):
+    url, calls = api(sends(200, {"result": RESULT}))
+    use(toolkit(url), "vat-validate", idempotency_key="k-1")
+    assert json.loads(calls[0]["body"])["inputs"] == {"text": "SE1"}
+    assert calls[0]["key"] == "k-1"
+
+
+def test_inputs_json_cannot_carry_are_refused_before_sending(api):
+    url, calls = api(sends(200, {"result": RESULT}))
+    client = StraleClient(KEY, url)
+    for value in (float("nan"), "\ud800", {1}):
+        assert client.execute("vat-validate", inputs={"x": value}) == {
+            "error_code": "invalid_request",
+            "message": "The inputs hold a value that JSON cannot carry, such as NaN or broken text. "
+            "Nothing was sent, so nothing was charged.",
+        }
+    assert calls == []
+
+
+def test_the_client_gives_the_key_too(api):
+    url, calls = api(hangs_up)
+    client = StraleClient(KEY, url)
+    with pytest.raises(requests.ConnectionError) as caught:
+        client.execute("vat-validate", inputs={"x": 1})
+    assert key_in(str(caught.value)) == calls[0]["key"]
+    url, calls = api(sends(200, {"result": RESULT, "meta": {"m": 1}}))
+    assert StraleClient(KEY, url).execute("vat-validate", idempotency_key="k-1") == {**RESULT, "meta": {"m": 1}}
+    assert calls[0]["key"] == "k-1"
+
+
+def test_each_new_call_has_its_own_key(api):
+    url, calls = api(sends(200, {"result": RESULT}))
+    client = StraleClient(KEY, url)
+    client.execute("vat-validate")
+    client.execute("vat-validate")
+    assert calls[0]["key"] and calls[0]["key"] != calls[1]["key"]
+
+
+def test_an_api_key_with_a_trailing_line_break_is_trimmed(api):
+    url, calls = api(sends(200, {"result": RESULT}))
+    ok, _ = use(toolkit(url, KEY + "\n"), "vat-validate")
+    assert ok
+    assert calls[0]["headers"]["Authorization"] == f"Bearer {KEY}"
+
+
+@pytest.mark.parametrize("bad", ["sk_live_first\nsk_live_second", "sk_live_\u2013fixture"])
+def test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted(bad):
+    with pytest.raises(ValueError) as caught:
+        toolkit("http://127.0.0.1:1", bad).get_tools()
+    assert str(caught.value) == REFUSED
+    assert "sk_live" not in "".join(traceback.format_exception(caught.value))
+
+
+@pytest.mark.parametrize("name", ["_charge_safety.py", "_charge_call.py"])
+def test_every_package_keeps_the_same_file(name):
+    packages = Path(__file__).parents[2]
+    copies = [p for p in packages.glob(f"*/*/{name}") if "build" not in p.parts]
+    assert len(copies) >= 2
+    assert len({p.read_text(encoding="utf-8") for p in copies}) == 1
+
+
+def test_a_keyless_call_never_warns_of_a_charge(api, monkeypatch):
+    monkeypatch.delenv("STRALE_API_KEY", raising=False)
+    url, calls = api(BROKEN["a gateway 504 page"])
+    _, text = use(toolkit(url, None), "strale_execute")
+    assert "Nothing was charged. Try again." in text and "idempotency_key" not in text
+    assert calls[0]["key"] is None
+
+
+def test_a_bundle_carries_a_key_too(api):
+    url, calls = api(BROKEN["a gateway 504 page"])
+    out = json.loads(
+        StraleToolkit(api_key=KEY, base_url=url).get_meta_tools()[1].invoke({"slug": "kyb", "type": "solution", "inputs": {}})
+    )
+    assert calls[0]["path"] == "/v1/solutions/kyb/execute"
+    assert out["idempotency_key"] == calls[0]["key"]
+
+
+def test_the_toolkit_does_not_show_its_key():
+    assert "sk_live" not in repr(StraleToolkit(api_key=KEY))
