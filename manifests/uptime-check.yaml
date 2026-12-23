@@ -42,9 +42,15 @@ output_schema:
     latency_ms:
       type: integer
     redirected:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Whether the URL redirected. Null when the site could not be reached.
     status_code:
-      type: integer
+      type:
+        - integer
+        - "null"
+      description: HTTP status code. Null when the site could not be reached.
 data_source: HTTP fetch (availability and response time measurement)
 data_source_type: api
 transparency_tag: algorithmic
@@ -87,6 +93,14 @@ output_field_reliability:
   redirected: guaranteed
   status_code: guaranteed
 limitations:
+  - title: No answer within the time limit is reported as down
+    text: >-
+      A site that does not answer within timeout_ms (10 seconds unless set, 30 at most), whose name does not resolve,
+      or whose TLS certificate is rejected gets status "down" with the cause in error. Fields that only a response can
+      give (status_code, redirected, final_url, headers) are then null.
+    category: accuracy
+    severity: info
+    workaround: Read error for the cause, and raise timeout_ms for sites known to be slow
   - title: One check does not measure historical or regional uptime
     text: >-
       Single point-in-time check from one server location — does not represent historical uptime or multi-region

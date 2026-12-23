@@ -57,7 +57,9 @@ output_schema:
     next_runs:
       type: array
     explanation:
-      type: string
+      type:
+        - string
+        - "null"
     field_breakdown:
       type: array
 data_source: Algorithmic (cron expression parsing, no external data)

@@ -38,14 +38,21 @@ output_schema:
     error: fetch failed
     method: GET
     is_healthy: false
+    status_code: null
+    schema_valid: null
+    response_body: null
     response_time_ms: 12
   properties:
     is_healthy:
       type: boolean
     status_code:
-      type: integer
+      type:
+        - integer
+        - "null"
     schema_valid:
-      type: boolean
+      type:
+        - boolean
+        - "null"
     response_body: {}
     response_time_ms:
       type: integer

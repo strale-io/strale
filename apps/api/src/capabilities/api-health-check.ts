@@ -106,7 +106,11 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
         method,
         is_healthy: false,
         error: err instanceof Error ? err.message : String(err),
+        // Null, not absent: no response arrived, and the manifest promises these.
+        status_code: null,
         response_time_ms: responseTimeMs,
+        schema_valid: null,
+        response_body: null,
       },
       provenance: { source: "http-request", fetched_at: new Date().toISOString() },
     };
