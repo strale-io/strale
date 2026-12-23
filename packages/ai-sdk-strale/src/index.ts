@@ -1,6 +1,23 @@
 import { tool, type Tool } from "ai";
 import { z } from "zod";
-import { request, resolveOptions, type HttpResult, type ResolvedOptions, type StraleToolsOptions } from "./client.js";
+import {
+  errorName,
+  errorOnRetry,
+  FAILED_BEFORE,
+  idempotencyKeyFor,
+  isAlreadyRunning,
+  isFailedReplay,
+  isTimeout,
+  lostAnswer,
+  mayHaveBeenCharged,
+  neverSent,
+  notCharged,
+  nothingWasSent,
+  saysWhatHappened,
+  stillRunning,
+  strangeAnswer,
+} from "./charge-safety.js";
+import { NOT_JSON, request, resolveOptions, type HttpResult, type ResolvedOptions, type StraleToolsOptions } from "./client.js";
 
 export { CLIENT_ID, type StraleToolsOptions } from "./client.js";
 
@@ -14,6 +31,12 @@ const EXECUTE_DESCRIPTION =
   "Run one Strale tool or solution by slug and return its output. Call strale_search first to get the slug and " +
   "the input fields. Paid tools are charged per call; some tools are free without a key. Check `ok` in the result.";
 
+const KEY_DESCRIPTION =
+  "Only to repeat an earlier call. When a call came back without a clear answer, pass the idempotency_key it returned " +
+  "and the same inputs: you get the recorded result and are not charged again.";
+
+const AGAIN = "Call strale_execute again";
+
 type Kind = "capability" | "solution";
 
 export interface StraleSearchInput {
@@ -25,6 +48,8 @@ export interface StraleExecuteInput {
   slug: string;
   type?: Kind;
   inputs: Record<string, unknown>;
+  /** The key an earlier call returned, to collect its result without paying again. */
+  idempotency_key?: string;
 }
 
 /** Tool results are plain JSON objects; `ok` says whether the call succeeded. */
@@ -84,7 +109,7 @@ async function searchCatalogue(opts: ResolvedOptions, query: string, limit: numb
       } catch (err) {
         // A cancelled run must stop, not come back as a partial result.
         if (signal?.aborted) throw err;
-        detailError = `detail lookup failed: ${(err as Error).message}`;
+        detailError = `detail lookup failed: ${errorName(err)}`;
       }
       return {
         type: hit.type,
@@ -117,12 +142,14 @@ export function straleExecute(options: StraleToolsOptions = {}): Tool<StraleExec
       slug: z.string().min(2).describe("Slug from strale_search, e.g. 'uk-company-data'"),
       type: z.enum(["capability", "solution"]).optional().describe("'solution' for a bundled solution. Default 'capability'."),
       inputs: z.record(z.string(), z.unknown()).describe("Input fields matching the input_schema returned by strale_search"),
+      idempotency_key: z.string().optional().describe(KEY_DESCRIPTION),
     }),
-    execute: async ({ slug, type, inputs }, { abortSignal }) => runTool(opts, slug, type ?? "capability", inputs, abortSignal),
+    execute: async ({ slug, type, inputs, idempotency_key }, { abortSignal }) =>
+      runTool(opts, slug, type ?? "capability", inputs, abortSignal, idempotency_key),
   });
 }
 
-async function runTool(opts: ResolvedOptions, slug: string, kind: Kind, inputs: Record<string, unknown>, signal?: AbortSignal): Promise<StraleToolResult> {
+async function runTool(opts: ResolvedOptions, slug: string, kind: Kind, inputs: Record<string, unknown>, signal?: AbortSignal, givenKey?: string): Promise<StraleToolResult> {
   const s = encodeURIComponent(slug);
   if (!opts.apiKey && opts.x402Fetch) {
     const path = kind === "solution" ? `/x402/solutions/${s}` : `/x402/${s}`;
@@ -153,17 +180,44 @@ async function runTool(opts: ResolvedOptions, slug: string, kind: Kind, inputs: 
     const { _meta, ...output } = res.body;
     return { ok: true, rail: "x402", slug, output, meta: _meta ?? null };
   }
-  return runViaApi(opts, slug, kind, inputs, signal);
+  return runViaApi(opts, slug, kind, inputs, signal, givenKey);
 }
 
-async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs: Record<string, unknown>, signal?: AbortSignal): Promise<StraleToolResult> {
+async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs: Record<string, unknown>, signal?: AbortSignal, givenKey?: string): Promise<StraleToolResult> {
   const path = kind === "solution" ? `/v1/solutions/${encodeURIComponent(slug)}/execute` : "/v1/do";
   const payload =
     kind === "solution"
       ? { inputs, max_price_cents: opts.maxPriceCents }
       : { capability_slug: slug, inputs, max_price_cents: opts.maxPriceCents };
-  const { status, body } = await request(opts, path, { method: "POST", body: payload, auth: true, signal });
   const rail = opts.apiKey ? "api_key" : "free";
+  // Without an API key nothing can be charged on this route.
+  const chargeable = !!opts.apiKey;
+  let key: string;
+  try {
+    key = idempotencyKeyFor(givenKey);
+  } catch (err) {
+    return { ok: false, rail, slug, error_code: "invalid_request", message: (err as Error).message };
+  }
+  const repeated = givenKey != null && chargeable;
+  let res: HttpResult;
+  try {
+    res = await request(opts, path, { method: "POST", body: payload, auth: true, signal, idempotencyKey: key });
+  } catch (err) {
+    throw lostCall(err, { key, repeated, chargeable, timeoutMs: signal?.aborted ? undefined : opts.timeoutMs });
+  }
+  const { status, body } = res;
+  if (body.error_code === NOT_JSON || !saysWhatHappened(status, body)) {
+    const what = strangeAnswer(status);
+    return {
+      ok: false,
+      rail,
+      slug,
+      status,
+      error_code: typeof body.error_code === "string" ? body.error_code : "unclear_answer",
+      ...(chargeable ? { message: mayHaveBeenCharged(what, AGAIN), idempotency_key: key } : { message: notCharged(what) }),
+    };
+  }
+  if (repeated && isFailedReplay(body)) return { ok: false, rail, slug, error_code: "execution_failed", message: FAILED_BEFORE };
   if (status === 202) {
     const r = (body.result ?? body) as Record<string, unknown>;
     return {
@@ -172,10 +226,21 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
       slug,
       status: "executing",
       transaction_id: r.transaction_id ?? null,
-      note: "Runs asynchronously. Fetch the result from GET /v1/transactions/{transaction_id} with the same API key.",
+      note: `${stillRunning(undefined, AGAIN)} Or fetch it from GET /v1/transactions/{transaction_id} with the same API key.`,
+      idempotency_key: key,
     };
   }
-  if (status >= 400) return failure(status, body, { slug, kind, hasKey: !!opts.apiKey });
+  if (status >= 400) {
+    const out = failure(status, body, { slug, kind, hasKey: chargeable });
+    const code = String(out.error_code);
+    const retry = repeated || (chargeable && isAlreadyRunning(code)) ? errorOnRetry(code, AGAIN) : null;
+    if (retry) {
+      out.message = retry.replaces ? retry.note : `${out.message} ${retry.note}`;
+      if (retry.replaces) delete out.fix;
+      out.idempotency_key = key;
+    }
+    return out;
+  }
   const r = (body.result ?? body) as Record<string, unknown>;
   // A solution answers 200 even when every step failed or a precondition
   // stopped it; neither is a success the model should build on.
@@ -195,6 +260,20 @@ async function runViaApi(opts: ResolvedOptions, slug: string, kind: Kind, inputs
     ...(r.details ? { details: r.details } : {}),
     ...(typeof r.wallet_balance_cents === "number" ? { wallet_balance_cents: r.wallet_balance_cents } : {}),
   };
+}
+
+/**
+ * What to throw when the request failed. The name stays that of the original
+ * error, so that the AI SDK still recognises a cancelled or timed-out call.
+ */
+function lostCall(err: unknown, call: { key: string; repeated: boolean; chargeable: boolean; timeoutMs?: number }): Error {
+  const sent = !neverSent(err);
+  const what = lostAnswer(err, call.timeoutMs);
+  const text = !sent ? nothingWasSent(err, call.repeated, AGAIN) : call.chargeable ? mayHaveBeenCharged(what, AGAIN) : notCharged(what);
+  const keepsKey = call.chargeable && (sent || call.repeated);
+  const lost = new Error(keepsKey ? `${text} idempotency_key: ${call.key}` : text);
+  lost.name = isTimeout(err) ? (err as Error).name : "StraleConnectionError";
+  return keepsKey ? Object.assign(lost, { idempotency_key: call.key }) : lost;
 }
 
 function failure(

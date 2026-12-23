@@ -7,7 +7,7 @@
  * 90 days (apps/api/src/lib/data-retention.ts), or until the account closes.
  *
  * The same file is kept in packages/mcp-server/src and
- * packages/{sdk-typescript,cli}/src, because each package is published on its own.
+ * packages/{sdk-typescript,cli,ai-sdk-strale}/src, because each package is published on its own.
  * packages/mcp-server/tests/charge-safety.test.mjs compares the copies.
  */
 
