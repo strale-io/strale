@@ -71,6 +71,10 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   ["brasilapi.com.br", "BrasilAPI's terms of use are still being written, and its volume rule describes a person's use"],
   ["minhareceita.org", "nothing on Minha Receita's pages says whether its hosted API may be used in a paid service"],
   ["openholidaysapi.org", "OpenHolidays data is under the ODbL, whose share-alike duty on per-call answers is not settled"],
+  // 2026-12-23: weather-lookup moved to MET Norway and Geoapify. The paid
+  // customer-*.open-meteo.com hosts are not barred. Recorded below.
+  ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
+  ["geocoding-api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
   // 2026-12-23: DNS blocklist zones email-deliverability-check used to query.
   // They are never URLs, so what keeps them out is the VENDOR_TERMS_RECORDS
   // caller check: any executor naming one fails against `capabilities: []`.

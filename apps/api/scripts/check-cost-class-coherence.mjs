@@ -131,6 +131,8 @@ const THROTTLED_HOST_RULES = [
   { host: "receitaws.com.br", reason: "ReceitaWS documents a rate limit on its free tier." },
   { host: "nominatim.openstreetmap.org", reason: "OSM Nominatim's Usage Policy caps bulk/automated use." },
   { host: "api.open-meteo.com", reason: "Open-Meteo's free non-commercial tier has a documented daily call cap." },
+  { host: "api.met.no", reason: "MET Norway's terms cap total traffic at 20 requests a second." },
+  { host: "api-eu.geoapify.com", reason: "Geoapify's free plan has a documented daily credit cap." },
   { host: "ip-api.com", reason: "ip-api.com's free endpoint is rate-limited." },
   { host: "data.sec.gov", reason: "SEC's fair-access policy caps automated request rate." },
   { host: "api.etherscan.io", reason: "Etherscan's free tier has a documented per-second and daily call cap." },

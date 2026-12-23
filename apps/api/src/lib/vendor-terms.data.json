@@ -610,7 +610,8 @@
     ],
     "capabilities": [
       "address-geocode",
-      "address-validate"
+      "address-validate",
+      "weather-lookup"
     ],
     "resale": "permitted",
     "terms_url": "https://www.geoapify.com/terms-and-conditions/",
@@ -622,7 +623,8 @@
       "Terms: 'When using the Services, you must always provide' OpenStreetMap attribution; 'Geoapify attribution is mandatory when using Free subscription plan.' Both tools return them in an attribution field on every Geoapify answer.",
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation).",
       "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2); his words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md.",
-      "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency."
+      "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency.",
+      "2026-12-23: weather-lookup resolves place names through the same endpoint, key and free-plan allowance (type=locality, one credit a request, at most five requests a call). The written permission covers per-call results to paying customers with the attribution on every answer, which weather-lookup returns in its attribution field whenever Geoapify was asked. Coordinates make no Geoapify call."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (written yes received 2026-12-22, accepted by Petter 2026-12-22 by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation",
     "basis": "written_permission",
@@ -640,6 +642,46 @@
         "Strale stops returning the required attribution"
       ]
     }
+  },
+  {
+    "vendor": "MET Norway (Norwegian Meteorological Institute)",
+    "hosts": [
+      "api.met.no"
+    ],
+    "capabilities": [
+      "weather-lookup"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://docs.api.met.no/doc/TermsOfService",
+    "accessed": "2026-12-23",
+    "how_read": "Read the Terms of Service, the Licensing and crediting page, the FAQ and the Locationforecast documentation on docs.api.met.no on 2026-12-23 through a page-to-text fetch; the quotes below are from those pages. api.met.no itself was not called.",
+    "findings": [
+      "Licence: 'Unless specified otherwise, all data and products are licensed under the Norwegian Licence for Open Government Data (NLOD) 2.0' and 'Creative Commons 4.0 BY International'. Both permit commercial reuse. FAQ: 'You can use our data (and within reason, our services) for any purpose you like.'",
+      "Attribution: 'You must give appropriate credit, provide a link to the license, and indicate if changes were made.' 'Credit should be given to The Norwegian Meteorological Institute, shortened MET Norway, as the source of data.' FAQ on derived values: 'you must make it clear to the user that the data shown are a derived product and not the responsibility of MET Norway.' Every answer carries this in its attribution field.",
+      "Identification: 'All requests must (if possible) include an identifying User Agent-string (UA) in the request' 'with the application/domain name, optionally version number.' Strale sends STRALE_REGISTRY_USER_AGENT, which names the application and its website.",
+      "Traffic: 'Keep total traffic below 20 requests per second.' 'Never repeat requests until the time indicated in the Expires response header.' 'Use the If-Modified-Since request header to avoid repeatedly downloading the same data.' 'When using requests with latitude/longitude, truncate all coordinates to max 4 decimals.' capabilities/lib/met-norway.ts does the last three; it does not throttle to 20 a second.",
+      "The terms 'constitute a legally binding agreement' 'which must be read, understood and accepted by a human in authority' 'before using our service.' Petter accepted them on 2026-12-23, about 15:15 Stockholm time: 'yes', to 'Do you accept MET Norway's terms for the weather tool, and may I make those two fixes and merge the shorter agent instructions?' (relayed by the coordinating session). No service level is promised."
+    ],
+    "decision_ref": "DEC-20261023-A (vendor terms verified and recorded); terms accepted by Petter in session, 2026-12-23"
+  },
+  {
+    "vendor": "Open-Meteo (free API)",
+    "hosts": [
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://open-meteo.com/en/terms",
+    "accessed": "2026-12-23",
+    "how_read": "Read the terms page on 2026-12-23 through a page-to-text fetch; the quotes below are from that page.",
+    "findings": [
+      "Terms: 'By using the Free API for non-commercial use you agree to following terms:' and 'You may only use the free API services for non-commercial purposes.' Strale sold weather-lookup (EUR 0.05) per call from this free API, forecast and place search both, which is outside those terms.",
+      "weather-lookup moved to MET Norway (forecast) and Geoapify (place names) on 2026-12-23, so no executor calls these hosts, and both are in PROHIBITED_UPSTREAM_HOSTS so they cannot quietly return. Open-Meteo sells commercial plans; buying one is a spend decision for Petter."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (use against vendor terms); weather-lookup source switch, 2026-12-23"
   },
   {
     "vendor": "Cobalt Intelligence",
