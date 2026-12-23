@@ -442,6 +442,7 @@
         "docs/research/2026-12-21-agentic-commerce-buyer-agent.md",
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
+        "docs/research/2026-12-23-api-expansion-backlog.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
