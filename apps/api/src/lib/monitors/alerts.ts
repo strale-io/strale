@@ -13,6 +13,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { safeFetch } from "../safe-fetch.js";
 import { logWarn } from "../log.js";
+import { monitorOwnerScope } from "./scope.js";
 import {
   DELIVERY_TIMEOUT_MS,
   MAX_ATTEMPTS,
@@ -61,6 +62,42 @@ export function alertBody(a: ClaimedAlert): string {
 const defaultFetch: CallbackFetch = (url, init) =>
   safeFetch(url, { ...init, maxRedirects: 0, returnOnRedirectCap: true, timeoutMs: DELIVERY_TIMEOUT_MS });
 
+/**
+ * An alert not sent within a day of its run is dropped. The retries end after
+ * about seven hours, so this only happens when the sender was not running for
+ * the alert's owner (the switch was off, a long outage), and news that old
+ * would read as a change that just happened. The run stays in the history.
+ *
+ * Except the alert of a pause that still lasts: it is still true, and without
+ * it the owner never hears that monitoring stopped. It is sent on the normal
+ * retry schedule and is no longer exempt once its attempts are used up, so a
+ * sender that dies during the last one does not try for ever.
+ */
+export const ALERT_MAX_AGE_SECONDS = 24 * 3_600;
+
+/**
+ * Measured from the end of the run, not from its slot: after a pause in the
+ * scheduler a new run fills an old slot. An alert another sender holds under
+ * its lease has a future next attempt and is left alone. The runner ends the
+ * run and pauses the monitor in one transaction, so the two times are equal
+ * for that pause and for no later one.
+ */
+async function expireOldAlerts(db: Db): Promise<void> {
+  const expired = rowsOf<{ id: string }>(await db.execute(sql`
+    UPDATE monitor_runs r SET alert_state = 'expired', alert_next_attempt_at = NULL
+    WHERE r.alert_state = 'pending' AND r.alert_next_attempt_at <= now()
+      AND COALESCE(r.finished_at, r.created_at) < now() - make_interval(secs => ${ALERT_MAX_AGE_SECONDS})
+      AND NOT EXISTS (
+        SELECT 1 FROM monitors m
+        WHERE m.id = r.monitor_id AND r.alert_event = 'monitor.paused' AND r.alert_attempts < ${MAX_ATTEMPTS}
+          AND m.status = 'paused' AND m.paused_at = r.finished_at
+      )
+      ${monitorOwnerScope(sql`r.user_id`)}
+    RETURNING r.id
+  `));
+  if (expired.length) logWarn("monitor-alerts-expired", "monitor alerts dropped unsent: too old", { count: expired.length });
+}
+
 /** No new alert is sent once this much of the alert phase has passed. */
 export const ALERT_BUDGET_MS = 20_000;
 
@@ -92,6 +129,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
   const started = now();
   let attempted = 0;
 
+  await expireOldAlerts(db);
   while (attempted < limit && now() - started < budget) {
     const [a] = rowsOf<ClaimedAlert>(await db.execute(sql`
       UPDATE monitor_runs r
@@ -101,7 +139,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
         SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason
         FROM monitor_runs r2 JOIN monitors m ON m.id = r2.monitor_id
         WHERE r2.alert_state = 'pending' AND r2.alert_next_attempt_at <= now()
-          AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL
+          AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL ${monitorOwnerScope(sql`m.user_id`)}
         ORDER BY r2.alert_next_attempt_at
         LIMIT 1
         FOR UPDATE OF r2 SKIP LOCKED

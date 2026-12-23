@@ -1,0 +1,570 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "3081339033a582de17624dbceee076623ceb7f4b"
+  },
+  "at": "2026-12-23T10:05:15.367Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 41,
+    "numPassedTests": 39,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798020208373,
+    "success": false
+  },
+  "topic": "paid-monitors-launch-ready-client-ip-fail-before",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 5,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 41,
+    "numPassedTests": 39,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798020208373,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape assumes exactly one trusted hop (Railway's edge)",
+            "status": "passed",
+            "title": "assumes exactly one trusted hop (Railway's edge)",
+            "duration": 1.4116089999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape <client>, <edge>: the client is the left entry, not the edge",
+            "status": "passed",
+            "title": "<client>, <edge>: the client is the left entry, not the edge",
+            "duration": 0.8401919999998881,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape distinct clients behind ONE edge address keep distinct identities (the #910 collapse)",
+            "status": "passed",
+            "title": "distinct clients behind ONE edge address keep distinct identities (the #910 collapse)",
+            "duration": 4.569936999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape one client behind the whole edge pool keeps ONE identity",
+            "status": "passed",
+            "title": "one client behind the whole edge pool keeps ONE identity",
+            "duration": 0.30620599999997467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape every client x edge pair resolves to the client",
+            "status": "passed",
+            "title": "every client x edge pair resolves to the client",
+            "duration": 0.721072999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: the receipt's production shape"
+            ],
+            "fullName": "clientIpFromHeaders: the receipt's production shape the edge replaces a forged header, so a forged value never reaches the app shape; if it were appended instead, the forged part is ignored",
+            "status": "passed",
+            "title": "the edge replaces a forged header, so a forged value never reaches the app shape; if it were appended instead, the forged part is ignored",
+            "duration": 0.171291999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes a single public entry is the client (an edge that overwrites without adding itself)",
+            "status": "passed",
+            "title": "a single public entry is the client (an edge that overwrites without adding itself)",
+            "duration": 0.16311399999995047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes multiple X-Forwarded-For header lines (joined with a comma) are one list",
+            "status": "passed",
+            "title": "multiple X-Forwarded-For header lines (joined with a comma) are one list",
+            "duration": 13.36437100000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes never reads X-Real-IP or CF-Connecting-IP, alone or beside XFF",
+            "status": "passed",
+            "title": "never reads X-Real-IP or CF-Connecting-IP, alone or beside XFF",
+            "duration": 1.8951379999998608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes missing or empty header gives null (no shared 'unknown' identity)",
+            "status": "passed",
+            "title": "missing or empty header gives null (no shared 'unknown' identity)",
+            "duration": 0.2099470000000565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes a garbage entry at or right of the client gives null rather than reaching further left",
+            "status": "passed",
+            "title": "a garbage entry at or right of the client gives null rather than reaching further left",
+            "duration": 0.25276899999994384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes garbage left of the client is never reached",
+            "status": "passed",
+            "title": "garbage left of the client is never reached",
+            "duration": 0.12565700000004654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv6: accepted, lower-cased, zone and brackets dropped",
+            "status": "passed",
+            "title": "IPv6: accepted, lower-cased, zone and brackets dropped",
+            "duration": 0.1620909999999185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv4-mapped IPv6 is the same identity as the IPv4 address",
+            "status": "passed",
+            "title": "IPv4-mapped IPv6 is the same identity as the IPv4 address",
+            "duration": 0.13307199999985642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes skips internal hops on either side of the edge: they are never the client or the edge",
+            "status": "passed",
+            "title": "skips internal hops on either side of the edge: they are never the client or the edge",
+            "duration": 0.17927899999995134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes an internal entry LEFT of a lone public one: the public one is the edge, so null, never the edge (review M3)",
+            "status": "passed",
+            "title": "an internal entry LEFT of a lone public one: the public one is the edge, so null, never the edge (review M3)",
+            "duration": 0.09110499999997046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes only internal entries means no public client",
+            "status": "passed",
+            "title": "only internal entries means no public client",
+            "duration": 0.09175200000004224,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes IPv4-mapped internal addresses are internal",
+            "status": "passed",
+            "title": "IPv4-mapped internal addresses are internal",
+            "duration": 0.06714600000009341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes an unparseable entry stops the walk instead of exposing one further left",
+            "status": "passed",
+            "title": "an unparseable entry stops the walk instead of exposing one further left",
+            "duration": 0.05683800000019801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "clientIpFromHeaders: other shapes"
+            ],
+            "fullName": "clientIpFromHeaders: other shapes normalizeIp rejects non-IPs",
+            "status": "passed",
+            "title": "normalizeIp rejects non-IPs",
+            "duration": 0.2527420000001257,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled"
+            ],
+            "fullName": "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled publicEntryCount counts public entries; null on garbage",
+            "status": "passed",
+            "title": "publicEntryCount counts public entries; null on garbage",
+            "duration": 0.194278999999824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled"
+            ],
+            "fullName": "shape alarm: a header that is not <client>, <edge> is logged, address-free and throttled the measured shape never warns; another shape warns once per interval, with no address in the payload",
+            "status": "passed",
+            "title": "the measured shape never warns; another shape warns once per interval, with no address in the payload",
+            "duration": 1.6278239999999187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp ignores a spoofed left-most entry",
+            "status": "passed",
+            "title": "getClientIp ignores a spoofed left-most entry",
+            "duration": 8.8630619999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp does not fall back to X-Real-IP",
+            "status": "passed",
+            "title": "getClientIp does not fall back to X-Real-IP",
+            "duration": 0.6740409999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) getClientIp returns the client, not the edge, for the production shape",
+            "status": "passed",
+            "title": "getClientIp returns the client, not the edge, for the production shape",
+            "duration": 0.529508000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) two clients behind one edge address get separate rate-limit buckets (the #910 collapse)",
+            "status": "passed",
+            "title": "two clients behind one edge address get separate rate-limit buckets (the #910 collapse)",
+            "duration": 2.9057749999999487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) a client varying only the left of X-Forwarded-For (or X-Real-IP / CF-Connecting-IP) stays in one rate-limit bucket",
+            "status": "passed",
+            "title": "a client varying only the left of X-Forwarded-For (or X-Real-IP / CF-Connecting-IP) stays in one rate-limit bucket",
+            "duration": 2.998579999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "call sites go through the rule (planted failure: left-most / X-Real-IP read)"
+            ],
+            "fullName": "call sites go through the rule (planted failure: left-most / X-Real-IP read) a request with no usable client IP shares one fail-closed 'unknown' bucket",
+            "status": "passed",
+            "title": "a request with no usable client IP shares one fail-closed 'unknown' bucket",
+            "duration": 1.0070890000001782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) isLoopbackPeer: 127/8, ::1, mapped 127; not private or public; false without a socket",
+            "status": "passed",
+            "title": "isLoopbackPeer: 127/8, ::1, mapped 127; not private or public; false without a socket",
+            "duration": 0.2992500000000291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (a)(d) loopback peer, no X-Forwarded-For: 300 calls (> 120/min) are never limited",
+            "status": "passed",
+            "title": "(a)(d) loopback peer, no X-Forwarded-For: 300 calls (> 120/min) are never limited",
+            "duration": 17.945777000000135,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (b) non-loopback peer, no X-Forwarded-For: shared unknown bucket, 429 past the limit",
+            "status": "passed",
+            "title": "(b) non-loopback peer, no X-Forwarded-For: shared unknown bucket, 429 past the limit",
+            "duration": 5.078414000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "loopback self-calls (MCP trust prewarm)"
+            ],
+            "fullName": "loopback self-calls (MCP trust prewarm) (c) loopback peer: internal-only X-Forwarded-For is still a self-call; a public one is keyed on that IP",
+            "status": "passed",
+            "title": "(c) loopback peer: internal-only X-Forwarded-For is still a self-call; a public one is keyed on that IP",
+            "duration": 14.072243999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "single-function ratchet"
+            ],
+            "fullName": "single-function ratchet no production file outside lib/client-ip.ts names a client-IP header in code",
+            "status": "failed",
+            "title": "no production file outside lib/client-ip.ts names a client-IP header in code",
+            "duration": 128.05708600000003,
+            "failureMessages": [
+              "AssertionError: expected [ 'src/lib/monitors/mcp-tools.ts:78' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/client-ip.test.ts:345:23\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020210021,
+        "endTime": 1798020210231.0571,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/client-ip.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is undefined",
+            "status": "passed",
+            "title": "are absent while the switch is undefined",
+            "duration": 74.91014599999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 4.3783260000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is false",
+            "status": "passed",
+            "title": "are absent while the switch is false",
+            "duration": 3.703202999999803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp state every tool's price per run and the monthly cap once launched",
+            "status": "passed",
+            "title": "state every tool's price per run and the monthly cap once launched",
+            "duration": 13.170990000000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp stay off the Claude connector and the narrow servers",
+            "status": "passed",
+            "title": "stay off the Claude connector and the narrow servers",
+            "duration": 8.393901000000142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp forward to /v1/monitors under the caller's key, and refuse without one",
+            "status": "passed",
+            "title": "forward to /v1/monitors under the caller's key, and refuse without one",
+            "duration": 31.324067000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp forward no client address: /v1/monitors is limited per key and reads none",
+            "status": "failed",
+            "title": "forward no client address: /v1/monitors is limited per key and reads none",
+            "duration": 9.745473999999831,
+            "failureMessages": [
+              "AssertionError: expected [ 'accept', 'authorization', …(2) ] to deeply equal [ 'accept', 'authorization', …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-monitors.test.ts:114:81\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp report the API's refusal as an error",
+            "status": "passed",
+            "title": "report the API's refusal as an error",
+            "duration": 2.6401949999999488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020209892,
+        "endTime": 1798020210040.6401,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-monitors.test.ts"
+      }
+    ]
+  }
+}

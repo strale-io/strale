@@ -9,12 +9,13 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "ALL /v1/ops-read/*",
     "GET /v1/ops-read/:check",
   ] },
-  { reason: "Paid recurring monitors, dark-launched behind STRALE_MONITORS_ENABLED; answers 404 without it and joins the public docs at launch (routes/monitors.ts).", routes: [
+  { reason: "Paid recurring monitors, dark-launched behind STRALE_MONITORS_ENABLED; described in openapi-monitors.ts, which joins the public document only when the switch is \"true\" (routes/monitors.ts).", routes: [
     "ALL /v1/monitors",
     "ALL /v1/monitors/*",
     "POST /v1/monitors",
     "GET /v1/monitors",
     "GET /v1/monitors/:id",
+    "PATCH /v1/monitors/:id",
     "GET /v1/monitors/:id/runs",
     "POST /v1/monitors/:id/pause",
     "POST /v1/monitors/:id/resume",

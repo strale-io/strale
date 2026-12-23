@@ -11,9 +11,42 @@
  * priced, not paused) is decided by POST /v1/do on every run, not here.
  */
 
-/** The dark-launch switch. Routes answer 404 and the scheduler stays off unless "true". */
-export function monitorsEnabled(): boolean {
-  return process.env.STRALE_MONITORS_ENABLED === "true";
+/**
+ * The launch switch, STRALE_MONITORS_ENABLED:
+ *
+ *  - "true" → "on": launched, for every account;
+ *  - "internal:<account id>[,<account id>…]" → "internal": the scheduler runs,
+ *    but only the listed accounts see the routes or have monitors run.
+ *    Everyone else gets the same 404 as when monitors are off, and nothing is
+ *    published (no OpenAPI entry, no MCP tool);
+ *  - unset or anything else → "off". That includes "internal" without a list,
+ *    and a list with one entry that is not an account id.
+ *
+ * The accounts are listed by id, not recognised by their email address as in
+ * lib/internal-accounts.ts: signup does not verify that the caller owns the
+ * address, so anyone could register one that rule matches.
+ */
+export type MonitorsMode = "off" | "internal" | "on";
+
+const INTERNAL_PREFIX = "internal:";
+const ACCOUNT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/** The accounts internal mode is open to; empty in every other mode. */
+export function monitorInternalAccountIds(): string[] {
+  const value = process.env.STRALE_MONITORS_ENABLED ?? "";
+  if (!value.startsWith(INTERNAL_PREFIX)) return [];
+  const ids = value.slice(INTERNAL_PREFIX.length).split(",").map((id) => id.trim().toLowerCase());
+  return ids.every((id) => ACCOUNT_ID.test(id)) ? ids : [];
+}
+
+export function monitorsMode(): MonitorsMode {
+  if (process.env.STRALE_MONITORS_ENABLED === "true") return "on";
+  return monitorInternalAccountIds().length ? "internal" : "off";
+}
+
+/** Open to customers. Everything public (OpenAPI, MCP tools) asks this, never the mode's other values. */
+export function monitorsLaunched(): boolean {
+  return monitorsMode() === "on";
 }
 
 const HOUR = 3_600;
@@ -48,6 +81,21 @@ function sortedStrings(value: unknown): string[] | null {
   return [...new Set(value.map((v) => (typeof v === "string" ? v : String(v))))].sort();
 }
 
+/**
+ * One watched field of a per-keyword result list, as [keyword, value] pairs in
+ * keyword order, so the order the tool answers in is not a change. Pairs and
+ * not an object: the snapshot is stored as jsonb, which reorders object keys
+ * and would make every run look changed. The keyword stays inside the value
+ * because field names are sent in alerts and kept on run rows after the
+ * monitor is deleted.
+ */
+function byKeyword(results: unknown, field: string): Array<[string, unknown]> | null {
+  if (!Array.isArray(results)) return null;
+  return results
+    .map((r): [string, unknown] => [String(r?.keyword ?? ""), r?.[field] ?? null])
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
 const TOOLS: Record<string, MonitorableTool> = {
   "uptime-check": {
     minIntervalSeconds: HOUR,
@@ -76,6 +124,15 @@ const TOOLS: Record<string, MonitorableTool> = {
   "keyword-rank-check": {
     minIntervalSeconds: HOUR,
     watch: (o) => pick(o, ["found", "position", "url"]),
+  },
+  // Up to ten keywords for one domain; the same fields, each keyed by keyword.
+  "keyword-rank-batch": {
+    minIntervalSeconds: HOUR,
+    watch: (o) => ({
+      found: byKeyword(o.results, "found"),
+      position: byKeyword(o.results, "position"),
+      url: byKeyword(o.results, "url"),
+    }),
   },
   // Registry WHOIS servers rate-limit; nothing there changes hourly.
   "whois-lookup": {
