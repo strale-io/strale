@@ -8,6 +8,7 @@ import { messageText } from "../lib/llm-response.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
 import { belgianLegalSituationFinding } from "./lib/belgian-legal-situation.js";
+import { frenchInsolvencyFinding, legalStatusNotChecked } from "./lib/register-findings.js";
 import { z } from "zod";
 
 /** Largest check_results payload accepted (serialised JSON characters). Checked before the model is called. */
@@ -99,6 +100,7 @@ SEVERITY MAPPING:
 - High (investigate before proceeding): Domain < 30 days old, adverse media for fraud, IBAN country ≠ company country
 - Medium (note for review): PEP connection, email on free provider, invoice math errors, no SSL
 - Low (informational): Domain < 1 year old, no LEI found, minor formatting issues
+- A company status of "unknown" with a status_reason describes a limit of the source. It is not a finding that the company doesn't exist, and not a passed check: say that its legal status was not checked.
 
 WORDING RULES (NEVER violate these):
 - Never say "This company is clean/safe" → say "No risk indicators found in the sources consulted"
@@ -180,12 +182,12 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
     "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion",
     "De-Registered ICAV", "De-Registered Investment Company", "InActive", "Conv. to IndProvSoc",
     "Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information)"],
-  // latvian-company-data.ts:227-230
-  "latvian-company-data": ["Likvidēts", "Slēgts"],
+  // latvian-company-data.ts registrationStatus, and lib/latvian-insolvency.ts
+  "latvian-company-data": ["Likvidēts", "Slēgts", "bankrupt", "restructuring", "unknown"],
   // croatian-company-data.ts:92-95
   "croatian-company-data": ["inactive"],
-  // slovak-company-data.ts:147-152
-  "slovak-company-data": ["inactive"],
+  // lib/slovak-legal-situation.ts
+  "slovak-company-data": ["inactive", "bankrupt", "liquidation", "restructuring", "dissolved", "unknown"],
   // austrian-company-data.ts:465
   "austrian-company-data": ["dissolved"],
   // spanish-company-data.ts:237-243
@@ -250,6 +252,7 @@ function isNonActiveStatus(checkName: string, status: string): boolean {
 
 function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
+  if (frenchInsolvencyFinding(checkName, result)?.severity === "high") return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);
@@ -311,6 +314,7 @@ function algorithmicAssessment(
   const checks = Object.entries(checkResults);
   const passed: string[] = [];
   const failed: string[] = [];
+  const notChecked: string[] = [];
   const flags: Array<{ severity: string; finding: string; recommendation: string; source_check?: string }> = [];
 
   for (const [checkName, result] of checks) {
@@ -329,6 +333,8 @@ function algorithmicAssessment(
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
+    const legalStatusGap = legalStatusNotChecked(result);
+    const frenchFinding = frenchInsolvencyFinding(checkName, result);
 
     if (isError) {
       failed.push(checkName.replace(/-/g, " "));
@@ -340,8 +346,11 @@ function algorithmicAssessment(
           ? "This check was skipped because required inputs were not available. Provide additional data to enable this check."
           : "Review the error and retry. Manual verification may be needed.",
       });
-    } else if (registryNeedsReview(checkName, result)) {
-      const legalSituation = belgianLegalSituationFinding(checkName, result);
+    } else if (legalStatusGap) {
+      notChecked.push(checkName);
+      flags.push({ source_check: checkName, ...legalStatusGap });
+    } else if (registryNeedsReview(checkName, result) || frenchFinding) {
+      const legalSituation = belgianLegalSituationFinding(checkName, result) ?? frenchFinding;
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,
@@ -425,6 +434,12 @@ function algorithmicAssessment(
     riskScore = 90;
   }
 
+  // A legal status nobody checked is neither a pass nor a failure.
+  if (notChecked.length > 0) {
+    const floor = flags.some(flag => notChecked.includes(flag.source_check ?? "") && flag.severity === "medium") ? 50 : 25;
+    if (riskScore < floor) { riskLevel = floor === 50 ? "medium" : "low"; riskScore = floor; }
+  }
+
   if (preserveRegistryStatus) {
     // A populated dead-company record is an answer, not a passed KYB check.
     if (flags.some(flag => flag.severity === "critical")) {
@@ -437,9 +452,11 @@ function algorithmicAssessment(
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";
   const summary =
-    failed.length === 0
+    failed.length === 0 && notChecked.length > 0
+      ? `The company's legal status was not checked during ${contextLabel}: the source does not settle it. Confirm it in the official company register before proceeding.`
+      : failed.length === 0
       ? `All ${checks.length} automated checks passed for ${contextLabel}. No risk indicators found in the sources consulted.`
-      : `${failed.length} of ${checks.length} checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.`;
+      : `${failed.length} of ${checks.length} checks flagged issues during ${contextLabel}. Manual review is recommended before proceeding.${notChecked.length > 0 ? " The company's legal status was not checked." : ""}`;
 
   return {
     risk_level: riskLevel,
