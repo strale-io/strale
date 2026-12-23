@@ -52,15 +52,6 @@ threads:
       colleague had been contacted. Next step is Petter's: send a Bolagsverket registration
       certificate (registreringsbevis, English version) as a PDF reply to servicedrm@hmrc.gov.uk.
     replied: 2026-12-23 12:13 CET (drafted by session, sent by Petter; confirmed in Sent Items)
-    reply_2: >-
-      2026-12-18 08:43 CET (inbox). HMRC asked again for the evidence that Moonlighter AB is registered
-      outside the UK. The certificate had first been sent on 2026-05-06. Petter's reply of 2026-12-23
-      went out with the Bolagsverket registration certificate attached as a PDF (attachment confirmed).
-    reply_3: >-
-      2026-12-23 (inbox), automatic acknowledgement. Nothing is sent before follow_up_by.
-    reply_4: >-
-      Petter sent the certificate 2026-12-23. HMRC answered the same day that Developer Support will
-      be in contact shortly about the next steps in the production credentials request.
   - id: datacircle-benchmark
     to: wayne@datacircle.dev
     subject: Benchmark of Strale on GTM API lists
@@ -522,9 +513,7 @@ threads:
     sent_by: petter (drafted by session)
     follow_up_by:
     status: closed
-    note: >-
-      Sent 12:12 CET and returned undeliverable the same minute: "the email account is inactive". Nothing
-      further is planned.
+    note: Returned undeliverable 2026-12-23; nothing further is planned.
   - id: growthepie-stablecoin-data
     to: "growthepie (contact named on their API docs page); address in the petter@strale.io draft"
     subject: "Using growthepie stablecoin data in a paid API"

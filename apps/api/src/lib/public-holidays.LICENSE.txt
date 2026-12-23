@@ -1,12 +1,11 @@
 public-holidays.data.json is generated from the holidays library, version 0.111
 (https://github.com/vacanza/holidays), and carries its licence. The notice below
-is the library's LICENSE file; the authors' email addresses are left out. The
-full text, with the list of contributors, is at
-https://github.com/vacanza/holidays/blob/v0.111/LICENSE
+is the library's LICENSE file, unchanged. The list of contributors is at
+https://github.com/vacanza/holidays/blob/v0.111/CONTRIBUTORS
 
 Copyright (c) Vacanza Team and individual contributors (see CONTRIBUTORS file)
-Copyright (c) dr-prodigy, 2017-2023
-Copyright (c) ryanss, 2014-2017
+Copyright (c) dr-prodigy <dr.prodigy.github@gmail.com>, 2017-2023
+Copyright (c) ryanss <ryanssdev@icloud.com>, 2014-2017
 
 All rights reserved.
 

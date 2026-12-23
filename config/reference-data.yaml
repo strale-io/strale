@@ -743,6 +743,22 @@ datasets:
     evidence: "PR #961"
     review_days: 365
     note: "UAE corrected to Saturday-Sunday in PR #961; several rows still marked unverified in the code. The code also holds the countries refused for lack of a source and the start date of changed weekends (2026-12-23); business-day-check.test.ts compares every weekend with the holiday library's."
+  - id: business-day-decisions
+    harm: C
+    file: apps/api/src/lib/business-day-decisions.ts
+    symbol: DAY_DECISIONS
+    tools:
+      - business-day-check
+    active: true
+    holds: Whether optional, government-office and half days are business days, and which countries are answered without a region
+    source: central banks, governments and laws named in each row
+    recheck_against: The source named in each row; new lists for Denmark (yearly), Hong Kong, Macao, Indonesia and India
+    trigger: Annually, and when the public-holidays table is updated
+    as_of: 2026-12-23
+    as_of_symbol: BUSINESS_DAY_DECISIONS_AS_OF
+    evidence: "Hong Kong and Macao 2024 to 2027 and Denmark 2026 to 2027 compared in full with the official lists in business-day-check.test.ts"
+    review_days: 365
+    note: "A day without a decision is refused by the tool, so a missing row costs an answer, not a wrong one."
   - id: public-holidays-table
     harm: C
     file: apps/api/src/lib/public-holidays.ts

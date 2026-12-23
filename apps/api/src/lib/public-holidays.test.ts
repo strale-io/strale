@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAY_COUNTRIES, PUBLIC_HOLIDAYS_AS_OF, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays } from "./public-holidays.js";
+import { businessCalendar, COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAY_COUNTRIES, PUBLIC_HOLIDAYS_AS_OF, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, regionWeekend } from "./public-holidays.js";
 import table from "./public-holidays.data.json" with { type: "json" };
 
 const weekday = (date: string) => ![0, 6].includes(new Date(date).getUTCDay());
@@ -84,6 +84,29 @@ describe("table and decoder", () => {
     expect(christmas.map((h) => [h.date, h.fixed])).toEqual([["2021-12-25", true], ["2021-12-26", true], ["2021-12-27", false], ["2021-12-28", false]]);
   });
 
+  it("keeps the kinds of day the source knows: a new one needs a decision in the generator", () => {
+    expect(table.left_out).toEqual(["school", "unofficial", "workday"]);
+    const kinds = new Set<string>();
+    for (const cc of PUBLIC_HOLIDAY_COUNTRIES) for (const day of businessCalendar(cc, [2024, 2025, 2026, 2027].filter((y) => y <= holidayCoverage(cc)!.to))!.days) day.kinds.forEach((k) => kinds.add(k));
+    expect([...kinds].sort()).toEqual([
+      "Authorities", "Bank", "Optional", "Public", "albanian", "armed_forces", "armenian", "bosnian", "catholic", "christian", "half_day", "hebrew", "hindu",
+      "islamic", "optional_women", "orthodox", "roma", "sabian", "serbian", "turkish", "vlach", "yazidi",
+    ]);
+  });
+
+  it("gives business-day-check the days the list tools leave out, the regions that skip a day, and the swapped weekend days", () => {
+    const se = businessCalendar("SE", [2026])!;
+    expect(se.days.find((d) => d.date === "2026-12-23")).toEqual({ date: "2026-12-23", name: "Day before Christmas Eve (from 2pm)", kinds: ["half_day"], regions: null });
+    expect(publicHolidays("SE", 2026)!.some((h) => h.date === "2026-12-23")).toBe(false);
+    expect(businessCalendar("US", [2026])!.skips.get("2026-10-12")).toContain("TX");
+    expect(businessCalendar("US", [2026])!.skips.has("2026-12-25")).toBe(false);
+    expect(businessCalendar("CN", [2026])!.workdays.has("2026-02-14")).toBe(true);
+    expect(businessCalendar("ZZ", [2026])).toBeNull();
+    expect(holidayCoverage("GB")!.regions).toEqual(["ENG", "NIR", "SCT", "WLS"]);
+    expect(holidayCoverage("SE")!.regions).toEqual([]);
+    expect([regionWeekend("MY", "01", "2024-12-31"), regionWeekend("MY", "01", "2025-01-01"), regionWeekend("MY", "10", "2026-01-01")]).toEqual(["56", "60", null]);
+  });
+
   it("has no answer outside its countries and years", () => {
     expect(publicHolidays("ZZ", 2026)).toBeNull();
     expect(publicHolidays("constructor", 2026)).toBeNull();
@@ -96,6 +119,7 @@ describe("table and decoder", () => {
   it("ships the library's licence notice beside the table, and names it in provenance", () => {
     const notice = readFileSync(new URL("./public-holidays.LICENSE.txt", import.meta.url), "utf8");
     expect(notice).toContain("Copyright (c) Vacanza Team and individual contributors");
+    expect(notice).toContain("Copyright (c) dr-prodigy <dr.prodigy.github@gmail.com>, 2017-2023\nCopyright (c) ryanss <ryanssdev@icloud.com>, 2014-2017\n");
     expect(notice).toContain("The above copyright notice and this permission notice shall be included in");
     expect(notice).toContain(`version ${table.version}`);
     expect(table.released).toBe(PUBLIC_HOLIDAYS_AS_OF);

@@ -49,12 +49,17 @@ export interface PublicHoliday {
 interface CountryRecord {
   from: number;
   to: number;
-  regions: number;
+  codes: string;
   sets: string[];
   holidays: Array<[name: string, local: string | 0, types: string, set: number, days: string]>;
+  other: Array<[name: string, categories: string, set: number, days: string]>;
+  skips: Array<[set: number, days: string]>;
+  workdays: string;
 }
 
 const TYPE_NAMES: Record<string, HolidayType> = { P: "Public", B: "Bank", O: "Optional", A: "Authorities" };
+
+const split = (list: string): string[] => (list ? list.split(",") : []);
 
 function country(code: string): CountryRecord | null {
   const countries = table.countries as Record<string, string>;
@@ -81,10 +86,61 @@ function dayIn(days: string, year: number): string | null {
 /** ISO codes the table holds, sorted. */
 export const PUBLIC_HOLIDAY_COUNTRIES: readonly string[] = Object.keys(table.countries).sort();
 
-/** Years the table holds for a country and how many regions it separates; null for a country it does not hold. */
-export function holidayCoverage(countryCode: string): { from: number; to: number; regions: number } | null {
+/** Years the table holds for a country and the regions it separates; null for a country it does not hold. */
+export function holidayCoverage(countryCode: string): { from: number; to: number; regions: string[] } | null {
   const record = country(countryCode);
-  return record && { from: record.from, to: record.to, regions: record.regions };
+  return record && { from: record.from, to: record.to, regions: split(record.codes) };
+}
+
+/** One entry of a country's calendar on one date, as business-day-check needs it. */
+export interface CalendarDay {
+  date: string;
+  name: string;
+  /** Holiday types, or the source's own category for a day off for some people or some hours only ("half_day", "islamic"). */
+  kinds: string[];
+  /** Region codes it applies in; null for the whole country. */
+  regions: string[] | null;
+}
+
+export interface BusinessCalendar {
+  /** Every entry of the years asked for, with the ones the two list tools leave out. */
+  days: CalendarDay[];
+  /** Nationwide days off that some regions do not keep: date to region codes. */
+  skips: Map<string, string[]>;
+  /** Weekend days made into working days. */
+  workdays: Set<string>;
+}
+
+/** What the source knows about a country's days off in some years; null for a country the table does not hold. */
+export function businessCalendar(countryCode: string, years: readonly number[]): BusinessCalendar | null {
+  const record = country(countryCode);
+  if (!record) return null;
+  const regionsOf = (index: number) => (index === -1 ? null : split(record.sets[index]));
+  const datesOf = (days: string) =>
+    years.flatMap((year) => {
+      const day = dayIn(days, year);
+      return day ? [`${year}-${day.slice(0, 2)}-${day.slice(2)}`] : [];
+    });
+  const skips = new Map<string, string[]>();
+  for (const [index, days] of record.skips) {
+    for (const date of datesOf(days)) skips.set(date, [...(skips.get(date) ?? []), ...split(record.sets[index])]);
+  }
+  const held = record.holidays.map(([name, , types, index, days]) => ({ name, kinds: [...types].map((t) => TYPE_NAMES[t] as string), index, days }));
+  const partly = record.other.map(([name, categories, index, days]) => ({ name, kinds: split(categories), index, days }));
+  return {
+    days: [...held, ...partly].flatMap(({ name, kinds, index, days }) => datesOf(days).map((date) => ({ date, name, kinds, regions: regionsOf(index) }))),
+    skips,
+    workdays: new Set(split(record.workdays).map((d) => `${d.slice(0, 4)}-${d.slice(4, 6)}-${d.slice(6)}`)),
+  };
+}
+
+/** The weekend of a region whose weekend differs from its country's, as day numbers (0 is Sunday); null for every other region. */
+export function regionWeekend(countryCode: string, region: string, date: string): string | null {
+  const weekends = table.weekends as Record<string, string>;
+  const key = `${countryCode}-${region}`;
+  if (!Object.hasOwn(weekends, key)) return null;
+  // "1976-01-01:56,2025-01-01:60": Friday and Saturday, from 2025 Saturday and Sunday.
+  return weekends[key].split(",").map((change) => change.split(":")).filter(([since]) => since <= date).at(-1)?.[1] ?? null;
 }
 
 /** One year's holidays, sorted by date, nationwide entries first; null when the table does not hold the country or year. */

@@ -1,6 +1,9 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
+import { DAY_AFTER, decideDay, REGION_DECISIONS } from "../lib/business-day-decisions.js";
+import {
+  businessCalendar, COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
+} from "../lib/public-holidays.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
@@ -39,9 +42,15 @@ export const FRI_ONLY_OFF: ReadonlySet<string> = new Set([
   "IR", // unverified as of 2026-11-06: Friday-only for government; a 2024 Fri-Sat bill was rejected by the Guardian Council and a 2025 Thu-Fri bill's status is unknown
 ]);
 
-/** Whether a date falls on the weekend the tables above give its country. */
-export function isWeekend(date: Date, countryCode: string): boolean {
+/**
+ * Whether a date falls on the weekend the tables above give its country, or on
+ * the region's own weekend where the holiday table holds one (Kedah, Kelantan
+ * and Terengganu in Malaysia, and Johor until 2024: Friday and Saturday).
+ */
+export function isWeekend(date: Date, countryCode: string, region: string | null = null): boolean {
   const day = date.getUTCDay(); // 0=Sun, 6=Sat; UTC, because dates are parsed as UTC midnight
+  const own = region && regionWeekend(countryCode, region, formatDate(date));
+  if (own) return own.includes(String(day));
   if (FRI_SAT_WEEKEND.has(countryCode)) return day === 5 || day === 6;
   if (FRI_ONLY_OFF.has(countryCode)) return day === 5;
   return day === 0 || day === 6; // Standard Sat-Sun
@@ -94,34 +103,52 @@ function addDays(d: Date, n: number): Date {
 /** Days searched either side of the date for the next and previous business day. */
 const SEARCH_DAYS = 15;
 
-/**
- * Whether a calendar entry is a day off for business: a public or a bank
- * holiday. Optional days (Portugal's Carnival) and government-office days
- * (Christmas Eve in the United States) are listed too, and are ordinary working
- * days for most businesses.
- */
-export function isDayOff(h: { types: readonly string[] }): boolean {
-  return h.types.includes("Public") || h.types.includes("Bank");
-}
+/** What the calendar says about one date. "region" and "doubt" are refused. */
+export type DayVerdict =
+  | { is: "off"; reason: string }
+  | { is: "working" }
+  | { is: "region"; day: string } // regions differ and none was sent
+  | { is: "doubt"; day: string }; // off for some, not for others, and no written decision
 
 /**
- * The days off of one year, keyed by date, with the name to report. A holiday
- * kept only in some regions counts for the country when at least half of its
- * regions keep a holiday that day (Good Friday in Switzerland), and does not
- * when fewer do (Corpus Christi in Germany), because there is no region input.
+ * Judges one date, in one region or, when none is given, in all of them: the
+ * answer for a country is the answer every one of its regions gives, unless
+ * REGION_DECISIONS says otherwise.
  */
-export function daysOff(holidays: readonly PublicHoliday[], regions: number): Map<string, string> {
-  const byDate = new Map<string, PublicHoliday[]>();
-  for (const h of holidays.filter(isDayOff)) byDate.set(h.date, [...(byDate.get(h.date) ?? []), h]);
-  const off = new Map<string, string>();
-  for (const [date, entries] of byDate) {
-    const nationwide = entries.find((h) => h.global);
-    const keeping = new Set(entries.flatMap((h) => h.counties ?? []));
-    if (!nationwide && keeping.size * 2 < regions) continue;
-    const widest = entries.reduce((a, b) => ((b.counties?.length ?? 0) > (a.counties?.length ?? 0) ? b : a));
-    off.set(date, (nationwide ?? widest).name);
+export function judgeDay(countryCode: string, date: string, calendar: BusinessCalendar, regions: readonly string[], region?: string): DayVerdict {
+  const decision = REGION_DECISIONS[countryCode];
+  const entries: CalendarDay[] = calendar.days.filter((d) => d.date === date);
+  const extra = DAY_AFTER[countryCode];
+  if (extra && calendar.days.some((d) => d.name === extra.after && formatDate(addDays(new Date(`${d.date}T00:00:00Z`), 1)) === date)) {
+    entries.push({ date, name: extra.name, kinds: ["Optional"], regions: null });
   }
-  return off;
+  const skipping = decision?.nationalEverywhere ? [] : (calendar.skips.get(date) ?? []);
+
+  const judge = (code: string | null): DayVerdict => {
+    if (!calendar.workdays.has(date) && isWeekend(new Date(`${date}T00:00:00Z`), countryCode, code)) return { is: "off", reason: "weekend" };
+    const held = entries
+      .filter((e) => (e.regions === null ? true : code !== null && e.regions.includes(code)))
+      .sort((a, b) => Number(b.regions === null) - Number(a.regions === null))
+      .map((e) => ({ name: e.name, counted: e.kinds.includes("Public") || e.kinds.includes("Bank"), nationwide: e.regions === null, off: decideDay(countryCode, e) }))
+      .filter((e) => !(e.counted && e.nationwide && code !== null && skipping.includes(code)));
+    const off = held.find((e) => e.off);
+    if (off) return { is: "off", reason: `public_holiday: ${off.name}` };
+    const open = held.find((e) => e.off === undefined);
+    return open ? { is: "doubt", day: open.name } : { is: "working" };
+  };
+
+  const ignored = decision?.ignore ?? [];
+  const asked = region ? [region] : ignored === "all" ? [] : regions.filter((r) => !ignored.includes(r));
+  if (asked.length === 0) return judge(null);
+  const verdicts = asked.map(judge);
+  if (verdicts.every((v) => v.is === verdicts[0].is)) {
+    // The regions can call the day by different names: report the most common one.
+    const label = (v: DayVerdict) => (v.is === "off" ? v.reason : v.is === "working" ? "" : v.day);
+    const count = (v: DayVerdict) => verdicts.filter((w) => label(w) === label(v)).length;
+    return verdicts.reduce((a, b) => (count(b) > count(a) ? b : a));
+  }
+  const some = verdicts.find((v) => v.is === "off") ?? verdicts.find((v) => v.is === "doubt")!;
+  return { is: "region", day: some.is === "off" ? some.reason.replace("public_holiday: ", "") : (some as { day: string }).day };
 }
 
 registerCapability("business-day-check", async (input: CapabilityInput) => {
@@ -155,6 +182,24 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
     );
   }
 
+  const regionInput = String(input.region ?? "").trim();
+  const wanted = regionInput.toUpperCase().replace(new RegExp(`^${countryCode}-`), "");
+  const region = coverage.regions.find((r) => r.toUpperCase() === wanted);
+  if (regionInput && coverage.regions.length === 0) {
+    throw inputRefusal(
+      `'region' must be left out for ${countryCode}: Strale holds one calendar for the whole country and none per region.`,
+      "region",
+      "Send the same request without 'region'.",
+    );
+  }
+  if (regionInput && !region) {
+    throw inputRefusal(
+      `'region' must be a region of ${countryCode} that Strale holds a calendar for. Regions: ${coverage.regions.join(", ")}.`,
+      "region",
+      "Send 'region' as one of the region codes the message lists.",
+    );
+  }
+
   // The next and previous business day are searched up to SEARCH_DAYS either
   // side, which can cross into the adjacent year: its holidays count too, and
   // the whole search must stay inside the calendar and the current weekend.
@@ -171,38 +216,56 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
     );
   }
   const years = [...new Set([searchStart, date, searchEnd].map((d) => d.getUTCFullYear()))];
-  const holidays = daysOff(years.flatMap((y) => publicHolidays(countryCode, y) ?? []), coverage.regions);
+  const calendar = businessCalendar(countryCode, years)!;
 
-  const weekend = isWeekend(date, countryCode);
-  const isHoliday = holidays.has(dateKey);
-  const isBusinessDay = !weekend && !isHoliday;
+  // Every day the answer rests on must be certain: the date itself and the days
+  // walked over to the next and previous business day.
+  const verdict = (day: Date): "working" | string => {
+    const key = formatDate(day);
+    const v = judgeDay(countryCode, key, calendar, coverage.regions, region);
+    if (v.is === "off") return v.reason;
+    if (v.is === "working") return v.is;
+    const walked = key === dateKey ? "" : ` The next or previous business day of ${dateKey} depends on it.`;
+    if (v.is === "region") {
+      throw inputRefusal(
+        `'region' must be sent for ${countryCode}: ${key} (${v.day}) is a day off in some of its regions and not in others.${walked} Regions: ${coverage.regions.join(", ")}.`,
+        "region",
+        "Send 'region' as one of the region codes the message lists, for example BY for Bavaria in Germany.",
+      );
+    }
+    throw inputRefusal(
+      `'date' must be a day whose answer is settled for ${region ? `${countryCode}-${region}` : countryCode}: ${key} (${v.day}) is a day off for some and a working day for others, and sources differ on whether it is a business day.${walked}`,
+      "date",
+      "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
+    );
+  };
+  const nearest = (step: 1 | -1): string => {
+    for (let n = 1; n <= SEARCH_DAYS; n++) {
+      const day = addDays(date, n * step);
+      if (verdict(day) === "working") return formatDate(day);
+    }
+    throw inputRefusal(
+      `'date' must be a date with a business day within ${SEARCH_DAYS} days either side of it; ${dateKey} has none in ${countryCode}.`,
+      "date",
+      "Send 'date' as another YYYY-MM-DD date.",
+    );
+  };
 
-  let reason: string | null = null;
-  if (weekend) reason = "weekend";
-  else if (isHoliday) reason = `public_holiday: ${holidays.get(dateKey)}`;
-
-  // Find next business day
-  let next = addDays(date, 1);
-  for (let i = 1; i < SEARCH_DAYS; i++) {
-    if (!isWeekend(next, countryCode) && !holidays.has(formatDate(next))) break;
-    next = addDays(next, 1);
-  }
-
-  // Find previous business day
-  let prev = addDays(date, -1);
-  for (let i = 1; i < SEARCH_DAYS; i++) {
-    if (!isWeekend(prev, countryCode) && !holidays.has(formatDate(prev))) break;
-    prev = addDays(prev, -1);
-  }
+  const today = verdict(date);
+  const isBusinessDay = today === "working";
+  const reason = isBusinessDay ? null : today;
+  const next = nearest(1);
+  const previous = nearest(-1);
 
   return {
     output: {
       date: dateKey,
       country_code: countryCode,
+      ...(region && { region }),
       is_business_day: isBusinessDay,
       reason,
-      next_business_day: formatDate(next),
-      previous_business_day: formatDate(prev),
+      next_business_day: next,
+      previous_business_day: previous,
     },
     provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, source: "strale-calendar+vacanza/holidays", fetched_at: new Date().toISOString() },
   };
