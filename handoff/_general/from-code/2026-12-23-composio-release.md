@@ -72,7 +72,9 @@ Expected: `on composio 0.37.0` or newer; `smoke ok: … composio-strale/0.2.0`; 
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-versions.json`: the tests against the built 0.2.0 wheel on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-slow-calls-versions.json`: the tests against the final 0.2.0 wheel (sha256 32011f03…) on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-slow-calls-fail-before.json`: `test_execute.py` against the code before the slow-tool fix; 12 of its 49 tests fail. It also lists each new check with the tests that fail when it is taken out.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-versions.json`: the round before, sha256 92481f99…. **That wheel is not the one to release**: it does not return the key of a slow call.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-fail-before.json`: the same tests against the code as it was before the review fixes; they fail.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-versions.json`: the first 0.2.0 round, before the review fixes. Its wheel is not the one to release.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-old-charging.json`: the same tests with 0.1.6's way of sending the paid call put back; they fail, including "the retry was charged a second time".
