@@ -9,10 +9,16 @@ import { realSchemaDb } from "../test-helpers/real-schema-pglite.js";
 let pg: Awaited<ReturnType<typeof realSchemaDb>>;
 vi.mock("../db/index.js", () => ({ getDb: () => drizzle(pg) }));
 
+import { classifyFailure } from "../lib/failure-classifier.js";
 import { countWrongAnswers, MAX_FINDINGS_PER_RUN, raiseKnownAnswerStreaks } from "./known-answer-streak.js";
 
 const WRONG = "status: expected 'active', got 'normal'";
 const OUTAGE = "Execution error: registry returned HTTP 503";
+/** A failed run with the class the test runner stores for it. */
+const asStored = (reason: string, answered: boolean) => ({
+  reason,
+  stored: classifyFailure(reason, answered, answered, "known_answer", {}, true).verdict as string,
+});
 
 beforeEach(async () => {
   pg = await realSchemaDb();
@@ -21,7 +27,9 @@ afterEach(async () => {
   await pg.close();
 });
 
-async function tool(slug: string, runs: Array<string | null>, opts: { active?: boolean; soldTo?: string } = {}) {
+type Run = string | null | { reason: string; stored?: string; output?: Record<string, unknown> };
+
+async function tool(slug: string, runs: Run[], opts: { active?: boolean; soldTo?: string } = {}) {
   const cap = await pg.query<{ id: string }>(
     `INSERT INTO capabilities (slug, name, description, category, price_cents, input_schema, output_schema, is_active, visible, x402_enabled)
      VALUES ($1, $1, 'd', 'data-extraction', 5, '{}', '{}', true, true, true) RETURNING id`, [slug]);
@@ -29,10 +37,12 @@ async function tool(slug: string, runs: Array<string | null>, opts: { active?: b
     `INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active)
      VALUES ($1, 'known answer', 'known_answer', '{}', '{"checks":[]}', $2) RETURNING id`, [slug, opts.active ?? true]);
   // runs[0] is the newest.
-  for (const [i, reason] of runs.entries()) {
+  for (const [i, run] of runs.entries()) {
+    const { reason, stored = null, output = null } = run === null || typeof run === "string" ? { reason: run } : run;
     await pg.query(
-      `INSERT INTO test_results (test_suite_id, capability_slug, passed, failure_reason, response_time_ms, executed_at)
-       VALUES ($1, $2, $3, $4, 1, NOW() - $5 * INTERVAL '1 hour')`, [suite.rows[0].id, slug, reason === null, reason, i + 1]);
+      `INSERT INTO test_results (test_suite_id, capability_slug, passed, failure_reason, failure_classification, actual_output, response_time_ms, executed_at)
+       VALUES ($1, $2, $3, $4, $5, $6, 1, NOW() - $7 * INTERVAL '1 hour')`,
+      [suite.rows[0].id, slug, reason === null, reason, stored, output && JSON.stringify(output), i + 1]);
   }
   if (opts.soldTo) {
     const user = await pg.query<{ id: string }>(
@@ -58,6 +68,31 @@ describe("raiseKnownAnswerStreaks", () => {
     expect(await findings()).toEqual([
       { capability_slug: "wrong", tier: 2, details: expect.objectContaining({ wrong_answers_in_a_row: 3, latest_reason: WRONG, earns_revenue: false }) },
     ]);
+  });
+
+  it("does not count a run the test runner stored as an outage", async () => {
+    const run = asStored("Execution error: fetch failed", false);
+    expect(run.stored).toBe("upstream_transient");
+    await tool("fetch-failed", [run, run, run]);
+    expect(await raiseKnownAnswerStreaks()).toEqual([]);
+  });
+
+  it("counts an answer whose value reads like an outage, although the runner stores it as one", async () => {
+    const run = asStored("status: expected 'active', got 'timeout'", true);
+    expect(run.stored).toBe("upstream_transient");
+    await tool("answers-timeout", [run, run, run]);
+    expect(await raiseKnownAnswerStreaks()).toEqual(["answers-timeout"]);
+  });
+
+  it("does not count the Czech status while its second lookup is down, but does count it once that lookup answers", async () => {
+    const reason = "status: expected one of [liquidation, insolvency, dissolved], got 'unknown'";
+    const down = { ...asStored(reason, true), output: { status: "unknown", tier_2_status: "upstream_unavailable" } };
+    const answered = { ...down, output: { status: "unknown" } };
+    const wrongNumber = { ...asStored("ico: expected '01485377', got '00177041'", true), output: down.output };
+    await tool("second-lookup-down", [down, down, down]);
+    await tool("second-lookup-fine", [answered, answered, answered]);
+    await tool("other-field-wrong", [wrongNumber, wrongNumber, wrongNumber]);
+    expect(await raiseKnownAnswerStreaks()).toEqual(["other-field-wrong", "second-lookup-fine"]);
   });
 
   it("does not delist a tool, whether or not it earns, and marks the one that does", async () => {

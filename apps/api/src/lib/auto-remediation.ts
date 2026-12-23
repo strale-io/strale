@@ -118,6 +118,11 @@ const VERDICT_WORDS = words(
 /** Words that name an answer unless the field only measures something (`result_count`, `state_tax_rate`). */
 const STATE_WORDS = words("status|statuses|state|states|results?|outcome|active|situation");
 const VERDICT_FLAG = /^(?:is|has)_/;
+/**
+ * Answers only as the whole field name: `found` is a verdict, `articles_found`
+ * a count; `exchange` is where a share is listed, `exchange_rate` a price.
+ */
+const ANSWER_LEAF = /^(?:(?:approval_)?recommendation|found|exists|strength|registered_address|exchange)$/;
 
 /**
  * True for a field whose value is the answer itself: status, state, risk,
@@ -128,7 +133,7 @@ function isMeaningField(fieldName: string): boolean {
   const leaf = leafOf(path);
   // "risk_checked_at" is when the check ran, not what it found.
   if (/(?:^|_)(?:last_updated|modified|(?:checked|fetched|retrieved|updated|modified|verified)_at)$/.test(leaf)) return false;
-  if (VERDICT_WORDS.test(path) || VERDICT_FLAG.test(leaf)) return true;
+  if (VERDICT_WORDS.test(path) || VERDICT_FLAG.test(leaf) || ANSWER_LEAF.test(leaf)) return true;
   return STATE_WORDS.test(leaf) && !VOLATILE_WORDS.test(leaf);
 }
 

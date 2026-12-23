@@ -62,6 +62,13 @@ describe("a changed answer on a field that carries meaning", () => {
     ["insolvency_count", 0, { insolvency_count: 1 }],
     ["companyStatus", "active", { companyStatus: "dissolved" }],
     ["is_active_rate_payer", true, { is_active_rate_payer: false }],
+    ["recommendation", "proceed", { recommendation: "do_not_proceed" }],
+    ["approval_recommendation", "approve", { approval_recommendation: "reject" }],
+    ["found", true, { found: false }],
+    ["exists", true, { exists: false }],
+    ["strength", "weak", { strength: "strong" }],
+    ["registered_address", "Main Street 1", { registered_address: "Main Street 2" }],
+    ["exchange", "NYSE", { exchange: "NASDAQ" }],
   ])("%s keeps its expectation and raises one finding", async (field, expected, output) => {
     const check = { field, operator: "equals", value: expected };
     for (let run = 0; run < 3; run++) await failOnce(check, output);
@@ -115,6 +122,10 @@ describe("a genuinely volatile field", () => {
     ["result_count", 5, 6],
     ["last_updated", "2026-01-01", "2026-02-01"],
     ["sanctions.last_modified", "2026-01-01", "2026-02-01"],
+    ["total_results_found", 5, 6],
+    ["found_count", 2, 3],
+    ["exchange_rate", 11.2, 11.4],
+    ["exchange_fee", 1, 2],
   ])("%s is still relearned, without a finding", async (field, expected, actual) => {
     const output = field.split(".").reduceRight<unknown>((value, key) => ({ [key]: value }), actual);
     await failOnce({ field, operator: "equals", value: expected }, output as Record<string, unknown>);
@@ -122,6 +133,15 @@ describe("a genuinely volatile field", () => {
     expect(events).toEqual([]);
   });
 });
+
+// Real manifest fields next to the protected answers: a changed number or advice text there is not a finding.
+it.each(["articles_found", "duplicates_found", "max_depth_found", "keywords_found", "strengths", "index_recommendations"])(
+  "%s raises no finding when it changes",
+  async (field) => {
+    await failOnce({ field, operator: "equals", value: 5 }, { [field]: 6 });
+    expect(events).toEqual([]);
+  },
+);
 
 it.each(["language_code", "address.country", "statement", "corporate_name", "message", "account_type"])(
   "%s is not volatile because of letters inside another word",

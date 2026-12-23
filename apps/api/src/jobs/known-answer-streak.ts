@@ -24,6 +24,24 @@ export const MAX_FINDINGS_PER_RUN = 20;
 export interface KnownAnswerRun {
   passed: boolean;
   failure_reason: string | null;
+  /** The class the test runner stored with the result. */
+  failure_classification?: string | null;
+  /** The output itself says one of its lookups failed (`tier_2_status`, set by cz-company-data). */
+  lookup_failed?: boolean | null;
+}
+
+/** "status: expected 'active', got 'timeout'": the tool answered, whatever the value reads like. */
+const ANSWERED = /^[\w.[\]-]+: expected [\s\S]*\bgot /;
+/** What a status falls back to when the lookup it depends on failed. */
+const STATUS_UNKNOWN = /^status: expected [\s\S]*, got 'unknown'$/;
+
+function gotNoAnswer(run: KnownAnswerRun): boolean {
+  const reason = run.failure_reason ?? "";
+  if (run.lookup_failed && STATUS_UNKNOWN.test(reason)) return true;
+  // Before the classes below: both read the message as text, so an answer of
+  // 'timeout' looks like an outage to them.
+  if (ANSWERED.test(reason)) return false;
+  return run.failure_classification === "upstream_transient" || isEnvironmentalFailure(run.failure_reason);
 }
 
 /**
@@ -32,7 +50,7 @@ export interface KnownAnswerRun {
  * not extend a streak and does not end one.
  */
 export function countWrongAnswers(runs: readonly KnownAnswerRun[]): { count: number; latestReason: string | null } {
-  const judged = runs.filter((r) => r.passed || !isEnvironmentalFailure(r.failure_reason));
+  const judged = runs.filter((r) => r.passed || !gotNoAnswer(r));
   const firstPass = judged.findIndex((r) => r.passed);
   const wrong = firstPass === -1 ? judged : judged.slice(0, firstPass);
   return { count: wrong.length, latestReason: wrong[0]?.failure_reason ?? null };
@@ -65,10 +83,13 @@ export async function raiseKnownAnswerStreaks(): Promise<string[]> {
     FROM test_suites ts
     JOIN capabilities c ON c.slug = ts.capability_slug AND c.is_active = true
     CROSS JOIN LATERAL (
-      SELECT json_agg(json_build_object('passed', x.passed, 'failure_reason', x.failure_reason)
+      SELECT json_agg(json_build_object('passed', x.passed, 'failure_reason', x.failure_reason,
+                                        'failure_classification', x.failure_classification,
+                                        'lookup_failed', x.lookup_failed)
                       ORDER BY x.executed_at DESC) AS runs
       FROM (
-        SELECT passed, failure_reason, executed_at
+        SELECT passed, failure_reason, failure_classification, executed_at,
+               actual_output->>'tier_2_status' = 'upstream_unavailable' AS lookup_failed
         FROM test_results
         WHERE test_suite_id = ts.id AND executed_at > NOW() - INTERVAL '30 days'
         ORDER BY executed_at DESC
