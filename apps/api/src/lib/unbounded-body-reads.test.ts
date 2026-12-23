@@ -278,6 +278,11 @@ describe("class C — shared fetch layers are ledgered exactly", () => {
     "capabilities/providers/swiss-company-data.ts": 3,
     "lib/brreg-fetch.ts": 3,
     "lib/sec-ticker-map.ts": 1,
+    // The one caller-shaped read here: the page being measured, whose HTML the
+    // browser hands to the Lighthouse child (Lighthouse itself reads it too).
+    // It lands in that child's heap, capped at WORKER_HEAP_MB, never in the
+    // API's; a page too big for it ends the child and one unbilled call.
+    "capabilities/lib/lighthouse/worker.ts": 1,
     // the streaming core's own bodyless fallback (also class B)
     "lib/resource-limits.ts": 1,
     // internal operations — our schedule, our accounts, no caller involved
