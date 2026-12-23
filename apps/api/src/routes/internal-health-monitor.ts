@@ -185,7 +185,7 @@ internalHealthMonitorRoute.post("/health-sweep", async (c) => {
     suites_scanned: report.totalSuitesScanned,
     remediations_applied: report.remediationsApplied,
     remediations_proposed: report.remediationsProposed,
-    stale_date_fixes: report.staleDateFixes,
+    stale_date_proposals: report.staleDateProposals,
     dead_urls_found: report.deadUrlsFound,
     quarantine_released: report.quarantineReleased,
     upstream_recovered: report.upstreamRecovered,

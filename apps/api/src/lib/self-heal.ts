@@ -14,6 +14,7 @@ import {
   checkDeadUrl,
   applyRemediation as applyAutoRemediation,
 } from "./auto-remediation.js";
+import { isUpstreamServerError } from "./failure-classifier.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -108,8 +109,11 @@ export function classifyFailure(
     return "rate_limited";
   }
 
-  // Upstream dependency down or missing infrastructure
+  // Upstream dependency down or missing infrastructure. The server-error
+  // wording counts only when the call threw, which the test runner marks with
+  // this prefix: an output that contains "Internal Server Error" ran fine.
   if (
+    (failureReason.startsWith("Execution error:") && isUpstreamServerError(failureReason)) ||
     reason.includes("503") ||
     reason.includes("502") ||
     reason.includes("504") ||

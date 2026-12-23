@@ -173,13 +173,6 @@ function sectionAutomatedActions(data: DigestData): string {
   }
 
   // Tier 1 summary lines
-  if (t.staleDateFixes.length > 0) {
-    events.push({
-      time: "",
-      event: `${t.staleDateFixes.length} stale date input${t.staleDateFixes.length === 1 ? "" : "s"} auto-updated`,
-      badge: statusBadge("auto"),
-    });
-  }
   if (t.deadUrlFixes.length > 0) {
     events.push({
       time: "",
