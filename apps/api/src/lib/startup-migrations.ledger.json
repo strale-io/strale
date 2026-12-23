@@ -1672,6 +1672,7 @@
       "added": "2026-12-23",
       "columns_written": [
         "capabilities.deactivation_reason",
+        "capabilities.freshness_category",
         "capabilities.is_active",
         "capabilities.updated_at",
         "capabilities.visible",
@@ -1685,7 +1686,7 @@
         "startup_migration_ledger.block",
         "startup_migration_ledger.rows_affected"
       ],
-      "sha256": "e5088bb747d0e071568ac98b7830b7b069f719e84ecf54455e13fdfd4f4a71d8"
+      "sha256": "4c4e6e84174a0c42fc5f331138cd62437ae37c87135d576bef967019aa920b37"
     }
   ],
   "known_overlaps": [

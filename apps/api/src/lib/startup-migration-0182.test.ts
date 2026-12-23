@@ -29,7 +29,8 @@ const SCHEMA = `
   CREATE TABLE capabilities (
     slug text PRIMARY KEY, is_active boolean NOT NULL, visible boolean NOT NULL,
     x402_enabled boolean NOT NULL, lifecycle_state text NOT NULL,
-    deactivation_reason text, updated_at timestamptz NOT NULL DEFAULT '2026-01-01'
+    deactivation_reason text, freshness_category text DEFAULT 'live-fetch',
+    updated_at timestamptz NOT NULL DEFAULT '2026-01-01'
   );
   CREATE TABLE solutions (
     id int PRIMARY KEY, is_active boolean NOT NULL, x402_enabled boolean NOT NULL,
@@ -118,6 +119,8 @@ describe("block 0182: relist the holiday tools block 0181 paused", () => {
 
     for (const s of SLUGS) expect(await row(s)).toEqual(LISTED);
     expect(await row(BRAZIL)).toEqual(brazil);
+    const fresh = await pg.query(`SELECT slug FROM capabilities WHERE freshness_category = 'reference-data' ORDER BY slug`);
+    expect(fresh.rows).toEqual(SLUGS.map((slug) => ({ slug })));
     expect(await row("other-paused-tool")).toEqual({ ...SWITCHED_OFF, deactivation_reason: "vendor: terms" });
     expect(await eventSlugs()).toEqual(SLUGS);
     expect(await ledger()).toEqual(SLUGS.map((s) => ({ block: relistLedgerKey0182(s), rows_affected: 1 })));

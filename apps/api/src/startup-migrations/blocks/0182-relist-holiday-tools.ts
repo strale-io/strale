@@ -35,6 +35,9 @@ import { VENDOR_TERMS_TOOLS_0181 } from "./0181-pause-vendor-terms-tools.js";
  * nothing here: before this block the reason is already set, after it the
  * flags are on.
  *
+ * freshness_category moves with the source: the answers no longer come from a
+ * live call, and the boot manifest sync does not write that column.
+ *
  * Solutions 0181 withheld stay withheld, and the outcome counts them. That
  * block does not record which rails a bundle was sold on, so this one cannot
  * restore it faithfully; none in the repository's catalogue has these steps.
@@ -117,6 +120,7 @@ export async function runMigration0182_relistHolidayTools(
                  visible = true,
                  x402_enabled = true,
                  deactivation_reason = NULL,
+                 freshness_category = 'reference-data',
                  updated_at = now()
            WHERE slug = ${slug}
              AND is_active = false
