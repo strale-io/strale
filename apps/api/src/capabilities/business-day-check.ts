@@ -4,7 +4,10 @@ import { DAY_AFTER, decideDay, REGION_DECISIONS } from "../lib/business-day-deci
 import {
   businessCalendar, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
 } from "../lib/public-holidays.js";
-import { NOT_CHECKED, sourceUrl, VERIFIED_CALENDARS_AS_OF, verifiedCalendar, verifiedRegions, verifiedSummary, verifiedYears } from "../lib/verified-calendars.js";
+import {
+  districtDay, NOT_CHECKED, sourceUrl, VERIFIED_CALENDARS_AS_OF, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
+  type VerifiedCalendar,
+} from "../lib/verified-calendars.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
@@ -154,6 +157,14 @@ export function judgeDay(countryCode: string, date: string, calendar: BusinessCa
   return { is: "region", day: some.is === "off" ? some.reason.replace("public_holiday: ", "") : (some as { day: string }).day };
 }
 
+/** Judges one settled date by a checked entry: a district's own days come from its list, every other day from the table. */
+export function judgeListed(entry: VerifiedCalendar, date: string, calendar: BusinessCalendar, regions: readonly string[], region?: string): DayVerdict {
+  const own = districtDay(entry, date);
+  if (own === "working") return { is: "working" };
+  if (own) return { is: "off", reason: `public_holiday: ${own}` };
+  return judgeDay(entry.country, date, calendar, regions, entry.state ?? region);
+}
+
 registerCapability("business-day-check", async (input: CapabilityInput) => {
   const dateStr = ((input.date as string) ?? (input.task as string) ?? "").trim();
   if (!dateStr) {
@@ -191,8 +202,9 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
 
   const regionInput = String(input.region ?? "").trim();
   const wanted = regionInput.toUpperCase().replace(new RegExp(`^${countryCode}-`), "");
-  const region = checkedRegions.find((r) => r.toUpperCase() === wanted);
-  const regionList = checkedRegions.map((r) => `${r} ${verifiedYears(countryCode, r)}`).join(", ");
+  const answered = [...checkedRegions, ...verifiedDistricts(countryCode)];
+  const region = answered.find((r) => r.toUpperCase() === wanted);
+  const regionList = answered.map((r) => `${r} ${verifiedYears(countryCode, r)}`).join(", ");
   if (regionInput && checkedRegions.length === 0) {
     throw inputRefusal(
       coverage.regions.length === 0
@@ -235,7 +247,7 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
       );
     }
     const doubt = checked.unsettled?.[key];
-    const v: DayVerdict = doubt ? { is: "doubt", day: doubt } : judgeDay(countryCode, key, calendar, coverage.regions, region);
+    const v: DayVerdict = doubt ? { is: "doubt", day: doubt } : judgeListed(checked, key, calendar, coverage.regions, region);
     if (v.is === "off") return v.reason;
     if (v.is === "working") return v.is;
     const some = verifiedRegions(countryCode, day.getUTCFullYear());
@@ -246,10 +258,14 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
         "Send 'region' as one of the region codes the message lists, for example BY for Bavaria in Germany.",
       );
     }
+    // Districts of the region whose own list settles the day.
+    const settledIn = region ? verifiedDistricts(countryCode, region).filter((d) => !verifiedCalendar(countryCode, day.getUTCFullYear(), d)?.unsettled?.[key]) : [];
     throw inputRefusal(
-      `'date' must be a day whose answer is settled for ${place}: ${key} (${v.day}) is a day off for some and a working day for others.${walked}`,
-      "date",
-      "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
+      `'date' must be a day whose answer is settled for ${place}: ${key} (${v.day}) is a day off for some and a working day for others.${walked}${settledIn.length > 0 ? ` Settled for these cities and council areas, each sent as 'region': ${settledIn.join(", ")}.` : ""}`,
+      settledIn.length > 0 ? "region" : "date",
+      settledIn.length > 0
+        ? "Send 'region' as one of the cities or council areas the message lists, or a 'date' that the day named in it does not affect."
+        : "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
     );
   };
   const nearest = (step: 1 | -1): string => {

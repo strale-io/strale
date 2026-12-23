@@ -8,11 +8,11 @@ import { describe, expect, it } from "vitest";
 import data from "./verified-calendars.json" with { type: "json" };
 import { businessCalendar, holidayCoverage, publicHolidays } from "./public-holidays.js";
 import {
-  checkedCountriesText, NOT_CHECKED, officialCheck, VERIFIED_CALENDARS, VERIFIED_CALENDARS_AS_OF, VERIFIED_COUNTRIES, verifiedCalendar, verifiedRegions, verifiedSummary, verifiedYears,
+  checkedCountriesText, NOT_CHECKED, officialCheck, VERIFIED_CALENDARS, VERIFIED_CALENDARS_AS_OF, VERIFIED_COUNTRIES, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
   type VerifiedCalendar,
 } from "./verified-calendars.js";
 import { readTextManifests } from "./manifest-text-sync.js";
-import { judgeDay, UNCONFIRMED_WEEKEND, WEEKEND_SINCE } from "../capabilities/business-day-check.js";
+import { judgeListed, UNCONFIRMED_WEEKEND, WEEKEND_SINCE } from "../capabilities/business-day-check.js";
 
 const label = (c: VerifiedCalendar) => `${c.country}${c.regions ? `-${c.regions.join("/")}` : ""} ${c.from}-${c.to}`;
 const datesOf = (perYear: Readonly<Record<string, string>> | undefined) =>
@@ -31,7 +31,7 @@ function differences(c: VerifiedCalendar): string[] {
       for (let d = new Date(Date.UTC(year, 0, 1)); d.getUTCFullYear() === year; d = new Date(d.getTime() + 86_400_000)) {
         const date = d.toISOString().slice(0, 10);
         if (c.unsettled?.[date]) continue; // refused, whatever the table says
-        const verdict = judgeDay(c.country, date, calendar, holidayCoverage(c.country)!.regions, region).is;
+        const verdict = judgeListed(c, date, calendar, holidayCoverage(c.country)!.regions, region).is;
         const official = closed.has(date) || (!isWeekday(date) && !open.has(date)) ? "off" : "working";
         // Without a region, a day only some regions keep is asked about; that is never a wrong answer.
         const right = verdict === official ? !regional.has(date) : verdict === "region" && !region && !closed.has(date);
@@ -56,6 +56,18 @@ const HELD: Readonly<Record<string, string>> = {
   "AU-QLD 2026-2027": "17 closed, 91 unsettled, e43eecc0b1dc",
   "AU-SA 2026-2027": "18 closed, 4 unsettled, ae419a998d41",
   "AU-WA 2026-2027": "18 closed, 5 unsettled, d9f19790e61d",
+  "AU-Brisbane 2026-2027": "19 closed, 2 unsettled, 84f06abcad4e",
+  "AU-Cairns 2026-2027": "19 closed, 2 unsettled, cb19fa82c4da",
+  "AU-Central Coast 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
+  "AU-Gold Coast 2026-2027": "19 closed, 2 unsettled, 9ee3a89b13c3",
+  "AU-Ipswich 2026-2027": "19 closed, 2 unsettled, cabd08d52e96",
+  "AU-Logan 2026-2027": "19 closed, 2 unsettled, 2cdbeec8ed5f",
+  "AU-Moreton Bay 2026-2027": "19 closed, 2 unsettled, 2cdbeec8ed5f",
+  "AU-Newcastle 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
+  "AU-Redland 2026-2027": "19 closed, 2 unsettled, 2cdbeec8ed5f",
+  "AU-Sydney 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
+  "AU-Townsville 2026-2027": "19 closed, 2 unsettled, 085c3f4ac4f7",
+  "AU-Wollongong 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
   "BE 2026-2027": "15 closed, 5 unsettled, 467bacb3d376",
   "BR 2022-2030": "93 closed, 16 unsettled, 7df9c75eb6c4",
   "CA 2026-2027": "18 closed, 4 unsettled, ae831bab7de6",
@@ -178,7 +190,7 @@ describe("checked calendars", () => {
       for (const y of years) expect(c.closed[y].split(" ").length, `${label(c)} ${y}`).toBeGreaterThan(4);
       const regions = holidayCoverage(c.country)!.regions;
       for (const place of c.regions ?? ["*"]) {
-        if (place !== "*") expect(regions, label(c)).toContain(place);
+        if (place !== "*") expect(regions, label(c)).toContain(c.state ?? place);
         for (const y of years) {
           expect(places.has(`${c.country} ${place} ${y}`), `${label(c)} twice`).toBe(false);
           places.add(`${c.country} ${place} ${y}`);
@@ -217,7 +229,7 @@ describe("checked calendars", () => {
     ];
     const names = (c: VerifiedCalendar, date: string) =>
       businessCalendar(c.country, [Number(date.slice(0, 4))])!.days
-        .filter((d) => d.date === date && (d.regions === null || c.regions?.some((r) => d.regions!.includes(r))))
+        .filter((d) => d.date === date && (d.regions === null || (c.state ? [c.state] : c.regions)?.some((r) => d.regions!.includes(r))))
         .map((d) => d.name.replace(/ \((observed|substituted from .*)\)$/, ""));
     const unnamed: string[] = [];
     const both: string[] = [];
@@ -239,6 +251,25 @@ describe("checked calendars", () => {
     for (const c of VERIFIED_CALENDARS) {
       expect(UNCONFIRMED_WEEKEND.has(c.country), c.country).toBe(false);
       expect(`${c.from}-01-01` >= (WEEKEND_SINCE[c.country] ?? ""), label(c)).toBe(true);
+    }
+  });
+
+  // The rule that a day the state leaves open is a working day in a district not named for it holds only for days that
+  // are open because districts differ. Any other reason (an evening off, a bank holiday) must be open in the district too.
+  it("settles for a district only the days on which districts differ", () => {
+    const districts = VERIFIED_CALENDARS.filter((c) => c.state);
+    expect(districts.flatMap((c) => c.regions)).toEqual(verifiedDistricts("AU"));
+    for (const c of districts) {
+      const state = verifiedCalendar(c.country, c.from, c.state)!;
+      expect([c.from, c.to], label(c)).toEqual([state.from, state.to]);
+      const own = datesOf(c.closed).filter((d) => !datesOf(state.closed).includes(d));
+      expect(own, `${label(c)}: its own days are the state's plus local`).toEqual(Object.keys(c.local ?? {}));
+      expect(datesOf(state.closed).filter((d) => !datesOf(c.closed).includes(d)), label(c)).toEqual([]);
+      for (const [date, why] of Object.entries(state.unsettled!)) {
+        const local = /in (some districts|one district|the Brisbane area) only/.test(why);
+        expect(c.unsettled?.[date] !== undefined, `${label(c)} ${date} (${why})`).toBe(!local);
+      }
+      for (const date of Object.keys(c.local ?? {})) expect(state.unsettled, `${label(c)} ${date}`).toHaveProperty([date]);
     }
   });
 

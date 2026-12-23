@@ -171,7 +171,7 @@ Pin the new library version in `apps/api/scripts/holidays/generate-public-holida
 
 ## For the next session
 
-- Queensland and New South Wales refuse 47% and 16% of days, because each district has its own days. Follow-up: answer for the state and name the district exceptions, or accept a district such as Brisbane. It comes as its own pull request on top of this one.
+- Queensland and New South Wales refuse 47% and 16% of days, because each district has its own days. `region` now also takes the largest cities, such as Brisbane and Sydney: see `handoff/_general/from-code/2026-12-23-business-day-districts.md`. Not built: an answer for the state that names the district exceptions.
 - The French insolvency tools' public limitation texts are held for Petter (compliance category). They say no personal data is processed, but a notice can name a sole trader.
 - The reuse terms of the four non-EU VAT sources (GB, NO, CH, IS) were not read. Those rows credit the authority and claim no licence.
 - Dilisense has no row in the vendor-terms register. An `unverified` row for a source in use must name an open question in `docs/company/DECISION-QUEUE.md`, and none covers it.

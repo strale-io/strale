@@ -19,6 +19,14 @@
  *   by the table's names. List one only after checking that no reason under
  *   unsettled applies to it: if the employer decides on one day and the same
  *   rule covers another, both are unsettled.
+ * - state (entries for one district, such as Brisbane): the region whose table
+ *   days the district shares. Where the state's own entry has a day unsettled,
+ *   the district's entry decides: a day off under local, refused under
+ *   unsettled, and otherwise a working day there. So add a district only after
+ *   reading the whole official list for its name, and only when the list treats
+ *   all of the district alike.
+ * - local (district entries): its own public holidays, with their names. They
+ *   are in closed too.
  * - urls: the page for one year, where url does not hold it.
  * - note: what the source says that the dates do not show. Answers carry it.
  * verified-calendars.test.ts compares every day with the table, so an entry
@@ -35,6 +43,7 @@ type PerYear = Readonly<Record<string, string>>;
 export interface VerifiedCalendar {
   country: string;
   regions: readonly string[] | null;
+  state?: string;
   from: number;
   to: number;
   /** What the days off are days off for. */
@@ -45,6 +54,7 @@ export interface VerifiedCalendar {
   closed: PerYear;
   open_weekend?: PerYear;
   regional?: PerYear;
+  local?: Readonly<Record<string, string>>;
   unsettled?: Readonly<Record<string, string>>;
   settled?: readonly string[];
   note?: string;
@@ -66,10 +76,25 @@ export function verifiedCalendar(country: string, year: number, region?: string)
 /** Region codes with a checked list of their own, in one year or in any. */
 export function verifiedRegions(country: string, year?: number): string[] {
   return VERIFIED_CALENDARS
-    .filter((c) => c.country === country && c.regions && (year === undefined || (c.from <= year && year <= c.to)))
+    .filter((c) => c.country === country && c.regions && !c.state && (year === undefined || (c.from <= year && year <= c.to)))
     .flatMap((c) => c.regions ?? [])
     .filter((r, i, all) => all.indexOf(r) === i)
     .sort();
+}
+
+/** Districts with a checked list of their own, such as Brisbane: of one state, or of all. */
+export const verifiedDistricts = (country: string, state?: string): string[] =>
+  VERIFIED_CALENDARS.filter((c) => c.country === country && c.state && (!state || c.state === state)).flatMap((c) => c.regions ?? []).sort();
+
+/**
+ * What a district's own list says about a day on which its state's districts
+ * differ: the name of its holiday, or "working". Undefined for every other day,
+ * which the district shares with the state.
+ */
+export function districtDay(entry: VerifiedCalendar, date: string): string | undefined {
+  if (!entry.state) return undefined;
+  if (entry.local?.[date]) return entry.local[date];
+  return verifiedCalendar(entry.country, Number(date.slice(0, 4)), entry.state)?.unsettled?.[date] ? "working" : undefined;
 }
 
 /** The page that holds an entry's dates for a year. */
@@ -166,7 +191,8 @@ export function checkedCountriesText(slug: string): string {
   const lists =
     `Calendars checked against an official list on ${VERIFIED_CALENDARS_AS_OF}, ${VERIFIED_COUNTRIES.length} countries: ${verifiedSummary()}. ` +
     `Regions checked on their own: ${verifiedRegionSummary()}.`;
+  const districts = VERIFIED_COUNTRIES.filter((c) => verifiedDistricts(c).length > 0).map((c) => `${c}: ${verifiedDistricts(c).join(", ")}`).join("; ");
   return slug === "business-day-check"
-    ? `Answers only for calendars checked against an official list. Every other country, region and year is refused and not charged, and so is a date whose next or previous business day falls in a year that was not checked. ${lists}`
+    ? `Answers only for calendars checked against an official list. Every other country, region and year is refused and not charged, and so is a date whose next or previous business day falls in a year that was not checked. ${lists} Cities and council areas checked on their own: ${districts}.`
     : `Lists holidays for every country it holds, but only some lists were checked, and "official_check" says which. An unchecked list can be shorter than the official one: a date missing from it is not in our list, which does not show that it is a working day. ${lists}`;
 }

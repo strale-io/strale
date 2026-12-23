@@ -182,7 +182,7 @@ describe("regions", () => {
     for (const [cc, region] of [["US", "TX"], ["IT", "RM"], ["CA", "ON"]]) {
       await expectRefusal(cc, "2026-06-10", new RegExp(`^'region' must be left out for ${cc}: we have not checked`), region);
     }
-    await expectRefusal("AU", "2026-06-03", /^'region' must be sent for AU: .* Checked regions: NSW 2026-2027, /);
+    await expectRefusal("AU", "2026-06-03", /^'region' must be sent for AU: .* Checked regions: NSW 2026-2027, .*, WA 2026-2027, Brisbane 2026-2027, /);
     await expectRefusal("SE", "2026-06-03", /^'region' must be left out for SE/, "AB");
   });
 
@@ -342,6 +342,50 @@ describe("days off for some only: decided with a source, or refused", () => {
       if (ignore !== "all") stale.push(...ignore.filter((r) => !holidayCoverage(cc)!.regions.includes(r)).map((r) => `${cc}-${r}`));
     }
     expect(stale).toEqual([]);
+  });
+});
+
+// The state's list gives each district its own show day, and the holiday table has only Brisbane's, for the whole state.
+describe("one district of a state whose districts differ", () => {
+  it.each([
+    ["Brisbane", "2026-08-12", "Royal Queensland Show"], ["Brisbane", "2027-08-11", "Royal Queensland Show"],
+    ["Moreton Bay", "2026-08-10", "Royal Queensland Show"], ["Logan", "2027-08-09", "Royal Queensland Show"], ["Redland", "2026-08-10", "Royal Queensland Show"],
+    ["Gold Coast", "2026-08-28", "Gold Coast Show"], ["Gold Coast", "2027-08-27", "Gold Coast Show"],
+    ["Ipswich", "2026-05-15", "Ipswich Annual Show"], ["Townsville", "2027-07-05", "Townsville Annual Show"], ["Cairns", "2026-07-17", "Cairns Annual Show"],
+    ["Brisbane", "2026-05-04", "Labour Day"], ["Sydney", "2026-06-08", "King's Birthday"], ["Newcastle", "2027-10-04", "Labour Day"],
+  ])("%s %s is a day off: %s", async (region, date, name) => {
+    expect(await run("AU", date, region)).toMatchObject({ region, is_business_day: false, reason: `public_holiday: ${name}` });
+  });
+
+  it.each([
+    ["Brisbane", "2026-08-10"], ["Brisbane", "2026-08-28"], ["Brisbane", "2026-05-15"], ["Gold Coast", "2026-08-12"], ["Logan", "2026-08-12"],
+    ["Cairns", "2027-07-05"], ["Townsville", "2026-07-17"], ["Ipswich", "2027-08-09"], ["Sydney", "2026-11-03"], ["Sydney", "2027-05-12"], ["Wollongong", "2026-02-13"],
+    ["Central Coast", "2026-05-15"], ["Newcastle", "2027-05-14"],
+  ])("%s %s is a business day: another district's holiday", async (region, date) => {
+    expect(await run("AU", date, region)).toMatchObject({ region, is_business_day: true, reason: null });
+  });
+
+  it("walks by the district's own days, and says which area and list it used", async () => {
+    expect(await run("AU", "2026-08-11", "brisbane")).toMatchObject({ region: "Brisbane", next_business_day: "2026-08-13", previous_business_day: "2026-08-10" });
+    expect(await run("AU", "2026-08-11", "AU-Logan")).toMatchObject({ region: "Logan", next_business_day: "2026-08-12", previous_business_day: "2026-08-07" });
+    const { provenance } = await check({ country_code: "AU", date: "2026-08-11", region: "Brisbane" });
+    expect(provenance).toMatchObject({ source_note: expect.stringMatching(/^Calendar of AU-Brisbane for 2026 .*qld\.gov\.au\/recreation\/travel\/holidays\/show\).*"City of Brisbane"/) });
+  });
+
+  it("still refuses the state, and names the districts that settle the day", async () => {
+    await expectRefusal("AU", "2026-08-12", /^'date' must be a day whose answer is settled for AU-QLD: .* Settled for these cities and council areas, each sent as 'region': Brisbane, Cairns, .*Townsville\.$/, "QLD");
+    await expectRefusal("AU", "2026-08-11", /settled for AU-QLD: 2026-08-12 .*The next or previous business day of 2026-08-11 depends on it\. Settled for these/, "QLD");
+    await expectRefusal("AU", "2026-11-03", /settled for AU-NSW: .* each sent as 'region': Central Coast, Newcastle, Sydney, Wollongong\.$/, "NSW");
+    await expectRefusal("AU", "2026-08-12", /^'region' must be sent for AU: /);
+  });
+
+  it("refuses in a district what no list of districts settles, and a district it has not checked", async () => {
+    await expectRefusal("AU", "2026-12-24", /settled for AU-Brisbane: 2026-12-24 \(a public holiday in the evening only\) is a day off for some and a working day for others\.$/, "Brisbane");
+    await expectRefusal("AU", "2026-12-24", /settled for AU-QLD: 2026-12-24 .* for others\.$/, "QLD");
+    await expectRefusal("AU", "2026-08-03", /settled for AU-Sydney: 2026-08-03 \(a holiday for banks only\)/, "Sydney");
+    // Two show days in one council area, so no single answer.
+    for (const region of ["Sunshine Coast", "Toowoomba", "Bundaberg"]) await expectRefusal("AU", "2026-06-03", /^'region' must be a region of AU whose calendar we have checked/, region);
+    await expectRefusal("AU", "2028-01-05", /^'date' must be in a year we have checked for AU-Brisbane/, "Brisbane");
   });
 });
 
