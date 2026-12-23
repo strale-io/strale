@@ -1,0 +1,51 @@
+{
+  "kind": "sweep",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7deb8934f5eec177b449450154a64860e7e1e96b"
+  },
+  "at": "2026-12-23T12:21:22.850Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/rv-sweep.json"
+  },
+  "summary": {
+    "tools": 362,
+    "meet_all": 0
+  },
+  "topic": "new-tool-gate-review-existing",
+  "raw": {
+    "tools": 362,
+    "meet_all": 0,
+    "fail_condition": {
+      "TERMS": 286,
+      "TESTS": 362,
+      "WEBSITE": 36,
+      "TEXT": 360,
+      "PRICE": 116
+    },
+    "fail_code": {
+      "PRICE.COST_UNKNOWN": 105,
+      "PRICE.FREE_TOOL": 11,
+      "TERMS.CHECKS_PENDING": 109,
+      "TERMS.COMPUTED_CALLS_OUT": 4,
+      "TERMS.HOST_UNKNOWN": 65,
+      "TERMS.NOT_ON_TERMS_RECORD": 4,
+      "TERMS.NO_DATA_ACCESS": 28,
+      "TERMS.NO_DECIDING_QUOTE": 48,
+      "TERMS.NO_EXECUTOR": 1,
+      "TERMS.NO_TERMS_RECORD": 226,
+      "TERMS.NO_UPSTREAM_FOUND": 13,
+      "TERMS.RESALE_NOT_PERMITTED": 5,
+      "TESTS.NO_COST_CLASS": 11,
+      "TESTS.NO_KNOWN_ANSWER": 22,
+      "TESTS.NO_TEST_FILE": 290,
+      "TESTS.PAID_NOT_PROBED": 10,
+      "TESTS.TEST_CASES_MISSING": 72,
+      "TEXT.PACKAGED_CATALOGUE": 65,
+      "TEXT.PACKAGE_RELEASE": 51,
+      "TEXT.SEARCH_TERMS": 359,
+      "WEBSITE.DEACTIVATED": 35,
+      "WEBSITE.HIDDEN": 1
+    }
+  }
+}

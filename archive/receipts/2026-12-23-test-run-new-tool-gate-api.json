@@ -1,0 +1,2870 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f53c557d1c0bfce47ade466e5c46e8212e598d44"
+  },
+  "at": "2026-12-23T11:52:05.047Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/vt.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 22,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 230,
+    "numPassedTests": 230,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798026384179,
+    "success": true
+  },
+  "topic": "new-tool-gate-api",
+  "raw": {
+    "numTotalTestSuites": 22,
+    "numPassedTestSuites": 22,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 230,
+    "numPassedTests": 230,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798026384179,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the three statuses are defined once and used consistently"
+            ],
+            "fullName": "the three statuses are defined once and used consistently defines all three in the charter",
+            "status": "passed",
+            "title": "defines all three in the charter",
+            "duration": 27.280950000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three statuses are defined once and used consistently"
+            ],
+            "fullName": "the three statuses are defined once and used consistently uses the same three names in the daily-run spec, with no fourth",
+            "status": "passed",
+            "title": "uses the same three names in the daily-run spec, with no fourth",
+            "duration": 31.580036999999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three statuses are defined once and used consistently"
+            ],
+            "fullName": "the three statuses are defined once and used consistently keeps the settled-but-unpermitted status distinct from the judgement one",
+            "status": "passed",
+            "title": "keeps the settled-but-unpermitted status distinct from the judgement one",
+            "duration": 0.7514599999999518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three statuses are defined once and used consistently"
+            ],
+            "fullName": "the three statuses are defined once and used consistently states that the settled-but-unpermitted status is never authority to act",
+            "status": "passed",
+            "title": "states that the settled-but-unpermitted status is never authority to act",
+            "duration": 0.3333509999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three statuses are defined once and used consistently"
+            ],
+            "fullName": "the three statuses are defined once and used consistently excludes anything already executed from the settled-but-unpermitted status",
+            "status": "passed",
+            "title": "excludes anything already executed from the settled-but-unpermitted status",
+            "duration": 1.3049149999999372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the charter binds to the authority model that actually landed"
+            ],
+            "fullName": "the charter binds to the authority model that actually landed names the authority model's real symbols",
+            "status": "passed",
+            "title": "names the authority model's real symbols",
+            "duration": 38.27405599999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the charter binds to the authority model that actually landed"
+            ],
+            "fullName": "the charter binds to the authority model that actually landed names no symbol the module does not export",
+            "status": "passed",
+            "title": "names no symbol the module does not export",
+            "duration": 17.749730999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the charter binds to the authority model that actually landed"
+            ],
+            "fullName": "the charter binds to the authority model that actually landed no longer carries a pending-reconciliation placeholder",
+            "status": "passed",
+            "title": "no longer carries a pending-reconciliation placeholder",
+            "duration": 0.4844540000001416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the charter binds to the authority model that actually landed"
+            ],
+            "fullName": "the charter binds to the authority model that actually landed names the module that actually landed, not the one that did not",
+            "status": "passed",
+            "title": "names the module that actually landed, not the one that did not",
+            "duration": 0.7996279999999842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce SYSTEM_ACTING corresponds to a delegated purpose the module accepts",
+            "status": "passed",
+            "title": "SYSTEM_ACTING corresponds to a delegated purpose the module accepts",
+            "duration": 0.5180169999998725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce a purpose outside the delegated list is refused, not assumed",
+            "status": "passed",
+            "title": "a purpose outside the delegated list is refused, not assumed",
+            "duration": 0.42549400000007154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce AUTHORIZATION_UNAVAILABLE is the state the module is in right now",
+            "status": "passed",
+            "title": "AUTHORIZATION_UNAVAILABLE is the state the module is in right now",
+            "duration": 0.4067339999999149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce the legitimate route to a founder-gated authority yields nothing while frozen",
+            "status": "passed",
+            "title": "the legitimate route to a founder-gated authority yields nothing while frozen",
+            "duration": 45.40302100000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce a production write credential cannot be obtained without an Authority",
+            "status": "passed",
+            "title": "a production write credential cannot be obtained without an Authority",
+            "duration": 0.48076900000000933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce refuses a structurally valid Authority this module did not issue",
+            "status": "passed",
+            "title": "refuses a structurally valid Authority this module did not issue",
+            "duration": 0.3135579999998299,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the statuses map onto shapes the module can actually produce"
+            ],
+            "fullName": "the statuses map onto shapes the module can actually produce accepts an Authority the sanctioned constructor issued",
+            "status": "passed",
+            "title": "accepts an Authority the sanctioned constructor issued",
+            "duration": 0.17946600000004764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026391688,
+        "endTime": 1798026391865.3135,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/charter-authorization-binding.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "prohibitedHostsIn"
+            ],
+            "fullName": "prohibitedHostsIn finds a prohibited host only as a URL",
+            "status": "passed",
+            "title": "finds a prohibited host only as a URL",
+            "duration": 15.194374000000607,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream sees the references it must see, so it cannot pass by scanning nothing",
+            "status": "passed",
+            "title": "sees the references it must see, so it cannot pass by scanning nothing",
+            "duration": 7.897876999999426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/approval-security-check.ts (api.gopluslabs.io)",
+            "status": "passed",
+            "title": "capabilities/approval-security-check.ts (api.gopluslabs.io)",
+            "duration": 0.7152179999993677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/crypto-price.ts (api.coingecko.com)",
+            "status": "passed",
+            "title": "capabilities/crypto-price.ts (api.coingecko.com)",
+            "duration": 0.1817059999993944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/docker-hub-info.ts (hub.docker.com)",
+            "status": "passed",
+            "title": "capabilities/docker-hub-info.ts (hub.docker.com)",
+            "duration": 0.2018579999985377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/flight-status.ts (api.aviationstack.com)",
+            "status": "passed",
+            "title": "capabilities/flight-status.ts (api.aviationstack.com)",
+            "duration": 0.14771599999949103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/gdpr-fine-lookup.ts (www.enforcementtracker.com)",
+            "status": "passed",
+            "title": "capabilities/gdpr-fine-lookup.ts (www.enforcementtracker.com)",
+            "duration": 0.21386600000005274,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/host-exposure-lookup.ts (internetdb.shodan.io)",
+            "status": "passed",
+            "title": "capabilities/host-exposure-lookup.ts (internetdb.shodan.io)",
+            "duration": 0.21375199999965844,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/ip-geolocation.ts (ip-api.com)",
+            "status": "passed",
+            "title": "capabilities/ip-geolocation.ts (ip-api.com)",
+            "duration": 1.2117849999995087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/ip-risk-score.ts (ip-api.com)",
+            "status": "passed",
+            "title": "capabilities/ip-risk-score.ts (ip-api.com)",
+            "duration": 0.27790099999947415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/keyword-suggest.ts (suggestqueries.google.com)",
+            "status": "passed",
+            "title": "capabilities/keyword-suggest.ts (suggestqueries.google.com)",
+            "duration": 0.18765500000154134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/lib/etherscan-client.ts (api.etherscan.io)",
+            "status": "passed",
+            "title": "capabilities/lib/etherscan-client.ts (api.etherscan.io)",
+            "duration": 0.2918200000003708,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/phishing-site-check.ts (api.gopluslabs.io)",
+            "status": "passed",
+            "title": "capabilities/phishing-site-check.ts (api.gopluslabs.io)",
+            "duration": 0.14326299999993353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/stock-quote.ts (query1.finance.yahoo.com)",
+            "status": "passed",
+            "title": "capabilities/stock-quote.ts (query1.finance.yahoo.com)",
+            "duration": 0.08928399999967951,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/ticker-lookup.ts (query1.finance.yahoo.com)",
+            "status": "passed",
+            "title": "capabilities/ticker-lookup.ts (query1.finance.yahoo.com)",
+            "duration": 0.07813100000021223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/token-security-check.ts (api.gopluslabs.io)",
+            "status": "passed",
+            "title": "capabilities/token-security-check.ts (api.gopluslabs.io)",
+            "duration": 0.08467899999959627,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/us-sec-filings-extended.ts (api.sec-api.io)",
+            "status": "passed",
+            "title": "capabilities/us-sec-filings-extended.ts (api.sec-api.io)",
+            "duration": 0.08036700000047858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream capabilities/wallet-risk-score.ts (api.gopluslabs.io)",
+            "status": "passed",
+            "title": "capabilities/wallet-risk-score.ts (api.gopluslabs.io)",
+            "duration": 0.07818299999962619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream no exemption covers capability code — an exempt executor would sell the data unchecked",
+            "status": "passed",
+            "title": "no exemption covers capability code — an exempt executor would sell the data unchecked",
+            "duration": 0.6620230000007723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream every exemption and gate still names a prohibited host (no stale entries)",
+            "status": "passed",
+            "title": "every exemption and gate still names a prohibited host (no stale entries)",
+            "duration": 5.432947999999669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream no operator script under apps/api/scripts calls a prohibited upstream",
+            "status": "passed",
+            "title": "no operator script under apps/api/scripts calls a prohibited upstream",
+            "duration": 32.56020299999909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live code path reaches a prohibited upstream"
+            ],
+            "fullName": "no live code path reaches a prohibited upstream no dependency probe falls back to a prohibited host",
+            "status": "passed",
+            "title": "no dependency probe falls back to a prohibited host",
+            "duration": 0.1966199999988021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the licensed paths"
+            ],
+            "fullName": "the licensed paths Ethereum RPC is Alchemy or nothing",
+            "status": "passed",
+            "title": "Ethereum RPC is Alchemy or nothing",
+            "duration": 0.8090069999998377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the licensed paths"
+            ],
+            "fullName": "the licensed paths the Etherscan client refuses without a commercial plan and makes no request",
+            "status": "passed",
+            "title": "the Etherscan client refuses without a commercial plan and makes no request",
+            "duration": 6.689689000000726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the licensed paths"
+            ],
+            "fullName": "the licensed paths fear-greed-index carries Alternative.me's attribution beside the data",
+            "status": "passed",
+            "title": "fear-greed-index carries Alternative.me's attribution beside the data",
+            "duration": 105.42736200000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the licensed paths"
+            ],
+            "fullName": "the licensed paths the Etherscan client calls through once the plan is declared",
+            "status": "passed",
+            "title": "the Etherscan client calls through once the plan is declared",
+            "duration": 1.508640000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) scopes service-specific terms to URL prefixes on a shared host",
+            "status": "passed",
+            "title": "scopes service-specific terms to URL prefixes on a shared host",
+            "duration": 2.1826769999988755,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: import { brregFetch } from \"../lib/brreg-fetch.js\";",
+            "status": "passed",
+            "title": "rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: import { brregFetch } from \"../lib/brreg-fetch.js\";",
+            "duration": 7694.190361000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: export { brregFetch } from \"../lib/brreg-fetch.js\";",
+            "status": "passed",
+            "title": "rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: export { brregFetch } from \"../lib/brreg-fetch.js\";",
+            "duration": 3922.7515939999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: const helper = import(\"../lib/brreg-fetch.js\");",
+            "status": "passed",
+            "title": "rejects an unrecorded executor reaching src/lib/brreg-fetch.ts: const helper = import(\"../lib/brreg-fetch.js\");",
+            "duration": 4290.343153000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor constructing a vendor URL: const HOST = \"data.brreg.no\"; fetch(`https://${HOST}/x`);",
+            "status": "passed",
+            "title": "rejects an unrecorded executor constructing a vendor URL: const HOST = \"data.brreg.no\"; fetch(`https://${HOST}/x`);",
+            "duration": 4884.836593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor constructing a vendor URL: fetch(`https://data.brreg.no${path}`);",
+            "status": "passed",
+            "title": "rejects an unrecorded executor constructing a vendor URL: fetch(`https://data.brreg.no${path}`);",
+            "duration": 3842.898153000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor constructing a vendor URL: getDirectExecutor(\"other\"); fetch(`https://data.brreg.no${path}`);",
+            "status": "passed",
+            "title": "rejects an unrecorded executor constructing a vendor URL: getDirectExecutor(\"other\"); fetch(`https://data.brreg.no${path}`);",
+            "duration": 4283.070279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) rejects an unrecorded executor constructing a vendor URL: import { request } from \"undici\"; getDirectExecutor(\"other\"); request(\"https://data.brreg.no/x\");",
+            "status": "passed",
+            "title": "rejects an unrecorded executor constructing a vendor URL: import { request } from \"undici\"; getDirectExecutor(\"other\"); request(\"https://data.brreg.no/x\");",
+            "duration": 4150.829205999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) still rejects an orphan capability helper, and does not mistake provenance for a call",
+            "status": "passed",
+            "title": "still rejects an orphan capability helper, and does not mistake provenance for a call",
+            "duration": 7.546096999998554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a provider chain's own vendor calls against its declared slug, and only that slug",
+            "status": "passed",
+            "title": "counts a provider chain's own vendor calls against its declared slug, and only that slug",
+            "duration": 3795.8597269999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: fetchPage",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: fetchPage",
+            "duration": 0.44369600000209175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: fetchWithRetry",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: fetchWithRetry",
+            "duration": 0.11054100000183098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: browserlessFetch",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: browserlessFetch",
+            "duration": 0.08309600000211503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: gleifFetch",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: gleifFetch",
+            "duration": 4.40497100000357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: aliasedFetch",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: aliasedFetch",
+            "duration": 0.23675599999842234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) delegation cannot hide an HTTP helper: new Request",
+            "status": "passed",
+            "title": "delegation cannot hide an HTTP helper: new Request",
+            "duration": 0.09144899999955669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal source metadata",
+            "status": "passed",
+            "title": "ignores only literal source metadata",
+            "duration": 0.28837799999746494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal source_url metadata",
+            "status": "passed",
+            "title": "ignores only literal source_url metadata",
+            "duration": 0.2661519999965094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal upstream_vendor metadata",
+            "status": "passed",
+            "title": "ignores only literal upstream_vendor metadata",
+            "duration": 0.16421500000433298,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal primary_source_reference metadata",
+            "status": "passed",
+            "title": "ignores only literal primary_source_reference metadata",
+            "duration": 0.10747200000332668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal label metadata",
+            "status": "passed",
+            "title": "ignores only literal label metadata",
+            "duration": 8.007318999996642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ignores only literal name metadata",
+            "status": "passed",
+            "title": "ignores only literal name metadata",
+            "duration": 0.24421299999812618,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a source value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a source value that the file reads back, since it may feed a request",
+            "duration": 0.3044270000027609,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a source_url value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a source_url value that the file reads back, since it may feed a request",
+            "duration": 0.16534200000023702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a upstream_vendor value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a upstream_vendor value that the file reads back, since it may feed a request",
+            "duration": 0.12253300000156742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a primary_source_reference value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a primary_source_reference value that the file reads back, since it may feed a request",
+            "duration": 0.13509000000340166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a label value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a label value that the file reads back, since it may feed a request",
+            "duration": 0.1165370000016992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) counts a name value that the file reads back, since it may feed a request",
+            "status": "passed",
+            "title": "counts a name value that the file reads back, since it may feed a request",
+            "duration": 0.1005760000043665,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) does not treat the delegating Norway provider as a vendor client or orphan",
+            "status": "passed",
+            "title": "does not treat the delegating Norway provider as a vendor client or orphan",
+            "duration": 3.4309009999997215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) npm: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "npm: lists exactly the executors that call it",
+            "duration": 3136.468157999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) npm: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "npm: no shared client outside an executor calls it unrecorded",
+            "duration": 1.894414999995206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) npm: carries its evidence",
+            "status": "passed",
+            "title": "npm: carries its evidence",
+            "duration": 0.3555800000031013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PyPI: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "PyPI: lists exactly the executors that call it",
+            "duration": 1651.5987339999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PyPI: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "PyPI: no shared client outside an executor calls it unrecorded",
+            "duration": 0.9807769999970333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PyPI: carries its evidence",
+            "status": "passed",
+            "title": "PyPI: carries its evidence",
+            "duration": 0.3489770000014687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) NTA Corporate Number Web-API: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "NTA Corporate Number Web-API: lists exactly the executors that call it",
+            "duration": 1706.532014999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) NTA Corporate Number Web-API: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "NTA Corporate Number Web-API: no shared client outside an executor calls it unrecorded",
+            "duration": 0.9603669999996782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) NTA Corporate Number Web-API: carries its evidence",
+            "status": "passed",
+            "title": "NTA Corporate Number Web-API: carries its evidence",
+            "duration": 0.12887200000113808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Eurostat: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Eurostat: lists exactly the executors that call it",
+            "duration": 1436.520709000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Eurostat: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Eurostat: no shared client outside an executor calls it unrecorded",
+            "duration": 7.224153000002843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Eurostat: carries its evidence",
+            "status": "passed",
+            "title": "Eurostat: carries its evidence",
+            "duration": 0.17282499999419088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Brønnøysundregistrene: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Brønnøysundregistrene: lists exactly the executors that call it",
+            "duration": 2088.898782000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Brønnøysundregistrene: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Brønnøysundregistrene: no shared client outside an executor calls it unrecorded",
+            "duration": 2.0365979999987758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Brønnøysundregistrene: carries its evidence",
+            "status": "passed",
+            "title": "Brønnøysundregistrene: carries its evidence",
+            "duration": 0.15701399999670684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) KRS (Ministry of Justice Poland): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "KRS (Ministry of Justice Poland): lists exactly the executors that call it",
+            "duration": 1771.1697480000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) KRS (Ministry of Justice Poland): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "KRS (Ministry of Justice Poland): no shared client outside an executor calls it unrecorded",
+            "duration": 1.013926999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) KRS (Ministry of Justice Poland): carries its evidence",
+            "status": "passed",
+            "title": "KRS (Ministry of Justice Poland): carries its evidence",
+            "duration": 1.3878570000015316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ARES (Czech Ministry of Finance): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "ARES (Czech Ministry of Finance): lists exactly the executors that call it",
+            "duration": 2207.3219580000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ARES (Czech Ministry of Finance): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "ARES (Czech Ministry of Finance): no shared client outside an executor calls it unrecorded",
+            "duration": 1.3383610000018962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) ARES (Czech Ministry of Finance): carries its evidence",
+            "status": "passed",
+            "title": "ARES (Czech Ministry of Finance): carries its evidence",
+            "duration": 0.18972100000246428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PRH (Finnish Patent and Registration Office): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "PRH (Finnish Patent and Registration Office): lists exactly the executors that call it",
+            "duration": 2100.8741070000033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PRH (Finnish Patent and Registration Office): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "PRH (Finnish Patent and Registration Office): no shared client outside an executor calls it unrecorded",
+            "duration": 5.213801000005333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) PRH (Finnish Patent and Registration Office): carries its evidence",
+            "status": "passed",
+            "title": "PRH (Finnish Patent and Registration Office): carries its evidence",
+            "duration": 0.19322900000406662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GEMI Open Data: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "GEMI Open Data: lists exactly the executors that call it",
+            "duration": 1964.785167000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GEMI Open Data: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "GEMI Open Data: no shared client outside an executor calls it unrecorded",
+            "duration": 1.041639999995823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GEMI Open Data: carries its evidence",
+            "status": "passed",
+            "title": "GEMI Open Data: carries its evidence",
+            "duration": 0.1843079999962356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GLEIF: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "GLEIF: lists exactly the executors that call it",
+            "duration": 2662.9940300000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GLEIF: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "GLEIF: no shared client outside an executor calls it unrecorded",
+            "duration": 1.1107580000098096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) GLEIF: carries its evidence",
+            "status": "passed",
+            "title": "GLEIF: carries its evidence",
+            "duration": 0.17341500001202803,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Serper.dev: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Serper.dev: lists exactly the executors that call it",
+            "duration": 1682.3680709999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Serper.dev: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Serper.dev: no shared client outside an executor calls it unrecorded",
+            "duration": 0.9780940000055125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Serper.dev: carries its evidence",
+            "status": "passed",
+            "title": "Serper.dev: carries its evidence",
+            "duration": 0.19078999999328516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Jina AI (Reader): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Jina AI (Reader): lists exactly the executors that call it",
+            "duration": 2324.8247790000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Jina AI (Reader): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Jina AI (Reader): no shared client outside an executor calls it unrecorded",
+            "duration": 1.220290000012028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Jina AI (Reader): carries its evidence",
+            "status": "passed",
+            "title": "Jina AI (Reader): carries its evidence",
+            "duration": 0.13121700000192504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Have I Been Pwned: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Have I Been Pwned: lists exactly the executors that call it",
+            "duration": 1997.100212999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Have I Been Pwned: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Have I Been Pwned: no shared client outside an executor calls it unrecorded",
+            "duration": 9.188936999998987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Have I Been Pwned: carries its evidence",
+            "status": "passed",
+            "title": "Have I Been Pwned: carries its evidence",
+            "duration": 0.21443200000794604,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Alternative.me: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Alternative.me: lists exactly the executors that call it",
+            "duration": 2245.6653850000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Alternative.me: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Alternative.me: no shared client outside an executor calls it unrecorded",
+            "duration": 1.107464999993681,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Alternative.me: carries its evidence",
+            "status": "passed",
+            "title": "Alternative.me: carries its evidence",
+            "duration": 4.23403700000199,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Overture Maps Foundation (places theme): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Overture Maps Foundation (places theme): lists exactly the executors that call it",
+            "duration": 2585.5772920000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Overture Maps Foundation (places theme): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Overture Maps Foundation (places theme): no shared client outside an executor calls it unrecorded",
+            "duration": 1.3589720000018133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Overture Maps Foundation (places theme): carries its evidence",
+            "status": "passed",
+            "title": "Overture Maps Foundation (places theme): carries its evidence",
+            "duration": 0.22656999999890104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Sweden: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Statistics Sweden: lists exactly the executors that call it",
+            "duration": 2149.2678370000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Sweden: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Statistics Sweden: no shared client outside an executor calls it unrecorded",
+            "duration": 0.9010650000127498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Sweden: carries its evidence",
+            "status": "passed",
+            "title": "Statistics Sweden: carries its evidence",
+            "duration": 0.23275299998931587,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Norway: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Statistics Norway: lists exactly the executors that call it",
+            "duration": 2048.528778000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Norway: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Statistics Norway: no shared client outside an executor calls it unrecorded",
+            "duration": 0.9613130000070669,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Norway: carries its evidence",
+            "status": "passed",
+            "title": "Statistics Norway: carries its evidence",
+            "duration": 4.402694000003976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Finland: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Statistics Finland: lists exactly the executors that call it",
+            "duration": 1748.5890970000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Finland: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Statistics Finland: no shared client outside an executor calls it unrecorded",
+            "duration": 0.8895199999969918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Statistics Finland: carries its evidence",
+            "status": "passed",
+            "title": "Statistics Finland: carries its evidence",
+            "duration": 0.3050070000026608,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) European Commission (Access2Markets): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "European Commission (Access2Markets): lists exactly the executors that call it",
+            "duration": 1740.0305709999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) European Commission (Access2Markets): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "European Commission (Access2Markets): no shared client outside an executor calls it unrecorded",
+            "duration": 0.8590639999893028,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) European Commission (Access2Markets): carries its evidence",
+            "status": "passed",
+            "title": "European Commission (Access2Markets): carries its evidence",
+            "duration": 0.12867100001312792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Frankfurter: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Frankfurter: lists exactly the executors that call it",
+            "duration": 1699.6179120000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Frankfurter: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Frankfurter: no shared client outside an executor calls it unrecorded",
+            "duration": 1.1529169999994338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Frankfurter: carries its evidence",
+            "status": "passed",
+            "title": "Frankfurter: carries its evidence",
+            "duration": 0.19170400001166854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) CMS (GDPR Enforcement Tracker): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "CMS (GDPR Enforcement Tracker): lists exactly the executors that call it",
+            "duration": 2645.7613890000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) CMS (GDPR Enforcement Tracker): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "CMS (GDPR Enforcement Tracker): no shared client outside an executor calls it unrecorded",
+            "duration": 5.484299000003375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) CMS (GDPR Enforcement Tracker): carries its evidence",
+            "status": "passed",
+            "title": "CMS (GDPR Enforcement Tracker): carries its evidence",
+            "duration": 0.19702999999572057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Swiss UID register (Federal Statistical Office): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Swiss UID register (Federal Statistical Office): lists exactly the executors that call it",
+            "duration": 1725.4738930000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Swiss UID register (Federal Statistical Office): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Swiss UID register (Federal Statistical Office): no shared client outside an executor calls it unrecorded",
+            "duration": 0.7590729999938048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Swiss UID register (Federal Statistical Office): carries its evidence",
+            "status": "passed",
+            "title": "Swiss UID register (Federal Statistical Office): carries its evidence",
+            "duration": 0.14968600000429433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Zefix (Federal Commercial Registry Office): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Zefix (Federal Commercial Registry Office): lists exactly the executors that call it",
+            "duration": 1769.2644969999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Zefix (Federal Commercial Registry Office): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Zefix (Federal Commercial Registry Office): no shared client outside an executor calls it unrecorded",
+            "duration": 0.9354889999958687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Zefix (Federal Commercial Registry Office): carries its evidence",
+            "status": "passed",
+            "title": "Zefix (Federal Commercial Registry Office): carries its evidence",
+            "duration": 0.17355399999360088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) sec-api.io: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "sec-api.io: lists exactly the executors that call it",
+            "duration": 2396.499966999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) sec-api.io: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "sec-api.io: no shared client outside an executor calls it unrecorded",
+            "duration": 1.1031899999943562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) sec-api.io: carries its evidence",
+            "status": "passed",
+            "title": "sec-api.io: carries its evidence",
+            "duration": 0.13313500001095235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Yahoo Finance (undocumented endpoints): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Yahoo Finance (undocumented endpoints): lists exactly the executors that call it",
+            "duration": 1154.3756450000074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Yahoo Finance (undocumented endpoints): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Yahoo Finance (undocumented endpoints): no shared client outside an executor calls it unrecorded",
+            "duration": 0.7464030000119237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Yahoo Finance (undocumented endpoints): carries its evidence",
+            "status": "passed",
+            "title": "Yahoo Finance (undocumented endpoints): carries its evidence",
+            "duration": 0.13854700000956655,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) OpenStreetMap Nominatim (public OSMF instance): lists exactly the executors that call it",
+            "status": "passed",
+            "title": "OpenStreetMap Nominatim (public OSMF instance): lists exactly the executors that call it",
+            "duration": 2116.3941859999904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) OpenStreetMap Nominatim (public OSMF instance): no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "OpenStreetMap Nominatim (public OSMF instance): no shared client outside an executor calls it unrecorded",
+            "duration": 4.416962999996031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) OpenStreetMap Nominatim (public OSMF instance): carries its evidence",
+            "status": "passed",
+            "title": "OpenStreetMap Nominatim (public OSMF instance): carries its evidence",
+            "duration": 0.26764099999854807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Geoapify: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Geoapify: lists exactly the executors that call it",
+            "duration": 2139.8935749999946,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Geoapify: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Geoapify: no shared client outside an executor calls it unrecorded",
+            "duration": 1.2344520000042394,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Geoapify: carries its evidence",
+            "status": "passed",
+            "title": "Geoapify: carries its evidence",
+            "duration": 0.19164599999203347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Cobalt Intelligence: lists exactly the executors that call it",
+            "status": "passed",
+            "title": "Cobalt Intelligence: lists exactly the executors that call it",
+            "duration": 2179.1589699999895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Cobalt Intelligence: no shared client outside an executor calls it unrecorded",
+            "status": "passed",
+            "title": "Cobalt Intelligence: no shared client outside an executor calls it unrecorded",
+            "duration": 1.1861470000003465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) Cobalt Intelligence: carries its evidence",
+            "status": "passed",
+            "title": "Cobalt Intelligence: carries its evidence",
+            "duration": 0.23539599998912308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) an unverified vendor still in use names a decision-queue entry that is OPEN and your_call",
+            "status": "passed",
+            "title": "an unverified vendor still in use names a decision-queue entry that is OPEN and your_call",
+            "duration": 5.417216000001645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded)"
+            ],
+            "fullName": "recorded vendor terms (DEC-20261023-A: resale terms verified and recorded) a vendor recorded as removed is also a prohibited host, so it cannot quietly return",
+            "status": "passed",
+            "title": "a vendor recorded as removed is also a prohibited host, so it cannot quietly return",
+            "duration": 0.5245599999907427,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "founder-accepted vendor and source permissions"
+            ],
+            "fullName": "founder-accepted vendor and source permissions every permitted row has a basis and every written permission is complete with repository evidence",
+            "status": "passed",
+            "title": "every permitted row has a basis and every written permission is complete with repository evidence",
+            "duration": 9.720520999995642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "founder-accepted vendor and source permissions"
+            ],
+            "fullName": "founder-accepted vendor and source permissions Serper rests on written permission accepted by Petter",
+            "status": "passed",
+            "title": "Serper rests on written permission accepted by Petter",
+            "duration": 0.23398299999826122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "founder-accepted vendor and source permissions"
+            ],
+            "fullName": "founder-accepted vendor and source permissions removing Serper's permission fails and restoring it passes",
+            "status": "passed",
+            "title": "removing Serper's permission fails and restoring it passes",
+            "duration": 9.05837800000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026399861,
+        "endTime": 1798026494151.0583,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/vendor-terms.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "FIELD_CATEGORIES schema-coverage parity"
+            ],
+            "fullName": "FIELD_CATEGORIES schema-coverage parity every capabilities column has a FIELD_CATEGORIES entry or is exempt",
+            "status": "passed",
+            "title": "every capabilities column has a FIELD_CATEGORIES entry or is exempt",
+            "duration": 2.46749600000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FIELD_CATEGORIES schema-coverage parity"
+            ],
+            "fullName": "FIELD_CATEGORIES schema-coverage parity every FIELD_CATEGORIES key maps to a real schema column",
+            "status": "passed",
+            "title": "every FIELD_CATEGORIES key maps to a real schema column",
+            "duration": 0.30774600000040664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FIELD_CATEGORIES schema-coverage parity"
+            ],
+            "fullName": "FIELD_CATEGORIES schema-coverage parity every FIELD_CATEGORIES entry has a non-empty reason string",
+            "status": "passed",
+            "title": "every FIELD_CATEGORIES entry has a non-empty reason string",
+            "duration": 38.13926700000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FIELD_CATEGORIES schema-coverage parity"
+            ],
+            "fullName": "FIELD_CATEGORIES schema-coverage parity only three category values are used: manifest | db | hybrid",
+            "status": "passed",
+            "title": "only three category values are used: manifest | db | hybrid",
+            "duration": 1.675680999999713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "FIELD_CATEGORIES schema-coverage parity"
+            ],
+            "fullName": "FIELD_CATEGORIES schema-coverage parity price_cents is category=db (Gate 2 footgun regression)",
+            "status": "passed",
+            "title": "price_cents is category=db (Gate 2 footgun regression)",
+            "duration": 21.762901000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority manifest field with matching DB value → keep",
+            "status": "passed",
+            "title": "manifest field with matching DB value → keep",
+            "duration": 0.6608409999998912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority manifest field with drifted DB value → violation-manifest",
+            "status": "passed",
+            "title": "manifest field with drifted DB value → violation-manifest",
+            "duration": 0.34248400000069523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority manifest field with undefined manifest value → keep (nothing to compare)",
+            "status": "passed",
+            "title": "manifest field with undefined manifest value → keep (nothing to compare)",
+            "duration": 0.2932670000000144,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority db field (price_cents) → strip-db regardless of DB value",
+            "status": "passed",
+            "title": "db field (price_cents) → strip-db regardless of DB value",
+            "duration": 0.469557999999779,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority hybrid field with DB null → keep-hybrid-dbnull (fill gap)",
+            "status": "passed",
+            "title": "hybrid field with DB null → keep-hybrid-dbnull (fill gap)",
+            "duration": 0.24507600000015373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority hybrid field with DB undefined → keep-hybrid-dbnull",
+            "status": "passed",
+            "title": "hybrid field with DB undefined → keep-hybrid-dbnull",
+            "duration": 4.091138000000683,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority hybrid field with DB set → strip-hybrid-dbset (preserve operator)",
+            "status": "passed",
+            "title": "hybrid field with DB set → strip-hybrid-dbset (preserve operator)",
+            "duration": 1.1989279999997962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority bypassAuthority: db field is KEPT (operator reset-to-manifest)",
+            "status": "passed",
+            "title": "bypassAuthority: db field is KEPT (operator reset-to-manifest)",
+            "duration": 0.1153279999998631,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority bypassAuthority: hybrid field is KEPT regardless of DB state",
+            "status": "passed",
+            "title": "bypassAuthority: hybrid field is KEPT regardless of DB state",
+            "duration": 0.061422000000675325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority bypassAuthority does NOT bypass manifest-canonical drift",
+            "status": "passed",
+            "title": "bypassAuthority does NOT bypass manifest-canonical drift",
+            "duration": 0.12329099999988102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "decideFieldAuthority"
+            ],
+            "fullName": "decideFieldAuthority unknown field → unknown (caller decides; normalizer default-strips + logs)",
+            "status": "passed",
+            "title": "unknown field → unknown (caller decides; normalizer default-strips + logs)",
+            "duration": 0.05868999999984226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "AuthorityViolationError"
+            ],
+            "fullName": "AuthorityViolationError message lists each violation with field name, values, and reason",
+            "status": "passed",
+            "title": "message lists each violation with field name, values, and reason",
+            "duration": 0.271509000000151,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "snakeToCamel"
+            ],
+            "fullName": "snakeToCamel converts snake_case to camelCase",
+            "status": "passed",
+            "title": "converts snake_case to camelCase",
+            "duration": 0.11173600000074657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026390004,
+        "endTime": 1798026390077.2715,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/capability-field-authority.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps all Manifest snake_case fields to DB camelCase fields",
+            "status": "passed",
+            "title": "maps all Manifest snake_case fields to DB camelCase fields",
+            "duration": 29.64571100000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) seeds search terms on create and never touches them on a backfill",
+            "status": "passed",
+            "title": "seeds search terms on create and never touches them on a backfill",
+            "duration": 25.475483000000168,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "status": "passed",
+            "title": "stamps lifecycleState='validating', visible=false, isActive=true on create",
+            "duration": 0.41323800000009214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default dataClassification='public' when not declared",
+            "status": "passed",
+            "title": "applies default dataClassification='public' when not declared",
+            "duration": 0.1938230000000658,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) honors manifest's data_classification when declared",
+            "status": "passed",
+            "title": "honors manifest's data_classification when declared",
+            "duration": 0.2145300000001953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) applies default maintenance_class when missing",
+            "status": "passed",
+            "title": "applies default maintenance_class when missing",
+            "duration": 1.1788699999997334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "status": "passed",
+            "title": "partial mode: omits fields that are undefined (backfill doesn't clobber with nulls)",
+            "duration": 0.5063410000002477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "status": "passed",
+            "title": "partial mode: does NOT stamp lifecycleState/visible/isActive",
+            "duration": 0.4127819999998792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "status": "passed",
+            "title": "partial mode: preserves processes_personal_data=false (not treated as missing)",
+            "duration": 0.5510739999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits processes_personal_data when undefined",
+            "status": "passed",
+            "title": "partial mode: omits processes_personal_data when undefined",
+            "duration": 0.330670000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "status": "passed",
+            "title": "maps data_source_type 'computed' → capabilityType 'deterministic'",
+            "duration": 0.21912299999985407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "status": "passed",
+            "title": "maps data_source_type 'scrape' → capabilityType 'scraping'",
+            "duration": 26.860813999999664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "status": "passed",
+            "title": "maps data_source_type 'ai_assisted' → capabilityType 'ai_assisted'",
+            "duration": 0.14323899999999412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "status": "passed",
+            "title": "maps cost_class + quota_window + quota_cap + quota_reset_dom to camelCase row",
+            "duration": 0.24503200000026482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "status": "passed",
+            "title": "non-partial mode: emits null for missing cost_class fields (inverted default)",
+            "duration": 0.19619799999964016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "status": "passed",
+            "title": "partial mode: omits cost_class fields when not declared (manifest authority preserved)",
+            "duration": 0.3643499999998312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) partial mode: passes through cost_class when declared",
+            "status": "passed",
+            "title": "partial mode: passes through cost_class when declared",
+            "duration": 0.27446099999997386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "status": "passed",
+            "title": "dataSourceTypeToCapType falls back to 'stable_api' for unknown values",
+            "duration": 0.15108499999996639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes processes_personal_data=true through to row",
+            "status": "passed",
+            "title": "passes processes_personal_data=true through to row",
+            "duration": 0.08982400000013513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeManifestToRow (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "normalizeManifestToRow (Cluster 2 Phase 3 C2) passes personal_data_categories through",
+            "status": "passed",
+            "title": "passes personal_data_categories through",
+            "duration": 0.5307670000001963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "status": "passed",
+            "title": "partial mode: ignores FIELD_CATEGORIES when not partial (create mode passes everything)",
+            "duration": 0.2385319999998501,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "status": "passed",
+            "title": "partial mode: db-canonical price_cents is STRIPPED (Gate 2 footgun regression)",
+            "duration": 0.6111679999999069,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical slug/name passes through when DB matches",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical slug/name passes through when DB matches",
+            "duration": 0.25718800000004194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "status": "passed",
+            "title": "partial mode: manifest-canonical name drift THROWS AuthorityViolationError",
+            "duration": 1.8734169999997903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB null → kept (fills gap)",
+            "duration": 0.23841300000003685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "status": "passed",
+            "title": "partial mode: hybrid freshness_category with DB set → stripped (preserve operator)",
+            "duration": 0.2880079999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB null → kept",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB null → kept",
+            "duration": 0.203979999999774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid geography with DB set → stripped",
+            "status": "passed",
+            "title": "partial mode: hybrid geography with DB set → stripped",
+            "duration": 0.21284500000001572,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority keeps db fields (operator reset-to-manifest)",
+            "duration": 0.19435900000007678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "status": "passed",
+            "title": "partial mode: --force-override-authority does NOT bypass manifest-canonical drift",
+            "duration": 40.752652000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "status": "passed",
+            "title": "marketplace_eligible: maps snake_case manifest field to camelCase row",
+            "duration": 2.9907710000002226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "status": "passed",
+            "title": "marketplace_eligible: omitted manifest field → undefined in row → DB default true applies",
+            "duration": 0.22611399999959758,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB set → stripped (operator override preserved)",
+            "duration": 0.3268039999998109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4a authority enforcement in partial mode"
+            ],
+            "fullName": "Phase 4a authority enforcement in partial mode partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "status": "passed",
+            "title": "partial mode: hybrid marketplace_eligible with DB null → kept (manifest fills the gap)",
+            "duration": 0.18469499999991967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026387232,
+        "endTime": 1798026387403.327,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/capability-manifest.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) backfill hook failure preserves active and all serving controls",
+            "status": "passed",
+            "title": "backfill hook failure preserves active and all serving controls",
+            "duration": 1928.652254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) backfill hook failure preserves probation and all serving controls",
+            "status": "passed",
+            "title": "backfill hook failure preserves probation and all serving controls",
+            "duration": 1.3891520000001947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=create: tx commits with inserts, hook fires AFTER tx-end, no hook_failed marker",
+            "status": "passed",
+            "title": "mode=create: tx commits with inserts, hook fires AFTER tx-end, no hook_failed marker",
+            "duration": 19.394405000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=create with hook throwing: tx commits, marker UPDATE fires OUTSIDE tx, hookFailed=true",
+            "status": "passed",
+            "title": "mode=create with hook throwing: tx commits, marker UPDATE fires OUTSIDE tx, hookFailed=true",
+            "duration": 0.9531369999999697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) hook-failed marker UPDATE itself throwing is logged+swallowed; return shape consistent",
+            "status": "passed",
+            "title": "hook-failed marker UPDATE itself throwing is logged+swallowed; return shape consistent",
+            "duration": 0.8027059999999437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=update: UPDATE inside tx, hook after commit, no marker on success",
+            "status": "passed",
+            "title": "mode=update: UPDATE inside tx, hook after commit, no marker on success",
+            "duration": 0.6431179999999586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=update with hook throwing: marker UPDATE runs outside tx",
+            "status": "passed",
+            "title": "mode=update with hook throwing: marker UPDATE runs outside tx",
+            "duration": 17.285701999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=upsert: uses onConflictDoUpdate on capabilities.slug, hook fires post-commit",
+            "status": "passed",
+            "title": "mode=upsert: uses onConflictDoUpdate on capabilities.slug, hook fires post-commit",
+            "duration": 0.7911729999996169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) mode=upsert: caller can narrow the on-conflict-update set via upsertRefreshColumns",
+            "status": "passed",
+            "title": "mode=upsert: caller can narrow the on-conflict-update set via upsertRefreshColumns",
+            "duration": 0.9126229999997122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) F-B-008: processes_personal_data=null is stripped from INSERT",
+            "status": "passed",
+            "title": "F-B-008: processes_personal_data=null is stripped from INSERT",
+            "duration": 0.49593499999991764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) F-B-008: processes_personal_data=false is preserved",
+            "status": "passed",
+            "title": "F-B-008: processes_personal_data=false is preserved",
+            "duration": 0.33887700000013865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "persistCapability (Cluster 2 Phase 3 C2)"
+            ],
+            "fullName": "persistCapability (Cluster 2 Phase 3 C2) throws if capability.slug is missing",
+            "status": "passed",
+            "title": "throws if capability.slug is missing",
+            "duration": 11.802522999999837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026386385,
+        "endTime": 1798026388370.8025,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/capability-persistence.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) reads the catalogue",
+            "status": "passed",
+            "title": "reads the catalogue",
+            "duration": 12.226054999999178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) every active manifest declares a valid data_access block",
+            "status": "passed",
+            "title": "every active manifest declares a valid data_access block",
+            "duration": 11.335374000000229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) every block present on a deactivated manifest is still valid",
+            "status": "passed",
+            "title": "every block present on a deactivated manifest is still valid",
+            "duration": 0.8037899999999354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) names the vendor on every capability whose terms are recorded in vendor-terms.ts",
+            "status": "passed",
+            "title": "names the vendor on every capability whose terms are recorded in vendor-terms.ts",
+            "duration": 0.865484999999353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) claims recorded checks for vendor data only where vendor-terms.ts records resale as permitted for that tool",
+            "status": "passed",
+            "title": "claims recorded checks for vendor data only where vendor-terms.ts records resale as permitted for that tool",
+            "duration": 1.3543259999996735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest data_access blocks (DEC-20261023-A)"
+            ],
+            "fullName": "manifest data_access blocks (DEC-20261023-A) claims recorded checks for a customer-directed fetch only on the checked fetch path",
+            "status": "passed",
+            "title": "claims recorded checks for a customer-directed fetch only on the checked fetch path",
+            "duration": 9.190588000000389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026392044,
+        "endTime": 1798026392080.1907,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-afcf113c3f5b4494b/apps/api/src/lib/data-access-manifests.test.ts"
+      }
+    ]
+  }
+}
