@@ -168,9 +168,11 @@ Testing modes vary by tool. Read the current test and availability signals with 
 
 Strale offers available solutions that chain multiple capabilities:
 
-- **KYB Essentials** (available countries) — Quick company verification: registry + VAT + sanctions + LEI. €1.50.
-- **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. €2.50.
-- **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. €2.50.
+- **KYB Essentials** (available countries) — Quick company verification: registry + VAT + sanctions + LEI. About €1.50.
+- **KYB Complete** (available countries) — Full compliance: registry, PEP, adverse media, digital presence + risk narrative. From €2.50.
+- **Invoice Verify** (available countries) — Fraud detection: company verify, payment validation, sender analysis + risk narrative. From €2.50.
+
+The exact price differs by country; `strale_search` returns it in `price_cents`.
 
 ```
 Agent: strale_search(query: "kyb essentials sweden")
@@ -238,7 +240,7 @@ npm run dev --workspace=packages/mcp-server
 
 Full API documentation: [strale.io/docs](https://strale.io/docs?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 
-Quality methodology: [strale.io/security](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
+How tools are tested: [strale.io/security](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 
 ## Contributing
 
@@ -250,7 +252,7 @@ Report bugs or request capabilities at: [github.com/strale-io/strale/issues](htt
 
 ## Try for Free
 
-available capabilities work without an API key or signup:
+These free-tier capabilities work without an API key or signup, within a monthly per-IP allowance:
 
 - `email-validate` — verify email deliverability
 - `dns-lookup` — DNS record lookup
@@ -273,7 +275,7 @@ Eligible Strale tools are also available via [x402](https://x402.org) — the HT
 - 📖 [Documentation](https://strale.io/docs?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 - 💡 [Examples](https://github.com/strale-io/strale-examples) — copy-paste examples for every integration
 - 💰 [Pricing](https://strale.io/pricing?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
-- 🔍 [Quality methodology](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
+- 🔍 [How tools are tested](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 - 🔒 [Security](https://strale.io/security?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1)
 
 ## License

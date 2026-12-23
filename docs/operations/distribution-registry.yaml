@@ -31,141 +31,119 @@ surfaces:
     surface: Context7 documentation index
     kind: registry-listing
     target: context7.com/strale-io/strale
-    status: unknown
-    status_date: 2026-09-04
-    evidence: context7.json
+    status: listed
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      context7.json exists at repo root, which is Context7's required
-      discovery convention, and is kept current (last touched 2026-09-04).
-      No in-repo evidence confirms the listing is actually live on
-      context7.com; DEC-20260330-B's own claim of "60+ surfaces, 17 open
-      PRs" was not independently re-verified for this row.
+      Page answers 200. The title and description are the old generated ones
+      ("capability marketplace ... 250+ verified capabilities with continuous
+      quality scoring") and the 24,269 snippets include archive/, handoff/,
+      design/ and CLAUDE.md, which context7.json has excluded since 2026-11-16
+      (PR 1084). So the 2026-12-20 refresh did not apply that file. The likely
+      fix is the library's own Settings page, signed in as owner. Context7's
+      docs say a public library over 1 million tokens cannot be refreshed by
+      hand; this one is at 4.1 million. Previously: unknown, as of 2026-09-04.
 
   - id: glama-listing
     surface: Glama MCP directory
     kind: registry-listing
     target: glama.ai/mcp/servers/strale-io/strale
     status: listed
-    status_date: 2026-08-16
-    evidence: docs/company/DIRECTORY-MAP.md
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      docs/company/DIRECTORY-MAP.md records glama.ai/mcp/servers/@strale-io/strale
-      returning 200 ("live, confirmed by page load") plus 43 crawler hits in
-      the trailing 30 days as of that date. README.md also carries a live
-      status badge from this listing. distribution-playbook.md (2026-08-12,
-      older) additionally found the listing unclaimed ("no verification
-      badge; admin claim option available"), with grades License A / Quality
-      A / Maintenance C -- a claim action, not a status change, and not
-      re-verified by a later document.
+      Server page and four connector pages (strale, company-check, eu-vat-check,
+      web-reader) answer 200; the connectors show "Ownership verified" and
+      current text. Still stale on the server page: the STRALE_API_KEY
+      description (strale.dev, "Five capabilities") and Glama's generated
+      integration list ("over 200 verified tools", Semantic Kernel). Previously:
+      listed and unclaimed, as of 2026-08-16.
 
   - id: mcp-registry-io-github
     surface: Official MCP registry (io.github.strale-io/strale)
     kind: registry-listing
     target: registry.modelcontextprotocol.io
     status: listed
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://registry.modelcontextprotocol.io/v0/servers?search=strale
     notes: >-
-      Previously: unknown, as of 2026-09-04, per
-      handoff/_general/from-code/2026-09-04-m2-batch-10-distribution-rails.md
-      (DEC-20260313-F recorded initial publication at v0.1.1; server.json
-      root stated 0.2.3 while packages/mcp-server/package.json stated 0.2.8,
-      five patch versions ahead, so the repository could not confirm the
-      live entry matched the current manifest). distribution-playbook.md
-      (2026-08-12) separately confirmed the registry API returned all 7
-      published versions with isLatest true. Re-checked today: `curl -sS
-      "https://registry.modelcontextprotocol.io/v0/servers?search=strale&limit=20"`
-      returned 7 versions; the one marked isLatest: true is 0.2.4, published
-      2026-04-12 -- neither the 0.2.3 in server.json nor the 0.2.8 in
-      packages/mcp-server/package.json. The registry entry is confirmed
-      live and active, and the version drift is a three-way mismatch
-      (registry 0.2.4, server.json 0.2.3, package.json 0.2.8), worse than
-      the two-way drift previously recorded.
+      strale 0.2.13 is isLatest (published 2026-12-19) and matches server.json
+      and packages/mcp-server/package.json. Old versions 0.1.1 to 0.2.4 stay
+      readable with retired claims; published versions cannot be edited.
+      Previously: 0.2.4 was latest, as of 2026-09-11.
 
   - id: smithery-listing
     surface: Smithery MCP directory
     kind: registry-listing
     target: smithery.ai/servers/strale-io/strale
-    status: listed
-    status_date: 2026-09-11
-    evidence: https://smithery.ai/server/strale-io/strale
+    status: withdrawn
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      Previously: unknown, as of 2026-08-16, per docs/company/DIRECTORY-MAP.md
-      (smithery-probe crawled 110 times in the trailing 30 days, but the
-      expected listing URL smithery.ai/server/strale-mcp returned 404; the
-      real URL was not found in the repository). traffic-generation-plan.md
-      (2026-08-12, C-5) additionally found the suspected duplicate listing
-      was real: two live entries, `strale/agent-tools` (owner handle
-      `strale`, published 2026-02-27, score 82/100) and `strale-io/strale`
-      (owner handle `strale-io`, published 2026-03-30, score 62/100), with
-      no GitHub repository existing at `strale/agent-tools` -- flagged
-      [Petter], needs account access to resolve. Re-checked today: `curl
-      -sSL -o /dev/null -w "%{http_code} final=%{url_effective}"
-      https://smithery.ai/server/strale-io/strale` returned 200 at final URL
-      smithery.ai/servers/strale-io/strale (confirms listed, resolving the
-      "unknown" status -- the old expected URL used /server/ singular and a
-      different slug, not /servers/ plural with the org/repo slug); the same
-      check against smithery.ai/server/strale/agent-tools also returned 200
-      at smithery.ai/servers/strale/agent-tools, confirming the duplicate
-      is still live today; smithery.ai/server/strale-mcp still 404s.
+      Both former pages (strale-io/strale and strale/agent-tools) answer 404 and
+      the 2026-12-20 sweep found no Strale listing under any name.
+      registry.smithery.ai could not be reached from the session. Nothing to
+      correct. Previously: listed twice, as of 2026-09-11.
 
   - id: mcp-entry-company-check
     surface: Narrow MCP server, Strale Company Check (D7)
     kind: registry-listing
     target: registry.modelcontextprotocol.io (io.github.strale-io/company-check) and smithery.ai
-    status: built
-    status_date: 2026-10-29
-    evidence: packages/mcp-server/entry-points/company-check/server.json
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://registry.modelcontextprotocol.io/v0/servers?search=strale
     notes: >-
-      Live at https://api.strale.io/mcp/company-check since commit 810a9753 (PR 804),
-      verified 2026-10-29 (initialize serverInfo strale-company-check, tools/list,
-      free-tool call). Not yet in the official registry or on Smithery: the
-      session cannot dispatch publish-mcp-entry-points.yml (HTTP 403) and
-      Smithery needs Petter's sign-in. Becomes listed when either entry exists.
+      In the official registry as io.github.strale-io/company-check 1.0.0,
+      isLatest, published 2026-12-07 18:38 UTC, with current text; Glama shows
+      it as a verified connector. The remote is
+      https://api.strale.io/mcp/company-check. Not on Smithery, which has no
+      Strale listing (see smithery-listing). Previously: built, as of
+      2026-10-29.
 
   - id: mcp-entry-eu-vat-check
     surface: Narrow MCP server, Strale EU VAT Check (D7)
     kind: registry-listing
     target: registry.modelcontextprotocol.io (io.github.strale-io/eu-vat-check) and smithery.ai
-    status: built
-    status_date: 2026-10-29
-    evidence: packages/mcp-server/entry-points/eu-vat-check/server.json
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://registry.modelcontextprotocol.io/v0/servers?search=strale
     notes: >-
-      Live at https://api.strale.io/mcp/eu-vat-check since commit 810a9753 (PR 804),
-      verified 2026-10-29 (initialize serverInfo strale-eu-vat-check, tools/list,
-      free-tool call). Not yet in the official registry or on Smithery: the
-      session cannot dispatch publish-mcp-entry-points.yml (HTTP 403) and
-      Smithery needs Petter's sign-in. Becomes listed when either entry exists.
+      In the official registry as io.github.strale-io/eu-vat-check 1.0.0,
+      isLatest, published 2026-12-07 18:39 UTC, with current text; Glama shows
+      it as a verified connector. The remote is
+      https://api.strale.io/mcp/eu-vat-check. Not on Smithery, which has no
+      Strale listing (see smithery-listing). Previously: built, as of
+      2026-10-29.
 
   - id: mcp-entry-web-reader
     surface: Narrow MCP server, Strale Web Page Reader (D7)
     kind: registry-listing
     target: registry.modelcontextprotocol.io (io.github.strale-io/web-reader) and smithery.ai
-    status: built
-    status_date: 2026-10-29
-    evidence: packages/mcp-server/entry-points/web-reader/server.json
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://registry.modelcontextprotocol.io/v0/servers?search=strale
     notes: >-
-      Live at https://api.strale.io/mcp/web-reader since commit 810a9753 (PR 804),
-      verified 2026-10-29 (initialize serverInfo strale-web-reader, tools/list,
-      free-tool call). Not yet in the official registry or on Smithery: the
-      session cannot dispatch publish-mcp-entry-points.yml (HTTP 403) and
-      Smithery needs Petter's sign-in. Becomes listed when either entry exists.
+      In the official registry as io.github.strale-io/web-reader 1.0.0,
+      isLatest, published 2026-12-07 18:40 UTC, with current text; Glama shows
+      it as a verified connector. The remote is
+      https://api.strale.io/mcp/web-reader. Not on Smithery, which has no Strale
+      listing (see smithery-listing). Previously: built, as of 2026-10-29.
 
   - id: docker-mcp-registry-pr
     surface: Docker MCP registry submission
     kind: registry-listing
     target: docker/mcp-registry
-    status: open
-    status_date: 2026-10-29
-    evidence: https://github.com/docker/mcp-registry/pull/2202
+    status: closed
+    status_date: 2026-12-16
+    evidence: docs/release/directory-submissions/README.md
     notes: >-
-      Re-checked 2026-10-29 (PR page): still open since 2026-04-01, no
-      reviews, last activity 2026-04-27. Its files carry retired claims
-      (country count, trial-credit amount, quality scores), an icon URL that
-      serves HTML, and no tools.json. A corrected entry is prepared in
-      docs/release/directory-submissions/docker-mcp-registry/ for a push to
-      the PR's existing branch (petterlindstrom79's fork); a new PR would
-      duplicate it. Previously: open, as of 2026-09-11, per gh pr view.
+      The repository docker/mcp-registry was archived read-only by its owner on
+      2026-12-16 (read 2026-12-19, recorded in the evidence file), so PR
+      https://github.com/docker/mcp-registry/pull/2202 can no longer be merged
+      or updated. "closed" is the nearest status: the PR's own state was not
+      readable on 2026-12-23 (no session access to that repository).
+      hub.docker.com/mcp/server/strale answered 404 on 2026-12-23. Previously:
+      open, as of 2026-10-29.
 
   # -- docs/company/DIRECTORY-MAP.md as a named population source (review
   #    round 1): the crawler-hit table and the Coinbase x402 Bazaar finding
@@ -237,48 +215,25 @@ surfaces:
     surface: YellowMCP
     kind: registry-listing
     target: yellowmcp.com/servers/strale
-    status: listed
-    status_date: 2026-09-11
-    evidence: https://yellowmcp.com/servers/strale
+    status: unknown
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      Previously: unknown, as of 2026-08-15, per docs/company/DIRECTORY-MAP.md
-      (146 crawler hits in the trailing 30 days from yellowmcp-health; no
-      listing URL probed, so crawler traffic was the only in-repository
-      evidence). traffic-generation-plan.md (2026-08-12, D-5) found a live
-      listing page reporting 30-day uptime 75.0% (flagged below YellowMCP's
-      80% threshold), avg latency 2,598 ms, P95 10,005 ms, 8 tools
-      discovered, and a flagged overly-permissive CORS finding (security
-      score 85/Good) -- single-source, not independently re-verified at the
-      time, and recommended verifying against Strale's own health data
-      before acting. Re-checked today: `curl -sSL
-      https://yellowmcp.com/servers/strale` returned 200; the page content
-      confirms the listing ("Strale", "strale.io/mcp",
-      "strale-io/strale" repo link) and reports "uptime is 74.7% (below
-      80%)" -- confirms listed and closely matches the earlier 75.0%
-      figure. The uptime and CORS findings themselves are a platform
-      reliability question, not a distribution-listing one; not
-      independently re-verified against Strale's own `transactions` /
-      `health_monitor_events` data by this batch.
+      Connection reset on 2026-12-23, so not read; this does not show the
+      listing is gone. Previously: listed with stale text and 74.7% reported
+      uptime, as of 2026-09-11.
 
   - id: agent-tools-cloud-listing
     surface: agent-tools.cloud
     kind: registry-listing
     target: agent-tools.cloud
     status: listed
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://agent-tools.cloud/api/v1/search?q=strale
     notes: >-
-      Previously: unknown, as of 2026-08-15, per docs/company/DIRECTORY-MAP.md
-      (114 crawler hits in the trailing 30 days from the agent-tools.cloud
-      crawler; no listing URL probed, so crawler traffic was the only
-      in-repository evidence). distribution-playbook.md (2026-08-12) had
-      already API-probed this venue directly (`agent-tools.cloud/api/v1/search?q=strale`)
-      and found 20 endpoint entries, health "ok", reliability ~81.6/100 --
-      partial (only 20 of then-456 endpoints indexed) with no MCP or A2A
-      entry. Re-checked today: `curl -sS "https://agent-tools.cloud/api/v1/search?q=strale"`
-      returned count: 20, health "ok", confidence 1.0, tx_30d 4419,
-      resource_count 352 -- confirms listed and still live, count of
-      indexed endpoint entries unchanged at 20.
+      The search API returns 8 Strale rows with current descriptions (plus one
+      unrelated row) and a resource count of 363. Previously: 20 rows and 352,
+      as of 2026-09-11.
 
   - id: x402-observatory-listing
     surface: x402 Observatory
@@ -325,16 +280,15 @@ surfaces:
     surface: 402 Index domain verification
     kind: registry-listing
     target: 402 Index
-    status: submitted
-    status_date: 2026-08-15
-    evidence: docs/company/DIRECTORY-MAP.md
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://402index.io/api/v1/services?q=strale
     notes: >-
-      docs/company/DIRECTORY-MAP.md records /.well-known/402index-verify.txt
-      served (confirmed live in apps/api/src/app.ts), with the venue's own
-      status recorded as "domain verified" as of 2026-08-15. That proves a
-      completed verification step, not a confirmed live listing page --
-      the document does not probe one for this venue -- so "submitted" is
-      the closest honest status rather than "listed".
+      359 services on api.strale.io, all marked domain-verified (166 and none on
+      2026-11-10); 335 healthy, 24 degraded. 263 are old v1 paths beside 96 v2
+      ones, and 11 of the v1 rows still show an "SQS: NN/100" score. Correcting
+      rows needs the domain token over its API, not a browser. Previously:
+      submitted, as of 2026-08-15.
 
   # -- Directory/awesome-list PRs (gh search prs, author petterlindstrom79, outside strale-io) --
   - id: awesome-mcp-servers-punkpeye-pr
@@ -499,31 +453,16 @@ surfaces:
     surface: x402scan paid-route registration
     kind: registry-listing
     target: x402scan.com
-    status: unknown
-    status_date: 2026-08-15
-    evidence: docs/company/DISTRIBUTION-FINDINGS.md
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://www.x402scan.com/server/api.strale.io
     notes: >-
-      Previously: listed, as of 2026-04-27, per
-      handoff/_general/from-code/2026-04-27-x402scan-indexing-and-pr-cleanup.md
-      (registration happens automatically once Strale's x402 discovery
-      routes are spec-compliant; the handoff recorded 358/358 paid
-      endpoints registered with zero failures, verified via x402scan's own
-      registerFromOrigin endpoint and its public listings). Not a pull
-      request; no root manifest or package covers this surface.
-      distribution-playbook.md (2026-08-12) had already flagged the site as
-      an unverifiable JS SPA ([U]) needing a manual browser check.
-      docs/company/DISTRIBUTION-FINDINGS.md (2026-08-15, later than the
-      row's prior status_date) found only "one mention of Strale on the
-      site; presence plausible but unconfirmed," and noted most x402
-      scanners mirror the CDP facilitator index, which is settlement-derived
-      (see coinbase-x402-bazaar-listing) rather than acquirable by
-      submission. Re-checked today: `curl -sS --compressed -o /dev/null -w
-      "%{http_code}" https://www.x402scan.com/resources` returned 404 (the
-      page has moved or been renamed since 2026-04-27); a content grep for
-      "strale" on a guessed query URL and an API-path guess both returned
-      no match / 404 NOT_FOUND. Inconclusive -- JS-rendered SPA, could not
-      confirm either way without a browser -- so the later document's
-      finding stands per the reconciliation rule.
+      The site data lists origin api.strale.io, title "Strale API", with an old
+      description ("The trust layer for AI agents - 250+ independently tested
+      data capabilities across 27 countries"). The page
+      https://www.x402scan.com/resources/register answers 200, and registering
+      the origin again should pick up the current openapi.json text; not tested.
+      Previously: unknown, as of 2026-08-15.
 
   # -- Published packages under packages/ (name/registry from each manifest,
   #    confirmed live by npm view / a PyPI JSON fetch on 2026-09-11) --
@@ -532,79 +471,87 @@ surfaces:
     kind: package
     target: npm
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://www.npmjs.com/package/straleio
+    notes: >-
+      Serves 0.1.4, the same version as the repository.
 
   - id: pkg-sdk-python
     surface: "Strale SDK (Python): straleio"
     kind: package
     target: PyPI
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://pypi.org/project/straleio/
+    notes: >-
+      Serves 0.1.5, the same version as the repository.
 
   - id: pkg-mcp-server
     surface: strale-mcp
     kind: package
     target: npm
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://www.npmjs.com/package/strale-mcp
+    notes: >-
+      Serves 0.2.13, the same version as the repository.
 
   - id: pkg-semantic-kernel-strale
     surface: strale-semantic-kernel
     kind: package
     target: npm
-    status: published
-    status_date: 2026-10-29
+    status: withdrawn
+    status_date: 2026-12-23
     evidence: https://www.npmjs.com/package/strale-semantic-kernel
     notes: >-
-      Deprecation prepared 2026-10-29 (distribution T12): README notice and
-      package description in the repo. npm still serves 0.1.4 without a
-      deprecation flag; the npm deprecate command is in
-      docs/release/directory-submissions/package-housekeeping.md and needs an
-      npm owner. Becomes withdrawn when the flag is set. Built on the
+      Deprecated on npm: 0.1.4 carries the deprecation flag. Built on the
       unofficial community port semantic-kernel (afshinm/semantic-kernel-js).
+      Previously: published, deprecation prepared, as of 2026-10-29.
 
   - id: pkg-langchain-ts
     surface: straleio-langchain
     kind: package
     target: npm
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://www.npmjs.com/package/straleio-langchain
+    notes: >-
+      Serves 0.1.2, the same version as the repository.
 
   - id: pkg-langchain-strale
     surface: langchain-strale
     kind: package
     target: PyPI
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://pypi.org/project/langchain-strale/
+    notes: >-
+      Serves 0.2.0, the same version as the repository.
 
   - id: pkg-crewai-strale
     surface: crewai-strale
     kind: package
     target: PyPI
     status: published
-    status_date: 2026-10-29
+    status_date: 2026-12-23
     evidence: https://pypi.org/project/crewai-strale/
     notes: >-
-      Frozen 2026-10-29 (distribution T12): maintenance only, fixes for
-      breakage, no new features; README notice in the repo, shown on PyPI at
-      the next release. PyPI serves 0.1.4.
+      PyPI serves 0.1.5 (2026-11-12), the same version as the repository. Frozen
+      2026-10-29 (distribution T12): maintenance only. The README on PyPI is
+      older than the repository's: it says "web scraping" and that capabilities
+      work without a key, which the toolkit does not allow. A republish would
+      correct it.
 
   - id: pkg-composio-strale
     surface: composio-strale
     kind: package
     target: PyPI
     status: published
-    status_date: 2026-10-29
+    status_date: 2026-12-23
     evidence: https://pypi.org/project/composio-strale/
     notes: >-
-      Frozen 2026-10-29 (distribution T12): maintenance only, fixes for
-      breakage, no new features; README notice in the repo, shown on PyPI at
-      the next release. PyPI serves 0.1.4.
+      PyPI serves 0.1.6 (2026-11-12), the same version as the repository. Frozen
+      2026-10-29 (distribution T12): maintenance only.
 
   - id: pkg-google-adk-strale
     surface: google-adk-strale
@@ -638,8 +585,10 @@ surfaces:
     kind: package
     target: npm
     status: published
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://www.npmjs.com/package/strale-capabilities
+    notes: >-
+      Serves 0.1.2, the same version as the repository.
 
   - id: zeroclick-listing
     surface: ZeroClick
@@ -677,18 +626,13 @@ surfaces:
     surface: PulseMCP
     kind: registry-listing
     target: pulsemcp.com
-    status: listed
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/distribution-playbook.md
+    status: unknown
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      distribution-playbook.md records pulsemcp.com/servers/strale live and
-      classified "Official" as of 2026-08-12, verified by fetch. The
-      document also notes PulseMCP appears to mirror the official MCP
-      registry (see mcp-registry-io-github), inferred from exact naming and
-      version-history consistency, not from a documented guarantee.
-      Re-checked today: `curl -sS -o /dev/null -w "%{http_code}"
-      https://www.pulsemcp.com/servers/strale` returned 403; inconclusive,
-      kept the document's finding.
+      403 to automated reads on 2026-12-23 and 2026-09-11, so not read.
+      Previously: listed and classified "Official", as of 2026-08-12
+      (distribution-playbook.md).
 
   - id: langchain-providers-page-pr
     surface: LangChain providers page Strale card
@@ -748,17 +692,16 @@ surfaces:
     surface: x402-list.com
     kind: registry-listing
     target: x402-list.com
-    status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/distribution-playbook.md
+    status: listed
+    status_date: 2026-12-23
+    evidence: https://x402-list.com/api/v1/services?q=strale
     notes: >-
-      distribution-playbook.md verified Strale absent via `GET
-      /api/v1/services?q=strale` returning `"total": 0`, as of 2026-08-12.
-      Free-hosting/dev-tunnel domains are barred from submission;
-      api.strale.io is a real owned domain, so this is satisfied. A
-      ready-to-submit form draft exists in the document (service name, base
-      URL, category, description, endpoint paths); no submission has been
-      made, per this batch's read-only boundary.
+      Listed at https://x402-list.com/services/strale with 10 endpoints, not
+      verified. Stale: "250+ independently quality-tested capabilities", "20+
+      countries", website strale.dev. The owner edits it at
+      /services/strale/update; the change needs a one-time proof file served at
+      https://api.strale.io/.well-known/x402list.txt within 72 hours, so it
+      needs a deploy as well as the form. Previously: absent, as of 2026-08-12.
 
   - id: x402-org-ecosystem-listing
     surface: x402.org ecosystem page
@@ -821,13 +764,12 @@ surfaces:
     kind: registry-listing
     target: mcpservers.org
     status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/traffic-generation-plan.md
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      traffic-generation-plan.md verified Strale absent as of 2026-08-12.
-      Submission is a free hosted form (name, short description, link,
-      category, email); a $39 "premium review" upsell exists and should be
-      skipped.
+      403 to automated reads on 2026-12-23, so not read. Previously: absent, as
+      of 2026-08-12 (traffic-generation-plan.md). Submission is a free form; a
+      paid "premium review" upsell should be skipped.
 
   - id: anthropic-connectors-listing
     surface: Anthropic Connectors Directory
@@ -854,42 +796,38 @@ surfaces:
     kind: registry-listing
     target: mcp.so
     status: listed
-    status_date: 2026-09-11
+    status_date: 2026-12-23
     evidence: https://mcp.so/servers/strale
     notes: >-
-      traffic-generation-plan.md (C-6, 2026-08-12) found Strale listed via
-      search-index snippets only ([I], stale count "233+"), with direct
-      fetch blocked (403/429) at the time -- moved from the "submit" column
-      to the "refresh" column on that basis, not independently confirmed by
-      a direct page read. Re-checked today: `curl -sSL -o /dev/null -w
-      "%{http_code} final=%{url_effective}" https://mcp.so/server/strale`
-      redirected (301) to https://mcp.so/servers/strale, which returned 200
-      -- confirmed listed and live.
+      Page answers 200 and is still stale: "Trust And Quality Infrastructure",
+      225+ and 233+, SQS, Semantic Kernel, trial credit at strale.dev. The
+      listing editor does not save (2026-12-20 sweep); retry about 2027-01-20.
 
   - id: mcpmarket-com-listing
     surface: mcpmarket.com
     kind: registry-listing
     target: mcpmarket.com
     status: unknown
-    status_date: 2026-08-12
-    evidence: archive/sessions/audit-output/parallel-audits-2026-08-12/traffic-generation-plan.md
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
     notes: >-
-      traffic-generation-plan.md (C-6, 2026-08-12) found Strale listed via
-      search-index snippets only ([I], stale count "225+", title "Strale:
-      Verified AI Agent Capabilities & Trust Layer"), with direct fetch
-      blocked (403/429) at the time -- not independently confirmed by a
-      direct page read. Re-checked today: `curl -sS -o /dev/null -w
-      "%{http_code}" https://mcpmarket.com/server/strale` returned 403;
-      inconclusive, kept the document's finding.
+      429 to an automated read on 2026-12-23 (403 on 2026-09-11), so not read.
+      traffic-generation-plan.md (2026-08-12) saw a listing in search snippets
+      only.
 
   - id: pipedream-integration
     surface: Pipedream Strale app
     kind: other
     target: PipedreamHQ/pipedream
     status: listed
-    status_date: 2026-10-27
-    evidence: docs/research/2026-10-27-distribution-strategy-sweeps/integrations.md
-    notes: Published integration calls a retired endpoint. Repair belongs to a later external PR; no upstream changes in this batch.
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: >-
+      https://pipedream.com/apps/strale answers 200 with old text ("Trust and
+      Quality Infrastructure for AI Agents", 290+, quality scores, strale.dev);
+      npm @pipedream/strale is still 0.1.1. The fix is our PR
+      https://github.com/PipedreamHQ/pipedream/pull/22383, open and awaiting a
+      maintainer on 2026-12-20, not readable from the session on 2026-12-23.
 
   - id: pkg-zapier-strale
     surface: Strale Zapier integration
@@ -909,17 +847,13 @@ surfaces:
     surface: Strale n8n community node (D8)
     kind: package
     target: npm n8n-nodes-strale; n8n Creator Portal
-    status: built
-    status_date: 2026-10-29
-    evidence: packages/n8n-nodes-strale/README.md
+    status: published
+    status_date: 2026-12-23
+    evidence: https://www.npmjs.com/package/n8n-nodes-strale
     notes: >-
-      1.0.0 merged in PR 817 (2026-10-29) with three fixed operations (company
-      lookup, EU VAT check, name screening), offline tests on n8n-workflow
-      primitives, n8n-node lint and a local scanner pass. Not yet published:
-      npm still serves 0.1.4 (2026-04-05), which calls retired routes and
-      fails the current n8n scanner with 7 errors. Publish needs the npm
-      trusted publisher for release-npm.yml and the npm-release approval;
-      Creator Portal submission needs Petter's account.
+      npm serves 1.0.0 (2026-11-06), the same version as the repository.
+      Submitted to the n8n Creator Portal on 2026-12-20; "Manual review: Under
+      Review", up to four weeks. Previously: built, as of 2026-10-29.
 
   - id: cline-marketplace-submission
     surface: Cline MCP Marketplace
@@ -937,13 +871,14 @@ surfaces:
     surface: punkpeye/awesome-remote-mcp-servers README entry
     kind: directory
     target: punkpeye/awesome-remote-mcp-servers
-    status: proposed
-    status_date: 2026-10-29
-    evidence: docs/release/directory-submissions/README.md
+    status: open
+    status_date: 2026-12-20
+    evidence: handoff/_general/from-code/2026-12-20-distribution-listing-sweep.md
     notes: >-
-      Three-line Aggregators entry prepared 2026-10-29 with the Glama connector
-      badge (io.github.strale-io/strale, live). The opening account must star
-      the repository.
+      Opened as PR
+      https://github.com/punkpeye/awesome-remote-mcp-servers/pull/9214; open on
+      2026-12-20. Not readable from the session on 2026-12-23. Previously:
+      proposed, as of 2026-10-29.
 
   - id: cursor-plugin-submission
     surface: Cursor plugin marketplace
@@ -956,3 +891,76 @@ surfaces:
       Plugin (remote MCP server plus one rule) built 2026-10-29 and validated
       against Cursor's plugin schema. Submission at
       cursor.com/marketplace/publish needs a Cursor account.
+
+  # -- Live surfaces the register did not hold (weekly listings, 2026-12-23) --
+
+  - id: pkg-ai-sdk-strale
+    surface: strale-ai-sdk
+    kind: package
+    target: npm
+    status: published
+    status_date: 2026-12-23
+    evidence: https://www.npmjs.com/package/strale-ai-sdk
+    notes: >-
+      Serves 0.1.0 (2026-11-12), the same version as the repository.
+
+  - id: pkg-cli
+    surface: strale-cli
+    kind: package
+    target: npm
+    status: published
+    status_date: 2026-12-23
+    evidence: https://www.npmjs.com/package/strale-cli
+    notes: >-
+      Serves 0.1.0 (2026-11-12), the same version as the repository.
+
+  - id: activepieces-piece
+    surface: Activepieces Strale piece
+    kind: other
+    target: activepieces/activepieces
+    status: listed
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: >-
+      https://www.activepieces.com/pieces/strale answers 200 with old text
+      ("Trust layer", 271 quality-scored capabilities, 27 countries) and a Trust
+      Profile action built on the retired score; npm @activepieces/piece-strale
+      is 0.2.5. The fix is PR
+      https://github.com/activepieces/activepieces/pull/18512, open on
+      2026-12-20, not readable from the session on 2026-12-23.
+
+  - id: composio-toolkit
+    surface: Composio Strale toolkit
+    kind: other
+    target: composio.dev/toolkits/strale
+    status: listed
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: >-
+      Page answers 200 and still says the toolkit can start EUR wallet payouts,
+      which Strale does not do. Petter asked Composio to remove it on
+      2026-12-19; the follow-up is set for 2027-01-09
+      (docs/company/OUTBOX.yaml).
+
+  - id: vercel-connect
+    surface: Vercel Connect Strale page
+    kind: other
+    target: vercel.com/connect/strale
+    status: listed
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: >-
+      Page answers 200; it says "trust checks" and its documentation button
+      points at strale.dev, which redirects.
+
+  - id: context7-website-listing
+    surface: Context7 index of the old website
+    kind: registry-listing
+    target: context7.com/websites/strale_dev
+    status: listed
+    status_date: 2026-12-23
+    evidence: handoff/_general/from-code/2026-12-23-weekly-listings.md
+    notes: >-
+      A second Context7 entry, built from strale.dev: "250+ capabilities and 85+
+      solutions" and a snippet with a quality score. Not in the 2026-12-20
+      sweep.

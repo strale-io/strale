@@ -1,0 +1,223 @@
+{
+  "kind": "check",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "10644d109c0448d25faf45647d0f246323e3b88b"
+  },
+  "at": "2026-12-23T10:09:23.455Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/receipt.json"
+  },
+  "summary": {
+    "ok": true,
+    "failures_count": 0,
+    "warnings_count": 1,
+    "scope": "Weekly listings, read-only public observations"
+  },
+  "topic": "weekly-listings",
+  "raw": {
+    "ok": true,
+    "scope": "Weekly listings, read-only public observations",
+    "failures": [],
+    "warnings": [
+      "Unread targets are unknown, not absent."
+    ],
+    "observations": [
+      {
+        "listing": "Official MCP registry, strale",
+        "url": "https://registry.modelcontextprotocol.io/v0/servers?search=strale",
+        "observed_at_utc_2026_12_23": "09:57:30Z",
+        "status": "200",
+        "version": "0.2.13",
+        "stale_content": "none in latest; 0.1.1 to 0.2.4 keep old text",
+        "since_2026_12_20": "no change"
+      },
+      {
+        "listing": "Official MCP registry, company-check, eu-vat-check, web-reader",
+        "url": "same",
+        "observed_at_utc_2026_12_23": "09:57:30Z",
+        "status": "200",
+        "version": "1.0.0",
+        "stale_content": "none",
+        "since_2026_12_20": "no change outside; our record fixed"
+      },
+      {
+        "listing": "Glama server",
+        "url": "https://glama.ai/mcp/servers/strale-io/strale",
+        "observed_at_utc_2026_12_23": "09:58:22Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "key description: strale.dev, \"Five capabilities\"; \"over 200 verified tools\", Semantic Kernel",
+        "since_2026_12_20": "description saved on 12-20; key text not"
+      },
+      {
+        "listing": "Glama connectors (4)",
+        "url": "https://glama.ai/mcp/connectors/io.github.strale-io/strale (and company-check, eu-vat-check, web-reader)",
+        "observed_at_utc_2026_12_23": "09:58:24Z to 09:58:28Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "none; ownership verified",
+        "since_2026_12_20": "no change"
+      },
+      {
+        "listing": "Context7",
+        "url": "https://context7.com/strale-io/strale",
+        "observed_at_utc_2026_12_23": "09:58:29Z",
+        "status": "200",
+        "version": "updated 12-20",
+        "stale_content": "\"250+ verified capabilities with continuous quality scoring\"",
+        "since_2026_12_20": "refresh did not apply our file"
+      },
+      {
+        "listing": "Context7, old website",
+        "url": "https://context7.com/websites/strale_dev",
+        "observed_at_utc_2026_12_23": "09:58:31Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "250+, 85+, quality score",
+        "since_2026_12_20": "not in the 12-20 sweep"
+      },
+      {
+        "listing": "mcp.so",
+        "url": "https://mcp.so/servers/strale",
+        "observed_at_utc_2026_12_23": "09:58:35Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "\"Trust And Quality Infrastructure\", 225+, 233+, SQS, strale.dev",
+        "since_2026_12_20": "no change"
+      },
+      {
+        "listing": "Smithery, two former pages",
+        "url": "https://www.smithery.ai/servers/strale-io/strale and https://www.smithery.ai/servers/strale/agent-tools",
+        "observed_at_utc_2026_12_23": "09:58:36Z, 09:58:38Z",
+        "status": "404",
+        "version": "none",
+        "stale_content": "none",
+        "since_2026_12_20": "no listing, as on 12-20"
+      },
+      {
+        "listing": "402 Index",
+        "url": "https://402index.io/api/v1/services?q=strale",
+        "observed_at_utc_2026_12_23": "09:58:40Z",
+        "status": "200",
+        "version": "359 rows",
+        "stale_content": "11 rows show \"SQS: NN/100\"; 263 old v1 paths",
+        "since_2026_12_20": "first read since 11-10"
+      },
+      {
+        "listing": "Docker MCP catalogue",
+        "url": "https://hub.docker.com/mcp/server/strale/overview",
+        "observed_at_utc_2026_12_23": "09:58:43Z",
+        "status": "404",
+        "version": "none",
+        "stale_content": "none",
+        "since_2026_12_20": "registry archived 2026-12-16"
+      },
+      {
+        "listing": "agent-tools.cloud",
+        "url": "https://agent-tools.cloud/api/v1/search?q=strale",
+        "observed_at_utc_2026_12_23": "09:58:58Z",
+        "status": "200",
+        "version": "8 rows",
+        "stale_content": "none",
+        "since_2026_12_20": "not in the 12-20 sweep"
+      },
+      {
+        "listing": "x402scan",
+        "url": "https://www.x402scan.com/server/api.strale.io",
+        "observed_at_utc_2026_12_23": "09:59:49Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "\"The trust layer for AI agents\", 250+, 27 countries",
+        "since_2026_12_20": "not in the 12-20 sweep"
+      },
+      {
+        "listing": "x402-list",
+        "url": "https://x402-list.com/services/strale",
+        "observed_at_utc_2026_12_23": "10:01:02Z",
+        "status": "200",
+        "version": "10 endpoints",
+        "stale_content": "\"250+ independently quality-tested\", 20+ countries, strale.dev",
+        "since_2026_12_20": "not in the 12-20 sweep"
+      },
+      {
+        "listing": "Composio toolkit",
+        "url": "https://composio.dev/toolkits/strale",
+        "observed_at_utc_2026_12_23": "09:58:19Z",
+        "status": "200",
+        "version": "309 tools",
+        "stale_content": "EUR payouts",
+        "since_2026_12_20": "no change; asked 12-19, follow-up 2027-01-09"
+      },
+      {
+        "listing": "Pipedream",
+        "url": "https://pipedream.com/apps/strale",
+        "observed_at_utc_2026_12_23": "09:58:20Z",
+        "status": "200",
+        "version": "0.1.1",
+        "stale_content": "\"Trust and Quality Infrastructure\", 290+, strale.dev",
+        "since_2026_12_20": "no change; PR 22383 pending"
+      },
+      {
+        "listing": "Activepieces",
+        "url": "https://www.activepieces.com/pieces/strale",
+        "observed_at_utc_2026_12_23": "09:58:14Z",
+        "status": "200",
+        "version": "0.2.5",
+        "stale_content": "\"Trust layer\", 271, 27 countries, score action",
+        "since_2026_12_20": "no change; PR 18512 pending"
+      },
+      {
+        "listing": "Vercel Connect",
+        "url": "https://vercel.com/connect/strale",
+        "observed_at_utc_2026_12_23": "09:58:12Z",
+        "status": "200",
+        "version": "n/a",
+        "stale_content": "\"trust checks\", strale.dev link (redirects)",
+        "since_2026_12_20": "not in the 12-20 sweep"
+      }
+    ],
+    "unread": [
+      {
+        "target": "PulseMCP",
+        "result": "403"
+      },
+      {
+        "target": "mcpservers.org",
+        "result": "403"
+      },
+      {
+        "target": "G2",
+        "result": "403"
+      },
+      {
+        "target": "mcpmarket.com",
+        "result": "429"
+      },
+      {
+        "target": "YellowMCP",
+        "result": "connection reset"
+      },
+      {
+        "target": "registry.smithery.ai",
+        "result": "502 from session proxy"
+      },
+      {
+        "target": "docker/mcp-registry#2202",
+        "result": "403, outside session GitHub access"
+      },
+      {
+        "target": "PipedreamHQ/pipedream#22383",
+        "result": "403, outside session GitHub access"
+      },
+      {
+        "target": "activepieces/activepieces#18512",
+        "result": "403, outside session GitHub access"
+      },
+      {
+        "target": "punkpeye/awesome-remote-mcp-servers#9214",
+        "result": "403, outside session GitHub access"
+      }
+    ]
+  }
+}
