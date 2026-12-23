@@ -98,7 +98,7 @@ class _Charge:
         code, message = data["error_code"], data.get("message", "Unknown error")
         details = data.get("details")
         keeps_key = not self.dry_run and (self.repeated or is_already_running(code))
-        note = error_on_retry(code) if keeps_key else None
+        note = error_on_retry(code, details) if keeps_key else None
         if note:
             text, replaces = note
             details = {**(details if isinstance(details, dict) else {}), "idempotency_key": self.key}
@@ -338,6 +338,9 @@ class Strale:
 
     # ─── HTTP layer ────────────────────────────────────────────────────────────
 
+    def _network_error(self, exc: Exception) -> str:
+        return f"Network error: {without_api_key(str(exc), self._api_key)}"
+
     def _request(
         self,
         method: str,
@@ -358,45 +361,43 @@ class Strale:
                 raise InvalidRequestError(f"{e} Nothing was sent.") from None
             headers["Content-Type"] = "application/json"
         # Set up apart from sending: what goes wrong here cannot have been charged.
+        # The errors below come "from None": the text of an httpx error can quote
+        # a header, and a traceback would show it.
         try:
             request = self._client.build_request(method, path, content=body, headers=headers)
         except (httpx.InvalidURL, ValueError) as e:
             what = f"The base_url is not a usable web address ({type(e).__name__})."
             if charge:
-                raise charge.not_sent(what) from e
-            raise StraleError("execution_failed", what, 0)
+                raise charge.not_sent(what) from None
+            raise StraleError("execution_failed", what, 0) from None
         try:
             response = self._client.send(request)
         except _NOT_SENT as e:
             if charge:
-                raise charge.not_sent(could_not_reach(e)) from e
+                raise charge.not_sent(could_not_reach(e)) from None
             if isinstance(e, httpx.TimeoutException):
                 raise StraleError(
                     "timeout_exceeded",
                     f"Request timed out after {self._timeout}s",
                     408,
-                )
-            raise StraleError("execution_failed", f"Network error: {e}", 0)
-        except httpx.TimeoutException as e:
+                ) from None
+            raise StraleError("execution_failed", self._network_error(e), 0) from None
+        except httpx.TimeoutException:
             if charge:
-                raise charge.unclear(no_answer_within(self._timeout), "timeout_exceeded", 408) from e
+                raise charge.unclear(no_answer_within(self._timeout), "timeout_exceeded", 408) from None
             raise StraleError(
                 "timeout_exceeded",
                 f"Request timed out after {self._timeout}s",
                 408,
-            )
+            ) from None
         except httpx.HTTPError as e:
             if charge:
-                raise charge.unclear(lost_answer(e), "execution_failed", 0) from e
-            raise StraleError(
-                "execution_failed",
-                f"Network error: {e}",
-                0,
-            )
+                raise charge.unclear(lost_answer(e), "execution_failed", 0) from None
+            raise StraleError("execution_failed", self._network_error(e), 0) from None
         except Exception as e:  # whatever it is, the request may have arrived
             if charge:
-                raise charge.unclear(lost_answer(e), "execution_failed", 0) from e
-            raise StraleError("execution_failed", f"Network error: {type(e).__name__}", 0) from e
+                raise charge.unclear(lost_answer(e), "execution_failed", 0) from None
+            raise StraleError("execution_failed", f"Network error: {type(e).__name__}", 0) from None
 
         try:
             data = response.json()

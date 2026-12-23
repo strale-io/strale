@@ -10,6 +10,7 @@ from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import Mock
 
+import httpx
 import pytest
 
 from straleio import DoRequest, Strale, StraleError
@@ -207,7 +208,7 @@ def test_the_recorded_answer_of_a_failed_call_is_raised(api):
 @pytest.mark.parametrize("key", ["", "  ", "a\nb", "k-1\n", "k\u20131"])
 def test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent(api, key):
     client, calls = api(sends(200, {"result": RESULT}))
-    with pytest.raises(InvalidRequestError, match="Nothing was sent"):
+    with pytest.raises(InvalidRequestError, match="Nothing was sent. For a new call, leave idempotency_key out."):
         client.do(replace(CALL, idempotency_key=key))
     assert calls == []
 
@@ -248,6 +249,38 @@ def test_a_retry_that_meets_another_error_keeps_the_key(api):
     with pytest.raises(StraleError) as caught:
         client.do(CALL)
     assert str(caught.value) == "Slow down."
+
+
+def test_a_retry_that_ran_and_failed_is_settled(api):
+    details = {"transaction_id": "t-1"}
+    client, _ = api(
+        sends(500, {"error_code": "execution_failed", "message": "You were not charged.", "details": details})
+    )
+    with pytest.raises(ExecutionFailedError) as caught:
+        client.do(replace(CALL, idempotency_key="k-1"))
+    assert str(caught.value) == "You were not charged."
+    assert caught.value.details == details
+
+
+# The API sends these when it never got as far as the earlier call, so they have
+# no transaction and do not say what became of it (solution-execute.ts,
+# do/dispatch.ts, do-batch.ts).
+@pytest.mark.parametrize(
+    "status, code, message, details",
+    [
+        (500, "execution_failed", "Failed to process payment.", None),
+        (503, "timeout_exceeded", "Wallet was contended by a concurrent request.", {"postgres_code": "55P03"}),
+        (503, "timeout_exceeded", "The wallet was busy and the batch was not reserved.", {"postgres_code": "55P03"}),
+    ],
+    ids=["bundle", "call", "batch"],
+)
+def test_a_retry_that_never_reached_the_earlier_call_keeps_the_key(api, status, code, message, details):
+    client, _ = api(sends(status, {"error_code": code, "message": message, **({"details": details} if details else {})}))
+    with pytest.raises(StraleError) as caught:
+        client.do(replace(CALL, idempotency_key="k-1"))
+    assert caught.value.error_code == code
+    assert caught.value.details == {**(details or {}), "idempotency_key": "k-1"}
+    assert str(caught.value).startswith(f"{message} The earlier call may still have been charged.")
 
 
 @pytest.mark.parametrize(
@@ -304,6 +337,16 @@ def test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted(make, ke
         make(api_key=key)
     assert str(caught.value) == REFUSED
     assert "sk_live" not in "".join(traceback.format_exception_only(type(caught.value), caught.value))
+
+
+@pytest.mark.parametrize("error", [httpx.LocalProtocolError, httpx.ConnectTimeout, httpx.ReadError, RuntimeError])
+def test_a_network_error_that_quotes_a_header_is_not_shown(api, error):
+    client, _ = api(None)
+    client._client.send = Mock(side_effect=error(f"Illegal header value b'Bearer {KEY}'"))
+    for call in (lambda: client.do(CALL), client.balance):
+        with pytest.raises(StraleError) as caught:
+            call()
+        assert KEY not in "".join(traceback.format_exception(type(caught.value), caught.value, caught.value.__traceback__))
 
 
 def test_a_blank_api_key_is_required():

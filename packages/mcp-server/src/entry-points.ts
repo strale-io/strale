@@ -146,10 +146,9 @@ export function registerEntryPointTools(
           ? { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
           : { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true },
         description,
-        // A paid tool also takes the key of an earlier call, for a retry.
-        inputSchema: cap.is_free_tier
-          ? buildInputSchema(cap)
-          : buildInputSchema(cap).extend({ idempotency_key: IDEMPOTENCY_KEY_INPUT }),
+        // A tool also takes the key of an earlier call, for a retry. A free one
+        // too: it may have a price by the time it is called.
+        inputSchema: buildInputSchema(cap).extend({ idempotency_key: IDEMPOTENCY_KEY_INPUT }),
       },
       async (args) => {
         const { idempotency_key: idempotencyKey, ...inputs } = args as Record<string, unknown>;
