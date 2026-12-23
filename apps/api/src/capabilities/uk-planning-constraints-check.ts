@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { currentFloods, floodsAt, EA_FLOOD_ATTRIBUTION } from "./lib/ea-flood-warnings.js";
-import { haversineMetres } from "./lib/geo-point.js";
+import { haversineMetres, isNearEngland } from "./lib/geo-point.js";
 import { ResultCache } from "./lib/result-cache.js";
 import { countryFromArea, formatPostcode, lookupPostcode, onsPostcodeAttribution } from "./lib/uk-postcode-point.js";
 import { readBoundedInt } from "../lib/capability-input.js";
@@ -105,7 +105,12 @@ interface EntityReply {
   count: number;
   /** The source stops counting at 10,000 and says so. */
   countIsCapped: boolean;
+  /** Rows in the reply that were not records of a dataset asked for. They are left out of `entities`. */
+  unread: number;
 }
+
+/** True when more matched than could be read, so an empty or short list is not the whole answer. */
+const isPartial = (r: EntityReply): boolean => r.unread > 0 || r.count > r.entities.length || r.countIsCapped;
 
 interface CouncilCount {
   count: number;
@@ -140,7 +145,9 @@ async function planning(params: [string, string][], timeoutMs: number): Promise<
   if (!Array.isArray(body?.entities) || typeof body.count !== "number") {
     throw new UpstreamUnavailableError(PLANNING_LABEL, "the reply was not a list of records.", { code: "unparseable", retryable: false });
   }
-  return { entities: body.entities as Entity[], count: body.count, countIsCapped: body.count_is_capped === true };
+  const asked = new Set(params.filter(([key]) => key === "dataset").map(([, slug]) => slug));
+  const entities = (body.entities as (Entity | null)[]).filter((e): e is Entity => asked.has(String(e?.dataset)));
+  return { entities, count: body.count, countIsCapped: body.count_is_capped === true, unread: body.entities.length - entities.length };
 }
 
 const datasetParams = (slugs: readonly string[]) => slugs.map((d): [string, string] => ["dataset", d]);
@@ -188,7 +195,8 @@ function pointOf(e: Entity): [number, number] | null {
   const m = /^POINT ?\((\S+) (\S+)\)$/.exec(String(e.point ?? ""));
   const lon = Number(m?.[1]);
   const lat = Number(m?.[2]);
-  return Number.isFinite(lat) && Number.isFinite(lon) ? [lat, lon] : null;
+  // Also false for NaN, and for a pair written the wrong way round.
+  return isNearEngland(lat, lon) ? [lat, lon] : null;
 }
 
 /** A coordinate as plain decimals (0.1 m steps): JavaScript writes values under 0.000001 with an exponent. */
@@ -228,7 +236,7 @@ async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number,
   }
   let unplaced = false;
   const items = reply.entities
-    .filter((e) => e.dataset === slug && inForce(e, today))
+    .filter((e) => inForce(e, today))
     .flatMap((e): NearbyItem[] => {
       const p = pointOf(e);
       if (!p) {
@@ -239,7 +247,7 @@ async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number,
       return distance <= radiusM ? [{ ...describe(e, NEARBY_DATASETS[slug]!), grade: str(e["listed-building-grade"]), distance_m: distance }] : [];
     })
     .sort((a, b) => a.distance_m - b.distance_m);
-  const isMinimum = unplaced || reply.count > reply.entities.length || reply.countIsCapped;
+  const isMinimum = unplaced || isPartial(reply);
   return {
     status: isMinimum ? "incomplete" : "checked",
     count: items.length,
@@ -264,7 +272,9 @@ async function councilOrganisations(): Promise<ReadonlyMap<string, number> | nul
         return code && typeof e.entity === "number" ? [[code, e.entity]] : [];
       }),
     );
-    organisationCache.set("all", map);
+    // An empty or damaged list is not kept: it would leave every council unknown for a day.
+    if (map.size === 0) return null;
+    if (reply.unread === 0) organisationCache.set("all", map);
     return map;
   } catch (err) {
     // degraded-ok: null is reported as council_coverage "unknown" and named in unavailable_parts, never as zero records.
@@ -287,6 +297,8 @@ async function councilRecords(slug: string, organisation: number): Promise<Counc
       [["organisation_entity", String(organisation)], ["period", "current"], ["limit", "1"], ...datasetParams([slug])],
       COVERAGE_TIMEOUT_MS,
     );
+    // One record is asked for, so a count without one, or one without a count, is not an answer.
+    if (reply.unread > 0 || (reply.count > 0) !== (reply.entities.length > 0)) return null;
     const found: CouncilCount = { count: reply.count, isMinimum: reply.countIsCapped };
     coverageCache.set(key, found);
     return found;
@@ -303,7 +315,7 @@ function readCoordinate(raw: unknown, limit: number): number | null {
   return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
 
-const present = (v: unknown): boolean => v !== undefined && v !== null && v !== "";
+const present = (v: unknown): boolean => v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "");
 
 const postcodeOutside = (postcode: string, country: string) =>
   inputRefusal(
@@ -397,7 +409,7 @@ function meaningOfZero(publisher: Publisher, coverage: CouncilCoverage | null): 
 }
 
 registerCapability("uk-planning-constraints-check", async (input: CapabilityInput) => {
-  const radiusM = readBoundedInt(input.radius_m, "radius_m", { min: 10, max: MAX_RADIUS_M, fallback: DEFAULT_RADIUS_M });
+  const radiusM = readBoundedInt(present(input.radius_m) ? input.radius_m : undefined, "radius_m", { min: 10, max: MAX_RADIUS_M, fallback: DEFAULT_RADIUS_M });
   const place = await resolvePlace(input);
   const { latitude, longitude } = place;
   const now = new Date();
@@ -412,7 +424,7 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
         PLANNING_TIMEOUT_MS,
       );
       const current = reply.entities.filter((e) => inForce(e, today));
-      const truncated = reply.count > reply.entities.length || reply.countIsCapped;
+      const truncated = isPartial(reply);
       const lpa = current.find((e) => e.dataset === "local-planning-authority");
       // The boundary is England's own, so a point outside it matches neither.
       if (!lpa && !current.some((e) => e.dataset === "border")) {

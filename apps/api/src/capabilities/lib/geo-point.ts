@@ -1,3 +1,10 @@
+/**
+ * True for a point in or just around England. Used to tell a position that is
+ * unreadable (latitude and longitude swapped, or zeros) from one that is merely
+ * far away. Wide on purpose: some published outlines run offshore.
+ */
+export const isNearEngland = (lat: number, lon: number): boolean => lat > 49 && lat < 57 && lon > -8 && lon < 3;
+
 /** Great-circle distance in metres between two points in degrees. */
 export function haversineMetres(lat1: number, lon1: number, lat2: number, lon2: number): number {
   const rad = Math.PI / 180;

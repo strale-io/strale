@@ -19,7 +19,7 @@ import {
   attributionLines,
   clearCoverageCache,
 } from "./uk-planning-constraints-check.js";
-import { EA_FLOOD_ATTRIBUTION, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
+import { EA_FLOOD_ATTRIBUTION, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInPolygons, polygonsOf } from "./lib/ea-flood-warnings.js";
 import { formatPostcode } from "./lib/uk-postcode-point.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
@@ -163,7 +163,7 @@ describe(SLUG, () => {
     expect(output.nearby.listed_buildings.items[0]).toMatchObject({ name: "THE BLACK HORSE HOTEL", grade: "II", distance_m: 0 });
   });
 
-  it.each(["", "POINT EMPTY", "POINT (x 50.873085)"])("[upstream-failure] marks the count as a minimum when a position cannot be read (%j)", async (point) => {
+  it.each(["", "POINT EMPTY", "POINT (x 50.873085)", "POINT (50.873085 6.5e-5)"])("[upstream-failure] marks the count as a minimum when a position cannot be read (%j)", async (point) => {
     overrides = hotelReplies(point);
     const { output } = await run({ latitude: 50.873085, longitude: 0.000065 });
     expect(output.nearby.listed_buildings).toMatchObject({ status: "incomplete", count: 0, count_is_minimum: true });
@@ -171,6 +171,23 @@ describe(SLUG, () => {
     expect(datasetRow(output, "listed-building").if_none_found).toContain("not a finding of none");
     expect(output.unavailable_parts).toEqual(["nearby_listed_buildings"]);
     expect(output.summary).toContain("listed buildings at least 0");
+  });
+
+  it.each<[string, unknown]>([
+    ["without its dataset", { ...HOTEL, dataset: undefined }],
+    ["that is not an object", null],
+    ["that is text", "listed-building"],
+  ])("[upstream-failure] marks the part incomplete for a record %s", async (_what, record) => {
+    const area = planningReplies["area 51.55847"] as { entities: unknown[]; count: number };
+    // The counts leave the bad row out, so only the row itself can give it away.
+    overrides = {
+      area: { body: { ...area, entities: [...area.entities, record] } },
+      near: (url) => (url.searchParams.get("dataset") === "listed-building" ? { body: { count: 0, entities: [record] } } : undefined),
+    };
+    const { output } = await run({ latitude: 50.873085, longitude: 0.000065 });
+    expect(output.nearby.listed_buildings).toMatchObject({ status: "incomplete", count: 0, count_is_minimum: true });
+    expect(datasetRow(output, "green-belt").status).toBe("incomplete");
+    expect(output.unavailable_parts).toEqual(["constraints", "nearby_listed_buildings"]);
   });
 
   it("sends coordinates in plain decimals", async () => {
@@ -187,8 +204,15 @@ describe(SLUG, () => {
     expect(isCapabilityRefusal(err)).toBe(false);
   });
 
+  it("[upstream-failure] calls it our gap, not a place outside England, when a cut-off reply holds no boundary", async () => {
+    overrides = { area: { body: { entities: [], count: 3 } } };
+    const err = await failure({ latitude: 51.5034, longitude: -0.1277 });
+    expect(err).toBeInstanceOf(UpstreamUnavailableError);
+    expect(isCapabilityRefusal(err)).toBe(false);
+  });
+
   it("says a council's count is a minimum when the source stopped counting", async () => {
-    overrides = { council: { body: { ...EMPTY, count: 10_000, count_is_capped: true } } };
+    overrides = { council: (url) => ({ body: { entities: [{ dataset: url.searchParams.get("dataset") }], count: 10_000, count_is_capped: true } }) };
     const { output } = await run({ postcode: "SN5 7DL" });
     expect(datasetRow(output, "tree")).toMatchObject({ council_records: 10_000, council_records_is_minimum: true });
   });
@@ -198,6 +222,22 @@ describe(SLUG, () => {
     const { output } = await run({ postcode: "SN5 7DL" });
     expect(datasetRow(output, "conservation-area")).toMatchObject({ council_coverage: "unknown", council_records: null });
     expect(output.unavailable_parts).toEqual(["council_coverage"]);
+  });
+
+  it.each<[string, typeof overrides]>([
+    ["an empty list of councils", { organisations: { body: EMPTY } }],
+    ["a list of councils without codes", { organisations: { body: { count: 1, entities: [{ entity: 328, dataset: "local-authority" }] } } }],
+    ["a list of councils with an unreadable row", { organisations: { body: { count: 2, entities: [{ entity: 1, dataset: "local-authority", "local-planning-authority": "E60000001" }, null] } } }],
+    ["a council count without its record", { council: { body: { count: 5, entities: [] } } }],
+    ["a council record without its count", { council: (url) => ({ body: { count: 0, entities: [{ dataset: url.searchParams.get("dataset") }] } }) }],
+    ["an unreadable council record", { council: { body: { count: 0, entities: [null] } } }],
+  ])("[upstream-failure] reports coverage as unknown for %s, and does not remember it", async (_what, broken) => {
+    overrides = broken;
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(datasetRow(output, "conservation-area")).toMatchObject({ council_coverage: "unknown", council_records: null });
+    expect(output.unavailable_parts).toEqual(["council_coverage"]);
+    overrides = {};
+    expect(datasetRow((await run({ postcode: "SN5 7DL" })).output, "conservation-area").council_records).toBe(28);
   });
 
   it("says so when more areas cover the point than were read", async () => {
@@ -292,6 +332,19 @@ describe(SLUG, () => {
 
   it("holds radius_m to 250 metres and reports the radius used", async () => {
     expect((await run({ postcode: "SW1A 2AA", radius_m: 5000 })).output.nearby.radius_m).toBe(250);
+  });
+
+  it.each(["", "  ", null])("uses the default radius when radius_m is blank (%j)", async (radius_m) => {
+    expect((await run({ postcode: "SW1A 2AA", radius_m })).output.nearby.radius_m).toBe(100);
+  });
+
+  it("[bad-input] refuses a postcode the directory holds without a position", async () => {
+    // 99.999999 is the directory's "no grid reference" value.
+    overrides = { ons: { body: { features: [{ attributes: { PCDS: "SW1A 2AA", LAT: 99.999999, LONG: 0, CTRY26CD: "E92000001" } }] } } };
+    const err = await failure({ postcode: "SW1A 2AA" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("SW1A 2AA has none");
+    expect(calls.some((c) => c.kind === "area")).toBe(false);
   });
 
   it("[bad-input] refuses a well-formed postcode the directory does not hold", async () => {
@@ -392,7 +445,7 @@ describe("flood warnings at a point", () => {
     const items = saved.floods.items;
     overrides = { floods: { body: { meta: { limit: items.length }, items } } };
     const section = await floodsAt(52.22, -2.74, currentFloods(1000), 5000);
-    expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: null });
+    expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: null, active_in_england: null });
     expect(section.explanation).toContain("cut short");
     // The live service answers 503 to a limit of 5,000 and 200 to 2,000.
     expect(calls[0]!.url.searchParams.get("_limit")).toBe("2000");
@@ -405,7 +458,7 @@ describe("flood warnings at a point", () => {
   it("[upstream-failure] reads exponents in outlines, and is incomplete when part of one cannot be read", async () => {
     const ring = [[-6.5e-5, 50], [1e-1, 50], [1e-1, 52], [-6.5e-5, 52], [-6.5e-5, 50]];
     const polygon = { geometry: { type: "Polygon", coordinates: [ring] } };
-    expect(pointInRings(51, 1e-5, ringsOf(JSON.parse(JSON.stringify({ features: [polygon] }))))).toBe(true);
+    expect(pointInPolygons(51, 1e-5, polygonsOf(JSON.parse(JSON.stringify({ features: [polygon] }))))).toBe(true);
     for (const bad of [{ geometry: { type: "GeometryCollection", geometries: [] } }, { geometry: null }, { geometry: { type: "Polygon", coordinates: [[[null, 50], ...ring]] } }]) {
       clearFloodCaches();
       overrides = { outline: { body: { features: [polygon, bad] } } };
@@ -413,12 +466,48 @@ describe("flood warnings at a point", () => {
     }
   });
 
+  const sq = (lon: number, lat: number, size: number) => [[lon, lat], [lon + size, lat], [lon + size, lat + size], [lon, lat + size], [lon, lat]];
+
   it("treats a hole in an outline as outside", () => {
-    const sq = (a: number, b: number) => [[a, a], [b, a], [b, b], [a, b], [a, a]];
-    const rings = ringsOf({ features: [{ geometry: { type: "Polygon", coordinates: [sq(0, 10), sq(4, 6)] } }] });
-    expect(pointInRings(2, 2, rings)).toBe(true);
-    expect(pointInRings(5, 5, rings)).toBe(false);
-    expect(pointInRings(11, 5, rings)).toBe(false);
+    const polygons = polygonsOf({ features: [{ geometry: { type: "Polygon", coordinates: [sq(-2, 51, 1), sq(-1.6, 51.4, 0.2)] } }] });
+    expect(pointInPolygons(51.2, -1.8, polygons)).toBe(true);
+    expect(pointInPolygons(51.5, -1.5, polygons)).toBe(false);
+    expect(pointInPolygons(52.5, -1.5, polygons)).toBe(false);
+  });
+
+  it("counts a point where two polygons overlap as covered", () => {
+    const [a, b] = [[sq(-2, 51, 1)], [sq(-1.5, 51.5, 1)]];
+    const multi = { features: [{ geometry: { type: "MultiPolygon", coordinates: [a, b] } }] };
+    const separate = { features: [a, b].map((coordinates) => ({ geometry: { type: "Polygon", coordinates } })) };
+    for (const outline of [multi, separate]) expect(pointInPolygons(51.7, -1.2, polygonsOf(outline))).toBe(true);
+  });
+
+  const whole = { type: "Polygon", coordinates: [sq(-2, 51, 1)] };
+  it.each<[string, unknown[]]>([
+    ["no feature", []],
+    ["a polygon without rings", [{ type: "Polygon", coordinates: [] }]],
+    ["an empty ring", [{ type: "Polygon", coordinates: [[]] }]],
+    ["a ring of three positions", [{ type: "Polygon", coordinates: [sq(-2, 51, 1).slice(0, 3)] }]],
+    ["a multipolygon without polygons", [{ type: "MultiPolygon", coordinates: [] }]],
+    ["one empty polygon beside a whole one", [{ type: "MultiPolygon", coordinates: [whole.coordinates, []] }]],
+    ["latitude and longitude swapped", [{ type: "Polygon", coordinates: [sq(-2, 51, 1).map(([lon, lat]) => [lat, lon])] }]],
+  ])("[upstream-failure] is incomplete when an outline comes back with %s", async (_what, geometries) => {
+    overrides = { outline: { body: { features: geometries.map((geometry) => ({ geometry })) } } };
+    // Outside every outline above, so a skipped part would read as "none".
+    expect(await floodsAt(51.5034, -0.1277, currentFloods(1000), 5000)).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: 1 });
+  });
+
+  it.each<[string, unknown, unknown]>([
+    ["an entry that is not a record", null, undefined],
+    ["an entry that is a list", [], undefined],
+    ["a warning without its area", { severityLevel: 3 }, undefined],
+    ["an area whose latitude and longitude are swapped", { severityLevel: 3, floodAreaID: "NEWAREA" }, { items: { lat: -0.5328, long: 51.40296 } }],
+  ])("[upstream-failure] is incomplete, not none, with %s in the list", async (_what, item, area) => {
+    overrides = { floods: { body: { items: [item] } }, "area-record": area ? { body: area } : undefined };
+    const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
+    expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: 1, active_in_england: item === null || Array.isArray(item) ? null : 1 });
+    // Never asks for the Agency's whole index in place of one area.
+    expect(calls.some((c) => c.url.pathname.endsWith("/floodAreas/"))).toBe(false);
   });
 });
 

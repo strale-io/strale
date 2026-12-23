@@ -23,7 +23,7 @@
 
 import centres from "./ea-flood-area-centres.data.json" with { type: "json" };
 import { ResultCache } from "./result-cache.js";
-import { haversineMetres } from "./geo-point.js";
+import { haversineMetres, isNearEngland } from "./geo-point.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../../lib/upstream-result.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
@@ -49,11 +49,11 @@ export const FLOOD_SEARCH_KM = 100;
  */
 export const FLOOD_LIST_LIMIT = 2_000;
 /**
- * Outlines run to about 0.4 MB, so at most this many, nearest first; the rest
+ * Outlines run to about 1.2 MB, so at most this many, nearest first; the rest
  * count as undetermined. The Agency's guide prefers a local copy of all outlines to
  * on-demand downloads. All of them are about 150 MB, so only those of warnings
- * in force within reach are read, each at most once a day while it stays in the
- * cache: a burst of warnings costs one round of downloads, not one per call.
+ * in force within reach are read, and each is then kept for a day. Calls that
+ * arrive before a download finishes each make their own.
  */
 export const MAX_OUTLINES = 40;
 const CONCURRENCY = 8;
@@ -91,14 +91,18 @@ export interface FloodList {
   readAt: string;
   /** The reply reached its limit, so more may be in force than are listed. */
   cutOff: boolean;
+  /** Entries in the reply that could not be read at all. */
+  unread: number;
 }
 
 /** One ring as a flat [lon, lat, lon, lat, ...] array. */
 type Ring = Float64Array;
+/** An outer ring, then any holes. */
+type Polygon = Ring[];
 
 const listCache = new ResultCache<FloodList>({ ttlMs: 5 * 60 * 1000, maxEntries: 1 });
 const newCentreCache = new ResultCache<Centre>({ ttlMs: DAY_MS, maxEntries: 500 });
-const outlineCache = new ResultCache<Ring[]>({ ttlMs: DAY_MS, maxEntries: 200 });
+const outlineCache = new ResultCache<Polygon[]>({ ttlMs: DAY_MS, maxEntries: 200 });
 
 /** Test seam. */
 export function clearFloodCaches(): void {
@@ -123,12 +127,12 @@ async function getJson<T>(path: string, timeoutMs: number): Promise<T> {
 
 const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
 
-function itemsOf(body: unknown): Record<string, unknown>[] {
+function itemsOf(body: unknown): unknown[] {
   const items = (body as { items?: unknown } | null)?.items;
   if (!Array.isArray(items)) {
     throw new UpstreamUnavailableError(LABEL, "the reply was not a list.", { code: "unparseable", retryable: false });
   }
-  return items.filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null);
+  return items;
 }
 
 /** Every warning and alert now in force in England. */
@@ -136,12 +140,14 @@ export async function currentFloods(timeoutMs: number): Promise<FloodList> {
   const hit = listCache.get("current");
   if (hit) return hit.value;
   const body = await getJson<{ meta?: { limit?: unknown } } | null>(`floods?_limit=${FLOOD_LIST_LIMIT}`, timeoutMs);
-  const items = itemsOf(body);
+  const all = itemsOf(body);
+  const items = all.filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null && !Array.isArray(i));
   // The reply names the limit it applied, which may be lower than the one asked for.
   const applied = typeof body?.meta?.limit === "number" ? Math.min(body.meta.limit, FLOOD_LIST_LIMIT) : FLOOD_LIST_LIMIT;
   const list: FloodList = {
     readAt: new Date().toISOString(),
-    cutOff: items.length >= applied,
+    cutOff: all.length >= applied,
+    unread: all.length - items.length,
     floods: items
       // Level 4 is "Warning no longer in force". An unknown level is kept.
       .filter((i) => i.severityLevel !== 4)
@@ -168,8 +174,10 @@ export async function currentFloods(timeoutMs: number): Promise<FloodList> {
 async function centreOf(areaId: string, timeoutMs: number): Promise<Centre> {
   const known = CENTRES.get(areaId) ?? newCentreCache.get(areaId)?.value;
   if (known) return known;
+  // Without an id the address below would be the Agency's whole index.
+  if (areaId === "") throw new UpstreamUnavailableError(LABEL, "a warning came back without its area.", { code: "unparseable", retryable: false });
   const { items } = await getJson<{ items?: { lat?: unknown; long?: unknown } }>(`floodAreas/${encodeURIComponent(areaId)}`, timeoutMs);
-  if (typeof items?.lat !== "number" || typeof items.long !== "number") {
+  if (typeof items?.lat !== "number" || typeof items.long !== "number" || !isNearEngland(items.lat, items.long)) {
     throw new UpstreamUnavailableError(LABEL, "a flood area came back without its location.", { code: "unparseable", retryable: false });
   }
   const centre: Centre = [items.lat, items.long];
@@ -180,29 +188,44 @@ async function centreOf(areaId: string, timeoutMs: number): Promise<Centre> {
 const unreadableOutline = () =>
   new UpstreamUnavailableError(LABEL, "a flood-area outline could not be read.", { code: "unparseable", retryable: false });
 
-/** The rings of a GeoJSON Polygon or MultiPolygon collection. Throws rather than skip a part it cannot read. */
-export function ringsOf(geojson: unknown): Ring[] {
-  const rings: Ring[] = [];
+/**
+ * The polygons of a GeoJSON Polygon or MultiPolygon collection. Throws rather
+ * than skip a part it cannot read: a polygon without rings, a ring too short to
+ * enclose anything (GeoJSON asks for four positions), or a position that is not
+ * a place near England would otherwise read as "does not cover".
+ */
+export function polygonsOf(geojson: unknown): Polygon[] {
+  const read: Polygon[] = [];
   const features = (geojson as { features?: unknown } | null)?.features;
   for (const f of Array.isArray(features) ? features : []) {
     const g = (f as { geometry?: { type?: string; coordinates?: unknown } } | null)?.geometry;
     const polygons = g?.type === "MultiPolygon" ? g.coordinates : g?.type === "Polygon" ? [g.coordinates] : null;
-    if (!Array.isArray(polygons)) throw unreadableOutline();
+    if (!Array.isArray(polygons) || polygons.length === 0) throw unreadableOutline();
     for (const polygon of polygons) {
-      if (!Array.isArray(polygon)) throw unreadableOutline();
-      for (const ring of polygon) {
-        if (!Array.isArray(ring)) throw unreadableOutline();
-        const flat = ring.flatMap((p: unknown) => (Array.isArray(p) ? [p[0], p[1]] : [NaN]));
-        if (!flat.every((n) => Number.isFinite(n))) throw unreadableOutline();
-        rings.push(Float64Array.from(flat as number[]));
-      }
+      if (!Array.isArray(polygon) || polygon.length === 0) throw unreadableOutline();
+      read.push(polygon.map(ringOf));
     }
   }
-  return rings;
+  return read;
 }
 
-/** Even-odd test over all rings, so a hole counts as outside. */
-export function pointInRings(lat: number, lon: number, rings: Ring[]): boolean {
+function ringOf(ring: unknown): Ring {
+  if (!Array.isArray(ring) || ring.length < 4) throw unreadableOutline();
+  return Float64Array.from(
+    ring.flatMap((p: unknown): [number, number] => {
+      const [lon, lat] = Array.isArray(p) ? (p as unknown[]) : [];
+      if (typeof lon !== "number" || typeof lat !== "number" || !isNearEngland(lat, lon)) throw unreadableOutline();
+      return [lon, lat];
+    }),
+  );
+}
+
+/** True when any one polygon covers the point. Each is tested alone, so two that overlap do not cancel out. */
+export const pointInPolygons = (lat: number, lon: number, polygons: Polygon[]): boolean =>
+  polygons.some((rings) => pointInRings(lat, lon, rings));
+
+/** Even-odd test over one polygon's rings, so a hole counts as outside. */
+function pointInRings(lat: number, lon: number, rings: Polygon): boolean {
   let inside = false;
   for (const r of rings) {
     for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
@@ -213,13 +236,13 @@ export function pointInRings(lat: number, lon: number, rings: Ring[]): boolean {
   return inside;
 }
 
-async function outline(areaId: string, timeoutMs: number): Promise<Ring[]> {
+async function outline(areaId: string, timeoutMs: number): Promise<Polygon[]> {
   const hit = outlineCache.get(areaId);
   if (hit) return hit.value;
-  const rings = ringsOf(await getJson(`floodAreas/${encodeURIComponent(areaId)}/polygon`, timeoutMs));
-  if (rings.length === 0) throw new UpstreamUnavailableError(LABEL, "a flood-area outline came back empty.", { code: "empty" });
-  outlineCache.set(areaId, rings);
-  return rings;
+  const polygons = polygonsOf(await getJson(`floodAreas/${encodeURIComponent(areaId)}/polygon`, timeoutMs));
+  if (polygons.length === 0) throw new UpstreamUnavailableError(LABEL, "a flood-area outline came back empty.", { code: "empty" });
+  outlineCache.set(areaId, polygons);
+  return polygons;
 }
 
 export interface FloodWarningItem {
@@ -242,6 +265,7 @@ export interface FloodSection {
   explanation: string;
   covering_location: FloodWarningItem[] | null;
   nearby: FloodWarningItem[] | null;
+  /** Null when the list was not read in full. */
   active_in_england: number | null;
   /** In-force warnings within reach not confirmed either way; null when the list was not read in full. */
   undetermined_count: number | null;
@@ -293,13 +317,14 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
     if (!(err instanceof UpstreamUnavailableError)) throw err;
     return unavailable("The Environment Agency's list of current warnings could not be read, so this answer does not say whether one is in force. Check again shortly.");
   }
-  const base = { active_in_england: list.floods.length, search_radius_km: FLOOD_SEARCH_KM, list_read_at: list.readAt };
-  if (list.floods.length === 0 && !list.cutOff) {
+  const wholeList = !list.cutOff && list.unread === 0;
+  const base = { active_in_england: wholeList ? list.floods.length : null, search_radius_km: FLOOD_SEARCH_KM, list_read_at: list.readAt };
+  if (list.floods.length === 0 && wholeList) {
     return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], undetermined_count: 0, ...base };
   }
 
   const placed = await readEach(list.floods, deadline, (f) => centreOf(f.areaId, left(4_000)));
-  const unplaced = placed.filter((c) => c === null).length;
+  const unplaced = placed.filter((c) => c === null).length + list.unread;
   const near = list.floods
     .flatMap((flood, i) => {
       const c = placed[i];
@@ -309,7 +334,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
     .sort((a, b) => a.km - b.km);
 
   const covers = await readEach(near.slice(0, MAX_OUTLINES), deadline, async ({ flood }) =>
-    pointInRings(lat, lon, await outline(flood.areaId, left(5_000))),
+    pointInPolygons(lat, lon, await outline(flood.areaId, left(5_000))),
   );
 
   const items = near.map(({ flood, km }, i): FloodWarningItem => ({

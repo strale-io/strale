@@ -233,7 +233,7 @@ output_schema:
         explanation: { type: string }
         covering_location: { type: ["array", "null"] }
         nearby: { type: ["array", "null"], description: "Active warnings centred within search_radius_km that do not, or may not, cover the point." }
-        active_in_england: { type: ["integer", "null"] }
+        active_in_england: { type: ["integer", "null"], description: "Null when the list could not be read in full." }
         undetermined_count: { type: ["integer", "null"], description: "Active warnings that may or may not cover the point because their boundary was not read. Null when the list itself could not be read in full." }
         search_radius_km: { type: integer }
         list_read_at: { type: ["string", "null"] }
@@ -382,8 +382,8 @@ limitations:
     text: >-
       If listed buildings, trees, flood warnings or council coverage cannot be read in full, the answer
       is still given and charged, with that part marked incomplete or unavailable and named in
-      unavailable_parts. If the
-      planning constraints themselves cannot be read, the call fails and is not charged.
+      unavailable_parts. The same goes for a list of planning constraints that is cut short. If the
+      planning constraints cannot be read at all, the call fails and is not charged.
     category: availability
     severity: info
 
