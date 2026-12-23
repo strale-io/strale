@@ -2,9 +2,9 @@
   "kind": "test-run",
   "produced_by": {
     "script": "scripts/write-receipt.mjs",
-    "commit": "2c943912889143ed03a051df8a3ef2b1c32a575d"
+    "commit": "aa0e91094c3434c4003733967b37db788908ac91"
   },
-  "at": "2026-12-23T23:08:22.707Z",
+  "at": "2026-12-23T23:01:50.569Z",
   "inputs": {
     "source": "/tmp/claude-0/s/601194999211/scratchpad/uptime-r2-after.json"
   },
@@ -13,12 +13,12 @@
     "numPassedTestSuites": 36,
     "numFailedTestSuites": 0,
     "numPendingTestSuites": 0,
-    "numTotalTests": 384,
-    "numPassedTests": 384,
+    "numTotalTests": 382,
+    "numPassedTests": 382,
     "numFailedTests": 0,
     "numPendingTests": 0,
     "numTodoTests": 0,
-    "startTime": 1798067272824,
+    "startTime": 1798066855231,
     "success": true
   },
   "topic": "small-fixes-uptime-r2",
@@ -27,8 +27,8 @@
     "numPassedTestSuites": 36,
     "numFailedTestSuites": 0,
     "numPendingTestSuites": 0,
-    "numTotalTests": 384,
-    "numPassedTests": 384,
+    "numTotalTests": 382,
+    "numPassedTests": 382,
     "numFailedTests": 0,
     "numPendingTests": 0,
     "numTodoTests": 0,
@@ -48,7 +48,7 @@
       "updated": 0,
       "didUpdate": false
     },
-    "startTime": 1798067272824,
+    "startTime": 1798066855231,
     "success": true,
     "testResults": [
       {
@@ -60,7 +60,7 @@
             "fullName": "api-health-check inputs throws, rather than returning is_healthy:false, for a private address",
             "status": "passed",
             "title": "throws, rather than returning is_healthy:false, for a private address",
-            "duration": 12.663373999999976,
+            "duration": 6.069519000000014,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -72,7 +72,7 @@
             "fullName": "api-health-check inputs rejects timeout -1 up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout -1 up front as an input refusal",
-            "duration": 0.8703380000001744,
+            "duration": 0.5901700000000574,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -84,7 +84,7 @@
             "fullName": "api-health-check inputs rejects timeout 0 up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout 0 up front as an input refusal",
-            "duration": 0.48020199999996294,
+            "duration": 0.31752800000003845,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -96,7 +96,7 @@
             "fullName": "api-health-check inputs rejects timeout 5 up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout 5 up front as an input refusal",
-            "duration": 0.4262650000000576,
+            "duration": 0.2853099999999813,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -108,7 +108,7 @@
             "fullName": "api-health-check inputs rejects timeout 31000 up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout 31000 up front as an input refusal",
-            "duration": 2.6603050000001076,
+            "duration": 0.20156899999994948,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -120,7 +120,7 @@
             "fullName": "api-health-check inputs rejects timeout NaN up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout NaN up front as an input refusal",
-            "duration": 0.5093899999999394,
+            "duration": 0.22759400000006735,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -132,7 +132,7 @@
             "fullName": "api-health-check inputs rejects timeout abc up front as an input refusal",
             "status": "passed",
             "title": "rejects timeout abc up front as an input refusal",
-            "duration": 0.8751400000001013,
+            "duration": 0.20874100000003182,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -144,7 +144,7 @@
             "fullName": "api-health-check inputs refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
             "status": "passed",
             "title": "refuses https://user:s3cret@site.test/?token=abc before any request, without repeating it",
-            "duration": 1.489385000000084,
+            "duration": 1.0612939999999753,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -156,7 +156,7 @@
             "fullName": "api-health-check inputs refuses http://site.test:22/?token=abc before any request, without repeating it",
             "status": "passed",
             "title": "refuses http://site.test:22/?token=abc before any request, without repeating it",
-            "duration": 0.958353999999872,
+            "duration": 0.6114039999999932,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -168,7 +168,7 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else explains a private address found at connection time",
             "status": "passed",
             "title": "explains a private address found at connection time",
-            "duration": 37.046010000000024,
+            "duration": 18.412953000000016,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -180,7 +180,7 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a private address",
             "status": "passed",
             "title": "throws, unbilled, when a redirect leads to a private address",
-            "duration": 3.446768999999904,
+            "duration": 2.564883000000009,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -192,7 +192,7 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else throws, unbilled, when a redirect leads to a malformed address",
             "status": "passed",
             "title": "throws, unbilled, when a redirect leads to a malformed address",
-            "duration": 1.6091349999999238,
+            "duration": 1.4300549999999248,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -204,7 +204,7 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else does not sell a temporary name lookup failure",
             "status": "passed",
             "title": "does not sell a temporary name lookup failure",
-            "duration": 1.7153760000001057,
+            "duration": 1.596292999999946,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -216,7 +216,7 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else reports a redirect loop as unhealthy, without repeating the address",
             "status": "passed",
             "title": "reports a redirect loop as unhealthy, without repeating the address",
-            "duration": 13.542290999999977,
+            "duration": 7.474482999999964,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -228,14 +228,14 @@
             "fullName": "api-health-check never calls an endpoint unhealthy for something else keeps the status code when the answer breaks off after it",
             "status": "passed",
             "title": "keeps the status code when the answer breaks off after it",
-            "duration": 10.871180999999979,
+            "duration": 6.216347999999925,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067296808,
-        "endTime": 1798067296898.871,
+        "startTime": 1798066880790,
+        "endTime": 1798066880838.2163,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/api-health-check.input.test.ts"
@@ -249,7 +249,7 @@
             "fullName": "scan of every executor's answers finds a missing guaranteed field only where already listed",
             "status": "passed",
             "title": "finds a missing guaranteed field only where already listed",
-            "duration": 2.2782029999998485,
+            "duration": 2.299869000000399,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -261,7 +261,7 @@
             "fullName": "scan of every executor's answers cannot read exactly the answers listed, and no others",
             "status": "passed",
             "title": "cannot read exactly the answers listed, and no others",
-            "duration": 8.218041999999514,
+            "duration": 0.5796879999998055,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -273,7 +273,7 @@
             "fullName": "scan of every executor's answers sees an answer in every tool but the one that only throws",
             "status": "passed",
             "title": "sees an answer in every tool but the one that only throws",
-            "duration": 0.445742999999311,
+            "duration": 0.29939400000057503,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -285,7 +285,7 @@
             "fullName": "the scan itself a missing key",
             "status": "passed",
             "title": "a missing key",
-            "duration": 0.9689179999995758,
+            "duration": 0.8799189999999726,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -297,7 +297,7 @@
             "fullName": "the scan itself a null key",
             "status": "passed",
             "title": "a null key",
-            "duration": 0.35713900000064314,
+            "duration": 0.40659100000084436,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -309,7 +309,7 @@
             "fullName": "the scan itself a key that is literally undefined",
             "status": "passed",
             "title": "a key that is literally undefined",
-            "duration": 0.2121850000003178,
+            "duration": 0.3007289999995919,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -321,7 +321,7 @@
             "fullName": "the scan itself a spread it can follow",
             "status": "passed",
             "title": "a spread it can follow",
-            "duration": 6.316802999999709,
+            "duration": 5.38301599999977,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -333,7 +333,7 @@
             "fullName": "the scan itself a key present on one side of a conditional only",
             "status": "passed",
             "title": "a key present on one side of a conditional only",
-            "duration": 0.3625400000000809,
+            "duration": 0.4627220000002126,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -345,7 +345,7 @@
             "fullName": "the scan itself a spread it cannot follow",
             "status": "passed",
             "title": "a spread it cannot follow",
-            "duration": 3.5466419999993377,
+            "duration": 0.4250210000000152,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -357,7 +357,7 @@
             "fullName": "the scan itself an object filled in later",
             "status": "passed",
             "title": "an object filled in later",
-            "duration": 0.42360399999961373,
+            "duration": 0.3833869999998569,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -369,7 +369,7 @@
             "fullName": "the scan itself a variable given a smaller object later",
             "status": "passed",
             "title": "a variable given a smaller object later",
-            "duration": 0.34039599999960046,
+            "duration": 0.33014300000013463,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -381,7 +381,7 @@
             "fullName": "the scan itself a variable reassigned by destructuring",
             "status": "passed",
             "title": "a variable reassigned by destructuring",
-            "duration": 0.38502599999992526,
+            "duration": 0.3318330000001879,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -393,7 +393,7 @@
             "fullName": "the scan itself a deleted key",
             "status": "passed",
             "title": "a deleted key",
-            "duration": 0.23927199999980076,
+            "duration": 0.3165920000001279,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -405,7 +405,7 @@
             "fullName": "the scan itself a key deleted through a second name",
             "status": "passed",
             "title": "a key deleted through a second name",
-            "duration": 0.19910499999969034,
+            "duration": 0.21135799999956362,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -417,7 +417,7 @@
             "fullName": "the scan itself an object handed to a function that may change it",
             "status": "passed",
             "title": "an object handed to a function that may change it",
-            "duration": 5.6610069999996995,
+            "duration": 4.30672499999946,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -429,7 +429,7 @@
             "fullName": "the scan itself a key that is undefined on one side of a conditional",
             "status": "passed",
             "title": "a key that is undefined on one side of a conditional",
-            "duration": 0.3456050000004325,
+            "duration": 0.36016299999937473,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -441,7 +441,7 @@
             "fullName": "the scan itself a key set to void 0",
             "status": "passed",
             "title": "a key set to void 0",
-            "duration": 0.334498999999596,
+            "duration": 0.24871900000016467,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -453,7 +453,7 @@
             "fullName": "the scan itself a key read with ?. and no fallback",
             "status": "passed",
             "title": "a key read with ?. and no fallback",
-            "duration": 0.15627000000040425,
+            "duration": 0.13380300000062562,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -465,7 +465,7 @@
             "fullName": "the scan itself a key read with ?. and a fallback",
             "status": "passed",
             "title": "a key read with ?. and a fallback",
-            "duration": 0.13250799999968876,
+            "duration": 0.11813399999937246,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -477,7 +477,7 @@
             "fullName": "the scan itself a variable that may be undefined",
             "status": "passed",
             "title": "a variable that may be undefined",
-            "duration": 0.17935000000034051,
+            "duration": 0.1640880000004472,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -489,7 +489,7 @@
             "fullName": "the scan itself a spread that may set a key to undefined",
             "status": "passed",
             "title": "a spread that may set a key to undefined",
-            "duration": 0.13897700000052282,
+            "duration": 0.18873900000016874,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -501,7 +501,7 @@
             "fullName": "the scan itself a parameter with the name of an outer object",
             "status": "passed",
             "title": "a parameter with the name of an outer object",
-            "duration": 0.14934399999947345,
+            "duration": 0.15190700000039215,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -513,7 +513,7 @@
             "fullName": "the scan itself an inner variable with the name of an outer object",
             "status": "passed",
             "title": "an inner variable with the name of an outer object",
-            "duration": 0.19445699999960198,
+            "duration": 0.16166400000020076,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -525,7 +525,7 @@
             "fullName": "the scan itself an answer without a literal provenance",
             "status": "passed",
             "title": "an answer without a literal provenance",
-            "duration": 0.09626699999989796,
+            "duration": 0.08547699999962788,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -537,7 +537,7 @@
             "fullName": "the scan itself an executor whose answer comes from another file",
             "status": "passed",
             "title": "an executor whose answer comes from another file",
-            "duration": 0.12484499999936816,
+            "duration": 0.12041000000044733,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -549,7 +549,7 @@
             "fullName": "the scan itself an executor whose answer comes from this file",
             "status": "passed",
             "title": "an executor whose answer comes from this file",
-            "duration": 0.13719700000001467,
+            "duration": 0.1355470000007699,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -561,7 +561,7 @@
             "fullName": "the scan itself names the line of each faulty answer",
             "status": "passed",
             "title": "names the line of each faulty answer",
-            "duration": 0.15648400000009133,
+            "duration": 0.15897900000072696,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -573,7 +573,7 @@
             "fullName": "second answers that used to leave fields out api-health-check: endpoint unreachable",
             "status": "passed",
             "title": "api-health-check: endpoint unreachable",
-            "duration": 98.58548300000075,
+            "duration": 86.55585200000041,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -585,7 +585,7 @@
             "fullName": "second answers that used to leave fields out exchange-rate: same currency twice",
             "status": "passed",
             "title": "exchange-rate: same currency twice",
-            "duration": 2.752545999999711,
+            "duration": 3.8434180000003835,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -597,7 +597,7 @@
             "fullName": "second answers that used to leave fields out cron-explain: too few fields",
             "status": "passed",
             "title": "cron-explain: too few fields",
-            "duration": 6.043246000000181,
+            "duration": 4.783677000000353,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -609,7 +609,7 @@
             "fullName": "second answers that used to leave fields out timezone-lookup: unknown place",
             "status": "passed",
             "title": "timezone-lookup: unknown place",
-            "duration": 38.74958200000037,
+            "duration": 33.074366999999256,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -621,7 +621,7 @@
             "fullName": "second answers that used to leave fields out bank-bic-lookup: malformed BIC",
             "status": "passed",
             "title": "bank-bic-lookup: malformed BIC",
-            "duration": 2.367562999999791,
+            "duration": 2.0585339999997814,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -633,7 +633,7 @@
             "fullName": "second answers that used to leave fields out bank-bic-lookup: unknown country in BIC",
             "status": "passed",
             "title": "bank-bic-lookup: unknown country in BIC",
-            "duration": 6.0968769999999495,
+            "duration": 1.753475000000435,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -645,7 +645,7 @@
             "fullName": "second answers that used to leave fields out iban-to-bank: unknown country",
             "status": "passed",
             "title": "iban-to-bank: unknown country",
-            "duration": 2.1041809999996985,
+            "duration": 4.891355000000658,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -657,7 +657,7 @@
             "fullName": "second answers that used to leave fields out iban-to-bank: wrong length",
             "status": "passed",
             "title": "iban-to-bank: wrong length",
-            "duration": 5.912536000000728,
+            "duration": 1.7541259999998147,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -669,7 +669,7 @@
             "fullName": "second answers that used to leave fields out barcode-lookup: in neither database",
             "status": "passed",
             "title": "barcode-lookup: in neither database",
-            "duration": 6.279584000000796,
+            "duration": 8.258201999999983,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -681,7 +681,7 @@
             "fullName": "second answers that used to leave fields out barcode-lookup: found without nutrition data",
             "status": "passed",
             "title": "barcode-lookup: found without nutrition data",
-            "duration": 10.816963000000214,
+            "duration": 2.3256639999999607,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -693,14 +693,14 @@
             "fullName": "second answers that used to leave fields out sitemap-parse: an index of sitemaps",
             "status": "passed",
             "title": "sitemap-parse: an index of sitemaps",
-            "duration": 4.337500000000546,
+            "duration": 6.20429299999978,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067294112,
-        "endTime": 1798067294329.3374,
+        "startTime": 1798066878570,
+        "endTime": 1798066878745.2043,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/guaranteed-fields-on-every-path.test.ts"
@@ -714,7 +714,7 @@
             "fullName": "uptime-check down answer carries every guaranteed field, and matches the published schema",
             "status": "passed",
             "title": "carries every guaranteed field, and matches the published schema",
-            "duration": 72.96155799999997,
+            "duration": 48.005924999999934,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -726,7 +726,7 @@
             "fullName": "uptime-check down answer has every field the up answer has",
             "status": "passed",
             "title": "has every field the up answer has",
-            "duration": 7.163558000000194,
+            "duration": 12.468409000000065,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -738,7 +738,7 @@
             "fullName": "uptime-check down answer reports a name that does not resolve as down and says why",
             "status": "passed",
             "title": "reports a name that does not resolve as down and says why",
-            "duration": 0.7424120000000585,
+            "duration": 1.8371809999998732,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -750,7 +750,7 @@
             "fullName": "uptime-check down answer reports a rejected certificate as down and says why",
             "status": "passed",
             "title": "reports a rejected certificate as down and says why",
-            "duration": 0.5286989999999605,
+            "duration": 0.7074270000000524,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -762,7 +762,7 @@
             "fullName": "uptime-check down answer reports our own time limit as down and says why",
             "status": "passed",
             "title": "reports our own time limit as down and says why",
-            "duration": 0.5017709999999624,
+            "duration": 0.5790230000000065,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -774,7 +774,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
             "status": "passed",
             "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":\"soon\"}",
-            "duration": 3.316020999999864,
+            "duration": 0.9316549999998642,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -786,7 +786,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
             "status": "passed",
             "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":0}",
-            "duration": 0.5046260000001439,
+            "duration": 0.43623299999990195,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -798,7 +798,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
             "status": "passed",
             "title": "refuses a bad timeout_ms before any request: {\"timeout_ms\":-5}",
-            "duration": 0.5096820000001117,
+            "duration": 1.3603840000000673,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -810,7 +810,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
             "status": "passed",
             "title": "refuses a bad method before any request: {\"method\":\"NOT A METHOD\"}",
-            "duration": 4.71917099999996,
+            "duration": 0.9454970000001595,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -822,7 +822,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":\"TRACE\"}",
             "status": "passed",
             "title": "refuses a bad method before any request: {\"method\":\"TRACE\"}",
-            "duration": 0.39093400000001566,
+            "duration": 0.6099340000000666,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -834,7 +834,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a bad method before any request: {\"method\":7}",
             "status": "passed",
             "title": "refuses a bad method before any request: {\"method\":7}",
-            "duration": 0.295868000000155,
+            "duration": 0.39973299999996925,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -846,7 +846,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password before any request, without repeating it",
             "status": "passed",
             "title": "refuses a URL with a user name and password before any request, without repeating it",
-            "duration": 0.46375799999987066,
+            "duration": 0.45322100000021237,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -858,7 +858,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a URL with a user name and password, no scheme before any request, without repeating it",
             "status": "passed",
             "title": "refuses a URL with a user name and password, no scheme before any request, without repeating it",
-            "duration": 0.4183530000000246,
+            "duration": 0.46211700000003475,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -870,7 +870,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a URL with a port web requests may not use before any request, without repeating it",
             "status": "passed",
             "title": "refuses a URL with a port web requests may not use before any request, without repeating it",
-            "duration": 0.3362099999999373,
+            "duration": 0.3182080000001406,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -882,7 +882,7 @@
             "fullName": "uptime-check never calls a site down for something else refuses a URL with a port no address has before any request, without repeating it",
             "status": "passed",
             "title": "refuses a URL with a port no address has before any request, without repeating it",
-            "duration": 0.26156300000002375,
+            "duration": 0.26192700000001423,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -894,7 +894,7 @@
             "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a private address",
             "status": "passed",
             "title": "throws, unbilled, when a redirect leads to a private address",
-            "duration": 6.09265100000016,
+            "duration": 1.763830999999982,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -906,7 +906,7 @@
             "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to another scheme",
             "status": "passed",
             "title": "throws, unbilled, when a redirect leads to another scheme",
-            "duration": 0.8858609999999771,
+            "duration": 3.092345999999907,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -918,7 +918,7 @@
             "fullName": "uptime-check never calls a site down for something else throws, unbilled, when a redirect leads to a malformed address",
             "status": "passed",
             "title": "throws, unbilled, when a redirect leads to a malformed address",
-            "duration": 0.6834150000001955,
+            "duration": 0.7152690000000348,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -930,7 +930,7 @@
             "fullName": "uptime-check never calls a site down for something else gives the same refusal when the address turns out private at connection time",
             "status": "passed",
             "title": "gives the same refusal when the address turns out private at connection time",
-            "duration": 0.505188999999973,
+            "duration": 0.4765150000000631,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -942,7 +942,7 @@
             "fullName": "uptime-check never calls a site down for something else does not sell a temporary name lookup failure",
             "status": "passed",
             "title": "does not sell a temporary name lookup failure",
-            "duration": 0.6187320000001364,
+            "duration": 4.212205999999924,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -954,7 +954,7 @@
             "fullName": "uptime-check never calls a site down for something else reports a redirect loop as down, without repeating the address",
             "status": "passed",
             "title": "reports a redirect loop as down, without repeating the address",
-            "duration": 11.692121000000043,
+            "duration": 9.269481000000042,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -966,14 +966,14 @@
             "fullName": "uptime-check never calls a site down for something else still accepts the inputs it always did",
             "status": "passed",
             "title": "still accepts the inputs it always did",
-            "duration": 1.0103679999999713,
+            "duration": 8.13394500000004,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067298088,
-        "endTime": 1798067298203.0103,
+        "startTime": 1798066879880,
+        "endTime": 1798066879979.134,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/capabilities/uptime-check.test.ts"
@@ -985,7 +985,7 @@
             "fullName": "lib/admin-auth supplies admin recovery without customer-key advice",
             "status": "passed",
             "title": "lib/admin-auth supplies admin recovery without customer-key advice",
-            "duration": 4.4168909999998505,
+            "duration": 7.5549599999994825,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -995,7 +995,7 @@
             "fullName": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
             "status": "passed",
             "title": "routes/internal-health-monitor supplies admin recovery without customer-key advice",
-            "duration": 1.2260810000002493,
+            "duration": 5.263350999999602,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1005,7 +1005,7 @@
             "fullName": "routes/internal-onboarding supplies admin recovery without customer-key advice",
             "status": "passed",
             "title": "routes/internal-onboarding supplies admin recovery without customer-key advice",
-            "duration": 0.572983000000022,
+            "duration": 0.5281830000003538,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1015,7 +1015,7 @@
             "fullName": "MCP preserves the 429 funnel event with apiKey=",
             "status": "passed",
             "title": "MCP preserves the 429 funnel event with apiKey=",
-            "duration": 59.36173000000008,
+            "duration": 84.48393699999997,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1025,7 +1025,7 @@
             "fullName": "MCP preserves the 429 funnel event with apiKey=synthetic",
             "status": "passed",
             "title": "MCP preserves the 429 funnel event with apiKey=synthetic",
-            "duration": 5.31320900000037,
+            "duration": 0.8837020000000848,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1035,7 +1035,7 @@
             "fullName": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
             "status": "passed",
             "title": "access refusal gives a different-source fix: Example: Terms of Service prohibit automated access",
-            "duration": 0.3468400000001566,
+            "duration": 0.257846000000427,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1045,7 +1045,7 @@
             "fullName": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
             "status": "passed",
             "title": "access refusal gives a different-source fix: robots.txt disallows this path; Strale stops at a site's block",
-            "duration": 0.11179399999991801,
+            "duration": 0.09585900000001857,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1055,7 +1055,7 @@
             "fullName": "bare refusal text never treats a caller-supplied domain as a field",
             "status": "passed",
             "title": "bare refusal text never treats a caller-supplied domain as a field",
-            "duration": 0.7404590000001008,
+            "duration": 1.2690160000001924,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1065,7 +1065,7 @@
             "fullName": "legacy caller-input execution errors are not retryable",
             "status": "passed",
             "title": "legacy caller-input execution errors are not retryable",
-            "duration": 3.545372999999927,
+            "duration": 2.3933749999996508,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1075,7 +1075,7 @@
             "fullName": "solution retry advice follows refundRequired=true",
             "status": "passed",
             "title": "solution retry advice follows refundRequired=true",
-            "duration": 28.72035700000015,
+            "duration": 33.01586599999973,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1085,7 +1085,7 @@
             "fullName": "solution retry advice follows refundRequired=false",
             "status": "passed",
             "title": "solution retry advice follows refundRequired=false",
-            "duration": 21.41153800000029,
+            "duration": 24.27041300000019,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1095,7 +1095,7 @@
             "fullName": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
             "status": "passed",
             "title": "a refunded bundle whose every step a retry cannot change is not retryable, and keeps each step's advice",
-            "duration": 27.61191800000006,
+            "duration": 19.824639999999818,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1105,7 +1105,7 @@
             "fullName": "a refunded bundle without a failed step says it was not charged, and why",
             "status": "passed",
             "title": "a refunded bundle without a failed step says it was not charged, and why",
-            "duration": 14.27124700000013,
+            "duration": 30.358149000000594,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1115,7 +1115,7 @@
             "fullName": "one retryable step makes a refunded bundle retryable",
             "status": "passed",
             "title": "one retryable step makes a refunded bundle retryable",
-            "duration": 18.175092999999833,
+            "duration": 15.298020999999608,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1125,7 +1125,7 @@
             "fullName": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
             "status": "passed",
             "title": "a tripped gate is final even when a failed step was transient, and the advice names the gate",
-            "duration": 16.111435000000256,
+            "duration": 11.08114999999998,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1135,7 +1135,7 @@
             "fullName": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
             "status": "passed",
             "title": "a withheld step is final even when another failed step was transient, and the advice says Strale withheld it",
-            "duration": 5.526188999999704,
+            "duration": 10.699899999999616,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1145,7 +1145,7 @@
             "fullName": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
             "status": "passed",
             "title": "a step the platform stopped (withheld, not deployed, guarded refusal) advises no retry",
-            "duration": 6.6652869999998074,
+            "duration": 0.4087970000000496,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1155,7 +1155,7 @@
             "fullName": "account spend cap advice points to support",
             "status": "passed",
             "title": "account spend cap advice points to support",
-            "duration": 0.1957140000004074,
+            "duration": 0.11023399999976391,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1165,7 +1165,7 @@
             "fullName": "unknown client IP requires a standard HTTP client",
             "status": "passed",
             "title": "unknown client IP requires a standard HTTP client",
-            "duration": 1.6053090000000338,
+            "duration": 5.534577000000354,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1175,7 +1175,7 @@
             "fullName": "x402 schema advice ends with one period",
             "status": "passed",
             "title": "x402 schema advice ends with one period",
-            "duration": 626.0383160000001,
+            "duration": 573.3590709999999,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1185,7 +1185,7 @@
             "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: Name must be at least 2 characters for sanctions screening.",
-            "duration": 0.5028389999997671,
+            "duration": 0.4985929999993459,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1195,7 +1195,7 @@
             "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: Name must be at least 2 characters for PEP screening.",
-            "duration": 0.20838800000001356,
+            "duration": 0.20632200000000012,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1205,7 +1205,7 @@
             "fullName": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: Name must be at least 2 characters for adverse media screening.",
-            "duration": 0.0742259999997259,
+            "duration": 0.12050600000020495,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1215,7 +1215,7 @@
             "fullName": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: Invalid date format. Use YYYY-MM-DD.",
-            "duration": 0.10953200000039942,
+            "duration": 0.11783200000081706,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1225,7 +1225,7 @@
             "fullName": "quality accounting attributes input refusal: CSV is empty.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: CSV is empty.",
-            "duration": 0.06663799999932962,
+            "duration": 0.07011400000010326,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1235,7 +1235,7 @@
             "fullName": "quality accounting attributes input refusal: CSV has no data rows.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: CSV has no data rows.",
-            "duration": 0.056419999999889114,
+            "duration": 0.05724199999986013,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1245,7 +1245,7 @@
             "fullName": "quality accounting attributes input refusal: 'email' is required.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: 'email' is required.",
-            "duration": 0.10694899999998597,
+            "duration": 0.05462600000009843,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1255,7 +1255,7 @@
             "fullName": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
             "status": "passed",
             "title": "quality accounting attributes input refusal: Invalid URL: \"bad\".",
-            "duration": 0.08483799999976327,
+            "duration": 0.060441999999966356,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1265,7 +1265,7 @@
             "fullName": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
             "status": "passed",
             "title": "quality accounting attributes input refusal: IP addresses have no email-authentication DNS records — provide a domain name.",
-            "duration": 0.15717200000017328,
+            "duration": 0.16226300000016636,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1275,7 +1275,7 @@
             "fullName": "other quality categories stay unchanged: HTTP 503",
             "status": "passed",
             "title": "other quality categories stay unchanged: HTTP 503",
-            "duration": 0.08241400000042631,
+            "duration": 4.238203999999314,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1285,7 +1285,7 @@
             "fullName": "other quality categories stay unchanged: timeout",
             "status": "passed",
             "title": "other quality categories stay unchanged: timeout",
-            "duration": 0.039187000000310945,
+            "duration": 0.17131400000016583,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1295,7 +1295,7 @@
             "fullName": "other quality categories stay unchanged: rate limit",
             "status": "passed",
             "title": "other quality categories stay unchanged: rate limit",
-            "duration": 0.0391460000000734,
+            "duration": 0.061687999999776366,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1305,7 +1305,7 @@
             "fullName": "other quality categories stay unchanged: validation failed",
             "status": "passed",
             "title": "other quality categories stay unchanged: validation failed",
-            "duration": 0.0399280000001454,
+            "duration": 0.04709200000070268,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1315,7 +1315,7 @@
             "fullName": "other quality categories stay unchanged: Unexpected bug",
             "status": "passed",
             "title": "other quality categories stay unchanged: Unexpected bug",
-            "duration": 0.03972599999997328,
+            "duration": 0.04043100000035338,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1325,7 +1325,7 @@
             "fullName": "address-geocode.ts:100 fix names its field and accepted format",
             "status": "passed",
             "title": "address-geocode.ts:100 fix names its field and accepted format",
-            "duration": 13.021468999999342,
+            "duration": 4.6443890000000465,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1335,7 +1335,7 @@
             "fullName": "address-geocode.ts:107 fix names its field and accepted format",
             "status": "passed",
             "title": "address-geocode.ts:107 fix names its field and accepted format",
-            "duration": 5.706702999999834,
+            "duration": 1.6478690000003553,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1345,7 +1345,7 @@
             "fullName": "address-geocode.ts:110 fix names its field and accepted format",
             "status": "passed",
             "title": "address-geocode.ts:110 fix names its field and accepted format",
-            "duration": 1.0524180000002161,
+            "duration": 1.0097249999998894,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1355,7 +1355,7 @@
             "fullName": "address-parse.ts:11 fix names its field and accepted format",
             "status": "passed",
             "title": "address-parse.ts:11 fix names its field and accepted format",
-            "duration": 1.1339510000007067,
+            "duration": 2.9970589999993535,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1365,7 +1365,7 @@
             "fullName": "address-validate.ts:14 fix names its field and accepted format",
             "status": "passed",
             "title": "address-validate.ts:14 fix names its field and accepted format",
-            "duration": 1.237713999999869,
+            "duration": 1.5354299999999057,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1375,7 +1375,7 @@
             "fullName": "address-validate.ts:36 fix names its field and accepted format",
             "status": "passed",
             "title": "address-validate.ts:36 fix names its field and accepted format",
-            "duration": 1.1475229999996372,
+            "duration": 5.137800999999854,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1385,7 +1385,7 @@
             "fullName": "address-validate.ts:39 fix names its field and accepted format",
             "status": "passed",
             "title": "address-validate.ts:39 fix names its field and accepted format",
-            "duration": 1.0187299999997776,
+            "duration": 1.031605000000127,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1395,7 +1395,7 @@
             "fullName": "address-validate.ts:46 fix names its field and accepted format",
             "status": "passed",
             "title": "address-validate.ts:46 fix names its field and accepted format",
-            "duration": 0.9856300000001283,
+            "duration": 0.9691670000001977,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1405,7 +1405,7 @@
             "fullName": "adverse-media-check.ts:295 fix names its field and accepted format",
             "status": "passed",
             "title": "adverse-media-check.ts:295 fix names its field and accepted format",
-            "duration": 2.112656999999672,
+            "duration": 7.051937999999609,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1415,7 +1415,7 @@
             "fullName": "adverse-media-check.ts:298 fix names its field and accepted format",
             "status": "passed",
             "title": "adverse-media-check.ts:298 fix names its field and accepted format",
-            "duration": 3.0119019999992815,
+            "duration": 6.510153000000173,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1425,7 +1425,7 @@
             "fullName": "api-health-check.ts:23 fix names its field and accepted format",
             "status": "passed",
             "title": "api-health-check.ts:23 fix names its field and accepted format",
-            "duration": 1.3727880000005825,
+            "duration": 5.3612829999992755,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1435,7 +1435,7 @@
             "fullName": "business-day-check.ts:159 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:159 fix names its field and accepted format",
-            "duration": 0.9319359999999506,
+            "duration": 4.287762999999359,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1445,7 +1445,7 @@
             "fullName": "business-day-check.ts:165 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:165 fix names its field and accepted format",
-            "duration": 0.8198529999999664,
+            "duration": 0.45892600000024686,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1455,7 +1455,7 @@
             "fullName": "business-day-check.ts:172 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:172 fix names its field and accepted format",
-            "duration": 0.8076230000006035,
+            "duration": 0.44930399999975634,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1465,7 +1465,7 @@
             "fullName": "business-day-check.ts:191 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:191 fix names its field and accepted format",
-            "duration": 0.7471690000002127,
+            "duration": 0.4423749999996289,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1475,7 +1475,7 @@
             "fullName": "business-day-check.ts:196 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:196 fix names its field and accepted format",
-            "duration": 0.7610719999993307,
+            "duration": 0.43968800000038755,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1485,7 +1485,7 @@
             "fullName": "business-day-check.ts:199 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:199 fix names its field and accepted format",
-            "duration": 0.7584799999995084,
+            "duration": 0.42567200000030425,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1495,7 +1495,7 @@
             "fullName": "business-day-check.ts:204 fix names its field and accepted format",
             "status": "passed",
             "title": "business-day-check.ts:204 fix names its field and accepted format",
-            "duration": 0.7747620000000097,
+            "duration": 8.037406000000374,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1505,7 +1505,7 @@
             "fullName": "company-id-detect.ts:72 fix names its field and accepted format",
             "status": "passed",
             "title": "company-id-detect.ts:72 fix names its field and accepted format",
-            "duration": 0.7718549999999595,
+            "duration": 0.6561209999999846,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1515,7 +1515,7 @@
             "fullName": "company-news.ts:68 fix names its field and accepted format",
             "status": "passed",
             "title": "company-news.ts:68 fix names its field and accepted format",
-            "duration": 6.9062629999998535,
+            "duration": 1.7561509999995906,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1525,7 +1525,7 @@
             "fullName": "company-tech-stack.ts:25 fix names its field and accepted format",
             "status": "passed",
             "title": "company-tech-stack.ts:25 fix names its field and accepted format",
-            "duration": 2.6015489999999772,
+            "duration": 4.31164600000011,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1535,7 +1535,7 @@
             "fullName": "country-trade-data.ts:1030 fix names its field and accepted format",
             "status": "passed",
             "title": "country-trade-data.ts:1030 fix names its field and accepted format",
-            "duration": 1.7368750000005093,
+            "duration": 13.924592999999732,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1545,7 +1545,7 @@
             "fullName": "country-trade-data.ts:1043 fix names its field and accepted format",
             "status": "passed",
             "title": "country-trade-data.ts:1043 fix names its field and accepted format",
-            "duration": 1.7532799999999042,
+            "duration": 1.3293830000002345,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1555,7 +1555,7 @@
             "fullName": "csv-clean.ts:6 fix names its field and accepted format",
             "status": "passed",
             "title": "csv-clean.ts:6 fix names its field and accepted format",
-            "duration": 1.008602000000792,
+            "duration": 9.021131999999852,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1565,7 +1565,7 @@
             "fullName": "csv-clean.ts:30 fix names its field and accepted format",
             "status": "passed",
             "title": "csv-clean.ts:30 fix names its field and accepted format",
-            "duration": 0.8472449999999299,
+            "duration": 0.6791290000001027,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1575,7 +1575,7 @@
             "fullName": "csv-to-json.ts:6 fix names its field and accepted format",
             "status": "passed",
             "title": "csv-to-json.ts:6 fix names its field and accepted format",
-            "duration": 0.8764199999995981,
+            "duration": 0.6208690000003116,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1585,7 +1585,7 @@
             "fullName": "csv-to-json.ts:25 fix names its field and accepted format",
             "status": "passed",
             "title": "csv-to-json.ts:25 fix names its field and accepted format",
-            "duration": 0.8778569999994943,
+            "duration": 0.5175230000004376,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1595,7 +1595,7 @@
             "fullName": "currency-convert.ts:9 fix names its field and accepted format",
             "status": "passed",
             "title": "currency-convert.ts:9 fix names its field and accepted format",
-            "duration": 1.179960999999821,
+            "duration": 2.2452579999999216,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1605,7 +1605,7 @@
             "fullName": "currency-convert.ts:11 fix names its field and accepted format",
             "status": "passed",
             "title": "currency-convert.ts:11 fix names its field and accepted format",
-            "duration": 1.1305339999998978,
+            "duration": 4.305374000000484,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1615,7 +1615,7 @@
             "fullName": "customs-duty-lookup.ts:172 fix names its field and accepted format",
             "status": "passed",
             "title": "customs-duty-lookup.ts:172 fix names its field and accepted format",
-            "duration": 1.4319139999997788,
+            "duration": 0.9683380000005855,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1625,7 +1625,7 @@
             "fullName": "customs-duty-lookup.ts:192 fix names its field and accepted format",
             "status": "passed",
             "title": "customs-duty-lookup.ts:192 fix names its field and accepted format",
-            "duration": 1.3699999999998909,
+            "duration": 7.673628000000463,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1635,7 +1635,7 @@
             "fullName": "customs-duty-lookup.ts:207 fix names its field and accepted format",
             "status": "passed",
             "title": "customs-duty-lookup.ts:207 fix names its field and accepted format",
-            "duration": 1.2437479999998686,
+            "duration": 0.893554999999651,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1645,7 +1645,7 @@
             "fullName": "data-quality-check.ts:23 fix names its field and accepted format",
             "status": "passed",
             "title": "data-quality-check.ts:23 fix names its field and accepted format",
-            "duration": 2.347230000000309,
+            "duration": 0.6885990000000675,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1655,7 +1655,7 @@
             "fullName": "date-parse.ts:21 fix names its field and accepted format",
             "status": "passed",
             "title": "date-parse.ts:21 fix names its field and accepted format",
-            "duration": 0.9563259999995353,
+            "duration": 0.5758029999997234,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1665,7 +1665,7 @@
             "fullName": "deduplicate.ts:7 fix names its field and accepted format",
             "status": "passed",
             "title": "deduplicate.ts:7 fix names its field and accepted format",
-            "duration": 1.08194100000037,
+            "duration": 11.58027200000015,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1675,7 +1675,7 @@
             "fullName": "deduplicate.ts:15 fix names its field and accepted format",
             "status": "passed",
             "title": "deduplicate.ts:15 fix names its field and accepted format",
-            "duration": 1.2409630000001926,
+            "duration": 1.1446059999998397,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1685,7 +1685,7 @@
             "fullName": "dependency-audit.ts:196 fix names its field and accepted format",
             "status": "passed",
             "title": "dependency-audit.ts:196 fix names its field and accepted format",
-            "duration": 1.5375410000006013,
+            "duration": 0.9425510000000941,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1695,7 +1695,7 @@
             "fullName": "dependency-audit.ts:201 fix names its field and accepted format",
             "status": "passed",
             "title": "dependency-audit.ts:201 fix names its field and accepted format",
-            "duration": 1.2538780000004408,
+            "duration": 3.216805999999451,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1705,7 +1705,7 @@
             "fullName": "dns-lookup.ts:18 fix names its field and accepted format",
             "status": "passed",
             "title": "dns-lookup.ts:18 fix names its field and accepted format",
-            "duration": 1.113709000000199,
+            "duration": 0.8275359999997818,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1715,7 +1715,7 @@
             "fullName": "dns-lookup.ts:25 fix names its field and accepted format",
             "status": "passed",
             "title": "dns-lookup.ts:25 fix names its field and accepted format",
-            "duration": 0.9996809999993275,
+            "duration": 6.352546000000075,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1725,7 +1725,7 @@
             "fullName": "document-ocr.ts:83 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:83 fix names its field and accepted format",
-            "duration": 1.822932000000037,
+            "duration": 1.304957000000286,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1735,7 +1735,7 @@
             "fullName": "document-ocr.ts:96 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:96 fix names its field and accepted format",
-            "duration": 1.7619320000003427,
+            "duration": 0.7610039999999572,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1745,7 +1745,7 @@
             "fullName": "document-ocr.ts:123 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:123 fix names its field and accepted format",
-            "duration": 1.6485490000004575,
+            "duration": 0.6376140000002124,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1755,7 +1755,7 @@
             "fullName": "document-ocr.ts:132 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:132 fix names its field and accepted format",
-            "duration": 2.4923429999998916,
+            "duration": 0.5825100000001839,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1765,7 +1765,7 @@
             "fullName": "document-ocr.ts:135 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:135 fix names its field and accepted format",
-            "duration": 1.8243910000001051,
+            "duration": 0.5487809999995079,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1775,7 +1775,7 @@
             "fullName": "document-ocr.ts:138 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:138 fix names its field and accepted format",
-            "duration": 1.698207000000366,
+            "duration": 12.001548000000184,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1785,7 +1785,7 @@
             "fullName": "document-ocr.ts:156 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:156 fix names its field and accepted format",
-            "duration": 1.6481299999995827,
+            "duration": 0.728530000000319,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1795,7 +1795,7 @@
             "fullName": "document-ocr.ts:169 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:169 fix names its field and accepted format",
-            "duration": 1.9043990000000122,
+            "duration": 0.6322559999998703,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1805,7 +1805,7 @@
             "fullName": "document-ocr.ts:179 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:179 fix names its field and accepted format",
-            "duration": 1.6524420000005193,
+            "duration": 0.6352600000000166,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1815,7 +1815,7 @@
             "fullName": "document-ocr.ts:180 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:180 fix names its field and accepted format",
-            "duration": 1.5185069999997722,
+            "duration": 0.541667000000416,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1825,7 +1825,7 @@
             "fullName": "document-ocr.ts:186 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:186 fix names its field and accepted format",
-            "duration": 1.7044370000003255,
+            "duration": 0.5496379999995042,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1835,7 +1835,7 @@
             "fullName": "document-ocr.ts:197 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:197 fix names its field and accepted format",
-            "duration": 1.4231650000001537,
+            "duration": 0.5087549999998373,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1845,7 +1845,7 @@
             "fullName": "document-ocr.ts:201 fix names its field and accepted format",
             "status": "passed",
             "title": "document-ocr.ts:201 fix names its field and accepted format",
-            "duration": 3.262800999999854,
+            "duration": 0.5366110000004483,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1855,7 +1855,7 @@
             "fullName": "domain-age-check.ts:164 fix names its field and accepted format",
             "status": "passed",
             "title": "domain-age-check.ts:164 fix names its field and accepted format",
-            "duration": 0.7012090000007447,
+            "duration": 0.3549040000007153,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1865,7 +1865,7 @@
             "fullName": "domain-age-check.ts:222 fix names its field and accepted format",
             "status": "passed",
             "title": "domain-age-check.ts:222 fix names its field and accepted format",
-            "duration": 0.6036249999997381,
+            "duration": 4.525136999999631,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1875,7 +1875,7 @@
             "fullName": "domain-age-check.ts:263 fix names its field and accepted format",
             "status": "passed",
             "title": "domain-age-check.ts:263 fix names its field and accepted format",
-            "duration": 8.949292000000241,
+            "duration": 0.4108569999998508,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1885,7 +1885,7 @@
             "fullName": "domain-contact-extract.ts:379 fix names its field and accepted format",
             "status": "passed",
             "title": "domain-contact-extract.ts:379 fix names its field and accepted format",
-            "duration": 0.9947149999998146,
+            "duration": 15.424803999999313,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1895,7 +1895,7 @@
             "fullName": "email-auth-check.ts:111 fix names its field and accepted format",
             "status": "passed",
             "title": "email-auth-check.ts:111 fix names its field and accepted format",
-            "duration": 1.037347000000409,
+            "duration": 0.7706029999999373,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1905,7 +1905,7 @@
             "fullName": "email-auth-check.ts:115 fix names its field and accepted format",
             "status": "passed",
             "title": "email-auth-check.ts:115 fix names its field and accepted format",
-            "duration": 0.8756419999999707,
+            "duration": 0.5022559999997611,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1915,7 +1915,7 @@
             "fullName": "email-auth-check.ts:117 fix names its field and accepted format",
             "status": "passed",
             "title": "email-auth-check.ts:117 fix names its field and accepted format",
-            "duration": 8.960517999999865,
+            "duration": 0.4880399999992733,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1925,7 +1925,7 @@
             "fullName": "email-auth-check.ts:123 fix names its field and accepted format",
             "status": "passed",
             "title": "email-auth-check.ts:123 fix names its field and accepted format",
-            "duration": 0.6416210000006686,
+            "duration": 6.154591999999866,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1935,7 +1935,7 @@
             "fullName": "email-deliverability-check.ts:68 fix names its field and accepted format",
             "status": "passed",
             "title": "email-deliverability-check.ts:68 fix names its field and accepted format",
-            "duration": 0.4677929999998014,
+            "duration": 0.5202540000000226,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1945,7 +1945,7 @@
             "fullName": "email-pattern-discover.ts:52 fix names its field and accepted format",
             "status": "passed",
             "title": "email-pattern-discover.ts:52 fix names its field and accepted format",
-            "duration": 0.45088599999962753,
+            "duration": 11.719835000000785,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1955,7 +1955,7 @@
             "fullName": "email-reputation-score.ts:41 fix names its field and accepted format",
             "status": "passed",
             "title": "email-reputation-score.ts:41 fix names its field and accepted format",
-            "duration": 0.3087709999999788,
+            "duration": 0.41116599999986647,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1965,7 +1965,7 @@
             "fullName": "email-validate.ts:164 fix names its field and accepted format",
             "status": "passed",
             "title": "email-validate.ts:164 fix names its field and accepted format",
-            "duration": 0.3449739999996382,
+            "duration": 0.33547600000019884,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1975,7 +1975,7 @@
             "fullName": "eori-validate.ts:145 fix names its field and accepted format",
             "status": "passed",
             "title": "eori-validate.ts:145 fix names its field and accepted format",
-            "duration": 0.3441020000000208,
+            "duration": 0.501629000000321,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1985,7 +1985,7 @@
             "fullName": "exchange-rate.ts:9 fix names its field and accepted format",
             "status": "passed",
             "title": "exchange-rate.ts:9 fix names its field and accepted format",
-            "duration": 0.3759390000004714,
+            "duration": 7.234941999999137,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -1995,7 +1995,7 @@
             "fullName": "forex-history.ts:17 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:17 fix names its field and accepted format",
-            "duration": 6.119215000000622,
+            "duration": 2.234866000000693,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2005,7 +2005,7 @@
             "fullName": "forex-history.ts:18 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:18 fix names its field and accepted format",
-            "duration": 2.082945999999538,
+            "duration": 12.829126999999971,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2015,7 +2015,7 @@
             "fullName": "forex-history.ts:28 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:28 fix names its field and accepted format",
-            "duration": 1.6409770000000208,
+            "duration": 1.9304689999999027,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2025,7 +2025,7 @@
             "fullName": "forex-history.ts:31 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:31 fix names its field and accepted format",
-            "duration": 1.0944819999995161,
+            "duration": 1.8629479999999603,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2035,7 +2035,7 @@
             "fullName": "forex-history.ts:34 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:34 fix names its field and accepted format",
-            "duration": 3.8871680000002016,
+            "duration": 12.076286999999866,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2045,7 +2045,7 @@
             "fullName": "forex-history.ts:38 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:38 fix names its field and accepted format",
-            "duration": 0.9445009999999456,
+            "duration": 1.826561999999285,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2055,7 +2055,7 @@
             "fullName": "forex-history.ts:60 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:60 fix names its field and accepted format",
-            "duration": 0.9505269999999655,
+            "duration": 12.669509999999718,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2065,7 +2065,7 @@
             "fullName": "forex-history.ts:61 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:61 fix names its field and accepted format",
-            "duration": 0.8620529999998325,
+            "duration": 1.0307279999997263,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2075,7 +2075,7 @@
             "fullName": "forex-history.ts:64 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:64 fix names its field and accepted format",
-            "duration": 0.8661949999996068,
+            "duration": 1.0100279999996928,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2085,7 +2085,7 @@
             "fullName": "forex-history.ts:71 fix names its field and accepted format",
             "status": "passed",
             "title": "forex-history.ts:71 fix names its field and accepted format",
-            "duration": 0.8651079999999638,
+            "duration": 0.9128460000001724,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2095,7 +2095,7 @@
             "fullName": "french-company-data.ts:135 fix names its field and accepted format",
             "status": "passed",
             "title": "french-company-data.ts:135 fix names its field and accepted format",
-            "duration": 0.4722590000001219,
+            "duration": 33.33198300000004,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2105,7 +2105,7 @@
             "fullName": "google-news-search.ts:100 fix names its field and accepted format",
             "status": "passed",
             "title": "google-news-search.ts:100 fix names its field and accepted format",
-            "duration": 4.329681000000164,
+            "duration": 0.7488289999992048,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2115,7 +2115,7 @@
             "fullName": "iban-validate.ts:103 fix names its field and accepted format",
             "status": "passed",
             "title": "iban-validate.ts:103 fix names its field and accepted format",
-            "duration": 1.0270049999999173,
+            "duration": 0.40622700000039913,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2125,7 +2125,7 @@
             "fullName": "image-to-text.ts:80 fix names its field and accepted format",
             "status": "passed",
             "title": "image-to-text.ts:80 fix names its field and accepted format",
-            "duration": 0.34730299999955605,
+            "duration": 0.36863999999968655,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2135,7 +2135,7 @@
             "fullName": "image-to-text.ts:106 fix names its field and accepted format",
             "status": "passed",
             "title": "image-to-text.ts:106 fix names its field and accepted format",
-            "duration": 0.32955800000036106,
+            "duration": 0.2936120000003939,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2145,7 +2145,7 @@
             "fullName": "image-to-text.ts:122 fix names its field and accepted format",
             "status": "passed",
             "title": "image-to-text.ts:122 fix names its field and accepted format",
-            "duration": 0.24898599999960425,
+            "duration": 0.2611510000006092,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2155,7 +2155,7 @@
             "fullName": "image-to-text.ts:179 fix names its field and accepted format",
             "status": "passed",
             "title": "image-to-text.ts:179 fix names its field and accepted format",
-            "duration": 0.2381040000000212,
+            "duration": 0.28127500000027794,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2165,7 +2165,7 @@
             "fullName": "invoice-extract.ts:164 fix names its field and accepted format",
             "status": "passed",
             "title": "invoice-extract.ts:164 fix names its field and accepted format",
-            "duration": 0.41984600000068895,
+            "duration": 1.8134509999999864,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2175,7 +2175,7 @@
             "fullName": "japanese-company-data.ts:11 fix names its field and accepted format",
             "status": "passed",
             "title": "japanese-company-data.ts:11 fix names its field and accepted format",
-            "duration": 2.648138999999901,
+            "duration": 1.9755939999995462,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2185,7 +2185,7 @@
             "fullName": "japanese-company-data.ts:16 fix names its field and accepted format",
             "status": "passed",
             "title": "japanese-company-data.ts:16 fix names its field and accepted format",
-            "duration": 3.8895259999999325,
+            "duration": 11.629984999999579,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2195,7 +2195,7 @@
             "fullName": "japanese-company-data.ts:21 fix names its field and accepted format",
             "status": "passed",
             "title": "japanese-company-data.ts:21 fix names its field and accepted format",
-            "duration": 2.418194000000767,
+            "duration": 1.0750680000001012,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2205,7 +2205,7 @@
             "fullName": "japanese-company-data.ts:24 fix names its field and accepted format",
             "status": "passed",
             "title": "japanese-company-data.ts:24 fix names its field and accepted format",
-            "duration": 4.336153000000195,
+            "duration": 0.9835339999999633,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2215,7 +2215,7 @@
             "fullName": "json-repair.ts:256 fix names its field and accepted format",
             "status": "passed",
             "title": "json-repair.ts:256 fix names its field and accepted format",
-            "duration": 2.2788680000003296,
+            "duration": 1.1437009999999646,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2225,7 +2225,7 @@
             "fullName": "json-repair.ts:286 fix names its field and accepted format",
             "status": "passed",
             "title": "json-repair.ts:286 fix names its field and accepted format",
-            "duration": 2.8798249999999825,
+            "duration": 3.590117000000646,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2235,7 +2235,7 @@
             "fullName": "officer-pep-screen.ts:221 fix names its field and accepted format",
             "status": "passed",
             "title": "officer-pep-screen.ts:221 fix names its field and accepted format",
-            "duration": 3.4839200000005803,
+            "duration": 6.172757000000274,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2245,7 +2245,7 @@
             "fullName": "officer-pep-screen.ts:232 fix names its field and accepted format",
             "status": "passed",
             "title": "officer-pep-screen.ts:232 fix names its field and accepted format",
-            "duration": 3.753828999999314,
+            "duration": 0.7512630000001081,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2255,7 +2255,7 @@
             "fullName": "package-security-audit.ts:44 fix names its field and accepted format",
             "status": "passed",
             "title": "package-security-audit.ts:44 fix names its field and accepted format",
-            "duration": 0.5391429999999673,
+            "duration": 2.9747869999991963,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2265,7 +2265,7 @@
             "fullName": "pdf-extract.ts:21 fix names its field and accepted format",
             "status": "passed",
             "title": "pdf-extract.ts:21 fix names its field and accepted format",
-            "duration": 0.37078199999996286,
+            "duration": 0.41713199999958306,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2275,7 +2275,7 @@
             "fullName": "pdf-extract.ts:39 fix names its field and accepted format",
             "status": "passed",
             "title": "pdf-extract.ts:39 fix names its field and accepted format",
-            "duration": 0.32634800000050745,
+            "duration": 0.30172399999992194,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2285,7 +2285,7 @@
             "fullName": "pep-check.ts:21 fix names its field and accepted format",
             "status": "passed",
             "title": "pep-check.ts:21 fix names its field and accepted format",
-            "duration": 0.4589029999997365,
+            "duration": 0.48005300000022544,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2295,7 +2295,7 @@
             "fullName": "pep-check.ts:24 fix names its field and accepted format",
             "status": "passed",
             "title": "pep-check.ts:24 fix names its field and accepted format",
-            "duration": 0.39413499999955093,
+            "duration": 0.44981300000017654,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2305,7 +2305,7 @@
             "fullName": "phone-validate.ts:29 fix names its field and accepted format",
             "status": "passed",
             "title": "phone-validate.ts:29 fix names its field and accepted format",
-            "duration": 0.35224899999957415,
+            "duration": 0.4573239999999714,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2315,7 +2315,7 @@
             "fullName": "places-search.ts:31 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:31 fix names its field and accepted format",
-            "duration": 0.3627019999994445,
+            "duration": 0.39551699999992707,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2325,7 +2325,7 @@
             "fullName": "places-search.ts:38 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:38 fix names its field and accepted format",
-            "duration": 0.3070719999996072,
+            "duration": 0.3768840000002456,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2335,7 +2335,7 @@
             "fullName": "places-search.ts:48 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:48 fix names its field and accepted format",
-            "duration": 0.3755250000003798,
+            "duration": 4.4259310000006735,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2345,7 +2345,7 @@
             "fullName": "places-search.ts:58 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:58 fix names its field and accepted format",
-            "duration": 2.972350000000006,
+            "duration": 0.5627260000001115,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2355,7 +2355,7 @@
             "fullName": "places-search.ts:67 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:67 fix names its field and accepted format",
-            "duration": 0.41265199999998003,
+            "duration": 0.3690370000003895,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2365,7 +2365,7 @@
             "fullName": "places-search.ts:72 fix names its field and accepted format",
             "status": "passed",
             "title": "places-search.ts:72 fix names its field and accepted format",
-            "duration": 0.424207000000024,
+            "duration": 0.3272319999996398,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2375,7 +2375,7 @@
             "fullName": "risk-narrative-generate.ts:482 fix names its field and accepted format",
             "status": "passed",
             "title": "risk-narrative-generate.ts:482 fix names its field and accepted format",
-            "duration": 0.4278009999998176,
+            "duration": 0.4136549999993804,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2385,7 +2385,7 @@
             "fullName": "sanctions-check.ts:32 fix names its field and accepted format",
             "status": "passed",
             "title": "sanctions-check.ts:32 fix names its field and accepted format",
-            "duration": 0.5763539999998102,
+            "duration": 1.2577729999993608,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2395,7 +2395,7 @@
             "fullName": "sanctions-check.ts:35 fix names its field and accepted format",
             "status": "passed",
             "title": "sanctions-check.ts:35 fix names its field and accepted format",
-            "duration": 0.4197839999997086,
+            "duration": 0.4773330000007263,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2405,7 +2405,7 @@
             "fullName": "screenshot-url.ts:148 fix names its field and accepted format",
             "status": "passed",
             "title": "screenshot-url.ts:148 fix names its field and accepted format",
-            "duration": 0.6377179999999498,
+            "duration": 0.5943760000000111,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2415,7 +2415,7 @@
             "fullName": "screenshot-url.ts:152 fix names its field and accepted format",
             "status": "passed",
             "title": "screenshot-url.ts:152 fix names its field and accepted format",
-            "duration": 0.5497660000000906,
+            "duration": 0.5473199999996723,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2425,7 +2425,7 @@
             "fullName": "screenshot-url.ts:210 fix names its field and accepted format",
             "status": "passed",
             "title": "screenshot-url.ts:210 fix names its field and accepted format",
-            "duration": 0.5623320000004242,
+            "duration": 0.5011679999997796,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2435,7 +2435,7 @@
             "fullName": "sec-edgar-filings.ts:142 fix names its field and accepted format",
             "status": "passed",
             "title": "sec-edgar-filings.ts:142 fix names its field and accepted format",
-            "duration": 0.5258450000001176,
+            "duration": 0.4891559999996389,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2445,7 +2445,7 @@
             "fullName": "sec-edgar-filings.ts:169 fix names its field and accepted format",
             "status": "passed",
             "title": "sec-edgar-filings.ts:169 fix names its field and accepted format",
-            "duration": 0.47677500000008877,
+            "duration": 0.4007390000006126,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2455,7 +2455,7 @@
             "fullName": "ssl-check.ts:10 fix names its field and accepted format",
             "status": "passed",
             "title": "ssl-check.ts:10 fix names its field and accepted format",
-            "duration": 0.6521480000001247,
+            "duration": 1.0065760000006776,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2465,7 +2465,7 @@
             "fullName": "startup-domain-check.ts:24 fix names its field and accepted format",
             "status": "passed",
             "title": "startup-domain-check.ts:24 fix names its field and accepted format",
-            "duration": 0.7024540000002162,
+            "duration": 0.5281379999996716,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2475,7 +2475,7 @@
             "fullName": "tech-stack-detect.ts:104 fix names its field and accepted format",
             "status": "passed",
             "title": "tech-stack-detect.ts:104 fix names its field and accepted format",
-            "duration": 0.698753000000579,
+            "duration": 0.49811899999986053,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2485,7 +2485,7 @@
             "fullName": "translate.ts:32 fix names its field and accepted format",
             "status": "passed",
             "title": "translate.ts:32 fix names its field and accepted format",
-            "duration": 0.3522689999999784,
+            "duration": 0.29653200000029756,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2495,7 +2495,7 @@
             "fullName": "uk-company-data.ts:181 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-company-data.ts:181 fix names its field and accepted format",
-            "duration": 0.46890499999972235,
+            "duration": 0.4493800000000192,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2505,7 +2505,7 @@
             "fullName": "uk-cop-check.ts:91 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-cop-check.ts:91 fix names its field and accepted format",
-            "duration": 0.7563140000002022,
+            "duration": 0.762018999999782,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2515,7 +2515,7 @@
             "fullName": "uk-cop-check.ts:98 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-cop-check.ts:98 fix names its field and accepted format",
-            "duration": 5.332003000000441,
+            "duration": 7.911081999999624,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2525,7 +2525,7 @@
             "fullName": "uk-cop-check.ts:105 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-cop-check.ts:105 fix names its field and accepted format",
-            "duration": 1.5534180000004199,
+            "duration": 0.9548150000000533,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2535,7 +2535,7 @@
             "fullName": "uk-cop-check.ts:112 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-cop-check.ts:112 fix names its field and accepted format",
-            "duration": 2.5622149999999237,
+            "duration": 0.8111450000005789,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2545,7 +2545,7 @@
             "fullName": "uk-cop-check.ts:119 fix names its field and accepted format",
             "status": "passed",
             "title": "uk-cop-check.ts:119 fix names its field and accepted format",
-            "duration": 0.9364709999999832,
+            "duration": 0.797830000000431,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2555,7 +2555,7 @@
             "fullName": "uptime-check.ts:16 fix names its field and accepted format",
             "status": "passed",
             "title": "uptime-check.ts:16 fix names its field and accepted format",
-            "duration": 0.8619940000007773,
+            "duration": 4.690220999999838,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2565,7 +2565,7 @@
             "fullName": "uptime-check.ts:28 fix names its field and accepted format",
             "status": "passed",
             "title": "uptime-check.ts:28 fix names its field and accepted format",
-            "duration": 0.6059709999999541,
+            "duration": 0.3863729999993666,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2575,7 +2575,7 @@
             "fullName": "url-to-markdown.ts:244 fix names its field and accepted format",
             "status": "passed",
             "title": "url-to-markdown.ts:244 fix names its field and accepted format",
-            "duration": 0.5296129999996992,
+            "duration": 0.32706600000074104,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2585,7 +2585,7 @@
             "fullName": "url-to-text.ts:70 fix names its field and accepted format",
             "status": "passed",
             "title": "url-to-text.ts:70 fix names its field and accepted format",
-            "duration": 2.9123030000000654,
+            "duration": 0.2819840000001932,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2595,7 +2595,7 @@
             "fullName": "url-to-text.ts:74 fix names its field and accepted format",
             "status": "passed",
             "title": "url-to-text.ts:74 fix names its field and accepted format",
-            "duration": 0.40160800000012387,
+            "duration": 0.25847800000065035,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2605,7 +2605,7 @@
             "fullName": "url-to-text.ts:85 fix names its field and accepted format",
             "status": "passed",
             "title": "url-to-text.ts:85 fix names its field and accepted format",
-            "duration": 0.36040000000048167,
+            "duration": 0.2795960000003106,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2615,7 +2615,7 @@
             "fullName": "url-to-text.ts:90 fix names its field and accepted format",
             "status": "passed",
             "title": "url-to-text.ts:90 fix names its field and accepted format",
-            "duration": 0.304323000000295,
+            "duration": 0.28925900000012916,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2625,7 +2625,7 @@
             "fullName": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:640 fix names its field and accepted format",
-            "duration": 0.6148389999998471,
+            "duration": 0.5470539999996618,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2635,7 +2635,7 @@
             "fullName": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:643 fix names its field and accepted format",
-            "duration": 0.48432600000069215,
+            "duration": 0.49876599999970495,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2645,7 +2645,7 @@
             "fullName": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:646 fix names its field and accepted format",
-            "duration": 0.5187239999995654,
+            "duration": 0.4696090000006734,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2655,7 +2655,7 @@
             "fullName": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:658 fix names its field and accepted format",
-            "duration": 0.48656499999924563,
+            "duration": 0.4818349999995917,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2665,7 +2665,7 @@
             "fullName": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:661 fix names its field and accepted format",
-            "duration": 0.49827100000038627,
+            "duration": 0.4775500000005195,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2675,7 +2675,7 @@
             "fullName": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:669 fix names its field and accepted format",
-            "duration": 0.4586779999999635,
+            "duration": 4.839900999999372,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2685,7 +2685,7 @@
             "fullName": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:679 fix names its field and accepted format",
-            "duration": 0.47272999999950116,
+            "duration": 0.6737629999997807,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2695,7 +2695,7 @@
             "fullName": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:686 fix names its field and accepted format",
-            "duration": 0.4647820000000138,
+            "duration": 0.556840000000193,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2705,7 +2705,7 @@
             "fullName": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
             "status": "passed",
             "title": "us-company-data-cobalt.ts:810 fix names its field and accepted format",
-            "duration": 1.1357980000002499,
+            "duration": 0.531210000000101,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2715,7 +2715,7 @@
             "fullName": "vat-validate.ts:147 fix names its field and accepted format",
             "status": "passed",
             "title": "vat-validate.ts:147 fix names its field and accepted format",
-            "duration": 1.8191349999997328,
+            "duration": 1.8846430000003238,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2725,7 +2725,7 @@
             "fullName": "vat-validate.ts:158 fix names its field and accepted format",
             "status": "passed",
             "title": "vat-validate.ts:158 fix names its field and accepted format",
-            "duration": 0.42002400000001217,
+            "duration": 0.40222199999971053,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2735,7 +2735,7 @@
             "fullName": "vat-validate.ts:166 fix names its field and accepted format",
             "status": "passed",
             "title": "vat-validate.ts:166 fix names its field and accepted format",
-            "duration": 0.391287000000375,
+            "duration": 0.3363900000003923,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2745,7 +2745,7 @@
             "fullName": "weather-lookup.ts:502 fix names its field and accepted format",
             "status": "passed",
             "title": "weather-lookup.ts:502 fix names its field and accepted format",
-            "duration": 0.7832459999999628,
+            "duration": 0.6565639999998893,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2755,7 +2755,7 @@
             "fullName": "weather-lookup.ts:509 fix names its field and accepted format",
             "status": "passed",
             "title": "weather-lookup.ts:509 fix names its field and accepted format",
-            "duration": 0.5636089999998148,
+            "duration": 0.5310699999999997,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2765,7 +2765,7 @@
             "fullName": "weather-lookup.ts:530 fix names its field and accepted format",
             "status": "passed",
             "title": "weather-lookup.ts:530 fix names its field and accepted format",
-            "duration": 0.513915999999881,
+            "duration": 0.48199400000066817,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2775,7 +2775,7 @@
             "fullName": "web-extract.ts:24 fix names its field and accepted format",
             "status": "passed",
             "title": "web-extract.ts:24 fix names its field and accepted format",
-            "duration": 0.3269879999998011,
+            "duration": 0.2951210000001083,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2785,7 +2785,7 @@
             "fullName": "web-extract.ts:38 fix names its field and accepted format",
             "status": "passed",
             "title": "web-extract.ts:38 fix names its field and accepted format",
-            "duration": 0.2732660000001488,
+            "duration": 0.3231710000000021,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2795,7 +2795,7 @@
             "fullName": "whois-lookup.ts:89 fix names its field and accepted format",
             "status": "passed",
             "title": "whois-lookup.ts:89 fix names its field and accepted format",
-            "duration": 0.3719489999994039,
+            "duration": 0.33014300000013463,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2805,7 +2805,7 @@
             "fullName": "workflow-security-audit.ts:273 fix names its field and accepted format",
             "status": "passed",
             "title": "workflow-security-audit.ts:273 fix names its field and accepted format",
-            "duration": 0.445676999999705,
+            "duration": 0.49050999999963096,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2815,7 +2815,7 @@
             "fullName": "french-company-data schema exposes the company-name alternative",
             "status": "passed",
             "title": "french-company-data schema exposes the company-name alternative",
-            "duration": 0.5669180000004417,
+            "duration": 0.5436890000000858,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2825,14 +2825,14 @@
             "fullName": "uk-company-data schema exposes the company-name alternative",
             "status": "passed",
             "title": "uk-company-data schema exposes the company-name alternative",
-            "duration": 0.3527829999993628,
+            "duration": 0.4293120000002091,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067288352,
-        "endTime": 1798067289414.567,
+        "startTime": 1798066872254,
+        "endTime": 1798066873455.4292,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/actionable-errors-round2.test.ts"
@@ -2846,7 +2846,7 @@
             "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
             "status": "passed",
             "title": "is not billable even when steps behind the gate succeeded",
-            "duration": 1.6732979999999316,
+            "duration": 1.9358630000000403,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2858,7 +2858,7 @@
             "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
             "status": "passed",
             "title": "gives one answer, so no rail can reach a different one",
-            "duration": 0.30012499999998,
+            "duration": 0.3022950000000719,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2870,7 +2870,7 @@
             "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
             "status": "passed",
             "title": "still bills a partially-successful run with no gate",
-            "duration": 0.21134699999993245,
+            "duration": 0.17445299999997133,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2882,7 +2882,7 @@
             "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
             "status": "passed",
             "title": "bills nothing when no step produced usable output",
-            "duration": 0.22055199999999786,
+            "duration": 0.19447100000002138,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2894,7 +2894,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
             "status": "passed",
             "title": "but the lookup itself is, as a single call",
-            "duration": 0.875735000000077,
+            "duration": 0.7997469999999112,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2906,7 +2906,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
             "status": "passed",
             "title": "when every other step failed, and says only what is known",
-            "duration": 0.28927500000008877,
+            "duration": 0.3357009999999718,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2918,7 +2918,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
             "status": "passed",
             "title": "when the others failed or were skipped, and says only what is known",
-            "duration": 0.16424800000004325,
+            "duration": 0.1624219999999923,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2930,7 +2930,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
             "status": "passed",
             "title": "when there was no other step, and says only what is known",
-            "duration": 0.21306300000014744,
+            "duration": 0.2013210000000072,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2942,7 +2942,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
             "status": "passed",
             "title": "is charged as before when another step answered",
-            "duration": 0.3429830000000038,
+            "duration": 0.35562500000003183,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2954,7 +2954,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
             "status": "passed",
             "title": "is charged as before when the lookup found a_records",
-            "duration": 0.16601799999989453,
+            "duration": 0.18053599999996095,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2966,7 +2966,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
             "status": "passed",
             "title": "is charged as before when the lookup found aaaa_records",
-            "duration": 0.1549560000000838,
+            "duration": 0.15565700000001925,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2978,7 +2978,7 @@
             "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
             "status": "passed",
             "title": "applies to dns-lookup only: empty lists from another tool keep their price",
-            "duration": 0.08777099999997517,
+            "duration": 0.08737900000005538,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -2990,7 +2990,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself but it is billed as a single call",
             "status": "passed",
             "title": "but it is billed as a single call",
-            "duration": 0.09113699999988967,
+            "duration": 0.07193299999994451,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3002,7 +3002,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself when every check failed",
             "status": "passed",
             "title": "when every check failed",
-            "duration": 0.14038800000002993,
+            "duration": 0.15346900000008645,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3014,7 +3014,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself when the checks failed or were skipped",
             "status": "passed",
             "title": "when the checks failed or were skipped",
-            "duration": 0.12688600000001315,
+            "duration": 0.12320499999998447,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3026,7 +3026,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself when there was no check at all",
             "status": "passed",
             "title": "when there was no check at all",
-            "duration": 0.05703199999993558,
+            "duration": 0.10239000000001397,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3038,7 +3038,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself advises a retry only when a check could answer the next time",
             "status": "passed",
             "title": "advises a retry only when a check could answer the next time",
-            "duration": 0.08168299999988449,
+            "duration": 0.09489400000006754,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3050,7 +3050,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself nor together with a domain lookup without an address, and names that reason",
             "status": "passed",
             "title": "nor together with a domain lookup without an address, and names that reason",
-            "duration": 0.14685000000008586,
+            "duration": 0.1523699999999053,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3062,7 +3062,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself is charged as before when one check answered",
             "status": "passed",
             "title": "is charged as before when one check answered",
-            "duration": 7.1979650000000674,
+            "duration": 0.07928400000002966,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3074,7 +3074,7 @@
             "fullName": "a summary of the other steps never makes a bundle billable by itself covers every tool a bundle hands all results to, and nothing else",
             "status": "passed",
             "title": "covers every tool a bundle hands all results to, and nothing else",
-            "duration": 2.0064250000000357,
+            "duration": 1.8992240000000038,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3086,7 +3086,7 @@
             "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
             "status": "passed",
             "title": "treats error + status as the failure it is",
-            "duration": 0.22147500000005493,
+            "duration": 0.14033999999992375,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3098,7 +3098,7 @@
             "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
             "status": "passed",
             "title": "also covers error + numeric statusCode",
-            "duration": 0.0834500000000844,
+            "duration": 0.07944700000007288,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3110,7 +3110,7 @@
             "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
             "status": "passed",
             "title": "also covers error + numeric code",
-            "duration": 0.04584900000008929,
+            "duration": 0.043795999999929336,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3122,7 +3122,7 @@
             "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
             "status": "passed",
             "title": "also covers error + numeric http_status",
-            "duration": 0.04079099999989921,
+            "duration": 0.04070200000001023,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3134,7 +3134,7 @@
             "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
             "status": "passed",
             "title": "but a non-numeric statusCode is a verdict, and stays billable",
-            "duration": 0.05274299999996401,
+            "duration": 0.05155000000002019,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3146,7 +3146,7 @@
             "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
             "status": "passed",
             "title": "but a non-numeric code is a verdict, and stays billable",
-            "duration": 0.03583600000001752,
+            "duration": 0.03582999999991898,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3158,7 +3158,7 @@
             "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
             "status": "passed",
             "title": "but a non-numeric http_status is a verdict, and stays billable",
-            "duration": 0.03305799999998271,
+            "duration": 0.03297199999997247,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3170,7 +3170,7 @@
             "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
             "status": "passed",
             "title": "does NOT unbill an uptime check reporting a site down",
-            "duration": 0.05039899999997033,
+            "duration": 0.05130300000007537,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3182,7 +3182,7 @@
             "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
             "status": "passed",
             "title": "does NOT swallow a soft verdict that carries an error string",
-            "duration": 0.06319400000006681,
+            "duration": 0.059501000000068416,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3194,7 +3194,7 @@
             "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
             "status": "passed",
             "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
-            "duration": 0.12103799999999865,
+            "duration": 0.16883900000004815,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3206,7 +3206,7 @@
             "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
             "status": "passed",
             "title": "refuses to bill a structurally invalid output (null)",
-            "duration": 0.059205999999903725,
+            "duration": 0.07008400000006532,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3218,7 +3218,7 @@
             "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
             "status": "passed",
             "title": "refuses to bill a structurally invalid output (undefined)",
-            "duration": 0.04208699999981036,
+            "duration": 0.0438570000000027,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3230,7 +3230,7 @@
             "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
             "status": "passed",
             "title": "refuses to bill a structurally invalid output (a string)",
-            "duration": 0.04647700000009536,
+            "duration": 0.0468110000000479,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3242,7 +3242,7 @@
             "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
             "status": "passed",
             "title": "refuses to bill a structurally invalid output (42)",
-            "duration": 0.041771000000153435,
+            "duration": 0.04185800000004747,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3254,7 +3254,7 @@
             "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
             "status": "passed",
             "title": "refuses to bill a structurally invalid output (undefined)",
-            "duration": 0.07242700000006153,
+            "duration": 0.04223000000001775,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3266,7 +3266,7 @@
             "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
             "status": "passed",
             "title": "reports a contract violation on a slug that declares one",
-            "duration": 0.21244700000011107,
+            "duration": 0.19568500000002587,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3278,7 +3278,7 @@
             "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
             "status": "passed",
             "title": "passes a contract-satisfying output",
-            "duration": 0.06904000000008637,
+            "duration": 0.10426799999993364,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3290,7 +3290,7 @@
             "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
             "status": "passed",
             "title": "does not treat a `common` field's absence as a violation",
-            "duration": 0.054405000000087966,
+            "duration": 0.06215399999996407,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3302,7 +3302,7 @@
             "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
             "status": "passed",
             "title": "reports null — never false — when no contract is declared",
-            "duration": 0.044466999999940526,
+            "duration": 0.05009999999992942,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3314,7 +3314,7 @@
             "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
             "status": "passed",
             "title": "does not block billing on a contract violation",
-            "duration": 0.0987920000000031,
+            "duration": 0.12770800000009785,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3326,7 +3326,7 @@
             "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
             "status": "passed",
             "title": "refused: unbillable, not retryable, not counted",
-            "duration": 0.25582600000007005,
+            "duration": 0.24680000000000746,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3338,7 +3338,7 @@
             "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
             "status": "passed",
             "title": "budget: unbillable, not retryable, not counted",
-            "duration": 0.1267049999999017,
+            "duration": 0.08716800000001967,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3350,7 +3350,7 @@
             "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
             "status": "passed",
             "title": "unclassified: unbillable, not retryable, not counted",
-            "duration": 0.08402000000000953,
+            "duration": 0.07601099999999406,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3362,7 +3362,7 @@
             "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
             "status": "passed",
             "title": "treats Request timed out after 15000ms as retryable provider unavailability",
-            "duration": 5.160313000000087,
+            "duration": 0.9786900000000287,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3374,7 +3374,7 @@
             "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
             "status": "passed",
             "title": "treats The operation was aborted as retryable provider unavailability",
-            "duration": 0.47276400000009744,
+            "duration": 0.4007289999999557,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3386,7 +3386,7 @@
             "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
             "status": "passed",
             "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
-            "duration": 0.4257840000000215,
+            "duration": 0.4076469999999972,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3398,7 +3398,7 @@
             "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
             "status": "passed",
             "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
-            "duration": 0.2716410000000451,
+            "duration": 0.2788349999999582,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3410,7 +3410,7 @@
             "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
             "status": "passed",
             "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
-            "duration": 0.14292199999999866,
+            "duration": 0.13501499999995303,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3422,7 +3422,7 @@
             "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
             "status": "passed",
             "title": "treats socket hang up as retryable provider unavailability",
-            "duration": 0.07600900000011279,
+            "duration": 0.07299699999998666,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3434,7 +3434,7 @@
             "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
             "status": "passed",
             "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
-            "duration": 0.11732200000005832,
+            "duration": 0.12401899999997568,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3446,7 +3446,7 @@
             "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
             "status": "passed",
             "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
-            "duration": 0.22512499999993452,
+            "duration": 0.24515299999995932,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3458,7 +3458,7 @@
             "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
             "status": "passed",
             "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
-            "duration": 0.11433099999999286,
+            "duration": 0.1048200000000179,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3470,7 +3470,7 @@
             "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
             "status": "passed",
             "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
-            "duration": 0.10058299999991505,
+            "duration": 0.0968359999999393,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3482,7 +3482,7 @@
             "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
             "status": "passed",
             "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
-            "duration": 0.0814980000000105,
+            "duration": 0.08184399999993275,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3494,7 +3494,7 @@
             "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
             "status": "passed",
             "title": "an exhausted quota is still not retryable",
-            "duration": 0.08837500000004184,
+            "duration": 0.08074599999997645,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3506,7 +3506,7 @@
             "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
             "status": "passed",
             "title": "treats a definitive rejection as non-retryable",
-            "duration": 0.069238999999925,
+            "duration": 0.06371899999999187,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3518,7 +3518,7 @@
             "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
             "status": "passed",
             "title": "never bills a thrown error, whatever its class",
-            "duration": 2.0960260000001654,
+            "duration": 1.9737880000000132,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3530,7 +3530,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it an internal failure becomes the caller's input, unbilled",
             "status": "passed",
             "title": "an internal failure becomes the caller's input, unbilled",
-            "duration": 41.746842000000015,
+            "duration": 24.900034000000005,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3542,7 +3542,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it an upstream failure keeps its class and its retry advice",
             "status": "passed",
             "title": "an upstream failure keeps its class and its retry advice",
-            "duration": 0.17830100000014681,
+            "duration": 0.18498299999998835,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3554,7 +3554,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it an unusable answer does not count either",
             "status": "passed",
             "title": "an unusable answer does not count either",
-            "duration": 0.20704399999999623,
+            "duration": 0.22281999999995605,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3566,7 +3566,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it inputs that match: counted as before",
             "status": "passed",
             "title": "inputs that match: counted as before",
-            "duration": 5.739088000000038,
+            "duration": 0.9853990000000294,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3578,7 +3578,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it a tool without a schema: counted as before",
             "status": "passed",
             "title": "a tool without a schema: counted as before",
-            "duration": 0.1372799999999188,
+            "duration": 0.18609799999990173,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3590,7 +3590,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it a schema that cannot be used: counted as before",
             "status": "passed",
             "title": "a schema that cannot be used: counted as before",
-            "duration": 2.0603810000000067,
+            "duration": 7.967916000000059,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3602,7 +3602,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it a caller that passes no call: counted as before",
             "status": "passed",
             "title": "a caller that passes no call: counted as before",
-            "duration": 0.1242219999999179,
+            "duration": 0.11632399999996323,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3614,7 +3614,7 @@
             "fullName": "a failure on inputs outside the tool's declared schema does not count against it a good answer stays billable whatever the inputs were",
             "status": "passed",
             "title": "a good answer stays billable whatever the inputs were",
-            "duration": 0.17481799999995928,
+            "duration": 0.11229599999990114,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3626,7 +3626,7 @@
             "fullName": "gate outcome does not blame the gate capability for answering",
             "status": "passed",
             "title": "does not blame the gate capability for answering",
-            "duration": 0.5806089999998676,
+            "duration": 8.545301999999992,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3638,7 +3638,7 @@
             "fullName": "gate outcome does not bill a gate step that failed, says why, and leaves room for a retry",
             "status": "passed",
             "title": "does not bill a gate step that failed, says why, and leaves room for a retry",
-            "duration": 0.16235200000005534,
+            "duration": 0.26248800000007577,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3650,7 +3650,7 @@
             "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
             "status": "passed",
             "title": "does not blame the capability for a string no rule claims",
-            "duration": 0.1771209999999428,
+            "duration": 0.2000430000000506,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3662,7 +3662,7 @@
             "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
             "status": "passed",
             "title": "moves no money — the reclassification is not billable either way",
-            "duration": 0.09219699999994191,
+            "duration": 0.09270700000001852,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3674,7 +3674,7 @@
             "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
             "status": "passed",
             "title": "a positively identified crash still counts against the capability",
-            "duration": 0.22574499999996078,
+            "duration": 0.22991000000001804,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3686,7 +3686,7 @@
             "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
             "status": "passed",
             "title": "the target site's block is a non-billable, caller-fault refusal",
-            "duration": 0.10303199999998469,
+            "duration": 0.10876100000007227,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3698,7 +3698,7 @@
             "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
             "status": "passed",
             "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
-            "duration": 0.1083810000000085,
+            "duration": 0.11799199999995835,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3710,7 +3710,7 @@
             "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
             "status": "passed",
             "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
-            "duration": 0.1386809999999059,
+            "duration": 0.08468300000004092,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3722,7 +3722,7 @@
             "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
             "status": "passed",
             "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
-            "duration": 0.06788400000004913,
+            "duration": 0.05428600000004735,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3734,7 +3734,7 @@
             "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
             "status": "passed",
             "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
-            "duration": 0.0703760000001239,
+            "duration": 0.07240200000001096,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3746,7 +3746,7 @@
             "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
             "status": "passed",
             "title": "an Anthropic 529 overload is retryable and counted",
-            "duration": 13.400481000000127,
+            "duration": 0.062185999999996966,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3758,14 +3758,14 @@
             "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
             "status": "passed",
             "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
-            "duration": 0.2862649999999576,
+            "duration": 0.2168730000000778,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067295553,
-        "endTime": 1798067295646.2864,
+        "startTime": 1798066881589,
+        "endTime": 1798066881650.2168,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/execution-outcome.test.ts"
@@ -3779,7 +3779,7 @@
             "fullName": "parseGateCondition accepts the documented shape",
             "status": "passed",
             "title": "accepts the documented shape",
-            "duration": 3.6634290000001783,
+            "duration": 15.230670000000146,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3791,7 +3791,7 @@
             "fullName": "parseGateCondition accepts it as persisted JSON text",
             "status": "passed",
             "title": "accepts it as persisted JSON text",
-            "duration": 0.3178189999998722,
+            "duration": 0.29390699999999015,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3803,7 +3803,7 @@
             "fullName": "parseGateCondition treats null as no gate (absent)",
             "status": "passed",
             "title": "treats null as no gate (absent)",
-            "duration": 0.14390499999990425,
+            "duration": 0.16654600000015307,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3815,7 +3815,7 @@
             "fullName": "parseGateCondition treats undefined as no gate (absent)",
             "status": "passed",
             "title": "treats undefined as no gate (absent)",
-            "duration": 0.18744499999957043,
+            "duration": 0.13999299999977666,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3827,7 +3827,7 @@
             "fullName": "parseGateCondition treats not json as no gate (unparseable)",
             "status": "passed",
             "title": "treats not json as no gate (unparseable)",
-            "duration": 0.12455499999987296,
+            "duration": 0.1568480000000818,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3839,7 +3839,7 @@
             "fullName": "parseGateCondition treats {} as no gate (no field)",
             "status": "passed",
             "title": "treats {} as no gate (no field)",
-            "duration": 0.07845399999996516,
+            "duration": 0.1103769999999713,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3851,7 +3851,7 @@
             "fullName": "parseGateCondition treats { field: 'is_up' } as no gate (no equals — would otherwise match every output)",
             "status": "passed",
             "title": "treats { field: 'is_up' } as no gate (no equals — would otherwise match every output)",
-            "duration": 0.1215980000001764,
+            "duration": 0.1216100000001461,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3863,7 +3863,7 @@
             "fullName": "parseGateCondition treats { field: '', equals: false } as no gate (empty field)",
             "status": "passed",
             "title": "treats { field: '', equals: false } as no gate (empty field)",
-            "duration": 0.11061999999992622,
+            "duration": 0.13491300000009687,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3875,7 +3875,7 @@
             "fullName": "parseGateCondition treats { equals: false } as no gate (no field)",
             "status": "passed",
             "title": "treats { equals: false } as no gate (no field)",
-            "duration": 0.2701460000002953,
+            "duration": 0.3092199999998684,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3887,7 +3887,7 @@
             "fullName": "parseGateCondition treats [object Object] as no gate (an array, not an object)",
             "status": "passed",
             "title": "treats [object Object] as no gate (an array, not an object)",
-            "duration": 0.13779299999987416,
+            "duration": 0.1140499999999065,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3899,7 +3899,7 @@
             "fullName": "parseGateCondition treats { field: 'state', equals: { reachable: false } } as no gate (object equals)",
             "status": "passed",
             "title": "treats { field: 'state', equals: { reachable: false } } as no gate (object equals)",
-            "duration": 0.10273300000017116,
+            "duration": 0.15928199999984827,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3911,7 +3911,7 @@
             "fullName": "parseGateCondition treats { field: 'codes', equals: [ 1, 2 ] } as no gate (array equals)",
             "status": "passed",
             "title": "treats { field: 'codes', equals: [ 1, 2 ] } as no gate (array equals)",
-            "duration": 0.05014600000004066,
+            "duration": 0.0770230000000538,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3923,7 +3923,7 @@
             "fullName": "gateTrips trips on an exact match",
             "status": "passed",
             "title": "trips on an exact match",
-            "duration": 0.11329100000011749,
+            "duration": 0.1264059999998608,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3935,7 +3935,7 @@
             "fullName": "gateTrips does not trip when the page is up — the ordinary case",
             "status": "passed",
             "title": "does not trip when the page is up — the ordinary case",
-            "duration": 0.060266999999839754,
+            "duration": 0.06428599999981088,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3947,7 +3947,7 @@
             "fullName": "gateTrips does not trip on a missing field",
             "status": "passed",
             "title": "does not trip on a missing field",
-            "duration": 0.3803929999999127,
+            "duration": 0.804006999999956,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3959,7 +3959,7 @@
             "fullName": "gateTrips compares strictly — falsy is not false",
             "status": "passed",
             "title": "compares strictly — falsy is not false",
-            "duration": 0.8072700000002442,
+            "duration": 0.27260999999998603,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3971,7 +3971,7 @@
             "fullName": "gateTrips handles non-object outputs without throwing",
             "status": "passed",
             "title": "handles non-object outputs without throwing",
-            "duration": 0.14017100000000937,
+            "duration": 0.22816599999987375,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3983,7 +3983,7 @@
             "fullName": "the catalogue's use of gates gates page-seo-check and website-launch-check on reachability, and nothing else yet",
             "status": "passed",
             "title": "gates page-seo-check and website-launch-check on reachability, and nothing else yet",
-            "duration": 4.027727000000141,
+            "duration": 12.439708999999993,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -3995,7 +3995,7 @@
             "fullName": "the catalogue's use of gates only ever gates on a step that runs before the ones it protects",
             "status": "passed",
             "title": "only ever gates on a step that runs before the ones it protects",
-            "duration": 0.5240969999999834,
+            "duration": 0.2988789999999426,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4007,7 +4007,7 @@
             "fullName": "the catalogue's use of gates declares a caller-facing reason wherever it gates",
             "status": "passed",
             "title": "declares a caller-facing reason wherever it gates",
-            "duration": 0.35924500000010084,
+            "duration": 0.3235130000000481,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4019,7 +4019,7 @@
             "fullName": "migration block 0088 is idempotent and additive",
             "status": "passed",
             "title": "is idempotent and additive",
-            "duration": 0.3869169999998121,
+            "duration": 0.3867089999998825,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4031,7 +4031,7 @@
             "fullName": "migration block 0088 is registered, or it never runs",
             "status": "passed",
             "title": "is registered, or it never runs",
-            "duration": 0.3510989999999765,
+            "duration": 0.33735299999989365,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4043,7 +4043,7 @@
             "fullName": "the refund path, structurally guards the late refund on refundRequired, not allFailed",
             "status": "passed",
             "title": "guards the late refund on refundRequired, not allFailed",
-            "duration": 0.21187899999995352,
+            "duration": 0.2390410000000429,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4055,7 +4055,7 @@
             "fullName": "the refund path, structurally refunds a gated run exactly once, on the canonical decision",
             "status": "passed",
             "title": "refunds a gated run exactly once, on the canonical decision",
-            "duration": 0.10902399999986301,
+            "duration": 0.12604000000010274,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4067,7 +4067,7 @@
             "fullName": "the refund path, structurally charges nothing when the gate trips",
             "status": "passed",
             "title": "charges nothing when the gate trips",
-            "duration": 0.049729000000297674,
+            "duration": 0.05585500000006505,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4079,7 +4079,7 @@
             "fullName": "the refund path, structurally tells the caller they were not charged",
             "status": "passed",
             "title": "tells the caller they were not charged",
-            "duration": 0.04720399999996516,
+            "duration": 0.04823399999986577,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4091,7 +4091,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison returns the tripped gate with what it observed",
             "status": "passed",
             "title": "returns the tripped gate with what it observed",
-            "duration": 0.7510640000000421,
+            "duration": 0.6385379999999259,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4103,7 +4103,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison returns null when nothing trips — the ordinary path",
             "status": "passed",
             "title": "returns null when nothing trips — the ordinary path",
-            "duration": 0.1293279999999868,
+            "duration": 0.21598100000005616,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4115,7 +4115,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison stops the run, uncharged, when the gate step errored",
             "status": "passed",
             "title": "stops the run, uncharged, when the gate step errored",
-            "duration": 3.307097999999769,
+            "duration": 1.087742000000162,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4127,7 +4127,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison stops the run, uncharged, when the gate step was skipped",
             "status": "passed",
             "title": "stops the run, uncharged, when the gate step was skipped",
-            "duration": 0.5045629999999619,
+            "duration": 0.3851959999999508,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4139,7 +4139,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison stops the run, uncharged, when the gate step was withheld",
             "status": "passed",
             "title": "stops the run, uncharged, when the gate step was withheld",
-            "duration": 0.10519399999975576,
+            "duration": 0.09052300000007563,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4151,7 +4151,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison stops the run, uncharged, when the gate step gave no reason",
             "status": "passed",
             "title": "stops the run, uncharged, when the gate step gave no reason",
-            "duration": 0.1350800000000163,
+            "duration": 0.15111000000001695,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4163,7 +4163,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison ignores a failed step that carries no gate, and one that never ran",
             "status": "passed",
             "title": "ignores a failed step that carries no gate, and one that never ran",
-            "duration": 0.10468700000001263,
+            "duration": 0.10525899999993271,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4175,7 +4175,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison does not repeat an internal error in the reason",
             "status": "passed",
             "title": "does not repeat an internal error in the reason",
-            "duration": 0.13863399999991088,
+            "duration": 0.1438269999998738,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4187,7 +4187,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison returns the FIRST trip when a group carries two gates",
             "status": "passed",
             "title": "returns the FIRST trip when a group carries two gates",
-            "duration": 0.07743900000014037,
+            "duration": 0.08414800000014111,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4199,7 +4199,7 @@
             "fullName": "evaluateGates — enforcement, not just comparison synthesises a reason when the definition omits one",
             "status": "passed",
             "title": "synthesises a reason when the definition omits one",
-            "duration": 0.1586299999999028,
+            "duration": 0.10418000000004213,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4211,7 +4211,7 @@
             "fullName": "markSkippedByGate fills only the steps that never ran",
             "status": "passed",
             "title": "fills only the steps that never ran",
-            "duration": 0.16035400000009759,
+            "duration": 0.17271699999992052,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4223,7 +4223,7 @@
             "fullName": "markSkippedByGate never overwrites a result that already exists, even a failed one",
             "status": "passed",
             "title": "never overwrites a result that already exists, even a failed one",
-            "duration": 0.06967699999995602,
+            "duration": 0.06904000000008637,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4235,14 +4235,14 @@
             "fullName": "markSkippedByGate accounts for every step, so an audit trail claiming N steps lists N",
             "status": "passed",
             "title": "accounts for every step, so an audit trail claiming N steps lists N",
-            "duration": 0.07461300000022675,
+            "duration": 0.0751549999999952,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067301621,
-        "endTime": 1798067301641.0747,
+        "startTime": 1798066883329,
+        "endTime": 1798066883366.1726,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/lib/solution-gate.test.ts"
@@ -4256,7 +4256,7 @@
             "fullName": "website-launch-check wallet: a redirect to a private address stops the run, costs nothing and says why",
             "status": "passed",
             "title": "wallet: a redirect to a private address stops the run, costs nothing and says why",
-            "duration": 309.89481700000033,
+            "duration": 348.6880579999997,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4268,19 +4268,7 @@
             "fullName": "website-launch-check x402: a redirect to a private address stops the run, settles nothing and says why",
             "status": "passed",
             "title": "x402: a redirect to a private address stops the run, settles nothing and says why",
-            "duration": 90.06925099999899,
-            "failureMessages": [],
-            "meta": {},
-            "tags": []
-          },
-          {
-            "ancestorTitles": [
-              "website-launch-check"
-            ],
-            "fullName": "website-launch-check both rails: a first step Strale has withdrawn stops the run too, instead of running the rest for nothing",
-            "status": "passed",
-            "title": "both rails: a first step Strale has withdrawn stops the run too, instead of running the rest for nothing",
-            "duration": 138.62896399999954,
+            "duration": 140.7367919999997,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4292,7 +4280,7 @@
             "fullName": "website-launch-check both rails still run every step and charge the full price when the site answers",
             "status": "passed",
             "title": "both rails still run every step and charge the full price when the site answers",
-            "duration": 265.56955800000105,
+            "duration": 278.0491039999997,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4304,7 +4292,7 @@
             "fullName": "page-seo-check wallet: a redirect to a private address stops the run, costs nothing and says why",
             "status": "passed",
             "title": "wallet: a redirect to a private address stops the run, costs nothing and says why",
-            "duration": 155.82060699999965,
+            "duration": 165.22685199999978,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4316,19 +4304,7 @@
             "fullName": "page-seo-check x402: a redirect to a private address stops the run, settles nothing and says why",
             "status": "passed",
             "title": "x402: a redirect to a private address stops the run, settles nothing and says why",
-            "duration": 99.07447400000092,
-            "failureMessages": [],
-            "meta": {},
-            "tags": []
-          },
-          {
-            "ancestorTitles": [
-              "page-seo-check"
-            ],
-            "fullName": "page-seo-check both rails: a first step Strale has withdrawn stops the run too, instead of running the rest for nothing",
-            "status": "passed",
-            "title": "both rails: a first step Strale has withdrawn stops the run too, instead of running the rest for nothing",
-            "duration": 120.218347,
+            "duration": 99.19418500000029,
             "failureMessages": [],
             "meta": {},
             "tags": []
@@ -4340,14 +4316,14 @@
             "fullName": "page-seo-check both rails still run every step and charge the full price when the site answers",
             "status": "passed",
             "title": "both rails still run every step and charge the full price when the site answers",
-            "duration": 162.27034500000082,
+            "duration": 194.77589799999987,
             "failureMessages": [],
             "meta": {},
             "tags": []
           }
         ],
-        "startTime": 1798067283621,
-        "endTime": 1798067284970.2703,
+        "startTime": 1798066866590,
+        "endTime": 1798066867822.776,
         "status": "passed",
         "message": "",
         "name": "/home/user/strale/.claude/worktrees/agent-a15ea2992966dbe0e/apps/api/src/routes/bundle-gate-failure.billing.integration.test.ts"
