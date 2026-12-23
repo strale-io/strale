@@ -1,0 +1,29 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "664d938b13f0aaacb3754eee893ad67e9a2b3fef"
+  },
+  "at": "2026-12-23T14:16:21.624Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/pa-raw.json"
+  },
+  "summary": {
+    "tests": 138,
+    "passed": 138,
+    "failed": 0,
+    "command": "npm run new-tools:test; npx vitest run src/lib/onboarding-workflow.test.ts src/lib/capability-manifest.test.ts"
+  },
+  "topic": "new-tool-gate-delta-pass-after",
+  "raw": {
+    "new_tools_test": {
+      "tests": 83,
+      "passed": 83
+    },
+    "vitest": {
+      "tests": 55,
+      "passed": 55
+    },
+    "open_branches": "the UK planning tool and the US device and vehicle recall tools (claude/new-tools-uk-1, claude/new-tools-us-1) pass with these scripts"
+  }
+}
