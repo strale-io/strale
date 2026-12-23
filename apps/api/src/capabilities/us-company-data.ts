@@ -89,6 +89,7 @@ export function fetchSec(
 }
 
 async function extractCompanyName(text: string): Promise<string> {
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a CIK skips it)
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) throw new Error("ANTHROPIC_API_KEY is required.");
   const client = createAnthropicClient({ apiKey });

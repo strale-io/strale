@@ -5,8 +5,17 @@ slug: french-company-data
 name: "French Company Data"
 description: "Look up a French company in SIRENE by SIREN, SIRET or name. Returns name, address, activity code and directors."
 category: data-extraction
-cost_class: paid_prepaid
-quota_window: none
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+# quota_cap is our own daily ceiling, far below the documented limit.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 600
+known_rate_limit:
+  value: 7
+  unit: per_second
+  source_url: https://www.data.gouv.fr/dataservices/api-recherche-dentreprises
 price_cents: 5
 is_free_tier: false
 input_schema:

@@ -5,8 +5,13 @@ slug: us-company-data
 name: "US Company Data"
 description: "Look up a US listed company in SEC EDGAR by CIK, ticker or name. Returns name, CIK, SIC code, state and a summary of filings."
 category: data-extraction
-cost_class: paid_prepaid
-quota_window: none
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+# quota_cap is our own daily ceiling, far below the documented limit.
+cost_class: free_quota
+quota_window: daily
+quota_cap: 600
 known_rate_limit:
   value: 10
   unit: per_second
