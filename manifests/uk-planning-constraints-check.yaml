@@ -1,0 +1,384 @@
+slug: uk-planning-constraints-check
+name: "UK Planning Constraints Check (England)"
+description: "Planning constraints recorded at an England postcode or point: conservation area, listed buildings, green belt, flood zone, and flood warnings now."
+category: data-extraction
+search_tags:
+  - planning constraints
+  - conservation area
+  - listed building
+  - green belt
+  - article 4 direction
+  - tree preservation order
+  - flood zone
+  - flood warning
+  - property site check
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+avg_latency_ms: 3700
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [postcode]
+    - required: [latitude, longitude]
+  properties:
+    postcode:
+      type: string
+      description: "Full postcode in England (e.g. \"SW1A 2AA\"). The centre of the postcode is checked, not the exact property. Send this or latitude and longitude, not both."
+    latitude:
+      type: number
+      minimum: -90
+      maximum: 90
+      description: "Latitude in decimal degrees (WGS84), for an exact spot in England. Send with longitude, instead of postcode."
+    longitude:
+      type: number
+      minimum: -180
+      maximum: 180
+      description: "Longitude in decimal degrees (WGS84). Send with latitude."
+    radius_m:
+      type: integer
+      minimum: 10
+      maximum: 250
+      default: 100
+      description: "How far around the point to look for listed buildings and protected trees, in metres (default 100). Area constraints and flood warnings are always tested at the point itself."
+output_schema:
+  type: object
+  # A real answer of 2026-12-23, shortened: two of four constraints, one of ten listed buildings, two of 22 datasets.
+  example:
+    location:
+      postcode: SW1A 2AA
+      latitude: 51.50354
+      longitude: -0.12767
+      precision: postcode_centre
+      country: England
+      local_planning_authority: Westminster
+      local_planning_authority_code: E60000201
+    summary: "Recorded at this location: conservation area, flood risk zone, article 4 direction area. Within 100 m: listed buildings 10, trees under a preservation order 0. No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 60 km away were not examined). No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it."
+    constraints_found: 4
+    constraints:
+      - dataset: conservation-area
+        type: Conservation area
+        name: Whitehall
+        reference: CONARA/1340
+        entity: 44002874
+        entry_date: "2008-02-21"
+        start_date: "2008-02-21"
+        designation_date: "1987-11-17"
+        flood_zone: null
+        flood_zone_basis: null
+        description: null
+        council_page_url: https://www.westminster.gov.uk/planning-building-control-and-environmental-regulations/planning-policy/supplementary-planning-documents-and-guidance/conservation-area-audits-maps-and-guidance-l-z#whitehall
+      - dataset: flood-risk-zone
+        type: Flood risk zone
+        name: null
+        reference: 106807/3
+        entity: 65657427
+        entry_date: "2023-08-24"
+        start_date: null
+        designation_date: null
+        flood_zone: "3"
+        flood_zone_basis: Tidal Models
+        description: null
+        council_page_url: null
+    constraints_truncated: false
+    nearby:
+      radius_m: 100
+      listed_buildings:
+        status: checked
+        count: 10
+        count_is_minimum: false
+        items:
+          - dataset: listed-building
+            type: Listed building
+            name: 10, DOWNING STREET SW1
+            reference: "1210759"
+            entity: 31667432
+            entry_date: "2026-12-23"
+            start_date: "1970-01-14"
+            designation_date: null
+            grade: I
+            distance_m: 18
+      protected_trees:
+        status: checked
+        count: 0
+        count_is_minimum: false
+        items: []
+    flood_warnings:
+      status: none_covering_location
+      explanation: No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 60 km away were not examined).
+      covering_location: []
+      nearby:
+        - severity: flood alert
+          severity_level: 3
+          area_id: 061WAF29Chertsey
+          area: Chertsey Bourne
+          county: Bracknell Forest, Surrey, Windsor and Maidenhead
+          river_or_sea: Chertsey Bourne, The Moat, Moat
+          is_tidal: false
+          covers_location: false
+          distance_to_area_centre_km: 31
+          raised_at: 2026-12-23T08:53:37
+          severity_changed_at: 2026-12-19T18:42:00
+          message: High river levels this morning may lead to flooding. Flooding is possible from the morning of 23 December 2026. Flooding of low lying land and roads is possible, especially in the Free Prae Road area of Chertsey. No further rainfall is forecast. River levels are falling and we expect this to continue. We are closely monitoring the situation. We are monitoring rainfall and river levels. Avoid low lying roads near rivers, which may be flooded. Go to River levels online for updates on current river levels. This message will be updated by 6:00PM on 23 December 2026 or as the situation changes.
+      active_in_england: 1
+      search_radius_km: 60
+      list_read_at: "2026-12-23T12:46:19.669Z"
+    datasets_checked:
+      - dataset: conservation-area
+        type: Conservation area
+        test: covers_location
+        status: checked
+        matches: 1
+        compiled: from_councils
+        council_coverage: records_published
+        records_in_council_area: 87
+        if_none_found: Some records touch this council's area (a neighbouring council's can be among them), but that does not show the set is complete. No match is not proof that none applies.
+      - dataset: green-belt
+        type: Green belt
+        test: covers_location
+        status: checked
+        matches: 0
+        compiled: nationally
+        council_coverage: null
+        records_in_council_area: null
+        if_none_found: Compiled nationally for England. No match means no published record here; the record can lag behind new or changed designations.
+    coverage_notice: No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it.
+    unavailable_parts: []
+    attribution:
+      - © Historic England 2026. Contains Ordnance Survey data © Crown copyright and database right 2026. The Historic England GIS Data contained in this material was obtained on 2026-12-23. The most publicly available up to date Historic England GIS Data can be obtained from HistoricEngland.org.uk.
+      - © Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right 2026.
+      - © Crown copyright and database right 2026
+      - Your use of OS OpenData is subject to the terms at http://os.uk/opendata/licence Contains Ordnance Survey data © Crown copyright and database right 2026
+      - "Source: Office for National Statistics licensed under the Open Government Licence v.3.0 Contains OS data © Crown copyright and database right 2026"
+      - this uses Environment Agency flood and river level data from the real-time data API (Beta)
+      - Planning data from planning.data.gov.uk (Ministry of Housing, Communities and Local Government). Contains public sector information licensed under the Open Government Licence v3.0.
+      - "Source: Office for National Statistics licensed under the Open Government Licence v.3.0"
+      - Contains OS data © Crown copyright and database right 2026
+      - Contains Royal Mail data © Royal Mail copyright and database right 2026
+  properties:
+    location:
+      type: object
+      description: "The point that was checked."
+      properties:
+        postcode: { type: ["string", "null"] }
+        latitude: { type: number }
+        longitude: { type: number }
+        precision:
+          type: string
+          enum: [postcode_centre, coordinates_as_sent]
+        country: { type: string }
+        local_planning_authority:
+          type: ["string", "null"]
+          description: "The planning authority whose boundary covers the point, to confirm the result with."
+        local_planning_authority_code: { type: ["string", "null"] }
+    summary:
+      type: string
+      description: "The result in plain English, including what is not known."
+    constraints_found:
+      type: integer
+      description: "Number of area constraints recorded at the point. 0 means no record, not that no constraint applies: read coverage_notice."
+    constraints:
+      type: array
+      description: "Every published area that covers the point."
+      items:
+        type: object
+        properties:
+          dataset: { type: string, description: "Dataset name on planning.data.gov.uk." }
+          type: { type: string }
+          name: { type: ["string", "null"] }
+          reference: { type: ["string", "null"] }
+          entity: { type: ["integer", "null"], description: "Record number on planning.data.gov.uk." }
+          entry_date: { type: ["string", "null"], description: "The dataset's entry date for the record. For nationally compiled datasets it can be the date the record was last refreshed." }
+          start_date: { type: ["string", "null"] }
+          designation_date: { type: ["string", "null"] }
+          flood_zone: { type: ["string", "null"], description: "2 or 3 for a flood risk zone, otherwise null." }
+          flood_zone_basis: { type: ["string", "null"] }
+          description: { type: ["string", "null"] }
+          council_page_url: { type: ["string", "null"] }
+    constraints_truncated:
+      type: boolean
+      description: "True when more areas cover the point than were read."
+    nearby:
+      type: object
+      description: "Listed buildings and individually protected trees, which are published as points, within radius_m. Up to 25 of each, nearest first."
+      properties:
+        radius_m: { type: integer }
+        listed_buildings:
+          type: object
+          properties:
+            status: { type: string, enum: [checked, unavailable] }
+            count: { type: ["integer", "null"], description: "Null when the source could not be read." }
+            count_is_minimum: { type: boolean }
+            items: { type: ["array", "null"] }
+        protected_trees:
+          type: object
+          properties:
+            status: { type: string, enum: [checked, unavailable] }
+            count: { type: ["integer", "null"] }
+            count_is_minimum: { type: boolean }
+            items: { type: ["array", "null"] }
+    flood_warnings:
+      type: object
+      description: "Environment Agency flood warnings and alerts in force now."
+      properties:
+        status:
+          type: string
+          enum: [in_force, none_covering_location, incomplete, unavailable]
+          description: "in_force: one covers the point. none_covering_location: every active one was checked and none does. incomplete or unavailable: not a finding of none."
+        explanation: { type: string }
+        covering_location: { type: ["array", "null"] }
+        nearby: { type: ["array", "null"], description: "Active warnings centred within search_radius_km that do not, or may not, cover the point." }
+        active_in_england: { type: ["integer", "null"] }
+        search_radius_km: { type: integer }
+        list_read_at: { type: ["string", "null"] }
+    datasets_checked:
+      type: array
+      description: "Each of the 22 datasets asked, with what a zero means there."
+      items:
+        type: object
+        properties:
+          dataset: { type: string }
+          type: { type: string }
+          test: { type: string, enum: [covers_location, within_radius] }
+          status: { type: string, enum: [checked, unavailable] }
+          matches: { type: ["integer", "null"] }
+          compiled: { type: string, enum: [nationally, from_councils] }
+          council_coverage:
+            type: ["string", "null"]
+            enum: [records_published, nothing_published, unknown, null]
+            description: "For datasets councils publish: whether any record exists in this council's area."
+          records_in_council_area: { type: ["integer", "null"] }
+          if_none_found: { type: string }
+    coverage_notice:
+      type: string
+      description: "Why no record found is not proof that no constraint applies."
+    unavailable_parts:
+      type: array
+      items:
+        type: string
+        enum: [nearby_listed_buildings, nearby_protected_trees, flood_warnings, council_coverage]
+      description: "Parts of this answer a source did not deliver. Empty when all were read."
+    attribution:
+      type: array
+      items: { type: string }
+      description: "Credit lines the sources' licences require. Keep them with the data when you republish it."
+data_source: "planning.data.gov.uk (Ministry of Housing, Communities and Local Government), Environment Agency real-time flood-monitoring API, ONS Postcode Directory"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+# A place and what is designated there; no names of people are requested or returned.
+processes_personal_data: false
+personal_data_categories: []
+geography: uk
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      postcode: "SW1A 2AA"
+    expected_fields:
+      - field: location.local_planning_authority
+        operator: equals
+        reliability: guaranteed
+        value: Westminster
+      - field: constraints_found
+        operator: gt
+        reliability: guaranteed
+        value: 0
+      - field: summary
+        operator: contains
+        reliability: guaranteed
+        value: conservation area
+      - field: datasets_checked
+        operator: not_null
+        reliability: guaranteed
+      - field: flood_warnings
+        operator: not_null
+        reliability: guaranteed
+      - field: coverage_notice
+        operator: not_null
+        reliability: guaranteed
+      - field: attribution
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    postcode: "SW1A 2AA"
+output_field_reliability:
+  location: guaranteed
+  summary: guaranteed
+  constraints_found: guaranteed
+  constraints: guaranteed
+  constraints_truncated: guaranteed
+  nearby: guaranteed
+  flood_warnings: guaranteed
+  datasets_checked: guaranteed
+  coverage_notice: guaranteed
+  unavailable_parts: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: No record found does not mean no constraint applies
+    text: >-
+      The national planning dataset is incomplete because councils publish to it at different speeds.
+      Conservation areas, article 4 directions and tree preservation orders come from councils, and
+      some have published none or only part of theirs. datasets_checked says for each one whether
+      anything is published in the council's area. Confirm with the local planning authority.
+    category: coverage
+    severity: warning
+  - title: England only
+    text: >-
+      Places in Scotland, Wales, Northern Ireland, the Channel Islands and the Isle of Man are refused
+      and not charged. The planning dataset and the Environment Agency's warnings cover England.
+    category: coverage
+    severity: info
+  - title: A postcode is checked at its centre
+    text: >-
+      A postcode covers several addresses, and in the countryside a wide area. The check is made at
+      the postcode's centre point, so a boundary that crosses the postcode can be missed or can apply
+      to a neighbour only.
+    category: accuracy
+    severity: warning
+    workaround: Send the property's latitude and longitude.
+  - title: Listed buildings and trees are found by distance
+    text: >-
+      Listed buildings and individual protected trees are published as points, so they are listed
+      within radius_m of the location and not matched to a property. A listed building nearby does not
+      mean the property is listed, and a large building's point can lie outside the radius.
+    category: accuracy
+    severity: info
+    workaround: Raise radius_m (up to 250 metres) and read the names and distances.
+  - title: Flood zones are a dated copy
+    text: >-
+      Flood zones 2 and 3 are read from the national planning dataset, whose records carry entry dates
+      in 2023 and may not match the Environment Agency's current flood map for planning. Surface water
+      and groundwater flooding are not covered.
+    category: freshness
+    severity: warning
+    workaround: Use the Environment Agency's flood map for planning before a planning application.
+  - title: Not for safety decisions
+    text: >-
+      Flood warnings come from a beta service without a guarantee, refreshed about every 15 minutes and
+      kept here for up to 5. Warnings whose area is centred more than 60 km away are not examined.
+      Do not rely on this for safety; follow the official flood warning service.
+    category: accuracy
+    severity: warning
+  - title: Not every kind of constraint is covered
+    text: >-
+      The check covers the 22 datasets named in datasets_checked. Planning history, planning conditions,
+      locally listed buildings, rights of way, contaminated land, covenants and local plan policies are
+      among the things it does not cover. It is not a local authority search or legal advice.
+    category: coverage
+    severity: warning
+  - title: A part can be missing from an answer
+    text: >-
+      If listed buildings, trees, flood warnings or council coverage cannot be read, the answer is
+      still given and charged, with that part marked unavailable and named in unavailable_parts. If the
+      planning constraints themselves cannot be read, the call fails and is not charged.
+    category: availability
+    severity: info
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api

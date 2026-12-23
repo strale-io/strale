@@ -47,10 +47,10 @@ const MAX_NEARBY_ITEMS = 25;
 const AREA_LIMIT = 200;
 const NEARBY_LIMIT = 500;
 
-// Worst case for an answer: 6 + 7 + 6 seconds, inside POST /v1/do's 30.
+// Worst case for an answer: 6 + 7 + 9 seconds, inside POST /v1/do's 30.
 const POSTCODE_TIMEOUT_MS = 6_000;
 const PLANNING_TIMEOUT_MS = 7_000;
-const COVERAGE_TIMEOUT_MS = 6_000;
+const COVERAGE_TIMEOUT_MS = 9_000;
 const FLOOD_LIST_TIMEOUT_MS = 7_000;
 const FLOOD_BUDGET_MS = 10_000;
 

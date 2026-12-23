@@ -5,16 +5,23 @@
  *
  * The fast path, measured 2026-12-23: the whole current list answers in about
  * 0.5 seconds, while the same list filtered by latitude and longitude takes
- * 3.5 seconds or more. So the list is read whole and matched here, against the
- * index of flood-area centres (kept 24 hours) and then the outline of each
- * nearby area (kept 24 hours). The list itself is kept five minutes; the
- * Agency refreshes it every 15.
+ * 3.5 seconds or more. So the list is read whole and matched here: first by
+ * the centre of each warning's area, then by the outline of each nearby area
+ * (kept 24 hours). The list itself is kept five minutes; the Agency refreshes
+ * it every 15.
+ *
+ * The centres are held in ea-flood-area-centres.data.json, a copy of the
+ * Agency's index: read live, that index is 2.7 MB and answered 503 on six of six
+ * tries within minutes of answering normally. A centre only decides which
+ * outlines are worth reading, so an old one does no harm, and an area added
+ * since the copy is looked up on its own.
  *
  * Honesty rule: "none" is said only when the list was read, every area in it
  * was placed, and every nearby outline was read. Anything less is
  * "incomplete" or "unavailable", never "none".
  */
 
+import centres from "./ea-flood-area-centres.data.json" with { type: "json" };
 import { ResultCache } from "./result-cache.js";
 import { haversineMetres } from "./geo-point.js";
 import { readJsonWithLimit } from "../../lib/resource-limits.js";
@@ -36,7 +43,7 @@ export const EA_FLOOD_ATTRIBUTION =
 export const FLOOD_SEARCH_KM = 60;
 /** Outlines run to about 0.4 MB, so at most this many, nearest first; the rest count as undetermined. */
 export const MAX_OUTLINES = 40;
-const OUTLINE_CONCURRENCY = 8;
+const CONCURRENCY = 8;
 const MAX_NEARBY_LISTED = 15;
 const MAX_REPLY_BYTES = 12 * 1024 * 1024;
 const MESSAGE_CHARS = 600;
@@ -47,6 +54,12 @@ const SEVERITIES: Readonly<Record<number, string>> = {
   2: "flood warning",
   3: "flood alert",
 };
+
+/** The day the Agency's flood-area index was copied: 4,225 areas (config/reference-data.yaml). */
+export const EA_FLOOD_AREA_CENTRES_AS_OF = "2026-12-23";
+
+type Centre = readonly [lat: number, lon: number];
+const CENTRES = new Map(Object.entries(centres as unknown as Record<string, Centre>));
 
 interface ActiveFlood {
   areaId: string;
@@ -69,13 +82,13 @@ export interface FloodList {
 type Ring = Float64Array;
 
 const listCache = new ResultCache<FloodList>({ ttlMs: 5 * 60 * 1000, maxEntries: 1 });
-const indexCache = new ResultCache<Map<string, readonly [number, number]>>({ ttlMs: DAY_MS, maxEntries: 1 });
+const newCentreCache = new ResultCache<Centre>({ ttlMs: DAY_MS, maxEntries: 500 });
 const outlineCache = new ResultCache<Ring[]>({ ttlMs: DAY_MS, maxEntries: 80 });
 
 /** Test seam. */
 export function clearFloodCaches(): void {
   listCache.clear();
-  indexCache.clear();
+  newCentreCache.clear();
   outlineCache.clear();
 }
 
@@ -132,19 +145,17 @@ export async function currentFloods(timeoutMs: number): Promise<FloodList> {
   return list;
 }
 
-async function areaCentres(timeoutMs: number): Promise<Map<string, readonly [number, number]>> {
-  const hit = indexCache.get("areas");
-  if (hit) return hit.value;
-  const centres = new Map<string, readonly [number, number]>();
-  for (const i of itemsOf(await getJson("floodAreas?_limit=10000", timeoutMs))) {
-    const id = text(i.notation);
-    if (id && typeof i.lat === "number" && typeof i.long === "number") centres.set(id, [i.lat, i.long]);
+/** The centre of a flood area: from the copy, or from the Agency for an area added since. */
+async function centreOf(areaId: string, timeoutMs: number): Promise<Centre> {
+  const known = CENTRES.get(areaId) ?? newCentreCache.get(areaId)?.value;
+  if (known) return known;
+  const { items } = await getJson<{ items?: { lat?: unknown; long?: unknown } }>(`floodAreas/${encodeURIComponent(areaId)}`, timeoutMs);
+  if (typeof items?.lat !== "number" || typeof items.long !== "number") {
+    throw new UpstreamUnavailableError(LABEL, "a flood area came back without its location.", { code: "unparseable", retryable: false });
   }
-  if (centres.size === 0) {
-    throw new UpstreamUnavailableError(LABEL, "the flood-area index came back empty.", { code: "empty" });
-  }
-  indexCache.set("areas", centres);
-  return centres;
+  const centre: Centre = [items.lat, items.long];
+  newCentreCache.set(areaId, centre);
+  return centre;
 }
 
 /** The rings of a GeoJSON Polygon or MultiPolygon collection. */
@@ -207,16 +218,34 @@ export interface FloodSection {
   list_read_at: string | null;
 }
 
-function unavailable(explanation: string, list?: FloodList): FloodSection {
+function unavailable(explanation: string): FloodSection {
   return {
     status: "unavailable",
     explanation,
     covering_location: null,
     nearby: null,
-    active_in_england: list?.floods.length ?? null,
+    active_in_england: null,
     search_radius_km: FLOOD_SEARCH_KM,
-    list_read_at: list?.readAt ?? null,
+    list_read_at: null,
   };
+}
+
+/** Answers for each item, a few at a time; null where the Agency failed or time ran out. */
+async function readEach<T, R>(items: readonly T[], deadline: number, read: (item: T) => Promise<R>): Promise<(R | null)[]> {
+  const results: (R | null)[] = items.map(() => null);
+  let next = 0;
+  const worker = async () => {
+    for (let i = next++; i < items.length && Date.now() < deadline; i = next++) {
+      try {
+        results[i] = await read(items[i]!);
+      } catch (err) {
+        // Left null: the caller reports this area as not determined.
+        if (!(err instanceof UpstreamUnavailableError)) throw err;
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  return results;
 }
 
 /** The flood section for one point. Never throws for an Agency failure; it says so instead. */
@@ -236,41 +265,19 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
     return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], ...base };
   }
 
-  let centres: Map<string, readonly [number, number]>;
-  try {
-    centres = await areaCentres(left(6_000));
-  } catch (err) {
-    if (!(err instanceof UpstreamUnavailableError)) throw err;
-    return unavailable("Warnings are in force in England, but the Environment Agency's index of flood areas could not be read, so this answer does not say whether one covers this location. Check again shortly.", list);
-  }
+  const placed = await readEach(list.floods, deadline, (f) => centreOf(f.areaId, left(4_000)));
+  const unplaced = placed.filter((c) => c === null).length;
+  const near = list.floods
+    .flatMap((flood, i) => {
+      const c = placed[i];
+      return c ? [{ flood, km: haversineMetres(lat, lon, c[0], c[1]) / 1000 }] : [];
+    })
+    .filter((n) => n.km <= FLOOD_SEARCH_KM)
+    .sort((a, b) => a.km - b.km);
 
-  let unplaced = 0;
-  const near: { flood: ActiveFlood; km: number }[] = [];
-  for (const flood of list.floods) {
-    const c = centres.get(flood.areaId);
-    if (!c) {
-      unplaced++;
-      continue;
-    }
-    const km = haversineMetres(lat, lon, c[0], c[1]) / 1000;
-    if (km <= FLOOD_SEARCH_KM) near.push({ flood, km });
-  }
-  near.sort((a, b) => a.km - b.km);
-
-  const covers: (boolean | null)[] = near.map(() => null);
-  const queue = near.slice(0, MAX_OUTLINES).map((_, i) => i);
-  const worker = async () => {
-    for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
-      if (Date.now() >= deadline) return;
-      try {
-        covers[i] = pointInRings(lat, lon, await outline(near[i]!.flood.areaId, left(5_000)));
-      } catch (err) {
-        if (!(err instanceof UpstreamUnavailableError)) throw err;
-        // Left null: this area is reported as not determined.
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: OUTLINE_CONCURRENCY }, worker));
+  const covers = await readEach(near.slice(0, MAX_OUTLINES), deadline, async ({ flood }) =>
+    pointInRings(lat, lon, await outline(flood.areaId, left(5_000))),
+  );
 
   const items = near.map(({ flood, km }, i): FloodWarningItem => ({
     severity: flood.level === null ? null : (SEVERITIES[flood.level] ?? null),
@@ -280,7 +287,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
     county: flood.county,
     river_or_sea: flood.water,
     is_tidal: flood.tidal,
-    covers_location: covers[i]!,
+    covers_location: covers[i] ?? null,
     distance_to_area_centre_km: Math.round(km * 10) / 10,
     raised_at: flood.raised,
     severity_changed_at: flood.changed,
@@ -291,7 +298,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
 
   const status = covering.length > 0 ? "in_force" : undetermined > 0 ? "incomplete" : "none_covering_location";
   const gap = undetermined > 0
-    ? ` For ${undetermined} other active warning(s) or alert(s) nearby the boundary could not be read, so it is not known whether they cover it.`
+    ? ` For ${undetermined} other active warning(s) or alert(s) the area's position or boundary could not be read, so it is not known whether they cover it.`
     : "";
   const explanation =
     status === "in_force"

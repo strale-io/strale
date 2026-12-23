@@ -1570,6 +1570,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0178_relistCobalt",
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
+      "runMigration0187_listUkPlanningConstraintsCheck",
     ]);
   });
 });

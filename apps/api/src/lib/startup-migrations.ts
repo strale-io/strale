@@ -167,6 +167,7 @@ import { runMigration0177_websiteLaunchCheckAndKeywordBatch } from "../startup-m
 import { runMigration0178_relistCobalt } from "../startup-migrations/blocks/0178-relist-cobalt.js";
 import { runMigration0179_gazetteKnownAnswerWindow } from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
 import { runMigration0180_undoStaleDateRewrites } from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
+import { runMigration0187_listUkPlanningConstraintsCheck } from "../startup-migrations/blocks/0187-list-uk-planning-constraints-check.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -294,6 +295,7 @@ export * from "../startup-migrations/blocks/0176-x402-enable-web-dev-tools.js";
 export * from "../startup-migrations/blocks/0177-website-launch-check-and-keyword-batch.js";
 export * from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
 export * from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
+export * from "../startup-migrations/blocks/0187-list-uk-planning-constraints-check.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -423,6 +425,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0178_relistCobalt,
   runMigration0179_gazetteKnownAnswerWindow,
   runMigration0180_undoStaleDateRewrites,
+  runMigration0187_listUkPlanningConstraintsCheck,
 ];
 
 /**

@@ -1,0 +1,14 @@
+# Tools whose text is not yet in a published package.
+#
+# The API, the MCP server, the OpenAPI document, llms-full.txt and the website
+# read the live catalogue, so they need nothing here. A package on npm or PyPI
+# holds a copy, and only a release updates it. Each new tool is listed here with
+# the packages that need a release; Petter releases them in a batch
+# (docs/release/npm-publishing.md). Remove a tool once every package it names is
+# published. `npm run new-tools:check` refuses a new tool that is missing.
+#
+#   - slug: example-tool
+#     needs: [strale-capabilities]
+tools:
+  - slug: uk-planning-constraints-check
+    needs: [strale-capabilities]

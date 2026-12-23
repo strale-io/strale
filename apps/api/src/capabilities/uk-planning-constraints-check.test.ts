@@ -25,7 +25,7 @@ const EMPTY = { entities: [], count: 0 };
 const planningReplies = saved.planning as Record<string, unknown>;
 const ons = saved.ons as Record<string, unknown>;
 
-type Kind = "ons" | "area" | "near" | "council" | "floods" | "areas" | "outline";
+type Kind = "ons" | "area" | "near" | "council" | "floods" | "area-record" | "outline";
 /** What to answer instead of the saved reply: an HTTP status, a timeout, or a body. */
 type Override = number | "timeout" | { body: unknown };
 
@@ -44,7 +44,7 @@ function route(url: URL): { kind: Kind; body: unknown } {
   }
   if (url.pathname.endsWith("/floods")) return { kind: "floods", body: saved.floods };
   if (url.pathname.endsWith("/polygon")) return { kind: "outline", body: saved.outline };
-  if (url.pathname.endsWith("/floodAreas")) return { kind: "areas", body: saved.areas };
+  if (/\/floodAreas\/[^/]+$/.test(url.pathname)) return { kind: "area-record", body: { items: { lat: 51.40296, long: -0.5328 } } };
   throw new Error(`unexpected request: ${url}`);
 }
 
@@ -141,11 +141,6 @@ describe(SLUG, () => {
     expect(output.unavailable_parts).toEqual(["flood_warnings"]);
     expect(output.summary).toContain("does not say whether one is in force");
     expect(output.constraints_found).toBe(4);
-
-    clearFloodCaches();
-    overrides = { areas: 502 };
-    const second = await run({ postcode: "SW1A 2AA" });
-    expect(second.output.flood_warnings).toMatchObject({ status: "unavailable", covering_location: null, active_in_england: 1 });
   });
 
   it("[upstream-failure] reports listed buildings, trees and council coverage as unread, not as zero", async () => {
@@ -240,6 +235,8 @@ describe("flood warnings at a point", () => {
   // Inside the saved outline of 061WAF29Chertsey, the one alert in force that morning.
   const CHERTSEY = [51.4013, -0.5442] as const;
 
+  const NEW_AREA = { body: { items: [{ ...saved.floods.items.find((i) => i.severityLevel === 3)!, floodAreaID: "NEWAREA" }] } };
+
   it("[success] reports the alert whose boundary covers the point", async () => {
     const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
     expect(section.status).toBe("in_force");
@@ -260,8 +257,14 @@ describe("flood warnings at a point", () => {
     expect(unread.nearby![0]).toMatchObject({ area_id: "061WAF29Chertsey", covers_location: null });
 
     clearFloodCaches();
-    overrides = { areas: { body: { items: [{ notation: "OTHER", lat: 51, long: 0 }] } } };
-    expect((await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).status).toBe("incomplete");
+    overrides = { floods: NEW_AREA, "area-record": 503 };
+    expect(await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).toMatchObject({ status: "incomplete", covering_location: [], active_in_england: 1 });
+  });
+
+  it("places an area newer than the held index by asking for that area alone", async () => {
+    overrides = { floods: NEW_AREA };
+    expect((await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).status).toBe("in_force");
+    expect(calls.map((c) => c.kind)).toEqual(["floods", "area-record", "outline"]);
   });
 
   it("treats a hole in an outline as outside", () => {
