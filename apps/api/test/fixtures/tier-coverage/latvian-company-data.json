@@ -13,6 +13,7 @@
   "insolvency_register_unavailable": false,
   "liquidation_register_unavailable": false,
   "suspension_register_unavailable": false,
+  "insolvency_unconfirmed_reason": null,
   "address": "Mārupes nov., Mārupes pag., Lidosta \"Rīga\", Tehnikas iela 3",
   "postal_index": "1053",
   "registration_date": "1995-02-08",

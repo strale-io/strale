@@ -37,6 +37,7 @@ output_schema:
     siren: "542051180"
     siret: "54205118000066"
     status: active
+    status_note: Open in the French business register. This does not show insolvency proceedings; use french-insolvency-check for those.
     address: LA DEFENSE 6 2 PLACE JEAN MILLIER 92400 COURBEVOIE
     # Placeholder names. The live capability returns real directors; this
     # example must not, since manifests are hand-authored and never pass
@@ -60,6 +61,11 @@ output_schema:
       type: string
     status:
       type: string
+    status_note:
+      type:
+        - string
+        - "null"
+      description: For an active company, a reminder that the status does not show insolvency proceedings; null otherwise
     address:
       type: string
     directors:
@@ -134,6 +140,7 @@ output_field_reliability:
   siren: guaranteed
   siret: guaranteed
   status: guaranteed
+  status_note: common
   address: guaranteed
   directors: guaranteed
   company_name: guaranteed

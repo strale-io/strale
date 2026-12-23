@@ -51,6 +51,8 @@ function shapeCompany(c: any): Record<string, unknown> {
     `${d.prenoms || ""} ${d.nom || ""}`.trim() + (d.qualite ? ` (${d.qualite})` : ""),
   );
 
+  const status = c.etat_administratif === "A" ? "active" : c.etat_administratif === "C" ? "closed" : c.etat_administratif || "unknown";
+
   return {
     company_name: c.nom_complet || c.nom_raison_sociale || null,
     siren: c.siren || null,
@@ -62,7 +64,11 @@ function shapeCompany(c: any): Record<string, unknown> {
     activity_code: c.activite_principale || siege.activite_principale || null,
     creation_date: c.date_creation || null,
     employee_range: c.tranche_effectif_salarie || null,
-    status: c.etat_administratif === "A" ? "active" : c.etat_administratif === "C" ? "closed" : c.etat_administratif || "unknown",
+    status,
+    // The source holds the administrative state only; a company in court-ordered liquidation is still "A".
+    status_note: status === "active"
+      ? "Open in the French business register. This does not show insolvency proceedings; use french-insolvency-check for those."
+      : null,
     vat_number: c.siren ? deriveVatFR(c.siren) : null,
     directors,
     directors_truncated: allDirectors.length > DIRECTORS_CAP,

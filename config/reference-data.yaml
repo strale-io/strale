@@ -585,7 +585,7 @@ datasets:
     recheck_against: The distinct proceeding, liquidation and suspension types in the same datasets
     trigger: When a dataset changes its columns or types; annually
     as_of: 2026-12-23
-    evidence: "All rows read 2026-12-23 (18,101 proceedings, 9,623 liquidations, 10,659 suspensions, under https://data.gov.lv/dati/lv/dataset/): three, six and three types; pinned in sk-lv-fr-company-status.test.ts"
+    evidence: "All rows read 2026-12-23 (18,101 proceedings, 9,623 liquidations, 10,659 suspensions, under https://data.gov.lv/dati/lv/dataset/): three, six and three types; pinned in sk-lv-fr-company-status.test.ts. Officers of all 222,817 registered companies read the same day: 141 point to an insolvency or winding-up that no dataset lists"
     review_days: 365
     as_of_symbol: LATVIAN_LEGAL_SITUATIONS_AS_OF
   - id: iban-validate-bank-code-positions

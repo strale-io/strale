@@ -5,7 +5,7 @@
  *
  * Before: slovak-company-data ignored `legalStatuses` and read "active" from
  * open dates; latvian-company-data read "Reģistrēts" and never looked at the
- * insolvency, liquidation and suspension datasets; the narrative counted French gazette notices and an
+ * insolvency, liquidation and suspension datasets or at an administrator among the officers; the narrative counted French gazette notices and an
  * "unknown" legal status as passed checks.
  *
  * Codes, labels, proceeding forms and notice names are the ones the three
@@ -179,9 +179,12 @@ describe("latvian-company-data", () => {
     ({ legal_entity_registration_number: company, suspension_code: code, date_from: `${since}T00:00:00` });
   type Answer = unknown[] | ((init?: RequestInit) => Response | Promise<Response>);
   const size = (total: unknown) => () => json({ success: true, result: { records: [], total } });
-  type Sizes = Partial<Record<Register, () => Response>>;
+  type Sizes = Partial<Record<Register | "officers", () => Response>>;
+  const officer = (position: string, body = "", company = 40000000001) =>
+    ({ at_legal_entity_registration_number: company, position, governing_body: body, name: "Piemērs Jānis", entity_type: "NATURAL_PERSON" });
+  const BOARD = [officer("BOARD_MEMBER", "EXECUTIVE_BOARD")];
   /** What each register answers for the company; a register left out lists nothing. */
-  async function registers(answers: Partial<Record<Register, Answer>>, company: Record<string, unknown> = {}, sizes: Sizes = {}) {
+  async function registers(answers: Partial<Record<Register, Answer>>, company: Record<string, unknown> = {}, sizes: Sizes = {}, officers: Answer = BOARD) {
     const fetchMock = vi.fn(async (raw: string, init?: RequestInit) => {
       const url = decodeURIComponent(String(raw));
       const register = REGISTERS.find((r) => url.includes(DATASETS[r].id));
@@ -191,7 +194,10 @@ describe("latvian-company-data", () => {
         const answer = answers[register] ?? [];
         return Array.isArray(answer) ? json({ success: true, result: { records: answer, total: answer.length } }) : answer(init);
       }
-      if (url.includes("e665114a")) return json({ success: true, result: { records: [], total: 0 } });
+      if (url.includes("e665114a")) {
+        if (!url.includes("filters=")) return (sizes.officers ?? size(283_770))();
+        return Array.isArray(officers) ? json({ success: true, result: { records: officers, total: officers.length } }) : officers(init);
+      }
       return json({ success: true, result: { records: [{ regcode: 40000000001, name: "SIA Piemērs", type: "SIA", registered: "2010-01-01T00:00:00", ...company }] } });
     });
     vi.stubGlobal("fetch", fetchMock);
@@ -305,6 +311,93 @@ describe("latvian-company-data", () => {
     expect(provenance.source_note).toContain("dataset/liquidations (no usable answer on this call), ");
     expect(provenance.source_note).toContain("dataset/suspensions-prohibitions.");
     expect((await lookup(() => json({}, 503))).provenance.insolvency_source_url).toBeNull();
+  });
+
+  // The officers can say more than the three datasets, as for 172 registered companies on 2026-12-23.
+  const statusCheck = async (output: Record<string, unknown>) => {
+    const { runCompanyStatusCheck } = await import("../lib/company-status/compose.js");
+    const { output: status } = await runCompanyStatusCheck({ country: "LV", identifier: "40000000001" }, {
+      getExecutor: () => async () => ({ output, provenance: { source: "data.gov.lv", fetched_at: "2026-12-23T00:00:00Z" } }),
+      isCircuitOpen: async () => false, now: () => new Date("2026-12-23T00:00:00Z"),
+    } as never);
+    return status as Record<string, any>;
+  };
+  const unreachable = /officers register was not reached/;
+
+  it.each<[string, string, Answer, RegExp]>([
+    ["an administrator", "SIA", [officer("ADMINISTRATOR")], /names an administrator .* lists no open insolvency proceeding/],
+    ["an administrator of a joint-stock company", "AS", [officer("ADMINISTRATOR")], /names an administrator/],
+    ["an administrator without a name", "SIA", [{ ...officer("ADMINISTRATOR"), name: null }], /names an administrator/],
+    ["an administrator next to a board", "SIA", [...BOARD, officer("ADMINISTRATOR")], /names an administrator/],
+    ["a liquidator", "SIA", [officer("LIQUIDATOR")], /names a liquidator .* lists no current liquidation/],
+    ["a liquidator's representative", "SIA", [officer("REPRESENTATIVE_OF_THE_LIQUIDATOR")], /names a liquidator/],
+    ["a liquidation committee", "BDR", [officer("MEMBER", "LIQUIDATION_COMMITTEE")], /names a liquidator/],
+    ["a joint-stock company with an officer but no board", "AS", [officer("")], /lists no management board/],
+    ["a joint-stock company without officers", "AS", [], /lists no management board/],
+    ["a European company without officers", "SE", [], /lists no management board/],
+    ["officers: HTTP 503", "SIA", () => json({}, 503), unreachable],
+    ["officers: success=false", "SIA", () => json({ success: false }), unreachable],
+    ["officers: no list", "SIA", () => json({ success: true, result: { total: 0 } }), unreachable],
+    ["officers: a total without rows", "SIA", () => json({ success: true, result: { records: [], total: 1 } }), unreachable],
+    ["officers: no rows and no total", "SIA", () => json({ success: true, result: { records: [] } }), unreachable],
+    ["officers: another company's", "SIA", [officer("BOARD_MEMBER", "EXECUTIVE_BOARD", 40000000002)], unreachable],
+    ["officers: a time-out", "SIA", () => { throw new DOMException("timed out", "TimeoutError"); }, unreachable],
+  ])("%s (%s) and nothing in the three datasets: never registered, never clean", async (_label, type, officers, reason) => {
+    const { output } = await registers({}, { type }, {}, officers);
+    expect(output).toMatchObject({
+      status: "unknown", registration_status: "Reģistrēts", status_reason: expect.stringMatching(reason),
+      insolvency_unconfirmed_reason: expect.stringMatching(reason), register_entries: [], officers_unavailable: reason === unreachable,
+    });
+    const check = await statusCheck(output);
+    expect(check).toMatchObject({ status: "unknown", insolvency: { checked: false, reason: expect.stringMatching(reason) } });
+    expect(check.insolvency).not.toHaveProperty("notices_found");
+    for (const context of CONTEXTS) {
+      const result = await narrative({ "latvian-company-data": output }, context);
+      expect(result.passed_checks).toEqual([]);
+      expect(result.flags[0].finding).toMatch(/^Legal status not checked/);
+      expect(result.risk_level).toBe("medium");
+      expect(result.summary).not.toMatch(/passed|No risk indicators/);
+    }
+  });
+
+  it.each([["is empty", size(0)], ["does not answer", () => json({}, 503)]])("no officers while the officers dataset %s: not reached, not clean", async (_label, officersSize) => {
+    const { output } = await registers({}, {}, { officers: officersSize }, []);
+    expect(output).toMatchObject({ status: "unknown", status_reason: expect.stringMatching(unreachable), legal_representatives: null, officers_unavailable: true });
+  });
+
+  it.each<[string, string, Answer]>([
+    ["a board", "SIA", BOARD],
+    ["a board", "AS", BOARD],
+    ["no officers, like 1,942 registered companies of this form", "SIA", []],
+    ["the owner", "IK", [officer("OWNER")]],
+    ["the trustee of an estate", "ZEM", [officer("ESTATE_TRUSTEE")]],
+  ])("%s (%s): registered, and insolvency counts as checked", async (_label, type, officers) => {
+    const { output } = await registers({}, { type }, {}, officers);
+    expect(output).toMatchObject({ status: "Reģistrēts", status_reason: null, insolvency_unconfirmed_reason: null });
+    expect(await statusCheck(output)).toMatchObject({ status: "active", insolvency: { checked: true, notices_found: 0 } });
+  });
+
+  it.each<[string, Partial<Record<Register, Answer>>, Answer, string, boolean]>([
+    ["an administrator in an open insolvency", { insolvency: [row({})] }, [officer("ADMINISTRATOR")], "bankrupt", true],
+    ["an open insolvency, officers not reached", { insolvency: [row({})] }, () => json({}, 503), "bankrupt", true],
+    ["a liquidator in a listed liquidation", { liquidation: [liquidation("LIQUIDATION")] }, [officer("LIQUIDATOR")], "liquidation", true],
+    ["an administrator in a listed liquidation", { liquidation: [liquidation("LIQUIDATION")] }, [officer("ADMINISTRATOR")], "liquidation", false],
+    ["an administrator, only a suspension listed", { suspension: [suspension("ACTIVITY_SUSPENDED")] }, [officer("ADMINISTRATOR")], "suspended", false],
+    ["a liquidation, officers not reached", { liquidation: [liquidation("LIQUIDATION")] }, () => json({}, 503), "liquidation", false],
+  ])("%s: the entry decides the status", async (_label, answers, officers, status, checked) => {
+    const { output } = await registers(answers, {}, {}, officers);
+    expect(output).toMatchObject({ status, status_reason: null });
+    expect((await statusCheck(output)).insolvency.checked).toBe(checked);
+  });
+
+  it("both reasons are given when a dataset and the officers were not reached", async () => {
+    const { output } = await registers({ liquidation: () => json({}, 503) }, {}, {}, () => json({}, 503));
+    expect(output.status_reason).toMatch(/liquidation register was not reached.*officers register was not reached/);
+  });
+
+  it("a removed company is not judged by its officers", async () => {
+    const { output } = await registers({}, { type: "AS", terminated: "2024-01-01T00:00:00" }, {}, []);
+    expect(output).toMatchObject({ status: "Likvidēts", status_reason: null, insolvency_unconfirmed_reason: null });
   });
 
   // Every type in the two datasets on 2026-12-23.
@@ -443,6 +536,15 @@ describe("latvian-company-data", () => {
 });
 
 // ─── France ──────────────────────────────────────────────────────────────────
+
+describe("french-company-data", () => {
+  it.each([["A", "active", /does not show insolvency proceedings; use french-insolvency-check/], ["C", "closed", null]])(
+    "state %s reads %s, and only an active status carries the note", async (state, status, note) => {
+      vi.stubGlobal("fetch", vi.fn(async () => json({ results: [{ siren: "123456789", nom_complet: "EXEMPLE SARL", etat_administratif: state }] })));
+      const { output } = await run("french-company-data", { siren: "123456789" });
+      expect(output).toMatchObject({ status, status_note: note && expect.stringMatching(note) });
+    });
+});
 
 describe("French insolvency notices in the narrative", () => {
   type Row = [date: string, famille: string, nature: string, type?: string, extra?: { typeavis_lib?: string; complementJugement?: string }];

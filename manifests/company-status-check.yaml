@@ -171,10 +171,10 @@ limitations:
       pending proceedings, where open konkurs or likvidation also sets status; deletion alone in Norway
       is not insolvency, Czech registry insolvency still maps to in_insolvency, and sole-trader notices
       can contain personal financial data. A Latvian liquidation or suspension shows in the status, not as a notice.
-      Other countries, Latvia when its insolvency register did not
-      answer, and Sweden when no proceeding is listed or the relevant record cannot be confirmed as
+      Other countries, Latvia when its insolvency or officers register did not answer or the officers point to an
+      insolvency it does not list, and Sweden when no proceeding is listed or the relevant record cannot be confirmed as
       loaded, return `checked` false; an empty GB, FR, LV or NO notice list means only that the
-      connected source lists none for this company.
+      connected source lists none for this company. A failed Latvian bank can be missing from its register's list.
     category: coverage
     severity: warning
     workaround: Check the national insolvency register directly for countries marked checked false.

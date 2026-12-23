@@ -157,9 +157,9 @@ function seNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] {
   return notices;
 }
 
-/** The open proceedings latvian-company-data read, or null when the insolvency register gave no usable answer. */
+/** The open proceedings latvian-company-data read, or null when the insolvency register gave no usable answer or the officers contradict its silence. */
 function lvNotices(registryOut: Record<string, unknown>, sourceUrl: string | null): InsolvencyNotice[] | null {
-  if (registryOut.insolvency_register_unavailable !== false || !Array.isArray(registryOut.register_entries)) return null;
+  if (registryOut.insolvency_register_unavailable !== false || registryOut.insolvency_unconfirmed_reason !== null || !Array.isArray(registryOut.register_entries)) return null;
   // Liquidations and suspensions are listed there too; they show in the status, not here.
   return registryOut.register_entries
     .map(asRecord)
@@ -317,7 +317,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
     const notices = lvNotices(registryOut, str(registryResult?.provenance.insolvency_source_url));
     insolvency = notices
       ? { checked: true, source: route.insolvency.name, notices_found: notices.length, notices }
-      : { checked: false, reason: str(registryOut.status_reason) ?? "The Latvian insolvency register gave no usable answer on this call." };
+      : { checked: false, reason: str(registryOut.insolvency_unconfirmed_reason) ?? str(registryOut.status_reason) ?? "The Latvian insolvency register gave no usable answer on this call." };
   } else if (route.insolvency.kind === "same_record") {
     // swedish-company-data keeps only the proceedings list and drops Bolagsverket's per-block
     // `fel` (failed to load) marker, so an empty list cannot be told from a block that failed.

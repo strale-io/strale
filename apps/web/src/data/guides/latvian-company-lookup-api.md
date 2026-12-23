@@ -45,7 +45,9 @@ For a company still on the register, the tool also reads three more daily datase
 
 `legal_situation` holds the register’s own code for the entry that decides, and `register_entries` lists every current entry. If one of the datasets gives no usable answer and the others show nothing, or an entry does not settle the question, `status` is `unknown` and `status_reason` says which. Ended liquidations and suspensions are not published. None of these values assesses solvency.
 
-`legal_representatives` contains available current officers and other persons entitled to represent the entity. An empty array means the lookup returned no named entries; `null` means that lookup failed. Read `tier_2_available_reason` alongside it. A failure can leave the company record available while officer information is unavailable.
+The datasets do not show every failed company, so the tool also reads the officers. `status` is `unknown` when the register names an administrator or liquidator that no dataset explains, when a joint-stock company has no management board, or when the officers were not reached. `insolvency_unconfirmed_reason` says which. The open data does not mark which companies are banks, and a failed bank without these signs can still read `Reģistrēts`. For a bank, also check the notices of the supervisor, Latvijas Banka.
+
+`legal_representatives` contains available current officers and other persons entitled to represent the entity. An empty array means the lookup returned no named entries; `null` means that lookup failed. Read `tier_2_available_reason` alongside it. A failure can leave the company record available while officer information is unavailable; `status` is then `unknown` unless one of the datasets lists the company.
 
 At most 50 officer records are requested. `total_legal_representatives` reports the source total when provided, so it can exceed the returned list length. Historical officers, birth dates, beneficial owners and financial statements are outside this response. Other missing source fields can be null.
 

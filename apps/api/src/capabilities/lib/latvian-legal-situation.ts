@@ -9,6 +9,10 @@ import { readJsonWithLimit } from "../../lib/resource-limits.js";
  * Why this exists: the company dataset only says whether a company has been
  * removed. A company in insolvency, liquidation or suspension stays registered,
  * so latvian-company-data answered "Reģistrēts" for it with no warning.
+ *
+ * The three datasets are not complete either: on 2026-12-23 they listed nothing
+ * for 136 registered companies whose officers include an administrator or a
+ * liquidator, a failed bank among them. `silenceNotConfirmed` covers those.
  */
 const DATASTORE_API = "https://data.gov.lv/dati/api/3/action/datastore_search";
 const ROW_LIMIT = 100;
@@ -128,10 +132,6 @@ function lookupUrl(register: LatvianRegister, regcode: string): string {
   return `${DATASTORE_API}?${query}`;
 }
 
-/** Asks only how many rows the whole dataset holds. */
-const sizeUrl = (register: LatvianRegister): string =>
-  `${DATASTORE_API}?${new URLSearchParams({ resource_id: SOURCES[register].resourceId, limit: "0" })}`;
-
 const text = (value: unknown): string | null => (typeof value === "string" && value.trim() ? value.trim() : null);
 
 interface Page {
@@ -149,6 +149,43 @@ async function readPage(url: string, deadline: AbortSignal): Promise<Page> {
   return { records, total };
 }
 
+/** Asks only how many rows the whole dataset holds. */
+export const datasetSize = async (resourceId: string, deadline: AbortSignal): Promise<number> =>
+  (await readPage(`${DATASTORE_API}?${new URLSearchParams({ resource_id: resourceId, limit: "0" })}`, deadline)).total;
+
+export interface LatvianOfficer {
+  position: string | null;
+  body: string | null;
+}
+
+const LIQUIDATOR_POSITIONS = ["LIQUIDATOR", "REPRESENTATIVE_OF_THE_LIQUIDATOR"];
+/** Joint-stock companies, the form of a bank. Of 770 registered ones on 2026-12-23, only 6 had neither a board nor an entry in the datasets. */
+const FORMS_WITH_BOARD = ["AS", "SE"];
+
+/**
+ * Why a registered company that the insolvency dataset does not list may still
+ * be insolvent or wound up, going by its officers; null when nothing says so.
+ * `officers` is null when they could not be read: the sign is then not ruled out.
+ */
+export function silenceNotConfirmed(officers: LatvianOfficer[] | null, companyType: string | null, entries: LatvianEntry[]): string | null {
+  const lists = (register: LatvianRegister) => entries.some((e) => e.register === register);
+  if (lists("insolvency")) return null;
+  if (!officers) {
+    return "The Latvian officers register was not reached on this call, so an administrator or liquidator is not ruled out. Try again later.";
+  }
+  if (officers.some((o) => o.position === "ADMINISTRATOR")) {
+    return "The Latvian register names an administrator for this company but lists no open insolvency proceeding, so insolvency is not ruled out.";
+  }
+  if (lists("liquidation")) return null;
+  if (officers.some((o) => LIQUIDATOR_POSITIONS.includes(o.position ?? "") || o.body === "LIQUIDATION_COMMITTEE")) {
+    return "The Latvian register names a liquidator for this company but lists no current liquidation, so a winding-up is not ruled out.";
+  }
+  if (FORMS_WITH_BOARD.includes(companyType ?? "") && !officers.some((o) => o.body === "EXECUTIVE_BOARD")) {
+    return "The Latvian register lists no management board for this joint-stock company, so insolvency or a winding-up is not ruled out.";
+  }
+  return null;
+}
+
 type ReadEntry = LatvianEntry & { status: Status };
 interface Answer {
   register: LatvianRegister;
@@ -163,11 +200,11 @@ async function readRegister(register: LatvianRegister, regcode: string, signal: 
   try {
     // A dataset that failed to load answers "no entries" for every company, so
     // its size is asked for next to the lookup.
-    const [{ records, total }, dataset] = await Promise.all([
+    const [{ records, total }, size] = await Promise.all([
       readPage(lookupUrl(register, regcode), signal),
-      readPage(sizeUrl(register), signal),
+      datasetSize(source.resourceId, signal),
     ]);
-    if (dataset.total === 0) throw new Error("the dataset is empty");
+    if (size === 0) throw new Error("the dataset is empty");
     if (total > 0 && records.length === 0) throw new Error("the answer names entries but holds none");
     if (records.some((row) => String(row[source.idField]) !== String(Number(regcode)))) {
       throw new Error("the answer holds another company's entries");

@@ -38,7 +38,7 @@ describe("success paths", () => {
   it("LV: an open proceeding from the insolvency dataset is a notice; a dataset that gave no answer is not checked", async () => {
     const source = "https://example.test/insolvency";
     const lv = (output: Record<string, unknown>, extra: Record<string, unknown> = {}) => deps({
-      "latvian-company-data": async () => ok({ company_name: "Test SIA", reg_number: "40003245752", ...output }, extra),
+      "latvian-company-data": async () => ok({ company_name: "Test SIA", reg_number: "40003245752", insolvency_unconfirmed_reason: null, ...output }, extra),
     });
     const open = await run(lv({ status: "bankrupt", register_entries: [{ register: "insolvency", type: "INSOLVENCY", since: "2026-01-02" }], insolvency_register_unavailable: false }, { insolvency_source_url: source }),
       { country: "LV", identifier: "40003245752" });
@@ -57,6 +57,9 @@ describe("success paths", () => {
     const both = await run(lv({ status: "liquidation", register_entries: [{ register: "liquidation", type: "LIQUIDATION", since: "2026-12-22" }, { register: "insolvency", type: "LEGAL_PROTECTION", since: "2026-01-02" }], insolvency_register_unavailable: false }),
       { country: "LV", identifier: "40003245752" });
     expect(both.output).toMatchObject({ status: "in_liquidation", insolvency: { checked: true, notices_found: 1, notices: [{ type: "LEGAL_PROTECTION" }] } });
+    const administrator = await run(lv({ status: "suspended", status_reason: null, insolvency_unconfirmed_reason: "The register names an administrator.", register_entries: [{ register: "suspension", type: "ACTIVITY_SUSPENDED", since: "2026-01-02" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(administrator.output).toMatchObject({ status: "inactive", insolvency: { checked: false, reason: "The register names an administrator." } });
   });
 
   it("SE: an open konkurs sets in_insolvency, read from the same record (no second call)", async () => {
