@@ -14,6 +14,7 @@ import { getExecutor } from "./index.js";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { snapshotCallCost, withCallCost } from "../lib/call-cost.js";
+import { AMBIGUOUS_FORMS, COMPANY_FORMS } from "./lib/screening-input.js";
 import "./adverse-media-check.js";
 import "./sanctions-check.js";
 
@@ -90,11 +91,11 @@ afterEach(() => {
 
 // Invented names, and companies large enough to be public knowledge.
 const COMPANY_ONLY = [
-  "Siemens GmbH", "Tesco Stores Limited", "Rolls-Royce Holdings plc", "Vodafone Group Plc",
+  "Siemens GmbH", "Tesco Stores Limited", 
   "Infosys Technologies Private Limited", "Tata Consultancy Services Limited", "Singapore Airlines Limited",
   "Google Asia Pacific Pte. Ltd.", "Shell Eastern Trading Pte Ltd", "Microsoft Corporation", "Amazon.com, Inc.",
-  "Alphabet Inc.", "Goldman Sachs & Co. LLC", "Deloitte LLP", "Novo Nordisk A/S", "Gazprom Neft PJSC",
-  "Nokia Solutions Oyj", "Assicurazioni Generali S.p.A.", "Podravka d.o.o.", "Goldman Sachs & Co.", "Danone SARL",
+  "Alphabet Inc.", "Goldman Sachs & Co. Ltd", "Novo Nordisk A/S", "Shree Trading Incorporated",
+  "Nokia Solutions Oyj", "Assicurazioni Generali S.p.A.", "Podravka d.o.o.", "Prada S.r.l.", "Lego ApS", "Avast s.r.o.",
 ];
 const BOTH_COMPANIES = [
   "JURONG PORT LIMITED", "TESCO PLC", "SINGAPORE AIRLINES LIMITED", "INFOSYS PRIVATE LIMITED", "MICROSOFT CORPORATION",
@@ -102,6 +103,7 @@ const BOTH_COMPANIES = [
   "Volkswagen do Brasil Ltda", "Samsung Electronics Magyar Kft", "Allegro Sp. z o.o.", "Orlen Sp. z o.o.", "Rosneft",
   "Deutsche Bank", "Spotify AB", "Repsol SA", "Repsol S.A.", "Heineken N.V.", "Jurong Port LIMITED", "Tesco Stores Limited (UK)",
   "Volvo Cars AB", "Koninklijke Philips N.V.", "Petronas Dagangan Bhd", "Nokia Solutions Oy", "Agrofert Holding a.s.", "Porsche Automobil Holding SE",
+  "Rolls-Royce Holdings plc", "Vodafone Group Plc", "Goldman Sachs & Co. LLC", "Goldman Sachs & Co.", "Deloitte LLP", "Gazprom Neft PJSC", "Danone SARL",
 ];
 const PEOPLE = [
   "Maria da Silva", "Lars Ab", "Anna Co", "Maria DA SILVA", "MARIA DA SILVA", "Paulo DA COSTA", "Ahmad AS-SAYED",
@@ -110,6 +112,10 @@ const PEOPLE = [
   // Initials, surnames and a sole trader's form, after two words or more.
   "Suresh Kumar K.K.", "Suresh Kumar KK", "Venkata Rao N.V.", "Subramanian Iyer S.A.", "Krishna Murthy B.V.", "Hiroshi Ken ASA",
   "Mei Ling SIA", "Kim Min SE", "Paulo de SA", "Jean Paul SAS", "Jean Dupont EIRL", "Anna Maria Co.",
+  // Initials after the surname, as is usual in South Asia; a surname that is a legal form; own-name firms.
+  "Perera JSC", "Fernando L.L.C.", "Bandara LLP", "Dias OOO", "Silva PLC", "Perera LTD", "Silva INC", "王小明 LLC", "Ronald Corp", "Anna Berg & Co", "Anna Berg and Co.",
+  "John Smith t/a Smith Plumbing Ltd", "John Smith T/A Smith Plumbing Limited", "Jane Doe trading as Doe Foods Ltd", "Jane Doe d/b/a Doe Foods, Inc.",
+  "Jane Doe dba Doe Foods Inc.", "Jane Doe (doing business as Doe Foods Inc)",
 ];
 
 describe("which way a name is searched", () => {
@@ -129,6 +135,19 @@ describe("which way a name is searched", () => {
     const { output } = await sell({ name });
     expect(sides()).toEqual(["person", "company"]);
     expect(output).toMatchObject({ source: "dilisense", screened_as: ["person", "company"] });
+  });
+
+  it.each([...AMBIGUOUS_FORMS].flatMap((form) => [`Perera ${form}`, `Suresh Kumar ${form}.`]))("%s: coverage of the person is found", async (person) => {
+    vendor({ person: [media({ terrorism: { articles: links("p", 3) } })] });
+    expect((await sell({ name: person })).output).toMatchObject({ screened_as: ["person", "company"], total_hits: 3, risk_level: "medium" });
+  });
+
+  it.each([...COMPANY_FORMS])("Acme %s: only a company", async (form) => {
+    vendor({});
+    expect((await sell({ name: `Acme ${form}` })).output!.screened_as).toEqual(["company"]);
+    expect((await sell({ name: `ACME ${form.toUpperCase()}` })).output!.screened_as).toEqual(["person", "company"]);
+    // The form alone is not a company's name.
+    expect((await sell({ name: form })).output!.screened_as).toEqual(["person", "company"]);
   });
 
   it("never searches only people unless the caller asks, and sends a name the same way as sanctions-check", async () => {
@@ -183,8 +202,8 @@ describe("two searches, one answer", () => {
     const { output } = await sell({ name });
     expect(output).toMatchObject({ total_hits: 3, categories: { financial_crime: 3 }, hit_counts_may_include_duplicates: false });
     expect(output!.top_articles.map((a: any) => [a.source_link, a.matched_as])).toEqual([
-      ["https://news.example/c", ["company"]],
       ["https://news.example/p", ["person"]],
+      ["https://news.example/c", ["company"]],
       ["https://news.example/shared", ["person", "company"]],
     ]);
   });
@@ -242,6 +261,39 @@ describe("two searches, one answer", () => {
     expect(output!.categories).toEqual({ regulatory: 1, financial_crime: 1 });
   });
 
+  it("counts different articles on one page as different, across the two sides and within one", async () => {
+    const page = "https://regulator.example/notices";
+    const [one, two, three] = [1, 2, 3].map((n) => article(page, { headline: `Notice ${n}`, id: `1:${n}` }));
+    vendor({ person: [media({ financial_crime: { articles: [one] } })], company: [media({ financial_crime: { articles: [two, three] } })] });
+    const { output } = await sell({ name });
+    expect(output).toMatchObject({ total_hits: 3, categories: { financial_crime: 3 }, hit_counts_may_include_duplicates: false });
+    expect(output!.top_articles.map((a: any) => a.headline).sort()).toEqual(["Notice 1", "Notice 2", "Notice 3"]);
+    // The same headline at another time is another article too.
+    vendor({
+      person: [media({ regulatory: { articles: [article(page, { headline: "Enforcement notice" })] } })],
+      company: [media({ regulatory: { articles: [article(page, { headline: "Enforcement notice" })] } })],
+    });
+    expect((await sell({ name })).output!.total_hits).toBe(2);
+  });
+
+  it("lists the two sides in turns, severe first, so one side's newer hits cannot push out the other's severe one", async () => {
+    const severe = article("https://news.example/severe"); // the oldest of all
+    for (const [mine, theirs] of [["company", "person"], ["person", "company"]] as const) {
+      vendor({
+        [theirs]: [media({ political: { articles: links("t", 10) } })],
+        [mine]: [media({ regulatory: { articles: links("m", 10) }, terrorism: { articles: [severe] } })],
+      });
+      const { output } = await sell({ name });
+      const listed = output!.top_articles as any[];
+      expect(listed).toHaveLength(10);
+      expect(listed.slice(0, 2)).toContainEqual(expect.objectContaining({ source_link: severe.source_link, category: "terrorism", matched_as: [mine] }));
+      expect(listed.filter((a) => a.matched_as[0] === mine)).toHaveLength(5);
+      // Newest first among the rest of a side.
+      const minor = listed.filter((a) => a.category === "political").map((a) => a.timestamp);
+      expect(minor).toEqual([...minor].sort().reverse());
+    }
+  });
+
   it("keeps two articles apart that differ only after the '#'", async () => {
     vendor({
       person: [media({ regulatory: { articles: [article("https://news.example/#/1")] } })],
@@ -275,6 +327,13 @@ describe("two searches, one answer", () => {
     expect((await sell({ name })).output).toMatchObject({ total_hits: 3, categories: { financial_crime: 3, regulatory: 1 } });
   });
 
+  it("where the vendor's total counts an article once, one shared in two categories comes off the total once", async () => {
+    const [x, y, z, w, v] = links("a", 5);
+    const answer = (a: Article, b: Article) => ({ ...media({ financial_crime: { articles: [x, a] }, regulatory: { articles: [x, b] } }), total_hits: 3 });
+    vendor({ person: [answer(y, z)], company: [answer(w, v)] });
+    expect((await sell({ name })).output).toMatchObject({ total_hits: 5, categories: { financial_crime: 3, regulatory: 3 } });
+  });
+
   it("the total is never below either side's or any category's", async () => {
     const ten = links("s", 10);
     for (const [p, c] of [[40, 25], [10, 60], [10, 10]]) {
@@ -288,8 +347,9 @@ describe("two searches, one answer", () => {
   });
 
   it("articles shared in one category do not pull the total below another category", async () => {
+    const shared = links("shared", 10);
     const answer = (side: string) => ({
-      ...media({ regulatory: { hits: 50, articles: links(side, 10) }, political: { hits: 10, articles: links("shared", 10) } }),
+      ...media({ regulatory: { hits: 50, articles: links(side, 10) }, political: { hits: 10, articles: shared } }),
       total_hits: 50,
     });
     vendor({ person: [answer("p")], company: [answer("c")] });
@@ -333,8 +393,9 @@ describe("when one of the two searches fails", () => {
 
   it.each<["person" | "company", Reply]>([
     ["person", 503], ["company", 503], ["person", "timeout"], ["company", "timeout"], ["company", { broken: { total_hits: 0 } }],
-    ["company", { broken: { total_hits: 1, news_exposures: { regulatory: {} } } }], ["person", { broken: null }],
-    ["company", { broken: { total_hits: 2, news_exposures: [{ category: "regulatory", hits: 2 }] } }], ["person", 429], ["company", 429],
+    ["company", { broken: { total_hits: 0, news_exposures: { regulatory: {} } } }], ["person", { broken: null }], ["person", { broken: { total_hits: "0" } }],
+    ["company", { broken: { total_hits: 0, news_exposures: [{ category: "regulatory", hits: 0, articles: [] }] } }], ["company", { broken: { total_hits: -1, news_exposures: {} } }],
+    ["person", 429], ["company", 429],
   ])("%s search fails for good (%j), the other found nothing: the whole answer is the fallback's", async (side, failure) => {
     vendor({ [side]: [failure], web });
     const { output } = await sell({ name });
@@ -355,6 +416,40 @@ describe("when one of the two searches fails", () => {
       expect(sent).not.toContain("web");
     },
   );
+
+  // The supplier says there is coverage, in a shape we cannot count.
+  const unreadable: Array<[string, unknown]> = [
+    ["a total and a category without a count", { total_hits: 5, news_exposures: { regulatory: {} } }],
+    ["a total and no categories", { total_hits: 5 }],
+    ["counts in quotes", { total_hits: "5", news_exposures: {} }],
+    ["a category count in quotes", { total_hits: 0, news_exposures: { terrorism: { hits: "12", articles: [] } } }],
+    ["categories as a list", { total_hits: 0, news_exposures: [{ category: "terrorism", hits: 2, articles: [] }] }],
+    ["a count under another key", { result: { total_hits: 10 } }],
+    ["a listed article without counts", { news_exposures: { terrorism: { articles: [{ headline: "x" }] } } }],
+    ["an empty article under a count", { total_hits: 2, news_exposures: { terrorism: { hits: 2, articles: [null] } } }],
+  ];
+  it.each(unreadable)("an unreadable answer showing coverage (%s) fails the call, never a fallback that says none", async (_, broken) => {
+    for (const replies of [{ person: [{ broken }] }, { company: [{ broken }] }, { person: [{ broken }], company: [503] }, { person: [503, { broken }] }]) {
+      vendor({ ...replies, web: [] });
+      const { output, error } = await sell({ name });
+      expect(output).toBeUndefined();
+      expect(error!.message).toBe("Dilisense media API unavailable: its answer shows coverage but could not be read");
+      expect(sent).not.toContain("web");
+    }
+    vendor({ company: [{ broken }], web: [] });
+    expect((await sell({ name, entity_type: "company" })).output).toBeUndefined();
+    expect(sent).toEqual(["company"]);
+  });
+
+  it("an answer cut off after its count fails the call too; a page that is no answer goes to the fallback", async () => {
+    for (const [body, falls] of [['{"total_hits": 7, "news_expo', false], ["<html>maintenance</html>", true], ['{"total_hits": 0, "news_expo', true]] as const) {
+      vendor({ web });
+      const answer = vi.mocked(fetch).getMockImplementation()!;
+      vi.mocked(fetch).mockImplementation(async (url, init) => (String(url).includes("checkEntity") ? new Response(body) : answer(url, init)));
+      const { output } = await sell({ name });
+      expect(output?.source, body).toBe(falls ? "serper" : undefined);
+    }
+  });
 
   it("waits for the search still running before it lets the fallback answer", async () => {
     vendor({ web: [] });

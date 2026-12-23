@@ -43,8 +43,8 @@ async function syncPayload(slug: string) {
  */
 function asPublished(slug: string, inputSchema: unknown): unknown {
   if (slug !== "sanctions-check") return inputSchema;
-  const now = "A form that can also be a surname or initials, such as AB, SA or N.V., does not decide this,";
-  const then = "A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words,";
+  const now = "a name that ends in Ltd, Limited, Inc, GmbH or another form that cannot be a surname or initials is screened as a company, and any other name is screened both ways. That includes names ending in forms such as AB, SA, N.V., LLC, PLC or & Co, trading names (t/a, dba), and any name written all in capitals.";
+  const then = "a name that ends in a written legal form such as Ltd, Inc or GmbH is screened as a company and any other name is screened both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always screened both ways.";
   const text = JSON.stringify(inputSchema);
   expect(text.split(now)).toHaveLength(2);
   return JSON.parse(text.replace(now, then));

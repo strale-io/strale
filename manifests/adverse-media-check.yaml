@@ -26,7 +26,7 @@ input_schema:
         - person
         - company
         - both
-      description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is searched as a company and any other name is searched both ways. A form that can also be a surname or initials, such as AB, SA or N.V., does not decide this, and a name written all in capitals is always searched both ways."
+      description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in Ltd, Limited, Inc, GmbH or another form that cannot be a surname or initials is searched as a company, and any other name is searched both ways. That includes names ending in forms such as AB, SA, N.V., LLC, PLC or & Co, trading names (t/a, dba), and any name written all in capitals."
 output_schema:
   type: object
   example:

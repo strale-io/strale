@@ -26,8 +26,8 @@ import { screenAs, type ScreenAs } from "./lib/screening-input.js";
  * that still fails after its repeat is never left out of the answer. The whole
  * answer then comes from the fallback, unless the search that did answer found
  * coverage. In that case the call fails, uncharged, because a weaker source
- * must not replace hits we already hold. A request the vendor refuses (4xx)
- * always fails the call.
+ * must not replace hits we already hold. A request the vendor refuses (4xx),
+ * and an answer that shows coverage but cannot be read, always fail the call.
  */
 
 const DILISENSE_MEDIA_API = "https://api.dilisense.com/v1/media";
@@ -158,16 +158,34 @@ async function queryDilisense(
     throw new Error(`Dilisense media API unavailable: HTTP ${status}`);
   }
 
-  const data = (await res.json()) as DilisenseMediaResponse;
+  const text = await res.text();
+  try {
+    return withoutUndercount(readAnswer(text));
+  } catch (err) {
+    // An answer we cannot read is an outage, unless it shows coverage: the
+    // fallback could then answer "none" over it, so the call has to fail.
+    if (SHOWS_COVERAGE.test(text)) throw new Error("Dilisense media API unavailable: its answer shows coverage but could not be read");
+    throw err;
+  }
+}
+
+/** A count above zero, as a number or in quotes, or a listed article, anywhere in the raw answer. */
+const SHOWS_COVERAGE = /"(?:total_)?hits"\s*:\s*"?\s*\+?(?:0*[1-9]|0*\.0*[1-9])|"articles"\s*:\s*\[\s*[^\]\s]/;
+
+function readAnswer(text: string): DilisenseMediaResponse {
+  const data = JSON.parse(text) as DilisenseMediaResponse;
   // A 200 without counts is not a search with no hits.
   const exposures = data?.news_exposures;
+  const isCount = (n: unknown) => Number.isFinite(n) && (n as number) >= 0;
   if (
-    !Number.isFinite(data?.total_hits) || !exposures || typeof exposures !== "object" || (Array.isArray(exposures) && exposures.length > 0) ||
-    !Object.values(exposures).every((e) => Number.isFinite(e?.hits) && (e.articles == null || Array.isArray(e.articles)))
+    !isCount(data?.total_hits) || !exposures || typeof exposures !== "object" || (Array.isArray(exposures) && exposures.length > 0) ||
+    !Object.values(exposures).every((e) =>
+      isCount(e?.hits) &&
+      (e.articles == null || (Array.isArray(e.articles) && e.articles.every((a) => a !== null && typeof a === "object"))))
   ) {
     throw new Error("Dilisense media API unavailable: answer had no hit counts");
   }
-  return withoutUndercount(data);
+  return data;
 }
 
 /**
@@ -186,9 +204,14 @@ function withoutUndercount(data: DilisenseMediaResponse): DilisenseMediaResponse
   return { ...data, news_exposures, total_hits };
 }
 
-/** What makes an article the same one in two lists: its link, or the vendor's article id when it has none. */
+/**
+ * What makes an article the same one in two lists: its link, headline and time
+ * together, since one page (a regulator's list of notices) can carry several
+ * articles. Without a link, the vendor's article id.
+ */
 function articleKey(a: MediaArticle): string | null {
-  return (typeof a.source_link === "string" && a.source_link.trim()) || a.id || null;
+  const link = typeof a.source_link === "string" ? a.source_link.trim() : "";
+  return link ? JSON.stringify([link, a.headline, a.timestamp]) : a.id || null;
 }
 
 const categorySum = (d: DilisenseMediaResponse) => Object.values(d.news_exposures).reduce((sum, e) => sum + e.hits, 0);
@@ -247,11 +270,15 @@ function mergeAnswers(answers: SideAnswer[]) {
   }
 
   // Each article is listed once, under a severe category when it has one, with
-  // the side or sides that found it.
+  // the side or sides that found it. A side's severe articles come first, then
+  // its newest, and the two sides take turns, so that neither a long run of
+  // the other side's hits nor newer minor ones push a severe hit out of the ten.
   type Listed = { headline: string; source_link: string; timestamp: string; language: string; category: string; matched_as: ScreenAs[] };
-  const articles: Listed[] = [];
+  const bySide: Listed[][] = [];
   const byKey = new Map<string, Listed>();
   for (const { side, data } of answers) {
+    const found: Listed[] = [];
+    bySide.push(found);
     for (const [category, exposure] of Object.entries(data.news_exposures)) {
       for (const article of exposure.articles ?? []) {
         const key = articleKey(article);
@@ -269,14 +296,20 @@ function mergeAnswers(answers: SideAnswer[]) {
           category,
           matched_as: [side],
         };
-        articles.push(listed);
+        found.push(listed);
         if (key !== null) byKey.set(key, listed);
       }
     }
   }
-  articles.sort((x, y) => (y.timestamp ?? "").localeCompare(x.timestamp ?? ""));
+  for (const found of bySide) {
+    found.sort((x, y) => Number(isSevere(y.category)) - Number(isSevere(x.category)) || String(y.timestamp ?? "").localeCompare(String(x.timestamp ?? "")));
+  }
+  const articles = new Set<Listed>();
+  for (let i = 0; i < Math.max(...bySide.map((found) => found.length)); i++) {
+    for (const found of bySide) if (found[i]) articles.add(found[i]);
+  }
 
-  return { categories, totalHits, mayIncludeDuplicates, articles };
+  return { categories, totalHits, mayIncludeDuplicates, articles: [...articles] };
 }
 
 function sharedCount(a: string[], b: string[]): number {
@@ -445,7 +478,8 @@ registerCapability("adverse-media-check", async (input: CapabilityInput) => {
     // Each side is searched, and repeated once if it fails for a moment, on its
     // own, and every side is waited for. What the caller gets then depends on
     // what the two sides answered, never on which answered first.
-    // A refused request (4xx) is kept by side, also when it came on the repeat.
+    // What must fail the call is kept by side, also when it came on the repeat:
+    // a refused request (4xx), and an unreadable answer that shows coverage.
     const refusals: Array<Error | undefined> = [];
     const settled = await Promise.allSettled(
       sides.map((side, i) => {
@@ -458,7 +492,7 @@ registerCapability("adverse-media-check", async (input: CapabilityInput) => {
           try {
             return { side, data: await queryDilisense(name, side, dilisenseKey, timeout) };
           } catch (err) {
-            if (err instanceof Error && err.message.includes("validation error")) refusals[i] = err;
+            if (err instanceof Error && /validation error|shows coverage/.test(err.message)) refusals[i] = err;
             throw err;
           }
         }, "adverse-media-check");
@@ -467,7 +501,7 @@ registerCapability("adverse-media-check", async (input: CapabilityInput) => {
     const answers = settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
     if (answers.length === sides.length) return dilisenseResult(name, sides, answers);
 
-    // A refused request is not an outage: it fails the call, whatever the other side said.
+    // Neither is an outage: they fail the call, whatever the other side said.
     const refused = refusals.find((e) => e !== undefined);
     if (refused) throw refused;
     const failure: unknown = settled.find((r) => r.status === "rejected")!.reason;

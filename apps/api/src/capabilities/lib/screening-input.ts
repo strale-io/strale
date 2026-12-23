@@ -11,10 +11,10 @@ import { inputRefusal } from "../../lib/capability-refusal.js";
  *    "Maria da Silva" (DA), "Lars Ab" (AB) or "Jean de la Co" (Co) were
  *    screened only as companies, and a sanctioned company without a suffix
  *    ("Rosneft") only as a person. A wrong route is a missed match. Now a name
- *    is screened as a company alone only when its last word is an unmistakable
- *    legal form in its written case and it is not set in capitals; otherwise, unless the
- *    caller says which it is, it is screened as both. Bundles pass no type:
- *    a register's company name can be a sole trader's own name.
+ *    is screened as a company alone only when it can be nothing else
+ *    (isClearlyCompany); otherwise, unless the caller says which it is, it is
+ *    screened as both. Bundles pass no type: a register's company name can be
+ *    a sole trader's own name.
  *
  * 2. Date of birth. A date not written YYYY-MM-DD was dropped without a word,
  *    so the caller believed the screen was narrowed when it was not. Now it is
@@ -23,46 +23,56 @@ import { inputRefusal } from "../../lib/capability-refusal.js";
 
 export type ScreenAs = "person" | "company";
 
-// Legal forms that nobody carries as a surname or as initials, in the case they
-// are written in. Only these decide "company" on their own.
-const UNMISTAKABLE_FORMS = new Set([
-  "Ltd", "LTD", "Limited", "LLC", "L.L.C", "LLP", "Inc", "PLC", "Plc", "plc", "Corp", "Corporation",
-  "GmbH", "SARL", "S.r.l", "S.p.A", "A/S", "ApS", "Oyj", "OYJ", "d.o.o", "s.r.o",
-  "PJSC", "JSC", "OJSC", "CJSC", "OOO",
+// The only endings that decide "company" on their own, in the case they are
+// written in. None is a surname or can be read as initials.
+export const COMPANY_FORMS: ReadonlySet<string> = new Set([
+  "Ltd", "Limited", "Inc", "Incorporated", "Corporation",
+  "GmbH", "S.r.l", "S.p.A", "A/S", "ApS", "Oyj", "d.o.o", "s.r.o",
 ]);
 
-// Legal forms that can also end a person's name: a surname (SA, SE, SIA, AB),
-// initials after the name ("Suresh Kumar K.K.", "Rao NV"), or, for EIRL, a sole
-// trader's own name. They never decide "company", however many words precede
-// them (2026-12-23: with two words before them they used to, and a person was
-// then never screened as one).
-const AMBIGUOUS_FORMS = new Set([
+// Endings that are a legal form but can also end a person's name:
+//  - a surname: SA, SE, SIA, AB, Corp;
+//  - initials written after the name, as is usual in South Asia: "Perera JSC",
+//    "Fernando L.L.C.", "Suresh Kumar K.K.". Any form of capitals only counts;
+//  - a partnership or sole trader under the owner's own name: "Anna Berg & Co", EIRL.
+// They never decide "company", however many words come before them
+// (2026-12-23: they used to, and those people were then never screened as
+// people). They only tell officer-pep-screen whom to take first.
+export const AMBIGUOUS_FORMS: ReadonlySet<string> = new Set([
+  "LTD", "INC", "Corp", "LLC", "L.L.C", "LLP", "PLC", "Plc", "plc", "SARL", "PJSC", "JSC", "OJSC", "CJSC", "OOO", "OYJ",
   "AB", "AS", "ASA", "HB", "KB", "ANS", "DA", "ehf", "hf", "Oy", "OY", "AG", "KG", "SE", "SA", "S.A", "SAS",
   "EIRL", "SRL", "Srl", "SpA", "BV", "B.V", "NV", "N.V", "OÜ", "SIA", "UAB", "a.s", "Tbk", "Bhd", "Pte", "Pty",
   "KK", "K.K", "Co",
 ]);
 
-function lastWord(name: string): { last: string; before: string[] } {
+const bare = (form: string) => form.replace(/\./g, "").toUpperCase();
+const FORMS_IN_CAPITALS = new Set([...COMPANY_FORMS, ...AMBIGUOUS_FORMS].map(bare));
+
+/** A person or company under a trading name: "John Smith t/a Smith Plumbing Ltd". */
+const TRADING_AS = /(?<![\p{L}\p{N}])(?:t\/as?|d\/b\/a|d\.b\.a|dba|(?:trading|doing business) as)(?![\p{L}\p{N}])/iu;
+
+/** The last word, without a closing comma or full stop, or null when it is the whole name. */
+function ending(name: string): string | null {
   const words = name.trim().split(/\s+/);
-  return { last: words[words.length - 1].replace(/,$/, "").replace(/\.$/, ""), before: words.slice(0, -1) };
+  return words.length < 2 ? null : words[words.length - 1].replace(/,$/, "").replace(/\.$/, "");
 }
 
 /**
- * True when the name ends in an unmistakable legal form, in its written case.
- * Only the last word counts: a capitalised particle inside a name ("Maria DA
- * SILVA") is not a legal form. "Co" counts only after "&": "Anna Co." may be
- * a person.
+ * True when the name can only be a company's: it ends in one of COMPANY_FORMS
+ * in its written case, is not set all in capitals (where a surname and a legal
+ * form look the same), and names no one trading under another name. Only the
+ * last word counts: "Maria DA SILVA" ends in a surname.
  */
-export function hasLegalForm(name: string): boolean {
-  const { last, before } = lastWord(name);
-  if (before.length === 0) return false;
-  return UNMISTAKABLE_FORMS.has(last) || (last === "Co" && before[before.length - 1] === "&");
+export function isClearlyCompany(name: string): boolean {
+  const last = ending(name);
+  return last !== null && COMPANY_FORMS.has(last) && !isAllCaps(name) && !TRADING_AS.test(name);
 }
 
-/** True when the name ends in a word that is a legal form but may also be part of a person's name. */
-export function mayEndInLegalForm(name: string): boolean {
-  const { last, before } = lastWord(name);
-  return before.length > 0 && !hasLegalForm(name) && AMBIGUOUS_FORMS.has(last);
+/** True when the name ends in any legal form, also in capitals, or is a trading name, but may still be a person's. */
+export function mayBeCompany(name: string): boolean {
+  const last = ending(name);
+  if (last === null || isClearlyCompany(name)) return false;
+  return TRADING_AS.test(name) || AMBIGUOUS_FORMS.has(last) || (isAllCaps(last) && FORMS_IN_CAPITALS.has(bare(last)));
 }
 
 /** True when the name has letters and none of them is lower case. */
@@ -76,7 +86,7 @@ const BOTH_TYPES = new Set(["both", "any"]);
 
 /**
  * Which Dilisense endpoints to query. An explicit entity_type wins. Without
- * one, a name with an unmistakable legal form in its written case is a company; anything
+ * one, a name that can only be a company's is screened as a company; anything
  * else is screened both ways, because a wrong guess misses a listed party.
  */
 export function screenAs(name: string, entityType: unknown, field = "entity_type"): ScreenAs[] {
@@ -91,7 +101,7 @@ export function screenAs(name: string, entityType: unknown, field = "entity_type
       `Send '${field}' as "person", "company" or "both", or leave it out to screen the name both ways.`,
     );
   }
-  if (!isAllCaps(name) && hasLegalForm(name)) return ["company"];
+  if (isClearlyCompany(name)) return ["company"];
   return ["person", "company"];
 }
 
