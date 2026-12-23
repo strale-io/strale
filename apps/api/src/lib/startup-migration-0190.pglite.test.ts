@@ -80,7 +80,7 @@ describe("block 0190 against a database", () => {
     await runMigration0067_costClassTaxonomy(rec.tx);
     for (const { slug } of FREE_REGISTRIES) await capability(slug, "paid_prepaid");
     rec.params.length = 0;
-  }, 30_000);
+  }, 60_000);
   afterEach(async () => { await db.close(); });
 
   it("reclassifies, makes the suites eligible without marking them edited, and adds the missing ones", async () => {

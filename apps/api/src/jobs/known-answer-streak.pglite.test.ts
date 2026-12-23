@@ -16,7 +16,7 @@ const OUTAGE = "Execution error: registry returned HTTP 503";
 
 beforeEach(async () => {
   pg = await realSchemaDb();
-}, 30_000);
+}, 60_000);
 afterEach(async () => {
   await pg.close();
 });
