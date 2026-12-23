@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "5c6a3429742393a1e98509ec82b04805c8149607d79579b5636991af382dfd1b",
+      "sha256": "198a1acdf11334c7c24f35f44b5364b5f4a6359fc25cfa9ca51c2fd0e3c2dcff",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
