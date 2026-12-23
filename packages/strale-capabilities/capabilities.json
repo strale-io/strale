@@ -2189,7 +2189,7 @@
       "name": "Officer PEP Screen",
       "description": "Screen up to 5 of a company's officers for potential politically exposed person matches, from the officer list a company registry returns.",
       "category": "compliance",
-      "price_cents": 25,
+      "price_cents": 60,
       "input_schema": {
         "type": "object",
         "required": [

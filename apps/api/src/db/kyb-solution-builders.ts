@@ -38,6 +38,21 @@ export const OFFICER_LIST_FIELD: Record<string, string> = {
   gr: "directors",
 };
 
+/**
+ * What the steps of each KYB Complete bundle with that step sell for one by one
+ * (solution-catalogue.integrity.test.ts checks it). The other countries still
+ * declare the flat figure their rows were seeded with.
+ */
+const OFFICER_BUNDLE_COMPONENT_SUM: Record<string, number> = {
+  no: 166,
+  uk: 163,
+  at: 161,
+  es: 161,
+  de: 176,
+  fr: 166,
+  gr: 161,
+};
+
 /** The PEP clause of KYB Complete copy: who is actually screened. */
 function pepScreeningPhrase(c: { code: string }): string {
   return OFFICER_LIST_FIELD[c.code]
@@ -396,7 +411,7 @@ export function buildKybComplete(c: Country): SolutionDef {
     agentDescription: `comprehensive ${c.name.toLowerCase()} company check, full kyb ${c.code}, deep ${c.name.toLowerCase()} verification, compliance check ${c.code}, due diligence ${c.name.toLowerCase()}`,
     category: "compliance-verification",
     priceCents: 250,
-    componentSumCents: (c.isEU ? 170 : 150) + (OFFICER_LIST_FIELD[c.code] ? 25 : 0),
+    componentSumCents: OFFICER_BUNDLE_COMPONENT_SUM[c.code] ?? (c.isEU ? 170 : 150),
     valueTier: "compliance",
     maintenanceLevel: "low",
     geography: c.geography,

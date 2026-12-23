@@ -4,7 +4,7 @@ description: "Screen up to 5 of a company's officers for potential politically e
 category: compliance
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 25
+price_cents: 60
 avg_latency_ms: 2500
 is_free_tier: false
 input_schema:
