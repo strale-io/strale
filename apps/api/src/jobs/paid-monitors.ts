@@ -20,6 +20,7 @@ import { markJobNotStarted } from "../lib/job-heartbeats.js";
 import { log, logWarn } from "../lib/log.js";
 import { monitorsMode } from "../lib/monitors/config.js";
 import { runMonitorTick } from "../lib/monitors/runner.js";
+import { endTrialIfDue, logTrialSummaryDaily } from "../lib/monitors/trial.js";
 
 export const PAID_MONITORS_JOB = "paid-monitors";
 const TICK_INTERVAL_MS = 60_000;
@@ -30,6 +31,17 @@ const TICK_BUDGET_MS = 25_000;
  * one DELIVERY_TIMEOUT_MS send, 10 s).
  */
 const LEASE_MS = 5 * 60_000;
+
+/**
+ * One tick, with the one-week trial around it (lib/monitors/trial.ts; remove
+ * with it): the trial is ended before anything is claimed, so no run starts
+ * after its time, and its daily line is written after.
+ */
+export async function paidMonitorsTick(): Promise<void> {
+  await endTrialIfDue();
+  await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
+  await logTrialSummaryDaily();
+}
 
 export function startPaidMonitors(): boolean {
   const mode = monitorsMode();
@@ -47,9 +59,7 @@ export function startPaidMonitors(): boolean {
     intervalMs: TICK_INTERVAL_MS,
     startupDelayMs: 60_000,
     leaseMs: LEASE_MS,
-    handler: async () => {
-      await runMonitorTick({ budgetMs: TICK_BUDGET_MS });
-    },
+    handler: paidMonitorsTick,
   });
   log.info({ label: "paid-monitors-started", mode }, "paid-monitors-started");
   return true;

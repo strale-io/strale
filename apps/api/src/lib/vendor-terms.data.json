@@ -549,6 +549,44 @@
     "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms through undocumented endpoints); Petter 2026-12-21 '2-4 are ok', switch off stock-quote and ticker-lookup (docs/strategy/2026-12-21-founder-approvals.md)"
   },
   {
+    "vendor": "ReceitaWS",
+    "hosts": [
+      "receitaws.com.br"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://receitaws.com.br/terms.pdf",
+    "accessed": "2026-12-23",
+    "how_read": "Downloaded the terms PDF from the vendor's site on 2026-12-23 and read clause 8 in the original Portuguese; the quoted sentence is copied from the document.",
+    "findings": [
+      "Clause 8: 'Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.'",
+      "brazilian-company-data sold each lookup at EUR 0.05: reselling against vendor terms, a never item under DEC-20261023-A.",
+      "Paused 2026-12-23: brazilian-company-data is in DEACTIVATED and block 0181 records the reason and withholds any solution with it as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source of Brazilian CNPJ register data whose terms permit commercial use.",
+      "Replaced 2026-12-23: brazilian-company-data reads OpenCNPJ (its own row). No executor calls this host and it stays in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "Nager.Date",
+    "hosts": [
+      "date.nager.at"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://nagerholidays.com/legal/termsofservice",
+    "accessed": "2026-12-23",
+    "how_read": "Fetched the terms of service page on 2026-12-23 (it states 'Last Updated: 2023-09-15') and read it in full; the quoted sentences are copied from the page.",
+    "findings": [
+      "Terms of service: 'The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.' No sponsorship is on record.",
+      "holiday-calendar and business-day-check call the host; public-holiday-lookup reaches it through holiday-calendar's code. They sold each call at EUR 0.02, 0.02 and 0.03: reselling against vendor terms, a never item under DEC-20261023-A.",
+      "Paused 2026-12-23: all three are in DEACTIVATED and block 0181 records the reasons and withholds any solution with one of them as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a holiday source whose terms permit commercial use.",
+      "Replaced 2026-12-23: the three holiday tools read a table generated from vacanza/holidays (its own row). No executor calls this host and it stays in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
     "vendor": "OpenStreetMap Nominatim (public OSMF instance)",
     "hosts": [
       "nominatim.openstreetmap.org"

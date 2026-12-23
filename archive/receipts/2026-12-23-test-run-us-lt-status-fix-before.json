@@ -1,0 +1,679 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2d21efbe9537d0253a0b397d973028980a9989dc"
+  },
+  "at": "2026-12-23T12:14:58.052Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/uslt-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 47,
+    "numPassedTests": 22,
+    "numFailedTests": 25,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798027219381,
+    "success": false
+  },
+  "topic": "us-lt-status-fix-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 47,
+    "numPassedTests": 22,
+    "numFailedTests": 25,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798027219381,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status Twitter, merged away in 2022",
+            "status": "failed",
+            "title": "Twitter, merged away in 2022",
+            "duration": 2330.533995,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status Bed Bath & Beyond, bankrupt",
+            "status": "failed",
+            "title": "Bed Bath & Beyond, bankrupt",
+            "duration": 58.63229000000001,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status Apple, healthy, with a Form 25 for bonds",
+            "status": "failed",
+            "title": "Apple, healthy, with a Form 25 for bonds",
+            "duration": 80.31974200000013,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status Spirit, reporting again after a Form 15",
+            "status": "failed",
+            "title": "Spirit, reporting again after a Form 15",
+            "duration": 34.546828000000005,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status an amendment after the notice is not a new report",
+            "status": "failed",
+            "title": "an amendment after the notice is not a new report",
+            "duration": 103.463393,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status a foreign company leaving",
+            "status": "failed",
+            "title": "a foreign company leaving",
+            "duration": 47.8249850000002,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status order in the file does not matter",
+            "status": "failed",
+            "title": "order in the file does not matter",
+            "duration": 24.800174999999854,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:69:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status a listing is not a legal status either",
+            "status": "failed",
+            "title": "a listing is not a legal status either",
+            "duration": 54.90665499999977,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:78:98\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status answers without the filings block",
+            "status": "failed",
+            "title": "answers without the filings block",
+            "duration": 89.23129100000006,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'Bare', …(15) } to match object { status: 'unknown', …(2) }\n(15 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:82:40\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status a healthy company gets no flag from the rules in a kyb narrative",
+            "status": "failed",
+            "title": "a healthy company gets no flag from the rules in a kyb narrative",
+            "duration": 60.007686000000376,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:89:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status a healthy company gets no flag from the rules in a invoice_fraud narrative",
+            "status": "failed",
+            "title": "a healthy company gets no flag from the rules in a invoice_fraud narrative",
+            "duration": 50.91279799999984,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:89:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-company-data gives no legal status"
+            ],
+            "fullName": "us-company-data gives no legal status the manifest promises exactly that",
+            "status": "failed",
+            "title": "the manifest promises exactly that",
+            "duration": 40.19672100000025,
+            "failureMessages": [
+              "AssertionError: expected undefined to deeply equal [ 'unknown' ]\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:98:52\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Teisinis statusas neįregistruotas (No legal proceedings)",
+            "status": "passed",
+            "title": "Teisinis statusas neįregistruotas (No legal proceedings)",
+            "duration": 251.931959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Reorganizuojamas (Under Reorganization)",
+            "status": "passed",
+            "title": "Reorganizuojamas (Under Reorganization)",
+            "duration": 8.428703999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Dalyvaujantis reorganizavime (Participating in Reorganization)",
+            "status": "passed",
+            "title": "Dalyvaujantis reorganizavime (Participating in Reorganization)",
+            "duration": 9.272489999999834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Pertvarkomas (Under Reformation)",
+            "status": "passed",
+            "title": "Pertvarkomas (Under Reformation)",
+            "duration": 8.184137000000192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Restruktūrizuojamas (Under Restructuring)",
+            "status": "failed",
+            "title": "Restruktūrizuojamas (Under Restructuring)",
+            "duration": 20.90608899999961,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Bankrutuojantis (Going Bankrupt)",
+            "status": "failed",
+            "title": "Bankrutuojantis (Going Bankrupt)",
+            "duration": 23.166865000000143,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Bankrutavęs (Bankrupt)",
+            "status": "failed",
+            "title": "Bankrutavęs (Bankrupt)",
+            "duration": 14.558669000000009,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Likviduojamas (Under Liquidation)",
+            "status": "failed",
+            "title": "Likviduojamas (Under Liquidation)",
+            "duration": 13.8948290000003,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Dalyvaujantis atskyrime (Participating in division)",
+            "status": "passed",
+            "title": "Dalyvaujantis atskyrime (Participating in division)",
+            "duration": 30.68003099999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Inicijuojamas likvidavimas (Liquidation being initiated)",
+            "status": "failed",
+            "title": "Inicijuojamas likvidavimas (Liquidation being initiated)",
+            "duration": 4.643289999999979,
+            "failureMessages": [
+              "AssertionError: expected true to be null // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Išregistruotas (Removed)",
+            "status": "failed",
+            "title": "Išregistruotas (Removed)",
+            "duration": 22.70603600000004,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Likviduotas (Liquidated)",
+            "status": "failed",
+            "title": "Likviduotas (Liquidated)",
+            "duration": 27.93824500000028,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Nepersiregistravęs (Not Reregistered)",
+            "status": "failed",
+            "title": "Nepersiregistravęs (Not Reregistered)",
+            "duration": 11.07830899999999,
+            "failureMessages": [
+              "AssertionError: expected true to be null // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Bankrutuojantis (Going bankrupt)",
+            "status": "failed",
+            "title": "Bankrutuojantis (Going bankrupt)",
+            "duration": 12.556438999999955,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Inicijuojantis Europos bendrovės steigimą jungimosi būdu (Initiating the Establishment of European Company by Joining)",
+            "status": "passed",
+            "title": "Inicijuojantis Europos bendrovės steigimą jungimosi būdu (Initiating the Establishment of European Company by Joining)",
+            "duration": 3.772823000000244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Inicijuojantis Europos bendrovės steigimą valdymo (holdingo) būdu (Initiating the Establishment of European Company by Management (Holding))",
+            "status": "passed",
+            "title": "Inicijuojantis Europos bendrovės steigimą valdymo (holdingo) būdu (Initiating the Establishment of European Company by Management (Holding))",
+            "duration": 15.55697199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Europos bendrovė, kurios buveinė yra perkeliama (European Company, which Registered Office  is Transfering)",
+            "status": "passed",
+            "title": "Europos bendrovė, kurios buveinė yra perkeliama (European Company, which Registered Office  is Transfering)",
+            "duration": 16.58414400000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Inicijuojantis Europos kooperatinės bendrovės steigimą jungimosi būdu (Initiating the Establishment of European Cooperative Society by Joining)",
+            "status": "passed",
+            "title": "Inicijuojantis Europos kooperatinės bendrovės steigimą jungimosi būdu (Initiating the Establishment of European Cooperative Society by Joining)",
+            "duration": 9.885087999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Europos kooperatinė bendrovė, kurios buveinė perkeliama (European Cooperative Society, which Registered Office is Transfering)",
+            "status": "passed",
+            "title": "Europos kooperatinė bendrovė, kurios buveinė perkeliama (European Cooperative Society, which Registered Office is Transfering)",
+            "duration": 16.09365600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Jungiama, peržengiant vienos valstybės ribas, akcinė bendrovė ar uždaroji akcinė bendrovė (Cross-border merging of a public limited liability company or a private limited liability company)",
+            "status": "passed",
+            "title": "Jungiama, peržengiant vienos valstybės ribas, akcinė bendrovė ar uždaroji akcinė bendrovė (Cross-border merging of a public limited liability company or a private limited liability company)",
+            "duration": 9.881431000000703,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi AB ar UAB (Public or a private limited liability company participating in cross-border merging)",
+            "status": "passed",
+            "title": "Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi AB ar UAB (Public or a private limited liability company participating in cross-border merging)",
+            "duration": 7.746578000000227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Jungiamas peržengiant vienos valstybės ribas juridinis asmuo (Cross-border merging of a legal entity)",
+            "status": "passed",
+            "title": "Jungiamas peržengiant vienos valstybės ribas juridinis asmuo (Cross-border merging of a legal entity)",
+            "duration": 3.4081130000004123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Dalyvaujantis jungimesi peržengiant vienos valstybės ribas juridinis asmuo (Legal entity participating in cross-border merging)",
+            "status": "passed",
+            "title": "Dalyvaujantis jungimesi peržengiant vienos valstybės ribas juridinis asmuo (Legal entity participating in cross-border merging)",
+            "duration": 6.257396999999401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Perkeliantis buveinę (Transferring the registered office)",
+            "status": "passed",
+            "title": "Perkeliantis buveinę (Transferring the registered office)",
+            "duration": 8.354687999999442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Likviduojamas dėl bankroto (Liquidation due to bankruptcy)",
+            "status": "failed",
+            "title": "Likviduojamas dėl bankroto (Liquidation due to bankruptcy)",
+            "duration": 6.399965999999949,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:122:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Jungiama peržengiant vienos valstybės ribas bendrovė (Merged company in cross-border merging)",
+            "status": "passed",
+            "title": "Jungiama peržengiant vienos valstybės ribas bendrovė (Merged company in cross-border merging)",
+            "duration": 15.70822599999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi bendrovė (Company participating in cross-border merging)",
+            "status": "passed",
+            "title": "Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi bendrovė (Company participating in cross-border merging)",
+            "duration": 14.39891500000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Pertvarkoma peržengiant vienos valstybės ribas bendrovė (Cross-border conversion of a company)",
+            "status": "passed",
+            "title": "Pertvarkoma peržengiant vienos valstybės ribas bendrovė (Cross-border conversion of a company)",
+            "duration": 9.698698999999579,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Skaidoma peržengiant vienos valstybės ribas bendrovė (Cross-border division of a company)",
+            "status": "passed",
+            "title": "Skaidoma peržengiant vienos valstybės ribas bendrovė (Cross-border division of a company)",
+            "duration": 15.269964999999502,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Inicijuojantis kontroliuojančiosios Europos bendrovės steigimą (Initiating the establishment of a controlling European company)",
+            "status": "passed",
+            "title": "Inicijuojantis kontroliuojančiosios Europos bendrovės steigimą (Initiating the establishment of a controlling European company)",
+            "duration": 8.509735000000546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status Perkeliantis buveinę į kitą valstybę (Relocating the registered office to another country)",
+            "status": "passed",
+            "title": "Perkeliantis buveinę į kitą valstybę (Relocating the registered office to another country)",
+            "duration": 3.1541409999999814,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status a status the register's own list does not explain is not active",
+            "status": "failed",
+            "title": "a status the register's own list does not explain is not active",
+            "duration": 9.926367000000027,
+            "failureMessages": [
+              "AssertionError: expected { company_name: 'UAB Pavyzdys', …(19) } to match object { status: null, is_active: null }\n(18 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:126:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status a removed company is not active, whatever its last status says",
+            "status": "passed",
+            "title": "a removed company is not active, whatever its last status says",
+            "duration": 7.270677000000433,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status the narrative rules still flag a bankrupt company",
+            "status": "failed",
+            "title": "the narrative rules still flag a bankrupt company",
+            "duration": 184.05820900000072,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:138:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "lithuanian-company-data: is_active follows status"
+            ],
+            "fullName": "lithuanian-company-data: is_active follows status the manifest allows null",
+            "status": "failed",
+            "title": "the manifest allows null",
+            "duration": 23.49454700000024,
+            "failureMessages": [
+              "AssertionError: expected 'boolean' to deeply equal [ 'boolean', 'null' ]\n    at /home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts:142:89\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798027220283,
+        "endTime": 1798027224115.4946,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-adda806ec1b3bf018/apps/api/src/capabilities/us-lt-company-status.test.ts"
+      }
+    ]
+  }
+}
