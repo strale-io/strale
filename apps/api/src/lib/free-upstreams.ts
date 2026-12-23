@@ -115,7 +115,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "cert-transparency-search": "Cert Spotter (unauthenticated) and crt.sh",
   "company-news": "GDELT",
   "currency-convert": "ECB reference rates via Frankfurter",
-  "email-deliverability-check": "public DNS blocklists",
+  "email-deliverability-check": "SpamCop public DNS blocklist",
   "exchange-rate": "ECB reference rates via Frankfurter",
   "fear-greed-index": "alternative.me",
   "forex-history": "ECB reference rates via Frankfurter",
@@ -129,7 +129,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "stablecoin-flow-check": "DefiLlama",
   "stock-quote": "Yahoo Finance public endpoint",
   "ticker-lookup": "Yahoo Finance public endpoint",
-  "weather-lookup": "Open-Meteo",
+  "weather-lookup": "MET Norway and Geoapify (free plan)",
   // DNS, WHOIS and mail checks.
   "dns-lookup": "DNS",
   "domain-age-check": "WHOIS/RDAP",

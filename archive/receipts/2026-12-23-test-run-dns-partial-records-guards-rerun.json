@@ -1,0 +1,260 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "147c8919a9267654abc19528ba35ce20310ef8f2"
+  },
+  "at": "2026-12-23T11:57:02.061Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/after-slow.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 18,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798026963711,
+    "success": true
+  },
+  "topic": "dns-partial-records-guards-rerun",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 4,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 18,
+    "numPassedTests": 18,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798026963711,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "status": "passed",
+            "title": "updates only reviewed text and limitations, preserves ALL serving and DB-owned columns, and skips the second run",
+            "duration": 97.46529699999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "compliance/methodology and DB classification guards report without writing",
+            "status": "passed",
+            "title": "compliance/methodology and DB classification guards report without writing",
+            "duration": 2.1988510000001042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "status": "passed",
+            "title": "rolls back a failed row, continues to the next, and warns on zero progress",
+            "duration": 16.69838400000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds writes per boot and prioritises remaining work on the next boot",
+            "status": "passed",
+            "title": "bounds writes per boot and prioritises remaining work on the next boot",
+            "duration": 17100.687651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "hash ignores YAML object key order and includes limitations",
+            "status": "passed",
+            "title": "hash ignores YAML object key order and includes limitations",
+            "duration": 0.9185319999996864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "bounds compliance reporting as well as writes",
+            "status": "passed",
+            "title": "bounds compliance reporting as well as writes",
+            "duration": 2629.6827410000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "is wired after listen with no awaited sync before serve",
+            "status": "passed",
+            "title": "is wired after listen with no awaited sync before serve",
+            "duration": 0.9766730000010284,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "status": "passed",
+            "title": "loads the shipped source/dist manifest layout and validates actual reviewed text",
+            "duration": 756.5414609999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "status": "passed",
+            "title": "uses NO KEY UPDATE and holds the session advisory lock across the run",
+            "duration": 6.322046000001137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "skips at info without reading manifests or writing when another boot owns the lock",
+            "status": "passed",
+            "title": "skips at info without reading manifests or writing when another boot owns the lock",
+            "duration": 1.1303960000004736,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 1.7527849999969476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "status": "passed",
+            "title": "refuses empty/missing limitations from injected sources, preserving stored limitations: undefined",
+            "duration": 1.0316730000013195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "status": "passed",
+            "title": "logs failure names, PG codes and zod paths without error values, and releases on failure",
+            "duration": 2.3814710000006016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "status": "passed",
+            "title": "strict sweep goes green after complete sync despite report-only and non-synced drift; writable drift fails",
+            "duration": 5.667001000001619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "status": "passed",
+            "title": "keeps a runtime-captured output_schema example on write and in report-only comparison",
+            "duration": 1.4338499999976193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026968922,
+        "endTime": 1798026989549.4338,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/manifest-text-sync.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id — F-A-005 redaction"
+            ],
+            "fullName": "GET /v1/transactions/:id — F-A-005 redaction unauth GET on free-tier transaction returns redacted envelope",
+            "status": "passed",
+            "title": "unauth GET on free-tier transaction returns redacted envelope",
+            "duration": 19467.303381,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/transactions/:id/audit-token — F-A-006 re-issue"
+            ],
+            "fullName": "POST /v1/transactions/:id/audit-token — F-A-006 re-issue returns 401 when Authorization header is absent",
+            "status": "passed",
+            "title": "returns 401 when Authorization header is absent",
+            "duration": 22.323419000000285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/transactions/:id/audit-token — F-A-006 re-issue"
+            ],
+            "fullName": "POST /v1/transactions/:id/audit-token — F-A-006 re-issue returns 401 for malformed Authorization (not 500, not 400)",
+            "status": "passed",
+            "title": "returns 401 for malformed Authorization (not 500, not 400)",
+            "duration": 12.685033000001567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026965061,
+        "endTime": 1798026984564.685,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/transactions.test.ts"
+      }
+    ]
+  }
+}

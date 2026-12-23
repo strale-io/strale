@@ -119,7 +119,11 @@ export interface OutputAssessment {
    * must never be read as failure. Absence of a contract is not a violation.
    */
   contract_valid: boolean | null;
-  /** Non-fatal observations, for audit and quality. Never consulted for billing. */
+  /**
+   * Non-fatal observations, for audit and quality. A single call's charge never
+   * reads them. `aggregateSolutionOutcome` reads `platform_withheld` and the
+   * flags of `NOT_BILLABLE_ALONE_IN_A_BUNDLE`.
+   */
   quality_flags: string[];
 }
 
@@ -162,6 +166,31 @@ function isExecutorFailureMarker(obj: Record<string, unknown>): boolean {
       (TRANSPORT_STATUS_KEYS.has(k) && typeof obj[k] === "number"),
   );
 }
+
+/**
+ * Answers that are worth their own price but cannot carry a bundle's.
+ *
+ * A dns-lookup that found only mail or name servers is a billed answer
+ * (DEC-20261223-B: Petter approved the lookup's price for it, not a bundle's).
+ * When it is all that came back, the bundle is not charged: before that
+ * decision nothing succeeded in such a run and it was free.
+ */
+const isEmptyList = (value: unknown) => Array.isArray(value) && value.length === 0;
+const NOT_BILLABLE_ALONE_IN_A_BUNDLE: Record<string, { flag: string; when: (output: Record<string, unknown>) => boolean }> = {
+  "dns-lookup": { flag: "no_address", when: (o) => isEmptyList(o.a_records) && isEmptyList(o.aaaa_records) },
+};
+const BUNDLE_FLAGS = Object.values(NOT_BILLABLE_ALONE_IN_A_BUNDLE).map((rule) => rule.flag);
+
+/**
+ * Tools that only restate the other steps' results (`$all_results`). They
+ * answer even when every check failed, so inside a bundle their answer never
+ * counts towards the charge. Sold on its own, such a tool is billed as usual.
+ * execution-outcome.test.ts fails if a bundle maps `$all_results` into a tool
+ * that is missing here.
+ */
+export const SUMMARY_TOOLS: ReadonlySet<string> = new Set(["risk-narrative-generate"]);
+const SUMMARY_FLAG = "summary_of_other_steps";
+const isSummary = (o: ExecutionOutcome) => o.output_assessment?.quality_flags.includes(SUMMARY_FLAG) ?? false;
 
 /**
  * Assess a capability's output value.
@@ -215,6 +244,10 @@ export function assessOutput(
   if (Object.keys(obj).length === 0) {
     quality_flags.push("output_empty_object");
   }
+
+  const bundleRule = NOT_BILLABLE_ALONE_IN_A_BUNDLE[slug];
+  if (semantically_usable && bundleRule?.when(obj)) quality_flags.push(bundleRule.flag);
+  if (semantically_usable && SUMMARY_TOOLS.has(slug)) quality_flags.push(SUMMARY_FLAG);
 
   const contract = CAPABILITY_OUTPUT_CONTRACTS[slug];
   let contract_valid: boolean | null = null;
@@ -562,7 +595,8 @@ export interface SolutionOutcome extends ExecutionOutcome {
  * behind it succeeded, because the bundle could not perform the work it was
  * sold for. Otherwise at least one usable step is billable — a bundle is priced
  * as a bundle, and partial delivery is disclosed in the audit trail rather than
- * priced by the step.
+ * priced by the step. The exception is a run whose every usable step is one of
+ * `NOT_BILLABLE_ALONE_IN_A_BUNDLE` or `SUMMARY_TOOLS`.
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
@@ -607,7 +641,8 @@ export function aggregateSolutionOutcome(
     return { ...outcomeFromGate(gate), steps_total, steps_succeeded };
   }
 
-  if (steps_succeeded === 0) {
+  const answers = stepOutcomes.filter((o) => o.success && !isSummary(o));
+  if (answers.length === 0) {
     const anyRetryable = stepOutcomes.some((o) => o.retryable);
     return {
       success: false,
@@ -617,7 +652,27 @@ export function aggregateSolutionOutcome(
       fault: "provider",
       output_assessment: null,
       counts_against_capability: false,
-      error_message: "no step produced usable output",
+      error_message: steps_succeeded === 0
+        ? "no step produced usable output"
+        : "no check returned a result, so there was nothing to summarise",
+      steps_total,
+      steps_succeeded,
+    };
+  }
+
+  const carriesTheCharge = (o: ExecutionOutcome) =>
+    !o.output_assessment?.quality_flags.some((f) => BUNDLE_FLAGS.includes(f));
+  if (!answers.some(carriesTheCharge)) {
+    return {
+      success: false,
+      failure_class: "output_unusable",
+      billable: false,
+      retryable: stepOutcomes.some((o) => o.retryable),
+      fault: "target",
+      output_assessment: null,
+      counts_against_capability: false,
+      // What happened, not why: another check can fail for a reason of its own.
+      error_message: `the domain has no A or AAAA address${steps_total > steps_succeeded ? ", and no other check returned a result" : ""}`,
       steps_total,
       steps_succeeded,
     };

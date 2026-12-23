@@ -1,7 +1,7 @@
 schema_version: 1
 program: agent-verticals
-program_status: active
-updated: 2026-12-21
+program_status: complete
+updated: 2026-12-23
 tracks:
   - id: T1
     title: "T1: Screen sectors beyond retail on one scorecard"
@@ -17,23 +17,29 @@ tracks:
       - docs/research/2026-12-21-agent-verticals-screen.md
   - id: T2
     title: "T2: Deep dives on the chosen sectors"
-    status: active
+    status: done
     gate: none
     depends_on: [T1]
     owner: session
-    next_action: "All four deep dives are written, waiting to merge one at a time (each merge regenerates docs/research/README.md): procurement PR 1172, agent buying PR 1173, trade PR 1174, tenders PR 1175. The master merges them in that order, each only after an independent reviewer verdict is recorded on its PR, after the four agentic-commerce lane PRs 1168, 1167, 1165 and 1166, then marks this track done with the four files as evidence."
+    next_action: "Done. The four deep dives merged on 2026-12-21 in PRs 1172, 1173, 1174 and 1175."
     resume_file: docs/programs/agent-verticals/PROGRAM.md
     exit:
       - "Every chosen sector's deep dive is merged with research:check passing and an independent source spot-check."
-    evidence: []
+    evidence:
+      - docs/research/2026-12-21-agent-verticals-procurement.md
+      - docs/research/2026-12-21-agent-verticals-agent-buying.md
+      - docs/research/2026-12-21-agent-verticals-trade.md
+      - docs/research/2026-12-21-agent-verticals-tenders.md
   - id: T3
     title: "T3: Cross-sector synthesis with the retail shortlist"
-    status: queued
+    status: done
     gate: none
     depends_on: [T2]
     owner: session
-    next_action: "Written in PR 1177 and reviewed twice by a fresh read-only agent (seven items). The master session sent the shortlist to Petter in its chat on 2026-12-21 with the decisions it needs, including: build only the US carrier check after its free test, and block three sites). Petter answered \"Yes to all of them\" the same day (DEC-20261221-B, docs/strategy/2026-12-21-founder-approvals.md): the three blocks are in the ToS blocklist; the carrier check's free test (FMCSA attribution notice, data.transportation.gov terms, ten census records) passed and its build is in progress on branch claude/us-carrier-check. After the blocklist PR deploys, correct the production test rows of product-reviews-extract and return-policy-extract, which still point at Amazon with onboard.ts --backfill --discover on each manifest, not sync-known-answer-fixtures.ts: the committed product-reviews assertions expect rating, pros and cons that the new test page does not carry, so they must be rewritten from real output. Then confirm the rows read the new pages. The return-policy test on strale.io/terms tries nine standard policy paths first, so each run costs ten page renders; switch it to a page whose path contains refund if Strale gets one. PR 1177 merges last, after every lane PR, because its sources are the lane files. Then mark this done. Original brief: compares the deep-dive sectors with each other and with the agentic-commerce T2 shortlist on one scorecard; writes docs/research/<date>-agent-verticals-synthesis.md, adds the shortlist to docs/company/IDEAS.md, and sends Petter one batch of what needs him."
+    next_action: "Done. The synthesis merged in PR 1177 and Petter answered the shortlist the same day (DEC-20261221-B): the three blocks are live and the US carrier check is built (PR 1182) but not ready for the onboarding run in docs/plan/PLAN.md P-005: the terms part of its free test (FMCSA attribution notice, data.transportation.gov terms) is not recorded (handoff/_general/from-code/2026-12-23-us-carrier-listing.md). The two production test rows that may still point at Amazon are in docs/plan/BACKLOG.md."
     resume_file: docs/programs/agent-verticals/PROGRAM.md
     exit:
       - "The synthesis is merged and the shortlist has been sent to Petter."
-    evidence: []
+    evidence:
+      - docs/research/2026-12-21-agent-verticals-synthesis.md
+      - docs/strategy/2026-12-21-founder-approvals.md

@@ -626,7 +626,7 @@
     - railway
   cost_note: Cost tier not independently re-verified this session.
 - name: GEOAPIFY_API_KEY
-  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts), their only source since the Nominatim path was removed on 2026-12-22 (DQ-49). While it is unset both tools refuse every call, unbilled, before any request."
+  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts), their only source since the Nominatim path was removed on 2026-12-22 (DQ-49), and for place names in weather-lookup since 2026-12-23. While it is unset both address tools refuse every call, and weather-lookup refuses place names (coordinates still work), unbilled, before any request."
   provider: Geoapify
   holder: petter
   cost_class: free
@@ -1499,7 +1499,7 @@
   cost_note: Free public registry, register at zefix.admin.ch/ZefixPublicREST.
 
 - name: ONBOARDING_RUN_SECRET
-  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret.
+  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret. It also lets the workflow monitors-trial.yml start, read or stop the one-week monitors trial, and nothing else.
   provider: internal
   holder: petter
   cost_class: none

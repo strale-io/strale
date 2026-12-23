@@ -1,30 +1,38 @@
 schema_version: 1
 program: agentic-commerce
-program_status: active
-updated: 2026-12-21
+program_status: paused
+updated: 2026-12-23
 tracks:
   - id: T1
     title: "T1: Six research lanes in parallel (L1 to L6)"
-    status: active
+    status: done
     gate: none
     depends_on: []
     owner: session
-    next_action: "Lanes L1 standards, L2 rules, L3 merchant, L4 buyer-agent, L5 trust, L6 market run in parallel child sessions, each on branch claude/agentic-commerce-<lane> with one docs/research/2026-12-21-agentic-commerce-<lane>.md file, per the lane rules in PROGRAM.md. The master session reviews and merges each lane's PR. State 2026-12-21: L1 and L2 merged; L3 merchant PR 1168, L4 buyer-agent PR 1167, L5 trust PR 1165 and L6 market PR 1166 merge one at a time in that order, each after an independent reviewer verdict is recorded on its PR (each merge regenerates docs/research/README.md). The T2 synthesis is already written in PR 1177 (the agent-verticals T3 shortlist, which merges last); when the four lanes merge, mark this done; T2 closes when PR 1177 merges."
+    next_action: "Done. All six lanes merged on 2026-12-21 (PRs 1165 to 1168 and the two before them)."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
       - "All six lane research files are merged, each with research:check passing and an independent source spot-check."
-    evidence: []
+    evidence:
+      - docs/research/2026-12-21-agentic-commerce-standards.md
+      - docs/research/2026-12-21-agentic-commerce-rules.md
+      - docs/research/2026-12-21-agentic-commerce-merchant.md
+      - docs/research/2026-12-21-agentic-commerce-buyer-agent.md
+      - docs/research/2026-12-21-agentic-commerce-trust.md
+      - docs/research/2026-12-21-agentic-commerce-market.md
   - id: T2
     title: "T2: Synthesis - one scorecard, a ranked shortlist and cheap tests"
-    status: queued
+    status: done
     gate: none
     depends_on: [T1]
     owner: session
-    next_action: "Starts when T1 is done. Scores every candidate on demand evidence, fit with DEC-20261023-B, data-access lane, build size, price fit, recurring potential and defensibility; writes docs/research/<date>-agentic-commerce-synthesis.md (the date it is written) and adds the shortlist to docs/company/IDEAS.md; lists what needs Petter."
+    next_action: "Done. The synthesis merged and the joint shortlist reached Petter in PR 1177 (DEC-20261221-B)."
     resume_file: docs/programs/agentic-commerce/PROGRAM.md
     exit:
       - "The synthesis is merged and the shortlist has been sent to Petter with the question of which candidates to test."
-    evidence: []
+    evidence:
+      - docs/research/2026-12-21-agentic-commerce-synthesis.md
+      - docs/research/2026-12-21-agent-verticals-synthesis.md
   - id: T3
     title: "T3: Cheap validation of the top candidates"
     status: founder_gated

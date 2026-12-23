@@ -749,26 +749,16 @@ jobs:
       # either tool; the check only proves the draft stays inert and
       # findable.
       - run: npm run candidates:test
-      # Protocol-extraction check (T6 M3 batch 6a,
-      # docs/governance/protocols/DEPLOY_MECHANISM_VERIFICATION.md): the
-      # first mandatory protocol extracted, byte-identical, from its
-      # CLAUDE.md section, located by heading text (never by line number).
-      # CLAUDE.md stays the sole authority until the founder-gated M4
-      # cutover; this only proves the two copies have not silently diverged.
-      - run: npm run protocols:check
-      - run: npm run protocols:test
-      # Protocol coverage manifest (T6 M3 batch 7,
-      # docs/project/protocol-coverage.yaml): maps every mandatory
-      # protocol/rule to its trigger, full-body path, governing decision,
-      # decision record, and enforcing code/tests, proves every referenced
-      # path exists, proves every mirror file and every protocol-shaped or
-      # already-mirrored CLAUDE.md heading has a row, and proves the
-      # generated docs/project/PROTOCOL-ROUTER.md is up to date. A single
-      # additional check (a decision id named next to "protocol" with no
-      # manifest row) is report-only until the M4 cutover. authority_active
-      # stays false.
-      - run: npm run protocols:coverage
-      - run: npm run protocols:coverage:test
+      # Agent instructions (DEC-20261221-D): CLAUDE.md imports AGENTS.md, the
+      # reading map in AGENTS.md reaches every rule in
+      # docs/governance/protocols/, the files and skills it names exist, no
+      # rule file, rules section or decision list is emptied, and the scripts
+      # that enforce the rules are still there. Both files must stay short.
+      # Runs on docs-only pull requests too, since those are the
+      # ones that edit these files. Replaces protocols:check and
+      # protocols:coverage, which compared rule copies with CLAUDE.md.
+      - run: npm run instructions:check
+      - run: npm run instructions:test
       # Scheduled mechanism reachability (T6 M3 batch 5,
       # config/scheduled-mechanisms.yaml): parses every
       # .github/workflows/*.yml with the yaml package and proves, for every

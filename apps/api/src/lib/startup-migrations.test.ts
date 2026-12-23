@@ -136,7 +136,7 @@ const latestDescriptions = new Map([...PUBLIC_DESCRIPTIONS_0124, ...UNLISTED_DES
 // Tools delisted after blocks 0123/0124 froze their copy. Their manifests gain
 // the "Currently unavailable. " prefix that public-descriptions.test.ts
 // requires of every DEACTIVATED slug; the frozen block data does not change.
-const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup"]);
+const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup", "public-holiday-lookup", "holiday-calendar", "business-day-check", "protocol-tvl-lookup", "protocol-fees-lookup", "stablecoin-flow-check"]);
 // Descriptions narrowed in a manifest after blocks 0123/0124 froze their copy.
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
@@ -149,8 +149,14 @@ const NARROWED_AFTER_0124 = new Map([
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
+  // 2026-12-23: brazilian-company-data paused (block 0181). The prefix alone would pass 160 characters, so the register's name went.
+  ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
+  // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
+  ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
+  ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1570,6 +1576,10 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0178_relistCobalt",
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
+      "runMigration0181_pauseVendorTermsTools",
+      "runMigration0183_narrowEmailAuditCopy",
+      "runMigration0189_pauseCryptoDataTools",
+      "runMigration0190_freeRegistryScheduledTests",
     ]);
   });
 });
@@ -1815,6 +1825,8 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       // Nominatim → Geoapify, 2026-12-22 (DQ-49).
       "address-geocode": /nominatim/i,
       "address-validate": /nominatim/i,
+      // Open-Meteo → MET Norway and Geoapify, 2026-12-23 (non-commercial free tier).
+      "weather-lookup": /open-meteo/i,
     };
 
     for (const source of PHASE_C1_THROTTLED_UPSTREAM_SOURCE as ReadonlyArray<{
@@ -2529,7 +2541,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(180);
+    expect(Math.max(...numbers)).toBe(190);
   });
 });
 

@@ -40,6 +40,14 @@ export const PRUNED: Record<string, { to: string; why: string }> = {
 };
 
 /**
+ * Guides withdrawn after launch because the tool they teach is off sale, by address. When a tool is
+ * relisted, restore the guide and remove its row here and in public/_redirects: a redirect would hide it.
+ */
+export const WITHDRAWN: Record<string, { to: string; why: string }> = {
+  "/guides/defi-protocol-fees-api": { to: "/guides", why: "Taught protocol-fees-lookup, paused 2026-12-23: the source's terms do not cover this use. No other tool returns protocol fees." },
+};
+
+/**
  * Country-lookup guides (SITE-STRUCTURE.md §11: "fold into the country pages"). Each country page
  * links to its guides (`countries:` in the guide's front matter), and the guide itself stays a
  * built page at /guides/<slug>. The old /learn address points at the guide, never at the country
@@ -68,5 +76,6 @@ export function guideRedirects(): Redirect[] {
     out.push({ from, to: PRUNED[from]?.to ?? `/guides/${FOLDED[from]?.guide ?? slug}`, status: 301 });
   }
   for (const [from, p] of Object.entries(PRUNED)) if (from.startsWith("/guides/")) out.push({ from, to: p.to, status: 301 });
+  for (const [from, w] of Object.entries(WITHDRAWN)) out.push({ from, to: w.to, status: 301 });
   return out;
 }

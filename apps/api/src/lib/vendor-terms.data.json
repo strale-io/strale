@@ -549,6 +549,47 @@
     "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms through undocumented endpoints); Petter 2026-12-21 '2-4 are ok', switch off stock-quote and ticker-lookup (docs/strategy/2026-12-21-founder-approvals.md)"
   },
   {
+    "vendor": "ReceitaWS",
+    "hosts": [
+      "receitaws.com.br"
+    ],
+    "capabilities": [
+      "brazilian-company-data"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://receitaws.com.br/terms.pdf",
+    "accessed": "2026-12-23",
+    "how_read": "Downloaded the terms PDF from the vendor's site on 2026-12-23 and read clause 8 in the original Portuguese; the quoted sentence is copied from the document.",
+    "findings": [
+      "Clause 8: 'Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.'",
+      "brazilian-company-data sold each lookup at EUR 0.05: reselling against vendor terms, a never item under DEC-20261023-A.",
+      "Paused 2026-12-23: brazilian-company-data is in DEACTIVATED and block 0181 records the reason and withholds any solution with it as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source of Brazilian CNPJ register data whose terms permit commercial use."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "Nager.Date",
+    "hosts": [
+      "date.nager.at"
+    ],
+    "capabilities": [
+      "business-day-check",
+      "holiday-calendar"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://nagerholidays.com/legal/termsofservice",
+    "accessed": "2026-12-23",
+    "how_read": "Fetched the terms of service page on 2026-12-23 (it states 'Last Updated: 2023-09-15') and read it in full; the quoted sentences are copied from the page.",
+    "findings": [
+      "Terms of service: 'The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.' No sponsorship is on record.",
+      "holiday-calendar and business-day-check call the host; public-holiday-lookup reaches it through holiday-calendar's code. They sold each call at EUR 0.02, 0.02 and 0.03: reselling against vendor terms, a never item under DEC-20261023-A.",
+      "Paused 2026-12-23: all three are in DEACTIVATED and block 0181 records the reasons and withholds any solution with one of them as a step. Petter approved it in session on 2026-12-23 (\"Pause all four tools\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a holiday source whose terms permit commercial use."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); Petter 2026-12-23 'Pause all four tools' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
     "vendor": "OpenStreetMap Nominatim (public OSMF instance)",
     "hosts": [
       "nominatim.openstreetmap.org"
@@ -572,7 +613,8 @@
     ],
     "capabilities": [
       "address-geocode",
-      "address-validate"
+      "address-validate",
+      "weather-lookup"
     ],
     "resale": "permitted",
     "terms_url": "https://www.geoapify.com/terms-and-conditions/",
@@ -584,7 +626,8 @@
       "Terms: 'When using the Services, you must always provide' OpenStreetMap attribution; 'Geoapify attribution is mandatory when using Free subscription plan.' Both tools return them in an attribution field on every Geoapify answer.",
       "Terms grant a 'non-exclusive, non-transferable, non-sublicensable license to use and access our services' and say nothing about reselling results per call inside another API, or about storing them. Written confirmation was requested (docs/company/OUTBOX.yaml geoapify-resale-confirmation).",
       "Geoapify replied in writing on 2026-12-22 (co-founder, cc info@geoapify.com): per-call resale to paying customers as described is allowed with no written agreement, starting on the Free plan within its limits; the JSON attribution field meets the Free-plan requirement; keeping results 90 days or longer is fine with the attribution kept. Archived in docs/operations/vendor-permissions/2026-12-22-geoapify.md. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY in Railway (DQ-49 item 2); his words are archived in docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md.",
-      "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency."
+      "On 2026-12-22 Petter approved moving both tools to Geoapify's EU endpoint, api-eu.geoapify.com, which https://www.geoapify.com/maps-geocoding-routing-apis-gdpr-compliant-application/ (read 2026-12-22) describes as its 'EU-focused service-processing configuration', and says the same key, path, parameters and response handling 'generally continue to apply'. The page says the endpoint choice covers processing within Geoapify's service boundary and does not control the Internet route; Strale's server runs in the US, so this is not end-to-end EU residency.",
+      "2026-12-23: weather-lookup resolves place names through the same endpoint, key and free-plan allowance (type=locality, one credit a request, at most five requests a call). The written permission covers per-call results to paying customers with the attribution on every answer, which weather-lookup returns in its attribution field whenever Geoapify was asked. Coordinates make no Geoapify call."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-49 (written yes received 2026-12-22, accepted by Petter 2026-12-22 by setting the key); docs/company/OUTBOX.yaml geoapify-resale-confirmation",
     "basis": "written_permission",
@@ -602,6 +645,46 @@
         "Strale stops returning the required attribution"
       ]
     }
+  },
+  {
+    "vendor": "MET Norway (Norwegian Meteorological Institute)",
+    "hosts": [
+      "api.met.no"
+    ],
+    "capabilities": [
+      "weather-lookup"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://docs.api.met.no/doc/TermsOfService",
+    "accessed": "2026-12-23",
+    "how_read": "Read the Terms of Service, the Licensing and crediting page, the FAQ and the Locationforecast documentation on docs.api.met.no on 2026-12-23 through a page-to-text fetch; the quotes below are from those pages. api.met.no itself was not called.",
+    "findings": [
+      "Licence: 'Unless specified otherwise, all data and products are licensed under the Norwegian Licence for Open Government Data (NLOD) 2.0' and 'Creative Commons 4.0 BY International'. Both permit commercial reuse. FAQ: 'You can use our data (and within reason, our services) for any purpose you like.'",
+      "Attribution: 'You must give appropriate credit, provide a link to the license, and indicate if changes were made.' 'Credit should be given to The Norwegian Meteorological Institute, shortened MET Norway, as the source of data.' FAQ on derived values: 'you must make it clear to the user that the data shown are a derived product and not the responsibility of MET Norway.' Every answer carries this in its attribution field.",
+      "Identification: 'All requests must (if possible) include an identifying User Agent-string (UA) in the request' 'with the application/domain name, optionally version number.' Strale sends STRALE_REGISTRY_USER_AGENT, which names the application and its website.",
+      "Traffic: 'Keep total traffic below 20 requests per second.' 'Never repeat requests until the time indicated in the Expires response header.' 'Use the If-Modified-Since request header to avoid repeatedly downloading the same data.' 'When using requests with latitude/longitude, truncate all coordinates to max 4 decimals.' capabilities/lib/met-norway.ts does the last three; it does not throttle to 20 a second.",
+      "The terms 'constitute a legally binding agreement' 'which must be read, understood and accepted by a human in authority' 'before using our service.' Petter accepted them on 2026-12-23, about 15:15 Stockholm time: 'yes', to 'Do you accept MET Norway's terms for the weather tool, and may I make those two fixes and merge the shorter agent instructions?' (relayed by the coordinating session). No service level is promised."
+    ],
+    "decision_ref": "DEC-20261023-A (vendor terms verified and recorded); terms accepted by Petter in session, 2026-12-23"
+  },
+  {
+    "vendor": "Open-Meteo (free API)",
+    "hosts": [
+      "api.open-meteo.com",
+      "geocoding-api.open-meteo.com"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://open-meteo.com/en/terms",
+    "accessed": "2026-12-23",
+    "how_read": "Read the terms page on 2026-12-23 through a page-to-text fetch; the quotes below are from that page.",
+    "findings": [
+      "Terms: 'By using the Free API for non-commercial use you agree to following terms:' and 'You may only use the free API services for non-commercial purposes.' Strale sold weather-lookup (EUR 0.05) per call from this free API, forecast and place search both, which is outside those terms.",
+      "weather-lookup moved to MET Norway (forecast) and Geoapify (place names) on 2026-12-23, so no executor calls these hosts, and both are in PROHIBITED_UPSTREAM_HOSTS so they cannot quietly return. Open-Meteo sells commercial plans; buying one is a spend decision for Petter."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (use against vendor terms); weather-lookup source switch, 2026-12-23"
   },
   {
     "vendor": "Cobalt Intelligence",
@@ -637,5 +720,86 @@
         "Cobalt is found to log in to, or get around blocks on, a state portal"
       ]
     }
+  },
+  {
+    "vendor": "SpamCop (Cisco)",
+    "hosts": [
+      "bl.spamcop.net"
+    ],
+    "capabilities": [
+      "email-deliverability-check"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.spamcop.net/fom-serve/cache/400.html",
+    "accessed": "2026-12-23",
+    "how_read": "Read the 'Policies and Disclaimers' page and the blocking-list pages it and /bl.shtml link to (fom-serve/cache 290, 291, 297, 298, 299, 340 and 351) on 2026-12-23 as page text over plain HTTPS with a generic user agent; all answered HTTP 200 and robots.txt allows them. The Cisco privacy statement linked from page 168 was not read.",
+    "findings": [
+      "Automated lookups are invited: 'If you want to use the list manually, or from custom software, you should instruct your system to do a dns query for the information.' (351, 'How can I check if an IP is on the list?')",
+      "Free, with an optional donation. The whole answer to 'How much does it cost?' (299): 'If you use the blocklist and like it, please feel free to make a donation using the Stripe link below. Any amount would be appreciated.'",
+      "No page read limits commercial use or query volume. The blocking-list page (/bl.shtml) names 'SpamCop, service providers and individual users' as its users.",
+      "Provided 'AS IS', with all warranties and liability excluded (297, 298).",
+      "Downloading the whole list is a separate paid service at $1000 a year per server, and a private mirror's operator may do what they like with the file '(except share it with others)' (340). Strale downloads nothing; it makes one DNS query per call.",
+      "Not settled: no page says whether the answer to a lookup may be passed on in a paid API. Nothing read forbids it, but silence is not permission, so resale stays unverified and the manifest's data_access checks stay pending."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-52 (open); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
+    "vendor": "Spamhaus (free public DNSBL mirrors)",
+    "hosts": [
+      "zen.spamhaus.org"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.spamhaus.org/blocklists/dnsbl-fair-use-policy/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the DNS Blocklists Fair Use Policy, which contains the Terms of Use for the DNSBL Public Mirrors (SBL, XBL, PBL, DBL and ZEN), on 2026-12-23 as page text (HTTP 200). The separate terms of Spamhaus Technology's free Data Query Service and paid Datafeed were not read.",
+    "findings": [
+      "'The DNSBL Public Mirror is provided free of charge for non-commercial use by small and medium sized organisations.' (1.1.1) Commercial use needs a Datafeed subscription (2).",
+      "Queries must come from an identifiable network, and 'Queries originating from large shared hosting environments are not accepted.' (1.1.3, 1.1.4)",
+      "Previously included a ZEN lookup; removed 2026-12-23. No executor queries Spamhaus, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); removed 2026-12-23, no open decision"
+  },
+  {
+    "vendor": "Barracuda Reputation Block List",
+    "hosts": [
+      "b.barracudacentral.org"
+    ],
+    "capabilities": [],
+    "resale": "unverified",
+    "terms_url": "https://www.barracudacentral.org/rbl/how-to-use",
+    "accessed": "2026-12-23",
+    "how_read": "Not read. On 2026-12-23 /rbl, /rbl/how-to-use and /account/register on www.barracudacentral.org each answered HTTP 403 to a plain request with a generic user agent. The refusal was not worked around.",
+    "findings": [
+      "No terms could be read, so nothing establishes that Strale may use the list, and unread terms count as not permitted.",
+      "email-deliverability-check's lookup of this list was removed on 2026-12-23, no executor queries it, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
+  },
+  {
+    "vendor": "DefiLlama",
+    "hosts": [
+      "api.llama.fi",
+      "stablecoins.llama.fi",
+      "bridges.llama.fi"
+    ],
+    "capabilities": [
+      "protocol-fees-lookup",
+      "protocol-tvl-lookup",
+      "stablecoin-flow-check"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://defillama.com/terms",
+    "accessed": "2026-12-23",
+    "how_read": "Fetched the terms page on 2026-12-23 (HTTP 200; it states 'Effective Date: 24 June 2025') and read it in full; the quoted words are copied from the page.",
+    "findings": [
+      "The terms define the services as including the 'official public API(s)'. Clause 7 licenses use 'for personal, non-commercial purposes'. Clause 8 asks users not to 'resell the data or resell access to the data through your plan without permission'. No permission is on record.",
+      "protocol-tvl-lookup and protocol-fees-lookup call api.llama.fi and stablecoin-flow-check calls stablecoins.llama.fi, sold at EUR 0.02 a call each. The terms do not cover this use, a never item under DEC-20261023-A.",
+      "Three web3-assurance checks (protocol-risk, cross-protocol-exposure, bridge-legitimacy) read api.llama.fi and bridges.llama.fi for the free public page GET /v1/web3-assurance/trust-index. They now go through web3-assurance/lib/defillama-client.ts, which refuses before any request, and the page answers 503.",
+      "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
   }
 ]

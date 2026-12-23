@@ -70,7 +70,11 @@ it("the protocol fees example preserves USD totals and optional revenue without 
   const fetcher = vi.fn(async (url: unknown) => String(url).includes("dataType=dailyRevenue") ? revenue === null ? new Response("Fees for uniswap not found", { status: 400 }) : new Response(JSON.stringify({ total24h: revenue })) : new Response(JSON.stringify(data)));
   vi.stubGlobal("fetch", fetcher);
   try {
-    const example = toolPages["protocol-fees-lookup"]!.example;
+    // Inline: the website page is withdrawn while the tool is paused (block 0189).
+    const example = {
+      input: { protocol: "uniswap" },
+      output: { protocol: "Uniswap", slug: "parent#uniswap", fees_24h_usd: 1564082, fees_7d_usd: 13435356, fees_30d_usd: 76015351, revenue_24h_usd: 183026 },
+    };
     const result = await getExecutor("protocol-fees-lookup")!(example.input);
     const totalsOnly = "&excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true";
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([`https://api.llama.fi/summary/fees/uniswap?dataType=dailyFees${totalsOnly}`, `https://api.llama.fi/summary/fees/uniswap?dataType=dailyRevenue${totalsOnly}`]);

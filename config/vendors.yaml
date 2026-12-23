@@ -586,6 +586,10 @@ vendors:
         date: 2026-09-10
         decision: unknown
         reason: Initial population from apps/api/src/lib/dependency-manifest.ts PROVIDERS, not retired, non-empty capabilities.
+      - state: held
+        date: 2026-12-23
+        decision: unknown
+        reason: "Its three capabilities, protocol-tvl-lookup, protocol-fees-lookup and stablecoin-flow-check, are in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-23: the source's terms license the service, public API included, for personal, non-commercial purposes and do not cover this use. Petter approved the pause on 2026-12-23 ('Pause the three crypto-data tools? - yes, see if we can find replacements'), recorded in docs/strategy/2026-12-23-founder-approvals.md. The health probe is off (PROVIDERS held) and web3-assurance refuses its calls."
     reevaluation_triggers: []
     verification:
       terms:
@@ -595,7 +599,11 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: unknown
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: "read against the live terms page"
+        evidence: docs/strategy/2026-12-23-founder-approvals.md
+        outcome: prohibited
     authorization:
       status: unknown
   - id: etherscan
@@ -2679,6 +2687,71 @@ vendors:
         evidence: apps/api/src/lib/vendor-terms.data.json
         outcome: prohibited
         note: Reselling results from the public instance is forbidden by its usage policy.
+    authorization:
+      status: unknown
+  - id: met-norway
+    name: MET Norway
+    aliases: []
+    lifecycle:
+      - state: active
+        date: 2026-12-23
+        decision: unknown
+        reason: "Forecast source for weather-lookup (Locationforecast 2.0, api.met.no), replacing Open-Meteo's non-commercial free API. Free and keyless, no account. Petter accepted its terms on 2026-12-23."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "Any purpose allowed, with an identifying User-Agent, caching until Expires, coordinates cut to 4 decimals and under 20 requests a second."
+      pricing:
+        status: unknown
+      licensing:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "NLOD 2.0 and CC BY 4.0; credit, licence link and a note of changes required."
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: conditional
+        note: "CC BY 4.0 permits commercial redistribution with attribution, which every answer carries."
+    authorization:
+      status: unknown
+  - id: open-meteo
+    name: Open-Meteo (free API)
+    aliases: []
+    lifecycle:
+      - state: retired
+        date: 2026-12-23
+        decision: unknown
+        reason: "Served weather-lookup, forecast and place search, from the free API until 2026-12-23. That API is for non-commercial purposes only and Strale sells the calls. The tool now runs on MET Norway and Geoapify, and both Open-Meteo hosts are in PROHIBITED_UPSTREAM_HOSTS (apps/api/src/lib/vendor-terms.ts). A paid Open-Meteo plan would be a spend decision for Petter."
+    reevaluation_triggers: []
+    verification:
+      terms:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: prohibited
+        note: "You may only use the free API services for non-commercial purposes."
+      pricing:
+        status: unknown
+      licensing:
+        status: unknown
+      redistribution:
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: build-agent
+        evidence: apps/api/src/lib/vendor-terms.data.json
+        outcome: prohibited
+        note: "Selling answers from the free API is commercial use, which its terms exclude."
     authorization:
       status: unknown
   - id: geoapify

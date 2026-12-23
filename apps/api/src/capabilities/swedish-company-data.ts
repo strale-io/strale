@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
+import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
 
 // Swedish company data via Bolagsverket Värdefulla datamängder API (HVD).
 // OAuth2 client_credentials, scope `vardefulla-datamangder:read`.
@@ -117,10 +118,14 @@ interface Organisation {
   postadressOrganisation?: WithSource & { postadress?: Postadress | null };
   verksamhetsbeskrivning?: WithSource & { beskrivning?: string | null };
   naringsgrenOrganisation?: WithSource & { sni?: KodKlartext[] | null };
-  pagaendeAvvecklingsEllerOmstruktureringsforfarande?: WithSource & {
-    pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista?: PagaendeObj[] | null;
-  };
+  pagaendeAvvecklingsEllerOmstruktureringsforfarande?: Procedures | null;
+  /** Misspelt in one of Bolagsverket's own examples; read in case the live API does the same. */
+  pagandeAvvecklingsEllerOmstruktureringsforfarande?: Procedures | null;
 }
+type Procedures = WithSource & {
+  pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista?: PagaendeObj[] | null;
+  pagandeAvvecklingsEllerOmstruktureringsforfarandeLista?: PagaendeObj[] | null;
+};
 interface OrganisationerSvar {
   organisationer?: Organisation[];
 }
@@ -166,12 +171,11 @@ function mapSniCodes(sni?: KodKlartext[] | null): Array<{ code: string; descript
     .filter((s) => s.code && s.description);
 }
 
-function mapProcedures(list?: PagaendeObj[] | null): Array<{ code: string; description: string | null; from_date: string | null }> {
-  if (!list) return [];
-  return list.map((p) => ({
-    code: p.kod ?? "",
-    description: p.klartext ?? null,
-    from_date: p.fromDatum ? p.fromDatum.split("T")[0] : null,
+function mapProcedures(list: unknown[] | null): Array<{ code: string; description: string | null; from_date: string | null }> {
+  return (list ?? []).map((entry) => (entry ?? {}) as Partial<Record<keyof PagaendeObj, unknown>>).map((p) => ({
+    code: typeof p.kod === "string" ? p.kod : "",
+    description: typeof p.klartext === "string" ? p.klartext : null,
+    from_date: typeof p.fromDatum === "string" && p.fromDatum ? p.fromDatum.split("T")[0] : null,
   })).filter((p) => p.code);
 }
 
@@ -180,13 +184,14 @@ function toIsoDate(raw?: string | null): string | null {
   return raw.includes("T") ? raw.split("T")[0] : raw;
 }
 
-function deriveStatus(org: Organisation): { status: "active" | "deregistered" | "unknown"; is_active: boolean | null } {
+/** Registration only: a company in konkurs or likvidation is still registered and "verksam". */
+function deriveRegistrationStatus(org: Organisation): "active" | "deregistered" | "unknown" {
   const dereg = org.avregistreradOrganisation?.avregistreringsdatum;
-  if (dereg) return { status: "deregistered", is_active: false };
+  if (dereg) return "deregistered";
   const kod = org.verksamOrganisation?.kod;
-  if (kod === "JA") return { status: "active", is_active: true };
-  if (kod === "NEJ") return { status: "deregistered", is_active: false };
-  return { status: "unknown", is_active: null };
+  if (kod === "JA") return "active";
+  if (kod === "NEJ") return "deregistered";
+  return "unknown";
 }
 
 async function fetchOrganisation(orgnr10: string): Promise<Organisation> {
@@ -250,7 +255,11 @@ registerCapability(
     }
 
     const org = await fetchOrganisation(normalised.orgnr10);
-    const status = deriveStatus(org);
+    const registrationStatus = deriveRegistrationStatus(org);
+    const procedures = org.pagaendeAvvecklingsEllerOmstruktureringsforfarande ?? org.pagandeAvvecklingsEllerOmstruktureringsforfarande;
+    const found = swedishLegalSituation(procedures);
+    const situation = registrationStatus === "deregistered" ? whenClosed(found) : found;
+    const status = statusFromSituation(registrationStatus, situation.category);
     const nameList = org.organisationsnamn?.organisationsnamnLista;
 
     return {
@@ -263,18 +272,20 @@ registerCapability(
         company_type_code: org.organisationsform?.kod ?? null,
         legal_form: org.juridiskForm?.klartext ?? null,
         legal_form_code: org.juridiskForm?.kod ?? null,
-        status: status.status,
-        is_active: status.is_active,
+        status,
+        is_active: isActiveStatus(status),
+        registration_status: registrationStatus,
+        legal_situation: situation.term ?? null,
+        legal_situation_code: situation.code ?? null,
+        legal_situation_description: situation.description,
+        legal_situation_category: situation.category,
         registered_date: toIsoDate(org.organisationsdatum?.registreringsdatum),
         deregistered_date: toIsoDate(org.avregistreradOrganisation?.avregistreringsdatum),
         deregistration_reason: org.avregistreringsorsak?.klartext ?? null,
         registered_address: mapAddress(org.postadressOrganisation?.postadress),
         sni_codes: mapSniCodes(org.naringsgrenOrganisation?.sni),
         business_description: cleanDescription(org.verksamhetsbeskrivning?.beskrivning),
-        ongoing_procedures: mapProcedures(
-          org.pagaendeAvvecklingsEllerOmstruktureringsforfarande
-            ?.pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista,
-        ),
+        ongoing_procedures: mapProcedures(swedishProcedures(procedures)),
         alternative_names: alternativeNames(nameList),
         // Evidence Tier 1 canonical aliases (DEC-20260518-A)
         legal_name: pickPrimaryName(nameList),

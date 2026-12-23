@@ -6,7 +6,9 @@ import { logError, logWarn } from "../lib/log.js";
 import { MODELS, promptDigest } from "../lib/models.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { unsettledRegisterFinding } from "./lib/registry-legal-situation.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
+import { belgianLegalSituationFinding } from "./lib/belgian-legal-situation.js";
 import { z } from "zod";
 
 /** Largest check_results payload accepted (serialised JSON characters). Checked before the model is called. */
@@ -144,7 +146,7 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // norwegian-company-data.ts:120-124
   "norwegian-company-data": ["deleted", "bankrupt", "compulsory_dissolution", "dissolving"],
   // polish-company-data.ts:117-119
-  "polish-company-data": ["deregistered"],
+  "polish-company-data": ["deregistered", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown"],
   // cz-company-data.ts:210-220
   "cz-company-data": ["dissolved", "insolvency", "liquidation"],
   // finnish-company-data.ts:214-219 (pending/unknown are not distress findings).
@@ -152,13 +154,13 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // greek-company-data.ts:160-165
   "greek-company-data": ["inactive", "bankrupt", "liquidation", "dissolved"],
   // danish-company-data.ts:111
-  "danish-company-data": ["ceased"],
+  "danish-company-data": ["ceased", "bankrupt", "liquidation", "restructuring", "unknown"],
   // french-company-data.ts:64
   "french-company-data": ["closed"],
   // german-company-data.ts:304-308
   "german-company-data": ["terminated"],
   // swedish-company-data.ts:183-189
-  "swedish-company-data": ["deregistered"],
+  "swedish-company-data": ["deregistered", "bankrupt", "liquidation", "restructuring", "unknown"],
   // uk-company-data.ts:149-160 (values after statusMap, not upstream keys). "removed" is a
   // Companies House company_status with no statusMap entry, so it passes through raw:
   // https://github.com/companieshouse/api-enumerations/blob/master/constants.yml (read 2026-12-21).
@@ -186,13 +188,13 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // slovak-company-data.ts:147-152
   "slovak-company-data": ["inactive"],
   // austrian-company-data.ts:465
-  "austrian-company-data": ["dissolved"],
+  "austrian-company-data": ["dissolved", "bankrupt", "liquidation", "restructuring", "unknown"],
   // spanish-company-data.ts:237-243
   "spanish-company-data": ["inactive"],
-  // belgian-company-data.ts passes CBEAPI's status through: active, stopped or
-  // deleted (https://cbeapi.be/docs/api.json). "inactive" is the canonical alias.
-  // A company in bankruptcy or liquidation stays "active" there; the vendor says
-  // so only in juridical_situation, which the executor does not return yet.
+  // belgian-company-data.ts keeps CBEAPI's stopped and deleted
+  // (https://cbeapi.be/docs/api.json); "inactive" is a ceased legal situation.
+  // Bankruptcy, liquidation and unclear legal situations are handled by
+  // belgianLegalSituationFinding (lib/belgian-legal-situation.ts), not here.
   "belgian-company-data": ["inactive", "stopped", "deleted"],
   // These executors delegate to lib/openapi-resolver.ts:304-315, which maps
   // inactive/dissolved/ceased/terminated upstream values to inactive.
@@ -248,6 +250,7 @@ function isNonActiveStatus(checkName: string, status: string): boolean {
 }
 
 function registryNeedsReview(checkName: string, result: any): boolean {
+  if (belgianLegalSituationFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);
@@ -327,8 +330,12 @@ function algorithmicAssessment(
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
+    const unsettled = isError ? null : unsettledRegisterFinding(checkName, result);
 
-    if (isError) {
+    if (unsettled) {
+      failed.push(checkName.replace(/-/g, " "));
+      flags.push({ source_check: checkName, ...unsettled });
+    } else if (isError) {
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,
@@ -339,12 +346,13 @@ function algorithmicAssessment(
           : "Review the error and retry. Manual verification may be needed.",
       });
     } else if (registryNeedsReview(checkName, result)) {
+      const legalSituation = belgianLegalSituationFinding(checkName, result);
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,
-        severity: registryIsTerminal(result) ? "critical" : "high",
-        finding: registryFinding(checkName, result),
-        recommendation: "Review the official registry record before proceeding; this result does not establish an active company.",
+        severity: registryIsTerminal(result) ? "critical" : legalSituation?.severity ?? "high",
+        finding: legalSituation?.finding ?? registryFinding(checkName, result),
+        recommendation: legalSituation?.recommendation ?? "Review the official registry record before proceeding; this result does not establish an active company.",
       });
     } else if (isSanctioned) {
       failed.push(checkName.replace(/-/g, " "));
@@ -427,7 +435,9 @@ function algorithmicAssessment(
     if (flags.some(flag => flag.severity === "critical")) {
       riskLevel = "critical";
       riskScore = Math.max(90, riskScore);
-    } else if (riskScore < 75) { riskLevel = "high"; riskScore = 75; }
+    } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
+      riskLevel = "high"; riskScore = 75;
+    } else if (riskScore < 50) { riskLevel = "medium"; riskScore = 50; }
   }
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";
