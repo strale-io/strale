@@ -34,7 +34,7 @@ const SERPER_API = "https://google.serper.dev/search";
 
 /** Longest the first attempt of a vendor search may take, and the vendor searches of one call together. */
 const DILISENSE_TIMEOUT_MS = 20_000;
-/** A repeated search gets less, so the fallback still fits in the call's time limit. */
+/** A repeated search gets less, to leave the fallback most of the time a call has. */
 const DILISENSE_REPEAT_TIMEOUT_MS = 5_000;
 
 // Documented thresholds — kept in sync with computeRiskLevel(). Surfaced in output
