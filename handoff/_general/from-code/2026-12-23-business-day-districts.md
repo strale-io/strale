@@ -18,7 +18,7 @@ The two official lists already used for the states, read on 2026-12-23: Queensla
 
 ## Test runs
 
-`archive/receipts/2026-12-23-test-run-business-day-districts-before.json` has the new tests against the code and list this builds on, `archive/receipts/2026-12-23-test-run-business-day-districts-after.json` against this version.
+`archive/receipts/2026-12-23-test-run-business-day-districts-before.json` has the new tests against the code and list this builds on, `archive/receipts/2026-12-23-test-run-business-day-districts-after.json` against this version. In the first, every calendar comparison fails because the function it calls is new; the district tests fail on the answers.
 
 ## Left out
 
