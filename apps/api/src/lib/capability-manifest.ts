@@ -111,6 +111,9 @@ export function normalizeManifestToRow(
     maintenanceClass: manifest.maintenance_class
       ?? (partial ? undefined : "scraping-fragile-target"),
     avgLatencyMs: manifest.avg_latency_ms ?? (partial ? undefined : null),
+    // Seed only, on create: search tuning after launch happens in the database,
+    // so a backfill never writes these.
+    searchTags: partial ? undefined : (manifest.search_tags ?? []),
     // F-B-008: processes_personal_data is passed through as-is. `null` and
     // `undefined` are both stripped by persistCapability.normalizePiiFields
     // so the DB default (`false`) applies. The gate (validateManifest)

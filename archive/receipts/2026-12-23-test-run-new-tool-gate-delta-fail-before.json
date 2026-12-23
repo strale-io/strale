@@ -1,0 +1,52 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "664d938b13f0aaacb3754eee893ad67e9a2b3fef"
+  },
+  "at": "2026-12-23T14:16:22.395Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/new-tool-gate/fb-raw.json"
+  },
+  "summary": {
+    "tests": 79,
+    "passed": 50,
+    "failed": 29,
+    "command": "node --test scripts/check-new-tools.test.mjs",
+    "note": "the same tests with the reviewed scripts (19a422fc). 22 failures also reflect the new finding name NO_UPSTREAM_NOTE and its sentence; the hang test was stopped after 60 seconds"
+  },
+  "topic": "new-tool-gate-delta-fail-before",
+  "raw": {
+    "failed_tests": [
+      "refused: TERMS NO_UPSTREAM_NOTE",
+      "an unrecorded host is found: a source field in another file",
+      "an unrecorded host is found: a query with spaces",
+      "an unrecorded host is found: a data file",
+      "an unrecorded host is found: a sentence",
+      "an address nobody wrote down needs a sentence for the reviewer: fetch(input.url)",
+      "an address nobody wrote down needs a sentence for the reviewer: a destructured input",
+      "an address nobody wrote down needs a sentence for the reviewer: a checked and renamed input",
+      "an address nobody wrote down needs a sentence for the reviewer: a helper that is given the input",
+      "an address nobody wrote down needs a sentence for the reviewer: scheme + input",
+      "an address nobody wrote down needs a sentence for the reviewer: template with input",
+      "an address nobody wrote down needs a sentence for the reviewer: part of a host + input",
+      "an address nobody wrote down needs a sentence for the reviewer: a host that goes on into an expression",
+      "an address nobody wrote down needs a sentence for the reviewer: a base the input can replace",
+      "an address nobody wrote down needs a sentence for the reviewer: configuration",
+      "an address nobody wrote down needs a sentence for the reviewer: configuration with a written default",
+      "an address nobody wrote down needs a sentence for the reviewer: a link taken from an answer",
+      "an address nobody wrote down needs a sentence for the reviewer: a paid vendor call to another address",
+      "an address nobody wrote down needs a sentence for the reviewer: a page rendered for the caller",
+      "an address nobody wrote down needs a sentence for the reviewer: a socket",
+      "an address nobody wrote down needs a sentence for the reviewer: https.request with a host from the caller",
+      "an address nobody wrote down needs a sentence for the reviewer: https.request under another name",
+      "an address nobody wrote down needs a sentence for the reviewer: a host set from the input",
+      "an address nobody wrote down needs a sentence for the reviewer: a default the caller overrides",
+      "an address nobody wrote down needs a sentence for the reviewer: a parameter that is changed",
+      "an address nobody wrote down needs a sentence for the reviewer: a generator",
+      "an address that starts from a recorded host passes, however it is built",
+      "before an onboarding run, a tool added after the check is held to it again and an older one is not",
+      "an address that is rewritten many times is given up on, not followed forever (stopped after 60 seconds)"
+    ]
+  }
+}
