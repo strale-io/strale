@@ -951,6 +951,7 @@ datasets:
     symbol: VAT_SHAPES
     tools:
       - entity-resolve
+      - invoice-counterparty-check
     active: true
     holds: EU VAT number regex per member state
     source: null

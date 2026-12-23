@@ -1,0 +1,306 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b00552a60b54c29dd606db8045b67bcaa22ef923"
+  },
+  "at": "2026-12-23T18:01:55.593Z",
+  "inputs": {
+    "source": "pytest packages/composio-strale/tests/test_execute.py with the toolkit.py of d1385e8e"
+  },
+  "summary": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "file": "tests/test_execute.py",
+    "installed": "0.2.0 as it was at commit d1385e8e, before the fixes for odd answers",
+    "composio": "0.37.0",
+    "numTotalTests": 63,
+    "numPassedTests": 54,
+    "numFailedTests": 9,
+    "numSkippedTests": 0,
+    "after_the_fix": "63 passed",
+    "note": "tests/test_search.py::test_a_bad_redirect_is_an_error_not_a_crash fails against d1385e8e as well."
+  },
+  "topic": "composio-strale-0-2-0-odd-answers-fail-before",
+  "raw": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "file": "tests/test_execute.py",
+    "installed": "0.2.0 as it was at commit d1385e8e, before the fixes for odd answers",
+    "composio": "0.37.0",
+    "numTotalTests": 63,
+    "numPassedTests": 54,
+    "numFailedTests": 9,
+    "numSkippedTests": 0,
+    "after_the_fix": "63 passed",
+    "note": "tests/test_search.py::test_a_bad_redirect_is_an_error_not_a_crash fails against d1385e8e as well.",
+    "each_check_removed_in_turn": {
+      "new-call-409-loses-key": "1 failed, 62 passed",
+      "retry-409-loses-key": "1 failed, 62 passed",
+      "invalid-url-called-not-sent": "3 failed, 60 passed",
+      "only-request-errors-caught": "5 failed, 58 passed",
+      "bad-address-raises": "1 failed, 62 passed",
+      "mistake-before-sending-hidden": "1 failed, 62 passed",
+      "meta-not-checked": "2 failed, 61 passed",
+      "2xx-not-checked": "1 failed, 62 passed",
+      "executing-passes": "1 failed, 62 passed",
+      "retry-error-loses-key": "4 failed, 59 passed",
+      "timeout-called-not-sent": "2 failed, 61 passed",
+      "follow-redirects": "1 failed, 62 passed"
+    },
+    "tests": [
+      {
+        "name": "test_execute.py::test_waits_longer_than_the_server_may_run",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_the_server_maximum_above_is_the_servers_own",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_every_call_carries_its_own_idempotency_key",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_key_the_caller_sends_is_used",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_timeout_hands_back_the_key_that_collects_the_result",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_lost_connection_hands_back_the_key_too[ReadError]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_lost_connection_hands_back_the_key_too[WriteError]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_lost_connection_hands_back_the_key_too[DecodingError]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_lost_connection_hands_back_the_key_too[InvalidURL]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_lost_connection_hands_back_the_key_too[RuntimeError]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_corrupt_answer_hands_back_the_key",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_call_that_never_left_is_not_called_charged[error0]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_call_that_never_left_is_not_called_charged[error1]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_call_that_never_left_is_not_called_charged[error2]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_call_that_never_left_is_not_called_charged[error3]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error0]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error1]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error2]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error3]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_bad_redirect_hands_back_the_key[mailto:a]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_bad_redirect_hands_back_the_key[http:foo]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_bad_redirect_hands_back_the_key[http://xn--/]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[nowhere]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[http:foo]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[ftp://x]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[http://[::1]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_address_that_cannot_be_used_is_not_called_charged[http://xn--]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_mistake_before_sending_is_raised_not_called_charged",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[ ]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[order\\n7]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[ord\\xe9r-7]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_the_price_cap_is_sent_and_defaults_to_two_euro",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response0]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response1]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response2]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response3]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response4]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response5]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response6]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response7]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response8]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response9]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_redirect_is_not_followed",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_json_nested_too_deep_to_read_hands_back_the_key",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_inputs_that_cannot_be_sent_are_named_as_the_problem[nan]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_inputs_that_cannot_be_sent_are_named_as_the_problem[inf]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_inputs_that_cannot_be_sent_are_named_as_the_problem[surrogate]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_inputs_that_cannot_be_sent_are_named_as_the_problem[set]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_slow_tool_is_paid_for_once_and_its_result_collected",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_new_call_that_is_already_running_hands_back_the_key",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_meets_another_error_keeps_the_key[429-rate_limited]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_meets_another_error_keeps_the_key[401-unauthorized]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_retry_that_meets_another_error_keeps_the_key[402-insufficient_balance]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_key_sent_with_other_inputs_asks_for_the_original_ones",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_failure_the_server_explains_is_passed_on_unchanged[key0]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_failure_the_server_explains_is_passed_on_unchanged[key1]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_failed_call_with_unexpected_meta_is_passed_on[meta0]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_failed_call_with_unexpected_meta_is_passed_on[x]",
+        "status": "failed"
+      },
+      {
+        "name": "test_execute.py::test_a_failed_call_with_unexpected_meta_is_passed_on[None]",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_replaying_a_completed_call_is_not_an_error",
+        "status": "passed"
+      },
+      {
+        "name": "test_execute.py::test_a_timeout_and_a_retry_charge_once",
+        "status": "passed"
+      }
+    ]
+  }
+}
