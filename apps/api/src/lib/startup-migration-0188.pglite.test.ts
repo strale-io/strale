@@ -105,8 +105,8 @@ describe("block 0188 against real Postgres", () => {
     }
     for (const slug of US_EXAMPLE_SLUGS) expect(after[slug].example_output).toEqual({ checks: { sec_filer_found: true, sanctions_clear: true } });
     expect(await steps()).toEqual(FR_STEPS.map(asRow));
-    expect(after["kyb-essentials-fr"]).toMatchObject({ price_cents: 150, component_sum_cents: 128 });
-    expect(SOURCE.get("kyb-essentials-fr")).toMatchObject({ priceCents: 150, componentSumCents: 128 });
+    expect(after["kyb-essentials-fr"]).toMatchObject({ price_cents: 150, component_sum_cents: 40 });
+    expect(SOURCE.get("kyb-essentials-fr")).toMatchObject({ priceCents: 150, componentSumCents: 40 });
     expect(after[UNTOUCHED]).toEqual(before[UNTOUCHED]);
     // DEC-20260504-A: nothing the driver cannot encode.
     expect(params.length).toBeGreaterThan(0);
@@ -138,7 +138,7 @@ describe("block 0188 against real Postgres", () => {
     await db.query(`UPDATE solutions SET description=$1, long_description=$2, component_sum_cents=120 WHERE slug='kyb-essentials-fr'`,
       [OLD["kyb-essentials-fr"].description, OLD["kyb-essentials-fr"].long]);
     expect((await run(tx)).rows_affected).toBe(1);
-    expect((await all())["kyb-essentials-fr"]).toMatchObject({ description: SOURCE.get("kyb-essentials-fr")!.description, component_sum_cents: 128 });
+    expect((await all())["kyb-essentials-fr"]).toMatchObject({ description: SOURCE.get("kyb-essentials-fr")!.description, component_sum_cents: 40 });
   });
 
   it("a step taken out on purpose later is not put back", async () => {

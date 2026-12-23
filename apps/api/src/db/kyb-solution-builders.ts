@@ -196,7 +196,9 @@ export function buildKybEssentials(c: Country): SolutionDef {
     agentDescription: `verify ${c.name.toLowerCase()} company, kyb ${c.code}, check ${c.name.toLowerCase()} business, ${c.code} company verification, onboard ${c.name.toLowerCase()} customer`,
     category: "compliance-verification",
     priceCents: 150,
-    componentSumCents: (c.isEU ? 120 : 100) + (isFr ? 8 : 0),
+    // France: the sum of its live step prices. The other countries' figures are
+    // the frozen ones in solution-catalogue.integrity.test.ts.
+    componentSumCents: isFr ? 40 : c.isEU ? 120 : 100,
     valueTier: "verification",
     maintenanceLevel: "very-low",
     geography: c.geography,

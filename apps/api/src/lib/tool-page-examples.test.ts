@@ -39,7 +39,7 @@ it("the Latvian example uses an exact register lookup and distinguishes missing 
     expect(result.output).toMatchObject(example.output);
     expect(result.output).toMatchObject({ vat_number: "LV40003245752", legal_representatives: [], total_legal_representatives: 0, tier_2_available: false });
     expect(result.output.tier_2_available_reason).toContain("no current");
-    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : new Response(JSON.stringify({ success: true, result: { records: [record] } })));
+    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : new Response(JSON.stringify({ success: true, result: { records: String(url).includes("8065ad80") ? [] : [record], total: 0 } })));
     const partial = await getExecutor("latvian-company-data")!(example.input);
     expect(partial.output).toMatchObject(example.output);
     expect(partial.output).toMatchObject({ legal_representatives: null, total_legal_representatives: null, tier_2_available: false });

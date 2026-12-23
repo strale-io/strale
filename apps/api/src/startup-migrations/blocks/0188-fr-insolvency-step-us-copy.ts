@@ -12,8 +12,9 @@ import { isServableCapability } from "../../lib/x402-eligibility.js";
  *     the bundle could show a company in liquidation as active with nothing
  *     beside it. KYB Complete and Invoice Verify France already read BODACC
  *     through fr-bodacc-lookup. The copy names the step, the check count goes
- *     from 4 to 5 and component_sum_cents gains the tool's 8 cents. The price
- *     is unchanged.
+ *     from 4 to 5 and component_sum_cents becomes the sum of the five live step
+ *     prices (it held a figure from before the steps' prices were settled). The
+ *     bundle price is unchanged.
  *  2. The four US bundles say what SEC EDGAR shows (a company that files with
  *     the SEC, and when it filed) instead of "exists in the official registry",
  *     "registry verification" and "company status", none of which SEC data
@@ -33,8 +34,8 @@ import { isServableCapability } from "../../lib/x402-eligibility.js";
 export const FR_BUNDLE_SLUG = "kyb-essentials-fr";
 export const FR_STEP_SLUG = "french-insolvency-check";
 export const FR_STEP_ORDER = 5;
-/** french-insolvency-check's catalogue price, added to the component sum. */
-export const FR_STEP_COMPONENT_CENTS = 8;
+/** The five live step prices: 5 + 2 + 20 + 5 + 8 cents (solution-catalogue.integrity.test.ts). */
+export const FR_COMPONENT_SUM_CENTS = 40;
 
 export interface TextChange { from: string; to: string }
 
@@ -128,9 +129,9 @@ export async function runMigration0188_frInsolvencyStepUsCopy(tx: MigrationExecu
     const [count, checks] = FR_LONG_DESCRIPTION;
     frCopy = rowCount(await tx.execute(sql`
       UPDATE solutions
-         SET description = replace(description, ${FR_DESCRIPTION.from}, ${FR_DESCRIPTION.to}),
-             long_description = replace(replace(long_description, ${count.from}, ${count.to}), ${checks.from}, ${checks.to}),
-             component_sum_cents = component_sum_cents + ${String(FR_STEP_COMPONENT_CENTS)}::int
+         SET component_sum_cents = ${String(FR_COMPONENT_SUM_CENTS)}::int,
+             description = replace(description, ${FR_DESCRIPTION.from}, ${FR_DESCRIPTION.to}),
+             long_description = replace(replace(long_description, ${count.from}, ${count.to}), ${checks.from}, ${checks.to})
        WHERE slug = ${FR_BUNDLE_SLUG}
          AND strpos(description, ${FR_DESCRIPTION.from}) > 0
          AND EXISTS (SELECT 1 FROM solution_steps o WHERE o.solution_id = solutions.id AND o.capability_slug = ${FR_STEP_SLUG})

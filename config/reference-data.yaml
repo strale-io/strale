@@ -543,6 +543,36 @@ datasets:
     evidence: "PR #961"
     review_days: 365
     note: "Merged from two copies in PR #961 (they disagreed on Andorra). Bank and branch code positions in iban-validate.ts are not covered by this row."
+  - id: slovak-legal-status-codes
+    harm: A
+    file: apps/api/src/capabilities/lib/slovak-legal-situation.ts
+    symbol: SLOVAK_LEGAL_STATUS_CODES
+    tools:
+      - slovak-company-data
+    active: true
+    holds: The 20 legal-status codes of the Slovak Register of Legal Persons and the company status each gives
+    source: Slovak code list CL010108 (metais.slovensko.sk)
+    recheck_against: The same code list, plus a few live register records in liquidation and in bankruptcy
+    trigger: When the code list changes; annually
+    as_of: 2026-12-23
+    evidence: "All 20 codes of CL010108 read 2026-12-23 at https://metais.slovensko.sk (code list repository); codes 2 and 3 seen on live register records the same day; pinned in sk-lv-fr-company-status.test.ts"
+    review_days: 365
+    as_of_symbol: SLOVAK_LEGAL_STATUS_AS_OF
+  - id: latvian-insolvency-proceeding-forms
+    harm: A
+    file: apps/api/src/capabilities/lib/latvian-insolvency.ts
+    symbol: LATVIAN_PROCEEDING_FORMS
+    tools:
+      - latvian-company-data
+    active: true
+    holds: The three proceeding forms of the Latvian insolvency dataset and the company status each gives
+    source: Latvian Enterprise Register open data, dataset maksatnespejas-procesi (data.gov.lv)
+    recheck_against: The distinct proceeding forms in the same dataset
+    trigger: When the dataset changes its columns or forms; annually
+    as_of: 2026-12-23
+    evidence: "All 18,101 rows of https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi read 2026-12-23: three forms; pinned in sk-lv-fr-company-status.test.ts"
+    review_days: 365
+    as_of_symbol: LATVIAN_PROCEEDING_FORMS_AS_OF
   - id: iban-validate-bank-code-positions
     harm: C
     file: apps/api/src/capabilities/iban-validate.ts

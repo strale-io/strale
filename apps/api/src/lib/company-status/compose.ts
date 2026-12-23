@@ -158,11 +158,11 @@ function seNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] {
 }
 
 /** The open proceeding latvian-company-data read, or null when it did not reach the insolvency register. */
-function lvNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] | null {
+function lvNotices(registryOut: Record<string, unknown>, sourceUrl: string | null): InsolvencyNotice[] | null {
   if (registryOut.insolvency_register_unavailable !== false) return null;
   const type = str(registryOut.legal_situation);
   if (!type) return [];
-  return [{ date: str(registryOut.legal_situation_since), type, source_url: "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi" }];
+  return [{ date: str(registryOut.legal_situation_since), type, source_url: sourceUrl }];
 }
 
 /** Singapore's executor names the field entity_name; the others use company_name. */
@@ -312,7 +312,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
       reason: `No official insolvency source is connected for ${route.iso}.`,
     };
   } else if (route.iso === "LV") {
-    const notices = lvNotices(registryOut);
+    const notices = lvNotices(registryOut, str(registryResult?.provenance.insolvency_source_url));
     insolvency = notices
       ? { checked: true, source: route.insolvency.name, notices_found: notices.length, notices }
       : { checked: false, reason: str(registryOut.status_reason) ?? "The Latvian insolvency register was not reached on this call." };

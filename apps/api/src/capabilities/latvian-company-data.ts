@@ -340,6 +340,7 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
       fetched_at: new Date().toISOString(),
       acquisition_method: "direct_api" as const,
       primary_source_reference: primarySourceUrl,
+      insolvency_source_url: insolvency ? "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi" : null,
       license: "CC0 1.0",
       license_url: "https://creativecommons.org/publicdomain/zero/1.0/",
       attribution: "Uzņēmumu reģistrs (Latvian Enterprise Register) — data.gov.lv",

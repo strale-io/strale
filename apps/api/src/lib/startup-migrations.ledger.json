@@ -1662,11 +1662,12 @@
         "solution_steps.parallel_group",
         "solution_steps.solution_id",
         "solution_steps.step_order",
+        "solutions.component_sum_cents",
         "solutions.description",
         "solutions.example_output",
         "solutions.long_description"
       ],
-      "sha256": "a8dd62935b8363b7fd14abbb947721aa2ef97489b7efcd3d21f3934a4b43e11e"
+      "sha256": "4fa2f8ff1cecf1247aec5599a4fd4f543e97367c148bb57d6f099d06825ed70a"
     }
   ],
   "known_overlaps": [
@@ -2497,9 +2498,10 @@
         "M104",
         "M105",
         "M112",
-        "M117"
+        "M117",
+        "M128"
       ],
-      "note": "M104 (0161, 2026-12-21, audit item 3) takes pep-check's 5 cents off only kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, once (run policy once), guarded on each exact old description. M105 (0162, 2026-12-21, audit item 3) writes only the kyb-complete bundles, every boot, each write guarded on the substring \"sanctions screening, PEP screening, adverse\" that the same run replaces, so it writes each bundle at most once and a re-run cannot repeat or undo itself. It adds officer-pep-screen's 25 cents only to kyb-complete-no, -uk, -at, -es, -de, -fr and -gr, in the run that inserts that step. The slugs are disjoint, so they cannot fight. M112 (0171, 2026-12-21, Google round-2 bundle audit) writes only the bundles it repairs or delists (web3-*, website-health, ai-act-assess, company-intelligence-sdr, invoice-process, vendor-onboard, dependency-risk-check, nl-property-check, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt, and the invoice-validate step of the invoice-verify-* family), once (run policy once), each write guarded on the exact old value the catalogue held, so a drifted row is skipped. Those slugs and values are disjoint from this column's other writers; none of them is a bundle another writer here touches in the same column, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug."
+      "note": "M104 (0161, 2026-12-21, audit item 3) takes pep-check's 5 cents off only kyc-sweden, kyc-norway, kyc-denmark, kyc-finland, verify-us-company and enhanced-due-diligence, once (run policy once), guarded on each exact old description. M105 (0162, 2026-12-21, audit item 3) writes only the kyb-complete bundles, every boot, each write guarded on the substring \"sanctions screening, PEP screening, adverse\" that the same run replaces, so it writes each bundle at most once and a re-run cannot repeat or undo itself. It adds officer-pep-screen's 25 cents only to kyb-complete-no, -uk, -at, -es, -de, -fr and -gr, in the run that inserts that step. The slugs are disjoint, so they cannot fight. M112 (0171, 2026-12-21, Google round-2 bundle audit) writes only the bundles it repairs or delists (web3-*, website-health, ai-act-assess, company-intelligence-sdr, invoice-process, vendor-onboard, dependency-risk-check, nl-property-check, kyb-essentials/kyb-complete/invoice-verify for nl, it and pt, and the invoice-validate step of the invoice-verify-* family), once (run policy once), each write guarded on the exact old value the catalogue held, so a drifted row is skipped. Those slugs and values are disjoint from this column's other writers; none of them is a bundle another writer here touches in the same column, so they cannot fight. M117 (block 0177 part 1, 2026-12-22) writes this column only in one INSERT of the brand-new website-launch-check solution row and its eight steps, guarded on NOT EXISTS for that slug and on its own ledger row, so it never updates an existing row and cannot fight another writer; no other block names that slug. M128 (block 0188, 2026-12-23) writes only five bundles it names by slug: kyb-essentials-fr (one new step row, guarded on NOT EXISTS, and its copy) and the copy or example of verify-us-company, kyb-essentials-us, kyb-complete-us and invoice-verify-us. Every write is guarded on the exact old text it replaces, which no other block writes back, and it runs last, so it cannot fight another writer and a re-run writes nothing."
     },
     {
       "column": "solution_steps.input_map",
