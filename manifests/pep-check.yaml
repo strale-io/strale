@@ -4,7 +4,7 @@ description: "Screen a person for potential politically exposed person matches, 
 category: compliance
 cost_class: paid_prepaid
 quota_window: none
-price_cents: 5
+price_cents: 20
 is_free_tier: false
 input_schema:
   type: object

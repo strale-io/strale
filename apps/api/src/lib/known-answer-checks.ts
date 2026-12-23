@@ -76,18 +76,36 @@ export function diffChecks(current: unknown, next: readonly KnownAnswerCheck[]):
 }
 
 /**
- * Whether the runner holds a capability to a check. A check on a field whose
- * top-level reliability is `common` or `rare` may fail without failing the
- * suite; a `guaranteed` or unannotated field is enforced. With no reliability
- * data at all, every check is enforced.
+ * Whether a check says what the answer is, not only that a field is there or
+ * has a shape. A frozen clock stamp is held to presence, so it does not count.
+ */
+export function isValueCheck(check: KnownAnswerCheck): boolean {
+  if (check.operator === "not_null" || check.operator === "type") return false;
+  return !(check.operator === "equals" && isFrozenClockValue(check.field, check.value));
+}
+
+/**
+ * Whether the runner holds a capability to a check. A `guaranteed` or
+ * unannotated field is always enforced, and with no reliability data at all so
+ * is every check.
+ *
+ * On a field whose top-level reliability is `common` or `rare`, a presence or
+ * type check may fail without failing the suite: the field can be absent for
+ * some inputs. The known-answer input is one fixed input whose answer the
+ * manifest states, so there a check by value IS enforced, absence included.
+ * Skipping it let entity-resolve pass while naming the wrong company, because
+ * `entity` is absent when nothing resolves and so is marked `common`. Other
+ * suite types run other inputs and keep the lenient rule.
  */
 export function isCheckEnforced(
   check: KnownAnswerCheck,
   fieldReliability: Record<string, string> | null | undefined,
+  testType: string,
 ): boolean {
   if (!fieldReliability || !check.field) return true;
   const level = fieldReliability[check.field.split(".")[0]];
-  return level !== "rare" && level !== "common";
+  if (level !== "rare" && level !== "common") return true;
+  return testType === "known_answer" && isValueCheck(check);
 }
 
 /**
