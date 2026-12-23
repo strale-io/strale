@@ -375,7 +375,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "1385e3a4d81b0ae1c869279fb7ffda5228175dba83268ac1aa5fb24b2a42660c",
+      "sha256": "ab6004f841658f55d491d34d0601c2ff19b16213ccbafad830c4e3add8a642b4",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -398,6 +398,7 @@
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
@@ -573,6 +574,7 @@
         "docs/operations/weekly-revenue-checks.md",
         "docs/plan/BACKLOG.md",
         "docs/programs/GROWTH-READINESS.md",
+        "docs/programs/agent-verticals/tracks.yaml",
         "docs/programs/agentic-commerce/PROGRAM.md",
         "docs/programs/agentic-commerce/tracks.yaml",
         "docs/programs/brand-website/HOMEPAGE-NARRATIVE.md",

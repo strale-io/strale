@@ -9,7 +9,7 @@ const endpoints: Array<[string, string, string]> = [
   ["get", "/v1/web3-assurance/methodology", "Read Web3 assurance methodology"],
   ["get", "/v1/web3-assurance/source-quality", "Read Web3 source quality"],
   ["get", "/v1/web3-assurance/bridge-config-index", "Read the bridge configuration index"],
-  ["get", "/v1/web3-assurance/trust-index", "Read the Web3 trust index"],
+  ["get", "/v1/web3-assurance/trust-index", "Read the Web3 trust index (temporarily unavailable: answers 503)"],
   ["get", "/v1/platform/facts", "Read current platform facts"],
   ["get", "/v1/public/ops/tests/capabilities/{slug}", "Read tests capabilities for a slug"],
   ["get", "/v1/public/ops/tests/capabilities/{slug}/history", "Read tests capabilities for a slug history"],

@@ -59,8 +59,7 @@ const capability = {
   id: "cap-1", slug: "probe", name: "Probe", priceCents: 25, lifecycleState: "active", capabilityType: "api",
   transparencyTag: "algorithmic", dataSource: null, dataClassification: null, freshnessCategory: null,
   isFreeTier: false, dataUpdateCycleDays: null, datasetLastUpdated: null, processesPersonalData: false,
-  personalDataCategories: null,
-  inputSchema: { type: "object", properties: { probe: { type: "string" } } },
+  personalDataCategories: null, inputSchema: { type: "object", properties: {} },
 };
 
 describe("reserveBatch — bind-parameter shape (DEC-20260504-A)", () => {

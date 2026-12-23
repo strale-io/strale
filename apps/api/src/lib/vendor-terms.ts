@@ -55,9 +55,19 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // in VENDOR_TERMS_RECORDS below.
   ["receitaws.com.br", "ReceitaWS allows the returned data only for the user's own benefit and permits no commercialisation"],
   ["date.nager.at", "Nager.Date's Web API is for private or non-profit projects; commercial use requires active sponsorship, and none is on record"],
+  // 2026-12-23 (Petter: "Pause the three crypto-data tools? - yes, see if we can
+  // find replacements"; protocol-tvl-lookup, protocol-fees-lookup and
+  // stablecoin-flow-check). Recorded in VENDOR_TERMS_RECORDS below.
+  ["api.llama.fi", "DefiLlama licenses its service, public API included, for personal, non-commercial purposes"],
+  ["stablecoins.llama.fi", "DefiLlama licenses its service, public API included, for personal, non-commercial purposes"],
+  ["bridges.llama.fi", "DefiLlama licenses its service, public API included, for personal, non-commercial purposes"],
   // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
   // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
   ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],
+  // 2026-12-23: weather-lookup moved to MET Norway and Geoapify. The paid
+  // customer-*.open-meteo.com hosts are not barred. Recorded below.
+  ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
+  ["geocoding-api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
   // 2026-12-23: DNS blocklist zones email-deliverability-check used to query.
   // They are never URLs, so what keeps them out is the VENDOR_TERMS_RECORDS
   // caller check: any executor naming one fails against `capabilities: []`.

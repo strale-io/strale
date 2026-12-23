@@ -18,6 +18,9 @@ const BECH32_HRPS: Record<string, Network> = {
   bcrt: "regtest",
 };
 
+/** An address has at most 35 characters and an extended key 112. */
+const MAX_BASE58_CHARS = 128;
+
 function tryBase58(raw: string): {
   format_valid: boolean;
   checksum_valid: boolean;
@@ -26,6 +29,10 @@ function tryBase58(raw: string): {
 } {
   if (!/^[1-9A-HJ-NP-Za-km-z]+$/.test(raw)) {
     return { format_valid: false, checksum_valid: false, address_type: null, network: null };
+  }
+  // Longer than any Base58Check value Bitcoin uses, so it is not decoded.
+  if (raw.length > MAX_BASE58_CHARS) {
+    return { format_valid: true, checksum_valid: false, address_type: null, network: null };
   }
   let decoded: Uint8Array;
   try {

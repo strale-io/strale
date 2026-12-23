@@ -29,7 +29,7 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { createHash, randomUUID } from "node:crypto";
 import { getDb } from "../../db/index.js";
-import { batchOrders, transactions, walletReservations } from "../../db/schema.js";
+import { batchOrders, capabilities, transactions, walletReservations } from "../../db/schema.js";
 import { keyCapError } from "../api-keys.js";
 import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js";
 import { sortKeysDeep } from "../canonical/jcs.js";
@@ -424,7 +424,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(errorMessage, input),
+        detail: sanitizeFailureReason(errorMessage, { input, inputSchema: capability.inputSchema }),
         ...(refusalDetails(err) ?? sourceBlockDetails(err)),
       },
     };
@@ -516,8 +516,8 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
   const txIds = holds.map((h) => h.transactionId).filter((id): id is string => id !== null);
   const rows = txIds.length === 0 ? [] : await db.select({
     id: transactions.id, status: transactions.status, output: transactions.output, provenance: transactions.provenance,
-    latencyMs: transactions.latencyMs, error: transactions.error, input: transactions.input,
-  }).from(transactions).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
+    latencyMs: transactions.latencyMs, error: transactions.error, input: transactions.input, inputSchema: capabilities.inputSchema,
+  }).from(transactions).leftJoin(capabilities, eq(transactions.capabilityId, capabilities.id)).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
   const txById = new Map(rows.map((r) => [r.id, r]));
 
   // Decided from the hold, which is what moved (or did not move) money. A
@@ -548,7 +548,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(row.error ?? "unknown error", row.input),
+        detail: sanitizeFailureReason(row.error ?? "unknown error", row),
       },
     };
   });

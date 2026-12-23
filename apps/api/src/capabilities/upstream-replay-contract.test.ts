@@ -50,8 +50,14 @@ const NETWORK_SOURCE_TYPES = new Set(["api", "scrape"]);
  * upstream proves nothing about the code that runs. Re-capturing both on
  * Geoapify needs a live key and a recorder that redacts the `apiKey` query
  * parameter; raise this back to 32 when they are added.
+ *
+ * Lowered again, from 30 to 29, on 2026-12-23 for the same reason: the
+ * weather-lookup recording was an Open-Meteo answer, and that executor now
+ * runs on MET Norway. MET may only be called with our identifying
+ * User-Agent, so the new recording is made from production after the switch;
+ * raise this by one when it is added.
  */
-const MIN_RECORDED = 30;
+const MIN_RECORDED = 29;
 
 /**
  * Modules that reach the network without `fetch`. An executor whose import

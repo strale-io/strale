@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getExecutor } from "./index.js";
-import { formatJson, quoteUnsafeIntegers } from "./json-repair.js";
+import { outcomeFromError } from "../lib/execution-outcome.js";
+import { MAX_DEPTH, MAX_RESULT_CHARS, formatJson, quoteUnsafeIntegers } from "./json-repair.js";
 
 async function repair(json: string) {
   const handler = getExecutor("json-repair");
@@ -39,6 +40,40 @@ describe("formatJson", () => {
   it("matches JSON.stringify indentation for ordinary input", () => {
     const src = '{"name":"Te\\"st","v":[1,2,{"x":null}],"e":{},"l":[],"t":true}';
     expect(formatJson(src)).toBe(JSON.stringify(JSON.parse(src), null, 2));
+  });
+});
+
+describe("json-repair bounds its result", () => {
+  /** Lists in lists around one value, whole or cut off before the closing brackets. */
+  const nested = (levels: number, value = "1", closed = true) => "[".repeat(levels) + value + (closed ? "]".repeat(levels) : "");
+  const refusal = (json: string) => repair(json).then(() => { throw new Error("answered"); }, (err: unknown) => err as Error);
+
+  it.each([["whole", true], ["cut off", false]])("repairs a %s document at the nesting limit", async (_label, closed) => {
+    const out = await repair(nested(MAX_DEPTH, "1", closed));
+    expect(out.json).toBe(JSON.stringify(JSON.parse(nested(MAX_DEPTH)), null, 2));
+  });
+
+  it.each([
+    ["one level over the limit", nested(MAX_DEPTH + 1)],
+    ["one level over the limit, cut off", nested(MAX_DEPTH + 1, "1", false)],
+    ["objects over the limit", '{"a":'.repeat(MAX_DEPTH + 1) + "1"],
+    ["far over the limit", nested(5_000)],
+  ])("refuses a document nested %s, unbilled and as the caller's to change", async (_label, json) => {
+    const err = await refusal(json);
+    expect(err.message).toBe(`'json' must be nested at most ${MAX_DEPTH} levels deep.`);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+  });
+
+  it("refuses a document whose indented text is over the size limit, unbilled", async () => {
+    const err = await refusal(nested(100, "0" + ",0".repeat(100_000)));
+    expect(err.message).toBe("'json' must be smaller: indented, the repaired text is over 5,000,000 characters.");
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+  });
+
+  it("repairs a large flat document, below the size limit", async () => {
+    const out = await repair("[0" + ",0".repeat(200_000));
+    expect(out.parsed).toHaveLength(200_001);
+    expect(out.json.length).toBeLessThan(MAX_RESULT_CHARS);
   });
 });
 

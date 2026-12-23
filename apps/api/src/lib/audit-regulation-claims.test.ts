@@ -25,7 +25,6 @@ function cap(transparencyTag: string): CapabilityInfo {
   return {
     id: "c1",
     slug: "test-capability",
-    inputSchema: { type: "object", properties: { q: { type: "string" } } },
     name: "Test",
     priceCents: 5,
     lifecycleState: "active",
@@ -33,6 +32,7 @@ function cap(transparencyTag: string): CapabilityInfo {
     transparencyTag,
     dataSource: "Test source",
     dataClassification: "public",
+    inputSchema: { type: "object", properties: { q: { type: "string" } } },
     freshnessCategory: "live-fetch",
     isFreeTier: false,
     dataUpdateCycleDays: null,

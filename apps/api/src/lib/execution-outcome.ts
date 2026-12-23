@@ -173,8 +173,8 @@ function isExecutorFailureMarker(obj: Record<string, unknown>): boolean {
  *
  * A dns-lookup that found only mail or name servers is a billed answer
  * (DEC-20261223-B: Petter approved the lookup's price for it, not a bundle's).
- * When it is all that came back, the bundle's other checks had no address to
- * look at: before that decision nothing succeeded in such a run and it was free.
+ * When it is all that came back, the bundle is not charged: before that
+ * decision nothing succeeded in such a run and it was free.
  */
 const isEmptyList = (value: unknown) => Array.isArray(value) && value.length === 0;
 const NOT_BILLABLE_ALONE_IN_A_BUNDLE: Record<string, { flag: string; when: (output: Record<string, unknown>) => boolean }> = {
@@ -694,7 +694,8 @@ export function aggregateSolutionOutcome(
       fault: "target",
       output_assessment: null,
       counts_against_capability: false,
-      error_message: "the domain has no A or AAAA address, so the other checks had no server to look at",
+      // What happened, not why: another check can fail for a reason of its own.
+      error_message: `the domain has no A or AAAA address${steps_total > steps_succeeded ? ", and no other check returned a result" : ""}`,
       steps_total,
       steps_succeeded,
     };
