@@ -77,8 +77,8 @@ npx tsx src/agent.ts "Spotify AB" 556703-7485 SE556703748501
 ]
 ```
 
-Cost: 20 cents of Strale wallet balance (5c + 2c + 5c... rounds to ~12-20c
-depending on live pricing) plus a small Anthropic charge for the agent turn.
+Cost: about 27 cents of Strale wallet balance (5c + 2c + 20c, depending on
+live pricing) plus a small Anthropic charge for the agent turn.
 
 ## A version gap worth knowing about
 
