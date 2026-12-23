@@ -8,7 +8,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { readFileSync, readdirSync, statSync } = require('node:fs');
 const { join } = require('node:path');
-const { NodeHelpers, NodeApiError, NodeOperationError } = require('n8n-workflow');
+const { NodeHelpers, NodeApiError, NodeOperationError, Workflow } = require('n8n-workflow');
 
 const { Strale } = require('../dist/nodes/Strale/Strale.node.js');
 const { StraleApi } = require('../dist/credentials/StraleApi.credentials.js');
@@ -31,10 +31,14 @@ function makeNode(parameters) {
 	};
 }
 
+const API_KEY = 'test-key-placeholder';
+const sentKey = (call) => call.options.headers['Idempotency-Key'];
+const keyIn = (text) => /Idempotency Key: ([\w-]+)$/.exec(text ?? '')?.[1];
+
 // A minimal IExecuteFunctions. Parameter values are resolved the way n8n
 // resolves them, from the node description, so a wrong default or a broken
 // displayOptions rule shows up here.
-function context(itemParameters, responder, { continueOnFail = false } = {}) {
+function context(itemParameters, responder, { continueOnFail = false, apiKey = API_KEY } = {}) {
 	const calls = [];
 	const resolved = itemParameters.map((p) =>
 		NodeHelpers.getNodeParameters(description.properties, p, true, false, { typeVersion: 1 }, description),
@@ -51,6 +55,7 @@ function context(itemParameters, responder, { continueOnFail = false } = {}) {
 			return value;
 		},
 		getNode: () => makeNode(itemParameters[0]),
+		getCredentials: async () => ({ apiKey }),
 		continueOnFail: () => continueOnFail,
 		helpers: {
 			async httpRequestWithAuthentication(credentialType, options) {
@@ -88,7 +93,7 @@ test('package has no runtime dependencies and the built code reads no environmen
 test('credential authenticates with a bearer header and tests against the wallet balance', () => {
 	const cred = new StraleApi();
 	assert.equal(cred.name, 'straleApi');
-	assert.equal(cred.authenticate.properties.headers.Authorization, '=Bearer {{$credentials.apiKey}}');
+	assert.equal(cred.authenticate.properties.headers.Authorization, '=Bearer {{$credentials.apiKey.trim()}}');
 	assert.equal(cred.test.request.url, '/v1/wallet/balance');
 	assert.equal(cred.test.request.method, 'GET');
 	assert.equal(cred.properties[0].typeOptions.password, true);
@@ -402,7 +407,9 @@ test('a lost connection on the billed POST says the check may have been billed',
 	});
 	await assert.rejects(node.execute.call(ctx), (error) => {
 		assert.ok(error instanceof NodeApiError);
-		assert.match(error.description, /vat-validate check may have run and been billed/);
+		assert.match(error.message, /vat-validate check ended without a result/);
+		assert.match(error.description, /may still have completed and been charged/);
+		assert.equal(`${keyIn(error.description)}-vat-validate`, sentKey(ctx.calls[0]));
 		return true;
 	});
 });
@@ -481,4 +488,187 @@ test('example workflows use this node with parameters n8n resolves without issue
 		}
 		assert.ok(workflow.connections, file);
 	}
+});
+
+// ─── Nobody pays twice for one item ─────────────────────────────────────────
+
+const personItem = [{ resource: 'person', operation: 'screenName', name: 'Example Person' }];
+const withKey = (items, idempotencyKey) => items.map((item) => ({ ...item, idempotencyKey }));
+const refusal = (error_code, statusCode) => ({ statusCode, body: { error_code, message: 'Refused.' } });
+const networkError = (code, message = 'failed') => Object.assign(new Error(message), { code });
+
+async function failure(ctx) {
+	let error;
+	try {
+		await node.execute.call(ctx);
+	} catch (e) {
+		error = e;
+	}
+	assert.ok(error, 'expected an error');
+	return error;
+}
+
+test('every item sends its own new key, and only in the header', async () => {
+	const ctx = context([...vatItem, ...vatItem], bySlug);
+	await node.execute.call(ctx);
+	const [a, b] = ctx.calls.map(sentKey);
+	assert.match(a, /^[\w-]{20,}-vat-validate$/);
+	assert.match(b, /^[\w-]{20,}-vat-validate$/);
+	assert.notEqual(a, b);
+	assert.equal(ctx.calls[0].options.disableFollowRedirect, true);
+});
+
+for (const [name, answer] of [
+	['a gateway error page', { statusCode: 502, body: '<html>bad gateway</html>' }],
+	['a gateway error in JSON', { statusCode: 504, body: { message: 'upstream timed out' } }],
+	['an unexplained server error', refusal('internal_error', 500)],
+	['a cut-off result', { statusCode: 200, body: '{"result":{"transaction_id":"tx-1","ou' }],
+	['an empty result', { statusCode: 200, body: {} }],
+	['a redirect', { statusCode: 307, body: '' }],
+]) {
+	test(`${name} gives the key and says the check may have been charged`, async () => {
+		const ctx = context(vatItem, () => answer);
+		const error = await failure(ctx);
+		assert.ok(error instanceof NodeApiError);
+		assert.match(error.description, /may still have completed and been charged/);
+		assert.match(error.description, /Run this item again with the same inputs and this Idempotency Key/);
+		assert.doesNotMatch(error.description, /<html>/);
+		assert.equal(`${keyIn(error.description)}-vat-validate`, sentKey(ctx.calls[0]));
+	});
+}
+
+test('a network error that n8n wrapped in its own error is still a lost answer', async () => {
+	const ctx = context(vatItem, () => {
+		throw new NodeApiError(makeNode({}), networkError('ECONNRESET', `reset, sent Bearer ${API_KEY}`));
+	});
+	const error = await failure(ctx);
+	assert.match(error.description, /ECONNRESET.*may still have completed and been charged/);
+	assert.ok(keyIn(error.description));
+	assert.ok(!JSON.stringify([error, error.message, error.description, error.messages]).includes(API_KEY));
+});
+
+test('a request that never left says nothing was charged', async () => {
+	for (const thrown of [
+		networkError('ECONNREFUSED'),
+		new NodeApiError(makeNode({}), networkError('ECONNREFUSED')),
+	]) {
+		const error = await failure(
+			context(vatItem, () => {
+				throw thrown;
+			}),
+		);
+		assert.match(error.description, /Nothing was sent, so nothing was charged/);
+	}
+});
+
+test('the key of the earlier run collects its result', async () => {
+	const ctx = context(withKey(vatItem, ' k-1 '), bySlug);
+	const [[item]] = await node.execute.call(ctx);
+	assert.equal(sentKey(ctx.calls[0]), 'k-1-vat-validate');
+	assert.deepEqual(ctx.calls[0].options.body.inputs, { vat_number: 'SE556703748501' });
+	assert.equal(item.json.valid, false);
+});
+
+test('a key that cannot be sent is refused before any call', async () => {
+	const ctx = context(withKey(vatItem, 'k\n1'), bySlug);
+	const error = await failure(ctx);
+	assert.ok(error instanceof NodeOperationError);
+	assert.match(error.message, /Nothing was sent/);
+	assert.equal(ctx.calls.length, 0);
+});
+
+test('a check that is already running gives its key, also on a new run', async () => {
+	for (const items of [vatItem, withKey(vatItem, 'k-1')]) {
+		const ctx = context(items, () => refusal('request_in_progress', 409));
+		const error = await failure(ctx);
+		assert.match(error.description, /is still running/);
+		assert.equal(`${keyIn(error.description)}-vat-validate`, sentKey(ctx.calls[0]));
+	}
+});
+
+test('a repeated run that meets another error keeps its key', async () => {
+	const limited = await failure(context(withKey(vatItem, 'k-1'), () => refusal('rate_limited', 429)));
+	assert.match(limited.description, /earlier call may still have been charged/);
+	assert.equal(keyIn(limited.description), 'k-1');
+	const reused = await failure(context(withKey(vatItem, 'k-1'), () => refusal('idempotency_key_reused', 409)));
+	assert.match(reused.description, /with the original inputs.*empty the Idempotency Key field/);
+	assert.equal(keyIn(reused.description), 'k-1');
+});
+
+test('a slow check gives the key when it is still running or cannot be read', async () => {
+	const running = context(vatItem, (options) =>
+		options.method === 'POST' ? accepted('tx-3') : { statusCode: 200, body: transactionRecord('tx-3', 'executing') },
+	);
+	const error = await withFastClock(20_000, () => failure(running));
+	assert.match(error.description, /tx-3 is still running and is already paid for/);
+	assert.equal(`${keyIn(error.description)}-vat-validate`, sentKey(running.calls[0]));
+	for (const answer of [{ statusCode: 503, body: '<html>' }, { statusCode: 200, body: '[' }]) {
+		const ctx = context(vatItem, (options) => (options.method === 'POST' ? accepted('tx-2') : answer));
+		const e = await failure(ctx);
+		assert.match(e.description, /may still have completed and been charged/);
+		assert.equal(`${keyIn(e.description)}-vat-validate`, sentKey(ctx.calls[0]));
+	}
+});
+
+test('a second screening check that fails gives the key of the first, paid one', async () => {
+	const ctx = context(personItem, (options) =>
+		options.body.capability_slug === 'sanctions-check' ? ok('sanctions-check') : refusal('execution_failed', 503),
+	);
+	const error = await failure(ctx);
+	assert.match(error.description, /earlier check of this item finished and was charged/);
+	const key = keyIn(error.description);
+	assert.deepEqual(ctx.calls.map(sentKey), [`${key}-sanctions-check`, `${key}-pep-check`]);
+});
+
+test('a repeated screening runs only the failed check anew', async () => {
+	const ctx = context(withKey(personItem, 'k-1'), (options) =>
+		options.headers['Idempotency-Key'] === 'k-1-pep-check'
+			? {
+					statusCode: 200,
+					body: {
+						result: { status: 'failed', transaction_id: 'tx-old', output: null },
+						meta: { idempotency_replay: true },
+					},
+				}
+			: ok(options.body.capability_slug),
+	);
+	const [[item]] = await node.execute.call(ctx);
+	assert.equal(item.json.pep.match_count, 0);
+	assert.deepEqual(ctx.calls.map(sentKey), ['k-1-sanctions-check', 'k-1-pep-check', 'k-1-pep-check-2']);
+});
+
+test('continue on fail returns the key only when a check may have been charged', async () => {
+	const unclear = context(vatItem, () => ({ statusCode: 502, body: '' }), { continueOnFail: true });
+	const [[lost]] = await node.execute.call(unclear);
+	assert.equal(`${lost.json.idempotency_key}-vat-validate`, sentKey(unclear.calls[0]));
+	const [[refused]] = await node.execute.call(
+		context(vatItem, () => refusal('invalid_input', 400), { continueOnFail: true }),
+	);
+	assert.equal(refused.json.idempotency_key, null);
+});
+
+test('an API key that cannot be sent is refused before any call, without quoting it', async () => {
+	const ctx = context(vatItem, bySlug, { apiKey: 'test-key\nplaceholder' });
+	const error = await failure(ctx);
+	assert.match(error.message, /cannot be sent\. Copy it again/);
+	assert.ok(!error.message.includes('placeholder'));
+	assert.equal(ctx.calls.length, 0);
+});
+
+test('the credential sends the API key without surrounding whitespace', () => {
+	const workflow = new Workflow({ nodes: [], connections: {}, active: false, nodeTypes: {} });
+	const header = workflow.expression.getSimpleParameterValue(
+		makeNode({}),
+		new StraleApi().authenticate.properties.headers.Authorization,
+		'internal',
+		{ $credentials: { apiKey: ` ${API_KEY}\n` } },
+	);
+	assert.equal(header, `Bearer ${API_KEY}`);
+});
+
+test('an error of Strale that quotes the API key is shown without it', async () => {
+	const error = await failure(
+		context(vatItem, () => ({ statusCode: 400, body: { error_code: 'invalid_input', message: `Bad ${API_KEY}` } })),
+	);
+	assert.equal(error.message, 'Bad [API key]');
 });

@@ -44,10 +44,16 @@ key you use.
 
 ## Usage
 
-- **Billing and reruns.** Each item runs one paid check (two for Screen Name).
-  Retrying a failed node, rerunning a workflow or turning on **Retry On Fail**
-  repeats completed checks and their charges. Each check is capped at 100
-  cents; review your Strale transactions before rerunning.
+- **Billing and reruns.** Each item runs one paid check (two for Screen Name),
+  each capped at 100 cents. Retrying a failed node, rerunning a workflow or
+  turning on **Retry On Fail** repeats the checks and their charges, unless you
+  fill in the Idempotency Key of the earlier run.
+- **Items without a result.** When a check may have been charged and no result
+  came back, the error gives an **Idempotency Key**. Paste it in the node's
+  Idempotency Key field, keep the other fields the same and run that item
+  again. Checks that were already paid for are not charged again, and a check
+  that failed without a charge runs anew. A key works for 90 days, or until the
+  account is closed. Empty the field afterwards.
 - **Name lookups.** In the United Kingdom, Norway and Finland, a name lookup
   returns the best match from the registry. Check the returned
   `registration_number` before you rely on it. Swedish lookups need a
@@ -62,12 +68,13 @@ key you use.
 - **Slow checks.** A check still running after 20 seconds is followed by its
   transaction ID, without resubmitting it, for up to 90 seconds per item. A
   check is only started with at least 30 seconds of that left. If a check is
-  still running at the limit, the item fails with the transaction IDs to
-  review.
+  still running at the limit, the item fails with its transaction ID and the
+  key to collect the result with.
 - **Errors.** Invalid input fails before any call is made. Errors from Strale
   show its message and, where it gives one, the fix. With **Continue On Fail**
-  on, a failed item returns `error`, `description` and the `transaction_ids`
-  already submitted for it, and the rest of the items run.
+  on, a failed item returns `error`, `description`, the `transaction_ids`
+  already submitted for it and, when a check may have been charged, the
+  `idempotency_key` to repeat it with. The rest of the items run.
 - **AI agents.** The node can be used as a tool by n8n's AI Agent.
 
 Requests go to `https://api.strale.io` with your key as a bearer token, the
