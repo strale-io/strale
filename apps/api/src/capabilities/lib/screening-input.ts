@@ -1,8 +1,8 @@
 import { inputRefusal } from "../../lib/capability-refusal.js";
 
 /**
- * Input handling shared by sanctions-check and pep-check (audit Phase 0.2,
- * 2026-12-20).
+ * Input handling shared by the screening tools: sanctions-check, pep-check,
+ * officer-pep-screen and adverse-media-check (audit Phase 0.2, 2026-12-20).
  *
  * Two defects fixed here:
  *
@@ -58,6 +58,9 @@ export function hasLegalForm(name: string): boolean {
   if (!LEGAL_FORMS.has(last)) return false;
   if (last === "Co") return raw === "Co." || words[words.length - 2] === "&";
   if (/^[A-Za-z]{2,3}$/.test(last) && !NEVER_A_NAME.has(last)) return words.length >= 3;
+  // "Anand S.A.", "Rao N.V.": two dotted capitals after one name are as likely
+  // a person's initials as a legal form.
+  if (/^[A-Z]\.[A-Z]$/.test(last)) return words.length >= 3;
   return true;
 }
 
@@ -89,20 +92,6 @@ export function screenAs(name: string, entityType: unknown, field = "entity_type
   }
   if (!isAllCaps(name) && hasLegalForm(name)) return ["company"];
   return ["person", "company"];
-}
-
-/**
- * The entity type a caller forced, as "person" or "company", or undefined when
- * none was given or it is "both"/unrecognised (the caller then auto-detects).
- * Same vocabulary and case-insensitivity as screenAs, so one tool family
- * accepts one set of spellings.
- */
-export function forcedEntityType(entityType: unknown): "person" | "company" | undefined {
-  if (typeof entityType !== "string") return undefined;
-  const t = entityType.trim().toLowerCase();
-  if (PERSON_TYPES.has(t)) return "person";
-  if (COMPANY_TYPES.has(t)) return "company";
-  return undefined;
 }
 
 /**

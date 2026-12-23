@@ -16,7 +16,7 @@ import "../capabilities/dangerous-goods-classify.js";
 import "../capabilities/nl-housing-stats.js";
 import "../capabilities/latvian-company-data.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
-import { forcedEntityType } from "../capabilities/lib/screening-input.js";
+import { screenAs } from "../capabilities/lib/screening-input.js";
 
 const ROOT = resolve(import.meta.dirname, "../../../..");
 type Manifest = {
@@ -208,10 +208,13 @@ describe("7: input schemas accept what the executors accept", () => {
     expect(accepts("entity-resolve", {})).toBe(false);
   });
   it("adverse-media-check reads entity_type the way screenAs does (case, synonyms)", () => {
-    expect(forcedEntityType("Company")).toBe("company");
-    expect(forcedEntityType(" ORGANISATION ")).toBe("company");
-    expect(forcedEntityType("natural_person")).toBe("person");
-    expect(forcedEntityType("both")).toBeUndefined();
-    expect(forcedEntityType(undefined)).toBeUndefined();
+    expect(screenAs("Rosneft", "Company")).toEqual(["company"]);
+    expect(screenAs("Rosneft", " ORGANISATION ")).toEqual(["company"]);
+    expect(screenAs("Rosneft", "natural_person")).toEqual(["person"]);
+    expect(screenAs("Rosneft", "both")).toEqual(["person", "company"]);
+    expect(screenAs("Rosneft", undefined)).toEqual(["person", "company"]);
+    for (const entity_type of ["person", "company", "both"]) {
+      expect(accepts("adverse-media-check", { name: "Rosneft", entity_type }), entity_type).toBe(true);
+    }
   });
 });

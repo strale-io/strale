@@ -38,6 +38,16 @@ async function manifestOf(slug: string) {
   return source.load();
 }
 
+/**
+ * Fields added to the manifest after block 0169 froze its copy. They are not
+ * published by it; everything else must still be exactly what the block wrote.
+ */
+function withoutLaterFields(slug: string, value: unknown): unknown {
+  if (slug !== "adverse-media-check") return value;
+  const later = new Set(["screened_as", "hit_counts_may_include_duplicates", "matched_as"]); // 2026-12-23
+  return JSON.parse(JSON.stringify(value, (k, v) => (later.has(k) ? undefined : v)));
+}
+
 const EXPECTED_SLUGS = [
   "adverse-media-check",
   "beneficial-ownership-lookup",
@@ -81,8 +91,8 @@ describe("block 0169: publish the approved compliance tool texts", () => {
       expect(isReportOnly(manifest)).toBe(true);
       const payload = textPayload(manifest);
       expect(p.limitations).toEqual(payload.limitations);
-      if (p.outputSchema) expect(p.outputSchema).toEqual(payload.patch.outputSchema);
-      if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
+      if (p.outputSchema) expect(p.outputSchema).toEqual(withoutLaterFields(p.slug, payload.patch.outputSchema));
+      if (p.outputFieldReliability) expect(p.outputFieldReliability).toEqual(withoutLaterFields(p.slug, payload.patch.outputFieldReliability));
     });
   }
 

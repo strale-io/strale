@@ -25,11 +25,15 @@ input_schema:
       enum:
         - person
         - company
-      description: Override auto-detection of entity type (optional)
+        - both
+      description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is searched as a company and any other name is searched both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always searched both ways."
 output_schema:
   type: object
   example:
     query: Wirecard AG
+    screened_as:
+      - person
+      - company
     risk_level: high
     risk_level_thresholds:
       none: "total_hits == 0"
@@ -37,6 +41,7 @@ output_schema:
       medium: "1+ hits in any severe category"
       high: "10+ hits in any single severe category"
     total_hits: 312
+    hit_counts_may_include_duplicates: true
     categories:
       financial_crime: 187
       regulatory: 94
@@ -58,6 +63,8 @@ output_schema:
         timestamp: "2026-04-20T10:00:00"
         language: "en"
         category: "financial_crime"
+        matched_as:
+          - company
     lists_queried:
       collection: "dilisense/adverse-media"
       source_count: 235000
@@ -69,6 +76,14 @@ output_schema:
   properties:
     query:
       type: string
+    screened_as:
+      type: array
+      description: "Which searches the answer covers. The fallback search takes no entity type, so its answers always list both."
+      items:
+        type: string
+        enum:
+          - person
+          - company
     risk_level:
       type: string
       enum:
@@ -80,6 +95,9 @@ output_schema:
       type: object
     total_hits:
       type: integer
+    hit_counts_may_include_duplicates:
+      type: boolean
+      description: "True when the name was searched both ways and the provider listed too few articles to remove every one found by both searches. total_hits and categories are then upper limits."
     categories:
       type: object
     categories_found:
@@ -109,6 +127,14 @@ output_schema:
               - "null"
           category:
             type: string
+          matched_as:
+            type: array
+            description: "Which search found the article. Absent on fallback answers."
+            items:
+              type: string
+              enum:
+                - person
+                - company
     lists_queried:
       type: object
       properties:
@@ -186,9 +212,11 @@ test_fixtures:
     entity_type: company
 output_field_reliability:
   query: guaranteed
+  screened_as: guaranteed
   risk_level: guaranteed
   risk_level_thresholds: guaranteed
   total_hits: guaranteed
+  hit_counts_may_include_duplicates: guaranteed
   categories: guaranteed
   categories_found: guaranteed
   severe_categories: guaranteed

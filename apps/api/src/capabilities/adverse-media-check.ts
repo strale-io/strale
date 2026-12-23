@@ -7,7 +7,8 @@ import {
   usableResultUrl,
 } from "../lib/serper-links.js";
 import { logError } from "../lib/log.js";
-import { forcedEntityType } from "./lib/screening-input.js";
+import { lookUpAllWithRetry } from "../lib/retry.js";
+import { screenAs, type ScreenAs } from "./lib/screening-input.js";
 
 /**
  * Adverse media screening via Dilisense (primary) + Serper Google search (fallback).
@@ -17,16 +18,24 @@ import { forcedEntityType } from "./lib/screening-input.js";
  * category classification. Explicit source attribution — never silent.
  *
  * No LLM fallback. If both fail, throws hard error.
+ *
+ * Person or company (2026-12-23). Dilisense has one endpoint that reads only
+ * the people named in an article and one that reads only the entities. The
+ * name is routed by the same rule as sanctions-check (screenAs), and a name
+ * that could be either is searched both ways. Both searches must answer: one
+ * that still fails after its repeat is never left out of the answer. The whole
+ * answer then comes from the fallback, unless the search that did answer found
+ * coverage. In that case the call fails, uncharged, because a weaker source
+ * must not replace hits we already hold.
  */
 
 const DILISENSE_MEDIA_API = "https://api.dilisense.com/v1/media";
 const SERPER_API = "https://google.serper.dev/search";
 
-const COMPANY_SUFFIXES = /\b(AB|AS|Ltd|LLC|Inc|GmbH|SA|BV|NV|Oy|Oyj|PLC|Corp|AG|SE|SRL|Srl|KG|ApS|HB|KB|ANS|DA|ehf|hf|Tbk|Bhd|Pte|Pty|Co|SAS|SARL|SpA|EIRL|OÜ|SIA|UAB|d\.o\.o|s\.r\.o|a\.s)\b\.?/i;
-
-function looksLikeCompany(name: string): boolean {
-  return COMPANY_SUFFIXES.test(name);
-}
+/** Longest the first attempt of a vendor search may take, and the vendor searches of one call together. */
+const DILISENSE_TIMEOUT_MS = 20_000;
+/** A repeated search gets less, so the fallback still fits in the call's time limit. */
+const DILISENSE_REPEAT_TIMEOUT_MS = 5_000;
 
 // Documented thresholds — kept in sync with computeRiskLevel(). Surfaced in output
 // so a compliance reviewer can see the rule used to assign a risk_level to a payee.
@@ -55,6 +64,7 @@ const SERPER_LISTS_QUERIED = {
 
 interface MediaArticle {
   timestamp: string;
+  id?: string;
   language: string;
   headline: string;
   source_link: string;
@@ -76,6 +86,10 @@ interface DilisenseMediaResponse {
 // ─── Shared risk computation ────────────────────────────────────────────────
 
 const SEVERE_CATEGORIES = ["financial_crime", "organized_crime", "terrorism", "violent_crime"] as const;
+
+function isSevere(category: string): boolean {
+  return (SEVERE_CATEGORIES as readonly string[]).includes(category);
+}
 
 function computeRiskLevel(categories: Record<string, number>, totalHits: number): "none" | "low" | "medium" | "high" {
   if (totalHits === 0) return "none";
@@ -106,15 +120,15 @@ function classifyArticle(title: string, snippet: string): string {
 
 // ─── Dilisense path ─────────────────────────────────────────────────────────
 
+type SideAnswer = { side: ScreenAs; data: DilisenseMediaResponse };
+
 async function queryDilisense(
   name: string,
-  isCompany: boolean,
+  side: ScreenAs,
   apiKey: string,
-): Promise<{
-  output: Record<string, unknown>;
-  provenance: { source: string; fetched_at: string; acquisition_method: "vendor_api"; upstream_vendor: string };
-} | null> {
-  const endpoint = isCompany ? "checkEntity" : "checkIndividual";
+  timeoutMs: number,
+): Promise<DilisenseMediaResponse> {
+  const endpoint = side === "company" ? "checkEntity" : "checkIndividual";
   const oneYearAgo = new Date();
   oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
   const startDate = oneYearAgo.toISOString().slice(0, 10);
@@ -125,7 +139,7 @@ async function queryDilisense(
   const res = await meteredVendorFetch("dilisense", url, {
     method: "GET",
     headers: { "x-api-key": apiKey },
-    signal: AbortSignal.timeout(20000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!res.ok) {
@@ -134,45 +148,127 @@ async function queryDilisense(
     if (status >= 400 && status < 500 && status !== 429) {
       throw new Error(`Dilisense validation error: HTTP ${status}`);
     }
-    // 429 (quota) or 5xx → return null to trigger fallback
-    return null;
+    // 429 (quota) or 5xx: repeated once, then the fallback.
+    throw new Error(`Dilisense media API unavailable: HTTP ${status}`);
   }
 
   const data = (await res.json()) as DilisenseMediaResponse;
-  const categories: Record<string, number> = {};
-  const categoriesFound: string[] = [];
-
-  for (const [catName, exposure] of Object.entries(data.news_exposures)) {
-    categories[catName] = exposure.hits;
-    if (exposure.hits > 0) categoriesFound.push(catName);
+  // A 200 without counts is not a search with no hits.
+  const exposures = data?.news_exposures;
+  if (
+    !Number.isFinite(data?.total_hits) || !exposures || typeof exposures !== "object" ||
+    !Object.values(exposures).every((e) => Number.isFinite(e?.hits))
+  ) {
+    throw new Error("Dilisense media API unavailable: answer had no hit counts");
   }
+  return data;
+}
 
-  // Extract top articles
-  const allArticles: Array<{ headline: string; source_link: string; timestamp: string; language: string; category: string }> = [];
-  for (const [catName, exposure] of Object.entries(data.news_exposures)) {
-    for (const article of exposure.articles ?? []) {
-      allArticles.push({ headline: article.headline, source_link: article.source_link, timestamp: article.timestamp, language: article.language, category: catName });
+/** The same article in two answers: its link without the fragment, or the vendor's article id when it has none. */
+function articleKey(a: MediaArticle): string | null {
+  return a.source_link?.trim().replace(/#.*$/, "") || a.id || null;
+}
+
+/**
+ * One result from one or two Dilisense answers.
+ *
+ * The vendor's `hits` counts every match in its index, but it lists at most ten
+ * articles per category. So, per category, the two counts are added and each
+ * article both sides listed is taken off once. That is exact while both lists
+ * are complete. When one is not, an article beyond the listed ten may still be
+ * counted twice: the count is then the most there can be, and
+ * `hit_counts_may_include_duplicates` says so. The other choice, the larger of
+ * the two counts, would drop real coverage.
+ *
+ * By the vendor's documentation this cannot move `risk_level`: a list is only
+ * cut short past ten hits, and ten in one severe category on one side alone is
+ * already the top level.
+ */
+function mergeAnswers(answers: SideAnswer[]) {
+  const categories: Record<string, number> = {};
+  let totalHits = 0;
+  let mayIncludeDuplicates = false;
+
+  for (const { data } of answers) {
+    totalHits += data.total_hits;
+    for (const [cat, exposure] of Object.entries(data.news_exposures)) {
+      categories[cat] = (categories[cat] ?? 0) + exposure.hits;
     }
   }
-  allArticles.sort((a, b) => b.timestamp.localeCompare(a.timestamp));
 
+  if (answers.length === 2) {
+    const [a, b] = answers.map(({ data }) => data);
+    for (const cat of Object.keys(a.news_exposures)) {
+      const sides = [a.news_exposures[cat], b.news_exposures[cat]];
+      if (!sides[1] || sides.some((s) => s.hits === 0)) continue;
+      const keys = sides.map((s) => (s.articles ?? []).map(articleKey));
+      const listed = new Set(keys[0]);
+      const shared = new Set(keys[1].filter((k) => k !== null && listed.has(k))).size;
+      categories[cat] -= shared;
+      totalHits -= shared;
+      if (sides.some((s, i) => keys[i].filter((k) => k !== null).length < s.hits)) mayIncludeDuplicates = true;
+    }
+    // total_hits can hold matches outside every category; those carry no
+    // articles, so an overlap between the two sides cannot be seen.
+    const uncategorised = (d: DilisenseMediaResponse) =>
+      d.total_hits - Object.values(d.news_exposures).reduce((sum, e) => sum + e.hits, 0);
+    if (uncategorised(a) > 0 && uncategorised(b) > 0) mayIncludeDuplicates = true;
+  }
+
+  // Each article is listed once, under a severe category when it has one, with
+  // the side or sides that found it.
+  type Listed = { headline: string; source_link: string; timestamp: string; language: string; category: string; matched_as: ScreenAs[] };
+  const articles: Listed[] = [];
+  const byKey = new Map<string, Listed>();
+  for (const { side, data } of answers) {
+    for (const [category, exposure] of Object.entries(data.news_exposures)) {
+      for (const article of exposure.articles ?? []) {
+        const key = articleKey(article);
+        const known = key === null ? undefined : byKey.get(key);
+        if (known) {
+          if (!known.matched_as.includes(side)) known.matched_as.push(side);
+          if (!isSevere(known.category) && isSevere(category)) known.category = category;
+          continue;
+        }
+        const listed: Listed = {
+          headline: article.headline,
+          source_link: article.source_link,
+          timestamp: article.timestamp,
+          language: article.language,
+          category,
+          matched_as: [side],
+        };
+        articles.push(listed);
+        if (key !== null) byKey.set(key, listed);
+      }
+    }
+  }
+  articles.sort((x, y) => (y.timestamp ?? "").localeCompare(x.timestamp ?? ""));
+
+  return { categories, totalHits, mayIncludeDuplicates, articles };
+}
+
+function dilisenseResult(name: string, sides: ScreenAs[], answers: SideAnswer[]) {
+  const { categories, totalHits, mayIncludeDuplicates, articles } = mergeAnswers(answers);
   const now = new Date().toISOString();
   return {
     output: {
       query: name,
-      risk_level: computeRiskLevel(categories, data.total_hits),
+      screened_as: sides,
+      risk_level: computeRiskLevel(categories, totalHits),
       risk_level_thresholds: RISK_LEVEL_THRESHOLDS,
-      total_hits: data.total_hits,
+      total_hits: totalHits,
+      hit_counts_may_include_duplicates: mayIncludeDuplicates,
       categories,
-      categories_found: categoriesFound,
+      categories_found: Object.keys(categories).filter((cat) => categories[cat] > 0),
       severe_categories: SEVERE_CATEGORIES,
-      top_articles: allArticles.slice(0, 10),
+      top_articles: articles.slice(0, 10),
       lists_queried: DILISENSE_LISTS_QUERIED,
       screened_at: now,
       period: "last 12 months",
       source: "dilisense",
     },
-    provenance: { source: "dilisense.com", fetched_at: now, acquisition_method: "vendor_api", upstream_vendor: "dilisense" },
+    provenance: { source: "dilisense.com", fetched_at: now, acquisition_method: "vendor_api" as const, upstream_vendor: "dilisense" },
   };
 }
 
@@ -258,9 +354,13 @@ async function querySerper(
   return {
     output: {
       query: name,
+      // This search takes no type: it finds the name whoever carries it, so it
+      // covers both even when the caller named one.
+      screened_as: ["person", "company"] satisfies ScreenAs[],
       risk_level: computeRiskLevel(categories, totalHits),
       risk_level_thresholds: RISK_LEVEL_THRESHOLDS,
       total_hits: totalHits,
+      hit_counts_may_include_duplicates: false,
       categories,
       categories_found: categoriesFound,
       severe_categories: SEVERE_CATEGORIES,
@@ -298,21 +398,35 @@ registerCapability("adverse-media-check", async (input: CapabilityInput) => {
     throw inputRefusal("Name must be at least 2 characters for adverse media screening.", "name", "Send 'name' as a person or company name with at least 2 characters.");
   }
 
-  const entityTypeOverride = forcedEntityType(input.entity_type);
-  const isCompany = entityTypeOverride === "company" ||
-    (entityTypeOverride !== "person" && looksLikeCompany(name));
+  const sides = screenAs(name, input.entity_type);
 
   // Primary: Dilisense
   const dilisenseKey = process.env.DILISENSE_API_KEY;
   if (dilisenseKey) {
+    const startedAt = Date.now();
+    const attempts = new Map<ScreenAs, number>();
+    const answers = new Map<ScreenAs, DilisenseMediaResponse>();
+    const sent: Array<Promise<DilisenseMediaResponse>> = [];
     try {
-      const result = await queryDilisense(name, isCompany, dilisenseKey);
-      if (result) return result;
-      // null = quota/5xx, fall through to Serper
+      const results = await lookUpAllWithRetry(sides, async (side) => {
+        const attempt = (attempts.get(side) ?? 0) + 1;
+        attempts.set(side, attempt);
+        const left = Math.max(1, startedAt + DILISENSE_TIMEOUT_MS - Date.now());
+        const lookup = queryDilisense(name, side, dilisenseKey, attempt === 1 ? DILISENSE_TIMEOUT_MS : Math.min(DILISENSE_REPEAT_TIMEOUT_MS, left));
+        sent.push(lookup);
+        const data = await lookup;
+        answers.set(side, data);
+        return { side, data };
+      }, "adverse-media-check");
+      return dilisenseResult(name, sides, results);
     } catch (err) {
       // Validation errors propagate; other errors fall through
       if (err instanceof Error && err.message.includes("validation error")) throw err;
       logError("adverse-media-check-dilisense-failed", err);
+      // The other search may still be running. If it found coverage, the
+      // fallback could answer "none" over it, so the call fails instead.
+      await Promise.allSettled(sent);
+      if ([...answers.values()].some((data) => data.total_hits > 0)) throw err;
     }
   }
 

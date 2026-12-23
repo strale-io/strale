@@ -224,7 +224,7 @@ describe("sanctions-check, name that may be a person or a company", () => {
   });
 });
 
-describe("the two single-lookup tools stay at one charged Dilisense lookup", () => {
+describe("pep-check and adverse-media-check: one charged Dilisense lookup per search", () => {
   it("pep-check, one 503", async () => {
     vendor({ checkIndividual: [503] });
     const { output } = await sell("pep-check", { name: "Anna One" });
@@ -233,17 +233,20 @@ describe("the two single-lookup tools stay at one charged Dilisense lookup", () 
     expect(charged()).toBe(1);
   });
 
-  it("adverse-media-check: one lookup, and a 503 goes to the news search instead of a second one", async () => {
+  it("adverse-media-check: one lookup per side, and a 503 is repeated once before the news search", async () => {
     vendor({}, {});
     vi.mocked(fetch).mockImplementation(async (url) => {
       sent.push({ url: String(url), key: null, status: 200 });
       return Response.json({ total_hits: 0, news_exposures: {} });
     });
-    expect((await sell("adverse-media-check", { name: "Rosneft" })).output!.source).toBe("dilisense");
+    expect((await sell("adverse-media-check", { name: "Rosneft", entity_type: "company" })).output!.source).toBe("dilisense");
     expect(sent).toHaveLength(1);
+    expect((await sell("adverse-media-check", { name: "Rosneft" })).output!.source).toBe("dilisense");
+    expect(sent).toHaveLength(3);
 
     vendor({ "dilisense.com": [503, 503] });
-    expect((await sell("adverse-media-check", { name: "Rosneft" })).output!.source).toBe("serper");
-    expect(urls().filter((u) => u.includes("dilisense.com"))).toHaveLength(1);
+    expect((await sell("adverse-media-check", { name: "Rosneft", entity_type: "company" })).output!.source).toBe("serper");
+    expect(urls().filter((u) => u.includes("dilisense.com"))).toHaveLength(2);
+    expect(urls().filter((u) => !u.includes("dilisense.com"))).toHaveLength(1);
   });
 });
