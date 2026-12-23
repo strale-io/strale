@@ -13,6 +13,15 @@ Intent: stop the Slovak, Latvian and French tools from presenting a bankrupt or 
 - Fails on main's source: `archive/receipts/2026-12-23-test-run-sk-lv-fr-status-fix-before.json`. Passes: `archive/receipts/2026-12-23-test-run-sk-lv-fr-status-fix.json`.
 - One live free check per country on 2026-12-23: a Slovak company read `liquidation`, a Latvian one `bankrupt`, and the French gazette returned its notices.
 
+- Second review round: `archive/receipts/2026-12-23-test-run-sk-lv-fr-status-fix-round2-before.json` fails on the reviewed source, `archive/receipts/2026-12-23-test-run-sk-lv-fr-status-fix-round2.json` passes.
+
+## Second review round
+
+- French notices are read by their whole judgment name (`lib/french-judgment-forms.ts`, taken from 145,949 live notices). Only an approved plan and a closing with the debts paid reassure. Openings and cancelled plans are high. Everything else is unclear.
+- "Jugement mettant fin à la procédure …" is unclear on purpose: most cite the debts-paid article, but some closings under that name let creditors sue again.
+- BODACC and the Latvian insolvency dataset must return a list and a count. Without them the French tools fail unbilled and the Latvian status is `unknown`.
+- The Latvian lookup makes a second small free request for the size of the dataset, because an empty dataset looks the same as a clean company.
+
 ## Next
 
 - PR 1273 edits `risk-narrative-generate.ts` at the same place. Merge it first; keep both sides of the one conflict (all declarations). A trial merge done that way passed the affected tests.
