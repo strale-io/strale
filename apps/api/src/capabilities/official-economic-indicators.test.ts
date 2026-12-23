@@ -13,7 +13,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import saved from "./__fixtures__/official-economic-indicators.live.json" with { type: "json" };
 import { getExecutor } from "./index.js";
 import { SERIES, clearSourcePauses } from "./official-economic-indicators.js";
-import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { getKnownAnswerFixtures, type Manifest } from "../lib/capability-manifest-types.js";
 import { runKnownAnswerCheck } from "../lib/known-answer-checks.js";
 import { validateCapabilityStructure, validateManifest } from "../lib/onboarding-gates.js";
@@ -185,6 +185,10 @@ describe("requests that are refused before any source is asked", () => {
     const err = await failure(input);
     expect(isCapabilityRefusal(err)).toBe(true);
     expect(err.message).toContain(text);
+    // The advice is written out in full, so hold it to the series the code has.
+    for (const [c, s] of Object.entries(SERIES)) {
+      expect(refusalDetails(err)!.fix).toMatch(new RegExp(`${Object.keys(s).join("(, | or )")} for ${c}`));
+    }
     expect(calls).toHaveLength(0);
   });
 

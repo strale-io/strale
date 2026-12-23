@@ -528,19 +528,18 @@ export function readRequest(input: CapabilityInput) {
   const text = (v: unknown) => (typeof v === "string" ? v.trim() : "");
   const country = COUNTRY_CODES[text(input.country).toUpperCase()];
   if (!country) {
-    throw inputRefusal("'country' must be GB, CA or US. For other countries use country-economic-indicators.", "country", "Send GB, CA or US.");
+    throw inputRefusal("'country' must be GB, CA or US. For other countries use country-economic-indicators.", "country", "Send 'country' as GB, CA or US.");
   }
   const offered = Object.keys(SERIES[country]);
   const indicator = text(input.indicator).toLowerCase();
-  if (!INDICATORS.includes(indicator)) {
-    throw inputRefusal(`'indicator' must be one of: ${INDICATORS.join(", ")}.`, "indicator", `For ${country}, send one of: ${offered.join(", ")}.`);
-  }
   if (!offered.includes(indicator)) {
     throw inputRefusal(
-      `'indicator' must be one of these for ${country}: ${offered.join(", ")}. This tool has no ${indicator} series for ${country}. ` +
-        "For yearly World Bank figures use country-economic-indicators.",
+      INDICATORS.includes(indicator)
+        ? `'indicator' must be one of these for ${country}: ${offered.join(", ")}. This tool has no ${indicator} series for ${country}. ` +
+            "For yearly World Bank figures use country-economic-indicators."
+        : `'indicator' must be one of: ${INDICATORS.join(", ")}.`,
       "indicator",
-      `For ${country}, send one of: ${offered.join(", ")}.`,
+      "Send 'indicator' as inflation, unemployment, gdp_growth or public_debt for GB; inflation, unemployment, gdp_growth or policy_rate for CA; public_debt or average_debt_interest_rate for US.",
     );
   }
   const series = SERIES[country][indicator];
@@ -549,7 +548,7 @@ export function readRequest(input: CapabilityInput) {
   const asked = input.periods ?? DEFAULT_PERIODS;
   const periods = typeof asked === "number" ? asked : /^\d+$/.test(text(asked)) ? Number(text(asked)) : NaN;
   if (!Number.isInteger(periods) || periods < 1 || periods > MAX_PERIODS) {
-    throw inputRefusal(`'periods' must be a whole number from 1 to ${MAX_PERIODS}.`, "periods", `Send 1 to ${MAX_PERIODS}, or leave it out for ${DEFAULT_PERIODS}.`);
+    throw inputRefusal(`'periods' must be a whole number from 1 to ${MAX_PERIODS}.`, "periods", "Send 'periods' as a whole number from 1 to 60, or leave it out for 12.");
   }
 
   const today = isoDay(new Date());
@@ -559,10 +558,10 @@ export function readRequest(input: CapabilityInput) {
   const upTo = text(input.up_to).toUpperCase();
   const end = lastDayOf(upTo);
   if (!end) {
-    throw inputRefusal("'up_to' must be a month (2026-11), a quarter (2026-Q3) or a day (2026-11-30).", "up_to", "Send YYYY-MM, YYYY-Qn or YYYY-MM-DD.");
+    throw inputRefusal("'up_to' must be a month (2026-11), a quarter (2026-Q3) or a day (2026-11-30).", "up_to", "Send 'up_to' as YYYY-MM, YYYY-Qn or YYYY-MM-DD.");
   }
   if (end < series.first) {
-    throw inputRefusal(`'up_to' must be ${series.first} or later: ${series.name} starts there.`, "up_to", `Send a date from ${series.first}.`);
+    throw inputRefusal(`'up_to' must be ${series.first} or later: ${series.name} starts there.`, "up_to", "Send 'up_to' as a later period, or leave it out for the latest figures.");
   }
   return { country, indicator, series, periods, upTo, end: end < today ? end : today };
 }
