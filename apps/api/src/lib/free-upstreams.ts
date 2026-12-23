@@ -121,7 +121,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "forex-history": "ECB reference rates via Frankfurter",
   "hacker-news-search": "HN Search (Algolia public API)",
   "holiday-calendar": "Nager.Date",
-  "page-speed-test": "Google PageSpeed Insights (free key)",
+  "page-speed-test": "the caller's URL",
   "postal-code-lookup": "Zippopotam.us",
   "protocol-fees-lookup": "DefiLlama",
   "protocol-tvl-lookup": "DefiLlama",

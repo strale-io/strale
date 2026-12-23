@@ -10,6 +10,7 @@ import {
   BROWSERLESS_LAUNCH_ARGS,
   LAUNCH_QUERY_PARAM,
   buildBrowserlessRequestUrl,
+  buildBrowserlessSocketUrl,
   stripToken,
 } from "./browserless-launch.js";
 
@@ -129,5 +130,27 @@ describe("stripToken", () => {
     const decoded = Buffer.from(launchMatch![1], "base64").toString("utf-8");
     const parsed = JSON.parse(decoded);
     expect(parsed).toEqual({ args: [...BROWSERLESS_LAUNCH_ARGS] });
+  });
+});
+
+describe("buildBrowserlessSocketUrl", () => {
+  it("is one session with its own time limit, the same launch flags, and no private names", () => {
+    const url = new URL(buildBrowserlessSocketUrl("https://browser.test", "tok+en", 48_000.4));
+    expect(url.protocol).toBe("wss:");
+    expect(url.pathname).toBe("/");
+    expect(url.searchParams.get("token")).toBe("tok+en");
+    expect(url.searchParams.get("timeout")).toBe("48001");
+    const rules = "MAP *.internal ~NOTFOUND , MAP localhost ~NOTFOUND";
+    // Browserless v1 reads flags as parameters, v2 reads the launch JSON.
+    for (const flag of BROWSERLESS_LAUNCH_ARGS) expect(url.searchParams.has(flag), flag).toBe(true);
+    expect(url.searchParams.get("--host-resolver-rules")).toBe(rules);
+    expect(JSON.parse(Buffer.from(url.searchParams.get("launch")!, "base64").toString()).args)
+      .toEqual([...BROWSERLESS_LAUNCH_ARGS, `--host-resolver-rules=${rules}`]);
+  });
+
+  it("goes over ws:// on the private network, and stripToken hides its token", () => {
+    const url = buildBrowserlessSocketUrl("http://chromium.railway.internal:8080", "secret", 1);
+    expect(url).toMatch(/^ws:\/\/chromium\.railway\.internal:8080\/\?token=secret&timeout=1&/);
+    expect(stripToken(url)).not.toContain("secret");
   });
 });

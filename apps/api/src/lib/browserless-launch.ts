@@ -50,6 +50,36 @@ export function buildBrowserlessRequestUrl(
 }
 
 /**
+ * Names the browser must never resolve for a session of its own: Railway's
+ * private network and the browser's own machine. The per-request checks see
+ * what a page loads over HTTP; this also covers what they cannot see, such as a
+ * WebSocket a page opens.
+ */
+const PRIVATE_NAME_RULES = "--host-resolver-rules=MAP *.internal ~NOTFOUND , MAP localhost ~NOTFOUND";
+
+/**
+ * The WebSocket address of one browser session (page-speed-test drives
+ * Lighthouse over it). `timeoutMs` is the session's own limit, which the
+ * service otherwise sets itself. Browserless v1, which production runs, reads
+ * Chrome flags as `--flag=value` parameters; v2 reads the `launch` JSON.
+ */
+export function buildBrowserlessSocketUrl(baseUrl: string, token: string, timeoutMs: number): string {
+  const socket = new URL(baseUrl);
+  socket.protocol = socket.protocol === "https:" ? "wss:" : "ws:";
+  const args = [...BROWSERLESS_LAUNCH_ARGS, PRIVATE_NAME_RULES];
+  const params = [
+    `token=${encodeURIComponent(token)}`,
+    `timeout=${Math.ceil(timeoutMs)}`,
+    `launch=${encodeURIComponent(Buffer.from(JSON.stringify({ args })).toString("base64"))}`,
+    ...args.map((arg) => {
+      const [flag, ...value] = arg.split("=");
+      return value.length > 0 ? `${flag}=${encodeURIComponent(value.join("="))}` : flag;
+    }),
+  ];
+  return `${socket.toString()}?${params.join("&")}`;
+}
+
+/**
  * Redact the `token=` query value from a Browserless URL. Used by the
  * chromium-health probe to log the wire-shape (host, path, launch payload)
  * without leaking the API key into log sinks. Case-insensitive so future

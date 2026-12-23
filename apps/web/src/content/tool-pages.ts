@@ -150,14 +150,14 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     },
     uses: [
       "Compare a public page before and after a release, keeping the same URL and mobile or desktop strategy.",
-      "Read performance metrics in a website review workflow without processing the full PageSpeed Insights report.",
+      "Read performance metrics in a website review workflow without processing a full Lighthouse report.",
       "Use the returned opportunities and diagnostics to choose what to investigate next. Your application decides when to run another test.",
     ],
     results: [
-      { label: "performance_score and grade", explanation: "The score runs from 0 to 100. Strale maps it to A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. Compare repeated tests using the same strategy; one score does not describe every visitor’s experience." },
+      { label: "performance_score and grade", explanation: "The score runs from 0 to 100. Strale maps it to A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. Both are null when Lighthouse could not measure enough of the page, and performance_score_missing_reason says why. Compare repeated tests using the same strategy; one score does not describe every visitor’s experience." },
       { label: "Timing and layout metrics", explanation: "lcp_ms, fcp_ms, tbt_ms and ttfb_ms are milliseconds; speed_index is also in milliseconds. For example, lcp_ms: 2400 means 2.4 seconds. cls_score has no time unit. Individual metrics may be null when Lighthouse does not supply them." },
-      { label: "Lab results, not a real-user assessment", explanation: "This tool returns Lighthouse lab data. It does not return CrUX field data, INP or a Core Web Vitals pass/fail assessment. TBT measures blocking time in the lab; it is not a real-user INP measurement." },
-      { label: "Suggested improvements", explanation: "opportunities contains estimated savings and diagnostics contains supporting findings. Treat savings as estimates, not promises, and do not add them together: fixes can overlap. A page that Lighthouse cannot load returns an error rather than a score." },
+      { label: "Lab results, not a real-user assessment", explanation: "Strale runs Lighthouse itself, in Chrome on a server in the United States, on a simulated phone or desktop. The measurement field names the version and the device. It does not return CrUX field data, INP or a Core Web Vitals pass/fail assessment. TBT measures blocking time in the lab; it is not a real-user INP measurement." },
+      { label: "Suggested improvements", explanation: "opportunities contains estimated savings and diagnostics contains supporting findings. Treat savings as estimates, not promises, and do not add them together: fixes can overlap. A page that Lighthouse cannot load, or that refuses automated visitors, returns an error rather than a score." },
     ],
     inputDescriptions: { url: "Public page URL that Lighthouse can load without signing in.", strategy: "mobile or desktop; defaults to mobile. Keep this the same when comparing runs." },
     outputOverrides: { metrics: { appears: "Object is present; individual measurements may be null" } },

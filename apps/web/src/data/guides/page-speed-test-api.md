@@ -7,7 +7,7 @@ framework: "REST API"
 language: "cURL"
 tools: [page-speed-test, header-security-check]
 ---
-Use `page-speed-test` to run a public URL through Google PageSpeed Insights and return selected Lighthouse results as JSON. A successful API-key call costs {{price:page-speed-test}}. The result contains lab measurements and suggestions, not a real-user Core Web Vitals assessment.
+Use `page-speed-test` to test a public URL with Lighthouse and return selected results as JSON. Strale runs Lighthouse itself, in Chrome on a server in the United States. A successful API-key call costs {{price:page-speed-test}}. The result contains lab measurements and suggestions, not a real-user Core Web Vitals assessment.
 
 ## Run a mobile test
 
@@ -24,11 +24,11 @@ curl -X POST https://api.strale.io/v1/do \
   }'
 ```
 
-Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score.
+Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score. A test takes 10 to 50 seconds; pages that refuse automated visitors are not tested, and a failed test is not charged.
 
 ## Read the measurements
 
-In `output`, `performance_score` runs from 0 to 100. Strale assigns `grade` from that score: A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. The letter is Strale’s grouping, not a separate measurement.
+In `output`, `performance_score` runs from 0 to 100. Strale assigns `grade` from that score: A at 90 or above, B at 70–89, C at 50–69, D at 30–49 and F below 30. The letter is Strale’s grouping, not a separate measurement. Both are null when Lighthouse could not measure enough of the page, and `performance_score_missing_reason` says why.
 
 - `lcp_ms`: Largest Contentful Paint, in milliseconds.
 - `fcp_ms`: First Contentful Paint, in milliseconds.
@@ -38,6 +38,8 @@ In `output`, `performance_score` runs from 0 to 100. Strale assigns `grade` from
 - `cls_score`: Cumulative Layout Shift, a score with no time unit.
 
 For example, `lcp_ms: 2400` means 2.4 seconds. Individual values can be null when Lighthouse does not supply a measurement. Read null as unavailable, not zero.
+
+`measurement` says how the result was made: the Lighthouse and Chrome versions, the simulated device, the location and any warnings, for example that the page did not finish loading in time.
 
 ## Keep lab and field data separate
 

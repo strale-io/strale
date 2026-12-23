@@ -379,6 +379,13 @@ jobs:
           set -euo pipefail
           docker exec -i strale-boot-smoke node --input-type=module - < scripts/ci/ocr-probe.mjs | tee ocr-probe.json
           echo "ocr_probe: $(cat ocr-probe.json)" >> "$GITHUB_STEP_SUMMARY"
+      # page-speed-test runs Lighthouse in a child process as the unprivileged
+      # user; prove that child loads from the image.
+      - name: Lighthouse child process loads in the image
+        run: |
+          set -euo pipefail
+          docker exec -i strale-boot-smoke node --input-type=module - < scripts/ci/lighthouse-probe.mjs | tee lighthouse-probe.json
+          echo "lighthouse_probe: $(cat lighthouse-probe.json)" >> "$GITHUB_STEP_SUMMARY"
       - name: Logs and cleanup
         if: always()
         run: |

@@ -1,0 +1,193 @@
+/**
+ * One Lighthouse run, in its own process (engine.ts forks it and kills it at
+ * the deadline).
+ *
+ * Why a process of its own: Lighthouse keeps the page's whole performance
+ * recording in memory and works through it in long CPU-bound stretches. In the
+ * API process that would stall every other request and share the API's heap.
+ * Here the heap is capped by engine.ts, a crash or a kill costs one call, and
+ * the process sees no secret except the browser's address, which arrives by
+ * IPC.
+ *
+ * The browser is the shared Browserless service every other browser tool uses.
+ * Nothing is launched here.
+ */
+import lighthouse, { defaultConfig, desktopConfig } from "lighthouse";
+import SourceMaps from "lighthouse/core/gather/gatherers/source-maps.js";
+import puppeteer, { type Browser, type HTTPRequest, type Page } from "puppeteer-core";
+import type { AuditSummary, CheckAnswer, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
+
+const DOCUMENT_HEAD_CHARS = 6_000;
+/**
+ * Kept back from the page-load wait for recording and scoring. A page that
+ * never goes quiet (polling, chat widgets) always uses the whole wait, so this
+ * decides whether such a page gets an answer at all. Counted from here, not
+ * from the fork: starting this process took 2 to 12 seconds depending on load.
+ */
+const AFTER_LOAD_RESERVE_MS = 18_000;
+const MIN_LOAD_WAIT_MS = 5_000;
+
+function send(message: WorkerMessage): Promise<void> {
+  return new Promise((resolve) => {
+    if (!process.send) return resolve();
+    process.send(message, () => resolve());
+  });
+}
+
+let nextCheck = 1;
+const waiting = new Map<number, (allowed: boolean) => void>();
+
+function ask(url: string, navigation: boolean): Promise<boolean> {
+  return new Promise((resolve) => {
+    const id = nextCheck++;
+    waiting.set(id, resolve);
+    void send({ type: "check", id, url, navigation });
+  });
+}
+
+/**
+ * Lighthouse downloads the source maps a page's scripts name through a browser
+ * call that request interception does not see, so a page could name an address
+ * the checks below never judged. They are not fetched: an audit that would
+ * have used one names the script instead of its source file.
+ */
+class SourceMapsNotFetched extends SourceMaps {
+  override fetchSourceMap(): Promise<never> {
+    return Promise.reject(new Error("source maps are not fetched"));
+  }
+}
+
+/** Every request the page makes waits for the engine's yes; hosts are asked about once. */
+async function guardRequests(page: Page): Promise<void> {
+  const hosts = new Map<string, Promise<boolean>>();
+  const allowed = (request: HTTPRequest): Promise<boolean> => {
+    const url = request.url();
+    if (!/^https?:/i.test(url)) return Promise.resolve(true); // data:, blob:, about:
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) return ask(url, true);
+    const { host } = new URL(url);
+    const known = hosts.get(host) ?? ask(url, false);
+    hosts.set(host, known);
+    return known;
+  };
+  page.on("request", (request) => {
+    allowed(request)
+      .then((ok) => (ok ? request.continue() : request.abort("blockedbyclient")))
+      .catch(() => {
+        // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
+      });
+  });
+  page.on("response", (response) => {
+    const request = response.request();
+    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
+    if (!/^https?:/i.test(response.url())) return;
+    const status = response.status();
+    if (status >= 300 && status < 400) return;
+    const challenge = response.headers()["cf-mitigated"]?.trim().toLowerCase() === "challenge";
+    const seen = { type: "document" as const, url: response.url(), status, challenge };
+    void send({ ...seen, head: "" });
+    response.text().then(
+      (html) => send({ ...seen, head: html.slice(0, DOCUMENT_HEAD_CHARS) }),
+      // degraded-ok: the page navigated on or sent no body; its status was judged above.
+      () => undefined,
+    );
+  });
+  await page.setRequestInterception(true);
+}
+
+function numberOrNull(value: unknown): number | null {
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any -- Lighthouse's audit detail shapes differ per audit; each field is checked below. */
+function summarise(audit: any): AuditSummary {
+  const metricSavings: Record<string, number> = {};
+  for (const [metric, ms] of Object.entries(audit.metricSavings ?? {})) {
+    if (typeof ms === "number" && Number.isFinite(ms)) metricSavings[metric] = ms;
+  }
+  return {
+    title: String(audit.title ?? ""),
+    description: String(audit.description ?? ""),
+    score: numberOrNull(audit.score),
+    numericValue: numberOrNull(audit.numericValue),
+    displayValue: typeof audit.displayValue === "string" ? audit.displayValue : null,
+    errorMessage: typeof audit.errorMessage === "string" ? audit.errorMessage.slice(0, 300) : null,
+    detailsType: typeof audit.details?.type === "string" ? audit.details.type : null,
+    overallSavingsMs: numberOrNull(audit.details?.overallSavingsMs),
+    metricSavings,
+  };
+}
+
+async function measure(browser: Browser, job: RunRequest): Promise<LighthouseReport> {
+  const page = await browser.newPage();
+  await guardRequests(page);
+  const maxWaitForLoad = Math.max(MIN_LOAD_WAIT_MS, job.deadline - Date.now() - AFTER_LOAD_RESERVE_MS);
+  const result = await lighthouse(
+    job.url,
+    { logLevel: "silent", output: "json" },
+    {
+      ...defaultConfig,
+      artifacts: defaultConfig.artifacts?.map((artifact) =>
+        artifact.id === "SourceMaps" ? { ...artifact, gatherer: { instance: new SourceMapsNotFetched() } } : artifact),
+      settings: {
+        ...(job.strategy === "desktop" ? desktopConfig.settings : defaultConfig.settings),
+        onlyCategories: ["performance"],
+        emulatedUserAgent: job.userAgent,
+        maxWaitForLoad,
+        maxWaitForFcp: Math.min(30_000, maxWaitForLoad),
+        disableFullPageScreenshot: true,
+        // Nothing page-speed-test returns comes from these; bf-cache loads the page a second time.
+        skipAudits: ["bf-cache", "screenshot-thumbnails", "final-screenshot", "script-treemap-data"],
+      },
+    },
+    page,
+  );
+  if (!result) throw new Error("Lighthouse returned no result");
+  const { lhr } = result;
+  const audits: Record<string, AuditSummary> = {};
+  for (const [id, audit] of Object.entries(lhr.audits)) audits[id] = summarise(audit);
+  return {
+    lighthouseVersion: lhr.lighthouseVersion,
+    chromeVersion: /Chrome\/(\d+)/.exec(lhr.environment?.hostUserAgent ?? "")?.[1] ?? null,
+    score: numberOrNull(lhr.categories.performance?.score),
+    runtimeErrorCode: lhr.runtimeError?.code ?? null,
+    warnings: (lhr.runWarnings ?? []).map((w) => String(w).slice(0, 300)).slice(0, 10),
+    audits,
+  };
+}
+
+async function run(job: RunRequest): Promise<void> {
+  let browser: Browser;
+  try {
+    browser = await puppeteer.connect({
+      browserWSEndpoint: job.browserWSEndpoint,
+      defaultViewport: null,
+      protocolTimeout: Math.max(1, job.deadline - Date.now()),
+    });
+  } catch (err) {
+    // degraded-ok: nothing is swallowed; the engine logs this message and throws.
+    await send({ type: "failed", stage: "connect", message: (err as Error).message });
+    return;
+  }
+  try {
+    const report = await measure(browser, job);
+    await send({ type: "report", report });
+  } catch (err) {
+    // degraded-ok: nothing is swallowed; the engine logs this message and throws.
+    await send({ type: "failed", stage: "run", message: (err as Error).message });
+  } finally {
+    await browser.close().catch(() => {
+      // degraded-ok: the answer has been sent; the browser service ends the session when the connection drops anyway.
+    });
+  }
+}
+
+process.on("message", (message: RunRequest | CheckAnswer) => {
+  if (message.type === "answer") {
+    waiting.get(message.id)?.(message.allowed);
+    waiting.delete(message.id);
+    return;
+  }
+  void run(message).finally(() => process.exit(0));
+});
+// The API went away: nobody is waiting for this measurement.
+process.on("disconnect", () => process.exit(0));

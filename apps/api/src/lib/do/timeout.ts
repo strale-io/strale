@@ -42,11 +42,11 @@ export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
  *   by polling 15 seconds apart. Cobalt bills the search either way, so a call
  *   that runs out of time before the result costs a slot of the monthly cap
  *   and earns nothing.
- * - page-speed-test: Google runs a whole Lighthouse test before it answers,
- *   which took up to about 50 seconds for calls that did finish, so 30 seconds
- *   cut off reports that were coming (failure digest 2026-12-15 to 12-21: 18
- *   calls). 50, not 60: the SDKs and many MCP clients stop waiting at 60
- *   seconds, and a report that lands after the caller has left is still charged.
+ * - page-speed-test: a whole Lighthouse test runs before it answers, which on
+ *   a heavy page takes longer than 30 seconds, so that default cut off reports
+ *   that were coming (failure digest 2026-12-15 to 12-21: 18 calls). 50, not
+ *   60: the SDKs and many MCP clients stop waiting at 60 seconds, and a report
+ *   that lands after the caller has left is still charged.
  */
 const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
@@ -77,6 +77,7 @@ export function doTimeoutSeconds(requested: number | undefined, slug: string | n
  */
 const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
   ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+  ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
 ]);
 
 /** The one budget for a whole x402 call of `slug`, in ms, or null for none. */

@@ -52,9 +52,11 @@ row, 400 while it is not listed).
 
 Left out of v1, and why:
 
-- **page-speed-test**: its data-access check is pending (Google PageSpeed
-  Insights resale terms). A scheduled product resells that data at volume,
-  so it waits for the check.
+- **page-speed-test**: left out because its numbers came from Google's
+  PageSpeed Insights. Since 2026-12-23 Strale runs Lighthouse itself, so that
+  reason is gone. What is left to settle first: each run holds one of the
+  shared browser sessions for up to 50 seconds, and scores move from run to
+  run, so a monitor would need a tolerance.
 - **google-search, serp-analyze**: the output is a ranked list with no stable
   "changed" signal; keyword-rank-check is the monitorable form.
 - **accessibility-audit** (30¢): reasonable later; its output needs a

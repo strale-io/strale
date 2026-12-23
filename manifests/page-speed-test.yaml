@@ -1,13 +1,13 @@
-# Auto-generated from database on 2026-03-17
-# Review and adjust before using as onboarding template
+# Measured with our own Lighthouse run in the shared browser service since
+# 2026-12-23 (apps/api/src/capabilities/lib/lighthouse/). Before that the
+# numbers came from Google's PageSpeed Insights API.
 
 slug: page-speed-test
 name: "Page Speed Test"
-description: "Test a page with Google PageSpeed Insights. Returns the performance score, Core Web Vitals and what to fix first."
+description: "Test a page's loading speed with Lighthouse on a simulated phone or desktop. Returns the performance score, lab metrics and what to fix first."
 category: data-extraction
-cost_class: free_quota
-quota_window: daily
-quota_cap: 25000
+cost_class: free_unlimited
+quota_window: none
 price_cents: 5
 is_free_tier: false
 input_schema:
@@ -22,57 +22,61 @@ input_schema:
       description: "mobile or desktop (default: mobile)"
 output_schema:
   type: object
+  # A real run on 2026-12-23 against a deliberately heavy local test page, shown
+  # under a documentation address; two of each list are kept.
   example:
-    url: https://google.com
-    grade: C
+    url: "https://www.example.com/"
+    strategy: "mobile"
+    performance_score: 39
+    performance_score_missing_reason: null
     metrics:
-      fcp_ms: 2761
-      lcp_ms: 6692
-      tbt_ms: 365
-      ttfb_ms: 8
-      cls_score: 0.001
-      speed_index: 2805
-    strategy: mobile
-    diagnostics:
-      - title: Reduce unused CSS
-        description: >-
-          Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes
-          consumed by network activity. [Learn how to reduce unused
-          CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/).
-        displayValue: "Est savings of 10\_KiB"
-      - title: Reduce unused JavaScript
-        description: >-
-          Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by
-          network activity. [Learn how to reduce unused
-          JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-        displayValue: "Est savings of 296\_KiB"
+      lcp_ms: 33129
+      fcp_ms: 33129
+      cls_score: 0
+      tbt_ms: 659
+      ttfb_ms: 2
+      speed_index: 33129
     opportunities:
-      - title: Reduce unused JavaScript
-        savings_ms: 1350
-        description: >-
-          Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by
-          network activity. [Learn how to reduce unused
-          JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/).
-      - title: Avoid multiple page redirects
-        savings_ms: 780
-        description: >-
-          Redirects introduce additional delays before the page can be loaded. [Learn how to avoid page
-          redirects](https://developer.chrome.com/docs/lighthouse/performance/redirects/).
-    performance_score: 64
+      - title: "Minify JavaScript"
+        savings_ms: 3150
+        description: "Minifying JavaScript files can reduce payload sizes and script parse time. [Learn how to minify JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/)."
+      - title: "Reduce unused JavaScript"
+        savings_ms: 900
+        description: "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/)."
+    diagnostics:
+      - title: "Minimize main-thread work"
+        description: "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)"
+        displayValue: "10.6 s"
+      - title: "Reduce unused CSS"
+        description: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)."
+        displayValue: "Est savings of 100 KiB"
+    grade: "D"
+    measurement:
+      tool: "Lighthouse 13.9.1"
+      browser: "Chrome 121"
+      data_type: "lab"
+      device: "simulated phone (412x823 screen, slow 4G, 4x slower processor)"
+      location: "Strale's server in the United States"
+      warnings:
+        - "The page loaded too slowly to finish within the time limit. Results may be incomplete."
   properties:
     grade:
-      type: string
+      type: [string, "null"]
     metrics:
+      type: object
+    measurement:
       type: object
     opportunities:
       type: array
     performance_score:
-      type: number
-data_source: Google PageSpeed Insights API (Lighthouse performance analysis)
-data_source_type: api
+      type: [number, "null"]
+    performance_score_missing_reason:
+      type: [string, "null"]
+data_source: Lighthouse run by Strale in a Chrome browser via Browserless.io (lab performance analysis)
+data_source_type: scrape
 transparency_tag: algorithmic
 freshness_category: live-fetch
-maintenance_class: free-stable-api
+maintenance_class: scraping-fragile-target
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: false
 geography: global
@@ -91,36 +95,65 @@ test_fixtures:
   health_check_input:
     url: https://example.com
 output_field_reliability:
-  grade: guaranteed
+  grade: common
   metrics: guaranteed
+  measurement: guaranteed
   opportunities: guaranteed
-  performance_score: guaranteed
+  performance_score: common
 limitations:
-  - title: Performance scores can vary throughout the day
-    text: Scores reflect a point-in-time test — site performance may vary throughout the day
-    category: freshness
-    severity: info
-    workaround: Schedule periodic tests (e.g., every 6 hours) and track the trend rather than relying on a single measurement
-  - title: One location may not reflect every user’s experience
-    text: Results measured from a single geographic location — actual user experience varies by region
+  - title: Lab results, not data from real visitors
+    text: >-
+      Every result is one simulated visit: Lighthouse loads the page in Chrome on Strale's server and
+      calculates the timings for a slower phone or a desktop computer. It contains no data from real
+      visitors, no INP and no Core Web Vitals pass or fail. The measurement field names the Lighthouse
+      version, the browser and the simulated device.
     category: accuracy
     severity: info
-    workaround: >-
-      Run tests at multiple times and average the scores, or use the lab data breakdown to identify bottlenecks
-      independent of location
+    workaround: Use your own real-user monitoring when you need to know what visitors experience
+  - title: Performance scores vary from run to run
+    text: >-
+      Each result is a single run at one moment. The page, the network and the load on the measuring
+      machine all move the numbers, so two runs of the same page can differ.
+    category: freshness
+    severity: info
+    workaround: Run several tests with the same strategy and compare the trend rather than relying on a single measurement
+  - title: One location may not reflect every user’s experience
+    text: Results are measured from a single location in the United States, so a page that is served from far away or changes by region can behave differently for its visitors
+    category: accuracy
+    severity: info
+    workaround: Compare runs of the same page over time instead of reading one result as what visitors everywhere see
+  - title: Slow pages can run out of time
+    text: >-
+      A test takes 10 to 50 seconds. A page that has not finished loading in time is measured as far as it
+      got, and measurement.warnings says so. When no result is ready within the call's time limit, or all
+      measuring slots are busy, the call fails with an error and is not billed. A time limit under 15
+      seconds is refused before the test starts.
+    category: performance
+    severity: info
+    workaround: On POST /v1/do send timeout_seconds 60, or try again later
+  - title: The score can be missing
+    text: >-
+      When Lighthouse cannot measure every metric it scores, performance_score and grade are null and
+      performance_score_missing_reason says why. The metrics it did measure are still returned.
+    category: coverage
+    severity: info
+    workaround: Read null as not measured, never as zero, and run the test again
   - title: Pages Lighthouse cannot load are refused, not scored
     text: >-
-      If Lighthouse cannot load the page because it is unavailable, blocks automated visitors,
-      requires authentication or redirects in a loop, the call is refused. No score is returned and no
-      charge is taken.
+      If Lighthouse cannot load the page because it is unavailable, requires authentication, redirects in
+      a loop or is not a web page, the call is refused. No score is returned and no charge is taken.
     category: coverage
     severity: info
     workaround: Check the URL loads in a browser from a clean session, and that it is reachable without a login
+  - title: Sites that refuse automated requests are not tested
+    text: >-
+      When the site answers HTTP 401, 403, 407 or 429, shows an anti-bot challenge page instead of the content, or disallows the page in robots.txt, or its robots.txt cannot be fetched (a network or server error), the call fails with an error and is not billed. Strale does not try another route around the block. The browser identifies itself as StraleBot. Repeating the call gets the same answer while the site keeps refusing; when robots.txt could not be fetched, wait at least 5 minutes before trying again. Challenge-page detection is best-effort.
+    category: availability
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
   lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: google-pagespeed-insights
+  acquisition_method: customer_directed_fetch
   checks: pending
-  checks_note: "Pending: the answer is Google's PageSpeed Insights report, and Google's fetch identifies as Chrome-Lighthouse; Google's terms on reselling it are not recorded."
+  checks_note: "Pending: the page and its redirects go through the address, robots.txt and block checks, and every host it loads from through the address check (2026-12-23), but a per-tool review of every fetch (challenge pages on rendered routes, parts of the page loaded from other hosts) is not yet recorded."

@@ -148,7 +148,6 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "npm-package-info": "free-stable-api",
   "og-image-check": "free-stable-api",
   "package-security-audit": "free-stable-api",       // npm audit / OSV
-  "page-speed-test": "free-stable-api",              // Google PageSpeed Insights (free)
   "paid-api-preflight": "free-stable-api",
   "phishing-site-check": "free-stable-api",
   "port-check": "free-stable-api",                   // TCP socket
@@ -297,6 +296,7 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "landing-page-roast": "scraping-fragile-target",      // User-provided URL
   "link-extract": "scraping-fragile-target",            // User-provided URL
   "meta-extract": "scraping-fragile-target",            // User-provided URL
+  "page-speed-test": "scraping-fragile-target",         // User-provided URL, loaded in Browserless
   "patent-search": "scraping-fragile-target",           // Google Patents
   "price-compare": "scraping-fragile-target",           // Shopping sites
   "pricing-page-extract": "scraping-fragile-target",    // User-provided URL

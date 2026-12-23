@@ -7,7 +7,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { safeFetchMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn() }));
+const { safeFetchMock, measureMock } = vi.hoisted(() => ({ safeFetchMock: vi.fn(), measureMock: vi.fn() }));
+vi.mock("../capabilities/lib/lighthouse/engine.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../capabilities/lib/lighthouse/engine.js")>()),
+  measureWithLighthouse: measureMock,
+}));
 vi.mock("./safe-fetch.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./safe-fetch.js")>()),
   safeFetch: safeFetchMock,
@@ -25,6 +29,7 @@ import { getDirectExecutor } from "../capabilities/index.js";
 import "../capabilities/url-to-text.js";
 import "../capabilities/base64-encode-url.js";
 import "../capabilities/page-speed-test.js";
+import { tooSlow } from "../capabilities/lib/lighthouse/engine.js";
 import { isUserInputError } from "./circuit-breaker.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
 import { defaultTimeoutSeconds, doTimeoutSeconds } from "./do/timeout.js";
@@ -75,7 +80,7 @@ describe("a site that stalls or drops the connection halfway is the target's fai
 });
 
 describe("page-speed-test gets the time a Lighthouse run needs", () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => vi.unstubAllEnvs());
 
   it("POST /v1/do gives it 50 seconds when the caller names no budget; the caller's value still wins", () => {
     expect(defaultTimeoutSeconds("page-speed-test")).toBe(50);
@@ -83,19 +88,16 @@ describe("page-speed-test gets the time a Lighthouse run needs", () => {
     expect(defaultTimeoutSeconds("url-to-text")).toBe(30);
   });
 
-  it("our own 60-second abort says what happened and is not retried", async () => {
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new DOMException("The operation was aborted due to timeout", "TimeoutError")));
+  it("a page that outlasts the measurement says what happened and is not retried", async () => {
+    vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
+    vi.stubEnv("BROWSERLESS_API_KEY", "test");
+    safeFetchMock.mockImplementation(async () => new Response("<html><title>t</title>hello</html>", { headers: { "content-type": "text/html" } }));
+    measureMock.mockRejectedValue(tooSlow());
     const err = await failure("page-speed-test", { url: "https://example.com" });
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).retryable).toBe(false);
     expect(classifyTransactionFailure(err.message)).toBe("timeout");
     expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: true });
-  });
-
-  it("NEGATIVE CONTROL: any other network error passes through unchanged", async () => {
-    const original = new TypeError("fetch failed");
-    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(original));
-    expect(await failure("page-speed-test", { url: "https://example.com" })).toBe(original);
   });
 });
 
