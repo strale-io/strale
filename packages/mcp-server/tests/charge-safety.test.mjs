@@ -288,7 +288,7 @@ test('only tools that can charge take an idempotency_key, and it never reaches t
 
 test('every package keeps the same charge-safety file',()=>{
   const own=readFileSync(new URL('../src/charge-safety.ts',import.meta.url),'utf8');
-  for(const name of ['sdk-typescript']){
+  for(const name of ['sdk-typescript','cli']){
     const copy=new URL(`../../${name}/src/charge-safety.ts`,import.meta.url);
     assert.ok(existsSync(copy),name);
     assert.equal(readFileSync(copy,'utf8'),own,name);
