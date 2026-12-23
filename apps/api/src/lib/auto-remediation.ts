@@ -2,12 +2,21 @@ import { getNestedValue } from "./nested-value.js";
 /**
  * Auto-Remediation Engine — Sprint 7C
  *
- * 5 remediation rules applied to failing test suites:
+ * Remediation rules applied to failing test suites:
  *   1. stale_date     (LOW confidence)    → propose only, never rewrites a test input
  *   2. dead_url       (MEDIUM confidence)  → replace dead URLs with known-good fallbacks
  *   3. field_rename   (MEDIUM confidence)  → auto-apply if single match in output schema
  *   4. field_removal  (LOW confidence)     → propose only, logged for manual review
  *   5. schema_drift   (LOW confidence)     → propose only, logged for manual review
+ *   6. field_reliability_downgrade (HIGH)  → drops a not_null check, except on meaning or identity fields
+ *   7. volatile_value_recalibration (MEDIUM) → relearns an expected value, for volatile fields only
+ *
+ * Rules 6 and 7 never touch a check on a field that carries meaning (status,
+ * state, risk, result, insolvency, a verdict flag). A changed answer there may
+ * be a wrong answer, so it becomes a finding: a proposal in
+ * auto_remediation_log plus a tier-2 `known_answer_meaning_change` health event,
+ * which the weekly digest and GET /v1/internal/health-monitor list. The test
+ * stays red until a person fixes the tool or the fixture.
  *
  * Confidence thresholds:
  *   HIGH   → auto-apply immediately
@@ -40,6 +49,8 @@ export interface RemediationAction {
   description: string;
   applied: boolean;
   changes?: Record<string, unknown>;
+  /** Set when the change may be a wrong answer: recorded for a person, never applied. */
+  finding?: { field: string; expected: unknown; actual: unknown };
 }
 
 interface RemediationLogEntry {
@@ -64,36 +75,95 @@ const FALLBACK_URLS: Record<string, string> = {
   "jsonplaceholder.typicode.com": "https://jsonplaceholder.typicode.com/posts/1",
 };
 
-// ─── Volatile vs stable field heuristics ───────────────────────────────────
+// ─── Field meaning heuristics ──────────────────────────────────────────────
 
-const VOLATILE_PATTERNS = [
-  /revenue/i, /income/i, /profit/i, /sales/i, /turnover/i,
-  /employee/i, /staff/i, /headcount/i,
-  /price/i, /rate/i, /exchange/i, /fee/i,
-  /score/i, /rating/i, /rank/i,
-  /last_updated/i, /modified/i, /checked_at/i, /fetched_at/i, /retrieved_at/i,
-  /count/i, /total/i, /balance/i, /amount/i,
-  /status/i, /state/i,
-  /age/i, /days_since/i,
-  /market_cap/i, /volume/i, /shares/i,
-  /followers/i, /subscribers/i,
-  /active_since/i, /registered_at/i,
+/**
+ * `insolvency.isBankrupt[0]` → `insolvency.is_bankrupt.0`. The patterns below
+ * match whole words of this form. As plain substrings `state` matched
+ * `statement`, `count` matched `country` and `age` matched `language`.
+ */
+function normaliseFieldPath(field: string): string {
+  return field
+    .replace(/\[(\w+)\]/g, ".$1")
+    .replace(/([a-z0-9])([A-Z])/g, "$1_$2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1_$2")
+    .replace(/-/g, "_")
+    .toLowerCase();
+}
+
+function words(alternatives: string): RegExp {
+  return new RegExp(`(?:^|[._])(?:${alternatives})(?=[._]|$)`);
+}
+
+function leafOf(path: string): string {
+  const named = path.split(".").filter((segment) => !/^\d+$/.test(segment));
+  return named[named.length - 1] ?? path;
+}
+
+const VOLATILE_WORDS = words(
+  "revenues?|incomes?|profits?|sales|turnover|employees?|staff|headcount|" +
+    "prices?|rates?|exchanges?|fees?|scores?|trustscore|ratings?|ranks?|ranking|" +
+    "last_updated|modified|checked_at|fetched_at|retrieved_at|generated_at|scored_at|last_accounts_date|" +
+    "counts?|totals?|subtotals?|averages?|balances?|amounts?|ages?|days_since|bytes|kb|" +
+    "market_cap|volumes?|shares|followers|subscribers",
+);
+
+/** Answers a customer acts on. A change is a finding even inside a score or a count. */
+const VERDICT_WORDS = words(
+  "risks?|insolvency|insolvent|bankrupt|bankruptcy|liquidation|dissolved|dissolution|struck_off|" +
+    "sanctions?|sanctioned|pep|match|matched|matches|verdict|decision|compliance|compliant|" +
+    "credit_rating|disqualified|disqualification|valid|validity|verified|eligible|approved|blocked|revoked|suspended|inactive|" +
+    "malicious|suspicious|safe|secure|severity|grade|flags?|flagged",
+);
+/** Words that name an answer unless the field only measures something (`result_count`, `state_tax_rate`). */
+const STATE_WORDS = words("status|statuses|state|states|results?|outcome|active|situation");
+const VERDICT_FLAG = /^(?:is|has)_/;
+/**
+ * Answers only as the whole field name: `found` is a verdict, `articles_found`
+ * a count; `exchange` is where a share is listed, `exchange_rate` a price.
+ */
+const ANSWER_LEAF = /^(?:(?:approval_)?recommendation|found|exists|strength|registered_address|exchange)$/;
+
+/**
+ * True for a field whose value is the answer itself: status, state, risk,
+ * result, insolvency, a yes/no flag. No rule may rewrite its expectation.
+ */
+function isMeaningField(fieldName: string): boolean {
+  const path = normaliseFieldPath(fieldName);
+  const leaf = leafOf(path);
+  // "risk_checked_at" is when the check ran, not what it found.
+  if (/(?:^|_)(?:last_updated|modified|(?:checked|fetched|retrieved|updated|modified|verified)_at)$/.test(leaf)) return false;
+  if (VERDICT_WORDS.test(path) || VERDICT_FLAG.test(leaf) || ANSWER_LEAF.test(leaf)) return true;
+  return STATE_WORDS.test(leaf) && !VOLATILE_WORDS.test(leaf);
+}
+
+const STABLE_LEAF_PATTERNS = [
+  /(^|_)name$/, /^country/, /^iban$/, /^bic$/, /^swift/,
+  /^valid$/, /^format/, /^type$/, /^slug$/,
+  /(^|_)id$/, /^code$/, /^number$/, /^org_number/,
+  /^legal_form/, /^industry/, /^sector/,
+  /^address$/, /^city$/, /^postal/, /^zip/,
+  /^currency/,
+  /^vat_number/, /^lei$/, /^isin$/,
 ];
 
-const STABLE_PATTERNS = [
-  /^name$/i, /^country/i, /^iban$/i, /^bic$/i, /^swift/i,
-  /^valid$/i, /^format/i, /^type$/i, /^slug$/i,
-  /^id$/i, /^code$/i, /^number$/i, /^org_number/i,
-  /^legal_form/i, /^industry/i, /^sector/i,
-  /^address$/i, /^city$/i, /^postal/i, /^zip/i,
-  /^currency$/i, /^country_code/i,
-  /^vat_number/i, /^lei$/i, /^isin$/i,
-];
+/** True for a field that identifies the subject and should not move at all. */
+function isStableField(fieldName: string): boolean {
+  const leaf = leafOf(normaliseFieldPath(fieldName));
+  return STABLE_LEAF_PATTERNS.some((p) => p.test(leaf));
+}
 
 export function isVolatileField(fieldName: string): boolean {
-  if (STABLE_PATTERNS.some((p) => p.test(fieldName))) return false;
-  if (VOLATILE_PATTERNS.some((p) => p.test(fieldName))) return true;
-  return false; // default: stable (conservative)
+  if (isStableField(fieldName) || isMeaningField(fieldName)) return false;
+  return VOLATILE_WORDS.test(normaliseFieldPath(fieldName)); // default: stable (conservative)
+}
+
+/** A short label for a finding. Only words and booleans: a number would log a new finding on every change. */
+function describeValue(value: unknown): string {
+  if (value === null || value === undefined) return "empty";
+  if (typeof value === "boolean") return String(value);
+  if (typeof value === "string") return `'${value.length > 60 ? `${value.slice(0, 60)}…` : value}'`;
+  return "a different value";
 }
 
 // ─── Rule implementations ───────────────────────────────────────────────────
@@ -281,7 +351,9 @@ function checkSchemaDrift(
 // ─── Rule 6: Field Reliability Downgrade ──────────────────────────────────
 
 /**
- * Rule 6: Field Reliability Downgrade — HIGH confidence, auto-apply.
+ * Rule 6: Field Reliability Downgrade — HIGH confidence, auto-apply, except on
+ * a field that carries meaning or identifies the subject: an empty status or
+ * company name is a wrong answer, so that check stays and a finding is recorded.
  * When a `guaranteed` field returns null in actual output, downgrade
  * the field's reliability to `common` and update the validation rule
  * from `not_null` to a type check (or remove it).
@@ -313,6 +385,16 @@ function checkFieldReliabilityDowngrade(
   );
   if (checkIdx === -1) return null;
 
+  if (isMeaningField(failedField) || isStableField(failedField)) {
+    return {
+      rule: "field_reliability_downgrade",
+      confidence: "low",
+      description: `'${failedField}' came back empty; the check was kept because an empty value here may be a wrong answer`,
+      applied: false,
+      finding: { field: failedField, expected: "not empty", actual: value ?? null },
+    };
+  }
+
   return {
     rule: "field_reliability_downgrade",
     confidence: "high",
@@ -330,10 +412,12 @@ function checkFieldReliabilityDowngrade(
  * (but the output structure is correct), auto-update the expected value.
  *
  * Only recalibrates fields classified as volatile (revenue, employee_count,
- * price, score, etc.). Stable fields (name, country, id) are never touched.
+ * price, score, etc.). Stable fields (name, country, id) are never touched, and
+ * a changed meaning field (status, risk, result, …) becomes a finding: if a
+ * register changes its word for "active", customers get the new word too.
  */
 function checkVolatileValueRecalibration(
-  validationRules: { checks: Array<{ field: string; operator: string; value?: unknown }> },
+  validationRules: { checks: Array<{ field: string; operator: string; value?: unknown; values?: unknown[] }> },
   actualOutput: Record<string, unknown> | null,
   failureReason: string,
   testType: string,
@@ -347,6 +431,19 @@ function checkVolatileValueRecalibration(
   if (!valueMatch) return null;
 
   const [, failedField] = valueMatch;
+
+  if (isMeaningField(failedField)) {
+    const check = validationRules.checks.find((c) => c.field === failedField);
+    if (!check) return null;
+    const actual = getNestedValue(actualOutput, failedField);
+    return {
+      rule: "volatile_value_recalibration",
+      confidence: "low",
+      description: `'${failedField}' no longer matches its known answer (now ${describeValue(actual)}); the expectation was kept for review`,
+      applied: false,
+      finding: { field: failedField, expected: check.value ?? check.values ?? check.operator, actual: actual ?? null },
+    };
+  }
 
   // Only recalibrate volatile fields
   if (!isVolatileField(failedField)) return null;
@@ -440,14 +537,14 @@ export async function analyzeAndRemediate(
     if (action) actions.push(action);
   }
 
-  // Rule 6: Field reliability downgrade (HIGH — auto-apply)
+  // Rule 6: Field reliability downgrade (HIGH — auto-apply; finding on meaning/identity fields)
   // "expected non-null" on optional fields — the dominant failure pattern
   if (lastCls.verdict === "upstream_changed" || lastCls.verdict === "test_design") {
     const action = checkFieldReliabilityDowngrade(validationRules, actualOutput, failureReason);
     if (action) actions.push(action);
   }
 
-  // Rule 7: Volatile value recalibration (MEDIUM — auto-apply)
+  // Rule 7: Volatile value recalibration (MEDIUM — auto-apply; finding on meaning fields)
   // known_answer test value changed on a volatile field (revenue, score, etc.)
   if (lastCls.verdict === "upstream_changed") {
     const action = checkVolatileValueRecalibration(
@@ -487,6 +584,7 @@ export async function applyRemediation(
 
   const existingLog = (suite.autoRemediationLog ?? []) as RemediationLogEntry[];
   const logEntries: RemediationLogEntry[] = [];
+  const newFindings: RemediationAction[] = [];
   const previousInput = { ...input };
 
   for (const action of actions) {
@@ -504,6 +602,7 @@ export async function applyRemediation(
         applied: false,
         description: action.description,
       });
+      if (action.finding) newFindings.push(action);
       continue;
     }
 
@@ -597,6 +696,18 @@ export async function applyRemediation(
     .update(testSuites)
     .set(updates)
     .where(eq(testSuites.id, suiteId));
+
+  // After the log is stored, so a failed write does not raise the event again
+  // on every run.
+  for (const action of newFindings) {
+    await logHealthEvent({
+      eventType: "known_answer_meaning_change",
+      capabilitySlug: suite.capabilitySlug,
+      tier: 2,
+      actionTaken: `Needs review: ${action.description}`,
+      details: { suite_id: suiteId, test_name: suite.testName, test_type: suite.testType, rule: action.rule, ...action.finding },
+    });
+  }
 }
 
 // ─── Helpers ────────────────────────────────────────────────────────────────

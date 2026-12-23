@@ -227,6 +227,29 @@ describeMaybe("WP9 — the quality floor against a real Postgres", () => {
     expect(d, "the floor reached no verdict at all").not.toBeNull();
   });
 
+  it("raises a finding for a tool whose known answer came back wrong three times running", async () => {
+    const s = await seedCapability("wrong-answer");
+    const [suite] = await client<{ id: string }[]>`
+      INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active)
+      VALUES (${s}, 'known answer', 'known_answer', '{}'::jsonb, '{"checks":[]}'::jsonb, true) RETURNING id`;
+    try {
+      for (let i = 1; i <= 3; i++) {
+        await client`
+          INSERT INTO test_results (test_suite_id, capability_slug, passed, failure_reason, response_time_ms, executed_at)
+          VALUES (${suite.id}, ${s}, false, ${"status: expected 'active', got 'normal'"}, 1, NOW() - (${i} || ' hours')::interval)`;
+      }
+      expect((await runQualityFloorOnce()).outcome).toBe("ok");
+      const events = await client<{ tier: number }[]>`
+        SELECT tier FROM health_monitor_events
+        WHERE event_type = 'known_answer_streak' AND capability_slug = ${s}`;
+      expect(events.map((e) => e.tier)).toEqual([2]);
+      const [listing] = await client`SELECT visible, x402_enabled FROM capabilities WHERE slug = ${s}`;
+      expect(listing).toEqual({ visible: true, x402_enabled: true });
+    } finally {
+      await client`DELETE FROM test_suites WHERE id = ${suite.id}`;
+    }
+  });
+
   it("counts pre-epoch transactions and post-epoch facts exactly once each", async () => {
     const s = await seedCapability("bridge");
     // Both sides are COUNTED FAILURES on purpose. The floor only writes a
