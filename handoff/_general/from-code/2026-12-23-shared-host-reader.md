@@ -9,7 +9,7 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 - `toBareHost` keeps a bare IPv6 address whole. It used to take the last group for a port.
 - `apps/api/src/lib/sanitize.ts`: stack frames are removed from an error text in one pass. The result is meant to be the same; `sanitize.test.ts` holds the cases.
 - `sanitize.ts` leaves `example.com`, `example.org`, `example.net` and their subdomains readable. Our own refusals name them as the thing to send, and the caller read "'domain' must be a hostname such as [service]." A name that only contains one, and every other host, is masked as before.
-- Three test files used subdomains of those names as stand-ins for a vendor host that must stay hidden. They now use reserved `.test` names; what they expect is unchanged.
+- Four test files used those names or subdomains of them as stand-ins for a host that must stay hidden (a vendor's, or a caller's in the audit record). They now use reserved `.test` names; what they expect is unchanged.
 
 ## Evidence
 
