@@ -690,6 +690,7 @@
     "how_read": "Read the FAQ on opencnpj.org, the service's published API description and the MIT licence and README of github.com/Hitmasu/OpenCNPJ (all HTTP 200), and the text of Decreto 8.777/2016 on the Chamber of Deputies' site.",
     "findings": [
       "FAQ, on using the service in a company or service: 'Sim. O uso é gratuito, inclusive para fins comerciais. Não oferecemos suporte dedicado.'",
+      "The FAQ names commercial use, not resale. brazilian-company-data stays paused (DEACTIVATED, block 0181) until this source is accepted for selling each lookup.",
       "FAQ, on limits: 'O OpenCNPJ não trabalha com uma cota pública fixa para o uso normal da API. O endpoint não exige chave, cadastro ou plano pago, e picos temporários, inclusive acima de 100 requisições por segundo, são aceitos quando o padrão de uso continua sendo consulta pontual por CNPJ.' Strale asks for one CNPJ per customer call and never sweeps.",
       "The data is the tax authority's open CNPJ dataset. Decreto 8.777/2016 art. 4: open data '…são de livre utilização pelos Poderes Públicos e pela sociedade'; art. 3 IV: 'permissão irrestrita de reuso das bases de dados publicadas em formato aberto'; art. 2 III: reuse is limited only to crediting the author or source. The answer credits both.",
       "Not found: a licence statement specific to the CNPJ dataset. The tax authority's own open-data page answered 404 on the address tried, so the general open-data decree is the basis for the data itself.",

@@ -4,6 +4,8 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 
 - **Holidays.** `public-holiday-lookup`, `holiday-calendar` and `business-day-check` read a table that ships with the API, generated from the vacanza/holidays library 0.111 (MIT). No request leaves Strale. Input and output keep their shape. The licence text sits beside the table and in each answer's provenance.
 - **Brazil.** `brazilian-company-data` reads OpenCNPJ, whose FAQ says use is free "inclusive para fins comerciais". One field is new, `data_as_of`: OpenCNPJ is a monthly copy of the tax authority's register, so the answer carries its date.
+  The tool **stays paused**: the FAQ names commercial use, not resale, so whether this source is enough is an open decision. To relist it: remove its DEACTIVATED entry, add a block like 0182, drop "Currently unavailable." from its manifest, and take it out of `PAUSED` (startup-migration-0181.test.ts) and `NARROWED_AFTER_0124`.
+- **Relisting.** Block 0182 (ledger M122) puts the three holiday tools back on sale on both rails, once each, only from the exact state block 0181 left, and only after the running build has answered a fixed question correctly from the bundled table. If that check fails, the tool stays off and the block's outcome names it. Solutions 0181 withheld are not restored; the outcome counts them.
 - **Licence notices.** `croatian-company-data`, `greek-company-data`, `vat-rate-lookup`, `fr-bodacc-lookup`, `french-insolvency-check`, `food-safety-rating-uk`, `vasp-verify`, `vasp-non-compliant-check` and `us-product-recall-search` carry attribution, license and license_url. `hs-code-lookup` says its code is AI-generated and must be checked before use.
 - **Source line.** `charity-lookup-uk` names findthatcharity.uk, which is what the code reads.
 - **Vendor-terms register.** 13 rows with quotes, read 2026-12-23. Four compared sources that are not used are on the prohibited-host list. DQ-51 is open for findthatcharity.uk.
@@ -20,6 +22,11 @@ Pin the new library version in `apps/api/scripts/holidays/generate-public-holida
 - The holiday calendar has no answer for years before a country's list starts (Germany 1991, Romania 1997, Spain 2008) or after 2076.
 - Ukraine has no holidays listed from 2023, because its public holidays are ordinary working days under martial law.
 - No licence statement specific to Brazil's CNPJ dataset was found; the general open-data decree (8.777/2016) is the basis for the data.
+
+## After the deploy
+
+- `GET /v1/capabilities/public-holiday-lookup`, `holiday-calendar` and `business-day-check` answer 200, and `/x402/catalog` lists all three. `brazilian-company-data` still answers 404.
+- Block 0182's outcome in the boot log says "relisted" for three tools and mentions no withheld solution.
 
 ## For the next session
 

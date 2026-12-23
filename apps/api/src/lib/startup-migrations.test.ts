@@ -136,7 +136,7 @@ const latestDescriptions = new Map([...PUBLIC_DESCRIPTIONS_0124, ...UNLISTED_DES
 // Tools delisted after blocks 0123/0124 froze their copy. Their manifests gain
 // the "Currently unavailable. " prefix that public-descriptions.test.ts
 // requires of every DEACTIVATED slug; the frozen block data does not change.
-const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup", "public-holiday-lookup", "holiday-calendar", "business-day-check"]);
+const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gdpr-fine-lookup", "us-sec-filings-extended", "stock-quote", "ticker-lookup"]);
 // Descriptions narrowed in a manifest after blocks 0123/0124 froze their copy.
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
@@ -1573,6 +1573,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
       "runMigration0181_pauseVendorTermsTools",
+      "runMigration0182_relistHolidayTools",
     ]);
   });
 });
@@ -2494,8 +2495,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
-    // for keyword-rank-batch, or block 0178's once-only relist.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY)\}/g)];
+    // for keyword-rank-batch, block 0178's once-only relist, or block
+    // 0182's exact key per holiday tool.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|HOLIDAY_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2533,7 +2535,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(181);
+    expect(Math.max(...numbers)).toBe(182);
   });
 });
 

@@ -168,6 +168,7 @@ import { runMigration0178_relistCobalt } from "../startup-migrations/blocks/0178
 import { runMigration0179_gazetteKnownAnswerWindow } from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
 import { runMigration0180_undoStaleDateRewrites } from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 import { runMigration0181_pauseVendorTermsTools } from "../startup-migrations/blocks/0181-pause-vendor-terms-tools.js";
+import { runMigration0182_relistHolidayTools } from "../startup-migrations/blocks/0182-relist-holiday-tools.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -426,6 +427,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0179_gazetteKnownAnswerWindow,
   runMigration0180_undoStaleDateRewrites,
   runMigration0181_pauseVendorTermsTools,
+  runMigration0182_relistHolidayTools,
 ];
 
 /**

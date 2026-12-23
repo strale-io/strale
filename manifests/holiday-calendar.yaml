@@ -1,6 +1,6 @@
 slug: holiday-calendar
 name: "Holiday Calendar"
-description: "Currently unavailable. List public holidays for a supported country and year. Returns dates, names, holiday types and available regional details."
+description: "List public holidays for a supported country and year. Returns dates, names, holiday types and available regional details."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
