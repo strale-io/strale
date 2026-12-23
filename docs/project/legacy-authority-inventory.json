@@ -386,7 +386,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "d90d0c1035ce3bec7654b48990645ac7a710fca177bae785fcef7df0a1ba9436",
+      "sha256": "b472f7a2250527529a3c7efb7a44855fef343be9784b258a1d7b865f11a2fa63",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -398,6 +398,7 @@
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
         "apps/api/src/lib/monitors/config.ts",
+        "apps/api/src/lib/monitors/trial.ts",
         "apps/api/src/lib/pricing-constants.ts",
         "apps/api/src/lib/vendor-monthly-cap.ts",
         "apps/api/src/lib/vendor-terms.data.json",
@@ -500,6 +501,7 @@
         ".githooks/pre-push",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
+        ".github/workflows/monitors-trial.yml",
         ".github/workflows/stale-branches.yml",
         ".github/workflows/weekly-drift.yml",
         "AGENTS.md",
@@ -620,6 +622,7 @@
         "docs/strategy/2026-10-27-platform-and-distribution-adoption.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
+        "docs/strategy/2026-12-22-paid-monitors-design.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",
