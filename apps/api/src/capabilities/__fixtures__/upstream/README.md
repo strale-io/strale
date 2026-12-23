@@ -113,6 +113,7 @@ Still left out after tightening, with the reason:
 | Slug | Reason |
 |---|---|
 | address-geocode, address-validate | recorded from the public Nominatim instance, which both executors stopped calling on 2026-12-22 (Geoapify only; Nominatim's usage policy forbids reselling its results). Re-capture on Geoapify needs a live `GEOAPIFY_API_KEY` and a recorder that redacts the key from the recorded request URL, where Geoapify requires it as the `apiKey` query parameter. |
+| weather-lookup (2026-12-23) | recorded from Open-Meteo, whose free API is for non-commercial use only and which the executor stopped calling. It now calls MET Norway, plus Geoapify for a place name. Re-capture from production with `scripts/record-upstream.ts` after the switch: the known answer passes coordinates, so only MET is recorded and no key is involved. |
 
 ## Replaced (2026-12-23)
 
@@ -121,5 +122,6 @@ Still left out after tightening, with the reason:
 | holiday-calendar, public-holiday-lookup | the tools are paused because Nager.Date's terms do not permit our use, and the contract test refuses a recording of a paused tool. When they are relisted, record them again only if they still fetch from an upstream. |
 
 `meta-extract` and `url-to-text` were recorded in their place, on their
-existing known_answer inputs, so the number of recorded tools stays at 30.
+existing known_answer inputs, so that change left 30 recorded tools;
+weather-lookup above leaves 29.
 Both read Strale's own home page.

@@ -79,6 +79,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | justizonline | JustizOnline / BRZ | active | 2026-09-10 | unknown | unknown |
 | kadaster | Kadaster (Dutch BAG) | active | 2026-09-10 | unknown | unknown |
 | krs | KRS | active | 2026-09-10 | unknown | unknown |
+| met-norway | MET Norway | active | 2026-12-23 | unknown | conditional (verified 2026-12-23) |
 | middesk | Middesk | rejected | 2026-09-11 | unknown | unknown |
 | mistral | Mistral AI | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |
 | monitorpay | MonitorPay | rejected | 2026-09-11 | unknown | unknown |
@@ -88,6 +89,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | npm | npm | active | 2026-10-27 | unknown | conditional (verified 2026-10-27) |
 | nta-houjin | NTA Corporate Number Web-API | active | 2026-10-27 | unknown | permitted (verified 2026-10-27) |
 | nvd | NVD (NIST) | active | 2026-09-10 | unknown | unknown |
+| open-meteo | Open-Meteo (free API) | retired | 2026-12-23 | unknown | prohibited (verified 2026-12-23) |
 | openai-api | OpenAI API (speech-to-text) | evaluating | 2026-10-29 | unknown | permitted (verified 2026-10-29) |
 | openalex | OpenAlex | active | 2026-09-10 | unknown | permitted (verified 2026-09-06) |
 | openapi-com | Openapi.com | active | 2026-09-11 | unknown | unknown |
@@ -147,8 +149,10 @@ The customer-facing per-category vendor map `apps/api/src/lib/platform-facts.ts`
 | payments_card | Stripe | stripe | active | unknown |
 | payments_x402 | Coinbase x402 facilitator (USDC on Base) | coinbase-cdp | active | unknown |
 | pep | Dilisense | dilisense | active | unknown |
+| place_lookup | Geoapify | geoapify | active | conditional (verified 2026-12-22) |
 | risk_narrative | Anthropic Claude | anthropic | active | unknown |
 | sanctions | Dilisense | dilisense | active | unknown |
 | ubo_supplement_global | GLEIF L2 | gleif | active | unknown |
 | us_company_registry | Cobalt Intelligence | cobalt-intelligence | active | conditional (verified 2026-12-22) |
 | us_ein | Liberty Data | einsearch | active | unknown |
+| weather_forecast | MET Norway | met-norway | active | conditional (verified 2026-12-23) |

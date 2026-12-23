@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "composio-strale"
-version = "0.1.6"
+version = "0.2.0"
 description = "Composio integration for Strale — pay-per-call tools as agent tools"
 readme = "README.md"
 license = "MIT"
@@ -35,7 +35,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "composio>=0.7.0",
+    "composio>=0.20.0,<1",
     "httpx>=0.24.0",
     "pydantic>=2.0.0",
 ]

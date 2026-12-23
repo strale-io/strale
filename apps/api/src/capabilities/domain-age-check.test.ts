@@ -1,5 +1,6 @@
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { setCostDeadline, withCallCost } from "../lib/call-cost.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { outcomeFromError, outcomeFromOutput } from "../lib/execution-outcome.js";
@@ -307,6 +308,17 @@ describe("domain-age-check upstream failures (row 27)", () => {
       expect(state.whoisConnections).toBe(2);
       // The registry that asked for 120 seconds was not asked again.
       expect(state.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("does not ask WHOIS again when the call has too little time left", async () => {
+      rdapLimited("120");
+      state.whoisMode = "reset";
+      const error = await withCallCost(async () => {
+        setCostDeadline(5_000);
+        return execute({ domain: "example.com" }).catch((caught) => caught);
+      }, 1);
+      expectUnbilledUpstream(error, true);
+      expect(state.whoisConnections).toBe(1);
     });
 
     it("asks WHOIS twice at most, and the rail still sees the registry's wait", async () => {

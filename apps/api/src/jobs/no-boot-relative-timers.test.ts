@@ -51,6 +51,7 @@ const EXEMPT: Record<string, string> = {
   "daily-digest.ts": "no timer — invoked from a route/script",
   "digest-preview.ts": "no timer — invoked from a route/script",
   "fix-lifecycle-anomalies.ts": "no timer — one-shot operator remediation",
+  "known-answer-streak.ts": "no timer — called from the quality-floor tick, which the coordinator schedules",
 
   // Not a job.
   "migrated-jobs.ts": "the shared list these guards read",
