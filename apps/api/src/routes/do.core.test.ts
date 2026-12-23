@@ -1354,6 +1354,13 @@ describe("POST /v1/do — password-strength never persists the password", () => 
     // The response's audit block is built from the same helper.
     const body = await res.json();
     expect(stringifyForSearch(body)).not.toContain(SECRET);
+
+    // The free tier records the same health signals as a paid call.
+    const { recordSuccess } = await import("../lib/circuit-breaker.js");
+    const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+    await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+    expect(recordPiggybackResult).toHaveBeenCalledWith("password-strength", { score: 80, strength: "strong" }, expect.any(Object), expect.any(Number));
+    expect(vi.mocked(recordSuccess).mock.calls).toEqual([["password-strength"]]);
   });
 
   it("failure path: the failure audit's input_hash is of the marker form too", async () => {
@@ -1463,6 +1470,16 @@ describe("H4 sync money path", () => {
     expect(tx.__reservationRows[0].state).toBe("captured");
     expect(tx.__insertCalls.filter(c => c.table === walletTransactions)).toHaveLength(1);
     expect(tx.execute).toHaveBeenCalled(); // every raw query was checked in execute
+  });
+  it("records one answer check and one breaker success for a served call", async () => {
+    const { call } = setup();
+    mockGetExecutor.mockReturnValue(async () => output());
+    expect((await call()).status).toBe(200);
+    const { recordSuccess } = await import("../lib/circuit-breaker.js");
+    const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+    await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+    expect(recordPiggybackResult).toHaveBeenCalledWith("test-capability", { ok: true }, expect.any(Object), expect.any(Number));
+    expect(vi.mocked(recordSuccess).mock.calls).toEqual([["test-capability"]]);
   });
   it("rejects a concurrent over-commit while the first executor is still running", async () => {
     const { tx, call } = setup();

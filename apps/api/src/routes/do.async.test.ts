@@ -390,6 +390,17 @@ describe("successful background execution", () => {
     expect(vals.completedAt).toBeInstanceOf(Date);
     expect(typeof vals.latencyMs).toBe("number");
   });
+
+  it("records one answer check and one breaker success", async () => {
+    const { recordSuccess } = await import("../lib/circuit-breaker.js");
+    const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+    vi.mocked(recordSuccess).mockClear();
+    vi.mocked(recordPiggybackResult).mockClear();
+    await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
+    await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+    expect(recordPiggybackResult).toHaveBeenCalledWith(expect.any(String), { ok: true }, expect.any(Object), expect.any(Number));
+    expect(recordSuccess).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ─── Failure ─────────────────────────────────────────────────────────────────
