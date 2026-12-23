@@ -112,7 +112,11 @@ function gbNotices(out: Record<string, unknown>, companyNumber: string): Insolve
 // The BODACC API (Opendatasoft v2.1) rejects limit > 100 with HTTP 400, verified 2026-10-26.
 const BODACC_WINDOW = 100;
 
-/** BODACC collective-proceedings announcements (fr-bodacc-lookup, FR). */
+/**
+ * BODACC collective-proceedings announcements (fr-bodacc-lookup, FR). The lookup
+ * asks for the newest one separately, so it is known even when 100 newer
+ * announcements of other kinds push it out of the list.
+ */
 function frNotices(out: Record<string, unknown>): { notices: InsolvencyNotice[]; truncated: boolean } {
   const notices = asArray(out.announcements)
     .map(asRecord)
@@ -122,6 +126,10 @@ function frNotices(out: Record<string, unknown>): { notices: InsolvencyNotice[];
       type: str(asRecord(a.judgment).nature) ?? str(a.family_label) ?? "collective proceeding",
       source_url: str(a.url),
     }));
+  if (notices.length === 0 && (out.has_insolvency_filing === true || out.most_recent_insolvency)) {
+    const newest = asRecord(out.most_recent_insolvency);
+    notices.push({ date: str(newest.date), type: str(newest.judgment_nature) ?? "collective proceeding", source_url: str(newest.url) });
+  }
   const total = typeof out.total_announcements === "number" ? out.total_announcements : 0;
   return { notices, truncated: total > BODACC_WINDOW };
 }
@@ -358,7 +366,7 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
       source: route.insolvency.name,
       notices_found: notices.length,
       notices,
-      ...(truncated ? { window_note: `Only the ${BODACC_WINDOW} most recent BODACC announcements for this company were read.` } : {}),
+      ...(truncated ? { window_note: `Only the ${BODACC_WINDOW} most recent BODACC announcements for this company were read, and its newest collective-proceedings announcement if older. Other older notices are not listed.` } : {}),
     };
   }
 
@@ -377,6 +385,9 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
     output: {
       status,
       registry_status_raw: normalised.registry_status_raw,
+      // The registry tool's own words on the status: why it is unknown, or what it leaves out.
+      status_reason: str(registryOut.status_reason),
+      status_note: str(registryOut.status_note),
       company_name: registryName(registryOut),
       registry: { name: route.registry.name, slug: route.registry.slug },
       identifier,

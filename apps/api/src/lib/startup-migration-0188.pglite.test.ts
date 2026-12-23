@@ -111,7 +111,8 @@ describe("block 0188 against real Postgres", () => {
     // DEC-20260504-A: nothing the driver cannot encode.
     expect(params.length).toBeGreaterThan(0);
     expect(params.every((p) => typeof p === "string")).toBe(true);
-  });
+    // The first database also loads and compiles PGlite, which can pass the default 10 seconds on a busy machine.
+  }, 60_000);
 
   it("a second run writes nothing", async () => {
     const { tx, all, steps } = await database();

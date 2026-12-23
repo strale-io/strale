@@ -217,9 +217,9 @@ describe("latvian-company-data", () => {
       legal_situation_since: "2026-03-01", insolvency_register_unavailable: false,
       register_entries: [{ register: "insolvency", type: form, since: "2026-03-01" }],
     });
-    // For each of the three datasets the lookup and the size; plus the company and its officers.
+    // For each of the three datasets and the officers the lookup and the size; plus the company.
     for (const { id } of Object.values(DATASETS)) expect(calls.filter((url) => url.includes(id))).toHaveLength(2);
-    expect(calls).toHaveLength(8);
+    expect(calls).toHaveLength(9);
   });
 
   it.each([["none listed", []], ["only one that ended", [row({ proceeding_ended_on: "2026-05-01T00:00:00" })]]])(
@@ -250,6 +250,15 @@ describe("latvian-company-data", () => {
     }
   });
 
+  // Half of the rows are missing: "no entry" then says nothing about the company.
+  it.each<[Register | "officers", number]>([["insolvency", 8_999], ["liquidation", 4_799], ["suspension", 5_299], ["officers", 139_999]])(
+    "a partly loaded %s dataset (%i rows) is no answer", async (dataset, rows) => {
+      const { output } = await registers({}, {}, { [dataset]: size(rows) });
+      const flag = dataset === "officers" ? "officers_unavailable" : `${dataset}_register_unavailable`;
+      expect(output).toMatchObject({ status: "unknown", status_reason: expect.stringMatching(/was not reached/), [flag]: true });
+      expect((await registers({}, {}, { [dataset]: size(rows + 1) })).output).toMatchObject({ status: "Reģistrēts", [flag]: false });
+    });
+
   it.each<[string, () => Response]>([
     ["is empty", size(0)],
     ["does not give its size", size(undefined)],
@@ -269,7 +278,7 @@ describe("latvian-company-data", () => {
       let done = false;
       const hanging = (init?: RequestInit) => new Promise<Response>((_, reject) => init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason)));
       const pending = registers({ [register]: hanging }).then((r) => { done = true; return r; });
-      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(8), { timeout: 60_000, interval: 0 });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(9), { timeout: 60_000, interval: 0 });
       await vi.advanceTimersByTimeAsync(9_900);
       expect(done).toBe(false);
       await vi.advanceTimersByTimeAsync(200);
@@ -341,6 +350,8 @@ describe("latvian-company-data", () => {
     ["officers: a total without rows", "SIA", () => json({ success: true, result: { records: [], total: 1 } }), unreachable],
     ["officers: no rows and no total", "SIA", () => json({ success: true, result: { records: [] } }), unreachable],
     ["officers: another company's", "SIA", [officer("BOARD_MEMBER", "EXECUTIVE_BOARD", 40000000002)], unreachable],
+    ["officers: no position column", "SIA", [{ ...BOARD[0], position: undefined, job: "ADMINISTRATOR" }].map(({ position: _, ...rest }) => rest), unreachable],
+    ["officers: no governing_body column", "AS", [{ ...BOARD[0] }].map(({ governing_body: _, ...rest }) => rest), unreachable],
     ["officers: a time-out", "SIA", () => { throw new DOMException("timed out", "TimeoutError"); }, unreachable],
   ])("%s (%s) and nothing in the three datasets: never registered, never clean", async (_label, type, officers, reason) => {
     const { output } = await registers({}, { type }, {}, officers);
@@ -358,6 +369,36 @@ describe("latvian-company-data", () => {
       expect(result.risk_level).toBe("medium");
       expect(result.summary).not.toMatch(/passed|No risk indicators/);
     }
+  });
+
+  // How an ended insolvency (`proceeding_resolution_type`) left the company.
+  const ended = (outcome: string | null, extra: Record<string, unknown> = {}) =>
+    row({ proceeding_ended_on: "2015-06-01T00:00:00", proceeding_resolution_type: outcome, ...extra });
+  const NOTHING_LEFT = [["M06", "bankruptcy procedure completed"], ["M08", "ended for lack of assets"], ["M09", "plan for paying the creditors carried out"]];
+
+  it.each(NOTHING_LEFT)("an insolvency that ended with %s (%s) and no board: never registered, never clean", async (outcome, words) => {
+    for (const officers of [[], [officer("AUTHORISED_REPRESENTATIVE")]]) {
+      const reason = `ended (2015-06-01, ${outcome}: ${words}) and no management board`;
+      // An earlier or later proceeding with another end does not hide it.
+      const { output } = await registers({ insolvency: [ended("M01", { proceeding_ended_on: "2010-01-01T00:00:00" }), ended(outcome)] }, {}, {}, officers);
+      expect(output).toMatchObject({
+        status: "unknown", registration_status: "Reģistrēts", status_reason: expect.stringContaining(reason),
+        insolvency_unconfirmed_reason: expect.stringContaining(reason), register_entries: [], insolvency_register_unavailable: false,
+      });
+      const check = await statusCheck(output);
+      expect(check).toMatchObject({ status: "unknown", status_reason: expect.stringContaining(reason), insolvency: { checked: false, reason: expect.stringContaining(reason) } });
+      expect(check.insolvency).not.toHaveProperty("notices_found");
+    }
+  });
+
+  it.each<[string, unknown[], Answer]>([
+    ...NOTHING_LEFT.map(([outcome]): [string, unknown[], Answer] => [`${outcome}, with a board again`, [ended(outcome)], BOARD]),
+    ...["M01", "M02", "M03", "M04", "M07", "M10", null].map((outcome): [string, unknown[], Answer] => [`${outcome}, no officers`, [ended(outcome)], []]),
+    ["a legal protection that ended, no officers", [ended("M09", { proceeding_form: "LEGAL_PROTECTION" })], []],
+  ])("an ended proceeding that leaves a going company (%s) stays registered", async (_label, rows, officers) => {
+    const { output } = await registers({ insolvency: rows }, {}, {}, officers);
+    expect(output).toMatchObject({ status: "Reģistrēts", status_reason: null, insolvency_unconfirmed_reason: null });
+    expect(await statusCheck(output)).toMatchObject({ status: "active", insolvency: { checked: true, notices_found: 0 } });
   });
 
   it.each([["is empty", size(0)], ["does not answer", () => json({}, 503)]])("no officers while the officers dataset %s: not reached, not clean", async (_label, officersSize) => {

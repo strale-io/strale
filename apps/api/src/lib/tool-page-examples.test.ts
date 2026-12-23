@@ -34,7 +34,7 @@ it("the Latvian example uses an exact register lookup and distinguishes missing 
   const answer = (url: unknown) => {
     const params = new URL(String(url)).searchParams;
     const records = params.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : params.get("resource_id")!.startsWith("e665114a") ? board : [];
-    const sizes: Record<string, number> = { "8065ad80": 18101, "59e7ec49": 9623, "1a077ff6": 10659 };
+    const sizes: Record<string, number> = { "8065ad80": 18101, "59e7ec49": 9623, "1a077ff6": 10659, "e665114a": 283770 };
     const datasetSize = params.get("limit") === "0" ? sizes[params.get("resource_id")!.slice(0, 8)] : undefined;
     return new Response(JSON.stringify({ success: true, result: { records, total: datasetSize ?? records.length } }));
   };

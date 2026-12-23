@@ -36,6 +36,8 @@ output_schema:
   example:
     status: active
     registry_status_raw: active
+    status_reason: null
+    status_note: null
     company_name: TESCO PLC
     registry:
       name: Companies House (UK Government)
@@ -63,6 +65,16 @@ output_schema:
       type:
         - string
         - "null"
+    status_reason:
+      type:
+        - string
+        - "null"
+      description: Why the status is unknown, where the registry lookup says so (Latvia); null otherwise
+    status_note:
+      type:
+        - string
+        - "null"
+      description: What the registry lookup says about the status, for example that a French status does not show insolvency; null otherwise
     company_name:
       type:
         - string
@@ -125,6 +137,8 @@ test_fixtures:
 output_field_reliability:
   status: guaranteed
   registry_status_raw: guaranteed
+  status_reason: rare
+  status_note: rare
   company_name: guaranteed
   registry: guaranteed
   identifier: guaranteed
@@ -144,6 +158,7 @@ limitations:
       Registries use different status terms and do not all publish every state; the original value is
       returned in `registry_status_raw`. Unrecognised values return unknown status with the original
       value. A Latvian company whose activity is suspended is still registered but reads `inactive`.
+      A French company in court-ordered liquidation can still read `active`, with the gazette notices listed beside it.
     category: coverage
     severity: info
     workaround: Read registry_status_raw when status is "unknown".
@@ -195,7 +210,8 @@ limitations:
   - title: BODACC window
     text: >-
       For France only the 100 most recent BODACC announcements for the company are read. A company with more
-      announcements than that returns a window_note, and older notices are not listed.
+      announcements than that returns a window_note. Its newest insolvency notice is listed even when it is older;
+      other older notices are not.
     category: coverage
     severity: info
     workaround: Query BODACC directly for the full history.

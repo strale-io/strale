@@ -2,7 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
 import {
-  datasetSize, fetchLatvianLegalSituation, LATVIAN_REGISTERS, latvianDatasetUrl, silenceNotConfirmed,
+  assertDatasetLoaded, fetchLatvianLegalSituation, LATVIAN_REGISTERS, latvianDatasetUrl, silenceNotConfirmed,
   type LatvianOfficer, type LatvianRegister,
 } from "./lib/latvian-legal-situation.js";
 
@@ -29,6 +29,8 @@ const LV_RESOURCE_ID = "25e80bf3-f107-4ab4-89ef-251b5b9374e9";
 // queryable. Lists CURRENT representation-entitled persons only (no history).
 // Verified live 2026-08-12: airBaltic (40003245752) → 2 board members.
 const LV_OFFICERS_RESOURCE_ID = "e665114a-73c2-4375-9470-55874b4cfa6b";
+/** About half of the 283,770 rows on 2026-12-23: with fewer, the dataset is only partly loaded. */
+const LV_OFFICERS_MINIMUM_ROWS = 140_000;
 
 // Latvian unified registration number: 11 digits.
 const REG_RE = /^\d{11}$/;
@@ -153,10 +155,14 @@ async function fetchLegalRepresentatives(regcode: string): Promise<LvOfficersRes
       filters,
       limit: "50",
     });
-    const res = await fetch(`${LV_DATASTORE_API}?${qs.toString()}`, {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(15000),
-    });
+    // The size is asked for side by side, so a partly loaded dataset costs no extra wait.
+    const [res] = await Promise.all([
+      fetch(`${LV_DATASTORE_API}?${qs.toString()}`, {
+        headers: { Accept: "application/json" },
+        signal: AbortSignal.timeout(15000),
+      }),
+      assertDatasetLoaded(LV_OFFICERS_RESOURCE_ID, LV_OFFICERS_MINIMUM_ROWS, AbortSignal.timeout(10000)),
+    ]);
     if (!res.ok) {
       logWarn("lv-officers-fetch", `officers datastore returned HTTP ${res.status}`, { regcode });
       return null;
@@ -174,8 +180,8 @@ async function fetchLegalRepresentatives(regcode: string): Promise<LvOfficersRes
     if (
       !Array.isArray(records) || (records.length === 0 && total !== 0) ||
       records.some((r) => Number(r.at_legal_entity_registration_number) !== Number(regcode)) ||
-      // An empty list is only an answer when the dataset itself is not empty.
-      (records.length === 0 && (await datasetSize(LV_OFFICERS_RESOURCE_ID, AbortSignal.timeout(10000))) === 0)
+      // A renamed column would otherwise read as "no administrator" and "no board".
+      records.some((r) => !("position" in r) || !("governing_body" in r))
     ) {
       logWarn("lv-officers-fetch", "officers datastore gave no usable answer", { regcode });
       return null;
@@ -279,7 +285,7 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
   ]);
   const registration = registrationStatus(record);
   const registered = registration === "Reģistrēts";
-  const unconfirmed = registered ? silenceNotConfirmed(officersResult?.officers ?? null, clean(record.type), legal.entries) : null;
+  const unconfirmed = registered ? silenceNotConfirmed(officersResult?.officers ?? null, clean(record.type), legal) : null;
   // A removed company keeps its removal status. For a registered one a current
   // entry decides. A register that was not reached, or an officer that the
   // registers do not explain, is never clean.

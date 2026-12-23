@@ -55,12 +55,29 @@ export const LATVIAN_LEGAL_SITUATIONS = {
   },
 } as const satisfies Record<string, Record<string, Status>>;
 
+/**
+ * Ends of an insolvency (`proceeding_resolution_type`) after which nothing is
+ * left to run, in the dataset's own words: "pabeigta bankrota procedūra", ended
+ * because the report found no assets and nobody would fund it, and "izpildīts
+ * kreditoru prasījumu segšanas plāns". The other ends (application rejected,
+ * debts settled, settlement, recovery, change to legal protection) leave a
+ * company that goes on. On 2026-12-23 two registered companies had ended this
+ * way without officers; the ones with a management board had resumed.
+ */
+const FINAL_OUTCOMES = new Map([
+  ["M06", "bankruptcy procedure completed"],
+  ["M08", "ended for lack of assets"],
+  ["M09", "plan for paying the creditors carried out"],
+]);
+
 export type LatvianRegister = keyof typeof LATVIAN_LEGAL_SITUATIONS;
 type Row = Record<string, unknown>;
 
 interface Source {
   /** Name of the dataset on data.gov.lv. */
   dataset: string;
+  /** About half of the rows on 2026-12-23: with fewer, the dataset is only partly loaded. */
+  minimumRows: number;
   resourceId: string;
   idField: string;
   typeField: string;
@@ -75,6 +92,7 @@ interface Source {
 const SOURCES: Record<LatvianRegister, Source> = {
   insolvency: {
     dataset: "maksatnespejas-procesi",
+    minimumRows: 9_000,
     resourceId: "8065ad80-1a4d-4afb-b1d1-d93b9a62b1cc",
     idField: "debtor_registration_number",
     typeField: "proceeding_form",
@@ -84,6 +102,7 @@ const SOURCES: Record<LatvianRegister, Source> = {
   },
   liquidation: {
     dataset: "liquidations",
+    minimumRows: 4_800,
     resourceId: "59e7ec49-f1c6-4410-8ee6-e7737ac5eaee",
     idField: "legal_entity_registration_number",
     typeField: "liquidation_type",
@@ -91,6 +110,7 @@ const SOURCES: Record<LatvianRegister, Source> = {
   },
   suspension: {
     dataset: "suspensions-prohibitions",
+    minimumRows: 5_300,
     resourceId: "1a077ff6-4c4e-4cfe-b603-b7e40851e8a9",
     idField: "legal_entity_registration_number",
     typeField: "suspension_code",
@@ -116,6 +136,8 @@ export interface LatvianLegalSituation {
   entries: LatvianEntry[];
   /** Registers that gave no usable answer, so nothing says the company is not listed there. */
   unavailable: LatvianRegister[];
+  /** How an ended insolvency left nothing to run, with its date; null when none did. */
+  finalOutcome: string | null;
 }
 
 export const latvianDatasetUrl = (register: LatvianRegister): string =>
@@ -149,9 +171,14 @@ async function readPage(url: string, deadline: AbortSignal): Promise<Page> {
   return { records, total };
 }
 
-/** Asks only how many rows the whole dataset holds. */
-export const datasetSize = async (resourceId: string, deadline: AbortSignal): Promise<number> =>
-  (await readPage(`${DATASTORE_API}?${new URLSearchParams({ resource_id: resourceId, limit: "0" })}`, deadline)).total;
+/**
+ * Throws when the whole dataset holds fewer rows than it should: one that failed
+ * to load, or loaded in part, answers "no entries" for a company that has some.
+ */
+export async function assertDatasetLoaded(resourceId: string, minimumRows: number, deadline: AbortSignal): Promise<void> {
+  const { total } = await readPage(`${DATASTORE_API}?${new URLSearchParams({ resource_id: resourceId, limit: "0" })}`, deadline);
+  if (total < minimumRows) throw new Error(`the dataset holds ${total} rows, fewer than ${minimumRows}`);
+}
 
 export interface LatvianOfficer {
   position: string | null;
@@ -167,7 +194,11 @@ const FORMS_WITH_BOARD = ["AS", "SE"];
  * be insolvent or wound up, going by its officers; null when nothing says so.
  * `officers` is null when they could not be read: the sign is then not ruled out.
  */
-export function silenceNotConfirmed(officers: LatvianOfficer[] | null, companyType: string | null, entries: LatvianEntry[]): string | null {
+export function silenceNotConfirmed(
+  officers: LatvianOfficer[] | null,
+  companyType: string | null,
+  { entries, finalOutcome }: Pick<LatvianLegalSituation, "entries" | "finalOutcome">,
+): string | null {
   const lists = (register: LatvianRegister) => entries.some((e) => e.register === register);
   if (lists("insolvency")) return null;
   if (!officers) {
@@ -180,7 +211,11 @@ export function silenceNotConfirmed(officers: LatvianOfficer[] | null, companyTy
   if (officers.some((o) => LIQUIDATOR_POSITIONS.includes(o.position ?? "") || o.body === "LIQUIDATION_COMMITTEE")) {
     return "The Latvian register names a liquidator for this company but lists no current liquidation, so a winding-up is not ruled out.";
   }
-  if (FORMS_WITH_BOARD.includes(companyType ?? "") && !officers.some((o) => o.body === "EXECUTIVE_BOARD")) {
+  if (officers.some((o) => o.body === "EXECUTIVE_BOARD")) return null;
+  if (finalOutcome) {
+    return `The Latvian register lists an insolvency of this company that ended (${finalOutcome}) and no management board, so a winding-up is not ruled out.`;
+  }
+  if (FORMS_WITH_BOARD.includes(companyType ?? "")) {
     return "The Latvian register lists no management board for this joint-stock company, so insolvency or a winding-up is not ruled out.";
   }
   return null;
@@ -193,18 +228,16 @@ interface Answer {
   entries: ReadEntry[] | null;
   /** The register lists more entries for the company than were read. */
   truncated: boolean;
+  finalOutcome: string | null;
 }
 
 async function readRegister(register: LatvianRegister, regcode: string, signal: AbortSignal): Promise<Answer> {
   const source = SOURCES[register];
   try {
-    // A dataset that failed to load answers "no entries" for every company, so
-    // its size is asked for next to the lookup.
-    const [{ records, total }, size] = await Promise.all([
+    const [{ records, total }] = await Promise.all([
       readPage(lookupUrl(register, regcode), signal),
-      datasetSize(source.resourceId, signal),
+      assertDatasetLoaded(source.resourceId, source.minimumRows, signal),
     ]);
-    if (size === 0) throw new Error("the dataset is empty");
     if (total > 0 && records.length === 0) throw new Error("the answer names entries but holds none");
     if (records.some((row) => String(row[source.idField]) !== String(Number(regcode)))) {
       throw new Error("the answer holds another company's entries");
@@ -219,10 +252,17 @@ async function readRegister(register: LatvianRegister, regcode: string, signal: 
         const status = (settled && known.get(type ?? "")) || "unknown";
         return { register, type, since: text(row[source.sinceField])?.slice(0, 10) ?? null, status };
       });
-    return { register, entries, truncated: total > records.length };
+    const final = records
+      .filter((row) => source.endField && text(row[source.endField]) && row[source.typeField] === "INSOLVENCY")
+      .flatMap((row) => {
+        const code = text(row[source.outcomeField as string]) ?? "";
+        const words = FINAL_OUTCOMES.get(code);
+        return words ? `${text(row[source.endField as string])?.slice(0, 10)}, ${code}: ${words}` : [];
+      });
+    return { register, entries, truncated: total > records.length, finalOutcome: final.sort().at(-1) ?? null };
   } catch (err) {
     logWarn("lv-legal-situation-fetch", `${source.dataset} datastore query failed: ${(err as Error).message}`, { regcode });
-    return { register, entries: null, truncated: false };
+    return { register, entries: null, truncated: false, finalOutcome: null };
   }
 }
 
@@ -266,5 +306,6 @@ export async function fetchLatvianLegalSituation(regcode: string): Promise<Latvi
   const settled = answers.every((a) => a.entries && !a.truncated);
   const status = found[0]?.status ?? (settled ? null : "unknown");
   const entries = found.filter((e) => e.type).map(({ register, type, since }): LatvianEntry => ({ register, type, since }));
-  return { status, reason: status === "unknown" ? whyUnknown(answers) : null, deciding: entries[0] ?? null, entries, unavailable };
+  const finalOutcome = answers.find((a) => a.finalOutcome)?.finalOutcome ?? null;
+  return { status, reason: status === "unknown" ? whyUnknown(answers) : null, deciding: entries[0] ?? null, entries, unavailable, finalOutcome };
 }

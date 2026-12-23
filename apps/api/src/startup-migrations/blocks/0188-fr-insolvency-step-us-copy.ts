@@ -25,7 +25,9 @@ import { isServableCapability } from "../../lib/x402-eligibility.js";
  * its copy changes: a run stopped between the two is finished by the next boot,
  * and a step removed on purpose later is not added back. The French part waits
  * until french-insolvency-check is servable, since a step that is not is
- * withheld at run time and makes the run unbillable. Hence every_boot.
+ * withheld at run time and makes the run unbillable. Hence every_boot, so
+ * putting the old state back by hand lasts only until the next boot: undoing
+ * this block takes a new block.
  *
  * At most one step row and five solution rows; no bulk operation
  * (DEC-20260504-B). solutions.updated_at is not written (as blocks 0123, 0156,
