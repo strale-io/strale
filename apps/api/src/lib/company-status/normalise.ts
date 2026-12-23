@@ -71,8 +71,8 @@ export const STATUS_MAP_ROWS: readonly StatusMapRow[] = [
   { slug: "japanese-company-data", raw: "inactive", status: "inactive", source: "NTA process 81/99: trade-name registration cancelled or number/publication withdrawn" },
 
   // Austria. The Firmenbuch has no status field; the executor derives one from
-  // legal facts: dissolution fact present -> "dissolved", else "active"
-  // (austrian-company-data.ts, "const status = dissolution ? \"dissolved\" : \"active\"").
+  // legal facts: dissolution fact present -> "dissolved", otherwise the open
+  // insolvency or liquidation entry, else "active" (lib/registry-legal-situation.ts).
   // The executor's own comment says such a company "can be dissolved yet still
   // registered while winding up": an Auflösung opens the liquidation, it does not
   // end the entity, so "dissolved" here maps to in_liquidation, not dissolved.
@@ -80,6 +80,10 @@ export const STATUS_MAP_ROWS: readonly StatusMapRow[] = [
   // ("may be struck off"), and that wording is a guess, so it is not mapped.
   { slug: AT, raw: "active", status: "active", source: "executor: austrian-company-data.ts status derivation" },
   { slug: AT, raw: "dissolved", status: "in_liquidation", source: "executor: austrian-company-data.ts status derivation (Auflösung fact; entity still registered while winding up)" },
+  { slug: AT, raw: "bankrupt", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (open Konkurs entry)" },
+  { slug: AT, raw: "restructuring", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (open Sanierungs-/Restrukturierungsverfahren entry)" },
+  { slug: AT, raw: "liquidation", status: "in_liquidation", source: "executor: lib/registry-legal-situation.ts (Liquidation/Abwicklung entry)" },
+  { slug: AT, raw: "unknown", status: "unknown", source: "executor: lib/registry-legal-situation.ts (an entry that does not settle the question)" },
 
   // Australia. ABR entityStatusCode, passed through (au-company-data.ts `status: statusCode`).
   // ABN Lookup web services define two codes: Active and Cancelled. Fixture: status "Active".
@@ -178,15 +182,25 @@ export const STATUS_MAP_ROWS: readonly StatusMapRow[] = [
   { slug: NO, raw: "dissolving", status: "in_liquidation", source: "executor: norwegian-company-data.ts:124 (underAvvikling)" },
   { slug: NO, raw: "active", status: "active", source: "executor: norwegian-company-data.ts:124 (no deletion or distress flag)" },
 
-  // Poland: latest registration/deletion event in the full KRS history.
+  // Poland: latest registration/deletion event in the full KRS history, then the
+  // open proceedings in section 6 of the same extract.
   { slug: PL, raw: "active", status: "active", source: "executor: polish-company-data.ts:118-119 (latest event is registration)" },
   { slug: PL, raw: "deregistered", status: "struck_off", source: "executor: polish-company-data.ts:118-119 (latest event is registry deletion)" },
+  { slug: PL, raw: "bankrupt", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (postępowanie upadłościowe without a recorded end)" },
+  { slug: PL, raw: "restructuring", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (postępowanie restrukturyzacyjne without a recorded end)" },
+  { slug: PL, raw: "liquidation", status: "in_liquidation", source: "executor: lib/registry-legal-situation.ts (likwidacja, or uporządkowana likwidacja)" },
+  { slug: PL, raw: "dissolved", status: "in_liquidation", source: "executor: lib/registry-legal-situation.ts (rozwiązanie entry; entity still registered)" },
+  { slug: PL, raw: "unknown", status: "unknown", source: "executor: no registration event, no section 6, or an entry that does not settle the question" },
 
-  // Sweden. deriveStatus() in swedish-company-data.ts: Bolagsverket avregistrering date or
-  // verksam = NEJ -> "deregistered"; verksam = JA -> "active"; neither -> "unknown".
-  { slug: SE, raw: "active", status: "active", source: "executor: swedish-company-data.ts deriveStatus (verksam JA)" },
-  { slug: SE, raw: "deregistered", status: "struck_off", source: "executor: swedish-company-data.ts deriveStatus (avregistrerad)" },
-  { slug: SE, raw: "unknown", status: "unknown", source: "executor: swedish-company-data.ts deriveStatus" },
+  // Sweden. swedish-company-data.ts: Bolagsverket avregistrering date or verksam = NEJ ->
+  // "deregistered"; verksam = JA -> the open procedure if there is one, else "active";
+  // neither, or a procedure that cannot be classified -> "unknown".
+  { slug: SE, raw: "active", status: "active", source: "executor: swedish-company-data.ts (verksam JA, no open procedure)" },
+  { slug: SE, raw: "deregistered", status: "struck_off", source: "executor: swedish-company-data.ts deriveRegistrationStatus (avregistrerad)" },
+  { slug: SE, raw: "bankrupt", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (KK, konkurs)" },
+  { slug: SE, raw: "restructuring", status: "in_insolvency", source: "executor: lib/registry-legal-situation.ts (rekonstruktion)" },
+  { slug: SE, raw: "liquidation", status: "in_liquidation", source: "executor: lib/registry-legal-situation.ts (LI, likvidation)" },
+  { slug: SE, raw: "unknown", status: "unknown", source: "executor: swedish-company-data.ts" },
 
   // Singapore. ACRA uen_status_desc, passed through (singapore-company-data.ts `status: clean(record.uen_status_desc)`).
   // The executor itself treats exactly "Registered" as live (`is_active`); "Deregistered" was
@@ -261,9 +275,9 @@ function procedureStatus(p: Procedure): CompanyStatus | null {
  * Status for a registry executor's whole output. Starts from the per-slug row
  * for `output.status`, then applies the rules that need more than that string:
  *
- * Sweden (swedish-company-data.ts): `verksam = JA` is "active" even while a
- * konkurs or likvidation is open, so an open proceeding overrides it (a proceeding the table
- * cannot classify makes the status unknown rather than active). "deregistered" is also what the
+ * Sweden (swedish-company-data.ts): the executor already turns an open proceeding into its own
+ * status; the check here keeps an "active" that arrives with one (an older or cached result)
+ * from passing (a proceeding the table cannot classify makes the status unknown). "deregistered" is also what the
  * executor emits for `verksam = NEJ` with no avregistreringsdatum: that is inactive, not
  * struck_off, unless a konkurs or likvidation is open, which takes the same override as for
  * active. With a deregistration date it stays struck_off.

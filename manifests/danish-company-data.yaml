@@ -84,6 +84,11 @@ output_schema:
   type: object
   example:
     status: active
+    registration_status: active
+    legal_situation: null
+    legal_situation_code: null
+    legal_situation_description: no open bankruptcy, liquidation or restructuring in the register data
+    legal_situation_category: normal
     address: Novo Alle 1, 2880 Bagsværd
     cvr_number: "24256790"
     start_date: 28/11 - 1931
@@ -95,6 +100,32 @@ output_schema:
   properties:
     status:
       type: string
+      enum: [active, ceased, bankrupt, liquidation, restructuring, unknown]
+      description: >-
+        "active" only when the company has no end date and the register data says it is not bankrupt. "unknown" when the
+        data does not say, or contradicts itself.
+    registration_status:
+      type: string
+      description: >-
+        "active" or "ceased", from the end date alone. A company in liquidation or bankruptcy stays "active" here until it is closed.
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        The proceeding named in the registered company name, such as "i likvidation". Null when there is none.
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: >-
+        Credit status code from the source: 1 decree, 2 decree lifted, 3 bankrupt. Null when there is none.
+    legal_situation_description:
+      type: string
+      description: What the register data shows, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     address:
       type: string
     cvr_number:
@@ -140,6 +171,12 @@ test_fixtures:
     cvr_number: "24256790"
 output_field_reliability:
   status: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  registration_status: common
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_description: common
+  legal_situation_category: common
   address: guaranteed
   cvr_number: guaranteed
   # `common`, not `guaranteed`: deriveVatDK returns null unless the CVR is
@@ -156,6 +193,15 @@ output_field_reliability:
   # class fix, 2026-08-14.
   match_confidence: rare
 limitations:
+  - title: Liquidation is read from the company name
+    text: >-
+      The source has a bankruptcy field but none for liquidation. Liquidation, compulsory dissolution and reconstruction are
+      recognised only when the registered name has the wording Danish law requires (for example "i likvidation") at its end or
+      beside the legal form. When the source leaves the bankruptcy field empty, or sends a credit field or value this tool
+      does not know, status is "unknown".
+    category: coverage
+    severity: warning
+    workaround: Check the company in the CVR register (datacvr.virk.dk) before relying on its status.
   - title: Financial figures can be up to 12 months old
     text: Financial data from annual reports — can be up to 12 months old
     category: freshness
@@ -168,6 +214,12 @@ limitations:
     category: coverage
     severity: info
     workaround: Search the CVR register (datacvr.virk.dk) directly using the person's CPR-linked CVR number
+  - title: Bankruptcy data can concern a person
+    text: >-
+      If the source still answers for a sole trader's CVR number, the bankruptcy status describes a person, not a separate
+      company. It is public-register data, returned per request as the source publishes it. Treat it as personal data.
+    category: legal
+    severity: warning
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

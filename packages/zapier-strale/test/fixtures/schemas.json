@@ -99,6 +99,9 @@
           "enum": [
             "active",
             "deregistered",
+            "bankrupt",
+            "liquidation",
+            "restructuring",
             "unknown"
           ],
           "type": "string"
@@ -107,6 +110,37 @@
           "type": [
             "boolean",
             "null"
+          ]
+        },
+        "registration_status": {
+          "type": "string"
+        },
+        "legal_situation": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legal_situation_code": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "legal_situation_description": {
+          "type": "string"
+        },
+        "legal_situation_category": {
+          "type": "string",
+          "enum": [
+            "normal",
+            "bankruptcy",
+            "liquidation",
+            "dissolution",
+            "reorganisation",
+            "ceased",
+            "other",
+            "unknown"
           ]
         },
         "sni_codes": {

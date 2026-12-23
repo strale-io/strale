@@ -34,6 +34,10 @@ output_schema:
     status: active
     status_note: null
     is_active: true
+    legal_situation: null
+    legal_situation_code: null
+    legal_situation_description: no open bankruptcy, liquidation or restructuring in the register data
+    legal_situation_category: normal
     registered_address: Trabrennstraße 6-8, 1020 Wien
     seat: Wien
     court: Handelsgericht Wien
@@ -92,12 +96,40 @@ output_schema:
       enum:
         - active
         - dissolved
+        - bankrupt
+        - liquidation
+        - restructuring
+        - unknown
+      description: >-
+        "active" only when no current register entry shows a dissolution, liquidation or open insolvency proceeding.
+        "unknown" when an entry does not settle it, such as interim measures or a refusal to open proceedings.
     status_note:
       type:
         - string
         - "null"
     is_active:
-      type: boolean
+      type:
+        - boolean
+        - "null"
+      description: Follows status. Null when status is "unknown".
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        Text of the register entry that decided the status, in German. Null when there is none.
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: >-
+        Firmenbuch code of that entry, when it has one.
+    legal_situation_description:
+      type: string
+      description: What the register data shows, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     registered_address:
       type:
         - string
@@ -297,6 +329,11 @@ output_field_reliability:
   status: guaranteed
   status_note: rare
   is_active: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_description: common
+  legal_situation_category: common
   registered_address: guaranteed
   seat: guaranteed
   court: guaranteed
@@ -329,9 +366,14 @@ limitations:
     workaround: Call again with registration_number taken from the returned candidate list.
   - title: Status is derived, not a registry field
     text: >-
-      `status` is derived from current registration blocks because the Kurzinformation extract has no
-      explicit status field; insolvency or liquidation markers appear in `status_note` only for name
-      searches. Struck-off companies return an error rather than historical data.
+      The Kurzinformation extract has no status field, so `status` is read from the German text of the
+      current register entries and from a winding-up wording in the company name ("in Liquidation", "in Liqu.").
+      "active" needs every current entry to be one of a list of known texts, such as a merger contract or an
+      amendment of the articles. The list was written from court decisions, the ministry's documentation and the
+      Insolvency Act, because few real entries were available, so an ordinary entry in other words gives "unknown".
+      A lifted bankruptcy counts as over only when the entry gives a restructuring plan, an arrangement or the
+      creditors' consent as the reason, on a later date in the same case. The text is in `status_note` and `legal_facts`.
+      Struck-off companies return an error rather than historical data.
     category: accuracy
     severity: info
   - title: No UBO data

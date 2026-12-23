@@ -1,10 +1,10 @@
 {
   "capture": {
     "url": "https://api-krs.ms.gov.pl/api/krs/OdpisPelny/0000028860?rejestr=P&format=json",
-    "captured_at": "2026-10-26T11:32:30.571539+00:00",
+    "captured_at": "2026-12-23T10:22:09.513673+00:00",
     "http_status": 200,
-    "raw_sha256": "3f862ffb66ed5c2b3e7a54de9cfd493d2feb4101399f6849acb46543f31e958b",
-    "note": "Live read-only registry response projected to lifecycle inputs only; unused details omitted."
+    "raw_sha256": "3c8c8d88a162bc495c33ca50e2209172cd4cd4b02a66d59d8331cf0ea547ee84",
+    "note": "Live read-only registry response projected to lifecycle inputs only; unused details omitted. In section 6 the three merger entries keep only their type."
   },
   "response": {
     "odpis": {
@@ -1119,8 +1119,46 @@
             "numerWpisu": 222,
             "opis": "ZMIANA DANYCH W REJESTRZE",
             "dataWpisu": "09.10.2026"
+          },
+          {
+            "numerWpisu": 223,
+            "opis": "ZMIANA DANYCH W REJESTRZE",
+            "dataWpisu": "18.12.2026"
           }
         ]
+      },
+      "dane": {
+        "dzial6": {
+          "rozwiazanieUniewaznienie": {
+            "okreslenieOkolicznosci": []
+          },
+          "polaczeniePodzialPrzeksztalcenie": [
+            {
+              "okreslenieOkolicznosci": [
+                {
+                  "okreslenieOkolicznosci": "PRZEJĘCIE INNEJ SPÓŁKI",
+                  "nrWpisuWprow": "132"
+                }
+              ]
+            },
+            {
+              "okreslenieOkolicznosci": [
+                {
+                  "okreslenieOkolicznosci": "PRZEJĘCIE INNEJ SPÓŁKI",
+                  "nrWpisuWprow": "134"
+                }
+              ]
+            },
+            {
+              "okreslenieOkolicznosci": [
+                {
+                  "okreslenieOkolicznosci": "PRZEJĘCIE INNEJ SPÓŁKI",
+                  "nrWpisuWprow": "141"
+                }
+              ]
+            }
+          ]
+        }
       }
     }
   }
