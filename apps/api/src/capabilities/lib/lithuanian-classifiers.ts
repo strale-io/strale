@@ -218,3 +218,54 @@ export const STATUSAS_SNAPSHOT: Readonly<Record<string, ClassifierLabel>> = {
   "0561e9cc-9df8-44ae-8bef-3d49f0fa1a71": { pavadinimas: "Inicijuojantis kontroliuojančiosios Europos bendrovės steigimą", name: "Initiating the establishment of a controlling European company" },
   "b0a9bfb0-e1a3-4964-9a83-4641e27b08a8": { pavadinimas: "Perkeliantis buveinę į kitą valstybę", name: "Relocating the registered office to another country" },
 };
+
+/**
+ * What each legal status above says about `is_active` (hand-written, not
+ * generated). A company in bankruptcy or liquidation stays registered until it
+ * is removed, so "not removed" is not "active".
+ *
+ * The labels missing here on purpose, because they do not settle it:
+ * "Inicijuojamas likvidavimas" (liquidation being started, not opened) and
+ * "Nepersiregistravęs" (not re-registered as required).
+ */
+const ACTIVE_STATUSES: ReadonlySet<string> = new Set([
+  "Teisinis statusas neįregistruotas",
+  // Mergers, divisions, conversions and seat transfers of a going company.
+  "Reorganizuojamas",
+  "Dalyvaujantis reorganizavime",
+  "Pertvarkomas",
+  "Dalyvaujantis atskyrime",
+  "Inicijuojantis Europos bendrovės steigimą jungimosi būdu",
+  "Inicijuojantis Europos bendrovės steigimą valdymo (holdingo) būdu",
+  "Inicijuojantis Europos kooperatinės bendrovės steigimą jungimosi būdu",
+  "Inicijuojantis kontroliuojančiosios Europos bendrovės steigimą",
+  "Europos bendrovė, kurios buveinė yra perkeliama",
+  "Europos kooperatinė bendrovė, kurios buveinė perkeliama",
+  "Jungiama, peržengiant vienos valstybės ribas, akcinė bendrovė ar uždaroji akcinė bendrovė",
+  "Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi AB ar UAB",
+  "Jungiamas peržengiant vienos valstybės ribas juridinis asmuo",
+  "Dalyvaujantis jungimesi peržengiant vienos valstybės ribas juridinis asmuo",
+  "Jungiama peržengiant vienos valstybės ribas bendrovė",
+  "Dalyvaujanti vienos valstybės ribas peržengiančiame jungimesi bendrovė",
+  "Pertvarkoma peržengiant vienos valstybės ribas bendrovė",
+  "Skaidoma peržengiant vienos valstybės ribas bendrovė",
+  "Perkeliantis buveinę",
+  "Perkeliantis buveinę į kitą valstybę",
+].map((s) => s.toLowerCase()));
+
+const NOT_ACTIVE_STATUSES: ReadonlySet<string> = new Set([
+  "Restruktūrizuojamas",
+  "Bankrutuojantis",
+  "Bankrutavęs",
+  "Likviduojamas",
+  "Likviduojamas dėl bankroto",
+  "Likviduotas",
+  "Išregistruotas",
+].map((s) => s.toLowerCase()));
+
+/** null when the status is missing, unlisted or does not settle it. */
+export function isActiveLithuanianStatus(status: string | null): boolean | null {
+  const label = status?.trim().toLowerCase() ?? "";
+  if (ACTIVE_STATUSES.has(label)) return true;
+  return NOT_ACTIVE_STATUSES.has(label) ? false : null;
+}

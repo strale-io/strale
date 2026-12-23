@@ -33,7 +33,7 @@ export const JOB_GROUPS: JobGroup[] = [
   { id: "code", label: "Code and developer tools", card: "Generate config, tests and SQL; explain errors and regexes.", line: "Generate config, docs, tests and SQL, explain errors and regular expressions, convert code, look up packages and repositories, and count and trim prompts.", examples: ["json-to-typescript", "sql-generate", "regex-explain"] },
   { id: "data", label: "Clean and convert data", line: "CSV, JSON and XML conversion, repair and validation, de-duplication and data-quality checks, parsing names, addresses, dates and phone numbers, PII redaction and unit conversion.", examples: ["csv-to-json", "json-repair", "deduplicate"] },
   { id: "crypto", label: "Crypto and wallets", line: "Wallet address checks, balances, age and transactions, ENS names, gas prices, protocol data and VASP licence checks.", examples: ["wallet-balance-lookup", "ens-resolve", "eth-address-validate"] },
-  { id: "reference", label: "Reference and market data", line: "Exchange rates, public holidays, tax rates, trade codes and shipping.", examples: ["exchange-rate", "public-holiday-lookup", "hs-code-lookup"] },
+  { id: "reference", label: "Reference and market data", line: "Exchange rates, tax rates, trade codes and shipping.", examples: ["exchange-rate", "country-tax-rates", "hs-code-lookup"] },
 ];
 
 export const CATEGORY_GROUP: Record<string, JobId> = {
