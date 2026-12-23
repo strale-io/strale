@@ -42,36 +42,60 @@ export const MAX_URL_CHARS = 8192;
 /** Longest DNS hostname in text form, without its trailing dot (RFC 1035). */
 export const MAX_HOSTNAME_CHARS = 253;
 
-/** What is left of a domain or URL without its scheme, credentials, path, query and fragment. */
+/**
+ * An http or https scheme with however many slashes follow it, as URL parsers
+ * read it: `https:/example.com` and `https:///example.com` are both
+ * example.com. `http:8080` is left alone: a host named http and its port.
+ */
+const WEB_SCHEME = /^https?:(?!\d+(?:[/\\?#]|$))[/\\]*/i;
+/** All that is left of `ftp:` or `https://https://…`: a scheme, not a host with an empty port. */
+const SCHEME_ONLY = /^[a-z][a-z0-9+-]*:$/i;
+
+/**
+ * What is left of a domain or URL without its scheme, credentials, path, query
+ * and fragment. It cuts where a URL parser does (a backslash is a slash, the
+ * last `@` ends the credentials), so it names the host that would be fetched.
+ */
 function hostPart(raw: string): string {
   let v = String(raw ?? "").trim();
   if (v.length > MAX_URL_CHARS || /[\r\n\u2028\u2029]/.test(v)) return "";
-  v = v.replace(HAS_SCHEME, "").replace(/^\/\//, "");
-  const rest = v.search(/[/?#]/);
+  const web = WEB_SCHEME.exec(v)?.[0];
+  v = web ? v.slice(web.length) : v.replace(HAS_SCHEME, "").replace(/^\/\//, "");
+  const rest = v.search(/[/\\?#]/);
   if (rest !== -1) v = v.slice(0, rest);
-  return v.slice(v.indexOf("@") + 1);
+  v = v.slice(v.lastIndexOf("@") + 1);
+  // With the wrong number of slashes, `https:///path` has lost its host, and
+  // `https:///example.com` has not: only a full name or an address counts.
+  if (web && !web.endsWith("://") && !/[.[]/.test(v)) return "";
+  return SCHEME_ONLY.test(v) ? "" : v;
 }
 
-/** Cuts the port from `host:port` and `[v6]:port`. A bare IPv6 address has no port to cut. */
-function withoutPort(host: string): string {
+/**
+ * `host:port` and `[v6]:port` in two parts, the port empty when none was typed.
+ * A bare IPv6 address has no port: its last group is not one.
+ */
+export function splitPort(host: string): { host: string; port: string } {
   const colon = host.lastIndexOf(":");
   const hostEnds = host.startsWith("[") ? host[colon - 1] === "]" : host.indexOf(":") === colon;
-  return colon !== -1 && hostEnds && /^\d*$/.test(host.slice(colon + 1)) ? host.slice(0, colon) : host;
+  return colon !== -1 && hostEnds && /^\d*$/.test(host.slice(colon + 1))
+    ? { host: host.slice(0, colon), port: host.slice(colon + 1) }
+    : { host, port: "" };
 }
 
 /**
  * A bare lowercase hostname from a domain or URL as typed: scheme, credentials,
  * path, query, fragment, port, trailing dots and a leading `www.` removed.
- * Returns the empty string when the value cannot hold one hostname: empty,
- * longer than a URL or a hostname may be, or spread over several lines.
+ * Returns the empty string when the value cannot hold one hostname: empty, a
+ * scheme or `www.` alone, longer than a URL or a hostname may be, or spread
+ * over several lines.
  * Otherwise it does not validate.
  */
 export function toBareHost(raw: string): string {
-  let v = withoutPort(hostPart(raw)).toLowerCase();
+  let v = splitPort(hostPart(raw)).host.toLowerCase();
   let end = v.length;
   while (end > 0 && v[end - 1] === ".") end--;
   v = v.slice(0, end).replace(/^www\./, "");
-  return v.length > MAX_HOSTNAME_CHARS ? "" : v;
+  return v === "www" || v.length > MAX_HOSTNAME_CHARS ? "" : v;
 }
 
 /**

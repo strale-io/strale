@@ -5,7 +5,7 @@
  * answers an over-long value promptly.
  */
 import { EventEmitter } from "node:events";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { readsLongValuesWithin } from "../test-support/long-values.js";
 
 /** What each tool asked for, in order. Nothing leaves the process. */
@@ -80,7 +80,7 @@ import "./trustpilot-score.js";
 import "./website-to-company.js";
 import "./whois-lookup.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
-import { getDirectExecutor } from "./index.js";
+import { getDirectExecutor, registerCapability } from "./index.js";
 
 /** How each tool shows the host it read, given the host without `www.` and the host as typed. */
 const TOOLS: Record<string, { field: string; asks: (bare: string, typed: string) => string[] }> = {
@@ -98,12 +98,13 @@ const TOOLS: Record<string, { field: string; asks: (bare: string, typed: string)
 const SLUGS = Object.keys(TOOLS);
 
 /** The refusal or failure the call ended with, or null when it answered. */
-async function call(slug: string, value: string): Promise<Error | null> {
+async function call(slug: string, value: string, more: Record<string, unknown> = {}): Promise<Error | null> {
   asked.length = 0;
-  return getDirectExecutor(slug)!({ [TOOLS[slug]!.field]: value }).then(() => null, (err: Error) => err);
+  return getDirectExecutor(slug)!({ [TOOLS[slug]!.field]: value, ...more }).then(() => null, (err: Error) => err);
 }
 
 beforeEach(() => {
+  asked.length = 0;
   vi.stubEnv("SERPER_API_KEY", "test-key");
   vi.stubEnv("ANTHROPIC_API_KEY", "");
 });
@@ -130,11 +131,33 @@ describe.each(SLUGS)("%s and a value that holds no host", (slug) => {
     ["a URL over the limit", `https://example.com/${"a".repeat(9_000)}`],
     ["a value spread over lines", "example.com\nexample.org"],
     ["a scheme alone", "https://"],
+    ["a scheme alone without its slashes", "https:"],
+    ["another scheme alone", "ftp:"],
+    ["two schemes", "https://https://example.com"],
+    ["`www.` alone", "www."],
+    ["`www.` and a port", "https://www.:443/"],
   ])("refuses %s, unbilled and as the caller's to change, before any lookup", async (_label, value) => {
     const refusal = await call(slug, value);
     expect(asked).toEqual([]);
     expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' must be one domain name or URL: a host is required.`);
     expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
+  });
+});
+
+describe.each(SLUGS)("%s reads the host a URL parser would fetch", (slug) => {
+  it.each([
+    ["https:/example.com"],
+    ["http:example.com"],
+    ["https:///example.com"],
+    ["HTTPS:/www.example.com/a", "www.example.com"],
+    ["https:\\\\example.com\\a"],
+    ["https://example.com\\@other.test"],
+    ["https://a@b@example.com/"],
+    ["https://user@other.test:x@example.com/"],
+  ])("from %j", async (value, typed = "example.com") => {
+    expect(new URL(value).hostname).toBe(typed);
+    await call(slug, value);
+    expect(asked).toEqual(TOOLS[slug]!.asks("example.com", typed));
   });
 });
 
@@ -152,15 +175,15 @@ describe("a query, a fragment and a sign-in are not part of the host", () => {
 });
 
 describe("a port in the value", () => {
-  it.each(SLUGS.filter((s) => !["company-tech-stack", "ssl-check"].includes(s)))("%s leaves it out", async (slug) => {
+  it.each(SLUGS.filter((s) => !["company-tech-stack", "ssl-check", "ssl-certificate-chain"].includes(s)))("%s leaves it out", async (slug) => {
     await call(slug, "https://example.com:8443/a");
     expect(asked).toEqual(TOOLS[slug]!.asks("example.com", "example.com"));
   });
 
-  // The page is fetched on the port the caller gave.
-  it("company-tech-stack keeps it for the page", async () => {
-    await call("company-tech-stack", "example.com:8443");
-    expect(asked[0]).toBe("page https://example.com:8443");
+  // The page is fetched on the port the caller gave; a DNS name has none.
+  it("company-tech-stack keeps it for the page only", async () => {
+    await call("company-tech-stack", "https://www.example.com:8443/a");
+    expect(asked).toEqual(["page https://www.example.com:8443", "dns example.com www.example.com"]);
   });
 
   // Never the certificate of port 443 as the answer for another port.
@@ -168,9 +191,67 @@ describe("a port in the value", () => {
     await call("ssl-check", "example.com:8443");
     expect(asked).toEqual(["tls example.com:8443 443"]);
   });
+
+  it.each(["example.com:8443", "https://example.com:8443", "HTTPS://example.com:8443", "example.com:8443?x=1", "user:pass@example.com:8443/a"])(
+    "ssl-certificate-chain checks the port in %j", async (value) => {
+      await call("ssl-certificate-chain", value);
+      expect(asked).toEqual(["tls example.com 8443"]);
+      await call("ssl-certificate-chain", value, { port: "8443" });
+      expect(asked).toEqual(["tls example.com 8443"]);
+    });
+
+  it("ssl-certificate-chain takes 'port' beside a host without one", async () => {
+    await call("ssl-certificate-chain", "https://example.com/a", { port: 8443 });
+    expect(asked).toEqual(["tls example.com 8443"]);
+  });
+
+  it("ssl-certificate-chain refuses two different ports, and one that cannot exist, unbilled", async () => {
+    for (const [value, port, message] of [
+      ["example.com:8443", 443, "'port' must be the same as the port in 'host'."],
+      ["example.com:99999", undefined, "'port' must be an integer from 1 to 65535."],
+    ] as const) {
+      const refusal = await call("ssl-certificate-chain", value, { port });
+      expect(asked).toEqual([]);
+      expect(refusal!.message).toBe(message);
+      expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller" });
+    }
+  });
+
+  it("ssl-certificate-chain still refuses a private address on a typed port", async () => {
+    expect((await call("ssl-certificate-chain", "127.0.0.1:8443"))!.message).toMatch(/restricted address/);
+    expect(asked).toEqual([]);
+  });
 });
 
 it.each(["ssl-check", "ssl-certificate-chain", "domain-reputation"])("%s keeps an IPv6 address whole", async (slug) => {
   await call(slug, "2606:4700:4700::1111");
   expect(asked[0]).toContain(" 2606:4700:4700::1111");
+});
+
+describe("website-to-company never pairs the page of one site with the domain of another", () => {
+  // Last in the file: the page step stays registered.
+  beforeAll(() => registerCapability("meta-extract", async ({ url }) => stop(`page ${new URL(String(url)).hostname}`)));
+
+  it.each([
+    ["https://example.com\\@other.test"],
+    ["https://other.test\\@example.com", "other.test"],
+    ["https://a@other.test@example.com/"],
+    ["https://other.test@example.com/"],
+    ["https://example.com?next=https://other.test/"],
+    ["https://example.com#@other.test"],
+    ["https:/example.com"],
+    ["https://www.example.com:8443/a", "example.com", "www.example.com"],
+    ["www.www.example.com", "www.example.com", "www.www.example.com"],
+    ["www.münchen.example", "münchen.example", "www.xn--mnchen-3ya.example"],
+  ])("from %j", async (value, domain = "example.com", page = domain) => {
+    const answer = await getDirectExecutor("website-to-company")!({ url: value }).catch((err: Error) => err);
+    expect(asked[0]).toBe(`page ${page}`);
+    expect(answer).toMatchObject({ output: { domain } });
+  });
+
+  it("and refuses a value whose page is on another host, unbilled", async () => {
+    const refusal = await call("website-to-company", "http:8080");
+    expect(asked).toEqual([]);
+    expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller" });
+  });
 });

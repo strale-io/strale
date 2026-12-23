@@ -351,11 +351,11 @@ function namePrefix(msg: string): string {
  * first ` — `" — by convention a capability name, but in fact whatever the
  * upstream error happened to start with. So
  *
- *     GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream
+ *     GET https://internal.vendor.test/x — getaddrinfo ENOTFOUND upstream
  *
  * came back as
  *
- *     GET https://internal.example.com/x — Service temporarily unreachable
+ *     GET https://internal.vendor.test/x — Service temporarily unreachable
  *
  * with the internal URL intact — the precise leak this function exists to
  * prevent, escaping through the branch that fires when an error is at its most

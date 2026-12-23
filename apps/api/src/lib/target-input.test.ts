@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readsLongValuesWithin } from "../test-support/long-values.js";
-import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, requireHost, toBareHost, toFetchUrl, toTypedHost } from "./target-input.js";
+import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, requireHost, splitPort, toBareHost, toFetchUrl, toTypedHost } from "./target-input.js";
 
 describe("toFetchUrl", () => {
   it.each([
@@ -29,6 +29,21 @@ describe("toBareHost", () => {
     ["example.com?x=1", "example.com"],
     ["  Example.com  ", "example.com"],
     ["", ""],
+    ["https:/example.com", "example.com"],
+    ["HTTP:example.com/a", "example.com"],
+    ["https:///example.com", "example.com"],
+    ["https:\\\\example.com\\@other.test", "example.com"],
+    ["https://a@b@example.com/", "example.com"],
+    ["http:8080", "http"], // a host named http and its port
+    ["https.example.com", "https.example.com"],
+    ["www.www.example.com", "www.example.com"],
+    ["https:", ""],
+    ["https:///path", ""],
+    ["https:/[2001:db8::1]:8443/", "[2001:db8::1]"],
+    ["ftp:", ""],
+    ["https://https://example.com", ""],
+    ["www.", ""],
+    ["https://www.:443/", ""],
   ])("%s -> %s", (raw, want) => expect(toBareHost(raw)).toBe(want));
 });
 
@@ -77,6 +92,15 @@ describe("toTypedHost keeps what toBareHost cuts or changes in the host itself",
     expect(toBareHost(raw)).toBe(bare);
   });
 });
+
+it.each([
+  ["example.com:8443", "example.com", "8443"],
+  ["example.com:", "example.com", ""],
+  ["example.com:abc", "example.com:abc", ""],
+  ["[2001:db8::1]:8443", "[2001:db8::1]", "8443"],
+  ["2001:db8::1", "2001:db8::1", ""],
+  ["example.com", "example.com", ""],
+])("splitPort %j", (typed, host, port) => expect(splitPort(typed)).toEqual({ host, port }));
 
 it("requireHost returns the host, or refuses naming the field and what to send", () => {
   expect(requireHost("example.com")).toBe("example.com");

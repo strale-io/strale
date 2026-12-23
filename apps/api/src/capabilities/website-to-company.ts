@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput, getExecutor } from "./index.js";
 import { messageText } from "../lib/llm-response.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { domainToASCII } from "node:url";
 import { requireHost, toBareHost, toFetchUrl } from "../lib/target-input.js";
 
 // F-0-006 Bucket D: delegates to other capabilities (meta-extract,
@@ -136,6 +137,10 @@ registerCapability("website-to-company", async (input: CapabilityInput) => {
 
   const domain = requireHost(toBareHost(rawUrl), "url");
   const fullUrl = toFetchUrl(rawUrl);
+  // The page and the domain must be of one site: refuse a value the URL parser
+  // would fetch from another host than the one looked up.
+  const pageHost = URL.canParse(fullUrl) ? toBareHost(new URL(fullUrl).hostname) : null;
+  if (pageHost !== null && pageHost !== domainToASCII(domain).replace(/\.+$/, "")) requireHost("", "url");
   const country = detectCountryFromTLD(domain);
 
   // Step 1: Extract company name from the website
