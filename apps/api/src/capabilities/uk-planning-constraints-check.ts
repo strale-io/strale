@@ -23,8 +23,8 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * incomplete, because councils publish at different speeds. Its publisher asks
  * users to "make clear to users that an absence of results does not mean no
  * constraints exist". So every dataset asked is listed with what a zero means
- * there, the council-supplied ones say whether the council has published
- * anything at all, and a part that could not be read is "unavailable", never
+ * there, the council-supplied ones say whether the council itself has any
+ * record in force in the dataset, and a part that could not be read is "unavailable", never
  * an empty list.
  *
  * planning.data.gov.uk's terms ask for permission before users are charged to
@@ -46,10 +46,10 @@ const MAX_NEARBY_ITEMS = 25;
 const AREA_LIMIT = 200;
 const NEARBY_LIMIT = 500;
 
-// Worst case for an answer: 6 + 7 + 9 seconds, inside POST /v1/do's 30.
+// Worst case for an answer: 6 + 7 + 7 seconds, inside POST /v1/do's 30.
 const POSTCODE_TIMEOUT_MS = 6_000;
 const PLANNING_TIMEOUT_MS = 7_000;
-const COVERAGE_TIMEOUT_MS = 9_000;
+const COVERAGE_TIMEOUT_MS = 7_000;
 const FLOOD_LIST_TIMEOUT_MS = 7_000;
 const FLOOD_BUDGET_MS = 10_000;
 
@@ -89,6 +89,8 @@ export const NEARBY_DATASETS: Readonly<Record<string, Dataset>> = {
   tree: { label: "Tree under a preservation order", publisher: "councils" },
 };
 
+/** The bodies that act as local planning authorities; each names the authority it is. */
+const COUNCIL_ORGANISATIONS = ["local-authority", "national-park-authority", "development-corporation"] as const;
 const CONTEXT_DATASETS = ["border", "local-planning-authority"] as const;
 const COUNCIL_DATASETS = Object.entries({ ...AREA_DATASETS, ...NEARBY_DATASETS })
   .filter(([, d]) => d.publisher === "councils")
@@ -101,18 +103,29 @@ type Entity = Record<string, unknown>;
 interface EntityReply {
   entities: Entity[];
   count: number;
+  /** The source stops counting at 10,000 and says so. */
+  countIsCapped: boolean;
 }
 
-/** Council boundary entity to the number of records of each dataset inside it. */
-const coverageCache = new ResultCache<number>({ ttlMs: 24 * 60 * 60 * 1000, maxEntries: 2_000 });
+interface CouncilCount {
+  count: number;
+  isMinimum: boolean;
+}
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Council and dataset to that council's own records in force. */
+const coverageCache = new ResultCache<CouncilCount>({ ttlMs: DAY_MS, maxEntries: 2_000 });
+/** Planning authority code to the council's organisation number. */
+const organisationCache = new ResultCache<ReadonlyMap<string, number>>({ ttlMs: DAY_MS, maxEntries: 1 });
 
 /** Test seam. */
 export function clearCoverageCache(): void {
   coverageCache.clear();
+  organisationCache.clear();
 }
 
 async function planning(params: [string, string][], timeoutMs: number): Promise<EntityReply> {
-  let body: { entities?: unknown; count?: unknown };
+  let body: { entities?: unknown; count?: unknown; count_is_capped?: unknown };
   try {
     // unguarded-fetch-ok: fixed planning.data.gov.uk host; every value is a checked number or our own constant
     const res = await fetch(`${PLANNING}?${new URLSearchParams([...params, ["exclude_field", "geometry"]])}`, {
@@ -127,7 +140,7 @@ async function planning(params: [string, string][], timeoutMs: number): Promise<
   if (!Array.isArray(body?.entities) || typeof body.count !== "number") {
     throw new UpstreamUnavailableError(PLANNING_LABEL, "the reply was not a list of records.", { code: "unparseable", retryable: false });
   }
-  return { entities: body.entities as Entity[], count: body.count };
+  return { entities: body.entities as Entity[], count: body.count, countIsCapped: body.count_is_capped === true };
 }
 
 const datasetParams = (slugs: readonly string[]) => slugs.map((d): [string, string] => ["dataset", d]);
@@ -218,23 +231,53 @@ async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number,
   return {
     status: "checked",
     count: items.length,
-    count_is_minimum: reply.count > reply.entities.length,
+    count_is_minimum: reply.count > reply.entities.length || reply.countIsCapped,
     items: items.slice(0, MAX_NEARBY_ITEMS),
   };
 }
 
-/** Records of one dataset touching the council's area, or null when that could not be read. */
-async function councilRecords(slug: string, lpaEntity: number): Promise<number | null> {
-  const key = `${lpaEntity}:${slug}`;
+/**
+ * Which organisation publishes for each planning authority, or null when that
+ * could not be read. Read as a list because the source cannot be filtered by
+ * authority code; about 350 rows.
+ */
+async function councilOrganisations(): Promise<ReadonlyMap<string, number> | null> {
+  const hit = organisationCache.get("all");
+  if (hit) return hit.value;
+  try {
+    const reply = await planning([["period", "current"], ["limit", "500"], ...datasetParams(COUNCIL_ORGANISATIONS)], PLANNING_TIMEOUT_MS);
+    const map = new Map(
+      reply.entities.flatMap((e): [string, number][] => {
+        const code = str(e["local-planning-authority"]);
+        return code && typeof e.entity === "number" ? [[code, e.entity]] : [];
+      }),
+    );
+    organisationCache.set("all", map);
+    return map;
+  } catch (err) {
+    // degraded-ok: null is reported as council_coverage "unknown" and named in unavailable_parts, never as zero records.
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    return null;
+  }
+}
+
+/**
+ * How many records in force of one dataset come from the council itself, or
+ * null when that could not be read. Counting by boundary instead would add
+ * neighbours' records that touch it: Newham showed 7 article 4 areas and has none.
+ */
+async function councilRecords(slug: string, organisation: number): Promise<CouncilCount | null> {
+  const key = `${organisation}:${slug}`;
   const hit = coverageCache.get(key);
   if (hit) return hit.value;
   try {
-    const { count } = await planning(
-      [["geometry_entity", String(lpaEntity)], ["geometry_relation", "intersects"], ["limit", "1"], ...datasetParams([slug])],
+    const reply = await planning(
+      [["organisation_entity", String(organisation)], ["period", "current"], ["limit", "1"], ...datasetParams([slug])],
       COVERAGE_TIMEOUT_MS,
     );
-    coverageCache.set(key, count);
-    return count;
+    const found: CouncilCount = { count: reply.count, isMinimum: reply.countIsCapped };
+    coverageCache.set(key, found);
+    return found;
   } catch (err) {
     // degraded-ok: null is reported as council_coverage "unknown" and named in unavailable_parts, never as zero records.
     if (!(err instanceof UpstreamUnavailableError)) throw err;
@@ -333,12 +376,12 @@ function meaningOfZero(publisher: Publisher, coverage: CouncilCoverage | null): 
     return "Compiled nationally for England. No match means no published record here; the record can lag behind new or changed designations.";
   }
   if (coverage === "nothing_published") {
-    return "Nothing is published for this council's area, so no match says nothing about whether one applies. Ask the council.";
+    return "The dataset holds no record in force from this council, so no match says nothing about whether one applies. Ask the council.";
   }
   if (coverage === "records_published") {
-    return "Some records touch this council's area (a neighbouring council's can be among them), but that does not show the set is complete. No match is not proof that none applies.";
+    return "The dataset holds records in force from this council, but that does not show the set is complete. No match is not proof that none applies.";
   }
-  return "Whether this council has published could not be read, so no match says nothing about whether one applies. Ask the council.";
+  return "Whether the dataset holds this council's records could not be read, so no match says nothing about whether one applies. Ask the council.";
 }
 
 registerCapability("uk-planning-constraints-check", async (input: CapabilityInput) => {
@@ -349,6 +392,7 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
   const today = now.toISOString().slice(0, 10);
 
   const floodList = currentFloods(FLOOD_LIST_TIMEOUT_MS);
+  const organisations = councilOrganisations();
   const [areas, listed, trees, floods] = await Promise.all([
     (async () => {
       const reply = await planning(
@@ -361,9 +405,9 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
       if (place.postcode === null && !lpa && !current.some((e) => e.dataset === "border")) {
         throw pointOutside("the point sent is outside England's boundary");
       }
-      const lpaEntity = typeof lpa?.entity === "number" ? lpa.entity : null;
+      const council = (await organisations)?.get(str(lpa?.reference) ?? "") ?? null;
       const councilCounts = new Map(
-        await Promise.all(COUNCIL_DATASETS.map(async (d) => [d, lpaEntity === null ? null : await councilRecords(d, lpaEntity)] as const)),
+        await Promise.all(COUNCIL_DATASETS.map(async (d) => [d, council === null ? null : await councilRecords(d, council)] as const)),
       );
       return {
         lpa,
@@ -388,7 +432,7 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
   const datasetsChecked = checked.map(({ slug, d, test, status, matches }) => {
     const records = d.publisher === "councils" ? areas.councilCounts.get(slug)! : null;
     const coverage: CouncilCoverage | null =
-      d.publisher === "national" ? null : records === null ? "unknown" : records === 0 ? "nothing_published" : "records_published";
+      d.publisher === "national" ? null : records === null ? "unknown" : records.count === 0 ? "nothing_published" : "records_published";
     return {
       dataset: slug,
       type: d.label,
@@ -397,7 +441,8 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
       matches,
       compiled: d.publisher === "national" ? "nationally" : "from_councils",
       council_coverage: coverage,
-      records_in_council_area: records,
+      council_records: records?.count ?? null,
+      council_records_is_minimum: records?.isMinimum ?? null,
       if_none_found: status === "unavailable" ? "Not checked: the source did not answer. This is not a finding of none." : meaningOfZero(d.publisher, coverage),
     };
   });
@@ -405,17 +450,19 @@ registerCapability("uk-planning-constraints-check", async (input: CapabilityInpu
   const unavailableParts = [
     ...(listed.status === "unavailable" ? ["nearby_listed_buildings"] : []),
     ...(trees.status === "unavailable" ? ["nearby_protected_trees"] : []),
-    ...(floods.status === "unavailable" || floods.status === "incomplete" ? ["flood_warnings"] : []),
+    ...(floods.undetermined_count !== 0 ? ["flood_warnings"] : []),
     ...(datasetsChecked.some((d) => d.council_coverage === "unknown") ? ["council_coverage"] : []),
   ];
   const unpublished = datasetsChecked.filter((d) => d.council_coverage === "nothing_published").map((d) => d.type.toLowerCase());
   const council = str(areas.lpa?.name)?.replace(/ LPA$/, "") ?? null;
+  const cutOff = areas.truncated ? ["More areas cover this location than were read, so the list is not complete."] : [];
   const types = [...new Set(areas.constraints.map((c) => c.type.toLowerCase()))];
   const count = (g: NearbyGroup) => (g.status === "unavailable" ? "could not be checked" : `${g.count_is_minimum ? "at least " : ""}${g.count}`);
   const summary = [
     types.length > 0 ? `Recorded at this location: ${types.join(", ")}.` : "No area constraint is recorded at this location in the national planning dataset.",
+    ...cutOff,
     `Within ${radiusM} m: listed buildings ${count(listed)}, trees under a preservation order ${count(trees)}.`,
-    ...(unpublished.length > 0 ? [`Nothing is published for ${council ?? "this council"} on: ${unpublished.join(", ")}; ask the council about these.`] : []),
+    ...(unpublished.length > 0 ? [`The dataset holds no record in force from ${council ?? "this council"} on: ${unpublished.join(", ")}; ask the council about these.`] : []),
     floods.explanation,
     COVERAGE_NOTICE,
   ].join(" ");

@@ -55,7 +55,7 @@ output_schema:
       country: England
       local_planning_authority: Westminster
       local_planning_authority_code: E60000201
-    summary: "Recorded at this location: conservation area, flood risk zone, article 4 direction area. Within 100 m: listed buildings 10, trees under a preservation order 0. No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 60 km away were not examined). No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it."
+    summary: "Recorded at this location: conservation area, flood risk zone, article 4 direction area. Within 100 m: listed buildings 10, trees under a preservation order 0. No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 100 km away were not examined). No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it."
     constraints_found: 4
     constraints:
       - dataset: conservation-area
@@ -107,7 +107,7 @@ output_schema:
         items: []
     flood_warnings:
       status: none_covering_location
-      explanation: No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 60 km away were not examined).
+      explanation: No flood warning or alert now in force has a boundary covering this location (1 in force in England; areas centred more than 100 km away were not examined).
       covering_location: []
       nearby:
         - severity: flood alert
@@ -123,7 +123,8 @@ output_schema:
           severity_changed_at: 2026-12-19T18:42:00
           message: High river levels this morning may lead to flooding. Flooding is possible from the morning of 23 December 2026. Flooding of low lying land and roads is possible, especially in the Free Prae Road area of Chertsey. No further rainfall is forecast. River levels are falling and we expect this to continue. We are closely monitoring the situation. We are monitoring rainfall and river levels. Avoid low lying roads near rivers, which may be flooded. Go to River levels online for updates on current river levels. This message will be updated by 6:00PM on 23 December 2026 or as the situation changes.
       active_in_england: 1
-      search_radius_km: 60
+      undetermined_count: 0
+      search_radius_km: 100
       list_read_at: "2026-12-23T12:46:19.669Z"
     datasets_checked:
       - dataset: conservation-area
@@ -133,8 +134,9 @@ output_schema:
         matches: 1
         compiled: from_councils
         council_coverage: records_published
-        records_in_council_area: 87
-        if_none_found: Some records touch this council's area (a neighbouring council's can be among them), but that does not show the set is complete. No match is not proof that none applies.
+        council_records: 56
+        council_records_is_minimum: false
+        if_none_found: The dataset holds records in force from this council, but that does not show the set is complete. No match is not proof that none applies.
       - dataset: green-belt
         type: Green belt
         test: covers_location
@@ -142,7 +144,8 @@ output_schema:
         matches: 0
         compiled: nationally
         council_coverage: null
-        records_in_council_area: null
+        council_records: null
+        council_records_is_minimum: null
         if_none_found: Compiled nationally for England. No match means no published record here; the record can lag behind new or changed designations.
     coverage_notice: No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it.
     unavailable_parts: []
@@ -226,11 +229,12 @@ output_schema:
         status:
           type: string
           enum: [in_force, none_covering_location, incomplete, unavailable]
-          description: "in_force: one covers the point. none_covering_location: every active one was checked and none does. incomplete or unavailable: not a finding of none."
+          description: "in_force: one covers the point. none_covering_location: every active one centred within search_radius_km was checked and none does; any centred further away were not examined. incomplete or unavailable: not a finding of none."
         explanation: { type: string }
         covering_location: { type: ["array", "null"] }
         nearby: { type: ["array", "null"], description: "Active warnings centred within search_radius_km that do not, or may not, cover the point." }
         active_in_england: { type: ["integer", "null"] }
+        undetermined_count: { type: ["integer", "null"], description: "Active warnings that may or may not cover the point because their boundary was not read. Null when the list itself could not be read." }
         search_radius_km: { type: integer }
         list_read_at: { type: ["string", "null"] }
     datasets_checked:
@@ -248,8 +252,9 @@ output_schema:
           council_coverage:
             type: ["string", "null"]
             enum: [records_published, nothing_published, unknown, null]
-            description: "For datasets councils publish: whether any record exists in this council's area."
-          records_in_council_area: { type: ["integer", "null"] }
+            description: "For datasets councils publish: whether the dataset holds any record in force from this council itself. A neighbouring council's records are not counted."
+          council_records: { type: ["integer", "null"], description: "How many records in force come from this council." }
+          council_records_is_minimum: { type: ["boolean", "null"], description: "True when the source stopped counting (at 10,000), so council_records is a minimum." }
           if_none_found: { type: string }
     coverage_notice:
       type: string
@@ -259,7 +264,7 @@ output_schema:
       items:
         type: string
         enum: [nearby_listed_buildings, nearby_protected_trees, flood_warnings, council_coverage]
-      description: "Parts of this answer a source did not deliver. Empty when all were read."
+      description: "Parts of this answer that were not read in full. flood_warnings is listed whenever an active warning could not be checked, even if another one covers the point. Empty when all were read."
     attribution:
       type: array
       items: { type: string }
@@ -269,9 +274,11 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# A place and what is designated there; no names of people are requested or returned.
-processes_personal_data: false
-personal_data_categories: []
+# PROPOSED, awaiting the founder's classification. The input is a place, but a
+# listed building's or tree's name can be a home address, and it is returned.
+processes_personal_data: true
+personal_data_categories:
+  - address
 geography: uk
 gdpr_art_22_classification: data_lookup
 test_fixtures:
@@ -322,8 +329,8 @@ limitations:
     text: >-
       The national planning dataset is incomplete because councils publish to it at different speeds.
       Conservation areas, article 4 directions and tree preservation orders come from councils, and
-      some have published none or only part of theirs. datasets_checked says for each one whether
-      anything is published in the council's area. Confirm with the local planning authority.
+      some have published none or only part of theirs. datasets_checked says for each one how many
+      records in force come from the council. Confirm with the local planning authority.
     category: coverage
     severity: warning
   - title: England only
@@ -359,7 +366,8 @@ limitations:
   - title: Not for safety decisions
     text: >-
       Flood warnings come from a beta service without a guarantee, refreshed about every 15 minutes and
-      kept here for up to 5. Warnings whose area is centred more than 60 km away are not examined.
+      kept here for up to 5. Warnings whose area is centred more than 100 km away are not examined,
+      and when many are in force at once some can be left unchecked; the answer says how many.
       Do not rely on this for safety; follow the official flood warning service.
     category: accuracy
     severity: warning

@@ -3,7 +3,8 @@
  *
  * The replies were read on 2026-12-23 and trimmed (the fixture's _note says
  * how): 10 Downing Street (constraints found), a Swindon postcode where the
- * national dataset holds nothing, a Cardiff postcode, and the flood list, area
+ * national dataset holds nothing, points in Newham and Blaby whose neighbours'
+ * records touch the council's boundary, a Cardiff postcode, and the flood list, area
  * index and one outline of that morning.
  */
 import { readFileSync } from "node:fs";
@@ -18,7 +19,7 @@ import {
   attributionLines,
   clearCoverageCache,
 } from "./uk-planning-constraints-check.js";
-import { EA_FLOOD_ATTRIBUTION, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
+import { EA_FLOOD_ATTRIBUTION, FLOOD_SEARCH_KM, MAX_OUTLINES, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
 import { formatPostcode } from "./lib/uk-postcode-point.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
@@ -30,7 +31,7 @@ const EMPTY = { entities: [], count: 0 };
 const planningReplies = saved.planning as Record<string, unknown>;
 const ons = saved.ons as Record<string, unknown>;
 
-type Kind = "ons" | "area" | "near" | "council" | "floods" | "area-record" | "outline";
+type Kind = "ons" | "area" | "near" | "council" | "organisations" | "floods" | "area-record" | "outline";
 /** What to answer instead of the saved reply: an HTTP status, a timeout, or a body. */
 type Override = number | "timeout" | { body: unknown };
 
@@ -44,7 +45,10 @@ function route(url: URL): { kind: Kind; body: unknown } {
   }
   if (url.hostname === "www.planning.data.gov.uk") {
     if (q.has("latitude")) return { kind: "area", body: planningReplies[`area ${q.get("latitude")}`] ?? EMPTY };
-    if (q.has("geometry_entity")) return { kind: "council", body: planningReplies[`council ${q.get("geometry_entity")} ${q.get("dataset")}`] ?? EMPTY };
+    if (q.has("organisation_entity")) return { kind: "council", body: planningReplies[`council ${q.get("organisation_entity")} ${q.get("dataset")}`] ?? EMPTY };
+    // Everything touching the boundary, a neighbour's records included: the wrong question to ask.
+    if (q.has("geometry_entity")) return { kind: "council", body: planningReplies[`touching ${q.get("geometry_entity")} ${q.get("dataset")}`] ?? EMPTY };
+    if (q.getAll("dataset").includes("local-authority")) return { kind: "organisations", body: planningReplies.organisations };
     return { kind: "near", body: planningReplies[`near ${q.get("geometry")!.slice(9, 18)} ${q.get("dataset")}`] ?? EMPTY };
   }
   if (url.pathname.endsWith("/floods")) return { kind: "floods", body: saved.floods };
@@ -80,6 +84,7 @@ async function failure(input: Record<string, unknown>): Promise<Error> {
     (err: Error) => err,
   );
 }
+const savedAlert = () => saved.floods.items.find((i) => i.severityLevel === 3)!;
 const datasetRow = (output: any, slug: string) => output.datasets_checked.find((d: any) => d.dataset === slug);
 
 describe(SLUG, () => {
@@ -123,12 +128,55 @@ describe(SLUG, () => {
     expect(output.coverage_notice).toBe(COVERAGE_NOTICE);
     expect(output.summary).toContain("No record found is not proof that no constraint applies.");
     // Swindon: conservation areas are published, the other council datasets are not.
-    expect(datasetRow(output, "conservation-area")).toMatchObject({ status: "checked", matches: 0, council_coverage: "records_published", records_in_council_area: 31 });
-    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ matches: 0, council_coverage: "nothing_published", records_in_council_area: 0 });
+    expect(datasetRow(output, "conservation-area")).toMatchObject({ status: "checked", matches: 0, council_coverage: "records_published", council_records: 28, council_records_is_minimum: false });
+    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ matches: 0, council_coverage: "nothing_published", council_records: 0 });
     expect(datasetRow(output, "article-4-direction-area").if_none_found).toContain("says nothing about whether one applies");
-    expect(output.summary).toContain("Nothing is published for Swindon on: article 4 direction area, tree preservation zone, tree under a preservation order");
+    expect(output.summary).toContain("The dataset holds no record in force from Swindon on: article 4 direction area, tree preservation zone, tree under a preservation order");
     expect(output.datasets_checked).toHaveLength(22);
     expect(output.datasets_checked.every((d: any) => d.if_none_found.length > 0)).toBe(true);
+  });
+
+  it.each([
+    ["Newham", 51.5282, 0.0293, "article-4-direction-area", "article 4 direction area"],
+    ["Blaby", 52.573, -1.165, "tree", "tree under a preservation order"],
+  ])("[not-found] counts %s's own records in force, not a neighbour's that touch its boundary", async (council, latitude, longitude, dataset, label) => {
+    const { output } = await run({ latitude, longitude });
+    expect(output.location.local_planning_authority).toBe(council);
+    expect(datasetRow(output, dataset)).toMatchObject({ matches: 0, council_coverage: "nothing_published", council_records: 0 });
+    expect(datasetRow(output, dataset).if_none_found).toContain("no record in force from this council");
+    expect(datasetRow(output, "conservation-area").council_coverage).toBe("records_published");
+    expect(output.summary).toMatch(new RegExp(`no record in force from ${council} on: [^;]*${label}`));
+    for (const { url } of calls.filter((c) => c.kind === "council")) expect(url.searchParams.get("period")).toBe("current");
+  });
+
+  it("says a council's count is a minimum when the source stopped counting", async () => {
+    overrides = { council: { body: { ...EMPTY, count: 10_000, count_is_capped: true } } };
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(datasetRow(output, "tree")).toMatchObject({ council_records: 10_000, council_records_is_minimum: true });
+  });
+
+  it("[upstream-failure] reports council coverage as unknown when the list of councils cannot be read", async () => {
+    overrides = { organisations: 503 };
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(datasetRow(output, "conservation-area")).toMatchObject({ council_coverage: "unknown", council_records: null });
+    expect(output.unavailable_parts).toEqual(["council_coverage"]);
+  });
+
+  it("says so when more areas cover the point than were read", async () => {
+    const saved = planningReplies["area 51.55847"] as { entities: unknown[]; count: number };
+    expect((await run({ postcode: "SN5 7DL" })).output.constraints_truncated).toBe(false);
+    overrides = { area: { body: { ...saved, count: saved.entities.length + 1 } } };
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(output.constraints_truncated).toBe(true);
+    expect(output.summary).toContain("the list is not complete");
+  });
+
+  it("[upstream-failure] names flood_warnings as incomplete when one covers the point and another could not be read", async () => {
+    const alert = savedAlert();
+    overrides = { area: { body: planningReplies["area 51.55847"] }, floods: { body: { items: [alert, { ...alert, floodAreaID: "UNREAD" }] } }, outline: (url) => (url.pathname.includes("UNREAD") ? 500 : undefined) };
+    const { output } = await run({ latitude: 51.4013, longitude: -0.5442 });
+    expect(output.flood_warnings).toMatchObject({ status: "in_force", undetermined_count: 1 });
+    expect(output.unavailable_parts).toEqual(["flood_warnings"]);
   });
 
   it("[upstream-failure] fails unbilled when the planning source or the postcode directory does not answer", async () => {
@@ -154,12 +202,12 @@ describe(SLUG, () => {
     expect(output.nearby.listed_buildings).toEqual({ status: "unavailable", count: null, count_is_minimum: false, items: null });
     expect(datasetRow(output, "listed-building")).toMatchObject({ status: "unavailable", matches: null });
     expect(datasetRow(output, "listed-building").if_none_found).toContain("not a finding of none");
-    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ council_coverage: "unknown", records_in_council_area: null });
+    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ council_coverage: "unknown", council_records: null, council_records_is_minimum: null });
     expect(output.unavailable_parts).toEqual(["nearby_listed_buildings", "nearby_protected_trees", "council_coverage"]);
     expect(output.summary).toContain("listed buildings could not be checked");
     // A failed count is not remembered as an answer.
     overrides = {};
-    expect(datasetRow((await run({ postcode: "SN5 7DL" })).output, "conservation-area").records_in_council_area).toBe(31);
+    expect(datasetRow((await run({ postcode: "SN5 7DL" })).output, "conservation-area").council_records).toBe(28);
   });
 
   it("[not-in-england] refuses Wales, Northern Ireland and the islands, unbilled", async () => {
@@ -240,7 +288,7 @@ describe("flood warnings at a point", () => {
   // Inside the saved outline of 061WAF29Chertsey, the one alert in force that morning.
   const CHERTSEY = [51.4013, -0.5442] as const;
 
-  const NEW_AREA = { body: { items: [{ ...saved.floods.items.find((i) => i.severityLevel === 3)!, floodAreaID: "NEWAREA" }] } };
+  const NEW_AREA = { body: { items: [{ ...savedAlert(), floodAreaID: "NEWAREA" }] } };
 
   it("[success] reports the alert whose boundary covers the point", async () => {
     const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
@@ -264,6 +312,30 @@ describe("flood warnings at a point", () => {
     clearFloodCaches();
     overrides = { floods: NEW_AREA, "area-record": 503 };
     expect(await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).toMatchObject({ status: "incomplete", covering_location: [], active_in_england: 1 });
+  });
+
+  it("[upstream-failure] counts warnings past the outline limit as not known, never as not covering", async () => {
+    const items = Array.from({ length: MAX_OUTLINES + 1 }, (_, i) => ({ ...savedAlert(), floodAreaID: `AREA${i}` }));
+    overrides = { floods: { body: { items } } };
+    // 29 km from every one of the areas, outside each outline that is read.
+    const section = await floodsAt(51.5034, -0.1277, currentFloods(1000), 5000);
+    expect(calls.filter((c) => c.kind === "outline")).toHaveLength(MAX_OUTLINES);
+    expect(section).toMatchObject({ status: "incomplete", covering_location: [], undetermined_count: 1 });
+  });
+
+  it("[success] finds a covering warning whose area is centred far away", async () => {
+    // Outlines reach up to 58.7 km from their centre; this one's centre is put 78 km off.
+    overrides = { floods: NEW_AREA, "area-record": { body: { items: { lat: 52.1, long: -0.5328 } } } };
+    const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
+    expect(section.status).toBe("in_force");
+    expect(section.covering_location![0]!.distance_to_area_centre_km).toBeGreaterThan(70);
+  });
+
+  it("does not claim to have checked warnings centred past the search radius", async () => {
+    // Carlisle is about 430 km from the one alert in force.
+    const section = await floodsAt(54.895, -2.934, currentFloods(1000), 5000);
+    expect(section).toMatchObject({ status: "none_covering_location", search_radius_km: FLOOD_SEARCH_KM });
+    expect(section.explanation).toContain(`centred more than ${FLOOD_SEARCH_KM} km away were not examined`);
   });
 
   it("places an area newer than the held index by asking for that area alone", async () => {

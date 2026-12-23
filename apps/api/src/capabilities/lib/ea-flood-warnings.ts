@@ -17,7 +17,7 @@
  * since the copy is looked up on its own.
  *
  * Honesty rule: "none" is said only when the list was read, every area in it
- * was placed, and every nearby outline was read. Anything less is
+ * was placed, and every outline centred within the search radius was read. Anything less is
  * "incomplete" or "unavailable", never "none".
  */
 
@@ -36,11 +36,12 @@ export const EA_FLOOD_ATTRIBUTION =
   "this uses Environment Agency flood and river level data from the real-time data API (Beta)";
 
 /**
- * Warnings whose area is centred further away than this are not examined. Of
- * the 3,412 warning areas that name the wider alert area they sit in, the
- * furthest from that alert area's centre was 52 km (index of 2026-12-23).
+ * Warnings whose area is centred further away than this are not examined. The
+ * furthest an outline was seen to reach from its own centre is 58.7 km, on a
+ * sample of areas (2026-12-23), not on all 4,225, so the limit leaves 70% above
+ * that. The answer states the limit rather than claiming every area was read.
  */
-export const FLOOD_SEARCH_KM = 60;
+export const FLOOD_SEARCH_KM = 100;
 /** Outlines run to about 0.4 MB, so at most this many, nearest first; the rest count as undetermined. */
 export const MAX_OUTLINES = 40;
 const CONCURRENCY = 8;
@@ -214,6 +215,8 @@ export interface FloodSection {
   covering_location: FloodWarningItem[] | null;
   nearby: FloodWarningItem[] | null;
   active_in_england: number | null;
+  /** In-force warnings within reach not confirmed either way; null when the list was not read. */
+  undetermined_count: number | null;
   search_radius_km: number;
   list_read_at: string | null;
 }
@@ -225,6 +228,7 @@ function unavailable(explanation: string): FloodSection {
     covering_location: null,
     nearby: null,
     active_in_england: null,
+    undetermined_count: null,
     search_radius_km: FLOOD_SEARCH_KM,
     list_read_at: null,
   };
@@ -263,7 +267,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
   }
   const base = { active_in_england: list.floods.length, search_radius_km: FLOOD_SEARCH_KM, list_read_at: list.readAt };
   if (list.floods.length === 0) {
-    return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], ...base };
+    return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], undetermined_count: 0, ...base };
   }
 
   const placed = await readEach(list.floods, deadline, (f) => centreOf(f.areaId, left(4_000)));
@@ -299,7 +303,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
 
   const status = covering.length > 0 ? "in_force" : undetermined > 0 ? "incomplete" : "none_covering_location";
   const gap = undetermined > 0
-    ? ` For ${undetermined} other active warning(s) or alert(s) the area's position or boundary could not be read, so it is not known whether they cover it.`
+    ? ` For ${undetermined} other active warning(s) or alert(s) the area's position or boundary was not read, so it is not known whether they cover it.`
     : "";
   const explanation =
     status === "in_force"
@@ -307,5 +311,5 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
       : status === "incomplete"
         ? `No active warning was confirmed to cover this location, but the check is incomplete.${gap}`
         : `No flood warning or alert now in force has a boundary covering this location (${list.floods.length} in force in England; areas centred more than ${FLOOD_SEARCH_KM} km away were not examined).`;
-  return { status, explanation, covering_location: covering, nearby: items.filter((i) => i.covers_location !== true).slice(0, MAX_NEARBY_LISTED), ...base };
+  return { status, explanation, covering_location: covering, nearby: items.filter((i) => i.covers_location !== true).slice(0, MAX_NEARBY_LISTED), undetermined_count: undetermined, ...base };
 }
