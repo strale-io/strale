@@ -326,6 +326,11 @@ describe("business-day-check refusals: unbilled, not counted against the tool", 
     await expect(run(cc, answered)).resolves.toMatchObject({ date: answered });
   });
 
+  it("names the official list its answer was compared with", async () => {
+    const { provenance } = await check({ country_code: "AU", date: "2026-06-03", region: "WA" });
+    expect(provenance).toMatchObject({ license: "MIT", source_note: expect.stringMatching(/^Calendar of AU-WA for 2026 compared on 2026-12-23 with the official list: .*wa\.gov\.au/) });
+  });
+
   it("refuses a region outside its own checked years", async () => {
     await expectRefusal("ES", "2027-06-01", /^'date' must be in a year we have checked for ES-EX, and for 2027 .*Checked years: 2026\./, "EX");
     await expect(run("ES", "2026-06-02", "EX")).resolves.toMatchObject({ is_business_day: true });

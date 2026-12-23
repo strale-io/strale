@@ -4,7 +4,7 @@ import { DAY_AFTER, decideDay, REGION_DECISIONS } from "../lib/business-day-deci
 import {
   businessCalendar, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
 } from "../lib/public-holidays.js";
-import { NOT_CHECKED, verifiedCalendar, verifiedRegions, verifiedSummary, verifiedYears } from "../lib/verified-calendars.js";
+import { NOT_CHECKED, VERIFIED_CALENDARS_AS_OF, verifiedCalendar, verifiedRegions, verifiedSummary, verifiedYears } from "../lib/verified-calendars.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
@@ -270,6 +270,8 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
   const next = nearest(1);
   const previous = nearest(-1);
 
+  const checked = verifiedCalendar(countryCode, date.getUTCFullYear(), region)!;
+
   return {
     output: {
       date: dateKey,
@@ -280,6 +282,11 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
       next_business_day: next,
       previous_business_day: previous,
     },
-    provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, source: "strale-calendar+vacanza/holidays", fetched_at: new Date().toISOString() },
+    provenance: {
+      ...PUBLIC_HOLIDAYS_PROVENANCE,
+      source: "strale-calendar+vacanza/holidays",
+      source_note: `Calendar of ${place} for ${date.getUTCFullYear()} compared on ${VERIFIED_CALENDARS_AS_OF} with the official list: ${checked.source} (${checked.url}). A holiday declared after that date can be missing.`,
+      fetched_at: new Date().toISOString(),
+    },
   };
 });
