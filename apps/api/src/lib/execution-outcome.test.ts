@@ -17,8 +17,11 @@ import {
   outcomeFromError,
   outcomeFromGate,
   outcomeFromOutput,
+  SUMMARY_TOOLS,
   transactionStatusFor,
 } from "./execution-outcome.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
 import {
   BudgetExhaustedError,
   CapabilityInvocationRefusedError,
@@ -80,14 +83,15 @@ describe("a bundle is not charged for a domain lookup without an address alone (
     expect(mailOnly).toMatchObject({ success: true, billable: true });
   });
 
+  const others = "the domain has no A or AAAA address, and no other check returned a result";
   it.each([
-    ["every other step failed", [mailOnly, failStep, failStep, failStep]],
-    ["the others failed or were skipped", [skipped, failStep, mailOnly]],
-    ["there was no other step", [mailOnly]],
-  ])("when %s", (_label, steps) => {
+    ["every other step failed", [mailOnly, failStep, failStep, failStep], others],
+    ["the others failed or were skipped", [skipped, failStep, mailOnly], others],
+    ["there was no other step", [mailOnly], "the domain has no A or AAAA address"],
+  ])("when %s, and says only what is known", (_label, steps, message) => {
     const outcome = aggregateSolutionOutcome(steps);
     expect(outcome).toMatchObject({ success: false, billable: false, failure_class: "output_unusable", steps_succeeded: 1, counts_against_capability: false });
-    expect(outcome.error_message).toContain("no A or AAAA address");
+    expect(outcome.error_message).toBe(message);
   });
 
   it("is charged as before when another step answered", () => {
@@ -101,6 +105,49 @@ describe("a bundle is not charged for a domain lookup without an address alone (
 
   it("applies to dns-lookup only: empty lists from another tool keep their price", () => {
     expect(aggregateSolutionOutcome([outcomeFromOutput("x", records({})), failStep]).billable).toBe(true);
+  });
+});
+
+describe("a summary of the other steps never makes a bundle billable by itself", () => {
+  const summary = outcomeFromOutput("risk-narrative-generate", { risk_level: "high", summary: "All checks failed." });
+  const skipped = outcomeFromOutput("x", { skipped: true, reason: "no input" });
+  const mailOnly = outcomeFromOutput("dns-lookup", { a_records: [], aaaa_records: [], mx_records: [{ priority: 10, exchange: "mx.example.net" }] });
+
+  it("but it is billed as a single call", () => {
+    expect(summary).toMatchObject({ success: true, billable: true });
+  });
+
+  it.each([
+    ["every check failed", [failStep, failStep, summary]],
+    ["the checks failed or were skipped", [failStep, skipped, summary]],
+    ["there was no check at all", [summary]],
+  ])("when %s", (_label, steps) => {
+    expect(aggregateSolutionOutcome(steps)).toMatchObject({
+      success: false, billable: false, failure_class: "output_unusable", counts_against_capability: false,
+      error_message: "no check returned a result, so there was nothing to summarise",
+    });
+  });
+
+  it("advises a retry only when a check could answer the next time", () => {
+    expect(aggregateSolutionOutcome([failStep, summary]).retryable).toBe(failStep.retryable);
+    expect(failStep.retryable).toBe(true);
+    expect(aggregateSolutionOutcome([skipped, summary]).retryable).toBe(false);
+  });
+
+  it("nor together with a domain lookup without an address, and names that reason", () => {
+    const outcome = aggregateSolutionOutcome([mailOnly, failStep, summary]);
+    expect(outcome.billable).toBe(false);
+    expect(outcome.error_message).toContain("the domain has no A or AAAA address");
+  });
+
+  it("is charged as before when one check answered", () => {
+    expect(aggregateSolutionOutcome([okStep, failStep, summary])).toMatchObject({ billable: true, steps_succeeded: 2 });
+  });
+
+  it("covers every tool a bundle hands all results to, and nothing else", () => {
+    const products = [...SOLUTIONS, ...buildAllKybSolutions()];
+    const given = products.flatMap((p) => p.steps).filter((s) => Object.values(s.inputMap).includes("$all_results"));
+    expect([...new Set(given.map((s) => s.capabilitySlug))].sort()).toEqual([...SUMMARY_TOOLS].sort());
   });
 });
 

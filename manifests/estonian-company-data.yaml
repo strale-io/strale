@@ -2,10 +2,10 @@ slug: estonian-company-data
 name: "Estonian Company Data"
 description: "Look up an Estonian company in the e-Business Register by its 8-digit registry code or name. Returns company details and legal representatives."
 category: data-extraction
-# paid_prepaid, not free_unlimited: the name path runs a Claude Haiku extraction
-# (ANTHROPIC_API_KEY). Matches finnish-company-data. Scheduler
-# must not invoke this hourly — cert lint check-cost-class-coherence enforces.
-cost_class: paid_prepaid
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+cost_class: free_unlimited
 quota_window: none
 price_cents: 5
 is_free_tier: false
@@ -99,41 +99,58 @@ personal_data_categories:
 geography: eu
 test_fixtures:
   known_answer:
-    input:
-      registry_code: "17449106"
-    expected_fields:
-      - field: status
-        operator: not_null
-        reliability: guaranteed
-      - field: status
-        operator: type
-        reliability: guaranteed
-        value: string
-      - field: address
-        operator: not_null
-        reliability: guaranteed
-      - field: address
-        operator: type
-        reliability: guaranteed
-        value: string
-      - field: company_name
-        operator: not_null
-        reliability: guaranteed
-      - field: company_name
-        operator: type
-        reliability: guaranteed
-        value: string
-      - field: business_type
-        operator: not_null
-        reliability: guaranteed
-      - field: business_type
-        operator: type
-        reliability: guaranteed
-        value: string
-      - field: jurisdiction
-        operator: equals
-        reliability: guaranteed
-        value: EE
+    - input:
+        registry_code: "17449106"
+      expected_fields:
+        - field: status
+          operator: not_null
+          reliability: guaranteed
+        - field: status
+          operator: type
+          reliability: guaranteed
+          value: string
+        - field: address
+          operator: not_null
+          reliability: guaranteed
+        - field: address
+          operator: type
+          reliability: guaranteed
+          value: string
+        - field: company_name
+          operator: not_null
+          reliability: guaranteed
+        - field: company_name
+          operator: type
+          reliability: guaranteed
+          value: string
+        - field: business_type
+          operator: not_null
+          reliability: guaranteed
+        - field: business_type
+          operator: type
+          reliability: guaranteed
+          value: string
+        - field: jurisdiction
+          operator: equals
+          reliability: guaranteed
+          value: EE
+    # A company the register shows in liquidation, verified in
+    # lib/company-status/__fixtures__/dead-entities.json. The status may move on to
+    # bankruptcy or deletion; it must never read active.
+    - input:
+        registry_code: "16157985"
+      expected_fields:
+        - field: registry_code
+          operator: equals
+          reliability: guaranteed
+          value: "16157985"
+        - field: status
+          operator: in
+          reliability: guaranteed
+          values:
+            - in_liquidation
+            - in_bankruptcy
+            - deleted
   health_check_input:
     registry_code: "17449106"
 output_field_reliability:

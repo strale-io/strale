@@ -1,0 +1,1179 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9c86211fd737b6f064b2a173ef7243d9526b2c79"
+  },
+  "at": "2026-12-23T17:39:23.256Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lanes/tw126/nits-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 17,
+    "numPassedTestSuites": 17,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 92,
+    "numPassedTests": 92,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798047502987,
+    "success": true
+  },
+  "topic": "tests-reject-wrong-answers-review",
+  "raw": {
+    "numTotalTestSuites": 17,
+    "numPassedTestSuites": 17,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 92,
+    "numPassedTests": 92,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798047502987,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks raises a finding for three wrong answers in a row, and for nothing less",
+            "status": "passed",
+            "title": "raises a finding for three wrong answers in a row, and for nothing less",
+            "duration": 9033.551379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not count a run the test runner stored as an outage",
+            "status": "passed",
+            "title": "does not count a run the test runner stored as an outage",
+            "duration": 4191.375635999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks counts an answer whose value reads like an outage, although the runner stores it as one",
+            "status": "passed",
+            "title": "counts an answer whose value reads like an outage, although the runner stores it as one",
+            "duration": 4643.613953999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not count the Czech status while its second lookup is down, but does count it once that lookup answers",
+            "status": "passed",
+            "title": "does not count the Czech status while its second lookup is down, but does count it once that lookup answers",
+            "duration": 4728.349512000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not delist a tool, whether or not it earns, and marks the one that does",
+            "status": "passed",
+            "title": "does not delist a tool, whether or not it earns, and marks the one that does",
+            "duration": 3943.026073000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks repeats a lasting streak weekly, not daily",
+            "status": "passed",
+            "title": "repeats a lasting streak weekly, not daily",
+            "duration": 5175.859075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks caps new findings per run and leaves the rest for the next one",
+            "status": "passed",
+            "title": "caps new findings per run and leaves the rest for the next one",
+            "duration": 3737.9765190000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an outage in the middle neither extends nor ends a streak",
+            "status": "passed",
+            "title": "an outage in the middle neither extends nor ends a streak",
+            "duration": 5750.532964000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047504772,
+        "endTime": 1798047545977.533,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/known-answer-streak.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the SQL clamp itself"
+            ],
+            "fullName": "quality-floor evidence window — the SQL clamp itself clamps the 30d floor to since-last-enforce-promotion, never widening it",
+            "status": "passed",
+            "title": "clamps the 30d floor to since-last-enforce-promotion, never widening it",
+            "duration": 1.397874999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the SQL clamp itself"
+            ],
+            "fullName": "quality-floor evidence window — the SQL clamp itself only an ENFORCE-mode promotion can move the window — a dry-run promotion grants no grace period",
+            "status": "passed",
+            "title": "only an ENFORCE-mode promotion can move the window — a dry-run promotion grants no grace period",
+            "duration": 0.5283760000000939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the SQL clamp itself"
+            ],
+            "fullName": "quality-floor evidence window — the SQL clamp itself reads the promotion event per capability, and only 'promoted%' events",
+            "status": "passed",
+            "title": "reads the promotion event per capability, and only 'promoted%' events",
+            "duration": 0.20600100000001476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the bounce it must not reproduce"
+            ],
+            "fullName": "quality-floor evidence window — the bounce it must not reproduce WITHOUT the clamp (SQL returns pre- and post-promotion rows together) the tick re-quarantines — this is the bounce",
+            "status": "passed",
+            "title": "WITHOUT the clamp (SQL returns pre- and post-promotion rows together) the tick re-quarantines — this is the bounce",
+            "duration": 4.635736000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — the bounce it must not reproduce"
+            ],
+            "fullName": "quality-floor evidence window — the bounce it must not reproduce WITH the clamp (SQL returns only rows since the capability's own promotion) the tick has no verdict yet — the grace period",
+            "status": "passed",
+            "title": "WITH the clamp (SQL returns only rows since the capability's own promotion) the tick has no verdict yet — the grace period",
+            "duration": 0.627428000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quality-floor evidence window — genuine new failures still re-quarantine"
+            ],
+            "fullName": "quality-floor evidence window — genuine new failures still re-quarantine re-quarantines on ≥10 genuinely-failing NEW calls, evaluated purely on post-promotion evidence",
+            "status": "passed",
+            "title": "re-quarantines on ≥10 genuinely-failing NEW calls, evaluated purely on post-promotion evidence",
+            "duration": 0.34185899999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds stays quiet below the minimum transaction count, however few facts there are",
+            "status": "passed",
+            "title": "stays quiet below the minimum transaction count, however few facts there are",
+            "duration": 0.22150900000008278,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds fires when facts fall below half the billed calls",
+            "status": "passed",
+            "title": "fires when facts fall below half the billed calls",
+            "duration": 0.11320299999999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds stays quiet when facts merely trail billed calls a little",
+            "status": "passed",
+            "title": "stays quiet when facts merely trail billed calls a little",
+            "duration": 0.2860959999999295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds never fires when facts exceed billed calls, which is the normal bundle case",
+            "status": "passed",
+            "title": "never fires when facts exceed billed calls, which is the normal bundle case",
+            "duration": 0.1281300000000556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the volume cross-check thresholds"
+            ],
+            "fullName": "WP9 — the volume cross-check thresholds the shipped thresholds are the ones these cases describe",
+            "status": "passed",
+            "title": "the shipped thresholds are the ones these cases describe",
+            "duration": 0.18315700000005108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources asks whether the fact table exists before mentioning it in a query",
+            "status": "passed",
+            "title": "asks whether the fact table exists before mentioning it in a query",
+            "duration": 0.2640169999999671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources actually feeds both sources to the fold",
+            "status": "passed",
+            "title": "actually feeds both sources to the fold",
+            "duration": 0.07126700000003439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources keeps the two sources disjoint across the epoch",
+            "status": "passed",
+            "title": "keeps the two sources disjoint across the epoch",
+            "duration": 0.06957500000009986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources applies the promotion clamp to the fact source too",
+            "status": "passed",
+            "title": "applies the promotion clamp to the fact source too",
+            "duration": 0.60942399999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources selects the values the filters exist to deliver",
+            "status": "passed",
+            "title": "selects the values the filters exist to deliver",
+            "duration": 0.17951500000003762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources excludes harness and free-tier traffic from the fact source",
+            "status": "passed",
+            "title": "excludes harness and free-tier traffic from the fact source",
+            "duration": 0.09179199999994125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources keeps internal accounts out of the revenue figure",
+            "status": "passed",
+            "title": "keeps internal accounts out of the revenue figure",
+            "duration": 0.1586250000000291,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources cross-checks fact volume against billed volume, not only marker events",
+            "status": "passed",
+            "title": "cross-checks fact volume against billed volume, not only marker events",
+            "duration": 0.25868000000002667,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources puts the fact-source state on the heartbeat, where a zero-decision tick can be verified",
+            "status": "passed",
+            "title": "puts the fact-source state on the heartbeat, where a zero-decision tick can be verified",
+            "duration": 0.0975069999999505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources never drops the append-only trigger it just installed",
+            "status": "passed",
+            "title": "never drops the append-only trigger it just installed",
+            "duration": 0.20662800000002335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources the trigger refuses what it is installed to refuse",
+            "status": "passed",
+            "title": "the trigger refuses what it is installed to refuse",
+            "duration": 0.11613499999998567,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources refuses to treat an unprotected facts table as evidence",
+            "status": "passed",
+            "title": "refuses to treat an unprotected facts table as evidence",
+            "duration": 0.11385699999993903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources thresholds the volume cross-check in code, where a test can reach it",
+            "status": "passed",
+            "title": "thresholds the volume cross-check in code, where a test can reach it",
+            "duration": 0.23979099999996834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources bounds the cross-check to the decision window, not the whole fact table",
+            "status": "passed",
+            "title": "bounds the cross-check to the decision window, not the whole fact table",
+            "duration": 0.0666119999999637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP9 — the floor's fact/transaction sources"
+            ],
+            "fullName": "WP9 — the floor's fact/transaction sources does not pretend to set a lock timeout that cannot take effect",
+            "status": "passed",
+            "title": "does not pretend to set a lock timeout that cannot take effect",
+            "duration": 0.07272000000000389,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047550241,
+        "endTime": 1798047550253.2397,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/quality-floor.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning status keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "status keeps its expectation and raises one finding",
+            "duration": 10.52767700000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning registry_status.status keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "registry_status.status keeps its expectation and raises one finding",
+            "duration": 13.502523999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning state keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "state keeps its expectation and raises one finding",
+            "duration": 0.6770939999998973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk_score keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "risk_score keeps its expectation and raises one finding",
+            "duration": 0.5458659999999327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk.rating keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "risk.rating keeps its expectation and raises one finding",
+            "duration": 0.3939309999998386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning sanctions.match_count keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "sanctions.match_count keeps its expectation and raises one finding",
+            "duration": 0.3273110000000088,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning insolvency_count keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "insolvency_count keeps its expectation and raises one finding",
+            "duration": 0.39320900000006986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning companyStatus keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "companyStatus keeps its expectation and raises one finding",
+            "duration": 4.933817999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning is_active_rate_payer keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "is_active_rate_payer keeps its expectation and raises one finding",
+            "duration": 0.6677349999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning recommendation keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "recommendation keeps its expectation and raises one finding",
+            "duration": 0.39403700000002573,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning approval_recommendation keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "approval_recommendation keeps its expectation and raises one finding",
+            "duration": 0.3615530000001854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning found keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "found keeps its expectation and raises one finding",
+            "duration": 0.22059199999989687,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning exists keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "exists keeps its expectation and raises one finding",
+            "duration": 0.29441799999995055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning strength keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "strength keeps its expectation and raises one finding",
+            "duration": 0.2031970000000456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning registered_address keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "registered_address keeps its expectation and raises one finding",
+            "duration": 0.23120399999993424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning exchange keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "exchange keeps its expectation and raises one finding",
+            "duration": 0.3383289999999306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a finding for a list of allowed answers too",
+            "status": "passed",
+            "title": "raises a finding for a list of allowed answers too",
+            "duration": 0.25680999999985943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a second finding when the answer changes again",
+            "status": "passed",
+            "title": "raises a second finding when the answer changes again",
+            "duration": 3.4301470000000336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty status keeps its not-empty check",
+            "status": "passed",
+            "title": "status keeps its not-empty check",
+            "duration": 0.4635129999999208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty risk_level keeps its not-empty check",
+            "status": "passed",
+            "title": "risk_level keeps its not-empty check",
+            "duration": 1.08758499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty company_name keeps its not-empty check",
+            "status": "passed",
+            "title": "company_name keeps its not-empty check",
+            "duration": 0.29519200000004275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty is_active keeps its not-empty check",
+            "status": "passed",
+            "title": "is_active keeps its not-empty check",
+            "duration": 0.20944699999995464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty an optional field still loses its check",
+            "status": "passed",
+            "title": "an optional field still loses its check",
+            "duration": 0.35547299999984716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field employee_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "employee_count is still relearned, without a finding",
+            "duration": 0.4461860000001252,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field price is still relearned, without a finding",
+            "status": "passed",
+            "title": "price is still relearned, without a finding",
+            "duration": 11.098424999999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field result_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "result_count is still relearned, without a finding",
+            "duration": 0.238837999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field last_updated is still relearned, without a finding",
+            "status": "passed",
+            "title": "last_updated is still relearned, without a finding",
+            "duration": 0.14535800000021482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field sanctions.last_modified is still relearned, without a finding",
+            "status": "passed",
+            "title": "sanctions.last_modified is still relearned, without a finding",
+            "duration": 0.13586400000008325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field total_results_found is still relearned, without a finding",
+            "status": "passed",
+            "title": "total_results_found is still relearned, without a finding",
+            "duration": 0.11873399999990397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field found_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "found_count is still relearned, without a finding",
+            "duration": 3.5763580000000275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field exchange_rate is still relearned, without a finding",
+            "status": "passed",
+            "title": "exchange_rate is still relearned, without a finding",
+            "duration": 0.2419720000000325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field exchange_fee is still relearned, without a finding",
+            "status": "passed",
+            "title": "exchange_fee is still relearned, without a finding",
+            "duration": 0.13213000000018837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "articles_found raises no finding when it changes",
+            "status": "passed",
+            "title": "articles_found raises no finding when it changes",
+            "duration": 0.14763199999993049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "duplicates_found raises no finding when it changes",
+            "status": "passed",
+            "title": "duplicates_found raises no finding when it changes",
+            "duration": 0.07557300000007672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "max_depth_found raises no finding when it changes",
+            "status": "passed",
+            "title": "max_depth_found raises no finding when it changes",
+            "duration": 0.1441829999998845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keywords_found raises no finding when it changes",
+            "status": "passed",
+            "title": "keywords_found raises no finding when it changes",
+            "duration": 0.08000000000015461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strengths raises no finding when it changes",
+            "status": "passed",
+            "title": "strengths raises no finding when it changes",
+            "duration": 0.1254820000001473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "index_recommendations raises no finding when it changes",
+            "status": "passed",
+            "title": "index_recommendations raises no finding when it changes",
+            "duration": 0.07931299999995645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "language_code is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "language_code is not volatile because of letters inside another word",
+            "duration": 0.09588599999983671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address.country is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "address.country is not volatile because of letters inside another word",
+            "duration": 0.04618499999992309,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "statement is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "statement is not volatile because of letters inside another word",
+            "duration": 0.03799800000001596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "corporate_name is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "corporate_name is not volatile because of letters inside another word",
+            "duration": 0.033739999999852444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "message is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "message is not volatile because of letters inside another word",
+            "duration": 0.0350940000000719,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "account_type is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "account_type is not volatile because of letters inside another word",
+            "duration": 0.03575999999998203,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047547960,
+        "endTime": 1798047548018.1255,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "self-heal on stale-looking test data"
+            ],
+            "fullName": "self-heal on stale-looking test data escalates and never reports the failure as resolved",
+            "status": "passed",
+            "title": "escalates and never reports the failure as resolved",
+            "duration": 8.723123000000214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-heal on stale-looking test data"
+            ],
+            "fullName": "self-heal on stale-looking test data leaves the stored input alone and logs the proposal",
+            "status": "passed",
+            "title": "leaves the stored input alone and logs the proposal",
+            "duration": 0.7927139999999326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-heal on stale-looking test data"
+            ],
+            "fullName": "self-heal on stale-looking test data treats Execution error: The Gazette search returned HTTP 500 for 2018-01-01 as the upstream's failure, not stale data",
+            "status": "passed",
+            "title": "treats Execution error: The Gazette search returned HTTP 500 for 2018-01-01 as the upstream's failure, not stale data",
+            "duration": 9.151491999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-heal on stale-looking test data"
+            ],
+            "fullName": "self-heal on stale-looking test data treats Execution error: 500 Internal Server Error (2018) as the upstream's failure, not stale data",
+            "status": "passed",
+            "title": "treats Execution error: 500 Internal Server Error (2018) as the upstream's failure, not stale data",
+            "duration": 0.9291769999999815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-heal on stale-looking test data"
+            ],
+            "fullName": "self-heal on stale-looking test data does not blame the upstream for a wrong output that contains the words",
+            "status": "passed",
+            "title": "does not blame the upstream for a wrong output that contains the words",
+            "duration": 0.2810069999998177,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyRemediation on proposals"
+            ],
+            "fullName": "applyRemediation on proposals logs the same proposal once however often the suite fails",
+            "status": "passed",
+            "title": "logs the same proposal once however often the suite fails",
+            "duration": 0.5082120000001851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyRemediation on proposals"
+            ],
+            "fullName": "applyRemediation on proposals still logs a different proposal",
+            "status": "passed",
+            "title": "still logs a different proposal",
+            "duration": 0.3653239999998732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyRemediation on proposals"
+            ],
+            "fullName": "applyRemediation on proposals does not mark the test as edited, so its baseline stays valid",
+            "status": "passed",
+            "title": "does not mark the test as edited, so its baseline stays valid",
+            "duration": 0.2159950000000208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "applyRemediation on proposals"
+            ],
+            "fullName": "applyRemediation on proposals still records and applies a real change beside a repeated proposal",
+            "status": "passed",
+            "title": "still records and applies a real change beside a repeated proposal",
+            "duration": 12.95976399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047549265,
+        "endTime": 1798047549299.9597,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/propose-only-remediation.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the stale_date rule never rewrites a test input"
+            ],
+            "fullName": "the stale_date rule never rewrites a test input only proposes for a historical search window",
+            "status": "passed",
+            "title": "only proposes for a historical search window",
+            "duration": 6.973191999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the stale_date rule never rewrites a test input"
+            ],
+            "fullName": "the stale_date rule never rewrites a test input only proposes for a date of birth",
+            "status": "passed",
+            "title": "only proposes for a date of birth",
+            "duration": 0.33109799999999723,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the stale_date rule never rewrites a test input"
+            ],
+            "fullName": "the stale_date rule never rewrites a test input only proposes for a date to be parsed",
+            "status": "passed",
+            "title": "only proposes for a date to be parsed",
+            "duration": 0.20571800000004714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the stale_date rule never rewrites a test input"
+            ],
+            "fullName": "the stale_date rule never rewrites a test input only proposes for a past data year",
+            "status": "passed",
+            "title": "only proposes for a past data year",
+            "duration": 0.15030000000001564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the stale_date rule never rewrites a test input"
+            ],
+            "fullName": "the stale_date rule never rewrites a test input says nothing about an input with no past date",
+            "status": "passed",
+            "title": "says nothing about an input with no past date",
+            "duration": 0.20202000000006137,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047551097,
+        "endTime": 1798047551105.202,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/stale-date-fixture-rewrite.test.ts"
+      }
+    ]
+  }
+}

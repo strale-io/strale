@@ -3,15 +3,21 @@
 
 slug: weather-lookup
 name: "Weather Lookup"
-description: "Get the current weather and a 7-day forecast for a place or coordinates, from Open-Meteo."
+description: "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
-quota_cap: 10000
+# Our own daily budget for tests, well under Geoapify's allowance, which
+# address-geocode and address-validate share.
+quota_cap: 240
 known_rate_limit:
-  value: 10000
-  unit: per_day
-  source_url: https://open-meteo.com/en/pricing
+  # Place names only; coordinates make no Geoapify call.
+  - value: 3000
+    unit: per_day
+    source_url: https://www.geoapify.com/pricing/
+  - value: 20
+    unit: per_second
+    source_url: https://docs.api.met.no/doc/TermsOfService
 price_cents: 5
 is_free_tier: false
 input_schema:
@@ -19,16 +25,20 @@ input_schema:
   properties:
     city:
       type: string
+      description: Town, city, region or postcode, optionally with a region or country ("Portland, Oregon"). Not looked up when coordinates are given; it is then only echoed as the location.
     latitude:
       type: number
+      description: Decimal degrees, -90 to 90. Give together with longitude.
     longitude:
       type: number
+      description: Decimal degrees, -180 to 180. Give together with latitude.
 output_schema:
   type: object
+  # Illustrates the shape; not a recorded answer. The first day is partial.
   example:
     current:
-      condition: Overcast
-      feels_like_c: -2.6
+      condition: Cloudy
+      feels_like_c: 0.2
       temperature_c: 0.2
       wind_speed_kmh: 4.7
       humidity_percent: 97
@@ -36,53 +46,103 @@ output_schema:
       wind_direction_deg: 179
     location: Stockholm
     timezone: Europe/Stockholm
+    matched_place:
+      name: Stockholm
+      region: Stockholm County
+      country: Sweden
+      place_type: city
     coordinates:
       latitude: 59.3293
       longitude: 18.0686
     forecast_7day:
       - date: "2026-03-08"
         low_c: 0.2
-        high_c: 8.3
-        condition: Overcast
+        high_c: 5.1
+        condition: Cloudy
         precipitation_mm: 0
+        complete_day: false
+        covers_from: "2026-03-08T11:00:00.000Z"
+        covers_to: "2026-03-08T23:00:00.000Z"
       - date: "2026-03-09"
         low_c: 2.5
         high_c: 8.8
-        condition: Overcast
+        condition: Partly cloudy
         precipitation_mm: 0
+        complete_day: true
+        covers_from: "2026-03-08T23:00:00.000Z"
+        covers_to: "2026-03-09T23:00:00.000Z"
       - date: "2026-03-10"
         low_c: 1.8
         high_c: 10.3
-        condition: Overcast
+        condition: Fair
         precipitation_mm: 0
+        complete_day: true
+        covers_from: "2026-03-09T23:00:00.000Z"
+        covers_to: "2026-03-10T23:00:00.000Z"
       - date: "2026-03-11"
         low_c: 2
         high_c: 7.8
-        condition: Overcast
+        condition: Cloudy
         precipitation_mm: 0
+        complete_day: true
+        covers_from: "2026-03-10T23:00:00.000Z"
+        covers_to: "2026-03-11T23:00:00.000Z"
       - date: "2026-03-12"
         low_c: 4.2
         high_c: 6.8
-        condition: Moderate drizzle
+        condition: Rain
         precipitation_mm: 2.7
+        complete_day: true
+        covers_from: "2026-03-11T23:00:00.000Z"
+        covers_to: "2026-03-12T23:00:00.000Z"
       - date: "2026-03-13"
         low_c: 4
         high_c: 6.3
-        condition: Light drizzle
+        condition: Light rain
         precipitation_mm: 1.9
+        complete_day: true
+        covers_from: "2026-03-12T23:00:00.000Z"
+        covers_to: "2026-03-13T23:00:00.000Z"
       - date: "2026-03-14"
         low_c: 2.3
         high_c: 8.9
-        condition: Light drizzle
+        condition: Light rain showers
         precipitation_mm: 0.2
+        complete_day: true
+        covers_from: "2026-03-13T23:00:00.000Z"
+        covers_to: "2026-03-14T23:00:00.000Z"
+    attribution: "Based on data from MET Norway (The Norwegian Meteorological Institute, https://api.met.no/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Daily values, feels-like temperature, wind in km/h and condition texts are derived by Strale and are not the responsibility of MET Norway. Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)"
   properties:
     current:
       type: object
+      description: Forecast values for the current hour. precipitation_mm is the amount expected in the coming hour. feels_like_c is computed by Strale from temperature, humidity and wind. A value the source left out is null.
     location:
       type: string
+    matched_place:
+      type: [object, "null"]
+      description: The place the name was matched to, with its region and country (null when there is none, as for a country) and what kind of place it is. For a state or country the coordinates are its middle. Check it when a name is common. Null when coordinates are given.
+      properties:
+        name:
+          type: string
+        region:
+          type: [string, "null"]
+        country:
+          type: [string, "null"]
+        place_type:
+          type: [string, "null"]
+          description: Such as city, suburb, postcode, county, state or country.
+    timezone:
+      type: string
+      description: IANA time zone the forecast days follow.
+    coordinates:
+      type: object
     forecast_7day:
       type: array
-data_source: Open-Meteo API (open-source weather forecast data)
+      description: Local days, starting today. complete_day is false when the values cover only part of the day, as they do for today, whose hours already passed are not included; covers_from and covers_to give the part covered, in UTC.
+    attribution:
+      type: string
+      description: Credit required by the data licences. Keep it with the data when you show or pass it on.
+data_source: "MET Norway Locationforecast 2.0 (forecast); Geoapify (place names)"
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -136,16 +196,47 @@ output_field_reliability:
   current: guaranteed
   location: guaranteed
   forecast_7day: guaranteed
+  timezone: guaranteed
+  coordinates: guaranteed
+  matched_place: common
+  attribution: guaranteed
 limitations:
   - title: Forecast accuracy decreases beyond three days
-    text: Current weather from Open-Meteo — forecast accuracy decreases beyond 3 days and varies by geographic region
+    text: Forecast accuracy decreases beyond 3 days and varies by geographic region.
     category: accuracy
     severity: info
     workaround: For critical operations, cross-reference with national meteorological services for severe weather warnings
+  - title: Today's high and low cover only the hours that remain
+    text: The forecast starts at the current hour, so today's high, low and precipitation leave out the hours already passed. That day has complete_day false, and covers_from and covers_to say which part it describes.
+    category: coverage
+    severity: info
+  - title: Coarser values after about two and a half days
+    text: The source gives hourly values for about 2.5 days and 6-hour values after that. Precipitation in a 6-hour period that crosses local midnight is divided between the two days by hours, and its highest and lowest temperature are left out of both.
+    category: accuracy
+    severity: info
+  - title: Daily values, feels-like temperature and condition texts are derived
+    text: The source publishes hourly and 6-hourly values and symbol codes. Strale computes the daily figures, the feels-like temperature and the condition texts from them. A day's condition is its most severe one.
+    category: accuracy
+    severity: info
+  - title: Place names cover towns, regions and postcodes
+    text: Landmarks, airports, parks and street addresses are not looked up by name. Name lookups share a daily and per-second allowance with the address tools; past it the call fails and is not charged.
+    category: coverage
+    severity: info
+    workaround: Pass latitude and longitude
+  - title: A name shared by several places gives the best match
+    text: A name on its own ("Springfield") gives the geocoder's best match, not a refusal; matched_place says which place that is. "New York" and "Washington" give the city, not the state; "Norway" and "California" stay the country and the state. The call is refused, uncharged, when the geocoder's confidence in the match is below 0.5 and no region was named, when no place of that name is found in the region or country given, or when a two-letter code fits both a US state and a country. A postcode written after a name without a comma is ignored.
+    category: accuracy
+    severity: warning
+    workaround: Add the region or country, or pass latitude and longitude
+  - title: Time zone in disputed or overlapping areas
+    text: For coordinates in an area that more than one time zone claims, the days follow the first zone the boundary data lists.
+    category: coverage
+    severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
   lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: open-meteo
-  checks: pending
+  acquisition_method: direct_api
+  upstream_vendor: met-norway
+  checks: recorded
+  checks_note: "One forecast per call from MET Norway's own API (api.met.no), under NLOD 2.0 and CC BY 4.0, which permit commercial use with the attribution every answer carries; terms read 2026-12-23. Place names, when no coordinates are given, are resolved by Geoapify under its written per-call permission of 2026-12-22. Both are recorded in apps/api/src/lib/vendor-terms.data.json. A refusal by either ends the call, unbilled."

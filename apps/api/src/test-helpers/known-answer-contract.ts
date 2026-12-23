@@ -23,8 +23,17 @@ export interface ContractManifest {
   test_fixtures?: { known_answer?: { input?: Record<string, unknown>; expected_fields?: ManifestExpectedField[] } };
 }
 
+/**
+ * A manifest may hold one known_answer or a list of them. The offline tests
+ * judge one per tool, so a list is read as its first entry. Without this a tool
+ * that gains a second fixture has no `.input` here and drops out of the tests
+ * that select on it.
+ */
 export function loadManifest(slug: string): ContractManifest {
-  return yaml.load(readFileSync(resolve(MANIFESTS_DIR, `${slug}.yaml`), "utf8")) as ContractManifest;
+  const manifest = yaml.load(readFileSync(resolve(MANIFESTS_DIR, `${slug}.yaml`), "utf8")) as ContractManifest;
+  const fixtures = manifest.test_fixtures;
+  if (fixtures && Array.isArray(fixtures.known_answer)) fixtures.known_answer = fixtures.known_answer[0];
+  return manifest;
 }
 
 function reliabilityOf(manifest: ContractManifest): Record<string, string> | undefined {

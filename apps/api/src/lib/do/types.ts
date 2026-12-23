@@ -17,6 +17,8 @@ export type CapabilityInfo = {
   // derivation was replaced by computeServedFree(). The field was already
   // selected before WP9 and is used to choose an execution path.
   isFreeTier: boolean;
+  /** The input fields the tool declares: a failure message may only name a host from those. */
+  inputSchema: unknown;
   dataUpdateCycleDays: number | null;
   datasetLastUpdated: Date | null;
   // SA.2b (F-A-003, F-A-009): manifest-declared PII classification.

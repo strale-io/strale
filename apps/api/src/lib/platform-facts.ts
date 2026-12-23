@@ -71,6 +71,10 @@ export const STATIC_FACTS = {
     us_ein: "Liberty Data",
     ubo_supplement_global: "GLEIF L2",
     fr_litigation: "BODACC",
+    // weather-lookup, since 2026-12-23. place_lookup also covers address-geocode
+    // and address-validate.
+    weather_forecast: "MET Norway",
+    place_lookup: "Geoapify",
   } as const,
 
   /**

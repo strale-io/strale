@@ -11,6 +11,12 @@ export default defineConfig({
   trailingSlash: "never",
   build: { format: "file" },
   devToolbar: { enabled: false },
+  integrations: [
+    {
+      name: "strale-redirects",
+      hooks: { "astro:config:setup": ({ injectRoute }) => injectRoute({ pattern: "/_redirects", entrypoint: fileURLToPath(new URL("./src/endpoints/redirects.ts", import.meta.url)), prerender: true }) },
+    },
+  ],
   vite: {
     resolve: { alias: { "@design": fileURLToPath(new URL("../../design", import.meta.url)) } },
     server: { fs: { allow: [repoRoot] } },
