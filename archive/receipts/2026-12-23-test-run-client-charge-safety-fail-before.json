@@ -1,0 +1,186 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "80b5f62ed3ac49a85b40191ce70cf029f3d8dfeb"
+  },
+  "at": "2026-12-23T17:07:39.427Z",
+  "inputs": {
+    "source": "charge-safety tests of mcp-server, sdk-typescript and sdk-python against older code"
+  },
+  "summary": {
+    "tests": "the charge-safety tests of each package"
+  },
+  "topic": "client-charge-safety-fail-before",
+  "raw": {
+    "tests": "the charge-safety tests of each package",
+    "against_main": {
+      "numTotalTests": 102,
+      "numPassedTests": 4,
+      "numFailedTests": 98,
+      "code": "packages as on main, without this change",
+      "packages": {
+        "packages/mcp-server": {
+          "numTotalTests": 35,
+          "numPassedTests": 2,
+          "numFailedTests": 33,
+          "failed": [
+            "strale_execute: after a 200 cut off inside its JSON, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a 200 cut off inside its JSON, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a 200 whose connection drops, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a 200 whose connection drops, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a 200 with an empty object, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a 200 with an empty object, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a 200 that is a web page, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a 200 that is a web page, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a gateway 502 in JSON, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a gateway 502 in JSON, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a gateway 502 with a numeric error_code, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a gateway 502 with a numeric error_code, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a gateway 504 page, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a gateway 504 page, the caller gets the key and is told of a possible charge",
+            "strale_execute: after an internal_error, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after an internal_error, the caller gets the key and is told of a possible charge",
+            "strale_execute: after a connection that drops before the answer, the caller gets the key and is told of a possible charge",
+            "strale_execute_batch: after a connection that drops before the answer, the caller gets the key and is told of a possible charge",
+            "the returned key collects the result, on the tool, the bundle, the batch and a narrow entry point",
+            "a slow tool is paid for once and its result collected with the returned key",
+            "a retry that meets another error keeps the key",
+            "a key sent with other inputs asks for the original ones, not for a new key",
+            "two new calls never share a key",
+            "a call that never left says nothing was charged",
+            "a call that cannot cost anything never warns of a charge",
+            "the recorded answer of a failed call is an error, not a result",
+            "a blank or damaged idempotency_key is refused before anything is sent",
+            "an API key with a trailing line break is trimmed on every tool",
+            "an API key that cannot be sent is refused without being quoted",
+            "an error page that repeats the request headers is quoted without the key",
+            "strale_web3_assurance reports a cut-off answer as an error",
+            "only tools that can charge take an idempotency_key, and it never reaches the inputs",
+            "every package keeps the same charge-safety file"
+          ]
+        },
+        "packages/sdk-typescript": {
+          "numTotalTests": 30,
+          "numPassedTests": 1,
+          "numFailedTests": 29,
+          "failed": [
+            "do: after a 200 cut off inside its JSON, the error carries the key and warns of a charge",
+            "doBatch: after a 200 cut off inside its JSON, the error carries the key and warns of a charge",
+            "do: after a 200 with an empty object, the error carries the key and warns of a charge",
+            "doBatch: after a 200 with an empty object, the error carries the key and warns of a charge",
+            "do: after a gateway 502 in JSON, the error carries the key and warns of a charge",
+            "doBatch: after a gateway 502 in JSON, the error carries the key and warns of a charge",
+            "do: after a gateway 502 with a numeric error_code, the error carries the key and warns of a charge",
+            "doBatch: after a gateway 502 with a numeric error_code, the error carries the key and warns of a charge",
+            "do: after a gateway 504 page, the error carries the key and warns of a charge",
+            "doBatch: after a gateway 504 page, the error carries the key and warns of a charge",
+            "do: after an internal_error, the error carries the key and warns of a charge",
+            "doBatch: after an internal_error, the error carries the key and warns of a charge",
+            "do: after a dropped connection, the error carries the key and warns of a charge",
+            "doBatch: after a dropped connection, the error carries the key and warns of a charge",
+            "a timeout carries the key, before the answer and in the middle of it",
+            "the returned key collects the result",
+            "each new call has its own key, and a key from the caller is sent as it is",
+            "a key is made without a global crypto object too (Node 18)",
+            "a call that never left says nothing was charged",
+            "a dry run never warns of a charge",
+            "the recorded answer of a failed call is thrown, not returned",
+            "a blank or damaged idempotency_key is refused before anything is sent",
+            "an accepted call whose look-up fails still gives the key and the transaction",
+            "a retry that meets another error keeps the key",
+            "a retry while the call runs, or with other inputs, points back to the same key",
+            "inputs that JSON cannot carry are refused before anything is sent",
+            "an API key with a trailing line break is trimmed",
+            "an API key that cannot be sent is refused without being quoted",
+            "an error page that repeats the request headers is quoted without the key"
+          ]
+        },
+        "packages/sdk-python": {
+          "numTotalTests": 37,
+          "numPassedTests": 1,
+          "numFailedTests": 36,
+          "failed": [
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a 200 cut off inside its JSON]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a 200 whose connection drops]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a 200 with an empty object]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a gateway 502 in JSON]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a gateway 502 with a numeric error_code]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a gateway 504 page]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[an internal_error]",
+            "test_an_unclear_answer_gives_the_key_and_warns_of_a_charge[a dropped connection]",
+            "test_a_timeout_carries_the_key",
+            "test_the_returned_key_collects_the_result",
+            "test_each_new_call_has_its_own_key_and_the_callers_key_is_sent_as_it_is",
+            "test_a_call_that_never_left_says_nothing_was_charged",
+            "test_a_dry_run_never_warns_of_a_charge",
+            "test_the_recorded_answer_of_a_failed_call_is_raised",
+            "test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent[]",
+            "test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent[  ]",
+            "test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent[a\\nb]",
+            "test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent[k-1\\n]",
+            "test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent[k\\u20131]",
+            "test_an_accepted_call_whose_lookup_fails_still_gives_the_key[answer0]",
+            "test_an_accepted_call_whose_lookup_fails_still_gives_the_key[answer1]",
+            "test_a_retry_that_meets_another_error_keeps_the_key",
+            "test_a_retry_that_conflicts_points_back_to_the_same_key[request_in_progress-The earlier call is still running. Call again]",
+            "test_a_retry_that_conflicts_points_back_to_the_same_key[idempotency_key_reused-Call again with the original inputs and this idempotency_key]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[nan]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[surrogate]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[set]",
+            "test_json_nested_too_deep_to_read_gives_the_key",
+            "test_a_result_with_a_short_provenance_is_returned",
+            "test_an_api_key_with_a_trailing_line_break_is_trimmed",
+            "test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted[sk_live_first\\nsk_live_second-Strale]",
+            "test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted[sk_live_first\\nsk_live_second-Web3AssuranceClient]",
+            "test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted[sk_live_\\u2013fixture-Strale]",
+            "test_an_api_key_that_cannot_be_sent_is_refused_without_being_quoted[sk_live_\\u2013fixture-Web3AssuranceClient]",
+            "test_a_blank_api_key_is_required",
+            "test_an_error_page_that_repeats_the_headers_is_quoted_without_the_key"
+          ]
+        }
+      }
+    },
+    "against_the_first_round": {
+      "numTotalTests": 102,
+      "numPassedTests": 90,
+      "numFailedTests": 12,
+      "code": "commit 175d174c, before slow calls and retry errors kept the key",
+      "packages": {
+        "packages/mcp-server": {
+          "numTotalTests": 35,
+          "numPassedTests": 32,
+          "numFailedTests": 3,
+          "failed": [
+            "a slow tool is paid for once and its result collected with the returned key",
+            "a retry that meets another error keeps the key",
+            "a key sent with other inputs asks for the original ones, not for a new key"
+          ]
+        },
+        "packages/sdk-typescript": {
+          "numTotalTests": 30,
+          "numPassedTests": 27,
+          "numFailedTests": 3,
+          "failed": [
+            "a retry that meets another error keeps the key",
+            "a retry while the call runs, or with other inputs, points back to the same key",
+            "inputs that JSON cannot carry are refused before anything is sent"
+          ]
+        },
+        "packages/sdk-python": {
+          "numTotalTests": 37,
+          "numPassedTests": 31,
+          "numFailedTests": 6,
+          "failed": [
+            "test_a_retry_that_meets_another_error_keeps_the_key",
+            "test_a_retry_that_conflicts_points_back_to_the_same_key[request_in_progress-The earlier call is still running. Call again]",
+            "test_a_retry_that_conflicts_points_back_to_the_same_key[idempotency_key_reused-Call again with the original inputs and this idempotency_key]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[nan]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[surrogate]",
+            "test_inputs_that_cannot_be_sent_are_named_as_the_problem[set]"
+          ]
+        }
+      }
+    }
+  }
+}
