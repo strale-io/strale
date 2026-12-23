@@ -82,7 +82,7 @@ it("requireHost returns the host, or refuses naming the field and what to send",
   expect(requireHost("example.com")).toBe("example.com");
   expect(() => requireHost("", "url")).toThrow(expect.objectContaining({
     isCapabilityRefusal: true,
-    message: "'url' must be one domain name or URL.",
+    message: "'url' must be one domain name or URL: a host is required.",
     details: expect.objectContaining({ field: "url", fix: "Send 'url' as a DNS hostname such as example.com." }),
   }));
 });

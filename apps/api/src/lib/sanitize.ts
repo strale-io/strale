@@ -128,6 +128,13 @@ const HOST_FIELD = /(?:^|_)(?:domain|host|hostname|url|uri|website|site|email)\d
 /** More host fields than any tool declares (nine fields in all is the most today). */
 const MAX_HOST_FIELDS = 16;
 
+/**
+ * The names reserved for documentation (RFC 2606). Nobody's service runs on
+ * one, and our own refusals use them as the example of what to send:
+ * `'domain' must be a hostname such as example.com.`
+ */
+const DOCUMENTATION_HOST = /(?:^|\.)example\.(?:com|org|net)$/;
+
 /** A call as the caller sent it, with the input schema of the tool they called. */
 export interface CallerCall {
   input: unknown;
@@ -144,15 +151,24 @@ function plainHost(text: string): string {
 /**
  * Every whole host name in a text, with its position. `db.example.com`,
  * `example.com.internal` and `user@example.com` are each one run, so none of
- * them yields `example.com`.
+ * them yields `example.com` as a host standing alone. The domain of an email
+ * address comes with `inAddress` set.
  */
-function* hostsIn(text: string): Generator<{ host: string; start: number; end: number }> {
+function* hostsIn(text: string): Generator<{ host: string; start: number; end: number; inAddress: boolean }> {
   for (const run of text.matchAll(HOST_RUN)) {
-    const host = plainHost(run[0]);
+    const at = run[0].lastIndexOf("@") + 1;
+    const host = plainHost(run[0].slice(at));
     if (host.length > 253 || !WHOLE_HOST.test(host) || NOT_A_PUBLIC_HOST.test(host)) continue;
     let end = run.index + run[0].length;
     while (text[end - 1] === ".") end--;
-    yield { host, start: run.index, end };
+    yield { host, start: run.index + at, end, inAddress: at > 0 };
+  }
+}
+
+/** The hosts in a text that stay readable: the caller's own, and the documentation names. */
+function* readableHosts(text: string, callerHosts: ReadonlySet<string>) {
+  for (const found of hostsIn(text)) {
+    if (DOCUMENTATION_HOST.test(found.host) || (!found.inAddress && callerHosts.has(found.host))) yield found;
   }
 }
 
@@ -176,7 +192,7 @@ function callerHostsIn(message: string, call: CallerCall | undefined): ReadonlyS
   const declared = (call?.inputSchema as { properties?: unknown } | null | undefined)?.properties;
   if (!input || typeof input !== "object" || !declared || typeof declared !== "object") return own;
   const candidates = new Set<string>();
-  for (const { host } of hostsIn(message)) candidates.add(host);
+  for (const { host, inAddress } of hostsIn(message)) if (!inAddress) candidates.add(host);
   if (candidates.size === 0) return own;
 
   for (const field of Object.keys(declared).filter((name) => HOST_FIELD.test(name)).slice(0, MAX_HOST_FIELDS)) {
@@ -303,12 +319,10 @@ function redact(input: string, callerHosts: ReadonlySet<string>): string {
     if (HOSTNAME_ALLOWLIST.some((p) => token === p || token.endsWith(`.${p}`))) return match;
     return "[service]";
   });
-  if (callerHosts.size === 0) return maskHostnames(msg);
 
-  // Mask the text between the caller's own hosts, and leave those as they are.
+  // Mask the text between the readable hosts, and leave those as they are.
   let out = "", from = 0;
-  for (const { host, start, end } of hostsIn(msg)) {
-    if (!callerHosts.has(host)) continue;
+  for (const { start, end } of readableHosts(msg, callerHosts)) {
     out += maskHostnames(msg.slice(from, start)) + msg.slice(start, end);
     from = end;
   }
@@ -413,9 +427,9 @@ export function sanitizeFailureReason(raw: string | null, call?: CallerCall): st
     const hardCut = 497;
     const lastSpace = msg.lastIndexOf(" ", hardCut);
     let cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
-    // A caller's own host can be longer than that window: drop it whole.
-    for (const { host, start, end } of callerHosts.size > 0 ? hostsIn(msg) : []) {
-      if (start < cut && cut < end && callerHosts.has(host)) cut = start;
+    // A readable host can be longer than that window: drop it whole.
+    for (const { start, end } of readableHosts(msg, callerHosts)) {
+      if (start < cut && cut < end) cut = start;
     }
     msg = sliceStorable(msg, cut).trimEnd() + "...";
   }

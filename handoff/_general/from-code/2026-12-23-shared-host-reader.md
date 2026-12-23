@@ -5,9 +5,11 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 - `backlink-check`, `domain-reputation`, `email-deliverability-check`, `mx-lookup`, `trustpilot-score`, `website-to-company`, `whois-lookup` read the host with `toBareHost`. Ordinary values give the same host as before.
 - `ssl-check`, `ssl-certificate-chain`, `company-tech-stack` read it with a new sibling, `toTypedHost` (`apps/api/src/lib/target-input.ts`), because the port, `www.` or the letter case matters there: `www.example.com` can have a certificate of its own, and the certificate on port 443 is no answer for `example.com:8443`.
 - A value that holds no host (over-long, on several lines, a scheme alone) is refused before any lookup, unbilled, as the caller's to change (`requireHost`).
-- A query, a fragment, a sign-in or, in the tools that use `toBareHost`, a port is no longer taken for part of the host. Some of these calls were billed for a name that cannot exist.
+- A query, a fragment, a sign-in or, in the tools that use `toBareHost`, a port is no longer taken for part of the host.
 - `toBareHost` keeps a bare IPv6 address whole. It used to take the last group for a port.
-- `apps/api/src/lib/sanitize.ts`: stack frames are removed from an error text in one pass. The result is the same (a million generated texts compared, no difference).
+- `apps/api/src/lib/sanitize.ts`: stack frames are removed from an error text in one pass. The result is meant to be the same; `sanitize.test.ts` holds the cases.
+- `sanitize.ts` leaves `example.com`, `example.org`, `example.net` and their subdomains readable. Our own refusals name them as the thing to send, and the caller read "'domain' must be a hostname such as [service]." A name that only contains one, and every other host, is masked as before.
+- Three test files used subdomains of those names as stand-ins for a vendor host that must stay hidden. They now use reserved `.test` names; what they expect is unchanged.
 
 ## Evidence
 

@@ -133,7 +133,7 @@ describe.each(SLUGS)("%s and a value that holds no host", (slug) => {
   ])("refuses %s, unbilled and as the caller's to change, before any lookup", async (_label, value) => {
     const refusal = await call(slug, value);
     expect(asked).toEqual([]);
-    expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' must be one domain name or URL.`);
+    expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' must be one domain name or URL: a host is required.`);
     expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
   });
 });

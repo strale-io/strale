@@ -86,5 +86,5 @@ export function toTypedHost(raw: string): string {
 /** The host one of the two readers returned; a refusal, unbilled, when the value held none. */
 export function requireHost(host: string, field = "domain"): string {
   if (host) return host;
-  throw inputRefusal(`'${field}' must be one domain name or URL.`, field, `Send '${field}' as a DNS hostname such as example.com.`);
+  throw inputRefusal(`'${field}' must be one domain name or URL: a host is required.`, field, `Send '${field}' as a DNS hostname such as example.com.`);
 }
