@@ -20,6 +20,8 @@ h1, h2, h3, h4, p, figure, ul, ol, dl, dd { margin: 0; }
 ul[role="list"], .plain-list { list-style: none; padding: 0; }
 [data-theme] { background: var(--canvas); color: var(--text); }
 :focus-visible { outline: var(--focus-width) solid var(--focus); outline-offset: var(--focus-offset); }
+/* Deep-violet sections, in both themes: the ring takes the inverse colour. */
+.stage, .cta, .cta-band { --focus: var(--focus-inverse); }
 .visually-hidden { position: absolute; width: var(--border-width); height: var(--border-width); padding: 0; margin: calc(-1 * var(--border-width)); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link { position: absolute; left: var(--space-16); top: calc(-1 * var(--space-64)); z-index: var(--z-toast); background: var(--action); color: var(--text-on-action); padding: var(--space-8) var(--space-16); border-radius: var(--radius-control); }
 .skip-link:focus { top: var(--space-8); }
@@ -312,7 +314,8 @@ main :where(.stack, .stack-tight, .stack-loose) > h2 + * { margin-top: var(--sta
 .loading-line { display: flex; align-items: center; gap: var(--space-8); color: var(--text-muted); font-size: var(--type-small-size); }
 
 /* ---------- tables and pricing ---------- */
-.table-wrap { overflow-x: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
+/* Positioned, so a visually-hidden header inside scrolls with the table instead of widening the page. */
+.table-wrap { position: relative; overflow-x: auto; border: var(--border-width) solid var(--border); border-radius: var(--radius-card); background: var(--surface); }
 .table { width: 100%; border-collapse: collapse; font-size: var(--type-compact-size); line-height: var(--type-compact-line); }
 .table caption { text-align: left; padding: var(--space-12) var(--space-16); font-family: var(--type-detail-family); font-weight: var(--type-detail-weight); border-bottom: var(--border-width) solid var(--border); }
 .table th, .table td { padding: var(--space-12) var(--space-16); text-align: left; border-bottom: var(--border-width) solid var(--border); vertical-align: top; }

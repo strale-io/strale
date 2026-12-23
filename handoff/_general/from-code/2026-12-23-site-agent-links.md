@@ -1,0 +1,7 @@
+Intent: make the narrow MCP servers, SKILL.md and llms-full.txt findable from strale.io, and fix the clear-cut site-quality items still open from the 2026-12-21 audit (PR 1200).
+
+Done: a "Narrow servers" section on /docs/mcp, "Files for agents" on /docs, an "Agent skill" footer link, and both sets in /llms.txt. Each server's tools are read from packages/mcp-server/src/entry-points.ts at build time; a test fails when the site's list or use-when lines differ from the API's, so retiring a server (distribution T8, D7) forces it off the site too. The focus ring is white on the deep-violet sections (it was 2.18:1), and .table-wrap is positioned, which ends the sideways scroll on /pricing at 320 and 375px. On /docs/mcp, every section after the first had fallen out of the docs layout (the Astro compiler leaked a <code> out of a table cell); fixed with set:text. New browser test for all three: apps/web/test-browser/reflow-and-focus.browser.test.mjs.
+
+Not done: the audit reported missing JSON-LD, not invalid JSON-LD; every block the site emits parses. Adding more structured data is new work.
+
+next_action: after merge, check https://strale.io/docs/mcp#narrow, https://strale.io/llms.txt and https://strale.io/solutions/website-launch-check answer 200. The bundle page appears with any site rebuild. Website-attributed calls to the narrow servers will add to the D7 comparison from the merge date.
