@@ -30,6 +30,16 @@ result = agent.invoke({"messages": [{"role": "user", "content": "Is SE5567037485
 
 `strale_execute` returns JSON with `ok`, `output`, `price_cents`, `provenance` and `transaction_id`. With an API key, each call is charged to your wallet and capped by `max_price_cents` (default 200, i.e. €2.00; set it on the toolkit, from 1 to 2000).
 
+## When a call ends without a result
+
+After a timeout, a lost connection or an answer that does not come from Strale,
+such as a gateway error, a paid call may still have run and been charged. The
+tool then returns an `idempotency_key` and says so. Every paid tool takes an
+optional `idempotency_key`: call it again with the same inputs and that key to
+collect the result without a second charge. A slow tool that is still running
+returns its key in the same way. A key works for 90 days, or until the account
+is closed.
+
 ## One tool per capability
 
 ```python

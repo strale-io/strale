@@ -75,6 +75,16 @@ with `GET https://api.strale.io/v1/solutions` and run one with
 `POST /v1/solutions/{slug}/execute`, or connect CrewAI to the Strale MCP server,
 whose `strale_execute` runs solutions too.
 
+## When a call ends without a result
+
+After a timeout, a lost connection or an answer that does not come from Strale,
+such as a gateway error, a paid call may still have run and been charged. The
+tool then returns an `idempotency_key` and says so. Every paid tool takes an
+optional `idempotency_key`: call it again with the same inputs and that key to
+collect the result without a second charge. A slow tool that is still running
+returns its key in the same way. A key works for 90 days, or until the account
+is closed.
+
 ## Get an API key
 
 Sign up at [strale.io](https://strale.io?src=pypi-readme&utm_source=pypi-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) — trial eligibility is determined at signup.
