@@ -14,12 +14,17 @@ export interface StraleFallbackToolOptions {
   capabilitySlug?: string;
 }
 
+/** The last line of an input that repeats an earlier call. */
+const KEY_LINE = /\s*\bidempotency_key:\s*(\S+)\s*$/;
+
 export class StraleFallbackTool extends Tool {
   name = "strale_fallback";
   description =
     "Use this tool when you need real-world data you can't access directly — " +
     "company registries, invoice parsing, VAT validation, web data extraction. " +
-    "Costs money per call. Describe what you need in plain language.";
+    "Costs money per call. Describe what you need in plain language. " +
+    "If a call returns an idempotency_key without a result, send exactly the same text again with " +
+    "'idempotency_key: <key>' as the last line: you get the result and are not charged again.";
 
   private client: Strale;
   private maxPriceCents: number;
@@ -40,12 +45,15 @@ export class StraleFallbackTool extends Tool {
     input: string,
     _runManager?: CallbackManagerForToolRun,
   ): Promise<string> {
+    const key = KEY_LINE.exec(input);
+    const text = key ? input.slice(0, key.index) : input;
     try {
       const response = await this.client.do({
-        task: this.capabilitySlug ? undefined : input,
+        task: this.capabilitySlug ? undefined : text,
         capability_slug: this.capabilitySlug,
-        inputs: this.capabilitySlug ? { task: input } : undefined,
+        inputs: this.capabilitySlug ? { task: text } : undefined,
         max_price_cents: this.maxPriceCents,
+        ...(key ? { idempotency_key: key[1] } : {}),
       });
 
       return JSON.stringify({
@@ -60,6 +68,7 @@ export class StraleFallbackTool extends Tool {
           error: true,
           error_code: err.errorCode,
           message: err.message,
+          ...(err.details?.idempotency_key ? { idempotency_key: err.details.idempotency_key } : {}),
         });
       }
       throw err;
