@@ -153,6 +153,17 @@ describeMaybe.each(["website-launch-check", "page-seo-check"])("%s", (productSlu
     expect(body.error).toMatch(new RegExp(`${gateSlug} gave no result \\(.*restricted address.*No payment was taken\\.$`));
   }, 60_000);
 
+  it("both rails: a first step Strale has withdrawn stops the run too, instead of running the rest for nothing", async () => {
+    site(() => new Response(null, { status: 200 }));
+    await db.update(capabilities).set({ lifecycleState: "suspended" }).where(eq(capabilities.slug, gateSlug));
+    const { result } = await byWallet();
+    expect(result).toMatchObject({ price_cents: 0, gated: { stopped_at: gateSlug, charged: false } });
+    expect(await balance()).toBe(START);
+    await byX402();
+    expect(settleSpy).not.toHaveBeenCalled();
+    expect(later).not.toHaveBeenCalled();
+  }, 60_000);
+
   it("both rails still run every step and charge the full price when the site answers", async () => {
     site(() => new Response(null, { status: 200 }));
     const { result } = await byWallet();

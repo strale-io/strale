@@ -1,11 +1,15 @@
-Intent: every answer a tool gives carries the fields its manifest guarantees, starting with uptime-check's "down" answer, plus four small corrections.
+Intent: every answer a tool gives carries the fields its manifest guarantees, starting with uptime-check's "down" answer, a bundle is not charged when the check it depends on fails, plus four small corrections.
 
 ## What changed
 
 - `uptime-check`: the "down" answer now has `redirected`, `final_url`, `status_text` and `headers`, all null, because an unreachable site tells us none of them. It had left them out, and `redirected` is guaranteed (live alert 2026-12-23: 7 of 20 answers). The schema allows null for `redirected` and `status_code`. No field was removed.
-- `uptime-check`, what counts as "down": a name that does not resolve, a rejected certificate and our own time limit stay "down", and `error` now ends with the cause code, for example `fetch failed (ENOTFOUND)`. A bad `method` or `timeout_ms`, and a redirect to a private address, are no longer sold as "down": they are refused, unbilled.
+- `uptime-check`, what counts as "down": a name that does not resolve, a rejected certificate and our own time limit stay "down", and `error` now ends with the cause code, for example `fetch failed (ENOTFOUND)`. A redirect loop is also "down". `error` never repeats a URL.
+- `uptime-check` and `api-health-check`, what is no longer sold as an answer (`capabilities/lib/site-probe.ts`): a URL with a user name or password, a port fetch blocks, a private address (also when it only shows at connection time), a redirect no request can be made for, and a name lookup that temporarily fails. A bad `method` or `timeout_ms` of `uptime-check` is refused too. All are unbilled.
+- A temporary lookup failure can be retried and does not count against the tool's health. A domain whose own name servers fail gives the same code (EAI_AGAIN) as a failure of our resolver, and three such calls would otherwise suspend the tool for everyone. Other tools do count it, so a failure of our resolver still shows.
+- `api-health-check` keeps the status code when the body breaks off after it.
+- Bundles (`solution-executor.ts`, `execution-outcome.ts`): when a gate step fails, is skipped or is withheld, the run stops and is not charged, on both rails, and the answer says why. Before, the other steps ran and the full price was charged. Two catalogue bundles have a gate, `website-launch-check` and `page-seo-check`; the rule covers any other. The first version of this change made it worse for `website-launch-check`, which the review found.
 - The same gap in eight more tools, found by a scan and fixed the same way: `api-health-check`, `bank-bic-lookup`, `barcode-lookup`, `cron-explain`, `exchange-rate`, `iban-to-bank`, `sitemap-parse`, `timezone-lookup`.
-- `apps/api/src/test-helpers/guaranteed-output-paths.ts` and `guaranteed-fields-on-every-path.test.ts`: the scan reads every executor's source and fails when an answer lacks a guaranteed field. Its list of known faults may only shrink.
+- `apps/api/src/test-helpers/guaranteed-output-paths.ts` and `guaranteed-fields-on-every-path.test.ts`: the scan reads every executor's source and fails when an answer lacks a guaranteed field. Its list of known faults may only shrink. What the source does not prove counts as unread, and the test pins the unread answers per tool, so a tool cannot slip from read to unread unnoticed.
 - `data-quality-check`: a rule that is not an object (null included) gets a clear refusal instead of a crash.
 - `academic-paper-search`: `quota_cap` 36000 to 100 a day, from the supplier's limits page. `paper-details`: the number is right (10 requests a second, lookups by id do not use the daily budget); only the link was old.
 - `hr-candidate-screen`: `componentSumCents` 30 to 75 in the catalogue, the sum of its steps. The price is unchanged.
@@ -19,8 +23,9 @@ Intent: every answer a tool gives carries the fields its manifest guarantees, st
 ## Left, with why
 
 - 15 tools the scan still finds, listed in `KNOWN` in the test: age, birth-number, phone, email, credit-score, VAT, EORI, director and charity checks (personal data or compliance answers, which deserve their own review), `flight-status` without a data key, `crontab-generate` (should compute the runs, not say null) and `incoterms-explain` (its contract is held in the database).
-- 138 of 446 answers are built in ways the scan cannot follow, and 11 tools build theirs in another file. They are counted as unread, not as clean. The static audit in PR #1221 names two of them: `date-parse` and `container-track`.
-- `uptime-check` still answers "down" for a redirect loop and for a temporary failure of our own name lookup.
+- The scan reads 299 answers in full. In 144 tools it finds 164 places it cannot follow, mostly answers built by a model or a helper in another file. They are listed as unread in `UNREAD` in the test, not as clean, and nobody has checked them by hand. The static audit in PR #1221 names two of them: `date-parse` and `container-track`.
+- `api-health-check` still sells `is_healthy: false` when the caller sends a `method` fetch refuses (such as TRACE) or a malformed `headers`. Older than this change.
+- Open PRs #1275 (`german-company-data`) and #1276 (`business-day-check`) turn a readable answer into one the scan cannot read, so whichever merges second must add the tool to `UNREAD` or write the answer as one object. #1322 and #1155 make one readable and must take it off the list.
 
 ## After deploy
 
@@ -31,3 +36,4 @@ Intent: every answer a tool gives carries the fields its manifest guarantees, st
 
 - `archive/receipts/2026-12-23-test-run-small-fixes-uptime-before.json`: the new tests on the code of `main`.
 - `archive/receipts/2026-12-23-test-run-small-fixes-uptime.json`: the same tests on this branch.
+- `archive/receipts/2026-12-23-test-run-small-fixes-uptime-r2-before.json` and `-r2.json`: the tests of the review round on the reviewed code (875b375d) and after it, the two-rail bundle test on a real database included.
