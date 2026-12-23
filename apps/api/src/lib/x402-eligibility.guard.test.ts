@@ -85,6 +85,9 @@ const REVIEWED_NOT_DECIDING = new Set([
   // 0178 restores the row the billing pause switched off, only while its
   // lifecycle is already 'active'.
   "startup-migrations/blocks/0178-relist-cobalt.ts",
+  // 0182 restores the three holiday rows the vendor-terms pause switched off,
+  // only while their lifecycle is already 'active'.
+  "startup-migrations/blocks/0182-relist-holiday-tools.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

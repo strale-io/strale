@@ -139,8 +139,8 @@ data_access:
   lane: allowed_with_checks
   acquisition_method: vendor_aggregation
   upstream_vendor: opencnpj.org
-  checks: recorded
+  checks: pending
   checks_note: >-
     OpenCNPJ's FAQ (https://opencnpj.org/, read 2026-12-23) says use is free, including for commercial purposes, with no
     key or fixed quota for single lookups. The register files are free to reuse under Decreto 8.777/2016, art. 4. One
-    lookup per customer request, credited in provenance.
+    lookup per customer request, credited in provenance. The FAQ does not mention resale; decision queue DQ-54.

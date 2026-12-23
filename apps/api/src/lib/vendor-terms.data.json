@@ -684,20 +684,19 @@
     "capabilities": [
       "brazilian-company-data"
     ],
-    "resale": "permitted",
+    "resale": "unverified",
     "terms_url": "https://opencnpj.org/",
     "accessed": "2026-12-23",
     "how_read": "Read the FAQ on opencnpj.org, the service's published API description and the MIT licence and README of github.com/Hitmasu/OpenCNPJ (all HTTP 200), and the text of Decreto 8.777/2016 on the Chamber of Deputies' site.",
     "findings": [
       "FAQ, on using the service in a company or service: 'Sim. O uso é gratuito, inclusive para fins comerciais. Não oferecemos suporte dedicado.'",
-      "The FAQ names commercial use, not resale. brazilian-company-data stays paused (DEACTIVATED, block 0181) until this source is accepted for selling each lookup.",
+      "Not settled: the FAQ names commercial use, not resale, so whether each lookup may be sold is the open question in DQ-54. brazilian-company-data stays paused (DEACTIVATED, block 0181) until it is answered.",
       "FAQ, on limits: 'O OpenCNPJ não trabalha com uma cota pública fixa para o uso normal da API. O endpoint não exige chave, cadastro ou plano pago, e picos temporários, inclusive acima de 100 requisições por segundo, são aceitos quando o padrão de uso continua sendo consulta pontual por CNPJ.' Strale asks for one CNPJ per customer call and never sweeps.",
       "The data is the tax authority's open CNPJ dataset. Decreto 8.777/2016 art. 4: open data '…são de livre utilização pelos Poderes Públicos e pela sociedade'; art. 3 IV: 'permissão irrestrita de reuso das bases de dados publicadas em formato aberto'; art. 2 III: reuse is limited only to crediting the author or source. The answer credits both.",
       "Not found: a licence statement specific to the CNPJ dataset. The tax authority's own open-data page answered 404 on the address tried, so the general open-data decree is the basis for the data itself.",
       "The copy is refreshed monthly, not live; the answer carries its date in data_as_of. No service level is promised. Personal names of partners stay subject to Brazilian data-protection law."
     ],
-    "decision_ref": "DEC-20261023-A",
-    "basis": "published_terms"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-54 (open); DEC-20261023-A"
   },
   {
     "vendor": "vacanza/holidays (public-holiday library)",
@@ -956,5 +955,61 @@
       "Strale returns its own answer per call (a balance, fee levels, a wallet's age, a name) and gives no customer access to Alchemy or its key."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-53 (open: ask Alchemy in writing); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
+    "vendor": "SpamCop (Cisco)",
+    "hosts": [
+      "bl.spamcop.net"
+    ],
+    "capabilities": [
+      "email-deliverability-check"
+    ],
+    "resale": "unverified",
+    "terms_url": "https://www.spamcop.net/fom-serve/cache/400.html",
+    "accessed": "2026-12-23",
+    "how_read": "Read the 'Policies and Disclaimers' page and the blocking-list pages it and /bl.shtml link to (fom-serve/cache 290, 291, 297, 298, 299, 340 and 351) on 2026-12-23 as page text over plain HTTPS with a generic user agent; all answered HTTP 200 and robots.txt allows them. The Cisco privacy statement linked from page 168 was not read.",
+    "findings": [
+      "Automated lookups are invited: 'If you want to use the list manually, or from custom software, you should instruct your system to do a dns query for the information.' (351, 'How can I check if an IP is on the list?')",
+      "Free, with an optional donation. The whole answer to 'How much does it cost?' (299): 'If you use the blocklist and like it, please feel free to make a donation using the Stripe link below. Any amount would be appreciated.'",
+      "No page read limits commercial use or query volume. The blocking-list page (/bl.shtml) names 'SpamCop, service providers and individual users' as its users.",
+      "Provided 'AS IS', with all warranties and liability excluded (297, 298).",
+      "Downloading the whole list is a separate paid service at $1000 a year per server, and a private mirror's operator may do what they like with the file '(except share it with others)' (340). Strale downloads nothing; it makes one DNS query per call.",
+      "Not settled: no page says whether the answer to a lookup may be passed on in a paid API. Nothing read forbids it, but silence is not permission, so resale stays unverified and the manifest's data_access checks stay pending."
+    ],
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-52 (open); DEC-20261023-A, allowed with checks, checks pending"
+  },
+  {
+    "vendor": "Spamhaus (free public DNSBL mirrors)",
+    "hosts": [
+      "zen.spamhaus.org"
+    ],
+    "capabilities": [],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://www.spamhaus.org/blocklists/dnsbl-fair-use-policy/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the DNS Blocklists Fair Use Policy, which contains the Terms of Use for the DNSBL Public Mirrors (SBL, XBL, PBL, DBL and ZEN), on 2026-12-23 as page text (HTTP 200). The separate terms of Spamhaus Technology's free Data Query Service and paid Datafeed were not read.",
+    "findings": [
+      "'The DNSBL Public Mirror is provided free of charge for non-commercial use by small and medium sized organisations.' (1.1.1) Commercial use needs a Datafeed subscription (2).",
+      "Queries must come from an identifiable network, and 'Queries originating from large shared hosting environments are not accepted.' (1.1.3, 1.1.4)",
+      "Previously included a ZEN lookup; removed 2026-12-23. No executor queries Spamhaus, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (reselling against vendor terms); removed 2026-12-23, no open decision"
+  },
+  {
+    "vendor": "Barracuda Reputation Block List",
+    "hosts": [
+      "b.barracudacentral.org"
+    ],
+    "capabilities": [],
+    "resale": "unverified",
+    "terms_url": "https://www.barracudacentral.org/rbl/how-to-use",
+    "accessed": "2026-12-23",
+    "how_read": "Not read. On 2026-12-23 /rbl, /rbl/how-to-use and /account/register on www.barracudacentral.org each answered HTTP 403 to a plain request with a generic user agent. The refusal was not worked around.",
+    "findings": [
+      "No terms could be read, so nothing establishes that Strale may use the list, and unread terms count as not permitted.",
+      "email-deliverability-check's lookup of this list was removed on 2026-12-23, no executor queries it, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
+    ],
+    "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
   }
 ]
