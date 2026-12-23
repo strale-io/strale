@@ -386,6 +386,28 @@ const DEACTIVATED = new Map<string, string>([
     "ticker-lookup",
     "switched off 2026-12-21 (Petter, 2026-12-21, \"2-4 are ok\"): it calls Yahoo Finance's undocumented search endpoint (query1.finance.yahoo.com/v1/finance/search). Yahoo offers no public market-data API, and its terms of service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html, read 2026-12-21) bar collecting data from the Services \"using any automated means\", access by \"a method other than the interface and the instructions that we provide\", and reuse \"for any commercial purpose\". Selling each lookup per call is reselling against vendor terms through an undocumented endpoint, a never item under DEC-20261023-A. Block 0168 records the reason in the database. Relist only on a licensed source (for US issuers, the SEC's public-domain company_tickers_exchange.json is a candidate): remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
+  // ─── Vendor terms do not permit our use, paused 2026-12-23 ────────────────
+  // Petter approved all four in session on 2026-12-23 ("Pause all four
+  // tools"), until their sources are replaced; that is the founder gate for
+  // deactivating revenue earners (DEC-20260812-A). Block 0181 records the
+  // reasons in the database and withholds any solution with one of them as a
+  // step. Record: docs/strategy/2026-12-23-founder-approvals.md.
+  [
+    "brazilian-company-data",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it calls ReceitaWS (receitaws.com.br), whose terms (receitaws.com.br/terms.pdf, clause 8, read 2026-12-23) say: \"Os dados retornados através das APIs podem ser utilizados apenas para benefício próprio do usuário, não sendo permitida qualquer comercialização através de outros sites ou qualquer outro meio.\" Selling each lookup per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  [
+    "public-holiday-lookup",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): its holidays come from Nager.Date, through holiday-calendar, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  [
+    "holiday-calendar",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): its holidays come from Nager.Date, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  [
+    "business-day-check",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it checks each date against Nager.Date's holidays, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit
   // competitor post (Journal 33f67c87...d9049b). Audit on 2026-04-21
