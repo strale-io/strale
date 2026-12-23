@@ -367,8 +367,9 @@ limitations:
   - title: Status is derived, not a registry field
     text: >-
       The Kurzinformation extract has no status field, so `status` is read from the German text of the
-      current register entries. Entries recording that proceedings were lifted end the earlier opening.
-      An entry whose meaning is not clear gives "unknown"; the text is in `status_note` and `legal_facts`.
+      current register entries. A lifted bankruptcy counts as over only when the entry gives a restructuring
+      plan, an arrangement or the creditors' consent as the reason; lifted without a reason, it gives "unknown".
+      Any other entry whose meaning is not clear gives "unknown"; the text is in `status_note` and `legal_facts`.
       Struck-off companies return an error rather than historical data.
     category: accuracy
     severity: info
