@@ -24,7 +24,8 @@
  *   the district's entry decides: a day off under local, refused under
  *   unsettled, and otherwise a working day there. So add a district only after
  *   reading the whole official list for its name, and only when the list treats
- *   all of the district alike.
+ *   all of the district alike. If a council or city in another state has the
+ *   same name, end it with the state's code: "Central Coast NSW".
  * - local (district entries): its own public holidays, with their names. They
  *   are in closed too.
  * - urls: the page for one year, where url does not hold it.
@@ -85,6 +86,13 @@ export function verifiedRegions(country: string, year?: number): string[] {
 /** Districts with a checked list of their own, such as Brisbane: of one state, or of all. */
 export const verifiedDistricts = (country: string, state?: string): string[] =>
   VERIFIED_CALENDARS.filter((c) => c.country === country && c.state && (!state || c.state === state)).flatMap((c) => c.regions ?? []).sort();
+
+const STATE_NAMES: Readonly<Record<string, string>> = { QLD: "Queensland", NSW: "New South Wales" };
+
+/** The districts of a country by state: "Queensland: Brisbane, Cairns; New South Wales: Newcastle, Sydney". */
+export const districtsByState = (country: string, districts = verifiedDistricts(country)): string =>
+  Object.keys(STATE_NAMES).map((s) => [STATE_NAMES[s], verifiedDistricts(country, s).filter((d) => districts.includes(d))] as const)
+    .filter(([, named]) => named.length > 0).map(([state, named]) => `${state}: ${named.join(", ")}`).join("; ");
 
 /**
  * What a district's own list says about a day on which its state's districts
@@ -191,7 +199,7 @@ export function checkedCountriesText(slug: string): string {
   const lists =
     `Calendars checked against an official list on ${VERIFIED_CALENDARS_AS_OF}, ${VERIFIED_COUNTRIES.length} countries: ${verifiedSummary()}. ` +
     `Regions checked on their own: ${verifiedRegionSummary()}.`;
-  const districts = VERIFIED_COUNTRIES.filter((c) => verifiedDistricts(c).length > 0).map((c) => `${c}: ${verifiedDistricts(c).join(", ")}`).join("; ");
+  const districts = VERIFIED_COUNTRIES.filter((c) => verifiedDistricts(c).length > 0).map((c) => `in ${c}, ${districtsByState(c)}`).join("; ");
   return slug === "business-day-check"
     ? `Answers only for calendars checked against an official list. Every other country, region and year is refused and not charged, and so is a date whose next or previous business day falls in a year that was not checked. ${lists} Cities and council areas checked on their own: ${districts}.`
     : `Lists holidays for every country it holds, but only some lists were checked, and "official_check" says which. An unchecked list can be shorter than the official one: a date missing from it is not in our list, which does not show that it is a working day. ${lists}`;

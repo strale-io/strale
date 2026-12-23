@@ -182,7 +182,7 @@ describe("regions", () => {
     for (const [cc, region] of [["US", "TX"], ["IT", "RM"], ["CA", "ON"]]) {
       await expectRefusal(cc, "2026-06-10", new RegExp(`^'region' must be left out for ${cc}: we have not checked`), region);
     }
-    await expectRefusal("AU", "2026-06-03", /^'region' must be sent for AU: .* Checked regions: NSW 2026-2027, .*, WA 2026-2027, Brisbane 2026-2027, /);
+    await expectRefusal("AU", "2026-06-03", /^'region' must be sent for AU: .* Checked regions: NSW 2026-2027, .*, WA 2026-2027\. Checked cities and council areas: Queensland: Brisbane, .*; New South Wales: Central Coast NSW, .*Wollongong\.$/);
     await expectRefusal("SE", "2026-06-03", /^'region' must be left out for SE/, "AB");
   });
 
@@ -360,7 +360,7 @@ describe("one district of a state whose districts differ", () => {
   it.each([
     ["Brisbane", "2026-08-10"], ["Brisbane", "2026-08-28"], ["Brisbane", "2026-05-15"], ["Gold Coast", "2026-08-12"], ["Logan", "2026-08-12"],
     ["Cairns", "2027-07-05"], ["Townsville", "2026-07-17"], ["Ipswich", "2027-08-09"], ["Sydney", "2026-11-03"], ["Sydney", "2027-05-12"], ["Wollongong", "2026-02-13"],
-    ["Central Coast", "2026-05-15"], ["Newcastle", "2027-05-14"],
+    ["Central Coast NSW", "2026-05-15"], ["Newcastle", "2027-05-14"],
   ])("%s %s is a business day: another district's holiday", async (region, date) => {
     expect(await run("AU", date, region)).toMatchObject({ region, is_business_day: true, reason: null });
   });
@@ -373,10 +373,32 @@ describe("one district of a state whose districts differ", () => {
   });
 
   it("still refuses the state, and names the districts that settle the day", async () => {
-    await expectRefusal("AU", "2026-08-12", /^'date' must be a day whose answer is settled for AU-QLD: .* Settled for these cities and council areas, each sent as 'region': Brisbane, Cairns, .*Townsville\.$/, "QLD");
+    await expectRefusal("AU", "2026-08-12", /^'date' must be a day whose answer is settled for AU-QLD: .* Settled for these cities and council areas, each sent as 'region': Queensland: Brisbane, Cairns, .*Townsville\.$/, "QLD");
     await expectRefusal("AU", "2026-08-11", /settled for AU-QLD: 2026-08-12 .*The next or previous business day of 2026-08-11 depends on it\. Settled for these/, "QLD");
-    await expectRefusal("AU", "2026-11-03", /settled for AU-NSW: .* each sent as 'region': Central Coast, Newcastle, Sydney, Wollongong\.$/, "NSW");
+    await expectRefusal("AU", "2026-11-03", /settled for AU-NSW: .* each sent as 'region': New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong\.$/, "NSW");
     await expectRefusal("AU", "2026-08-12", /^'region' must be sent for AU: /);
+  });
+
+  // A name is matched whole: another place that starts or ends the same way must not get this one's answer.
+  it.each([
+    "Brisbane City", "Newcastle upon Tyne", "Central Coast Tasmania", "Central Coast TAS", "Central", "Sydney NSW", "North Sydney", "Bris", "Newcastle, Central Coast NSW",
+  ])("refuses %s, which is not the name of an area on the list", async (region) => {
+    await expectRefusal("AU", "2026-06-03", /^'region' must be a region of AU whose calendar we have checked .* New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong\.$/, region);
+  });
+
+  it("asks which Central Coast is meant, since Tasmania has one too", async () => {
+    for (const region of ["Central Coast", "central coast", "AU-Central Coast"]) {
+      const err = await run("AU", "2026-06-03", region).then(() => undefined, (e: unknown) => e as { details?: object });
+      expect(err?.details).toMatchObject({ field: "region", fix: "Send 'region' as Central Coast NSW for the council area in New South Wales." });
+      await expectRefusal("AU", "2026-06-03", /^'region' must be Central Coast NSW .*: Tasmania has a council called Central Coast too/, region);
+    }
+    expect(await run("AU", "2026-06-03", "central coast nsw")).toMatchObject({ region: "Central Coast NSW", is_business_day: true });
+  });
+
+  it.each([
+    ["GB", "Newcastle"], ["GB", "Ipswich"], ["NZ", "Brisbane"], ["DE", "Sydney"],
+  ])("does not take an Australian area for another country: %s %s", async (cc, region) => {
+    await expectRefusal(cc, "2026-06-03", new RegExp(`^'region' must be a region of ${cc} whose calendar we have checked`), region);
   });
 
   it("refuses in a district what no list of districts settles, and a district it has not checked", async () => {

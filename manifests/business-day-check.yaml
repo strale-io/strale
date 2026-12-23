@@ -20,7 +20,7 @@ input_schema:
       description: "ISO 2-letter code of a country whose calendar was checked; the limitations list them"
     region:
       type: string
-      description: "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB), or a city such as Brisbane (AU). A date on which the regions differ is refused without it, and the message lists the codes answered."
+      description: "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB), or one of these cities and council areas in Australia (AU): Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville; New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong. A date on which the regions differ is refused without it, and the message lists the codes answered."
 output_schema:
   type: object
   properties:
@@ -77,9 +77,9 @@ limitations:
       2021-2030; HK, MO 2024-2027; JP 2021-2027; GB 2021-2029; BR 2022-2030; SE 2025-2028; GR 2026; SK 2027. Regions
       checked on their own: AU: NSW, QLD, SA, WA; DE: BE, BW, BY, HE; ES: AN, AR, AS, CB, CL, CM, CT, EX (2026), GA
       (2026), IB, MC, MD (2026), PV (2026), RI, VC (2026); FR: 57, 6AE; GB: ENG, NIR, SCT, WLS; NZ: AUK, CAN, CIT, HKB,
-      MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC. Cities and council areas checked on their own: AU: Brisbane,
-      Cairns, Central Coast, Gold Coast, Ipswich, Logan, Moreton Bay, Newcastle, Redland, Sydney, Townsville,
-      Wollongong.
+      MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC. Cities and council areas checked on their own: in AU,
+      Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville; New South Wales:
+      Central Coast NSW, Newcastle, Sydney, Wollongong.
     category: coverage
     severity: warning
   - title: What counts as a day off

@@ -277,7 +277,7 @@
   },
   {
    "country": "AU",
-   "regions": ["Central Coast"],
+   "regions": ["Central Coast NSW"],
    "state": "NSW",
    "from": 2026,
    "to": 2027,
@@ -293,7 +293,7 @@
     "2027-08-02": "a holiday for banks only"
    },
    "settled": ["New Year's Day", "Australia Day", "Good Friday", "Easter Monday", "ANZAC Day", "King's Birthday", "Labour Day", "Christmas Day", "Boxing Day"],
-   "note": "Central Coast is the council area. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
+   "note": "Central Coast NSW is the council area in New South Wales, not the one in Tasmania. The state's list of local public holidays names no part of it in 2026 or 2027; one declared later is not included."
   },
   {
    "country": "AU",

@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
 import data from "./verified-calendars.json" with { type: "json" };
 import { businessCalendar, holidayCoverage, publicHolidays } from "./public-holidays.js";
 import {
-  checkedCountriesText, NOT_CHECKED, officialCheck, VERIFIED_CALENDARS, VERIFIED_CALENDARS_AS_OF, VERIFIED_COUNTRIES, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
+  checkedCountriesText, districtsByState, NOT_CHECKED, officialCheck, VERIFIED_CALENDARS, VERIFIED_CALENDARS_AS_OF, VERIFIED_COUNTRIES, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
   type VerifiedCalendar,
 } from "./verified-calendars.js";
 import { readTextManifests } from "./manifest-text-sync.js";
@@ -58,7 +58,7 @@ const HELD: Readonly<Record<string, string>> = {
   "AU-WA 2026-2027": "18 closed, 5 unsettled, d9f19790e61d",
   "AU-Brisbane 2026-2027": "19 closed, 2 unsettled, 84f06abcad4e",
   "AU-Cairns 2026-2027": "19 closed, 2 unsettled, cb19fa82c4da",
-  "AU-Central Coast 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
+  "AU-Central Coast NSW 2026-2027": "18 closed, 2 unsettled, 73c0cd226e59",
   "AU-Gold Coast 2026-2027": "19 closed, 2 unsettled, 9ee3a89b13c3",
   "AU-Ipswich 2026-2027": "19 closed, 2 unsettled, cabd08d52e96",
   "AU-Logan 2026-2027": "19 closed, 2 unsettled, 2cdbeec8ed5f",
@@ -271,6 +271,18 @@ describe("checked calendars", () => {
       }
       for (const date of Object.keys(c.local ?? {})) expect(state.unsettled, `${label(c)} ${date}`).toHaveProperty([date]);
     }
+  });
+
+  it("groups the districts by state, in the region description too", async () => {
+    const all = "Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville; New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong";
+    expect(districtsByState("AU")).toBe(all);
+    expect(verifiedDistricts("AU").every((d) => all.includes(d))).toBe(true);
+    expect(districtsByState("GB")).toBe("");
+    // A state added without a name would drop its districts from every list.
+    expect(districtsByState("AU").split(/: |, |; /)).toHaveLength(verifiedDistricts("AU").length + 2);
+    const manifest = await (await readTextManifests()).find((m) => m.slug === "business-day-check")!.load();
+    expect(JSON.stringify(manifest.input_schema)).toContain(all);
+    expect(checkedCountriesText("business-day-check")).toContain(all);
   });
 
   it("is dated", () => {

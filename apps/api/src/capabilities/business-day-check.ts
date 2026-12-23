@@ -5,7 +5,7 @@ import {
   businessCalendar, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
 } from "../lib/public-holidays.js";
 import {
-  districtDay, NOT_CHECKED, sourceUrl, VERIFIED_CALENDARS_AS_OF, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
+  districtDay, districtsByState, NOT_CHECKED, sourceUrl, VERIFIED_CALENDARS_AS_OF, verifiedCalendar, verifiedDistricts, verifiedRegions, verifiedSummary, verifiedYears,
   type VerifiedCalendar,
 } from "../lib/verified-calendars.js";
 
@@ -204,7 +204,8 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
   const wanted = regionInput.toUpperCase().replace(new RegExp(`^${countryCode}-`), "");
   const answered = [...checkedRegions, ...verifiedDistricts(countryCode)];
   const region = answered.find((r) => r.toUpperCase() === wanted);
-  const regionList = answered.map((r) => `${r} ${verifiedYears(countryCode, r)}`).join(", ");
+  const areas = districtsByState(countryCode);
+  const regionList = checkedRegions.map((r) => `${r} ${verifiedYears(countryCode, r)}`).join(", ") + (areas && `. Checked cities and council areas: ${areas}`);
   if (regionInput && checkedRegions.length === 0) {
     throw inputRefusal(
       coverage.regions.length === 0
@@ -212,6 +213,13 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
         : `'region' must be left out for ${countryCode}: we have not checked the calendar of any of its regions against an official list.`,
       "region",
       "Send the same request without 'region'.",
+    );
+  }
+  if (countryCode === "AU" && wanted === "CENTRAL COAST") {
+    throw inputRefusal(
+      "'region' must be Central Coast NSW for the council area in New South Wales: Tasmania has a council called Central Coast too, and its calendar was not checked.",
+      "region",
+      "Send 'region' as Central Coast NSW for the council area in New South Wales.",
     );
   }
   if (regionInput && !region) {
@@ -258,14 +266,20 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
         "Send 'region' as one of the region codes the message lists, for example BY for Bavaria in Germany.",
       );
     }
+    const doubtful = `'date' must be a day whose answer is settled for ${place}: ${key} (${v.day}) is a day off for some and a working day for others.${walked}`;
     // Districts of the region whose own list settles the day.
     const settledIn = region ? verifiedDistricts(countryCode, region).filter((d) => !verifiedCalendar(countryCode, day.getUTCFullYear(), d)?.unsettled?.[key]) : [];
+    if (settledIn.length > 0) {
+      throw inputRefusal(
+        `${doubtful} Settled for these cities and council areas, each sent as 'region': ${districtsByState(countryCode, settledIn)}.`,
+        "region",
+        "Send 'region' as one of the cities or council areas the message lists, or a 'date' that the day named in it does not affect.",
+      );
+    }
     throw inputRefusal(
-      `'date' must be a day whose answer is settled for ${place}: ${key} (${v.day}) is a day off for some and a working day for others.${walked}${settledIn.length > 0 ? ` Settled for these cities and council areas, each sent as 'region': ${settledIn.join(", ")}.` : ""}`,
-      settledIn.length > 0 ? "region" : "date",
-      settledIn.length > 0
-        ? "Send 'region' as one of the cities or council areas the message lists, or a 'date' that the day named in it does not affect."
-        : "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
+      doubtful,
+      "date",
+      "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
     );
   };
   const nearest = (step: 1 | -1): string => {

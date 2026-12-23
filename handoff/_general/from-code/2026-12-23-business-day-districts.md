@@ -2,7 +2,9 @@ Intent: let `business-day-check` answer for the largest cities of Queensland and
 
 ## What changed
 
-- `region` also takes a city or council area, for 2026 and 2027. Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville. New South Wales: Central Coast, Newcastle, Sydney, Wollongong. An answer names the area and the list.
+- `region` also takes a city or council area, for 2026 and 2027. Queensland: Brisbane, Cairns, Gold Coast, Ipswich, Logan, Moreton Bay, Redland, Townsville. New South Wales: Central Coast NSW, Newcastle, Sydney, Wollongong. An answer names the area and the list.
+- A name is matched whole, and only under AU. Tasmania has a council called Central Coast too, so plain "Central Coast" is refused with a fix that names "Central Coast NSW". On 2026-12-23 the twelve names were compared with Wikipedia's lists of councils in Queensland, Victoria, South Australia, Western Australia, Tasmania and the Northern Territory: no other name is a council in another state today (Western Australia had a municipality called Newcastle until it merged into Toodyay). Suburbs and small localities were not compared.
+- Everywhere they are listed, the areas are grouped by state.
 - The state codes QLD and NSW, and AU without a region, are refused as before. When districts settle the day, the refusal of a state lists them.
 - About 1% to 2% of days are refused for a city, against 47% for Queensland and 16% for New South Wales. Still refused: 24 December in Queensland (a public holiday in the evening only) and the August bank holiday in New South Wales.
 
@@ -19,6 +21,12 @@ The two official lists already used for the states, read on 2026-12-23: Queensla
 ## Test runs
 
 `archive/receipts/2026-12-23-test-run-business-day-districts-before.json` has the new tests against the code and list this builds on, `archive/receipts/2026-12-23-test-run-business-day-districts-after.json` against this version. In the first, every calendar comparison fails because the function it calls is new; the district tests fail on the answers.
+
+A second pair covers the change after review (Central Coast NSW, exact names, grouping by state, two refusal calls): `archive/receipts/2026-12-23-test-run-business-day-districts-r2-before.json` has the new tests against ba002b3b, `archive/receipts/2026-12-23-test-run-business-day-districts-r2-after.json` against the new version. Test files: `apps/api/src/lib/actionable-errors-round2.test.ts`, `apps/api/src/capabilities/business-day-check.test.ts`, `apps/api/src/lib/verified-calendars.test.ts`, `apps/api/src/lib/capability-refusal.test.ts`.
+
+## Waiting for the next package release
+
+- `packages/strale-capabilities/capabilities.json`: the `region` description and the limitation texts of `business-day-check` do not name the areas yet. Regenerate it at publish. Nothing was published.
 
 ## Left out
 
