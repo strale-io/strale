@@ -4,11 +4,12 @@
 // apps/api/src/routes/mcp.ts, mounted at /mcp.
 import DocsNav from "../../components/DocsNav.astro";
 import CodeBlock from "../../components/CodeBlock.astro";
-import { getSiteData, API_BASE } from "../../lib/site-data.ts";
+import { getSiteData, toolBySlug, API_BASE } from "../../lib/site-data.ts";
 import { PACKAGES } from "../../lib/snippets.ts";
+import { NARROW_MCP_SERVERS, narrowMcpUrl } from "../../lib/machine-readable.ts";
 import { formatEur, json } from "../../lib/format.ts";
 import { FREE_TIER_MONTHLY_LIMIT } from "../../lib/code-facts.ts";
-import { firstCallTool, MCP_DEFAULT_MAX_PRICE_CENTS, ASYNC_THRESHOLD_SECONDS } from "../../content/docs-facts.ts";
+import { narrowServerSlugs, firstCallTool, MCP_DEFAULT_MAX_PRICE_CENTS, ASYNC_THRESHOLD_SECONDS } from "../../content/docs-facts.ts";
 
 const data = await getSiteData();
 const { tool, inputs, output } = firstCallTool(data);
@@ -41,10 +42,20 @@ const metaTools = [
   ["strale_ping", "Checks that the server is up and reports its version and tool counts.", "No"],
 ];
 
+// The narrow servers, each with the catalogue tools it registers. A server skips a tool the live
+// catalogue does not serve (registerEntryPointTools), so this list does too.
+const bySlug = toolBySlug(data);
+const narrow = NARROW_MCP_SERVERS.map((m) => {
+  const served = narrowServerSlugs(m.id).flatMap((s) => bySlug.get(s) ?? []);
+  return { ...m, url: narrowMcpUrl(m.id), registry: served.filter((t) => t.country), other: served.filter((t) => !t.country) };
+});
+const narrowPanels = narrow.map((m) => ({ label: m.title.replace(/^Strale /, ""), lang: "json" as const, code: json({ mcpServers: { [`strale-${m.id}`]: { type: "streamableHttp", url: m.url } } }) }));
+
 const toc = [
   { id: "connect", label: "Add the server" },
   { id: "first-call", label: "Make your first call" },
   { id: "tools", label: "The tools it adds" },
+  { id: "narrow", label: "Narrow servers" },
   { id: "keys", label: "Use paid tools" },
 ];
 ---
@@ -73,13 +84,15 @@ const toc = [
       <li><strong>Any other MCP client.</strong> Point it at <code>{hosted}</code> over streamable HTTP. To use a key, send <code>Authorization: Bearer</code> with it.</li>
       <li><strong>Local.</strong> Needs Node.js 20 or later. The server reads <code>STRALE_API_KEY</code> from its environment. Leave it out to use free tools only.</li>
     </ul>
+    {/* set:text, not <code>{value}</code>: in a table cell the compiler leaks that <code> past the
+        table, and every later section falls out of the docs layout. */}
     <div class="table-wrap" tabindex="0" role="region" aria-label="Local server environment variables">
       <table class="table">
         <thead><tr><th scope="col">Variable</th><th scope="col">Default</th><th scope="col">Meaning</th></tr></thead>
         <tbody>
           <tr><th scope="row"><code>STRALE_API_KEY</code></th><td>none</td><td>Your API key. Needed for paid tools and <code>strale_balance</code>.</td></tr>
-          <tr><th scope="row"><code>STRALE_BASE_URL</code></th><td><code>{API_BASE}</code></td><td>The API the server calls.</td></tr>
-          <tr><th scope="row"><code>STRALE_MAX_PRICE_CENTS</code></th><td><code>{MCP_DEFAULT_MAX_PRICE_CENTS}</code></td><td>The price ceiling, in euro cents, sent with every <code>strale_execute</code> call that does not set its own.</td></tr>
+          <tr><th scope="row"><code>STRALE_BASE_URL</code></th><td><code set:text={API_BASE} /></td><td>The API the server calls.</td></tr>
+          <tr><th scope="row"><code>STRALE_MAX_PRICE_CENTS</code></th><td><code set:text={String(MCP_DEFAULT_MAX_PRICE_CENTS)} /></td><td>The price ceiling, in euro cents, sent with every <code>strale_execute</code> call that does not set its own.</td></tr>
         </tbody>
       </table>
     </div>
@@ -123,6 +136,20 @@ const toc = [
       </table>
     </div>
     <p class="t-body">A tool that runs longer than {ASYNC_THRESHOLD_SECONDS} seconds returns a <code>transaction_id</code> and a <code>poll_url</code>. Call <code>strale_transaction</code> with the ID until the status is <code>completed</code> or <code>failed</code>.</p>
+  </section>
+
+  <section id="narrow" aria-labelledby="narrow-title">
+    <h2 id="narrow-title" class="t-section">Narrow servers for one job</h2>
+    <p class="t-body">If your agent does one job, connect it to a narrow server instead. It lists only that job’s tools, by name, so the agent calls them directly without searching first. Your API key works here too, and each tool costs the same. Tools marked free need no key.</p>
+    <ul class="doc-list t-body">
+      {narrow.map((m) => (
+        <li>
+          <strong>{m.title}.</strong> {m.useWhen} Tools: {m.registry.length > 0 && <><a class="link" href="/company-data">company data by country</a>, </>}{m.other.map((t, i) => <>{i > 0 && ", "}<a class="link" href={`/tools/${t.slug}`}>{t.name}</a>{t.free && " (free)"}</>)}.
+        </li>
+      ))}
+    </ul>
+    <CodeBlock id="mcp-narrow" title="Narrow server config" wrap panels={narrowPanels} />
+    <p class="t-body">For paid tools, add the same <code>Authorization</code> header as in the “Hosted, with key” config above. Narrow servers have no <code>strale_transaction</code> tool, so when a slow call returns a <code>poll_url</code>, request that URL with the same key until the status is <code>completed</code> or <code>failed</code>.</p>
   </section>
 
   <section id="keys" aria-labelledby="keys-title">

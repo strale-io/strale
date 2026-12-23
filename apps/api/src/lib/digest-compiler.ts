@@ -54,7 +54,6 @@ export interface Tier2Action {
 
 export interface Tier1Summary {
   byEventType: Record<string, number>;
-  staleDateFixes: string[];
   deadUrlFixes: string[];
   fieldRenameFixes: string[];
   circuitBreakerTrips: string[];
@@ -292,8 +291,13 @@ async function buildTier1Summary(db: ReturnType<typeof getDb>, since: Date): Pro
     .orderBy(desc(healthMonitorEvents.createdAt))
     .limit(500);
 
+  return summarizeTier1Events(rows);
+}
+
+export function summarizeTier1Events(
+  rows: Array<{ eventType: string; capabilitySlug: string | null; details: unknown }>,
+): Tier1Summary {
   const byEventType: Record<string, number> = {};
-  const staleDateFixes: string[] = [];
   const deadUrlFixes: string[] = [];
   const fieldRenameFixes: string[] = [];
   const circuitBreakerTrips: string[] = [];
@@ -305,10 +309,10 @@ async function buildTier1Summary(db: ReturnType<typeof getDb>, since: Date): Pro
     const slug = row.capabilitySlug ?? "";
 
     switch (row.eventType) {
-      case "auto_fix": {
+      // The test runner's name for an applied remediation (lib/test-runner.ts).
+      case "auto_remediation": {
         const rule = String(d.rule ?? "");
-        if (rule === "stale_date" && slug) staleDateFixes.push(slug);
-        else if (rule === "dead_url" && slug) deadUrlFixes.push(slug);
+        if (rule === "dead_url" && slug) deadUrlFixes.push(slug);
         else if (rule === "field_rename" && slug) fieldRenameFixes.push(slug);
         break;
       }
@@ -323,7 +327,6 @@ async function buildTier1Summary(db: ReturnType<typeof getDb>, since: Date): Pro
 
   return {
     byEventType,
-    staleDateFixes: [...new Set(staleDateFixes)],
     deadUrlFixes: [...new Set(deadUrlFixes)],
     fieldRenameFixes: [...new Set(fieldRenameFixes)],
     circuitBreakerTrips: [...new Set(circuitBreakerTrips)],
