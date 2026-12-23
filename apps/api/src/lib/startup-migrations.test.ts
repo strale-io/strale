@@ -153,6 +153,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["brazilian-company-data", "Currently unavailable. Look up a Brazilian company by its 14-digit CNPJ. Returns name, trade name, status, address, activity codes and partners."],
   // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
+  // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
+  ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
 ]);
@@ -1823,6 +1825,8 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       // Nominatim → Geoapify, 2026-12-22 (DQ-49).
       "address-geocode": /nominatim/i,
       "address-validate": /nominatim/i,
+      // Open-Meteo → MET Norway and Geoapify, 2026-12-23 (non-commercial free tier).
+      "weather-lookup": /open-meteo/i,
     };
 
     for (const source of PHASE_C1_THROTTLED_UPSTREAM_SOURCE as ReadonlyArray<{

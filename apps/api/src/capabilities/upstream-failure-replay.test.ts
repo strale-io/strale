@@ -111,7 +111,8 @@ const AVAILABILITY_PROBES = new Set(["api-health-check"]);
 describe("upstream failure replay", () => {
   it("covers the recorded catalogue", () => {
     // 30 since the two Nominatim recordings left with that path (2026-12-22, DQ-49).
-    expect(recordings.length).toBeGreaterThanOrEqual(30);
+    // 29 since the Open-Meteo recording left with weather-lookup's move to MET Norway (2026-12-23).
+    expect(recordings.length).toBeGreaterThanOrEqual(29);
   });
 
   for (const recording of recordings) {

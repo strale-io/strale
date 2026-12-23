@@ -80,14 +80,15 @@ describe("a bundle is not charged for a domain lookup without an address alone (
     expect(mailOnly).toMatchObject({ success: true, billable: true });
   });
 
+  const others = "the domain has no A or AAAA address, and no other check returned a result";
   it.each([
-    ["every other step failed", [mailOnly, failStep, failStep, failStep]],
-    ["the others failed or were skipped", [skipped, failStep, mailOnly]],
-    ["there was no other step", [mailOnly]],
-  ])("when %s", (_label, steps) => {
+    ["every other step failed", [mailOnly, failStep, failStep, failStep], others],
+    ["the others failed or were skipped", [skipped, failStep, mailOnly], others],
+    ["there was no other step", [mailOnly], "the domain has no A or AAAA address"],
+  ])("when %s, and says only what is known", (_label, steps, message) => {
     const outcome = aggregateSolutionOutcome(steps);
     expect(outcome).toMatchObject({ success: false, billable: false, failure_class: "output_unusable", steps_succeeded: 1, counts_against_capability: false });
-    expect(outcome.error_message).toContain("no A or AAAA address");
+    expect(outcome.error_message).toBe(message);
   });
 
   it("is charged as before when another step answered", () => {

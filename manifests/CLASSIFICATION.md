@@ -42,7 +42,7 @@ quota that expires).
 
 **OK to leave true:**
 - PAYG vendors (Anthropic, OpenAI, Serper, Browserless on per-call billing)
-- Free APIs (registry portals, government open data, Open-Meteo, ip-api)
+- Free APIs (registry portals, government open data, MET Norway, ip-api)
 - Low fixed cost (< €100/month effective floor)
 - Pure-computation capabilities (no external call)
 
