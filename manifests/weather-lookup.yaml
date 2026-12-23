@@ -50,6 +50,7 @@ output_schema:
       name: Stockholm
       region: Stockholm County
       country: Sweden
+      place_type: city
     coordinates:
       latitude: 59.3293
       longitude: 18.0686
@@ -119,7 +120,7 @@ output_schema:
       type: string
     matched_place:
       type: [object, "null"]
-      description: The place the name was matched to, with its region and country (null when there is none, as for a country). Check it when a name is common. Null when coordinates are given.
+      description: The place the name was matched to, with its region and country (null when there is none, as for a country) and what kind of place it is. For a state or country the coordinates are its middle. Check it when a name is common. Null when coordinates are given.
       properties:
         name:
           type: string
@@ -127,6 +128,9 @@ output_schema:
           type: [string, "null"]
         country:
           type: [string, "null"]
+        place_type:
+          type: [string, "null"]
+          description: Such as city, suburb, postcode, county, state or country.
     timezone:
       type: string
       description: IANA time zone the forecast days follow.
@@ -220,7 +224,7 @@ limitations:
     severity: info
     workaround: Pass latitude and longitude
   - title: A name shared by several places gives the best match
-    text: A name on its own ("Springfield") gives the geocoder's best match, not a refusal; matched_place says which place that is. The call is refused, uncharged, when the geocoder's confidence in the match is below 0.5 and no region was named, when no place of that name is found in the region or country given, or when a two-letter code fits both a US state and a country. A postcode written after a name without a comma is ignored.
+    text: A name on its own ("Springfield") gives the geocoder's best match, not a refusal; matched_place says which place that is. "New York" and "Washington" give the city, not the state; "Norway" and "California" stay the country and the state. The call is refused, uncharged, when the geocoder's confidence in the match is below 0.5 and no region was named, when no place of that name is found in the region or country given, or when a two-letter code fits both a US state and a country. A postcode written after a name without a comma is ignored.
     category: accuracy
     severity: warning
     workaround: Add the region or country, or pass latitude and longitude

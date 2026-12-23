@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { log } from "../lib/log.js";
 import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { getDirectExecutor } from "./index.js";
@@ -439,9 +440,21 @@ describe("requests to MET", () => {
     expect(outcomeFromError(error)).toMatchObject({ billable: false, fault: "provider" });
   });
 
-  it("still answers on HTTP 203, MET's sign that the version is being retired", async () => {
-    fetchMock.mockResolvedValueOnce(answer({}, 203));
-    await expect(exec({ latitude: 1, longitude: 1 })).resolves.toBeDefined();
+  it("still answers on HTTP 203, MET's sign that the version is being retired, and logs a warning", async () => {
+    const warn = vi.spyOn(log, "warn").mockImplementation(() => {});
+    try {
+      fetchMock.mockResolvedValueOnce(answer());
+      await exec({ latitude: 2, longitude: 2 });
+      expect(warn).not.toHaveBeenCalled();
+      fetchMock.mockResolvedValueOnce(answer({}, 203));
+      await expect(exec({ latitude: 1, longitude: 1 })).resolves.toBeDefined();
+      expect(warn).toHaveBeenCalledExactlyOnceWith(
+        expect.objectContaining({ label: "met-norway-product-deprecated" }),
+        expect.stringContaining("HTTP 203"),
+      );
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it("answers coordinates without a geocoder or its key, in the place's own time zone, with MET's credit", async () => {

@@ -145,6 +145,31 @@ const placeRefusal = (message: string, fix: string) =>
 /** A country, state or county, whose coordinates are its middle and not a town's. */
 const isRegion = (hit: GeoHit): boolean => ["country", "state", "county"].includes(hit.level ?? "");
 
+const SETTLEMENTS = ["city", "town", "village"];
+
+/**
+ * Does a settlement stand in for the state or country whose name it shares?
+ * New York City does for New York, and Singapore's city for the country.
+ * Norway, Maine does not for Norway. Many US states share their name with a
+ * small town in another state (California, Pennsylvania), so there the town
+ * has to be in the state, except for Washington, which mostly means D.C.
+ */
+function standsInFor(town: GeoHit, region: GeoHit): boolean {
+  if (norm(town.country_code ?? "") !== norm(region.country_code ?? "")) return false;
+  const state = norm(region.name);
+  return !US_STATE_NAMES.has(state) || state === "washington" || norm(town.admin1 ?? "") === state;
+}
+
+/**
+ * `hit`, or the settlement of the same name when `hit` is a state or country,
+ * whose coordinates are its middle. `named` are the hits that carry the name
+ * the caller gave.
+ */
+function townRather(hit: GeoHit | undefined, named: GeoHit[], accepted: (hit: GeoHit) => boolean): GeoHit | undefined {
+  if (!hit || !named.includes(hit) || !["state", "country"].includes(hit.level ?? "")) return hit;
+  return named.find((other) => SETTLEMENTS.includes(other.level ?? "") && accepted(other) && standsInFor(other, hit)) ?? hit;
+}
+
 /** Is this hit only the region the text ends in: Ontario for "Toronto Ontario"? */
 const isTrailingRegion = (hit: GeoHit, text: string): boolean =>
   isRegion(hit) && regionNames(hit.name).some((n) => norm(text).endsWith(` ${n}`));
@@ -229,6 +254,8 @@ interface MatchedPlace {
   name: string;
   region: string | null;
   country: string | null;
+  /** The geocoder's level: "city", "state", "country" and so on. */
+  place_type: string | null;
 }
 
 /** The place a name was matched to, as the caller sees it. */
@@ -236,7 +263,7 @@ function matchedPlace(hit: GeoHit): MatchedPlace {
   // A state's own `state` field, or a county's `county`, is its own name.
   const above = { country: undefined, state: undefined, county: hit.admin1 };
   const region = isRegion(hit) ? above[hit.level as keyof typeof above] : hit.admin1 ?? hit.admin2;
-  return { name: hit.name, region: region || null, country: hit.country || null };
+  return { name: hit.name, region: region || null, country: hit.country || null, place_type: hit.level || null };
 }
 
 /** Lookups one call may make. The free plan's 3,000 a day are shared with the address tools. */
@@ -292,12 +319,14 @@ function missesNamedRegion(hit: GeoHit, text: string): boolean {
 /**
  * The hit for text read as one place name: the first one if it carries that
  * name, or if the geocoder is confident of the whole text ("München" is
- * Munich); otherwise the first that carries the name.
+ * Munich); otherwise the first that carries the name. A settlement goes before
+ * a state or country when both carry it.
  */
 function wholeTextHit(hits: GeoHit[], text: string): GeoHit | undefined {
   const [first] = hits;
-  if (first?.confident && !text.includes(",") && !missesNamedRegion(first, text)) return first;
-  return hits.find((hit) => exactNameMatch(hit, text, []));
+  const named = hits.filter((hit) => exactNameMatch(hit, text, []));
+  const best = first?.confident && !text.includes(",") && !missesNamedRegion(first, text) ? first : named[0];
+  return townRather(best, named, (hit) => !hit.uncertain);
 }
 
 /**
@@ -339,6 +368,8 @@ async function findPlace(city: string): Promise<GeoHit> {
    * York" takes the state only when no town of that name is found. A hit with
    * another spelling is never the qualifier's own region, and a country, state
    * or county is taken so only from a lookup of the name alone ("Bayern").
+   * No other spelling is taken once a hit in the right region carries the name
+   * itself: "Singapore, Singapore" is not Bedok, a suburb of it.
    */
   const qualified = async (name: string, qualifiers: string[], allowOtherSpelling: boolean) => {
     const within = (hits: GeoHit[]) => qualifiedHits(hits, qualifiers, city);
@@ -346,22 +377,23 @@ async function findPlace(city: string): Promise<GeoHit> {
     const named = (hits: GeoHit[]) => within(hits.filter((hit) => exactNameMatch(hit, name, qualifiers)));
     const accepted = (hit: GeoHit) => !hit.uncertain || regionConfirmed(hit, qualifiers);
     const townNamed = (hits: GeoHit[]) => named(hits).filter((hit) => !(isRegion(hit) && isItself(hit)));
-    const otherSpelling = (hits: GeoHit[]) =>
-      allowOtherSpelling ? within(hits.filter((hit) => hit.confident && !isItself(hit) && !isTrailingRegion(hit, city)))[0] : undefined;
+    const town = (hits: GeoHit[]) => townRather(townNamed(hits).find(accepted), townNamed(hits), accepted);
+    const otherSpelling = (hits: GeoHit[], seen: GeoHit[]) =>
+      allowOtherSpelling && named(seen).length === 0 ? within(hits.filter((hit) => hit.confident && !isItself(hit) && !isTrailingRegion(hit, city)))[0] : undefined;
 
     const twoReadings = qualifiers.every(stateFor)
       ? qualifiers.map((q) => q.trim().toLowerCase()).filter((q) => ISO_CODES.has(q))
       : [];
     if (twoReadings.length === 0) {
-      const match = townNamed(direct).find(accepted) ?? otherSpelling(direct.filter((hit) => !isRegion(hit)));
+      const match = town(direct) ?? otherSpelling(direct.filter((hit) => !isRegion(hit)), direct);
       if (match) return { match, nameExists: true };
     }
     const found = await lookup(name, twoReadings.length ? ["us", ...twoReadings] : undefined);
     // Out of lookups: one reading may be missing, so nothing is taken.
     if (found === null) return { match: undefined, nameExists: false };
     const pool = [...direct, ...found];
-    const best = townNamed(pool).find(accepted)
-      ?? otherSpelling([...direct.filter((hit) => !isRegion(hit)), ...found])
+    const best = town(pool)
+      ?? otherSpelling([...direct.filter((hit) => !isRegion(hit)), ...found], pool)
       ?? named(pool)[0];
     return {
       match: best && (accepted(best) ? best : sure(best)),
@@ -402,7 +434,8 @@ async function findPlace(city: string): Promise<GeoHit> {
   const endsInCity = words.length > 1 && norm(words.at(-1)!) === "city";
   if (endsInCity) {
     const name = words.slice(0, -1).join(" ");
-    const match = (await lookup(name))?.find((hit) => exactNameMatch(hit, name, []));
+    const named = (await lookup(name))?.filter((hit) => exactNameMatch(hit, name, [])) ?? [];
+    const match = townRather(named[0], named, (hit) => !hit.uncertain);
     if (match) return sure(match);
   }
 

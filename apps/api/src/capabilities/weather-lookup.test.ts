@@ -491,9 +491,9 @@ describe("weather-lookup place resolution", () => {
 
     describe("which place was used, and how sure it is", () => {
       it.each([
-        ["London", [LONDON_GB, LONDON_CA], { name: "London", region: "England", country: "United Kingdom" }],
-        ["Paris", [PARIS_FR, PARIS_TX], { name: "Paris", region: "Ile-de-France", country: "France" }],
-        ["Springfield", [SPRINGFIELD_IL, SPRINGFIELD_MO], { name: "Springfield", region: "Illinois", country: "United States" }],
+        ["London", [LONDON_GB, LONDON_CA], { name: "London", region: "England", country: "United Kingdom", place_type: "city" }],
+        ["Paris", [PARIS_FR, PARIS_TX], { name: "Paris", region: "Ile-de-France", country: "France", place_type: "city" }],
+        ["Springfield", [SPRINGFIELD_IL, SPRINGFIELD_MO], { name: "Springfield", region: "Illinois", country: "United States", place_type: "city" }],
       ])("takes the best match for '%s' and says which place it is", async (city, hits, matched) => {
         use({ [city]: hits });
         const { output } = await exec({ city });
@@ -503,8 +503,8 @@ describe("weather-lookup place resolution", () => {
 
       it("gives no region for a region or country, and no place for coordinates", async () => {
         use({ "Western Australia": [{ ...WESTERN_AUSTRALIA, admin1: "Western Australia" }], Australia: [AUSTRALIA] });
-        expect((await exec({ city: "Western Australia" })).output.matched_place).toEqual({ name: "Western Australia", region: null, country: "Australia" });
-        expect((await exec({ city: "Australia" })).output.matched_place).toEqual({ name: "Australia", region: null, country: "Australia" });
+        expect((await exec({ city: "Western Australia" })).output.matched_place).toEqual({ name: "Western Australia", region: null, country: "Australia", place_type: "state" });
+        expect((await exec({ city: "Australia" })).output.matched_place).toEqual({ name: "Australia", region: null, country: "Australia", place_type: "country" });
         expect((await exec({ latitude: 51.5, longitude: -0.12 })).output.matched_place).toBeNull();
       });
 
@@ -572,7 +572,7 @@ describe("weather-lookup place resolution", () => {
       ])("'%s' looks the town up instead of taking the region", async (city, region) => {
         use({ [city]: [region], "Perth Western": [region], Perth: [PERTH] });
         const { output } = await exec({ city });
-        expect(output.matched_place).toEqual({ name: "Perth", region: "Western Australia", country: "Australia" });
+        expect(output.matched_place).toEqual({ name: "Perth", region: "Western Australia", country: "Australia", place_type: "city" });
         expect(names().at(-1)).toBe("Perth");
       });
 
@@ -599,13 +599,99 @@ describe("weather-lookup place resolution", () => {
       it.each(["Singapore, Singapore", "Singapore"])("still answers '%s' when the country is all there is", async (city) => {
         const singapore = { name: "Singapore", latitude: 1.35711, longitude: 103.81949, country_code: "SG", country: "Singapore", level: "country" };
         use({ [city]: [singapore], Singapore: [singapore] });
-        expect((await exec({ city })).output.matched_place).toEqual({ name: "Singapore", region: null, country: "Singapore" });
+        expect((await exec({ city })).output.matched_place).toEqual({ name: "Singapore", region: null, country: "Singapore", place_type: "country" });
       });
 
       it.each(["Bayern, Germany", "Bayern Germany"])("still answers a region asked for by its own name ('%s')", async (city) => {
         const bavaria = { name: "Bavaria", latitude: 48.94676, longitude: 11.40387, country_code: "DE", country: "Germany", level: "state" };
         use({ [city]: [bavaria], Bayern: [bavaria] });
         expect((await exec({ city })).output.matched_place).toMatchObject({ name: "Bavaria" });
+      });
+    });
+
+    describe("several hits, one of them called exactly what the caller asked for", () => {
+      const inUs = (name: string, level: string, latitude: number, admin1?: string, confidence = 1) =>
+        ({ name, level, latitude, longitude: -75, country_code: "US", country: "United States", admin1, confidence });
+      const inCountry = (code: string, country: string) => (name: string, level: string, latitude: number) =>
+        ({ name, level, latitude, longitude: 5, country_code: code, country });
+      const sg = inCountry("SG", "Singapore");
+      const lu = inCountry("LU", "Luxembourg");
+      const NY_STATE = inUs("New York", "state", 43.15617);
+      const NY_CITY = inUs("New York", "city", 40.71273, "New York");
+      const WA_STATE = inUs("Washington", "state", 47.28685);
+      const DC = inUs("Washington", "city", 38.89504, "District of Columbia");
+
+      it.each([
+        ["Singapore, Singapore", sg("Singapore", "country", 1.35711), sg("Bedok", "suburb", 1.32404)],
+        ["New York, New York", NY_STATE, inUs("New York Mills", "city", 43.10535, "New York")],
+        ["Luxembourg, Luxembourg", lu("Luxembourg", "country", 49.8153), lu("Esch-sur-Alzette", "city", 49.4958)],
+      ])("'%s' is not a place of another name that merely lies there", async (city, exact, other) => {
+        const name = city.split(",")[0];
+        // Once from the first lookup's hits, once from the lookup of the name alone.
+        for (const answers of [{ [city]: [exact, other], [name]: [exact] }, { [city]: [], [name]: [exact, other] }]) {
+          clearPlaceCacheForTest();
+          use(answers);
+          const { output } = await exec({ city });
+          expect(output.matched_place).toMatchObject({ name, place_type: exact.level });
+          expect(output.coordinates).toMatchObject({ latitude: exact.latitude });
+        }
+      });
+
+      it.each([
+        ["New York", [NY_STATE, NY_CITY], NY_CITY],
+        ["New York, USA", [NY_STATE, NY_CITY], NY_CITY],
+        ["Washington", [WA_STATE, DC], DC],
+        ["Singapore", [sg("Singapore", "country", 1.35711), sg("Singapore", "city", 1.28999)], sg("Singapore", "city", 1.28999)],
+        ["Buenos Aires", [inCountry("AR", "Argentina")("Buenos Aires", "state", -36.6), inCountry("AR", "Argentina")("Buenos Aires", "city", -34.6)], inCountry("AR", "Argentina")("Buenos Aires", "city", -34.6)],
+      ])("'%s' is the city, not the middle of the state or country listed first", async (city, hits, want) => {
+        const name = hits[0].name;
+        for (const answers of [{ [city]: hits, [name]: hits }, { [name]: hits }]) {
+          clearPlaceCacheForTest();
+          use(answers);
+          const { output } = await exec({ city });
+          expect(output.matched_place).toMatchObject({ name, place_type: "city" });
+          expect(output.coordinates).toMatchObject({ latitude: want.latitude });
+        }
+      });
+
+      it("'New York City' is the city when only the name without 'City' is found", async () => {
+        use({ "New York": [NY_STATE, NY_CITY] });
+        expect((await exec({ city: "New York City" })).output.matched_place).toMatchObject({ place_type: "city" });
+      });
+
+      it.each(["town", "village"])("a %s counts as a settlement too", async (level) => {
+        use({ "New York": [NY_STATE, { ...NY_CITY, level }] });
+        expect((await exec({ city: "New York" })).output.matched_place).toMatchObject({ place_type: level });
+      });
+
+      it.each(["New York", "New York, USA"])("'%s' stays the state when the city's match is unsure, or it is all there is", async (city) => {
+        for (const hits of [[NY_STATE, { ...NY_CITY, confidence: 0.3 }], [NY_STATE], [NY_STATE, inUs("New York", "suburb", 40.7, "New York")]]) {
+          clearPlaceCacheForTest();
+          use({ [city]: hits, "New York": hits });
+          expect((await exec({ city })).output.matched_place).toMatchObject({ place_type: "state" });
+        }
+      });
+
+      it("takes a sure city over a state whose own match is unsure", async () => {
+        use({ "New York": [{ ...NY_STATE, confidence: 0.3 }, NY_CITY] });
+        expect((await exec({ city: "New York" })).output.matched_place).toMatchObject({ place_type: "city" });
+      });
+
+      it.each([
+        ["Norway", inCountry("NO", "Norway")("Norway", "country", 64.57), inUs("Norway", "city", 44.21, "Maine")],
+        ["California", inUs("California", "state", 36.7), inUs("California", "city", 40.06, "Pennsylvania")],
+        ["Georgia, USA", inUs("Georgia", "state", 32.33), inUs("Georgia", "city", 44.73, "Vermont")],
+      ])("'%s' is not a small town elsewhere that shares the name", async (city, region, town) => {
+        use({ [city]: [region, town] });
+        const { output } = await exec({ city });
+        expect(output.matched_place).toMatchObject({ place_type: region.level });
+        expect(output.coordinates).toMatchObject({ latitude: region.latitude });
+      });
+
+      it("a region under another spelling is not swapped for a namesake of the text", async () => {
+        const de = inCountry("DE", "Germany");
+        use({ Bayern: [de("Bavaria", "state", 48.94), de("Bayern", "village", 51.1)] });
+        expect((await exec({ city: "Bayern" })).output.matched_place).toMatchObject({ name: "Bavaria" });
       });
     });
 
