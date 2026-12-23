@@ -127,8 +127,9 @@ function parseKrsResponse(data: any, krsNumber: string, register: "P" | "S"): Re
   const registrationStatus = latest?.opis?.trim().toUpperCase() === "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO"
     ? "deregistered" : latest ? "active" : "unknown";
   // A company in liquidation or bankruptcy stays registered until it is removed;
-  // section 6 of the same extract says which one is under way.
-  const found = polishLegalSituation(dane?.dzial6);
+  // section 6 of the same extract says which one is under way, and section 4
+  // holds a bankruptcy petition refused for lack of assets.
+  const found = polishLegalSituation(dane?.dzial6, dane?.dzial4);
   const situation = registrationStatus === "deregistered" ? whenClosed(found) : found;
 
   // Capital

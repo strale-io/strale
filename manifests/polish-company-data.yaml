@@ -41,8 +41,8 @@ output_schema:
       type: string
       enum: ["active", "deregistered", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown"]
       description: >-
-        "active" only when the company is registered and section 6 of the KRS extract shows no open proceeding. "unknown"
-        when the extract does not settle it.
+        "active" only when the company is registered and section 6 of the KRS extract shows no open proceeding
+        or suspension. "unknown" when the extract does not settle it.
     registration_status:
       type: string
       description: >-
@@ -52,7 +52,7 @@ output_schema:
         - string
         - "null"
       description: >-
-        Polish term for the open proceeding, such as "likwidacja". Null when there is none.
+        Polish term for the register entry that decided the status, such as "likwidacja". Null when there is none.
     legal_situation_description:
       type: string
       description: What the register data shows, in English.
@@ -166,7 +166,7 @@ limitations:
     category: coverage
     severity: info
   - title: Registry status interpretation
-    text: "Status uses the latest KRS registration or deletion entry, then the open proceedings in section 6 of the extract (dissolution, liquidation, bankruptcy, restructuring). Proceedings recorded as ended are not counted. An entry that does not settle it gives \"unknown\". An application for bankruptcy that a court has not yet decided is not covered."
+    text: "Status uses the latest KRS registration or deletion entry, then the open proceedings in section 6 of the extract (dissolution, liquidation, bankruptcy, restructuring). Proceedings recorded as completed are not counted. Status is \"unknown\" when an entry does not settle it: a business that is suspended now, an earlier proceeding that was discontinued, or a bankruptcy petition refused because the assets do not cover the costs. legal_situation_description says which. An application for bankruptcy that a court has not yet decided is not covered."
     category: coverage
     severity: info
   - title: Sole traders registered only in CEIDG are not covered

@@ -70,8 +70,8 @@ const NO_DISSOLUTION = { rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [] 
 const bankruptcyOpened = { informacjaOOgloszeniuUpadlosci: [{ organWydajacy: "SĄD REJONOWY", sposobProwadzeniaPostepowania: "UPADŁOŚĆ", nrWpisuWprow: "10" }] };
 const registered = [{ numerWpisu: 1, opis: "REJESTRACJA W KRAJOWYM REJESTRZE SĄDOWYM", dataWpisu: "02.01.2010" }];
 const removed = [...registered, { numerWpisu: 20, opis: "WYKREŚLENIE Z KRAJOWEGO REJESTRU SĄDOWEGO", dataWpisu: "02.01.2026" }];
-const polish = (section6: unknown, wpis: unknown = registered) => {
-  answers({ odpis: { naglowekP: { wpis }, dane: { dzial1: {}, dzial6: section6 } } });
+const polish = (section6: unknown, wpis: unknown = registered, section4?: unknown) => {
+  answers({ odpis: { naglowekP: { wpis }, dane: { dzial1: {}, dzial4: section4, dzial6: section6 } } });
   return run("polish-company-data", { krs_number: "0000999999" });
 };
 
@@ -162,6 +162,7 @@ describe("polish-company-data", () => {
     ...NO_DISSOLUTION,
     [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ rodzajPostepowania: kind, nrWpisuWprow: "10" }] }, ...more],
   });
+  const bankruptcyEnded = (how: string) => ({ opisSposobuZakonczeniaPostepowania: how, dataZakonczeniaPostepowania: "02.12.2026", nrWpisuWprow: "12" });
   it.each<Case>([
     ["bankrupt", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [bankruptcyOpened] }), "bankrupt", "bankruptcy"],
     ["in liquidation", () => polish({
@@ -176,10 +177,10 @@ describe("polish-company-data", () => {
     ["healthy", () => polish(NO_DISSOLUTION), "active", "normal"],
     ["healthy after a merger", () => polish({ ...NO_DISSOLUTION, polaczeniePodzialPrzeksztalcenie: [{ okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "PRZEJĘCIE INNEJ SPÓŁKI", nrWpisuWprow: "5" }] }] }), "active", "normal"],
     ["ended bankruptcy", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{
-      ...bankruptcyOpened, opisZakonczeniaProcesuUpadlosci: [{ sposobZakonczeniaPostepowania: "UKOŃCZENIE", nrWpisuWprow: "12" }],
+      ...bankruptcyOpened, opisZakonczeniaProcesuUpadlosci: [bankruptcyEnded("STWIERDZENIE UKOŃCZENIA POSTĘPOWANIA UPADŁOŚCIOWEGO")],
     }] }), "active", "normal"],
     ["completed restructuring, recorded in a later element", () => polish(restructuring("POSTĘPOWANIE UKŁADOWE",
-      { [RESTRUCTURING_CLOSED]: [{ sposobZakonczeniaPostepowania: "ZAWARCIE UKŁADU", nrWpisuWprow: "12" }] })), "active", "normal"],
+      { [RESTRUCTURING_CLOSED]: [{ data: "02.12.2026", opis: "ZAKOŃCZENIE PRZEZ ZATWIERDZENIE UKŁADU", nrWpisuWprow: "12" }] })), "active", "normal"],
     ["a bankruptcy entry that was struck out", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{
       informacjaOOgloszeniuUpadlosci: [{ organWydajacy: "SĄD REJONOWY", nrWpisuWprow: "10", nrWpisuWykr: "11" }],
     }] }), "active", "normal"],
@@ -190,6 +191,54 @@ describe("polish-company-data", () => {
     ["removed after a bankruptcy", () => polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [bankruptcyOpened] }, removed), "deregistered", "bankruptcy"],
   ])("%s", async (_name, lookup, status, category) => {
     expect(await lookup()).toMatchObject({ status, legal_situation_category: category });
+  });
+
+  // Shapes read from live KRS extracts on 2026-12-23, without court names, people or free text about them.
+  const suspended = (from: string, entered: string, ...resumed: Array<{ dataWznowienia: string; nrWpisuWprow: string }>) =>
+    ({ dataZawieszenia: [{ dataZawieszenia: from, nrWpisuWprow: entered }], dataWznowienia: resumed });
+  const oldBankruptcyEnd = (how: string) => ({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [{
+    informacjaOOgloszeniuUpadlosci: [{ organWydajacy: "SĄD REJONOWY", nrWpisuWprow: "10", nrWpisuWykr: "15" }],
+    opisZakonczeniaProcesuUpadlosci: [{ opisSposobuZakonczeniaPostepowania: how, dataZakonczeniaPostepowania: "01.03.2012", nrWpisuWprow: "15" }],
+  }] });
+  const approvedUnderArrangement = (how: string) => ({
+    ...NO_DISSOLUTION,
+    [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ rodzajPostepowania: "PRZYSPIESZONE POSTĘPOWANIE UKŁADOWE", sygnaturaSprawy: "GR/6/2024", nrWpisuWprow: "66" }] }],
+    postepowanieUkladowe: [{ zakonczeniePostepowaniaUkladowego: [{ data: "17.12.2025", opis: how, nrWpisuWprow: "70" }] }],
+  });
+  const refusedPetition = { zabezpieczenieMajatkuOddalenieWnioskuOUpadlosc: [{ oddalenieWnioskuOUpadlosc: [{ dataWydaniaOrzeczenia: "03.02.2015", nrWpisuWprow: "9" }] }] };
+  it.each<[string, () => Promise<Output>, string, string, string | RegExp]>([
+    ["suspended and resumed (KRS 0000105988)", () => polish({ ...NO_DISSOLUTION, zawieszenieWznowienie: [suspended("01.05.2019", "19", { dataWznowienia: "02.11.2020", nrWpisuWprow: "24" })] }),
+      "active", "normal", /no open bankruptcy/],
+    ["still suspended (KRS 0000177283)", () => polish({ ...NO_DISSOLUTION, zawieszenieWznowienie: [suspended("01.10.2026", "52")] }), "unknown", "other", "business suspended"],
+    ["resumed once, now suspended again", () => polish({ ...NO_DISSOLUTION, zawieszenieWznowienie: [
+      suspended("01.05.2019", "19", { dataWznowienia: "02.11.2020", nrWpisuWprow: "24" }), suspended("01.10.2026", "30")] }), "unknown", "other", "business suspended"],
+    ["a suspension that was struck out", () => polish({ ...NO_DISSOLUTION, zawieszenieWznowienie: [
+      { dataZawieszenia: [{ dataZawieszenia: "01.05.2019", nrWpisuWprow: "19", nrWpisuWykr: "20" }], dataWznowienia: [] }] }), "active", "normal", /no open bankruptcy/],
+    ["arrangement proceedings that ended (KRS 0000047877)", () => polish({ ...NO_DISSOLUTION, postepowanieUkladowe: [{
+      otwarciePostepowaniaUkladowego: [{ sygnaturaSprawy: "U 1/03", dataNadaniaKlauzuliWykonalnosci: "14.03.2003", nrWpisuWprow: "4" }],
+      zakonczeniePostepowaniaUkladowego: [{ data: "03.06.2009", opis: "POSTANOWIENIE O UZNANIU POSTĘPOWANIA UKŁADOWEGO ZA UKOŃCZONE", nrWpisuWprow: "26" }],
+    }] }), "active", "normal", /recorded as ended/],
+    ["open arrangement proceedings", () => polish({ ...NO_DISSOLUTION, postepowanieUkladowe: [{ otwarciePostepowaniaUkladowego: [{ sygnaturaSprawy: "U 1/03", nrWpisuWprow: "4" }] }] }),
+      "restructuring", "reorganisation", "in arrangement proceedings with creditors"],
+    ["a bankruptcy that was discontinued (KRS 0000111534)", () => polish(oldBankruptcyEnd("UMORZENIE POSTĘPOWANIA UPADŁOŚCIOWEGO")),
+      "unknown", "other", "an earlier bankruptcy case that was discontinued, not completed"],
+    ["a bankruptcy that was completed", () => polish(oldBankruptcyEnd("STWIERDZENIE UKOŃCZENIA POSTĘPOWANIA UPADŁOŚCIOWEGO")), "active", "normal", /recorded as ended/],
+    ["a bankruptcy that ended with an approved arrangement", () => polish(oldBankruptcyEnd("ZAKOŃCZENIE POSTĘPOWANIA ZATWIERDZENIEM UKŁADU")), "active", "normal", /recorded as ended/],
+    ["a discontinued restructuring", () => polish(restructuring("POSTĘPOWANIE SANACYJNE", { [RESTRUCTURING_CLOSED]: [{ data: "02.12.2026", opis: "UMORZENIE POSTĘPOWANIA", nrWpisuWprow: "12" }] })),
+      "unknown", "other", /^earlier restructuring proceedings that were discontinued/],
+    ["a restructuring whose approval sits under arrangement proceedings (KRS 0000048341)", () => polish(approvedUnderArrangement("POSTANOWIENIE O ZATWIERDZENIU UKŁADU, GRP/3/2024")),
+      "active", "normal", /recorded as ended/],
+    ["the same, discontinued instead", () => polish(approvedUnderArrangement("UMORZENIE POSTĘPOWANIA")), "unknown", "other", /discontinued/],
+    ["a refused bankruptcy petition (KRS 0000138405)", () => polish(NO_DISSOLUTION, registered, refusedPetition),
+      "unknown", "other", "a bankruptcy petition refused because the assets do not cover the costs of the case"],
+    ["a refused petition and no section 6", () => polish(undefined, registered, refusedPetition), "unknown", "other", /petition refused/],
+    ["a refused petition that was struck out", () => polish(NO_DISSOLUTION, registered, { zabezpieczenieMajatkuOddalenieWnioskuOUpadlosc: [
+      { oddalenieWnioskuOUpadlosc: [{ dataWydaniaOrzeczenia: "03.02.2015", nrWpisuWprow: "9", nrWpisuWykr: "11" }] }] }), "active", "normal", /no open bankruptcy/],
+    ["other entries in section 4", () => polish(NO_DISSOLUTION, registered, { zaleglosci: [{ opis: "ZALEGŁOŚĆ", nrWpisuWprow: "9" }] }), "active", "normal", /no open bankruptcy/],
+    ["likwidacjaPZ", () => polish({ ...NO_DISSOLUTION, likwidacjaPZ: [{ opis: "WPIS", nrWpisuWprow: "10" }] }), "unknown", "other", "a liquidation entry whose details this tool does not read"],
+    ["a compulsory administrator", () => polish({ ...NO_DISSOLUTION, zarzadKomisaryczny: [{ opis: "WPIS", nrWpisuWprow: "10" }] }), "unknown", "other", "an entry on compulsory administration of the company"],
+  ])("%s", async (_name, lookup, status, category, description) => {
+    expect(await lookup()).toMatchObject({ status, legal_situation_category: category, legal_situation_description: typeof description === "string" ? description : expect.stringMatching(description) });
   });
 
   it("the live ORLEN extract stays active", async () => {
@@ -260,6 +309,8 @@ describe("the KYB and invoice narratives see it", () => {
     ["swedish-company-data", "a merger", () => swedish(procedure("FU", "Fusion")), "high", `The Swedish register lists the registration as active, with an entry ("Fusion") ${TRADES}.`],
     ["swedish-company-data", "a closed bankruptcy", () => swedish(procedure("KK", "Konkurs avslutad")), "high", `The Swedish register lists the registration as active, with an entry ("Konkurs avslutad") ${TRADES}.`],
     ["polish-company-data", "an unknown element", () => polish({ ...NO_DISSOLUTION, nowyRodzajPostepowania: [{ opis: "COŚ NOWEGO", nrWpisuWprow: "10" }] }), "high", `The Polish register lists the registration as active, with an entry ${TRADES}.`],
+    ["polish-company-data", "a suspended business", () => polish({ ...NO_DISSOLUTION, zawieszenieWznowienie: [{ dataZawieszenia: [{ dataZawieszenia: "01.10.2026", nrWpisuWprow: "52" }], dataWznowienia: [] }] }),
+      "high", 'The Polish register lists the registration as active, with an entry ("zawieszenie działalności"): business suspended.'],
     ["austrian-company-data", "interim measures", () => austrian(entry("Einstweilige Vorkehrungen")), "high", `The Austrian register shows an entry ("Einstweilige Vorkehrungen") ${TRADES}.`],
     // The source gave nothing to read: a gap in the data, not a finding about the company.
     ["danish-company-data", "no bankruptcy field", () => danish({ creditbankrupt: null }), "medium", `The Danish register lists the registration as active, ${NOT_SAID}.`],
@@ -309,7 +360,7 @@ describe("the KYB and invoice narratives see it", () => {
 });
 
 describe("the whole table of readings", () => {
-  const DK_NAMES = { plain: "Eksempel ApS", likvidation: "Eksempel ApS i likvidation", konkurs: "Eksempel ApS under konkurs", rekonstruktion: "Eksempel ApS under rekonstruktionsbehandling", tvang: "Eksempel ApS under tvangsopløsning" };
+  const DK_NAMES = { plain: "Eksempel ApS", likvidation: "Eksempel ApS i likvidation", konkurs: "Eksempel ApS under konkurs", rekonstruktion: "Eksempel ApS under rekonstruktionsbehandling", kort: "Eksempel ApS under rekonstruktion", tvang: "Eksempel ApS under tvangsopløsning" };
   // Columns: creditstatus null, 1 (decree), 2 (decree lifted), 3 (bankrupt), 9 (not documented).
   it.each<[keyof typeof DK_NAMES, boolean | null, LegalSituationCategory[]]>([
     ["plain", false, ["normal", "other", "normal", "other", "other"]],
@@ -321,6 +372,7 @@ describe("the whole table of readings", () => {
     ["konkurs", false, ["other", "other", "other", "other", "other"]],
     ["konkurs", null, ["bankruptcy", "bankruptcy", "other", "bankruptcy", "bankruptcy"]],
     ["rekonstruktion", false, ["reorganisation", "other", "reorganisation", "other", "other"]],
+    ["kort", false, ["reorganisation", "other", "reorganisation", "other", "other"]],
     ["tvang", false, ["liquidation", "other", "liquidation", "other", "other"]],
   ])("Denmark: %s name, creditbankrupt %s", (name, creditbankrupt, expected) => {
     expect([null, 1, 2, 3, 9].map((creditstatus) => danishLegalSituation({ name: DK_NAMES[name], creditbankrupt, creditstatus }).category)).toEqual(expected);
@@ -338,7 +390,7 @@ describe("the whole table of readings", () => {
   });
 
   const at = "10", end = "12";
-  const opened = { nrWpisuWprow: at, organWydajacy: "SĄD" }, closed = { nrWpisuWprow: end, sposobZakonczeniaPostepowania: "INNY" };
+  const opened = { nrWpisuWprow: at, organWydajacy: "SĄD" }, closed = { nrWpisuWprow: end, data: "02.12.2026", opis: "ZAKOŃCZENIE" };
   it.each<[string, Record<string, unknown>, LegalSituationCategory]>([
     ["postepowanieUpadlosciowe open", { postepowanieUpadlosciowe: [{ informacjaOOgloszeniuUpadlosci: [opened] }] }, "bankruptcy"],
     ["postepowanieUpadlosciowe closed", { postepowanieUpadlosciowe: [{ informacjaOOgloszeniuUpadlosci: [opened], opisZakonczeniaProcesuUpadlosci: [closed] }] }, "normal"],
@@ -369,6 +421,11 @@ describe("the whole table of readings", () => {
     ["Einstweilige Vorkehrungen aufgehoben", "other"], ["Eigenverwaltung entzogen im Sanierungsverfahren", "other"],
     ["Die Gesellschaft befindet sich in Liquidation.", "liquidation"], ["Abwicklung", "liquidation"], ["Liquidation beendet", "other"],
     ["Die Gesellschaft ist aufgelöst.", "dissolution"], ["Die Gesellschaft wird fortgesetzt.", "normal"], ["Verschmelzungsvertrag", "normal"],
+    ["Konkurs aufgehoben, Sanierungsverfahren eröffnet", "other"], ["Das am 01.10.2026 eröffnete Konkursverfahren ist aufgehoben", "other"],
+    ["Konkurs mangels kostendeckenden Vermögens aufgehoben", "other"], ["Konkurs mangels Vermögens eingestellt", "other"],
+    ["Auflösung der Gesellschaft", "dissolution"], ["Auflösung der Gesellschaft widerrufen", "other"],
+    ["Verschmelzung mit der Muster GmbH in Liquidation", "normal"], ["Spaltungs- und Übernahmsvertrag mit der Muster Liquidationsverwertung GmbH", "normal"],
+    ["Verschmelzung mit der Muster GmbH; Konkurs eröffnet", "bankruptcy"],
   ])("Austria: %s", (text, expected) => {
     expect(austrianLegalSituation([{ code: null, date: "2026-10-01", reference: null, text }]).situation.category).toBe(expected);
   });

@@ -213,6 +213,12 @@ limitations:
     category: coverage
     severity: info
     workaround: Search the CVR register (datacvr.virk.dk) directly using the person's CPR-linked CVR number
+  - title: Bankruptcy data can concern a person
+    text: >-
+      If the source still answers for a sole trader's CVR number, the bankruptcy status describes a person, not a separate
+      company. It is public-register data, returned per request as the source publishes it. Treat it as personal data.
+    category: legal
+    severity: warning
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

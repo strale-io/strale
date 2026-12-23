@@ -3,12 +3,18 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 **Finding.** A company in bankruptcy or liquidation stays registered until it is removed. All four tools received the proceeding and still answered `active`. Poland was confirmed on the live register: RAFAKO and Getin Noble Bank (in bankruptcy) and Telewizja Polska (in liquidation) read `active` with the old code.
 
 **Now:**
-- `status` is `active` only when the register data shows no open proceeding. Otherwise it is `bankrupt`, `liquidation`, `restructuring` or `dissolved`. It is `unknown` when an entry does not settle it: a petition, interim measures, a merger in Sweden, or a missing field.
-- A proceeding recorded as ended does not count. A closed or dissolved company keeps the status word it had; the category shows the proceeding.
+- `status` is `active` only when the register data shows no open proceeding. Otherwise it is `bankrupt`, `liquidation`, `restructuring` or `dissolved`. It is `unknown` when an entry does not settle it: a petition, interim measures, a merger in Sweden, or a missing field. In Poland also: a business suspended now, a bankruptcy or restructuring that was discontinued (umorzenie) or whose arrangement was revoked, and a bankruptcy petition refused under article 13 of the Bankruptcy Law because the assets do not cover the costs. The last one is read from section 4 of the extract.
+- A proceeding recorded as completed, or ended by an approved arrangement, does not count. A closed or dissolved company keeps the status word it had; the category shows the proceeding.
 - New fields: `registration_status` (not Austria), `legal_situation`, `legal_situation_code` (not Poland), `legal_situation_description`, `legal_situation_category`. Same names and words as the Belgian fix in PR 1271.
 - `risk-narrative-generate` flags the new words without asking a model. That covers KYB Complete and Invoice Verify. KYB Essentials has no narrative step: its buyers see only the changed `status` and the new fields. `company-status-check` maps the new words too.
 - When the status is `unknown`, the narrative states what the register lists and what is missing. Severity is medium when the source gave nothing to read, and high when there is an entry that does not settle it, as in PR 1271.
 - The rules are in `apps/api/src/capabilities/lib/registry-legal-situation.ts`, with a row in `config/reference-data.yaml`.
+
+**Live Polish check, 2026-12-23.** The tool was run over 270 still-registered companies from the free official register, 256 picked at random and 14 chosen, mostly for a known proceeding: 238 `active`, 10 `liquidation`, 6 `bankrupt`, 1 `restructuring`, 15 `unknown`. The 15 are 13 with a business suspension that has no resumption date, one discontinued bankruptcy and one refused petition. Another 20 companies had a suspension that ended, and none of them reads `unknown`. In the random part alone: 232 `active`, 8 `liquidation`, 4 `bankrupt`, 12 `unknown`, all 12 suspended. The extracts hold personal data and were deleted after the count.
+
+**One Polish reading to know about.** KRS 0000048341 has an open restructuring entry (case GR 6/2024) and an approved arrangement of 17.12.2025 filed under the separate arrangement element (case GRp 3/2024, same court). Approval ends a restructuring (article 324 of the Restructuring Law), so such an end closes the earlier restructuring and the company reads `active`. That the two case numbers belong to the same case is an inference; the register does not link them.
+
+**Personal data.** The Danish limitations now say that a bankruptcy status can concern a sole trader, as PR 1271 did for Belgium.
 
 **After merge:**
 1. The boot-time manifest text sync writes the output schema, reliability and limitations to the database. No migration block is needed. Check that `capabilities.output_schema` for the four slugs has `legal_situation_category`.
@@ -17,15 +23,21 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 4. Austria: call FN 93363 z (expect `active`) and FN 230533 w (expect `dissolved`).
 5. Denmark is hidden and its source is out of quota. Before showing it again, check that `creditbankrupt` is `false`, not empty, for a healthy company. If it is empty, every company reads `unknown`.
 6. Recapture the tier-coverage fixtures, then raise `legal_situation_category` to `guaranteed`.
-7. Once PR 1271 is in, the Belgian and the new helper share the status map and could be joined.
+7. The Belgian helper (PR 1271) and this one share the status map and could be joined.
 
 **Not verified:** no live Danish, Swedish or Austrian answer was seen. Bolagsverket's procedure code list and an Austrian Firmenbuch code table were not found, so those two also read the register's text.
+
+**Known limits:**
+- Denmark: `creditbankrupt` sent as 0, 1 or text gives `unknown`. A name with the wording before the legal form ("X i likvidation ApS") reads `active`.
+- Sweden: "Övertagande i fusion", the healthy company taking over another, would read `unknown` with a high flag. It is not confirmed that Bolagsverket lists the acquirer.
+- Poland: section 4 entries about a temporary court supervisor are not read. `likwidacjaPZ` and compulsory-administrator entries get a description, but no live example was seen.
+- Poland: a suspended business gets a high flag in the narrative, because `unknown` with an entry is always high.
 
 **Next, not fixed (Germany, most urgent):** `normaliseStatus` in `german-company-data.ts` tests `includes("active")`, so OpenRegister's documented value `inactive` reads as `active` with `is_active: true`. The documented `insolvencies` array (each with `current_status`, `opened_at`, `closed_at`) is ignored. Source: https://docs.openregister.de/endpoint/company.md, read 2026-12-23. Found by reading the code and the documentation, not on a live answer.
 
 **Next, not fixed:** the Openapi.com tools (NL, PT, HU, LU, MT, RO, BG, CY) receive `activityStatus` values such as `BANKRUPTCY` and `IN LIQUIDATION` and turn them into `unknown`, which the narrative does not flag. Italy's `CESSATA` also becomes `unknown`. See the pull request.
 
-Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review-before.json` (first version, some fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review.json` (all pass).
+Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review-before.json` (first version, some fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review.json` (all pass). Second review: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review2-before.json` (23 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review2.json` (all pass).
 
 The Zapier package keeps a copy of the Swedish tool's schema (`packages/zapier-strale/test/fixtures/schemas.json`). It has no generator, so it was rebuilt from the manifest with the test's own `structuralSchema` function. Do the same after any later change to that manifest.
 
