@@ -1,0 +1,1947 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "973643736d010d6cc01b6675a942c7b9e2c0ad8b"
+  },
+  "at": "2026-12-23T15:25:11.198Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/a2-h-after-s.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 25,
+    "numPassedTestSuites": 25,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 169,
+    "numPassedTests": 169,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "success": true,
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  },
+  "topic": "hosts-shown",
+  "raw": {
+    "numTotalTestSuites": 25,
+    "numPassedTestSuites": 25,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 169,
+    "numPassedTests": 169,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
+            "status": "passed",
+            "title": "when every other step failed, and says only what is known",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
+            "status": "passed",
+            "title": "when the others failed or were skipped, and says only what is known",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
+            "status": "passed",
+            "title": "when there was no other step, and says only what is known",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps Reviews.io in the ToS refusal message (the bug case)",
+            "status": "passed",
+            "title": "keeps Reviews.io in the ToS refusal message (the bug case)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps the blocked site's own name so the caller knows what was refused",
+            "status": "passed",
+            "title": "keeps the blocked site's own name so the caller knows what was refused",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names is case-insensitive about allowlisted names",
+            "status": "passed",
+            "title": "is case-insensitive about allowlisted names",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an internal infrastructure hostname",
+            "status": "passed",
+            "title": "strips an internal infrastructure hostname",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an arbitrary third-party hostname that is not allowlisted",
+            "status": "passed",
+            "title": "strips an arbitrary third-party hostname that is not allowlisted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips full URLs",
+            "status": "passed",
+            "title": "strips full URLs",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should still keeps the pre-existing code-ish exemptions",
+            "status": "passed",
+            "title": "still keeps the pre-existing code-ish exemptions",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should handles null and empty input",
+            "status": "passed",
+            "title": "handles null and empty input",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a URL through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a URL through the network-error branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a bare hostname through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a bare hostname through the network-error branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak through the `fetch failed` branch either",
+            "status": "passed",
+            "title": "does not leak through the `fetch failed` branch either",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a provider name through a canned branch",
+            "status": "passed",
+            "title": "does not leak a provider name through a canned branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps an allowlisted vendor name in the prefix",
+            "status": "passed",
+            "title": "still keeps an allowlisted vendor name in the prefix",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps the capability name, which is the point of the prefix",
+            "status": "passed",
+            "title": "still keeps the capability name, which is the point of the prefix",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not change which branch fires",
+            "status": "passed",
+            "title": "does not change which branch fires",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent bounds every output at 500 characters, on every path",
+            "status": "passed",
+            "title": "bounds every output at 500 characters, on every path",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary is idempotent when truncation would have split an allowlisted token",
+            "status": "passed",
+            "title": "is idempotent when truncation would have split an allowlisted token",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary leaves no partial allowlisted token at the cut",
+            "status": "passed",
+            "title": "leaves no partial allowlisted token at the cut",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary still bounds the output at 500 characters",
+            "status": "passed",
+            "title": "still bounds the output at 500 characters",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary takes a hard cut when there is no space in the window",
+            "status": "passed",
+            "title": "takes a hard cut when there is no space in the window",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary backs up only a little, not arbitrarily far",
+            "status": "passed",
+            "title": "backs up only a little, not arbitrarily far",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "status": "passed",
+            "title": "redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring still keeps an exact allowlisted name",
+            "status": "passed",
+            "title": "still keeps an exact allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring keeps a subdomain of an allowlisted name, which is still authored copy",
+            "status": "passed",
+            "title": "keeps a subdomain of an allowlisted name, which is still authored copy",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring is idempotent for a long token that contains an allowlisted name",
+            "status": "passed",
+            "title": "is idempotent for a long token that contains an allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain",
+            "status": "passed",
+            "title": "keeps a domain",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps any case, port, path or trailing dot of it",
+            "status": "passed",
+            "title": "keeps any case, port, path or trailing dot of it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a www. they typed",
+            "status": "passed",
+            "title": "keeps a www. they typed",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a deep subdomain",
+            "status": "passed",
+            "title": "keeps a deep subdomain",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the host of a URL with an @ in its path",
+            "status": "passed",
+            "title": "keeps the host of a URL with an @ in its path",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the domain of an email address",
+            "status": "passed",
+            "title": "keeps the domain of an email address",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the second of two domains",
+            "status": "passed",
+            "title": "keeps the second of two domains",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain that is not ASCII",
+            "status": "passed",
+            "title": "keeps a domain that is not ASCII",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host knows every field our tools declare for a host, by its name",
+            "status": "passed",
+            "title": "knows every field our tools declare for a host, by its name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks another host",
+            "status": "passed",
+            "title": "still masks another host",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a subdomain of it",
+            "status": "passed",
+            "title": "still masks a subdomain of it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks its parent",
+            "status": "passed",
+            "title": "still masks its parent",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a www. they did not type",
+            "status": "passed",
+            "title": "still masks a www. they did not type",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name that starts with it",
+            "status": "passed",
+            "title": "still masks a longer name that starts with it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer label that ends with it",
+            "status": "passed",
+            "title": "still masks a longer label that ends with it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host they only quoted inside a text",
+            "status": "passed",
+            "title": "still masks a host they only quoted inside a text",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host in a field that does not hold one",
+            "status": "passed",
+            "title": "still masks a host in a field that does not hold one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks the user name of a URL",
+            "status": "passed",
+            "title": "still masks the user name of a URL",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks the user name of an email address",
+            "status": "passed",
+            "title": "still masks the user name of an email address",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name with a letter that is not ASCII",
+            "status": "passed",
+            "title": "still masks a longer name with a letter that is not ASCII",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host inside a nested value",
+            "status": "passed",
+            "title": "still masks a host inside a nested value",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks postgres.railway.internal, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks postgres.railway.internal, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks containers-us-west-1.railway.rlwy.net, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks containers-us-west-1.railway.rlwy.net, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks db.proxy.rlwy.net, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks db.proxy.rlwy.net, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks api.default.svc, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks api.default.svc, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default.svc.cluster.local, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default.svc.cluster.local, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default.svc.cluster, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default.svc.cluster, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks web.pod, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks web.pod, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks api.service.consul, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks api.service.consul, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks host.docker, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks host.docker, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks wiki.intra, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks wiki.intra, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks wiki.intranet, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks wiki.intranet, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks nas.home.arpa, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks nas.home.arpa, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks printer.lan, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks printer.lan, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks ad.corp, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks ad.corp, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks db.localhost, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks db.localhost, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks process.argv, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks process.argv, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks process.pid.toString, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks process.pid.toString, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks response.status, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks response.status, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks err.stack, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks err.stack, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks index.js, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks index.js, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks settle.ts, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks settle.ts, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks package.json, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks package.json, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool does not declare the field",
+            "status": "passed",
+            "title": "masks the host when the tool does not declare the field",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool declares no fields",
+            "status": "passed",
+            "title": "masks the host when the tool declares no fields",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool's schema is not known",
+            "status": "passed",
+            "title": "masks the host when the tool's schema is not known",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the input is not an object",
+            "status": "passed",
+            "title": "masks the host when the input is not an object",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the input is empty",
+            "status": "passed",
+            "title": "masks the host when the input is empty",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the field is not the input's own",
+            "status": "passed",
+            "title": "masks the host when the field is not the input's own",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the same way as without a call around the caller's host",
+            "status": "passed",
+            "title": "masks the same way as without a call around the caller's host",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host does not let their host carry a network error past the canned text",
+            "status": "passed",
+            "title": "does not let their host carry a network error past the canned text",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields only the declared ones, however many the caller sent, wherever the one that counts stands",
+            "status": "passed",
+            "title": "only the declared ones, however many the caller sent, wherever the one that counts stands",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields at most sixteen, for a tool that declares more",
+            "status": "passed",
+            "title": "at most sixteen, for a tool that declares more",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields none when the message names no host",
+            "status": "passed",
+            "title": "none when the message names no host",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields and skips a value too long to be one address",
+            "status": "passed",
+            "title": "and skips a value too long to be one address",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host is idempotent and bounded, wherever the cut falls",
+            "status": "passed",
+            "title": "is idempotent and bounded, wherever the cut falls",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/lib/sanitize.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do, from the wallet",
+            "status": "passed",
+            "title": "POST /v1/do, from the wallet",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do on a free tool, without an API key",
+            "status": "passed",
+            "title": "POST /v1/do on a free tool, without an API key",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do on a free tool, with an API key",
+            "status": "passed",
+            "title": "POST /v1/do on a free tool, with an API key",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do/batch, and its replay",
+            "status": "passed",
+            "title": "POST /v1/do/batch, and its replay",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /x402/:slug",
+            "status": "passed",
+            "title": "POST /x402/:slug",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host GET /v1/transactions/:id and A2A tasks/get, read later",
+            "status": "passed",
+            "title": "GET /v1/transactions/:id and A2A tasks/get, read later",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host but the stored audit body masks both, for a wallet call and an x402 call",
+            "status": "passed",
+            "title": "but the stored audit body masks both, for a wallet call and an x402 call",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host and so does the short x402 audit body a bundle gets",
+            "status": "passed",
+            "title": "and so does the short x402 audit body a bundle gets",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/routes/caller-host-in-errors.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the raw message a /v1/do row stores",
+            "status": "passed",
+            "title": "binds the served text from the raw message a /v1/do row stores",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the already served message an x402 row stores",
+            "status": "passed",
+            "title": "binds the served text from the already served message an x402 row stores",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError still masks a host the caller did not send",
+            "status": "passed",
+            "title": "still masks a host the caller did not send",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError masks every host for a bundle, which has no tool schema, as its response does",
+            "status": "passed",
+            "title": "masks every host for a bundle, which has no tool schema, as its response does",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/lib/receipt/settle.caller-error.test.ts"
+      }
+    ],
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  }
+}
