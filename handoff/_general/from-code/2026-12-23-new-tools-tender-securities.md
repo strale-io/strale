@@ -34,3 +34,10 @@ Its API has no keyword search, only a feed by update date of 500 or more release
 - Onboarding, the database-backed readiness check and production behaviour.
 - How often Contracts Finder may be asked. Its limit is not published.
 - How many open tenders on Find a Tender are missing from Contracts Finder.
+
+## Evidence
+
+- `archive/receipts/2026-12-23-test-run-new-tools-tender-securities.json`: both tool test files and the failure-replay sweep, 1,265 passed.
+- `archive/receipts/2026-12-23-test-run-new-tools-tender-securities-vendor-terms.json`: the source-terms tests, 175 passed.
+- `archive/receipts/2026-12-23-test-run-new-tools-tender-securities-registers-loaded-machine.json`: 14 register and manifest files, 743 of 744 passed. The one failure was a 10-second timeout in the source-terms file on a loaded machine; the receipt above is its clean rerun.
+- `archive/receipts/2026-12-23-test-run-new-tools-tender-securities-replay-fail-before.json`: the sweep before it granted the OpenFIGI slot. Six cases failed because the tool, with no database to count in, refused before any request.
