@@ -3,7 +3,7 @@ import { getNestedValue } from "./nested-value.js";
  * Auto-Remediation Engine — Sprint 7C
  *
  * 5 remediation rules applied to failing test suites:
- *   1. stale_date     (HIGH confidence)   → auto-update expired dates in test input
+ *   1. stale_date     (LOW confidence)    → propose only, never rewrites a test input
  *   2. dead_url       (MEDIUM confidence)  → replace dead URLs with known-good fallbacks
  *   3. field_rename   (MEDIUM confidence)  → auto-apply if single match in output schema
  *   4. field_removal  (LOW confidence)     → propose only, logged for manual review
@@ -99,8 +99,12 @@ export function isVolatileField(fieldName: string): boolean {
 // ─── Rule implementations ───────────────────────────────────────────────────
 
 /**
- * Rule 1: Stale Date — HIGH confidence, auto-apply.
- * Updates expired year/date fields in test input to current values.
+ * Rule 1: Stale Date — propose only.
+ * Names the past-dated fields in a test input. It never rewrites them: a past
+ * date is not an expired one. It is usually the point of the fixture (a
+ * historical search window, a date of birth, a date to be parsed). Rewriting
+ * them emptied uk-gazette-notice-search's 2018 window, so its known_answer
+ * returned 0 notices and failed on every run (2026-12).
  * Exported for use by self-heal.ts (inline remediation).
  */
 export function checkStaleDate(
@@ -108,39 +112,27 @@ export function checkStaleDate(
 ): RemediationAction | null {
   const currentYear = new Date().getFullYear();
   const today = new Date().toISOString().split("T")[0];
-  const changes: Record<string, unknown> = {};
+  const past: string[] = [];
 
   for (const [key, value] of Object.entries(input)) {
     if (!DATE_FIELD_PATTERNS.test(key)) continue;
 
     if (typeof value === "number" && value >= 2000 && value < currentYear) {
-      changes[key] = currentYear;
-    }
-
-    if (typeof value === "string") {
-      // YYYY format
-      if (/^\d{4}$/.test(value) && parseInt(value, 10) < currentYear) {
-        changes[key] = String(currentYear);
-      }
-      // YYYY-MM-DD format — shift to same month/day in current year
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value) && value < today) {
-        const monthDay = value.slice(4); // -MM-DD
-        const updated = `${currentYear}${monthDay}`;
-        // If the updated date is still in the past (e.g., Jan date in March),
-        // just use today's date
-        changes[key] = updated < today ? today : updated;
-      }
+      past.push(key);
+    } else if (typeof value === "string") {
+      const pastYear = /^\d{4}$/.test(value) && parseInt(value, 10) < currentYear;
+      const pastDate = /^\d{4}-\d{2}-\d{2}$/.test(value) && value < today;
+      if (pastYear || pastDate) past.push(key);
     }
   }
 
-  if (Object.keys(changes).length === 0) return null;
+  if (past.length === 0) return null;
 
   return {
     rule: "stale_date",
-    confidence: "high",
-    description: `Updated stale date fields: ${Object.keys(changes).join(", ")}`,
-    applied: true,
-    changes,
+    confidence: "low",
+    description: `Past date(s) in test input, left unchanged for review: ${past.join(", ")}`,
+    applied: false,
   };
 }
 
@@ -418,7 +410,7 @@ export async function analyzeAndRemediate(
 
   const actions: RemediationAction[] = [];
 
-  // Rule 1: Stale date (HIGH — auto-apply)
+  // Rule 1: Stale date (LOW — propose only)
   if (lastCls.verdict === "stale_input") {
     const action = checkStaleDate(input);
     if (action) actions.push(action);
@@ -493,12 +485,18 @@ export async function applyRemediation(
   let inputModified = false;
   let rulesModified = false;
 
+  const existingLog = (suite.autoRemediationLog ?? []) as RemediationLogEntry[];
   const logEntries: RemediationLogEntry[] = [];
   const previousInput = { ...input };
 
   for (const action of actions) {
     if (!action.applied || !action.changes) {
-      // Log propose-only actions
+      // Log propose-only actions, each distinct proposal once: a suite that
+      // keeps failing repeats the same proposal on every run.
+      const alreadyLogged = [...existingLog, ...logEntries].some(
+        (e) => !e.applied && e.rule === action.rule && e.description === action.description,
+      );
+      if (alreadyLogged) continue;
       logEntries.push({
         timestamp: new Date().toISOString(),
         rule: action.rule,
@@ -510,15 +508,6 @@ export async function applyRemediation(
     }
 
     switch (action.rule) {
-      case "stale_date": {
-        // Update date fields in input
-        for (const [key, value] of Object.entries(action.changes)) {
-          input[key] = value;
-        }
-        inputModified = true;
-        break;
-      }
-
       case "dead_url": {
         // Replace URLs in input
         for (const [key, value] of Object.entries(action.changes)) {
@@ -583,10 +572,18 @@ export async function applyRemediation(
     });
   }
 
-  // Build update set
+  if (logEntries.length === 0) return;
+
   const updates: Record<string, unknown> = {
-    updatedAt: new Date(),
+    autoRemediationLog: [...existingLog, ...logEntries],
   };
+
+  // `updated_at` means the test itself changed: a later value than the fixture
+  // baseline or the last result marks that good data as out of date
+  // (checkBaselineStaleness, routes/internal-tests.ts). Logging changes nothing.
+  if (inputModified || rulesModified) {
+    updates.updatedAt = new Date();
+  }
 
   if (inputModified) {
     updates.input = input;
@@ -595,10 +592,6 @@ export async function applyRemediation(
   if (rulesModified) {
     updates.validationRules = validationRules;
   }
-
-  // Append to remediation log
-  const existingLog = (suite.autoRemediationLog ?? []) as RemediationLogEntry[];
-  updates.autoRemediationLog = [...existingLog, ...logEntries];
 
   await db
     .update(testSuites)

@@ -1,0 +1,316 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c279588edf104ebb8cad9008526596d12d51694c"
+  },
+  "at": "2026-12-22T20:26:44.222Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/x402-fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 17,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797970571687,
+    "success": false
+  },
+  "topic": "x402-do-budget-and-bundle-gate-fail-before",
+  "raw": {
+    "numTotalTestSuites": 5,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 17,
+    "numFailedTests": 3,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797970571687,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "POST /v1/do — x402 payment without max_price_cents"
+            ],
+            "fullName": "POST /v1/do — x402 payment without max_price_cents runs the call with the verified payment as the budget instead of refusing budget_exceeded",
+            "status": "failed",
+            "title": "runs the call with the verified payment as the budget instead of refusing budget_exceeded",
+            "duration": 14.396358000000191,
+            "failureMessages": [
+              "AssertionError: expected 'budget_exceeded' not to be 'budget_exceeded' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/do.x402-budget.test.ts:136:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — x402 payment without max_price_cents"
+            ],
+            "fullName": "POST /v1/do — x402 payment without max_price_cents control: an explicit max_price_cents below the price is still refused, and nothing is settled",
+            "status": "passed",
+            "title": "control: an explicit max_price_cents below the price is still refused, and nothing is settled",
+            "duration": 2.365092999999888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — x402 payment without max_price_cents"
+            ],
+            "fullName": "POST /v1/do — x402 payment without max_price_cents control: an explicit max_price_cents at or above the price runs as before",
+            "status": "passed",
+            "title": "control: an explicit max_price_cents at or above the price runs as before",
+            "duration": 30.61911199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — x402 payment without max_price_cents"
+            ],
+            "fullName": "POST /v1/do — x402 payment without max_price_cents control: an anonymous call with no payment is still quoted a 402 challenge, not run",
+            "status": "passed",
+            "title": "control: an anonymous call with no payment is still quoted a 402 challenge, not run",
+            "duration": 1.8985730000001695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "POST /v1/do — x402 payment without max_price_cents"
+            ],
+            "fullName": "POST /v1/do — x402 payment without max_price_cents control: the wallet path without max_price_cents is unchanged (400, required)",
+            "status": "passed",
+            "title": "control: the wallet path without max_price_cents is unchanged (400, required)",
+            "duration": 1.6241549999999734,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797970572914,
+        "endTime": 1797970572964.6243,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/routes/do.x402-budget.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step succeeds after one real Anthropic 429",
+            "status": "passed",
+            "title": "a solution step succeeds after one real Anthropic 429",
+            "duration": 27.313326000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "a solution step does not retry a non-transient Anthropic 400",
+            "status": "passed",
+            "title": "a solution step does not retry a non-transient Anthropic 400",
+            "duration": 7.1267669999999725,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor advises no retry",
+            "status": "passed",
+            "title": "a step with no deployed executor advises no retry",
+            "duration": 2.10436500000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step with no deployed executor is platform-withheld, so the bundle is not billed (Google round-2 report 07)",
+            "duration": 1.1237919999999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "status": "passed",
+            "title": "a step that returns files is withheld, not delivered half-empty and billed (Google round-2 report 07)",
+            "duration": 0.9846999999999753,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the guarded executor refuses advises no retry",
+            "status": "passed",
+            "title": "a step the guarded executor refuses advises no retry",
+            "duration": 0.8006659999999783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "failed",
+            "title": "a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 7.486732999999958,
+            "failureMessages": [
+              "AssertionError: expected { unavailable: true, …(1) } to match object { unavailable: true, …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/lib/solution-executor-retry.test.ts:108:39\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "status": "failed",
+            "title": "a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+            "duration": 1.4328880000000481,
+            "failureMessages": [
+              "AssertionError: expected { unavailable: true, …(1) } to match object { unavailable: true, …(1) }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/lib/solution-executor-retry.test.ts:108:39\n    at file:///home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice control: a step that executed and failed still bills by the partial-delivery rule",
+            "status": "passed",
+            "title": "control: a step that executed and failed still bills by the partial-delivery rule",
+            "duration": 2.358468000000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a caller's site answering 404 is not retryable",
+            "status": "passed",
+            "title": "a caller's site answering 404 is not retryable",
+            "duration": 0.6954670000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a refusal keeps its exact fix and field",
+            "status": "passed",
+            "title": "a refusal keeps its exact fix and field",
+            "duration": 0.5408919999999853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice a transient failure of the caller's site stays retryable",
+            "status": "passed",
+            "title": "a transient failure of the caller's site stays retryable",
+            "duration": 1.5809449999999288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "follow-up 42: a failed step's own advice"
+            ],
+            "fullName": "follow-up 42: a failed step's own advice an untyped failure keeps the advice it had before",
+            "status": "passed",
+            "title": "an untyped failure keeps the advice it had before",
+            "duration": 0.48314699999991717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input skips a step whose only input resolved to an empty list",
+            "status": "passed",
+            "title": "skips a step whose only input resolved to an empty list",
+            "duration": 0.31490100000007715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an empty list counts as no input"
+            ],
+            "fullName": "an empty list counts as no input still runs a step given a non-empty list",
+            "status": "passed",
+            "title": "still runs a step given a non-empty list",
+            "duration": 0.22490099999993163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797970572668,
+        "endTime": 1797970572723.315,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a02971d13fff8ee70/apps/api/src/lib/solution-executor-retry.test.ts"
+      }
+    ]
+  }
+}

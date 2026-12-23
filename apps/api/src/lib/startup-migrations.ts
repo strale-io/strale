@@ -161,6 +161,12 @@ import { runMigration0169_publishComplianceTexts } from "../startup-migrations/b
 import { runMigration0170_listCobaltWhenKeyed } from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
 import { runMigration0171_repairBrokenBundles } from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
 import { runMigration0172_dpaTestSuitesRefresh } from "../startup-migrations/blocks/0172-dpa-test-suites-refresh.js";
+import { runMigration0175_paidMonitors } from "../startup-migrations/blocks/0175-paid-monitors.js";
+import { runMigration0176_x402EnableWebDevTools } from "../startup-migrations/blocks/0176-x402-enable-web-dev-tools.js";
+import { runMigration0177_websiteLaunchCheckAndKeywordBatch } from "../startup-migrations/blocks/0177-website-launch-check-and-keyword-batch.js";
+import { runMigration0178_relistCobalt } from "../startup-migrations/blocks/0178-relist-cobalt.js";
+import { runMigration0179_gazetteKnownAnswerWindow } from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
+import { runMigration0180_undoStaleDateRewrites } from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -283,6 +289,11 @@ export * from "../startup-migrations/blocks/0169-publish-compliance-texts.js";
 export * from "../startup-migrations/blocks/0170-list-cobalt-when-keyed.js";
 export * from "../startup-migrations/blocks/0171-repair-broken-bundles.js";
 export * from "../startup-migrations/blocks/0172-dpa-test-suites-refresh.js";
+export * from "../startup-migrations/blocks/0175-paid-monitors.js";
+export * from "../startup-migrations/blocks/0176-x402-enable-web-dev-tools.js";
+export * from "../startup-migrations/blocks/0177-website-launch-check-and-keyword-batch.js";
+export * from "../startup-migrations/blocks/0179-gazette-known-answer-window.js";
+export * from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -406,6 +417,12 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0170_listCobaltWhenKeyed,
   runMigration0171_repairBrokenBundles,
   runMigration0172_dpaTestSuitesRefresh,
+  runMigration0175_paidMonitors,
+  runMigration0176_x402EnableWebDevTools,
+  runMigration0177_websiteLaunchCheckAndKeywordBatch,
+  runMigration0178_relistCobalt,
+  runMigration0179_gazetteKnownAnswerWindow,
+  runMigration0180_undoStaleDateRewrites,
 ];
 
 /**

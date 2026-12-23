@@ -108,7 +108,7 @@ test_fixtures:
         reliability: guaranteed
         value: array
   health_check_input:
-    current_prompt: test
+    current_prompt: Summarize this article in three bullet points.
 output_field_reliability:
   changes_made: guaranteed
   clarity_score: guaranteed

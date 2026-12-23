@@ -4,6 +4,8 @@ import { settleX402Execution } from "../lib/x402-settle.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere } from "../lib/x402-payment-claims.js";
 import { persistCallCost } from "../lib/persist-call-cost.js";
+import { setCostDeadline } from "../lib/call-cost.js";
+import { x402CallBudgetMs } from "../lib/do/timeout.js";
 /**
  * x402 Scalable Gateway — DB-driven capability exposure via USDC payments.
  *
@@ -25,7 +27,7 @@ import { settleExecutionReceipt } from "../lib/receipt/settle.js";
 import { x402Cors } from "../lib/x402-cors.js";
 import { eq, and, inArray, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
-import { capabilities, solutions, transactions } from "../db/schema.js";
+import { capabilities, solutionSteps, solutions, transactions } from "../db/schema.js";
 import { getExecutor } from "../capabilities/index.js";
 import { hasMissingRequiredCredential } from "../lib/dependency-manifest.js";
 import { apiError, recoveryDetails } from "../lib/errors.js";
@@ -51,7 +53,7 @@ import {
   type X402VerifiedPayment,
 } from "../lib/x402-gateway.js";
 import { declareDiscoveryExtension } from "@x402/extensions/bazaar";
-import { discoverySchema, exampleFailure, getDiscoveryMetadata, publishedInputExample, type DiscoveryMetadata } from "../lib/x402-discovery-metadata.js";
+import { discoverySchema, exampleFailure, getDiscoveryMetadata, metadataFromSolution, publishedInputExample, setSolutionDiscoveryMetadata, type DiscoveryMetadata, type DiscoverySolutionComponent } from "../lib/x402-discovery-metadata.js";
 import { sellerRevenueBySlug, rankBySales } from "../lib/seller-rank.js";
 import { encodePaymentRequiredHeader } from "@x402/core/http";
 import { extractClientMeta, recordDiscoveryHit, hashX402Payer } from "../lib/attribution.js";
@@ -142,6 +144,7 @@ let _cacheExpiry = 0;
 export function __resetX402CacheForTests(): void {
   _capCache = new Map();
   _solCache = new Map();
+  setSolutionDiscoveryMetadata(new Map());
   _cacheExpiry = 0;
 }
 
@@ -230,12 +233,72 @@ async function ensureCache(): Promise<void> {
         description: solutions.description,
         priceCents: solutions.priceCents,
         inputSchema: solutions.inputSchema,
+        // Bazaar discovery only (metadataFromSolution); never read on a money path.
+        category: solutions.category,
+        exampleInput: solutions.exampleInput,
       })
       .from(solutions)
       .where(and(eq(solutions.x402Enabled, true), eq(solutions.isActive, true)));
 
+    // Each solution's components, for the discovery example screen. Its own
+    // try: a failure here withholds every solution's example (fail closed)
+    // and never takes the payment catalogue down with it.
+    const componentsBySolution = new Map<string, DiscoverySolutionComponent[]>();
+    try {
+      const solutionIds = solRows.map((row) => row.id).filter((id): id is string => typeof id === "string");
+      const stepRows = solutionIds.length === 0 ? [] : await db
+        .select({ solutionId: solutionSteps.solutionId, capabilitySlug: solutionSteps.capabilitySlug })
+        .from(solutionSteps)
+        .where(inArray(solutionSteps.solutionId, solutionIds));
+      const steps = stepRows.filter((row) => typeof row.solutionId === "string" && typeof row.capabilitySlug === "string");
+      const stepSlugs = [...new Set(steps.map((row) => row.capabilitySlug))];
+      const componentRows = stepSlugs.length === 0 ? [] : await db
+        .select({
+          slug: capabilities.slug,
+          name: capabilities.name,
+          category: capabilities.category,
+          processesPersonalData: capabilities.processesPersonalData,
+        })
+        .from(capabilities)
+        .where(inArray(capabilities.slug, stepSlugs));
+      const componentBySlug = new Map(componentRows.map((row) => [row.slug, row]));
+      for (const step of steps) {
+        // A step whose capability row is missing stays in the list as unknown,
+        // which withholds the solution's example.
+        const row = componentBySlug.get(step.capabilitySlug);
+        const list = componentsBySolution.get(step.solutionId) ?? [];
+        list.push({
+          slug: step.capabilitySlug,
+          name: row?.name ?? null,
+          category: row?.category ?? null,
+          processesPersonalData: typeof row?.processesPersonalData === "boolean" ? row.processesPersonalData : null,
+        });
+        componentsBySolution.set(step.solutionId, list);
+      }
+    } catch (err) {
+      componentsBySolution.clear();
+      logError("x402-solution-discovery-components-failed", err);
+    }
+
     const newSolCache = new Map<string, X402Solution>();
+    const newSolDiscovery = new Map<string, DiscoveryMetadata>();
+    let discoveryBuildFailures = 0;
     for (const row of solRows) {
+      // Discovery is never allowed to stop the payment catalogue refreshing:
+      // a throw here withholds this solution's example and nothing else.
+      try {
+        newSolDiscovery.set(row.slug, metadataFromSolution({
+          slug: row.slug,
+          name: row.name,
+          description: row.description ?? "",
+          category: row.category ?? null,
+          inputSchema: row.inputSchema as Record<string, unknown> | null,
+          exampleInput: row.exampleInput ?? undefined,
+        }, componentsBySolution.get(row.id)));
+      } catch (err) {
+        newSolDiscovery.set(row.slug, { name: row.name, description: row.description ?? "", tags: [], inputOmission: "discovery metadata failed", outputOmission: "solutions publish no output schema" });
+        if (discoveryBuildFailures++ === 0) logError("x402-solution-discovery-metadata-failed", err, { slug: row.slug });
+      }
       newSolCache.set(row.slug, {
         id: row.id,
         slug: row.slug,
@@ -250,6 +313,7 @@ async function ensureCache(): Promise<void> {
 
     _capCache = newCapCache;
     _solCache = newSolCache;
+    setSolutionDiscoveryMetadata(newSolDiscovery);
     _cacheExpiry = Date.now() + CACHE_TTL_MS;
   } catch (err) {
     logError("x402-cache-refresh-failed", err);
@@ -1816,6 +1880,11 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // failure path below; the 300 s authorization window absorbs the ~1 s wait.
     const payer = verified ? extractPayerAddress(verified) : null;
     const callerIp = clientIpOrNull(c);
+    // A tool with a per-call budget gets ONE deadline for the whole paid
+    // call, set here, before the retry, so a retry gets only what the first
+    // attempt left (lib/do/timeout.ts). Other tools keep no deadline.
+    const callBudgetMs = x402CallBudgetMs(cap.slug);
+    if (callBudgetMs !== null) setCostDeadline(callBudgetMs);
     result = await runAsCaller(callerKeyForRequest(callerIp, payer), async () => await executeWithTransientRetry(async input => {
       if (claimId && paymentHash) await beginX402Execution(claimId, paymentHash);
       executionStarted = true;

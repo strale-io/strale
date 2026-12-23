@@ -8,6 +8,8 @@ import {
   AUTO_TOPUP_MIN_THRESHOLD_CENTS,
 } from "./lib/auto-topup.js";
 import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
+import { monitorsLaunched } from "./lib/monitors/config.js";
+import { monitorPaths, monitorsTag } from "./openapi-monitors.js";
 /**
  * OpenAPI 3.1.0 specification for the Strale API.
  *
@@ -152,6 +154,10 @@ const keyErrors = {
   "429": errorResponse("rate_limited", "Key management is limited to 5 requests per second per account."),
 };
 
+// Paid monitors join the public document only at launch. Read once, at boot,
+// like the scheduler's own read of the switch (jobs/paid-monitors.ts).
+const monitorsPublished = monitorsLaunched();
+
 export const openApiSpec = {
   openapi: "3.1.0",
   info: {
@@ -175,6 +181,7 @@ export const openApiSpec = {
     { name: "trust", description: "Tool sources, limitations and test history" },
     { name: "suggest", description: "AI-powered capability suggestions" },
     { name: "discovery", description: "Agent discovery endpoints" },
+    ...(monitorsPublished ? [monitorsTag] : []),
   ],
   components: {
     securitySchemes: {
@@ -247,7 +254,7 @@ export const openApiSpec = {
           category: { type: "string" as const, description: "With task: restrict matching to capabilities in this category." },
           require_fresh: { type: "boolean" as const, default: false, description: "If true, a reference-data capability whose data is stale is refused with HTTP 422 freshness_check_failed before any charge." },
           max_latency_ms: { type: "integer" as const, minimum: 1, description: "Refuse with HTTP 422 latency_threshold_exceeded, before any charge, when the capability's p95 latency is above this many milliseconds." },
-          timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid wallet calls, in seconds (default 30; effective minimum 5 and maximum 60). Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On expiry: HTTP 503 timeout_exceeded, no wallet charge, reservation released. Late executor completion cannot charge. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
+          timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Execution budget for synchronous paid calls, in seconds (default 30, unless a tool needs longer: page-speed-test defaults to 50, and us-company-data-cobalt defaults to 60 and refuses a budget under 40 before its lookup, without charge; effective minimum 5 and maximum 60). A value you send always wins over the default. Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On a wallet call, expiry returns HTTP 503 timeout_exceeded, with no wallet charge and the reservation released, and late executor completion cannot charge. On a call paid by x402 through this endpoint, the budget bounds the tool's own waits (Anthropic SDK calls, us-company-data-cobalt's lookup) but is not enforced as a 503. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again." },
           dry_run: { type: "boolean" as const, description: "If true, returns matched capability without executing.", default: false },
           callback_url: { type: "string" as const, format: "uri", description: "Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: {event: job.completed|job.failed, transaction_id, status, capability_slug, completed_at, poll_url}; no output is sent, read it from poll_url. Headers: Strale-Signature (t=<unix seconds>,v1=<hex HMAC-SHA256 of '<t>.<raw body>'> keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge." },
         },
@@ -336,6 +343,7 @@ export const openApiSpec = {
   },
   paths: {
     ...additionalPublicPaths,
+    ...(monitorsPublished ? monitorPaths(errorResponse) : {}),
     "/v1/api-keys": {
       post: {
         tags: ["auth"], summary: "Create an additional API key",

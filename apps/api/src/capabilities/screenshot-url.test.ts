@@ -26,6 +26,7 @@ import {
   isWaitKeyRejection,
   waitDialectByHost,
 } from "./screenshot-url.js";
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { getDirectExecutor } from "./index.js";
 import { PREFLIGHT_RANGE } from "./lib/web-provider.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -240,6 +241,38 @@ describe("executor v1 fallback", () => {
     fetchMock.mockResolvedValueOnce(new Response("POST Body validation failed", { status: 400 }));
     const exec = getDirectExecutor("screenshot-url")!;
     await expect(exec({ url: "https://example.com/" })).rejects.toThrow(/HTTP 400/);
+  });
+
+  it("takes a viewport sent as text, and refuses one that is not a size before starting a browser", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(PNG, { status: 200 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    const { output } = await exec({ url: "https://example.com/", viewport_width: "1024", viewport_height: 700.4 });
+    expect(sentBody(0)).toMatchObject({ viewport: { width: 1024, height: 700 } });
+    expect(output).toMatchObject({ viewport: { width: 1024, height: 700 } });
+    for (const viewport_width of [-5, -0.2, "-5", "wide", 1e9, true]) {
+      const err = await exec({ url: "https://example.com/", viewport_width }).catch((e: unknown) => e);
+      expect(isCapabilityRefusal(err)).toBe(true);
+      expect((err as Error).message).toMatch(/^'viewport_width' must be /);
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[0], ["0"], [0.4]])("reads a viewport side of %j as the default size, not as an error", async (zero) => {
+    fetchMock.mockResolvedValueOnce(new Response(PNG, { status: 200 }));
+    await getDirectExecutor("screenshot-url")!({ url: "https://example.com/", viewport_width: zero, viewport_height: zero });
+    expect(sentBody(0)).toMatchObject({ viewport: { width: 1280, height: 800 } });
+  });
+
+  it("a selector that never appears is the caller's input, not a timeout of ours", async () => {
+    const body = "Waiting for selector `#nope` failed: Waiting failed: 10000ms exceeded";
+    fetchMock.mockResolvedValue(new Response(body, { status: 500 }));
+    const exec = getDirectExecutor("screenshot-url")!;
+    const err = await exec({ url: "https://example.com/", wait_for: "#nope" }).catch((e: unknown) => e);
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect((err as Error).message).toMatch(/^'wait_for' must be /);
+    // NEGATIVE CONTROL: we sent no selector, so the same text is not the caller's.
+    fetchMock.mockResolvedValue(new Response(body, { status: 500 }));
+    await expect(exec({ url: "https://example.com/" })).rejects.toThrow(/HTTP 500/);
   });
 
   it("sends a selector as the v1 object form on the retry (security regression)", async () => {

@@ -5,6 +5,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // Return/refund policy extraction from retailer websites via Browserless + Claude
 
@@ -28,7 +29,7 @@ registerCapability("return-policy-extract", async (input: CapabilityInput) => {
     );
   }
 
-  const fullUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const fullUrl = toFetchUrl(rawUrl);
 
   let domain: string;
   let baseUrl: string;

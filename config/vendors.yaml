@@ -350,18 +350,30 @@ vendors:
         date: 2026-12-21
         decision: unknown
         reason: "Activation approved by Petter in session on 2026-12-21 (DEC-20261221-C, docs/strategy/2026-12-21-founder-approvals.md): us-company-data-cobalt sold at EUR 2.50 a call on the wallet and x402, Strale's Cobalt spend capped at 25 lookups (USD 50) a month in code, listed only once COBALT_API_KEY is set in Railway."
+      - state: held
+        date: 2026-12-22
+        decision: unknown
+        reason: "Its only capability, us-company-data-cobalt, is in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-22: a read-only review found the executor billed Cobalt's no-match, unfinished and failed lookups as found. Petter approved the pause on 2026-12-22 at 16:43 CET ('Yes, pause Cobalt and fix it'); handoff/_general/from-code/2026-12-22-pause-cobalt.md. COBALT_API_KEY stays set; relisted once the validation fix ships."
+      - state: active
+        date: 2026-12-23
+        decision: unknown
+        reason: "us-company-data-cobalt relisted: the billing fix shipped (#1253, #1255) and was verified by four review rounds. Petter approved relisting only after the fix is verified and all relevant checks pass; startup block 0178 switches the row back on."
     reevaluation_triggers: []
     verification:
       terms:
         status: unknown
       pricing:
         status: attestation-required
-        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): USD 2.00 a lookup pay as you go, month to month, no minimum stated, overage not applicable to pay as you go. The email is private and not archived in the repo; the facts as relayed are in docs/strategy/2026-12-21-founder-approvals.md."
+        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): USD 2.00 a lookup pay as you go, month to month, no minimum stated, overage not applicable to pay as you go. Archived at docs/operations/vendor-permissions/2026-04-21-cobalt.md (2026-12-22)."
       licensing:
         status: unknown
       redistribution:
-        status: attestation-required
-        note: "Cobalt's email of 2026-04-21, relayed by Petter in session on 2026-12-21 (DEC-20261221-C): redistribution permitted. The email is private and not archived in the repo; until it is archived as a written permission, apps/api/src/lib/vendor-terms.data.json keeps Cobalt's resale unverified."
+        status: verified
+        verified_at: "2026-12-22"
+        verified_by: petter
+        evidence: docs/operations/vendor-permissions/2026-04-21-cobalt.md
+        outcome: conditional
+        note: "Cobalt's email of 2026-04-21 permits returning its data to paying customers, provided use is legal and lawful. Petter accepted it on 2026-12-22 by setting COBALT_API_KEY (DQ-50); apps/api/src/lib/vendor-terms.data.json records it as written permission."
     authorization:
       status: unknown
   - id: einsearch
@@ -2643,10 +2655,11 @@ vendors:
         date: 2026-12-21
         decision: unknown
         reason: "Serves address-geocode and address-validate through nominatim.openstreetmap.org, keyless, since before this register. Its usage policy forbids reselling geocoding results, and Strale sells these calls; Petter approved moving both tools to Geoapify on 2026-12-21. Stays active only until GEOAPIFY_API_KEY is set (DQ-49), then the Nominatim path is removed."
-    reevaluation_triggers:
-      - kind: other
-        condition: GEOAPIFY_API_KEY is set in Railway and a live call is verified on Geoapify; then this vendor moves to retired and the Nominatim path is deleted.
-        source: docs/company/DECISION-QUEUE.md
+      - state: retired
+        date: 2026-12-22
+        decision: unknown
+        reason: "Petter set GEOAPIFY_API_KEY in Railway on 2026-12-22 (DQ-49). The Nominatim path and its throttle were removed from address-geocode and address-validate the same day; both call Geoapify only, and nominatim.openstreetmap.org is in PROHIBITED_UPSTREAM_HOSTS (apps/api/src/lib/vendor-terms.ts)."
+    reevaluation_triggers: []
     verification:
       terms:
         status: verified
@@ -2676,10 +2689,14 @@ vendors:
         date: 2026-12-21
         decision: unknown
         reason: "Replacement for the public Nominatim instance behind address-geocode and address-validate, approved by Petter on 2026-12-21. Operator KEPTAGO LTD, Paphos, Cyprus. Code is merged dark: it runs only once Petter sets GEOAPIFY_API_KEY in Railway, after Geoapify confirms per-call resale in writing (DQ-49)."
+      - state: active
+        date: 2026-12-22
+        decision: unknown
+        reason: "Geoapify confirmed per-call resale in writing and Petter set GEOAPIFY_API_KEY in Railway on 2026-12-22 (DQ-49). It is now the only source for address-geocode and address-validate; the first paid production lookup through it succeeded that day."
     reevaluation_triggers:
-      - kind: licensing
-        condition: Geoapify answers the resale question (OUTBOX geoapify-resale-confirmation); a no, or a paid-plan-only yes, goes back to Petter before the key is set.
-        source: docs/company/DECISION-QUEUE.md
+      - kind: price
+        condition: Daily calls approach the free plan's 3,000 credits a day; a paid plan is a spend decision for Petter.
+        source: config/env-manifest.yaml
     verification:
       terms:
         status: verified
@@ -2698,6 +2715,11 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: unknown
+        status: verified
+        verified_at: "2026-12-22"
+        verified_by: petter
+        evidence: docs/operations/vendor-permissions/2026-12-22-geoapify.md
+        outcome: conditional
+        note: "Geoapify's written reply of 2026-12-22 allows per-call resale to paying customers, on the Free plan within its limits, with the Geoapify and OpenStreetMap attribution on every answer. Petter accepted it on 2026-12-22 by setting GEOAPIFY_API_KEY (DQ-49)."
     authorization:
       status: unknown

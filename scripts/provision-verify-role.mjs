@@ -192,6 +192,8 @@ const EXCLUDED = [
   ["business_summary_deliveries", "private financial email payloads and the recipient's email address; delivery freshness is available through job_schedule_meta."],
   ["vendor_accounts", "payment_method, last_error and an unbounded metadata jsonb."],
   ["auto_topup_settings", "user_id with the Stripe customer and saved-card ids, the charge key and payment intent in flight, and last_error text from Stripe. Payment data tied to a paying customer."],
+  ["monitors", "user_id and api_key_id, the customer's tool inputs (the URLs and terms they watch), a customer-supplied webhook url that can itself be a bearer secret, and last_snapshot holding the latest tool output."],
+  ["monitor_runs", "user_id and transaction_id per paid run, which together reverse transactions_meta.user_surrogate into a surrogate-to-user map, plus alert_last_error carrying remote response text."],
 ];
 
 // ── Credential prompts ──────────────────────────────────────────────────────

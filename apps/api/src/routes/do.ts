@@ -33,6 +33,7 @@ import { isUnlocked } from "../lib/progressive-unlock.js";
 import { build402Response, extractPaymentHeader, hashPaymentHeader, isX402Configured, verifyX402PaymentOnly } from "../lib/x402-gateway.js";
 import type { AppEnv } from "../types.js";
 import { executeAsync, executeFreeTier, executeFreeTierAuthenticated, executeSync } from "../lib/do/dispatch.js";
+import { doTimeoutSeconds, X402_VERIFY_TIMEOUT_MS } from "../lib/do/timeout.js";
 import { replaySyncRequest } from "../lib/do/idempotency.js";
 import { envelopeKeysIn } from "../lib/do/envelope-keys.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
@@ -187,8 +188,6 @@ function parseMcpClient(ua: string | null): string | null {
   return null;
 }
 
-const MAX_TIMEOUT_SECONDS = 60;
-const DEFAULT_TIMEOUT_SECONDS = 30;
 const MAX_PRICE_CAP_CENTS = 2000; // €20 absolute cap per request
 
 // DEC-22 routing policy now lives in lib/execution-routing.ts (#436), so the
@@ -262,9 +261,12 @@ doRoute.post(
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.",
       { fix: "Send 'timeout_seconds' as a positive number of seconds (maximum 60)." }), 400);
   }
-  const timeoutSeconds: number = Math.min(
-    Math.max(5, body.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS),
-    MAX_TIMEOUT_SECONDS,
+  // The caller's value wins; without one, the default is 30 s unless the tool
+  // needs longer (lib/do/timeout.ts). Settled again below once a task-routed
+  // call has resolved its capability.
+  let timeoutSeconds: number = doTimeoutSeconds(
+    body.timeout_seconds,
+    typeof body.capability_slug === "string" ? body.capability_slug : null,
   );
   setCostDeadline(timeoutSeconds * 1000);
   const dryRun: boolean = body.dry_run === true;
@@ -332,7 +334,8 @@ doRoute.post(
   // If the capability is progressively unlocked for this IP, allow its price through.
   const preAuthIpHash = c.get("requestContext")?.ipHash;
   const isPreUnlocked = !user && capabilitySlug && preAuthIpHash && isUnlocked(preAuthIpHash, capabilitySlug);
-  const effectiveMaxPrice = maxPriceCents ?? (isPreUnlocked ? 10000 : 0);
+  // `let`: a verified x402 payment below becomes the budget when none was sent.
+  let effectiveMaxPrice = maxPriceCents ?? (isPreUnlocked ? 10000 : 0);
 
   // ── 2. Idempotency check (authenticated only) ─────────────────────────
   const idempotencyKey = c.req.header("Idempotency-Key") || null;
@@ -456,11 +459,19 @@ doRoute.post(
       if (paymentHeader && isX402Configured() && x402Payable) {
         // Verify x402 payment WITHOUT broadcasting settlement — the settle
         // step runs only after the capability has produced output (DEC-14).
-        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents);
+        // Bounded: the call's budget restarts after this, so a slow
+        // facilitator must not add its whole wait to it. A timeout is a
+        // failed verification, answered below as retryable.
+        const verification = await verifyX402PaymentOnly(paymentHeader, lookedUp.priceCents, undefined, undefined, {
+          timeoutMs: X402_VERIFY_TIMEOUT_MS,
+        });
         if (!verification.valid || !verification.verified) {
+          // A timeout consumed nothing: the same signed payment can be sent again.
           return c.json({
             error_code: "payment_failed",
-            details: { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." },
+            details: verification.timedOut
+              ? { retryable: true, fix: "The payment facilitator did not answer in time, and nothing was taken. Send the same request again; the same signed payment is still valid until it expires." }
+              : { retryable: false, fix: "Fetch fresh payment requirements for this capability and send a matching signed x402 payment in the PAYMENT-SIGNATURE header (or X-PAYMENT for v1)." },
             message: verification.error ?? "x402 payment verification failed",
           }, 402);
         }
@@ -471,6 +482,13 @@ doRoute.post(
         // is, because the settle happens far from where the header is in scope.
         c.set("x402_payment_hash", hashPaymentHeader(paymentHeader));
         c.set("x402_paid", true);
+        // The payment just verified covers this capability's price, so it is
+        // the caller's budget when they sent none. Without this the anonymous
+        // default of 0 above refused every paid call that omitted
+        // max_price_cents with budget_exceeded after the payment verified.
+        // An explicit max_price_cents still wins, and still refuses a price
+        // above it (no payment was settled, so nothing is taken).
+        if (maxPriceCents == null) effectiveMaxPrice = lookedUp.priceCents;
         // Fall through to normal execution — the capability will execute
         // and the transaction will be logged with payment_method: "x402"
       } else {
@@ -562,6 +580,11 @@ doRoute.post(
 
   const capability = match.capability;
   const isFreeTier = capability.isFreeTier;
+  const capabilityTimeoutSeconds = doTimeoutSeconds(body.timeout_seconds, capability.slug);
+  if (capabilityTimeoutSeconds !== timeoutSeconds) {
+    timeoutSeconds = capabilityTimeoutSeconds;
+    setCostDeadline(timeoutSeconds * 1000);
+  }
   const schemaFailure = validateDispatchInput(capability.slug, c.get("x402_paid") ? "x402" : user ? "wallet" : "free", capability.inputSchema, inputs ?? {});
   if (schemaFailure) return c.json(schemaFailure, schemaFailure.error_code === "capability_unavailable" ? 503 : 400);
 
@@ -886,7 +909,9 @@ doRoute.post(
 
   // x402 paid: on-chain settlement already verified — execute like free-tier (no wallet debit)
   if (!user && (c.get("x402_paid"))) {
-    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness });
+    // The budget restarts at execution: payment verification above must not
+    // eat into the caller's timeout_seconds (dispatch.ts, as executeSync does).
+    return executeFreeTier({ c, db, capability, executor, executionInput, outputSchema, freshness, timeoutMs: timeoutSeconds * 1000 });
   }
 
   // Free-tier or progressively unlocked: enforce monthly allowance (DB-based, restart-safe)

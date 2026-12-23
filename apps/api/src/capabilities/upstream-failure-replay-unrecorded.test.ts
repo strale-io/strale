@@ -48,6 +48,7 @@ vi.mock("dns/promises", () => {
       Object.assign(this, api);
     }
     setServers() {}
+    cancel() {}
   }
   return { default: { ...api, Resolver }, ...api, Resolver };
 });
@@ -173,7 +174,7 @@ const DUMMY_ENV: Record<string, string> = Object.fromEntries(
     "SUDREG_CLIENT_SECRET", "SUDREG_CLIENT_ID", "SEC_API_IO_TOKEN", "NTA_HOUJIN_APP_ID", "JUSTIZONLINE_API_KEY",
     "GEMI_API_KEY", "EP_ONLINE_API_KEY", "EINSEARCH_API_KEY", "COURTLISTENER_API_TOKEN", "COBALT_API_KEY", "CBEAPI_KEY",
     "BOLAGSVERKET_CLIENT_SECRET", "BOLAGSVERKET_CLIENT_ID", "BAG_API_KEY", "AVIATIONSTACK_API_KEY", "ABN_LOOKUP_GUID",
-    "OPENAPI_COM_API_TOKEN_PROD",
+    "OPENAPI_COM_API_TOKEN_PROD", "GEOAPIFY_API_KEY",
   ].map((name) => [name, "dummy-test-value-0000000000"]),
 );
 Object.assign(DUMMY_ENV, {

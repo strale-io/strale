@@ -14,22 +14,24 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-50** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key, and its resale permission is recorded only once Cobalt's email of 2026-04-21 is in the repository**
+**DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*
 - `us-company-data-cobalt` is built with a hard cap of 25 Cobalt lookups a calendar month (UTC), counted in the database before each request, so Strale's Cobalt spend stays under $50 at $2.00 a lookup. A call over the cap is refused before it is sent and the customer is not charged, on the wallet and on x402.
 - It stays off sale and unlisted until `COBALT_API_KEY` is set in Railway; once the service restarts with the key, it is listed at €2.50 on both rails.
-- Cobalt's email of 2026-04-21 says pay as you go has no minimum, permits redistribution, and has no overage. That email is not in the repository, so the vendor-terms record says resale is `unverified` and points here.
+- Cobalt's email of 2026-04-21 says pay as you go is $2.00 a lookup, month to month, and that its standard licence permits returning the data to paying customers over our API, MCP and agent integrations, provided use is legal and lawful.
+- *Update 2026-12-22:* that email is now archived at `docs/operations/vendor-permissions/2026-04-21-cobalt.md`. The vendor-terms record stays `unverified` until you accept, then moves to `permitted` on written permission.
 
-*What waits for you:*
-1. **Set `COBALT_API_KEY` in Railway** (Strale API service). That is the activation.
-2. **Save Cobalt's email of 2026-04-21** as a file under `docs/operations/vendor-permissions/` (or forward it to the inbox routine to do so), so the record can move to `permitted` on written permission.
+*Closed 2026-12-22:* Petter set `COBALT_API_KEY` in Railway ("GEOAPIFY_API_KEY and COBALT_API_KEY is set in railway"). The service restarted at 13:43 CET and, per the Railway log, block 0170 listed `us-company-data-cobalt` at €2.50 on the wallet and $2.70 on x402. Setting the key accepted Cobalt's archived permission: the vendor-terms record is now `permitted` on written permission, and `config/vendors.yaml` records redistribution as verified (conditional on lawful use). The key is checked by the first real call: a refused key fails the call unbilled and gives back its slot of the monthly cap.
 
-*My recommendation:* do both; the email first takes a minute and closes the record.
+*What waited for you:*
+1. Done 2026-12-22: **Set `COBALT_API_KEY` in Railway** (Strale API service).
 
-*Consequence:* without the key nothing is sold and nothing is spent. With the key but without the email, the tool sells on a permission we hold but cannot show from the repository.
+*My recommendation was:* set the key.
 
-**DQ-49** · `your_call` · owner Petter · raised 2026-12-21 · authorization, not judgement — **our two address tools run on the free public OpenStreetMap geocoder, whose rules forbid reselling its answers; the move to Geoapify is built and switches on when you set its key; Geoapify confirmed per-call resale in writing on 2026-12-22**
+*Consequence:* without the key nothing is sold and nothing is spent. With the key, the tool sells at €2.50 on an archived written permission.
+
+**DQ-49** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (Privacy line added) — **our two address tools switch to Geoapify now that the key is set (2026-12-22; no live call checked yet), its written resale permission is accepted, and the Privacy page names Geoapify as a processor**
 
 *What is established (2026-12-21):*
 - `address-geocode` and `address-validate` call the public Nominatim instance, about 630 paid calls a week. Its usage policy lists "Reselling of geocoding results" and "API resellers" as forbidden uses. You approved moving both tools to Geoapify (KEPTAGO LTD, Paphos, Cyprus) on 2026-12-21.
@@ -39,14 +41,18 @@ fill the expanded panel.
 
 *Update 2026-12-22:* Geoapify answered yes to all three questions in writing (co-founder Alfiya Tarasenko, 2026-12-22 00:52 CET; OUTBOX row `geoapify-resale-confirmation`, now closed; archived in `docs/operations/vendor-permissions/2026-12-22-geoapify.md`): per-call resale as we described it is allowed with no written agreement, starting on the Free plan within its limits (3,000 credits a day, 5 requests a second) and moving to a paid plan as volume grows; on the Free plan the JSON attribution field with both linked credits is enough; results may be kept 90 days or longer with the attribution kept. Item 1 is done; item 2 (create the account and set the key, which also accepts this permission) and item 3 (the Privacy page question, still open) remain.
 
+*Update 2026-12-22, later:* Petter set `GEOAPIFY_API_KEY` in Railway ("GEOAPIFY_API_KEY and COBALT_API_KEY is set in railway"); the service restarted with it at 13:43 CET (Railway deploy log). That accepted Geoapify's written permission: the vendor-terms record is now `permitted` on written permission and `config/vendors.yaml` records redistribution as verified. Item 2 is done. The Nominatim path is being removed in a follow-up PR. Only item 3 remains, so this entry stays open for it.
+
 *What waits for you:*
 1. Done: the email to info@geoapify.com was sent 2026-12-21 and answered yes on 2026-12-22.
-2. **Create the free Geoapify account and set `GEOAPIFY_API_KEY` in Railway.** The switch takes effect when you set it; setting it is also your acceptance of Geoapify's written permission. If volume outgrows the Free plan, moving to a paid plan comes back here as a spend choice.
-3. **Open question, your call:** whether the addresses customers send, which go to Geoapify once the key is set, need a sub-processor line on the Privacy page. Nothing on the Privacy or Terms pages was changed.
+2. Done 2026-12-22: **Create the free Geoapify account and set `GEOAPIFY_API_KEY` in Railway.** The switch takes effect when you set it; setting it is also your acceptance of Geoapify's written permission. If volume outgrows the Free plan, moving to a paid plan comes back here as a spend choice.
+3. Done 2026-12-22: Petter said yes to adding the line ("yes to both", answering "Privacy page. Should it name Geoapify as the company that handles address lookups? … I recommend adding one line."). The Privacy page's sub-processor table now has a Geoapify (KEPTAGO LTD, Cyprus) row: EU, address text sent in the call, data for successful requests kept up to 24 hours per Geoapify's privacy policy (PR #1247).
 
-*My recommendation:* set the key now. Every week on Nominatim is another ~630 resold calls against its policy.
+*Closed 2026-12-22:* all three items are done. Open follow-ups are technical and Claude's: verify a first live call on Geoapify, then remove the Nominatim path; add Geoapify to the Security page's vendor list.
 
-*Consequence:* while the key is unset nothing changes for customers, and the policy breach continues.
+*My recommendation on item 3 was:* add one line naming Geoapify (KEPTAGO LTD, Cyprus, EU) as the processor for address lookups. Customers send it addresses, which can be personal data. This is your call because it is Privacy text.
+
+*Consequence:* without the line, the Privacy page leaves out one processor that receives customer input. With it, the page is complete for the address tools.
 
 **DQ-48** · `your_call` · owner Petter · raised 2026-11-07 · answered 2026-12-21 (go; stays `your_call` until the Commission replies, because the tool still runs on unconfirmed terms, as DQ-40 did) · authorization, not judgement — **our EU customs-duty tool now reads only the Commission's Access2Markets site; its copyright page has a no-resale line that most likely covers only a private publisher's rows, and confirming that means writing to the Commission**
 
@@ -336,6 +342,8 @@ switch-off is one line in the deactivation list.
 - Option 2 (vendor replacement) stops.
 - `google-search`, the plainest of the eight, meets the condition: it maps Serper's response into Strale's own result schema, with provenance and an audit trail, one search per request. It does not pass Serper's response through as it comes.
 - Still open, separately: renewing the prepaid allowance before 2026-11-08 is a purchase, so it is Petter's.
+
+**Extended 2026-12-23 by Petter, in session:** "Allow 12 searches", to "Is it OK for the 10-keyword tool to use up to 12 Serper searches per paid call?". `keyword-rank-batch` may make up to 12 searches per paid call (10 keywords plus at most 2 retries), each processed into Strale's own ranking schema. "One search per request" was our own description of the use, not a limit in Serper's quoted reply. Every other Serper tool keeps it.
 
 **DQ-38** · `answered` · owner Petter · raised 2026-10-24 · answered 2026-10-24 — **the web3 methodology claims OFAC crypto-address screening and Travel Rule support that do not exist; a correction is drafted for you**
 The independent review of DQ-37 found claims in the public web3 methodology

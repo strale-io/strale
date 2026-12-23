@@ -122,7 +122,7 @@ export function inputPrivacyFailure(manifest: Pick<DiscoveryManifest, "slug" | "
   return walk(value);
 }
 
-const VOCABULARY: Record<string, string[]> = {
+export const VOCABULARY: Record<string, string[]> = {
   "email-validate": ["email validation"],
   "whois-lookup": ["WHOIS lookup"],
   "translate": ["translate text"],
@@ -138,9 +138,30 @@ const VOCABULARY: Record<string, string[]> = {
   "pep-check": ["PEP check"],
   "beneficial-ownership-lookup": ["beneficial ownership"],
 };
+/**
+ * The x402 SDK's rule for `resource.tags` (@x402/core 2.11 onward,
+ * ResourceInfoSchema): at most 5 tags, each 1 to 32 printable ASCII characters.
+ * A client echoes the resource block in its payment, and verifyX402Payment
+ * parses that payload with the same schema, so a tag outside the rule makes the
+ * tool impossible to pay (the payment is refused as an invalid payload).
+ */
+export const MAX_DISCOVERY_TAGS = 5;
+export const MAX_DISCOVERY_TAG_LENGTH = 32;
+const PRINTABLE_ASCII = /^[\x20-\x7e]+$/;
+
 export function discoveryTags(slug: string, category?: string): string[] {
   // DQ-39: no search/SEO vocabulary is added to Serper-backed tools.
-  return [...new Set([...(category ? [category] : []), ...(VOCABULARY[slug] ?? [])])].slice(0, 5);
+  const tags: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of [...(category ? [category] : []), ...(VOCABULARY[slug] ?? [])]) {
+    const tag = raw.trim();
+    // Drop, never truncate: a cut-off tag would be a word nobody searches for.
+    if (!tag || tag.length > MAX_DISCOVERY_TAG_LENGTH || !PRINTABLE_ASCII.test(tag)) continue;
+    if (seen.has(tag.toLowerCase())) continue;
+    seen.add(tag.toLowerCase());
+    tags.push(tag);
+  }
+  return tags.slice(0, MAX_DISCOVERY_TAGS);
 }
 
 /** Whole examples only: measure UTF-8 JSON bytes before validation/publication. */
@@ -153,7 +174,9 @@ export function publicExampleFailure(manifest: DiscoveryManifest, schema: Record
  * Input examples that are public by construction, named one by one, for tools
  * the tool-level screen withholds by class (compliance category,
  * `processes_personal_data`) and whose field names (`name`, `entity_name`) the
- * field screen reads as personal data.
+ * field screen reads as personal data, or whose public value the value screen
+ * misreads (a CVE id read as a phone number, a wallet address field read as a
+ * street address, a short instruction read as a personal name).
  *
  * Why this exists: with no published example, agents invent one. The refusals
  * in `transaction-failure-taxonomy.test.ts` ('Invalid label "example_name"',
@@ -178,6 +201,22 @@ export const REVIEWED_PUBLIC_INPUT_EXAMPLES: Readonly<Record<string, { value: un
   "ens-resolve": {
     value: { name: "vitalik.eth" },
     reason: "A well-known public ENS name, already quoted in the input schema description. ENS records are public on-chain.",
+  },
+  // The three rows below were added on 2026-12-22 so CDP Bazaar can index the
+  // POST tools: a POST challenge with required inputs and no example sends
+  // `extensions: {}`. Each tool passes the tool-class screen (no personal
+  // data, not compliance or screening); only the value screen withheld it.
+  "cve-details": {
+    value: { cve_id: "CVE-2021-44228" },
+    reason: "A public vulnerability id (Log4Shell), already quoted in the input schema description. The value screen read its digits as a phone number.",
+  },
+  "eth-address-validate": {
+    value: { address: "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" },
+    reason: "The public address vitalik.eth resolves to (the ens-resolve row above), already quoted in this tool's input schema description and common in Ethereum documentation; it names no one. The field screen read the field name `address` as a street address; the tool only checks the format and checksum.",
+  },
+  "prompt-optimize": {
+    value: { current_prompt: "Summarize this article in three bullet points." },
+    reason: "A generic instruction with no person, place or contact in it. The value screen reads any two words as a possible personal name.",
   },
 };
 
@@ -232,9 +271,96 @@ export function discoverySchema(value: unknown): any {
   ]));
 }
 
+/** A solution as the x402 rail loads it from the `solutions` table. */
+export interface DiscoverySolution {
+  slug: string;
+  name: string;
+  description: string;
+  category?: string | null;
+  inputSchema?: Record<string, unknown> | null;
+  exampleInput?: unknown;
+}
+/**
+ * One step of a solution, read from the step's `capabilities` row. A step
+ * whose row was not found arrives with `processesPersonalData: null`.
+ */
+export interface DiscoverySolutionComponent {
+  slug: string;
+  name: string | null;
+  category: string | null;
+  processesPersonalData: boolean | null;
+}
+
+const SOLUTION_DESCRIPTION_MAX = 256;
+
+/**
+ * Discovery metadata for a solution (Google x402-conformance report, finding
+ * 2): `getDiscoveryMetadata` read manifests only, so every solution's POST
+ * challenge had no example and sent `extensions: {}`, which Bazaar cannot
+ * index.
+ *
+ * The example is the solution's own `example_input`, which GET /v1/solutions
+ * already publishes. It passes the same screen a capability's example does,
+ * and is never laxer than it, because a bundle runs every component on the
+ * buyer's input:
+ *  - every component passes the tool-class screen (not compliance or
+ *    screening, not `processes_personal_data`, not a person lookup); a
+ *    component that could not be read withholds the example;
+ *  - the solution's own category reads as compliance when it names
+ *    compliance or screening (solution categories are spelled
+ *    `compliance-verification`, which the capability list would not match);
+ *  - then the field, value, size and input-schema checks of
+ *    `publicExampleFailure`.
+ * Solutions have no output schema, so no output example is published.
+ */
+export function metadataFromSolution(
+  solution: DiscoverySolution,
+  components: readonly DiscoverySolutionComponent[] | undefined,
+): DiscoveryMetadata {
+  const category = solution.category ?? undefined;
+  const screenCategory = category && /compliance|screening/i.test(category) ? "compliance" : category;
+  const self: DiscoveryManifest = {
+    slug: solution.slug, name: solution.name, description: solution.description,
+    category: screenCategory, processes_personal_data: false,
+    input_schema: solution.inputSchema ?? undefined,
+  };
+  let inputOmission: string | undefined;
+  if (!components || components.length === 0) inputOmission = "solution components unknown";
+  for (const component of components ?? []) {
+    if (inputOmission) break;
+    if (component.processesPersonalData == null || component.name == null) {
+      inputOmission = `component ${component.slug}: not found`;
+      break;
+    }
+    const reason = inputPrivacyFailure({
+      slug: component.slug, name: component.name,
+      category: component.category ?? undefined, processes_personal_data: component.processesPersonalData,
+    }, undefined);
+    if (reason) inputOmission = `component ${component.slug}: ${reason}`;
+  }
+  inputOmission ??= publicExampleFailure(self, self.input_schema, solution.exampleInput);
+  const description = solution.description.length > SOLUTION_DESCRIPTION_MAX
+    ? `${solution.description.slice(0, SOLUTION_DESCRIPTION_MAX - 1).trimEnd()}…`
+    : solution.description;
+  return {
+    name: solution.name, description,
+    tags: discoveryTags(solution.slug, category),
+    ...(inputOmission ? { inputOmission } : { inputExample: solution.exampleInput }),
+    outputOmission: "solutions publish no output schema",
+  };
+}
+
 export function metadataKey(kind: "capability" | "solution", slug: string): string { return `${kind}:${slug}`; }
+// Solutions live in the database, not in manifests: the x402 catalogue
+// refresh (routes/x402-gateway-v2.ts ensureCache) replaces this map on every
+// refresh, so the 402 challenge and the 400 envelope read one answer.
+let solutionMetadata = new Map<string, DiscoveryMetadata>();
+export function setSolutionDiscoveryMetadata(entries: Map<string, DiscoveryMetadata>): void {
+  solutionMetadata = entries;
+}
 let manifestMetadata: Map<string, DiscoveryMetadata> | undefined;
 export function getDiscoveryMetadata(kind: "capability" | "solution", slug: string): DiscoveryMetadata | undefined {
+  if (kind === "solution") return solutionMetadata.get(slug);
   if (!manifestMetadata) {
     // Same relative layout in src/ and dist/; Dockerfile COPY manifests/ makes
     // this available in production, as for capabilities/auto-register.ts.

@@ -42,6 +42,9 @@ output_schema:
       type: string
     diff_stats:
       type: object
+    truncated_inputs:
+      type: array
+      description: Input fields cut to their limit before the review (diff, context, focus); empty when none was
 data_source: Claude Haiku (diff analysis)
 data_source_type: api
 transparency_tag: ai_generated
@@ -105,11 +108,13 @@ output_field_reliability:
   approval_recommendation: guaranteed
   approval_reason: guaranteed
   diff_stats: guaranteed
+  truncated_inputs: guaranteed
 limitations:
-  - title: Diff size limited to ~12,000 characters
+  - title: Inputs are cut to fixed lengths
     text: >-
-      Input diffs are limited to about 12,000 characters and larger diffs are truncated. Split large
-      changes into separate file diffs.
+      Only the first 12,000 characters of the diff, 2,000 of context and 200 of focus are reviewed;
+      anything longer is cut, and truncated_inputs names each field that was. diff_stats still counts
+      the whole diff. Split large changes into separate file diffs.
     category: coverage
     severity: info
   - title: AI-generated analysis

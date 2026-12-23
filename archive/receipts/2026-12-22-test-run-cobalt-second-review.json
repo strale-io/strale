@@ -1,0 +1,233 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/capabilities/us-company-data-cobalt.test.ts",
+    "commit": "941debab4b0c16412a97d547589d179dfca04db9"
+  },
+  "at": "2026-12-22T16:54:38.282Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3/receipt3-src.json"
+  },
+  "summary": {
+    "ok": true,
+    "before_code": "d4fa2a93 (683976c2 rebased onto c07c509c): its us-company-data-cobalt.ts and routes/do.ts, restored with git checkout <sha> -- <path>; tests and fixtures from the fix commit"
+  },
+  "topic": "cobalt-second-review",
+  "raw": {
+    "ok": true,
+    "findings": "second review of 683976c2: B0 rebase onto main after #1250 (ratchet total 210); A one final legal-form word per side, PA/PC/LP/PLC never dropped, title-only match; B per-tool /v1/do default timeout_seconds (us-company-data-cobalt 60); C Cobalt budget capped at 55 s; nit: causeless fetch TypeError releases the slot",
+    "before_code": "d4fa2a93 (683976c2 rebased onto c07c509c): its us-company-data-cobalt.ts and routes/do.ts, restored with git checkout <sha> -- <path>; tests and fixtures from the fix commit",
+    "b0": {
+      "command": "cd apps/api && npx vitest run src/lib/body-reader-ratchet.test.ts",
+      "before": {
+        "state": "683976c2 rebased onto origin/main c07c509c, total still 212",
+        "files": 1,
+        "passed": 37,
+        "failed": 1,
+        "failing": [
+          {
+            "name": "unbounded readers only ever go down (resource-limits.ts is the body reader) raw .json() / .text() / .arrayBuffer() / .blob() / .formData() reads",
+            "status": "failed",
+            "failure": "AssertionError: expected 210 to be 212 // Object.is equality"
+          }
+        ]
+      },
+      "after": {
+        "files": 1,
+        "passed": 38,
+        "failed": 0
+      }
+    },
+    "a_and_c_and_nits": {
+      "command": "cd apps/api && npx vitest run src/capabilities/us-company-data-cobalt.test.ts -t 'second review|acmeLlcOnly|acmeIncOnly|limitedPartnershipDotted|displayNameOnly'",
+      "before": [
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer acmeLlcOnly",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer acmeIncOnly",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer limitedPartnershipDotted",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, state: 'TX' }"
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer displayNameOnly",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, state: 'TX' }"
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme PC\" (TX) is not sold as found",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, …(2) }"
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme PA Inc\" (PA) is not sold as found",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, …(2) }"
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme LP LLC\" (TX) is not sold as found",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false, …(2) }"
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) controls: another legal form, a dotted form and a dotted LP still match",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: nits matches on the registered name (title) only; display names are shown, not matched",
+          "status": "failed",
+          "failure": "AssertionError: expected { found: true, …(22) } to match object { found: false }"
+        },
+        {
+          "name": "second review 2026-12-22: nits a request fetch refuses to build (a causeless TypeError) gives the slot back, unbilled, not retried",
+          "status": "failed",
+          "failure": "AssertionError: expected 'Upstream unavailable: US Secretary of…' to match /could not be built, so nothing was se…/"
+        },
+        {
+          "name": "second review 2026-12-22: the x402 budget stays under common 60 s client timeouts (finding C) the shipped cap is 55 s, with no call deadline (x402) and under /v1/do's 60 s",
+          "status": "failed",
+          "failure": "AssertionError: expected 90000 to be 55000 // Object.is equality"
+        }
+      ],
+      "after": [
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer acmeLlcOnly",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer acmeIncOnly",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer limitedPartnershipDotted",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "us-company-data-cobalt: each documented Cobalt answer displayNameOnly",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme PC\" (TX) is not sold as found",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme PA Inc\" (PA) is not sold as found",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) \"Acme LP LLC\" (TX) is not sold as found",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: PA, PC, LP and PLC are name words (finding A) controls: another legal form, a dotted form and a dotted LP still match",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: nits matches on the registered name (title) only; display names are shown, not matched",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: nits a request fetch refuses to build (a causeless TypeError) gives the slot back, unbilled, not retried",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "second review 2026-12-22: the x402 budget stays under common 60 s client timeouts (finding C) the shipped cap is 55 s, with no call deadline (x402) and under /v1/do's 60 s",
+          "status": "passed",
+          "failure": ""
+        }
+      ]
+    },
+    "b": {
+      "command": "cd apps/api && npx vitest run src/routes/do.core.test.ts -t 'per-tool default'",
+      "before": [
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds gives us-company-data-cobalt 60 s when the caller sends no timeout_seconds",
+          "status": "failed",
+          "failure": "AssertionError: expected 30000 to be 60000 // Object.is equality"
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds applies the tool's default to a task-routed call once the capability is known",
+          "status": "failed",
+          "failure": "AssertionError: expected 30000 to be 60000 // Object.is equality"
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds keeps the 30 s default for every other tool",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds lets an explicit timeout_seconds win, clamped as before",
+          "status": "passed",
+          "failure": ""
+        }
+      ],
+      "after": [
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds gives us-company-data-cobalt 60 s when the caller sends no timeout_seconds",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds applies the tool's default to a task-routed call once the capability is known",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds keeps the 30 s default for every other tool",
+          "status": "passed",
+          "failure": ""
+        },
+        {
+          "name": "POST /v1/do — per-tool default timeout_seconds lets an explicit timeout_seconds win, clamped as before",
+          "status": "passed",
+          "failure": ""
+        }
+      ]
+    },
+    "full_runs": {
+      "core_13_files": {
+        "files": 13,
+        "passed": 2096,
+        "failed": 0
+      },
+      "wider_25_files": {
+        "files": 25,
+        "passed": 1548,
+        "failed": 0
+      }
+    },
+    "checks_passed": [
+      "tsc --noEmit (apps/api)",
+      "claims:check",
+      "env:check",
+      "models:check",
+      "migrations:check",
+      "vendor-terms:check",
+      "vendors:check",
+      "docs:check",
+      "receipts:check",
+      "context:check",
+      "check-upstream-catches.mjs",
+      "check-no-bare-catch.mjs",
+      "check-platform-facts-drift.ts"
+    ]
+  }
+}

@@ -153,12 +153,6 @@
     },
     {
       "file": "apps/api/src/capabilities/domain-contact-extract.ts",
-      "fingerprint": "2fc725261e724cd67ca75b6a319211604d106e5e4ca5b10668971d3e291d8bc9",
-      "count": 1,
-      "line": 323
-    },
-    {
-      "file": "apps/api/src/capabilities/domain-contact-extract.ts",
       "fingerprint": "af0a40ec331caa0eabd95109ea20cc40937da61572c91ce4dba914798abaf920",
       "count": 1,
       "line": 289
@@ -186,12 +180,6 @@
       "fingerprint": "dc7c346c5b41a697adc3eb77a46ae3da480819c262852c7665e453a79e652e82",
       "count": 1,
       "line": 212
-    },
-    {
-      "file": "apps/api/src/capabilities/email-pattern-discover.ts",
-      "fingerprint": "5e9b97348060da170113792d1776e0a2412fd1544028db28dd4d34a2502d1778",
-      "count": 1,
-      "line": 45
     },
     {
       "file": "apps/api/src/capabilities/email-reputation-score.ts",
@@ -288,18 +276,6 @@
       "fingerprint": "f74ebe491d60e001860361863b7e5551ca6050fa25dd25f26884dc0653681f4c",
       "count": 1,
       "line": 87
-    },
-    {
-      "file": "apps/api/src/capabilities/keyword-rank-check.ts",
-      "fingerprint": "71e3e20b2bc270d1a0fb936a7c05fe3aead892f125b7c2a0cb17f592e260864e",
-      "count": 1,
-      "line": 111
-    },
-    {
-      "file": "apps/api/src/capabilities/keyword-rank-check.ts",
-      "fingerprint": "f5e58a3fd7febf62b0c41da74dd62d55b204add03ca9286825a2f920742fc474",
-      "count": 1,
-      "line": 245
     },
     {
       "file": "apps/api/src/capabilities/keyword-suggest.ts",
@@ -746,12 +722,6 @@
       "line": 122
     },
     {
-      "file": "apps/api/src/capabilities/uptime-check.ts",
-      "fingerprint": "6f978c0b1db9ebef88c95363aa972c83d142b5f530680e6cfa5a21de32321010",
-      "count": 1,
-      "line": 54
-    },
-    {
       "file": "apps/api/src/capabilities/url-health-check.ts",
       "fingerprint": "e94d8e5a38034b5157f3ff0821e53f6034e728510323c0048164d279d29a19d9",
       "count": 1,
@@ -780,12 +750,6 @@
       "fingerprint": "bf1f94cd281d3fc2768494b9fd37e1912d8a815af29a8577ff0a82d77dc27ab2",
       "count": 1,
       "line": 163
-    },
-    {
-      "file": "apps/api/src/capabilities/us-company-data-cobalt.ts",
-      "fingerprint": "7c1dd2b359c0d1590d85349450c3133eec9153475a5803e8246d199968a2b579",
-      "count": 1,
-      "line": 89
     },
     {
       "file": "apps/api/src/capabilities/us-sec-filings-extended.ts",

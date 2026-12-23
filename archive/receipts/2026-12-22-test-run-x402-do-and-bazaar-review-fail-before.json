@@ -1,0 +1,52 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "apps/api/src/routes/x402-solution-discovery.test.ts",
+    "commit": "771deb21ea80eb17d5fe5697b16ecc9eb35aa179"
+  },
+  "at": "2026-12-22T20:42:10.479Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/review-fail-before.condensed.json"
+  },
+  "summary": {
+    "ok": false,
+    "runner": "vitest run --reporter=json (condensed: counts, per-file results, failing test names)",
+    "note": "Before-code: routes/x402-gateway-v2.ts from 771deb21 (no per-solution try/catch) and lib/solution-executor.ts from origin/main; tests from the review-fix working tree; files restored afterwards. Expected failures: the 3 gate-refusal cases (incl. new BudgetExhaustedError) and the new throwing-metadata test.",
+    "file_count": 2,
+    "tests": 32,
+    "passed": 28,
+    "failed": 4,
+    "skipped": 0
+  },
+  "topic": "x402-do-and-bazaar-review-fail-before",
+  "raw": {
+    "ok": false,
+    "runner": "vitest run --reporter=json (condensed: counts, per-file results, failing test names)",
+    "note": "Before-code: routes/x402-gateway-v2.ts from 771deb21 (no per-solution try/catch) and lib/solution-executor.ts from origin/main; tests from the review-fix working tree; files restored afterwards. Expected failures: the 3 gate-refusal cases (incl. new BudgetExhaustedError) and the new throwing-metadata test.",
+    "file_count": 2,
+    "tests": 32,
+    "passed": 28,
+    "failed": 4,
+    "skipped": 0,
+    "files": [
+      {
+        "file": "apps/api/src/lib/solution-executor-retry.test.ts",
+        "status": "failed",
+        "passed": 13,
+        "failed": 3
+      },
+      {
+        "file": "apps/api/src/routes/x402-solution-discovery.test.ts",
+        "status": "failed",
+        "passed": 15,
+        "failed": 1
+      }
+    ],
+    "failed_tests": [
+      "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (refused by the allow matrix) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+      "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (unclassified) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+      "follow-up 42: a failed step's own advice a step the dispatcher gate refuses (over its budget) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)",
+      "a discovery build that throws never stops the payment catalogue withholds only the failing solutions, logs once, and still refreshes payments"
+    ]
+  }
+}

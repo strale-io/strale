@@ -5,6 +5,7 @@ import { fetchRenderedHtml, htmlToText } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Below this much visible text the render is a shell, not a pricing page.
@@ -42,7 +43,7 @@ registerCapability("pricing-page-extract", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required. Provide a SaaS pricing page URL.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   const html = await fetchRenderedHtml(fullUrl);
   const pageText = htmlToText(html).slice(0, 10000);
   if (pageText.trim().length < MIN_PAGE_TEXT) {

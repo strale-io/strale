@@ -42,7 +42,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | browserless | Browserless (Chromium) | active | 2026-09-10 | unknown | unknown |
 | brreg | Brreg | active | 2026-09-10 | unknown | unknown |
 | cbeapi-be | cbeapi.be | active | 2026-09-10 | unknown | unknown |
-| cobalt-intelligence | Cobalt Intelligence | active | 2026-12-21 | unknown | attestation-required |
+| cobalt-intelligence | Cobalt Intelligence | active | 2026-12-23 | unknown | conditional (verified 2026-12-22) |
 | codex-cli-openai | Codex CLI (OpenAI) | active | 2026-09-10 | unknown | unknown |
 | coinbase-cdp | Coinbase CDP | active | 2026-09-10 | unknown | unknown |
 | companies-house | UK Companies House | active | 2026-09-10 | unknown | unknown |
@@ -61,7 +61,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | foursquare-os-places | Foursquare Open Source Places | held | 2026-10-29 | unknown | unknown |
 | france-travail | France Travail | candidate | 2026-09-11 | unknown | unknown |
 | gemi | GEMI | active | 2026-09-10 | unknown | unknown |
-| geoapify | Geoapify | evaluating | 2026-12-21 | unknown | unknown |
+| geoapify | Geoapify | active | 2026-12-22 | unknown | conditional (verified 2026-12-22) |
 | github | GitHub | active | 2026-09-10 | unknown | conditional (verified 2026-09-10) |
 | gladia | Gladia | rejected | 2026-10-29 | unknown | prohibited (verified 2026-10-29) |
 | gleif | GLEIF | active | 2026-09-10 | unknown | unknown |
@@ -95,7 +95,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | openregister | OpenRegister | active | 2026-09-10 | unknown | unknown |
 | opensanctions | OpenSanctions | retired | 2026-09-10 | unknown | unknown |
 | opensanctions-self-host | OpenSanctions self-host | held | 2026-09-11 | DEC-20260429-A | unknown |
-| osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | active | 2026-12-21 | unknown | prohibited (verified 2026-12-21) |
+| osm-nominatim | OpenStreetMap Nominatim (public OSMF instance) | retired | 2026-12-22 | unknown | prohibited (verified 2026-12-21) |
 | overture-maps | Overture Maps Foundation (places theme) | active | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
 | persona | Persona | rejected | 2026-09-11 | unknown | unknown |
 | prh | PRH | active | 2026-09-10 | unknown | unknown |
@@ -148,5 +148,5 @@ The customer-facing per-category vendor map `apps/api/src/lib/platform-facts.ts`
 | risk_narrative | Anthropic Claude | anthropic | active | unknown |
 | sanctions | Dilisense | dilisense | active | unknown |
 | ubo_supplement_global | GLEIF L2 | gleif | active | unknown |
-| us_company_registry | Cobalt Intelligence | cobalt-intelligence | active | attestation-required |
+| us_company_registry | Cobalt Intelligence | cobalt-intelligence | active | conditional (verified 2026-12-22) |
 | us_ein | Liberty Data | einsearch | active | unknown |

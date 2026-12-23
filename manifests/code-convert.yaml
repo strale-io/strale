@@ -87,7 +87,8 @@ test_fixtures:
         value: string
   health_check_input:
     code: const x = 1;
-    to_language: test
+    from_language: javascript
+    to_language: python
 output_field_reliability:
   confidence: guaranteed
   converted_code: guaranteed

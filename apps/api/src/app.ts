@@ -19,6 +19,7 @@ import { doBatchRoute } from "./routes/do-batch.js";
 import { capabilitiesRoute } from "./routes/capabilities.js";
 import { walletRoute } from "./routes/wallet.js";
 import { jobsRoute } from "./routes/jobs.js";
+import { monitorsRoute } from "./routes/monitors.js";
 import { transactionsRoute } from "./routes/transactions.js";
 import { authRoute, agentSignupHandler } from "./routes/auth.js";
 import { webhookRoute } from "./routes/webhook.js";
@@ -44,6 +45,7 @@ import { internalHealthMonitorRoute } from "./routes/internal-health-monitor.js"
 import { replyWebhookRoute } from "./routes/reply-webhook.js";
 import { auditRoute } from "./routes/audit.js";
 import { internalOnboardingRoute, onboardingRunRoute } from "./routes/internal-onboarding.js";
+import { monitorsTrialRoute } from "./routes/internal-monitors-trial.js";
 import { publicTrustRoute } from "./routes/public-trust.js";
 import { x402Cors } from "./lib/x402-cors.js";
 import { x402GatewayV2, getX402Manifest, getX402WellKnownResources, getX402OpenApiPaths } from "./routes/x402-gateway-v2.js";
@@ -560,6 +562,9 @@ app.route("/v1/capabilities", capabilitiesRoute);
 app.route("/v1/wallet", walletRoute);
 app.route("/v1/transactions", transactionsRoute);
 app.route("/v1", jobsRoute);
+// Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED is "true", or
+// "internal:<account ids>" and the caller is one of them (DEC-20261220-B).
+app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);
 // F-0-002: DB-backed 1/day limit (survives Railway restarts; in-memory
@@ -708,6 +713,8 @@ app.route("/v1/public/ops/trust", publicTrustRoute);
 // files are kept as defence-in-depth but are no longer load-bearing.
 // Dedicated narrow onboarding auth; these exact handlers terminate before the admin wall.
 app.route("/v1/internal/onboarding", onboardingRunRoute);
+// The one-week monitors trial: the same guard, and two helpers that need no secret. Temporary.
+app.route("/v1/internal/monitors-trial", monitorsTrialRoute);
 app.use("/v1/internal/*", adminOnly);
 
 // /v1/internal/quality and /v1/internal/trust retired with the SQS engine

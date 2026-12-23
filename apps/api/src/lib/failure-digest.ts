@@ -63,6 +63,7 @@ answer answers model readable text encoded decode decoded decoding encoding base
 line lines message messages one two three four five six seven eight nine ten first second third last next previous
 which what when where who how why while during after before until within between about above below also both either neither whether has have had does do did done get got set sent send
 private ip internal loopback reserved range resolved resolution resolves nothing none exist exists existing exist's longer
+own nameserver nameservers gave resolver
 `.split(/\s+/).filter(Boolean));
 
 /**
@@ -86,6 +87,13 @@ export function normalizeErrorSignature(raw: string | null | undefined): string 
   for (const m of s.matchAll(/^\s*([1-5]\d\d)\s+[{[]/g)) {
     if (!codes.includes(m[1]!)) codes.push(m[1]!);
   }
+
+  // Our upstream errors put the reason after "Upstream unavailable: <subject>:"
+  // (upstream-result.ts; sanitize.ts rewrites the first word). Cut at the first
+  // colon they all read "# service unavailable", whoever failed. Drop the
+  // prefix and the subject and keep the reason, which then passes the same
+  // removals and allowlist as any other text.
+  s = s.replace(/^\s*(?:upstream|external service) unavailable:[^:]*:\s+(?=\S)/i, "");
 
   s = s
     // quoted strings and JSON fragments: whatever sits between the marks is input

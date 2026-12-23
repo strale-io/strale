@@ -50,6 +50,9 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // stock-quote and ticker-lookup). Recorded in VENDOR_TERMS_RECORDS below.
   ["api.sec-api.io", "sec-api.io permits redistribution and reselling only on its Enterprise & Institutions plan, which Strale does not hold"],
   ["query1.finance.yahoo.com", "undocumented Yahoo Finance endpoint; Yahoo's terms bar automated collection and reuse for any commercial purpose"],
+  // 2026-12-22: the address tools moved to Geoapify (DQ-49) and the
+  // Nominatim path was removed. Recorded in VENDOR_TERMS_RECORDS below.
+  ["nominatim.openstreetmap.org", "OSMF Nominatim usage policy forbids reselling geocoding results and API resellers"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

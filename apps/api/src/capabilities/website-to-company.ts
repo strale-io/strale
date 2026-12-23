@@ -4,6 +4,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { registerCapability, type CapabilityInput, getExecutor } from "./index.js";
 import { messageText } from "../lib/llm-response.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // F-0-006 Bucket D: delegates to other capabilities (meta-extract,
 // url-to-markdown) that are themselves migrated. No direct fetch here.
@@ -138,7 +139,7 @@ registerCapability("website-to-company", async (input: CapabilityInput) => {
   }
 
   const domain = extractDomain(rawUrl);
-  const fullUrl = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const fullUrl = toFetchUrl(rawUrl);
   const country = detectCountryFromTLD(domain);
 
   // Step 1: Extract company name from the website

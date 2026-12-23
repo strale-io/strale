@@ -149,6 +149,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["polish-company-data", "Look up a Polish company in KRS, the National Court Register, by its 10-digit KRS number. Returns name, legal form, address and registration date."],
   // 2026-12-21: sec-edgar-filings gained company_name and since_date (the SEC EDGAR rebuild of us-sec-filings-extended).
   ["sec-edgar-filings", "List a US listed company's SEC filings by ticker, CIK or company name, filtered by form type and date, with accession numbers, document links and SIC code."],
+  // 2026-12-23: us-company-data-cobalt relisted; the description now says an unclear name match is charged.
+  ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1562,6 +1564,12 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0170_listCobaltWhenKeyed",
       "runMigration0171_repairBrokenBundles",
       "runMigration0172_dpaTestSuitesRefresh",
+      "runMigration0175_paidMonitors",
+      "runMigration0176_x402EnableWebDevTools",
+      "runMigration0177_websiteLaunchCheckAndKeywordBatch",
+      "runMigration0178_relistCobalt",
+      "runMigration0179_gazetteKnownAnswerWindow",
+      "runMigration0180_undoStaleDateRewrites",
     ]);
   });
 });
@@ -1800,6 +1808,14 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       "wallet-transactions-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "contract-verify-check": "Etherscan → Sourcify, 2026-09-11 (vendor-terms audit batch 2)",
     };
+    // Slugs that moved to an upstream with its own published limit, so the
+    // manifest carries that new citation instead of the block's. Same reason
+    // as above: the block is append-only and leaves free_quota rows alone.
+    const RECITED_ON_NEW_UPSTREAM: Record<string, RegExp> = {
+      // Nominatim → Geoapify, 2026-12-22 (DQ-49).
+      "address-geocode": /nominatim/i,
+      "address-validate": /nominatim/i,
+    };
 
     for (const source of PHASE_C1_THROTTLED_UPSTREAM_SOURCE as ReadonlyArray<{
       slug: string;
@@ -1817,6 +1833,15 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
         // so this block leaves the DB row alone.
         expect(manifest.data_source ?? "", `${source.slug} data_source`).not.toMatch(/etherscan/i);
         expect(manifest.known_rate_limit, `${source.slug} must not keep the stale citation`).toBeUndefined();
+        expect(manifest.cost_class, `${source.slug} cost_class`).toBe("free_quota");
+        continue;
+      }
+      if (source.slug in RECITED_ON_NEW_UPSTREAM) {
+        const oldUpstream = RECITED_ON_NEW_UPSTREAM[source.slug];
+        expect(manifest.data_source ?? "", `${source.slug} data_source`).not.toMatch(oldUpstream);
+        expect(manifest.known_rate_limit, `${source.slug} cites its new upstream's limit`).toBeDefined();
+        expect(manifest.known_rate_limit?.source_url, `${source.slug} must not keep the stale citation`).not.toBe(source.rateLimit.source_url);
+        expect(manifest.known_rate_limit?.source_url ?? "", `${source.slug} source_url`).not.toMatch(oldUpstream);
         expect(manifest.cost_class, `${source.slug} cost_class`).toBe("free_quota");
         continue;
       }
@@ -2464,8 +2489,9 @@ describe("startup-migrations — block identity is unique, not just the function
     // retirement keys (exact keys, written by the build that removed the SQS
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
-    // same shape for us-company-data-cobalt.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY)\}/g)];
+    // same shape for us-company-data-cobalt, block 0177's, the same shape
+    // for keyword-rank-batch, or block 0178's once-only relist.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);
@@ -2503,7 +2529,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(172);
+    expect(Math.max(...numbers)).toBe(180);
   });
 });
 

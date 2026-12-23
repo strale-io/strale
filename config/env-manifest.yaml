@@ -342,8 +342,8 @@
   cost_class: metered
   required_in: []
   set_in:
-    - none
-  cost_note: "Required by us-company-data-cobalt only (no fallback); the rest of production runs without it. USD 2.00 a lookup, pay as you go, month to month (Cobalt's email of 2026-04-21). Petter approved activation on 2026-12-21 (DEC-20261221-C): sold at EUR 2.50, Strale's Cobalt spend capped at 25 lookups (USD 50) per UTC month in apps/api/src/lib/vendor-monthly-cap.ts. Not set in Railway yet; Petter sets it. Without it, us-company-data-cobalt answers capability_unavailable before any execution or settlement and block 0170 keeps it unlisted. Never log it."
+    - railway
+  cost_note: "Required by us-company-data-cobalt only (no fallback); the rest of production runs without it. USD 2.00 a lookup, pay as you go, month to month (Cobalt's email of 2026-04-21). Petter approved activation on 2026-12-21 (DEC-20261221-C): sold at EUR 2.50, Strale's Cobalt spend capped at 25 lookups (USD 50) per UTC month in apps/api/src/lib/vendor-monthly-cap.ts. Set in Railway by Petter on 2026-12-22. Without it, us-company-data-cobalt answers capability_unavailable before any execution or settlement and block 0170 keeps it unlisted. Never log it."
 - name: CODEX_CWD
   purpose: Working-directory hint from the Codex CLI's own turn-complete payload — not a Strale-owned variable; read by codex-notify.mjs to locate the repo when Codex doesn't pass one explicitly.
   provider: Codex CLI (OpenAI)
@@ -626,14 +626,15 @@
     - railway
   cost_note: Cost tier not independently re-verified this session.
 - name: GEOAPIFY_API_KEY
-  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts). While it is unset both tools stay on the public Nominatim instance, whose usage policy forbids reselling its results; setting it switches them to Geoapify (DQ-49)."
+  purpose: "Geoapify Geocoding API key for address-geocode and address-validate (capabilities/lib/geoapify.ts), their only source since the Nominatim path was removed on 2026-12-22 (DQ-49). While it is unset both tools refuse every call, unbilled, before any request."
   provider: Geoapify
   holder: petter
   cost_class: free
-  required_in: []
+  required_in:
+    - production
   set_in:
-    - none
-  cost_note: "Free plan first (pricing page, read 2026-12-21: 3,000 credits a day, up to 5 requests a second, commercial use allowed with Geoapify and data-source attribution); a paid plan is a later spend decision. Petter sets it in Railway once Geoapify confirms per-call resale (DQ-49); required in production from then on."
+    - railway
+  cost_note: "Free plan first (pricing page, read 2026-12-21: 3,000 credits a day, up to 5 requests a second, commercial use allowed with Geoapify and data-source attribution); a paid plan is a later spend decision. Geoapify confirmed per-call resale in writing on 2026-12-22 and Petter set the key in Railway the same day (DQ-49); required in production from then on."
   docs: docs/company/DECISION-QUEUE.md
 - name: FS_TRACE_DIR
   purpose: Directory where scripts/ci/fs-trace-preload.mjs writes one ndjson trace per node process. Set only by scripts/ci/run-without-docs-reads.mjs for the child it runs; never set by hand.
@@ -1091,6 +1092,15 @@
   required_in: []
   set_in:
     - none
+- name: STRALE_MONITORS_ENABLED
+  purpose: "Launch switch for paid recurring monitors (DEC-20261220-B layer 2), read at boot. \"true\" launches: /v1/monitors answers every account, the paid-monitors scheduler runs, and the routes and MCP tools are published. \"internal:<account id>[,<account id>...]\" runs the scheduler and answers /v1/monitors for the listed accounts (users.id) only; everyone else gets 404 and nothing is published. Never write a real id in this repository. Unset (the default) or any other value, \"internal\" without a valid list included, answers 404 and runs nothing. Each run bills the owner's wallet through POST /v1/do."
+  provider: internal
+  holder: petter
+  cost_class: none
+  required_in: []
+  set_in:
+    - none
+  example_value: "false"
 - name: STRALE_OPS_READ_TOKEN
   purpose: Bearer token for GET /v1/ops-read/:check, the fixed read-only production checks operator sessions run (routes/ops-read.ts). At least 32 characters; unset or short means every ops-read path answers 404. Read tier (it opens only read-only aggregates). Petter generates it in Bitwarden (project strale, same name) and sets the same value in Railway.
   provider: internal
@@ -1489,7 +1499,7 @@
   cost_note: Free public registry, register at zefix.admin.ch/ZefixPublicREST.
 
 - name: ONBOARDING_RUN_SECRET
-  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret.
+  purpose: Dedicated bearer secret for running reviewed capability manifests inside the deployed API; at least 32 characters. Configure the same value in Railway and the GitHub production-onboarding environment secret. It also lets the workflow monitors-trial.yml start, read or stop the one-week monitors trial, and nothing else.
   provider: internal
   holder: petter
   cost_class: none

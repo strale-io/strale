@@ -1,0 +1,537 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "cc18e46857d4ab0d76276308233ce8dba6c59aaf"
+  },
+  "at": "2026-12-23T00:40:55.184Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/gaps-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 35,
+    "numPassedTests": 9,
+    "numFailedTests": 26,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797986440385,
+    "success": false
+  },
+  "topic": "wsa-detection-gaps-fail-before",
+  "raw": {
+    "numTotalTestSuites": 7,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 35,
+    "numPassedTests": 9,
+    "numFailedTests": 26,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797986440385,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a name with digits",
+            "status": "failed",
+            "title": "a name with digits",
+            "duration": 13.263276000000019,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a lower-case name",
+            "status": "failed",
+            "title": "a lower-case name",
+            "duration": 2.116816999999969,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets a name with a hyphen",
+            "status": "failed",
+            "title": "a name with a hyphen",
+            "duration": 1.782088999999985,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets the context in capitals",
+            "status": "failed",
+            "title": "the context in capitals",
+            "duration": 1.4390359999999873,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets single-quoted index",
+            "status": "failed",
+            "title": "single-quoted index",
+            "duration": 1.1482129999999984,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets double-quoted index",
+            "status": "failed",
+            "title": "double-quoted index",
+            "duration": 1.0820610000000102,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets computed index",
+            "status": "failed",
+            "title": "computed index",
+            "duration": 1.0167849999999703,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets no spaces",
+            "status": "passed",
+            "title": "no spaces",
+            "duration": 1.3757550000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets inside a function",
+            "status": "failed",
+            "title": "inside a function",
+            "duration": 1.4301600000000008,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets after an operator",
+            "status": "failed",
+            "title": "after an operator",
+            "duration": 1.3741899999999987,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:46:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets the whole context, echoed",
+            "status": "failed",
+            "title": "the whole context, echoed",
+            "duration": 1.1102829999999813,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ], …(1) ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:52:78\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets sends one to an outside host that only starts like github.com",
+            "status": "failed",
+            "title": "sends one to an outside host that only starts like github.com",
+            "duration": 0.8734349999999722,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:59:111\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets an indexed secret mapped to a lower-case env var",
+            "status": "failed",
+            "title": "an indexed secret mapped to a lower-case env var",
+            "duration": 1.058117999999979,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'low', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:65:113\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "echoed secrets"
+            ],
+            "fullName": "echoed secrets not text that only mentions secrets",
+            "status": "passed",
+            "title": "not text that only mentions secrets",
+            "duration": 1.9249540000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a step env",
+            "status": "failed",
+            "title": "a step env",
+            "duration": 0.8833930000000123,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a step input",
+            "status": "failed",
+            "title": "a step input",
+            "duration": 1.343545000000006,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context secrets.*",
+            "status": "failed",
+            "title": "secrets.*",
+            "duration": 0.8650470000000041,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a job env",
+            "status": "failed",
+            "title": "a job env",
+            "duration": 0.8602450000000204,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context the workflow env",
+            "status": "failed",
+            "title": "the workflow env",
+            "duration": 0.9821040000000494,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ Array(1) ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the whole secrets context"
+            ],
+            "fullName": "the whole secrets context a reusable workflow input",
+            "status": "failed",
+            "title": "a reusable workflow input",
+            "duration": 0.8664360000000215,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'secret_exposure', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:93:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a branch ref, with and without inherited secrets",
+            "status": "failed",
+            "title": "a branch ref, with and without inherited secrets",
+            "duration": 0.8541030000000092,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:106:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a version tag is high, and critical when secrets are inherited",
+            "status": "failed",
+            "title": "a version tag is high, and critical when secrets are inherited",
+            "duration": 0.7030019999999695,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'high', 'action_pinning', …(1) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:112:44\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a pinned third-party workflow is reported as third-party only",
+            "status": "failed",
+            "title": "a pinned third-party workflow is reported as third-party only",
+            "duration": 2.624617999999998,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'info', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:119:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "reusable workflows"
+            ],
+            "fullName": "reusable workflows a local workflow is not unpinned",
+            "status": "passed",
+            "title": "a local workflow is not unpinned",
+            "duration": 0.581011999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "container actions"
+            ],
+            "fullName": "container actions no tag or latest is critical, another tag is high",
+            "status": "failed",
+            "title": "no tag or latest is critical, another tag is high",
+            "duration": 0.6958599999999819,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'critical', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:132:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "container actions"
+            ],
+            "fullName": "container actions an image pinned by digest is not reported",
+            "status": "passed",
+            "title": "an image pinned by digest is not reported",
+            "duration": 0.41697899999996935,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners not the first label",
+            "status": "failed",
+            "title": "not the first label",
+            "duration": 0.6198459999999955,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'medium', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:151:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners other capitals",
+            "status": "failed",
+            "title": "other capitals",
+            "duration": 0.4642130000000293,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'medium', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:151:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners object form, one label",
+            "status": "failed",
+            "title": "object form, one label",
+            "duration": 0.6686300000000074,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'medium', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:151:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners object form, a list",
+            "status": "failed",
+            "title": "object form, a list",
+            "duration": 0.520909999999958,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ [ 'medium', …(2) ] ]\n    at /home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts:151:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/wsa-gaps/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "self-hosted runners"
+            ],
+            "fullName": "self-hosted runners not a hosted label or a group alone",
+            "status": "passed",
+            "title": "not a hosted label or a group alone",
+            "duration": 0.7095959999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear unclosed expressions",
+            "status": "passed",
+            "title": "unclosed expressions",
+            "duration": 49.279807000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear unclosed indexes",
+            "status": "passed",
+            "title": "unclosed indexes",
+            "duration": 46.805196999999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear many references",
+            "status": "passed",
+            "title": "many references",
+            "duration": 41.44423500000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the new scans stay linear"
+            ],
+            "fullName": "the new scans stay linear one long expression",
+            "status": "passed",
+            "title": "one long expression",
+            "duration": 32.877354999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797986440806,
+        "endTime": 1797986441023.8774,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/wsa-gaps/apps/api/src/capabilities/workflow-security-audit.detection.test.ts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,86 @@
+/**
+ * The execution budget of one POST /v1/do call, in seconds.
+ *
+ * The caller's `timeout_seconds` wins, clamped to 5–60. When the caller sends
+ * none, the default is 30 seconds, unless the tool is listed below as needing
+ * longer. Every MCP entry point (the npm package, hosted /mcp and the Claude
+ * connector) posts to /v1/do without `timeout_seconds`, so this default is the
+ * only budget those callers get.
+ */
+
+export const DO_DEFAULT_TIMEOUT_SECONDS = 30;
+export const DO_MIN_TIMEOUT_SECONDS = 5;
+export const DO_MAX_TIMEOUT_SECONDS = 60;
+
+/**
+ * The longest POST /v1/do waits for the x402 facilitator to verify a payment.
+ * The call's budget restarts after verification, so without this bound a slow
+ * facilitator would add its whole wait to the budget. Verification moves no
+ * money: a timeout is answered as a failed verification, and nothing is settled.
+ */
+export const X402_VERIFY_TIMEOUT_MS = 10_000;
+
+/**
+ * us-company-data-cobalt: its POST /v1/do default; the least budget it runs
+ * with (a smaller one is refused, unbilled, before the lookup; the sum is in
+ * the executor's cobaltTiming); and the most one call uses, which is also its
+ * x402 budget. apps/web's docs read these three by name.
+ */
+export const COBALT_DEFAULT_TIMEOUT_SECONDS = 60;
+export const COBALT_MIN_TIMEOUT_SECONDS = 40;
+export const COBALT_MAX_BUDGET_SECONDS = 55;
+
+/** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
+export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
+
+/**
+ * Tools whose answer routinely takes longer than the 30-second default.
+ * Values stay inside DO_MAX_TIMEOUT_SECONDS.
+ *
+ * - us-company-data-cobalt: a state's registry can hold the first answer for
+ *   about 20 seconds and then answer "still running"; the result is collected
+ *   by polling 15 seconds apart. Cobalt bills the search either way, so a call
+ *   that runs out of time before the result costs a slot of the monthly cap
+ *   and earns nothing.
+ * - page-speed-test: Google runs a whole Lighthouse test before it answers,
+ *   which took up to about 50 seconds for calls that did finish, so 30 seconds
+ *   cut off reports that were coming (failure digest 2026-12-15 to 12-21: 18
+ *   calls). 50, not 60: the SDKs and many MCP clients stop waiting at 60
+ *   seconds, and a report that lands after the caller has left is still charged.
+ */
+const LONGER_DEFAULT_SECONDS: ReadonlyMap<string, number> = new Map([
+  ["us-company-data-cobalt", COBALT_DEFAULT_TIMEOUT_SECONDS],
+  ["page-speed-test", PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS],
+]);
+
+/** The default budget for `slug` when the caller sends no timeout_seconds. */
+export function defaultTimeoutSeconds(slug: string | null | undefined): number {
+  const longer = slug ? LONGER_DEFAULT_SECONDS.get(slug) : undefined;
+  return longer === undefined ? DO_DEFAULT_TIMEOUT_SECONDS : Math.min(longer, DO_MAX_TIMEOUT_SECONDS);
+}
+
+/**
+ * The effective budget: the caller's value when sent (already validated as a
+ * positive finite number), else the tool's default; clamped to 5–60.
+ */
+export function doTimeoutSeconds(requested: number | undefined, slug: string | null | undefined): number {
+  const seconds = requested ?? defaultTimeoutSeconds(slug);
+  return Math.min(Math.max(DO_MIN_TIMEOUT_SECONDS, seconds), DO_MAX_TIMEOUT_SECONDS);
+}
+
+/**
+ * x402 has no timeout_seconds, so the gateway sets no deadline and an
+ * executor that reads one gets its own default on every attempt, the rail's
+ * transient retry included. A tool listed here gets one deadline per paid
+ * call instead, set by the gateway before that retry, so the retry gets only
+ * what the first attempt left.
+ */
+const X402_CALL_BUDGET_SECONDS: ReadonlyMap<string, number> = new Map([
+  ["us-company-data-cobalt", COBALT_MAX_BUDGET_SECONDS],
+]);
+
+/** The one budget for a whole x402 call of `slug`, in ms, or null for none. */
+export function x402CallBudgetMs(slug: string): number | null {
+  const seconds = X402_CALL_BUDGET_SECONDS.get(slug);
+  return seconds === undefined ? null : seconds * 1000;
+}

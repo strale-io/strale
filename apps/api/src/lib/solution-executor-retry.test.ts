@@ -22,7 +22,7 @@ import { anyStepRetryable } from "./solution-step-failure.js";
 import { targetUnavailable } from "./upstream-result.js";
 import { inputRefusal } from "./capability-refusal.js";
 import { recoveryDetails } from "./errors.js";
-import { assertGuardedAllow, CapabilityInvocationRefusedError } from "../capabilities/guarded-executor.js";
+import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 
 afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
 it("a solution step succeeds after one real Anthropic 429", async () => {
@@ -96,6 +96,38 @@ describe("follow-up 42: a failed step's own advice", () => {
     expect(result?.failures[0]?.details).toMatchObject({ retryable: false });
     expect(anyStepRetryable(result!.failures)).toBe(false);
     expect(state.executor).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["refused by the allow matrix", () => new CapabilityInvocationRefusedError("test-llm", "paid" as never, "customer_paid")],
+    ["unclassified", () => new CapabilityNotClassifiedError("test-llm", { kind: "customer_paid", userId: null, transactionId: null })],
+    ["over its budget", () => new BudgetExhaustedError("test-llm", { slug: "test-llm", cost_class: "paid" as never, quota_window: "monthly" as never, quota_cap: 10, quota_reset_dom: 1 }, { kind: "customer_paid", userId: null, transactionId: null })],
+  ])("a step the dispatcher gate refuses (%s) is platform-withheld, so the bundle is not billed (PR #1237 follow-up)", async (_label, makeErr) => {
+    vi.mocked(assertGuardedAllow).mockRejectedValueOnce(makeErr());
+    const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
+    expect(state.executor).not.toHaveBeenCalled();
+    expect(result?.steps["test-llm"]).toMatchObject({ unavailable: true, platform_withheld: true });
+    const { aggregateSolutionOutcome, outcomeFromOutput } = await import("./execution-outcome.js");
+    // Alongside a step that did deliver: before the fix this bundle billed in full.
+    const outcome = aggregateSolutionOutcome([
+      outcomeFromOutput("other-step", { answer: "delivered" }),
+      outcomeFromOutput("test-llm", result!.steps["test-llm"]),
+    ]);
+    expect(outcome.billable).toBe(false);
+    expect(outcome.fault).toBe("strale");
+  });
+
+  it("control: a step that executed and failed still bills by the partial-delivery rule", async () => {
+    state.executor.mockRejectedValueOnce(new Error("upstream said no"));
+    const result = await executeSolution("test-solution", { text: "hello" }, { userId: null });
+    expect(state.executor).toHaveBeenCalledTimes(1);
+    expect(result?.steps["test-llm"]).not.toHaveProperty("platform_withheld");
+    const { aggregateSolutionOutcome, outcomeFromOutput } = await import("./execution-outcome.js");
+    const outcome = aggregateSolutionOutcome([
+      outcomeFromOutput("other-step", { answer: "delivered" }),
+      outcomeFromOutput("test-llm", result!.steps["test-llm"]),
+    ]);
+    expect(outcome.billable).toBe(true);
   });
 
   it("a caller's site answering 404 is not retryable", async () => {

@@ -1,0 +1,331 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "1bf5f386a21ec67987d49b69bc3d8d4e586f793f"
+  },
+  "at": "2026-12-22T23:53:40.132Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/b0177-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 7,
+    "numFailedTests": 13,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797983492504,
+    "success": false
+  },
+  "topic": "block-0177-fail-before-guards-removed",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 20,
+    "numPassedTests": 7,
+    "numFailedTests": 13,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797983492504,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0177 frozen literals"
+            ],
+            "fullName": "block 0177 frozen literals equal the catalogue entry in the columns the seed writes",
+            "status": "passed",
+            "title": "equal the catalogue entry in the columns the seed writes",
+            "duration": 2.334903999999824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 frozen literals"
+            ],
+            "fullName": "block 0177 frozen literals is registered, after 0175, as every_boot (a waiting return is not completion)",
+            "status": "passed",
+            "title": "is registered, after 0175, as every_boot (a waiting return is not completion)",
+            "duration": 0.6129559999999401,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema inserts the bundle and its eight steps, gate included, on x402, and records the ledger",
+            "status": "passed",
+            "title": "inserts the bundle and its eight steps, gate included, on x402, and records the ledger",
+            "duration": 1848.0883519999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema acts once: a second boot is a no-op, and a later delisting or deletion is not undone",
+            "status": "failed",
+            "title": "acts once: a second boot is a no-op, and a later delisting or deletion is not undone",
+            "duration": 1565.445315,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: already exists …' to match /website-launch-check: already applied…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:178:27\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is missing, then inserts once it exists",
+            "status": "failed",
+            "title": "waits while a component is missing, then inserts once it exists",
+            "duration": 1472.1136209999995,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is hidden",
+            "status": "failed",
+            "title": "waits while a component is hidden",
+            "duration": 1760.116191,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: inserted with 8…' to match /website-launch-check: waiting, .*site…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:214:23\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is validating (dark onboarding)",
+            "status": "failed",
+            "title": "waits while a component is validating (dark onboarding)",
+            "duration": 2001.0160059999998,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: inserted with 8…' to match /website-launch-check: waiting, .*site…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:214:23\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is suspended",
+            "status": "failed",
+            "title": "waits while a component is suspended",
+            "duration": 1888.8569189999998,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: inserted with 8…' to match /website-launch-check: waiting, .*site…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:214:23\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema waits while a component is inactive",
+            "status": "failed",
+            "title": "waits while a component is inactive",
+            "duration": 1824.4830489999986,
+            "failureMessages": [
+              "AssertionError: expected 'website-launch-check: inserted with 8…' to match /website-launch-check: waiting, .*site…/\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts:214:23\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema treats a probation component as servable, as the solution executor does",
+            "status": "passed",
+            "title": "treats a probation component as servable, as the solution executor does",
+            "duration": 1666.409819999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema leaves x402 off when a sibling web bundle is off x402",
+            "status": "passed",
+            "title": "leaves x402 off when a sibling web bundle is off x402",
+            "duration": 2048.8967239999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 against the real schema"
+            ],
+            "fullName": "block 0177 against the real schema leaves a hand-seeded row exactly as it is and records the ledger",
+            "status": "passed",
+            "title": "leaves a hand-seeded row exactly as it is and records the ledger",
+            "duration": 1893.429043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema waits, writing nothing, until onboarding has created the row",
+            "status": "failed",
+            "title": "waits, writing nothing, until onboarding has created the row",
+            "duration": 1493.3720130000002,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema lists the dark onboarding row once, with its promotion event, and binds no Date or Buffer",
+            "status": "failed",
+            "title": "lists the dark onboarding row once, with its promotion event, and binds no Date or Buffer",
+            "duration": 1387.6215080000002,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is already visible untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is already visible untouched, and records the ledger",
+            "duration": 1315.5591989999994,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is suspended untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is suspended untouched, and records the ledger",
+            "duration": 1622.5736249999973,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is inactive untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is inactive untouched, and records the ledger",
+            "duration": 1694.218778999999,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is deactivated with a reason untouched, and records the ledger",
+            "duration": 1986.7231780000002,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema leaves a row that is repriced untouched, and records the ledger",
+            "status": "failed",
+            "title": "leaves a row that is repriced untouched, and records the ledger",
+            "duration": 1973.014303,
+            "failureMessages": [
+              "error: insert or update on table \"solution_steps\" violates foreign key constraint \"solution_steps_capability_slug_capabilities_slug_fk\"\n    at de.Oe (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:18305)\n    at de.et (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:15690)\n    at de.parse (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-7O2IVZZB.js:1:14364)\n    at z.Ie (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1761)\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@electric-sql/pglite/dist/chunk-PURHYGXJ.js:5:1153\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5659532)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2279901)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2306903)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:2307468)\n    at null.<anonymous> (wasm://wasm/0241bbbe:1:5322661)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0177 part 2: list keyword-rank-batch, against the real schema"
+            ],
+            "fullName": "block 0177 part 2: list keyword-rank-batch, against the real schema runs both parts in one boot, each to its own ledger key",
+            "status": "passed",
+            "title": "runs both parts in one boot, each to its own ledger key",
+            "duration": 2202.9856809999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797983495178,
+        "endTime": 1797983526828.9856,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/lib/startup-migration-0177.pglite.test.ts"
+      }
+    ]
+  }
+}

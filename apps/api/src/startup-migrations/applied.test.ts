@@ -82,6 +82,8 @@ describe("BLOCK_RUN_POLICY", () => {
       "runMigration0099_noHalfQuarantine",
       "runMigration0101_capabilityInvocations",
       "runMigration0111_vendorControlTower",
+      // One run, so one debit, per monitor slot.
+      "runMigration0175_paidMonitors",
     ]) {
       expect(BLOCK_RUN_POLICY[name]?.policy, name).toBe("every_boot");
     }

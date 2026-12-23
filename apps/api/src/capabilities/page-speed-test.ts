@@ -8,6 +8,27 @@ import {
   ResourceLimitError,
 } from "../lib/resource-limits.js";
 import { assertTargetAllowed } from "../lib/tos-blocklist.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+
+/** The longest one report may take; Lighthouse on a heavy page needs most of it. */
+const PSI_MAX_MS = 60_000;
+
+/**
+ * Our own abort of a slow report, said as such. Not retryable: the rail's
+ * second attempt would start another full Lighthouse run of the same page.
+ * On POST /v1/do the call's own budget (lib/do/timeout.ts) ends first and is
+ * answered there; this is the x402 and async case.
+ * Every other error passes through unchanged.
+ */
+function slowReport(err: unknown): unknown {
+  const name = (err as { name?: unknown } | null)?.name;
+  if (name !== "TimeoutError" && name !== "AbortError") return err;
+  return new UpstreamUnavailableError(
+    "PageSpeed Insights",
+    `no report before the ${PSI_MAX_MS / 1000}-second timeout; the page may be very slow to load. Try again later.`,
+    { code: "timeout", retryable: false, cause: err },
+  );
+}
 
 /**
  * Only what this capability reads. PSI's report has hundreds of other fields;
@@ -53,7 +74,9 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   // unguarded-fetch-ok: fixed googleapis.com PSI host; caller URL gated by assertTargetAllowed above
   const resp = await fetch(apiUrl, {
     headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(60000), // PSI can be slow
+    signal: AbortSignal.timeout(PSI_MAX_MS),
+  }).catch((err: unknown) => {
+    throw slowReport(err);
   });
 
   if (!resp.ok) {
@@ -102,7 +125,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   try {
     data = await readJsonWithLimit<PageSpeedResponse>(resp, MAX_PAGESPEED_REPORT_BYTES);
   } catch (err) {
-    if (!(err instanceof ResourceLimitError)) throw err;
+    if (!(err instanceof ResourceLimitError)) throw slowReport(err);
     throw new Error(
       `PageSpeed Insights returned a report larger than ${MAX_PAGESPEED_REPORT_BYTES / 1024 / 1024}MB, ` +
         `beyond what Lighthouse can produce for any page — treating it as an upstream fault.`,

@@ -26,7 +26,7 @@ tracks:
     gate: none
     depends_on: []
     owner: session
-    next_action: "Listing sweep 2026-12-20 by Petter with a browser agent; see handoff/_general/from-code/2026-12-20-distribution-listing-sweep.md. Done: Search Console change of address strale.dev to strale.io; strale-mcp 0.2.13 on npm and the official MCP registry; GitHub topics; Glama description; Context7 refreshed; dev.to articles carry a December 2026 update note; four retired npm packages deprecated (strale-fallback, @petter_lindstrom/strale, strale-beacon-mcp, create-strale-agent); n8n Creator Portal submitted (under review, up to four weeks); Pipedream PR 22383 updated to strale.io links and review fixes (awaiting maintainer); Activepieces PR 18512 and awesome-remote-mcp-servers PR 9214 open; Composio Instant application submitted (reply expected about 2026-12-29). Smithery has no Strale listing to correct. Still stale, no route: mcp.so (its editor does not save; retry about 2027-01-20) and the G2 AI Marketplace page (290+ and verified; needs a G2 account, Petter's call). Unchanged from 2026-11-10: 402 Index domain claim, four PyPI packages at 0.1.4 with old claims, Docker PR 2202. Next: the weekly check in docs/operations/weekly-revenue-checks.md."
+    next_action: "Listing sweep 2026-12-20 by Petter with a browser agent; see handoff/_general/from-code/2026-12-20-distribution-listing-sweep.md. Done: Search Console change of address strale.dev to strale.io; strale-mcp 0.2.13 on npm and the official MCP registry; GitHub topics; Glama description; Context7 refreshed; dev.to articles carry a December 2026 update note; four retired npm packages deprecated (strale-fallback, @petter_lindstrom/strale, strale-beacon-mcp, create-strale-agent); n8n Creator Portal submitted (under review, up to four weeks); Pipedream PR 22383 updated to strale.io links and review fixes (awaiting maintainer); Activepieces PR 18512 and awesome-remote-mcp-servers PR 9214 open; Composio Instant application submitted (reply expected about 2026-12-29). Smithery has no Strale listing to correct. Still stale, no route: mcp.so (its editor does not save; retry about 2027-01-20) and the G2 AI Marketplace page (290+ and verified; needs a G2 account, Petter's call). Weekly listings run 2026-12-23 (handoff/_general/from-code/2026-12-23-weekly-listings.md) closes three older items: the 402 Index domain claim is live (359 services, all verified), the PyPI packages are current, and the Docker registry is archived. It adds: Context7 ignores context7.json, and 13 of 16 dev.to articles have no update note. Its five outside corrections are written for Dot and wait for Petter. A republish of strale-mcp, strale-capabilities and crewai-strale would show README fixes on npm and PyPI. Next: Petter runs the Dot list, then the weekly check in docs/operations/weekly-revenue-checks.md, due 2026-12-30."
     resume_file: docs/research/2026-10-27-distribution-strategy.md
     exit:
       - No source text or integration carries a retired claim or calls a removed
@@ -34,6 +34,7 @@ tracks:
       - Smithery and directory-attributed calls have a baseline for D7.
     evidence:
       - handoff/_general/from-code/2026-10-30-d1-distribution-hygiene-upstream.md
+      - handoff/_general/from-code/2026-12-23-weekly-listings.md
   - id: T3
     title: "D2: x402 ranking metadata"
     status: queued
@@ -166,12 +167,21 @@ tracks:
       2026-10-29) at api.strale.io/mcp/company-check (28 tools), eu-vat-check
       (7) and web-reader (5), verified in production. Calls forward with
       src=mcp-<id>; attribution-rollup section 4b compares executions with the
-      broad server. Waiting on Petter for two acts, asked on PR 806
-      (bus returned 403). First, run publish-mcp-entry-points.yml from main
-      once per entry, since the session gets 403 on dispatch. Second, add the
-      three URL servers on Smithery. After each publish, record name, version
-      1.0.0 and the registry entry here and set that entry's 45-day review
-      date. Baseline 2026-10-28 is Smithery strale/agent-tools useCount 989
+      broad server. All three are in the official MCP registry at version 1.0.0,
+      published 2026-12-07 (19.38 to 19.40 Swedish time; read from the registry
+      2026-12-23) as io.github.strale-io/company-check,
+      io.github.strale-io/eu-vat-check and io.github.strale-io/web-reader. The
+      45-day review is on 2027-01-21 for all three. strale.io links them since
+      PR 1267 merged on 2026-12-23 (commit 6e18a870), with src=website; read
+      live the same day on strale.io/docs/mcp ("Narrow servers for one job")
+      and in strale.io/llms.txt ("Narrow MCP servers"), with
+      strale.io/solutions/website-launch-check answering 200. Leave src_tag website out of that review, since section 4b
+      does not split by tag; its paid calls and payers cannot be split, because
+      transactions carry mcp-<id>. If a server is retired, keep its path
+      answering, as an alias of /mcp or with a clear pointer to it, because
+      the registry and the site have published configs that use it. Still with
+      Petter, asked on PR 806, is adding the three URL servers on Smithery (the
+      2026-12-20 listing sweep found no Strale listing there). Baseline 2026-10-28 is Smithery strale/agent-tools useCount 989
       and zero narrow uses. Retire all three at day 45 if none beats the broad
       server's weekly executions.
     resume_file: docs/research/2026-10-27-distribution-strategy.md

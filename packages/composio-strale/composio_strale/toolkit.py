@@ -5,6 +5,7 @@ from __future__ import annotations
 from importlib.metadata import PackageNotFoundError, version
 
 import os
+import uuid
 from typing import Any, Optional
 
 import httpx
@@ -12,6 +13,9 @@ from pydantic import BaseModel, Field
 
 
 _BASE_URL = "https://api.strale.io"
+# The server may run a call for up to 60 seconds and charges it when it
+# succeeds, so the client must wait longer than that.
+_EXECUTE_TIMEOUT_SECONDS = 65
 
 
 def _client_version() -> str:
@@ -65,6 +69,15 @@ class StraleExecuteInput(BaseModel):
     max_price_cents: int = Field(
         200,
         description="Maximum price in EUR cents. Default: 200 (€2.00). Execution fails if capability costs more.",
+    )
+    idempotency_key: Optional[str] = Field(
+        None,
+        min_length=1,
+        max_length=255,
+        description=(
+            "Leave out for a new call. After a timeout, send the key that error returned, "
+            "with the same inputs, to collect the result without a second charge."
+        ),
     )
 
 
@@ -160,16 +173,27 @@ class StraleToolkit:
             """Execute a Strale capability. Pass the slug from strale_search and the required inputs. Returns structured output with execution status, latency, and data provenance."""
             if not toolkit.api_key:
                 return {"error": "STRALE_API_KEY required. Get one at https://strale.io/signup (trial credits where eligible)."}
-            resp = httpx.post(
-                f"{toolkit.base_url}/v1/do",
-                json={
-                    "capability_slug": request.capability_slug,
-                    "inputs": request.inputs,
-                    "max_price_cents": request.max_price_cents,
-                },
-                headers=toolkit._headers(),
-                timeout=30,
-            )
+            key = request.idempotency_key or str(uuid.uuid4())
+            try:
+                resp = httpx.post(
+                    f"{toolkit.base_url}/v1/do",
+                    json={
+                        "capability_slug": request.capability_slug,
+                        "inputs": request.inputs,
+                        "max_price_cents": request.max_price_cents,
+                    },
+                    headers={**toolkit._headers(), "Idempotency-Key": key},
+                    timeout=_EXECUTE_TIMEOUT_SECONDS,
+                )
+            except httpx.TimeoutException:
+                return {
+                    "error": (
+                        f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds. The call may still have completed and been "
+                        "charged. Call strale_execute again with the same inputs and this idempotency_key to collect "
+                        "the result without a second charge."
+                    ),
+                    "idempotency_key": key,
+                }
             data = resp.json()
             # Unwrap nested { result, meta } response shape
             if "result" in data and isinstance(data["result"], dict):

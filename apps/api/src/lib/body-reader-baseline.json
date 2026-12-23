@@ -1,8 +1,6 @@
 {
   "raw_response_reads": {
     "app.ts": 1,
-    "capabilities/address-geocode.ts": 1,
-    "capabilities/address-validate.ts": 1,
     "capabilities/adverse-media-check.ts": 2,
     "capabilities/approval-security-check.ts": 1,
     "capabilities/au-company-data.ts": 1,
@@ -49,7 +47,6 @@
     "capabilities/ip-geolocation.ts": 1,
     "capabilities/ip-risk-score.ts": 1,
     "capabilities/irish-company-data.ts": 1,
-    "capabilities/keyword-rank-check.ts": 2,
     "capabilities/keyword-suggest.ts": 1,
     "capabilities/latvian-company-data.ts": 2,
     "capabilities/lei-lookup.ts": 2,
@@ -93,7 +90,6 @@
     "capabilities/uk-disqualified-director-check.ts": 2,
     "capabilities/uk-filing-events.ts": 3,
     "capabilities/uk-gazette-notice-search.ts": 1,
-    "capabilities/us-company-data-cobalt.ts": 2,
     "capabilities/us-company-data.ts": 2,
     "capabilities/us-court-search.ts": 1,
     "capabilities/us-ein-match.ts": 2,

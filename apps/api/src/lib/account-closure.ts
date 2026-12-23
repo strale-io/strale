@@ -299,6 +299,41 @@ export const CLOSURE_PLAN: readonly ClosureRule[] = [
       "`user_id` is NOT NULL on this table, so it cannot be cleared; the row is what the retained ledger debits of a batch trace back to.",
   },
   {
+    table: "monitors",
+    columns: ["inputs", "name", "webhook_url", "last_snapshot"],
+    disposition: "anonymized",
+    reason:
+      "Your recurring monitors: what each one watched (the inputs you gave the tool, such as a URL or search term), " +
+      "its label, the webhook URL alerts went to, and the last result kept for change detection. " +
+      "Cleared by this request, and every monitor is stopped, so none is started again.",
+  },
+  {
+    table: "monitors",
+    columns: ["rows", "user_id", "api_key_id"],
+    disposition: "retained",
+    reason:
+      "The stopped monitor row: which tool, how often, its price and monthly cap, and the key it billed under. " +
+      "It holds no inputs or results after closure. `user_id` is NOT NULL on this table, so it cannot be cleared; " +
+      "the row is what the retained runs below link to.",
+  },
+  {
+    table: "monitor_runs",
+    columns: ["alert_last_error"],
+    disposition: "anonymized",
+    reason:
+      "The status code or connection error from the last failed alert delivery. " +
+      "Cleared by this request, and alerts waiting to be sent are cancelled.",
+  },
+  {
+    table: "monitor_runs",
+    columns: ["rows", "user_id", "transaction_id"],
+    disposition: "retained",
+    reason:
+      "One row per scheduled run: when it ran, whether it succeeded, what it was billed and the transaction it billed through. " +
+      "It is the billing record for a monitor's debits and is kept as the transactions it points to are. " +
+      "It holds no inputs or outputs (those are on the transactions, cleared as above); `changed_fields` names which of the tool's fixed output fields changed, not their values.",
+  },
+  {
     table: "capability_invocations",
     columns: ["user_id"],
     disposition: "retained",
@@ -466,6 +501,27 @@ export async function applyClosurePlan(
   // Auto top-up: no further charges, and no pointer to the saved card. The
   // card itself is detached at Stripe after commit (lib/close-account.ts).
   await tx.execute(sql`DELETE FROM auto_topup_settings WHERE user_id = ${params.userId}::uuid`);
+  // Paid monitors: stop every one, so none is claimed or billed again (the
+  // scheduler only claims `active` rows), and clear what it watched. The rows
+  // stay because their runs are the billing record for the debits they made;
+  // pending alerts are cancelled and the remote error text is cleared.
+  // ISO string, never a Date, in sql`` binds (DEC-20260504-A).
+  const closedAt = params.anonymisedAt.toISOString();
+  await tx.execute(sql`
+    UPDATE monitors
+       SET status = 'deleted',
+           deleted_at = COALESCE(deleted_at, ${closedAt}::timestamptz),
+           updated_at = ${closedAt}::timestamptz,
+           inputs = NULL, name = NULL, webhook_url = NULL, last_snapshot = NULL
+     WHERE user_id = ${params.userId}::uuid
+  `);
+  await tx.execute(sql`
+    UPDATE monitor_runs
+       SET alert_state = CASE WHEN alert_state = 'pending' THEN 'cancelled' ELSE alert_state END,
+           alert_next_attempt_at = NULL,
+           alert_last_error = NULL
+     WHERE user_id = ${params.userId}::uuid
+  `);
 
   // Erasure that erases.
   //

@@ -5,12 +5,13 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { MAX_DECODED_DOCUMENT_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("base64-encode-url", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
   // The caller's own file: its failures are the target's (unbilled, not
@@ -39,7 +40,10 @@ registerCapability("base64-encode-url", async (input: CapabilityInput) => {
   // #426: streamed with a cap, not arrayBuffer() — this capability fetches
   // ANY caller URL, so an unbounded read let one call buffer an arbitrarily
   // large remote file. 8 MiB is the platform's document-class input cap.
-  const buffer = await readBodyWithLimit(response, MAX_DECODED_DOCUMENT_BYTES, "url", "a fetched file of");
+  // The site can still stall or drop the connection halfway through the file.
+  const buffer = await readBodyWithLimit(response, MAX_DECODED_DOCUMENT_BYTES, "url", "a fetched file of").catch((err: unknown) => {
+    throw isCapabilityRefusal(err) ? err : targetUnavailable(site, err);
+  });
   const base64 = buffer.toString("base64");
 
   return {

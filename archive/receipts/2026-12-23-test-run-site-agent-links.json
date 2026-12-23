@@ -1,0 +1,38 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "c31e45b132245a66f88e68f54e1b5c4f9ba0846f"
+  },
+  "at": "2026-12-23T09:39:54.265Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/site-links/r.json"
+  },
+  "summary": {
+    "kind": "test-run",
+    "topic": "site-agent-links",
+    "at": "2026-12-23T09:39:53Z",
+    "inputs": "apps/web test/{machine-readable,functional-pages,editorial}, test-built/{machine-readable,preview-output}, test-browser/{reflow-and-focus,input-tables}; reflow-and-focus also run without its fixes"
+  },
+  "topic": "site-agent-links",
+  "raw": {
+    "kind": "test-run",
+    "topic": "site-agent-links",
+    "at": "2026-12-23T09:39:53Z",
+    "produced_by": {
+      "script": "node --test on the files named in inputs (preview-data build)",
+      "commit": "c31e45b132245a66f88e68f54e1b5c4f9ba0846f"
+    },
+    "inputs": "apps/web test/{machine-readable,functional-pages,editorial}, test-built/{machine-readable,preview-output}, test-browser/{reflow-and-focus,input-tables}; reflow-and-focus also run without its fixes",
+    "summary": {
+      "tests": 54,
+      "passed": 54,
+      "failed": 0,
+      "fail_before_reflow_and_focus": {
+        "tests": 3,
+        "passed": 0,
+        "failed": 3
+      }
+    }
+  }
+}

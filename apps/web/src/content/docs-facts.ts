@@ -26,9 +26,15 @@ export const X402_PAYMENT_TIMEOUT_SECONDS = grab("apps/api/src/routes/x402-gatew
 export const KEY_REQUESTS_PER_SECOND = grab("apps/api/src/routes/do.ts", /rateLimitByKey\((\d+), 1000\)/, "the per-key rate limit");
 /** Longest Idempotency-Key the API accepts, in characters (do.ts). */
 export const IDEMPOTENCY_KEY_MAX = grab("apps/api/src/routes/do.ts", /idempotencyKey\.length > (\d+)/, "the Idempotency-Key length check");
-/** Default and largest timeout_seconds for POST /v1/do (do.ts). */
-export const DEFAULT_TIMEOUT_SECONDS = grab("apps/api/src/routes/do.ts", /const DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DEFAULT_TIMEOUT_SECONDS");
-export const MAX_TIMEOUT_SECONDS = grab("apps/api/src/routes/do.ts", /const MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "MAX_TIMEOUT_SECONDS");
+/** Default and largest timeout_seconds for POST /v1/do (lib/do/timeout.ts). */
+const TIMEOUT_FILE = "apps/api/src/lib/do/timeout.ts";
+export const DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_DEFAULT_TIMEOUT_SECONDS");
+export const MAX_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const DO_MAX_TIMEOUT_SECONDS\s*=\s*(\d+)/, "DO_MAX_TIMEOUT_SECONDS");
+/** page-speed-test's longer default. */
+export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS");
+/** The one tool with a longer default and a minimum budget (us-company-data-cobalt). */
+export const COBALT_DEFAULT_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_DEFAULT_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_DEFAULT_TIMEOUT_SECONDS");
+export const COBALT_MIN_TIMEOUT_SECONDS = grab(TIMEOUT_FILE, /const COBALT_MIN_TIMEOUT_SECONDS\s*=\s*(\d+)/, "COBALT_MIN_TIMEOUT_SECONDS");
 /** Tools whose measured latency is above this run asynchronously, in seconds (lib/execution-routing.ts). */
 export const ASYNC_THRESHOLD_SECONDS = grab("apps/api/src/lib/execution-routing.ts", /ASYNC_THRESHOLD_MS\s*=\s*([\d_]+)/, "ASYNC_THRESHOLD_MS") / 1000;
 /** Each account's hourly spend limit, in EUR cents, until it is changed (db/schema.ts, users.max_spend_per_hour_cents). */
@@ -36,6 +42,15 @@ export const HOURLY_SPEND_CAP_CENTS = grab("apps/api/src/db/schema.ts", /max_spe
 
 /** The price ceiling the MCP server sends when a strale_execute call sets none, in EUR cents (packages/mcp-server/src/server.ts). */
 export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /STRALE_MAX_PRICE_CENTS \?\? "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
+
+/** The catalogue slugs a narrow MCP server registers as tools, in its order (packages/mcp-server/src/entry-points.ts). */
+export function narrowServerSlugs(id: string): string[] {
+  const file = "packages/mcp-server/src/entry-points.ts";
+  const quoted = (s: string) => [...s.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+  const registries = quoted(grabText(file, /COMPANY_REGISTRY_SLUGS = \[([^\]]*)\]/, "COMPANY_REGISTRY_SLUGS"));
+  const list = grabText(file, new RegExp(`id: "${id}",[^\\]]*?slugs: \\[([^\\]]*)\\]`), `the ${id} entry point`);
+  return [...(list.includes("...COMPANY_REGISTRY_SLUGS") ? registries : []), ...quoted(list)];
+}
 
 /** The free tool the first-call walkthroughs use: iban-validate, then email-validate, then any free tool. */
 export function firstCallTool(data: SiteData): { tool: Tool; inputs: Record<string, unknown>; output: Record<string, unknown> | null } {

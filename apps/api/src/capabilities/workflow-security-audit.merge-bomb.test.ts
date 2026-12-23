@@ -201,8 +201,9 @@ describe("the new limits, and what they cost", () => {
    * belongs in the record rather than in a surprise.
    */
   it("refuses YAML nested past maxDepth", async () => {
-    const deep = "a:\n" + Array.from({ length: 150 }, (_, i) => "  ".repeat(i + 1) + "b:").join("\n") + "\n" + "  ".repeat(151) + "c: 1";
-    await expect(run()({ workflow: deep })).rejects.toThrow(/Invalid YAML/);
+    // One space per level: deeper indents are refused by the whitespace bound first.
+    const deep = "a:\n" + Array.from({ length: 99 }, (_, i) => " ".repeat(i + 1) + "b:").join("\n") + "\n" + " ".repeat(100) + "c: 1";
+    await expect(run()({ workflow: deep })).rejects.toThrow(/Invalid YAML: nested more than 100 levels deep/);
   });
 
   it("accepts nesting at a depth real workflows actually reach", async () => {

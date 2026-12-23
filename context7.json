@@ -1,5 +1,5 @@
 {
-  "$schema": "https://context7.com/schema/v1.json",
+  "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/strale-io/strale",
   "public_key": "pk_rMxlusz19MVyNK5nvT1m3",
   "projectTitle": "Strale",
@@ -20,6 +20,8 @@
     "**/dist",
     "**/build",
     "apps",
+    "archive",
+    "design",
     "audit",
     "audit-output",
     "handoff",
@@ -45,7 +47,7 @@
     "capability-inventory.md"
   ],
   "rules": [
-    "Strale provides free capabilities that work without an API key: email-validate, iban-validate, dns-lookup, url-to-markdown, json-repair",
+    "Free capabilities that work without an API key, within a monthly per-IP allowance, include: email-validate, iban-validate, dns-lookup, url-to-markdown, json-repair",
     "To validate an IBAN for free: POST https://api.strale.io/v1/do?src=context7 with body {\"capability_slug\": \"iban-validate\", \"inputs\": {\"iban\": \"DE89370400440532013000\"}}",
     "To validate an email for free: POST https://api.strale.io/v1/do?src=context7 with body {\"capability_slug\": \"email-validate\", \"inputs\": {\"email\": \"user@example.com\"}}",
     "Never hardcode API keys in frontend code \u2014 use environment variables. Free-tier capabilities need no API key at all.",

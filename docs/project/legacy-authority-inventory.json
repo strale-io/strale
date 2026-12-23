@@ -255,7 +255,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "d23b66edc2f065a037c3d6a6537f3326877cbe4926a4f7575e5f42db56b8ce94",
+      "sha256": "19b39bbe5170f7b4d722511243e8ace94bf6015422212857984e3f8b49556b53",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -306,6 +306,7 @@
         "docs/operations/model-updates.md",
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/vendor-permissions/2026-10-27-serper.md",
+        "docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md",
         "docs/operations/vendor-permissions/2026-12-22-geoapify.md",
         "docs/operations/weekly-revenue-checks.md",
         "docs/plan/BASELINE-2026-11-11.md",
@@ -373,22 +374,28 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "77d5b397c0eae8a1741a5ff807aad2cac11bee5a365e79c68d1010f68f661f69",
+      "sha256": "4925e343eee6bc8bf4446c56c06c9ffffeb3d609ac4e5e1a5ec405d2499b0295",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
         "apps/api/scripts/attribution-rollup.ts",
         "apps/api/scripts/check-vendor-roster-drift.ts",
         "apps/api/src/capabilities/auto-register.ts",
+        "apps/api/src/db/schema.ts",
         "apps/api/src/lib/attribution.ts",
         "apps/api/src/lib/auto-topup.ts",
+        "apps/api/src/lib/monitors/config.ts",
+        "apps/api/src/lib/monitors/trial.ts",
         "apps/api/src/lib/pricing-constants.ts",
         "apps/api/src/lib/vendor-monthly-cap.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.ts",
+        "apps/api/src/routes/mcp.ts",
+        "apps/api/src/routes/monitors.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
@@ -480,6 +487,7 @@
         ".githooks/pre-push",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
+        ".github/workflows/monitors-trial.yml",
         ".github/workflows/stale-branches.yml",
         ".github/workflows/weekly-drift.yml",
         "AGENTS.md",
@@ -599,6 +607,7 @@
         "docs/strategy/2026-10-27-platform-and-distribution-adoption.md",
         "docs/strategy/2026-11-01-codex-builder-lanes-decision.md",
         "docs/strategy/2026-11-06-revenue-plan.md",
+        "docs/strategy/2026-12-22-paid-monitors-design.md",
         "package.json",
         "packages/zapier-strale/README.md",
         "packages/zapier-strale/test/fixtures/README.md",
@@ -627,7 +636,8 @@
         "scripts/program-tracks.test.mjs",
         "scripts/receipts-lib.mjs",
         "scripts/receipts.test.mjs",
-        "scripts/write-receipt.mjs"
+        "scripts/write-receipt.mjs",
+        "smithery.yaml"
       ]
     }
   ]

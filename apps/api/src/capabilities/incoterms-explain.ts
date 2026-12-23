@@ -15,6 +15,19 @@ interface IncotermData {
   common_use_cases: string[];
 }
 
+/**
+ * Compared on this date with ICC's own public summary of the eleven rules and
+ * of what changed in 2020 (https://iccwbo.org/business-solutions/incoterms-rules/)
+ * and the US International Trade Administration's guide
+ * (https://www.trade.gov/know-your-incoterms). Paraphrased; no ICC rule text.
+ * The full rules (ICC publication 723) are sold, not public, and were not read.
+ *
+ * Unverified as of 2026-12-23, kept as they were: who gives proof of delivery
+ * under FCA and FOB, the packaging, notice and inspection duties, and the
+ * common_use_cases lists.
+ */
+export const INCOTERMS_AS_OF = "2026-12-23";
+
 const INCOTERMS: Record<string, IncotermData> = {
   EXW: {
     code: "EXW",
@@ -65,15 +78,17 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Provide transport document or assist buyer in obtaining one",
       "Provide commercial invoice and export documentation",
       "Notify buyer that goods have been delivered to the carrier",
+      "If agreed in the contract, pass the on-board bill of lading the carrier issues on to the buyer (often through the banks)",
     ],
     buyer_obligations: [
-      "Nominate the carrier and notify the seller",
+      "Nominate the carrier (or collect with own transport) and notify the seller",
       "Arrange and pay for carriage from the named place to the destination",
       "Bear all risks of loss or damage from the point of delivery to the carrier",
       "Handle import clearance, duties, and taxes",
       "Receive delivery of goods at the named place",
       "Pay for any pre-shipment inspection required by import country",
       "Provide the seller with proof of delivery if requested",
+      "If agreed in the contract, instruct the carrier to issue an on-board bill of lading to the seller after loading (new in Incoterms 2020)",
     ],
     risk_transfer_point: "When goods are delivered to the carrier at the named place",
     cost_transfer_point: "At the named place of delivery to the carrier",
@@ -99,7 +114,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Contract and pay for carriage to the named destination",
       "Clear goods for export and pay export duties",
       "Provide transport document covering carriage to the agreed destination",
-      "Bear all costs until goods reach the named destination",
+      "Pay the freight to the named destination; delivery and risk pass earlier, at the first carrier",
       "Provide commercial invoice and any required documentation",
       "Notify the buyer that goods have been delivered to the carrier",
     ],
@@ -136,7 +151,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Obtain insurance at minimum Institute Cargo Clauses (A) — all-risks coverage",
       "Clear goods for export and pay export duties",
       "Provide transport document and insurance certificate to the buyer",
-      "Bear all costs (carriage + insurance) until goods reach the named destination",
+      "Pay the freight and insurance to the named destination; delivery and risk pass earlier, at the first carrier",
       "Notify the buyer that goods have been delivered to the carrier",
     ],
     buyer_obligations: [
@@ -169,7 +184,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "but is NOT responsible for unloading or import clearance.",
     seller_obligations: [
       "Deliver goods on the arriving transport at the named destination, ready for unloading",
-      "Arrange and pay for carriage to the named destination",
+      "Arrange and pay for carriage to the named destination, by a carrier or with own transport",
       "Clear goods for export and any transit formalities",
       "Bear all risks of loss or damage until goods arrive at the named destination",
       "Provide transport document enabling the buyer to take delivery",
@@ -206,7 +221,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Previously known as DAT (Delivered at Terminal) in Incoterms 2010, renamed to allow any place, not just terminals.",
     seller_obligations: [
       "Deliver and unload goods at the named place of destination",
-      "Arrange and pay for carriage to the named destination",
+      "Arrange and pay for carriage to the named destination, by a carrier or with own transport",
       "Bear all risks of loss or damage until goods are unloaded at destination",
       "Clear goods for export and any transit formalities",
       "Pay for unloading at the named destination",
@@ -243,7 +258,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "The only cost not borne by seller is unloading at destination (unless agreed otherwise).",
     seller_obligations: [
       "Deliver goods at the named destination, cleared for import",
-      "Arrange and pay for all carriage to the named destination",
+      "Arrange and pay for all carriage to the named destination, by a carrier or with own transport",
       "Clear goods for export, transit, AND import",
       "Pay all import duties, taxes (including VAT/GST), and customs fees",
       "Bear all risks of loss or damage until goods are delivered at the named destination",
@@ -283,7 +298,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Clear goods for export and pay export duties",
       "Bear all costs and risks until goods are placed alongside the vessel",
       "Provide proof of delivery alongside the vessel",
-      "Provide commercial invoice and assist with export documentation",
+      "Provide commercial invoice and export documentation",
       "Notify the buyer that goods have been delivered alongside the vessel",
     ],
     buyer_obligations: [
@@ -354,7 +369,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Deliver goods on board the vessel at the port of shipment",
       "Contract and pay for carriage to the named destination port",
       "Clear goods for export and pay export duties",
-      "Bear costs until goods arrive at the named destination port",
+      "Pay the freight to the named destination port; delivery and risk pass earlier, on board at the port of shipment",
       "Provide transport document (bill of lading) for the agreed destination",
       "Provide commercial invoice and export documentation",
       "Notify the buyer that goods have been loaded on board",
@@ -391,7 +406,7 @@ const INCOTERMS: Record<string, IncotermData> = {
       "Contract and pay for carriage to the named destination port",
       "Obtain insurance at minimum Institute Cargo Clauses (C) coverage",
       "Clear goods for export and pay export duties",
-      "Bear costs (carriage + insurance) until goods arrive at the named destination port",
+      "Pay the freight and insurance to the named destination port; delivery and risk pass earlier, on board at the port of shipment",
       "Provide transport document and insurance certificate to the buyer",
       "Notify the buyer that goods have been loaded on board",
     ],

@@ -1,0 +1,545 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f53b5a26b7cb345dcfd464eb3f73cdfe9fe3267a"
+  },
+  "at": "2026-12-23T10:37:13.143Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r4-o2.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 40,
+    "numPassedTests": 40,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798022231426,
+    "success": true
+  },
+  "topic": "paid-monitors-launch-ready-rereview-receipt-after-monitors",
+  "raw": {
+    "numTotalTestSuites": 2,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 40,
+    "numPassedTests": 40,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798022231426,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database identical declarations deduplicate to exactly one snapshot",
+            "status": "passed",
+            "title": "identical declarations deduplicate to exactly one snapshot",
+            "duration": 10.808145000000195,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "status": "passed",
+            "title": "changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "duration": 3.249264999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "status": "passed",
+            "title": "changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "duration": 0.3863130000002002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be UPDATED",
+            "status": "passed",
+            "title": "a stored snapshot cannot be UPDATED",
+            "duration": 6.337440000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "status": "passed",
+            "title": "a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "duration": 3.7480800000000727,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a blanket DELETE — what generic retention would issue — is refused too",
+            "status": "passed",
+            "title": "a blanket DELETE — what generic retention would issue — is refused too",
+            "duration": 1.790700999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database db-retention.ts does not, and must never, list this table",
+            "status": "passed",
+            "title": "db-retention.ts does not, and must never, list this table",
+            "duration": 0.7704650000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the snapshot round-trips, so a receipt stays recomputable years later",
+            "status": "passed",
+            "title": "the snapshot round-trips, so a receipt stays recomputable years later",
+            "duration": 2.0461749999999483,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "status": "passed",
+            "title": "a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "duration": 7.645195000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database solution identity binds ordered step identities, so swapping a step moves the digest",
+            "status": "passed",
+            "title": "solution identity binds ordered step identities, so swapping a step moves the digest",
+            "duration": 0.996214000000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a skipped step is represented explicitly, not omitted",
+            "status": "passed",
+            "title": "a skipped step is represented explicitly, not omitted",
+            "duration": 0.6341070000000855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the input changes the receipt digest",
+            "status": "passed",
+            "title": "changing the input changes the receipt digest",
+            "duration": 1.0248229999999694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible result changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible result changes the receipt digest",
+            "duration": 0.4926540000001296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible error changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible error changes the receipt digest",
+            "duration": 0.8702729999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the deploy commit changes the receipt digest",
+            "status": "passed",
+            "title": "changing the deploy commit changes the receipt digest",
+            "duration": 0.5684360000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the manifest digest changes the receipt digest",
+            "status": "passed",
+            "title": "changing the manifest digest changes the receipt digest",
+            "duration": 0.5075469999999314,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the rail, method or source observation changes the receipt digest",
+            "status": "passed",
+            "title": "changing the rail, method or source observation changes the receipt digest",
+            "duration": 0.8841230000000451,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing solution step order or identity changes the receipt digest",
+            "status": "passed",
+            "title": "changing solution step order or identity changes the receipt digest",
+            "duration": 0.7915610000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the same steps in a different ARRAY order produce the SAME digest",
+            "status": "passed",
+            "title": "the same steps in a different ARRAY order produce the SAME digest",
+            "duration": 0.6634429999999156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database call-site key insertion order cannot change the receipt digest",
+            "status": "passed",
+            "title": "call-site key insertion order cannot change the receipt digest",
+            "duration": 0.6756320000001779,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database an incomplete fixed point REFUSES rather than omitting a member",
+            "status": "passed",
+            "title": "an incomplete fixed point REFUSES rather than omitting a member",
+            "duration": 0.5627620000000206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database production refuses a receipt without a full 40-hex deploy commit",
+            "status": "passed",
+            "title": "production refuses a receipt without a full 40-hex deploy commit",
+            "duration": 0.7180450000000747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the digest is the full 256 bits, over the exact canonical bytes",
+            "status": "passed",
+            "title": "the digest is the full 256 bits, over the exact canonical bytes",
+            "duration": 0.5744790000001103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a successful execution whose receipt FAILED is not recorded as complete",
+            "status": "passed",
+            "title": "a successful execution whose receipt FAILED is not recorded as complete",
+            "duration": 16.243844999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "status": "passed",
+            "title": "a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "duration": 16.267743999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a 'complete' receipt with no digest",
+            "status": "passed",
+            "title": "the database refuses a 'complete' receipt with no digest",
+            "duration": 3.0914070000001175,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a pending/failed row with no reason",
+            "status": "passed",
+            "title": "the database refuses a pending/failed row with no reason",
+            "duration": 3.9454370000000836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a truncated receipt digest",
+            "status": "passed",
+            "title": "the database refuses a truncated receipt digest",
+            "duration": 3.255443000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason stays pending and is picked up; a terminal one does not",
+            "status": "passed",
+            "title": "a retryable reason stays pending and is picked up; a terminal one does not",
+            "duration": 13.646016999999802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason becomes failed once the attempt budget is spent",
+            "status": "passed",
+            "title": "a retryable reason becomes failed once the attempt budget is spent",
+            "duration": 12.874948000000131,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database monitoring can see pending and failed receipts by reason",
+            "status": "passed",
+            "title": "monitoring can see pending and failed receipts by reason",
+            "duration": 14.504478999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a complete receipt records everything needed to recompute it",
+            "status": "passed",
+            "title": "a complete receipt records everything needed to recompute it",
+            "duration": 7.138077000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "status": "passed",
+            "title": "a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "duration": 7.8681940000001305,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database no historical row was given a receipt",
+            "status": "passed",
+            "title": "no historical row was given a receipt",
+            "duration": 0.9608259999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v1 row hashes exactly as it did before v2 existed",
+            "status": "passed",
+            "title": "a v1 row hashes exactly as it did before v2 existed",
+            "duration": 0.7293700000000172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a receipt digest present on a v1 row does NOT change its hash",
+            "status": "passed",
+            "title": "a receipt digest present on a v1 row does NOT change its hash",
+            "duration": 0.25522300000011455,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "status": "passed",
+            "title": "v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "duration": 0.388779999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v2 row with no receipt still hashes deterministically, with the key present",
+            "status": "passed",
+            "title": "a v2 row with no receipt still hashes deterministically, with the key present",
+            "duration": 0.23600499999997737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the verifier selects the rule from the stored version",
+            "status": "passed",
+            "title": "the verifier selects the rule from the stored version",
+            "duration": 0.48702499999990323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database linkage crosses the epoch unchanged, so the chain stays continuous",
+            "status": "passed",
+            "title": "linkage crosses the epoch unchanged, so the chain stays continuous",
+            "duration": 0.3270899999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798022232574,
+        "endTime": 1798022232723.487,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/receipt/execution-receipt.integration.test.ts"
+      }
+    ]
+  }
+}

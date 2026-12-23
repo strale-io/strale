@@ -160,6 +160,7 @@ const USER_INPUT_ERROR_PATTERNS = [
   "Domain may not exist",        // dns-lookup: variant
   "URL returned HTTP 4",         // url-to-markdown: 400/401/403/404 from target site
   "URL returned HTTP 5",         // url-to-markdown, cookie-scan: 5xx from target site (target's problem, not ours)
+  "the domain's own nameservers gave no answer", // dns-lookup: the caller's domain, not our resolver (capabilities/lib/bounded-dns.ts)
   "URL did not answer",          // cookie-scan: the caller's target site timed out or dropped the connection
   "could not be loaded (HTTP",   // url-to-markdown browserless path: generic target-site HTTP failure
   "This site exists but blocks", // url-to-markdown: 403 bot protection

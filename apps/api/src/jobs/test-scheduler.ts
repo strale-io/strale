@@ -1091,7 +1091,13 @@ export async function reportDiagnosticFindings(report: {
   logError(
     "test-scheduler-diagnostic-findings",
     new Error(`${report.failed} critical findings`),
-    { passed: report.passed, checks_run: report.checksRun, critical_count: report.criticalFindings.length },
+    {
+      passed: report.passed,
+      checks_run: report.checksRun,
+      critical_count: report.criticalFindings.length,
+      // Name the failing checks in the log line, not only in the alert body.
+      critical_findings: report.criticalFindings,
+    },
   );
   const { alertOnce } = await import("../lib/alert-once.js");
   // 23h, under the daily cadence, so a slow run yesterday cannot hold

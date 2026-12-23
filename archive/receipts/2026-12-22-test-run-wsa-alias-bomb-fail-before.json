@@ -1,0 +1,211 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b2a027f631f9b599a0cb364bb50eba1cee80b4f9"
+  },
+  "at": "2026-12-22T21:59:29.066Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/x402en/vitest-failbefore.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 11,
+    "numPassedTests": 4,
+    "numFailedTests": 7,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797976759848,
+    "success": false
+  },
+  "topic": "wsa-alias-bomb-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 11,
+    "numPassedTests": 4,
+    "numFailedTests": 7,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797976759848,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded a 200 x 300 step-list alias bomb audits the list once and returns bounded findings",
+            "status": "failed",
+            "title": "a 200 x 300 step-list alias bomb audits the list once and returns bounded findings",
+            "duration": 455.02690500000006,
+            "failureMessages": [
+              "AssertionError: expected 120000 to be 400 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:87:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded aliased jobs are audited once, too",
+            "status": "failed",
+            "title": "aliased jobs are audited once, too",
+            "duration": 227.74476800000014,
+            "failureMessages": [
+              "AssertionError: expected 80200 to be 401 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:101:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded caps steps walked at 2,000 and findings at 500, and says so",
+            "status": "failed",
+            "title": "caps steps walked at 2,000 and findings at 500, and says so",
+            "duration": 22.071059000000105,
+            "failureMessages": [
+              "AssertionError: expected undefined to be 2000 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:113:33\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alias amplification is bounded"
+            ],
+            "fullName": "alias amplification is bounded the echoed-secret check is linear in the run string",
+            "status": "failed",
+            "title": "the echoed-secret check is linear in the run string",
+            "duration": 1657.423067,
+            "failureMessages": [
+              "AssertionError: expected 1655.857159 to be less than 1000\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:134:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing refuses more than 64 KB, as an input refusal, without reaching js-yaml",
+            "status": "failed",
+            "title": "refuses more than 64 KB, as an input refusal, without reaching js-yaml",
+            "duration": 3.663348000000042,
+            "failureMessages": [
+              "AssertionError: expected 'Invalid YAML: nesting exceeded maxDep…' to match /64 KB/\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:151:26\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing counts bytes, not characters",
+            "status": "failed",
+            "title": "counts bytes, not characters",
+            "duration": 3.2493399999998474,
+            "failureMessages": [
+              "Error: promise resolved \"{ risk_level: 'medium', …(4) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:162:33\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "oversize input is refused before parsing"
+            ],
+            "fullName": "oversize input is refused before parsing accepts a workflow just under the cap",
+            "status": "passed",
+            "title": "accepts a workflow just under the cap",
+            "duration": 24.41943900000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix representative.yaml",
+            "status": "passed",
+            "title": "representative.yaml",
+            "duration": 1.3184360000000197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix minimal.yaml",
+            "status": "passed",
+            "title": "minimal.yaml",
+            "duration": 0.499072999999953,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix a ref split across a line break after echo is still caught, as before",
+            "status": "passed",
+            "title": "a ref split across a line break after echo is still caught, as before",
+            "duration": 0.6439409999998134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary workflows give the same findings as before the fix"
+            ],
+            "fullName": "ordinary workflows give the same findings as before the fix a step list shared by alias is reported once, under the first job",
+            "status": "failed",
+            "title": "a step list shared by alias is reported once, under the first job",
+            "duration": 0.9300290000001041,
+            "failureMessages": [
+              "AssertionError: expected [ Array(2) ] to deeply equal [ 'jobs.a.steps[0]' ]\n    at /home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts:210:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ac65864751da0428a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797976760369,
+        "endTime": 1797976762766.93,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ac65864751da0428a/apps/api/src/capabilities/workflow-security-audit.alias-bomb.test.ts"
+      }
+    ]
+  }
+}

@@ -1,0 +1,837 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "809b55b8d0ec62e0bfe05f6ddc0d781b40fd7c3f"
+  },
+  "at": "2026-12-23T01:54:57.915Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r6-fail-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 60,
+    "numPassedTests": 59,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797990886764,
+    "success": false
+  },
+  "topic": "keyword-batch-review-round6-fail-before",
+  "raw": {
+    "numTotalTestSuites": 9,
+    "numPassedTestSuites": 7,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 60,
+    "numPassedTests": 59,
+    "numFailedTests": 1,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797990886764,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no keywords without fetching",
+            "status": "passed",
+            "title": "rejects no keywords without fetching",
+            "duration": 3.5982930000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects empty array without fetching",
+            "status": "passed",
+            "title": "rejects empty array without fetching",
+            "duration": 0.596320999999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a one-character keyword without fetching",
+            "status": "passed",
+            "title": "rejects a one-character keyword without fetching",
+            "duration": 0.7028619999998682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects an empty entry without fetching",
+            "status": "passed",
+            "title": "rejects an empty entry without fetching",
+            "duration": 0.33462499999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-string entry without fetching",
+            "status": "passed",
+            "title": "rejects a non-string entry without fetching",
+            "duration": 0.4647099999999682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a non-array, non-string value without fetching",
+            "status": "passed",
+            "title": "rejects a non-array, non-string value without fetching",
+            "duration": 0.2522559999999885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects eleven distinct keywords without fetching",
+            "status": "passed",
+            "title": "rejects eleven distinct keywords without fetching",
+            "duration": 0.353603000000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a huge raw list without fetching",
+            "status": "passed",
+            "title": "rejects a huge raw list without fetching",
+            "duration": 0.3165070000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects no domain without fetching",
+            "status": "passed",
+            "title": "rejects no domain without fetching",
+            "duration": 0.62849099999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare public suffix without fetching",
+            "status": "passed",
+            "title": "rejects a bare public suffix without fetching",
+            "duration": 0.3352270000000317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bare name without fetching",
+            "status": "passed",
+            "title": "rejects a bare name without fetching",
+            "duration": 0.2537489999999707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad country without fetching",
+            "status": "passed",
+            "title": "rejects a bad country without fetching",
+            "duration": 0.6735459999999875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a bad depth without fetching",
+            "status": "passed",
+            "title": "rejects a bad depth without fetching",
+            "duration": 0.4062049999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "validation runs before any Serper call"
+            ],
+            "fullName": "keyword-rank-batch validation runs before any Serper call rejects a missing key before fetching",
+            "status": "passed",
+            "title": "rejects a missing key before fetching",
+            "duration": 0.39795600000002196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords de-duplicates ignoring case and spacing, keeping the first spelling",
+            "status": "passed",
+            "title": "de-duplicates ignoring case and spacing, keeping the first spelling",
+            "duration": 0.7018219999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords splits a string on commas and new lines and skips blank pieces",
+            "status": "passed",
+            "title": "splits a string on commas and new lines and skips blank pieces",
+            "duration": 0.29961200000002464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "parseBatchKeywords"
+            ],
+            "fullName": "keyword-rank-batch parseBatchKeywords counts the cap after de-duplication",
+            "status": "passed",
+            "title": "counts the cap after de-duplication",
+            "duration": 0.7237789999999222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch answers every keyword with the single tool's logic and one search each",
+            "status": "passed",
+            "title": "answers every keyword with the single tool's logic and one search each",
+            "duration": 24.11308599999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch matches the single-keyword tool's answer for the same SERP",
+            "status": "passed",
+            "title": "matches the single-keyword tool's answer for the same SERP",
+            "duration": 1.3090910000000804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch keeps at most 5 Serper searches in flight",
+            "status": "passed",
+            "title": "keeps at most 5 Serper searches in flight",
+            "duration": 14.350807999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch retries a keyword once on a transient upstream error and still bills a complete answer",
+            "status": "passed",
+            "title": "retries a keyword once on a transient upstream error and still bills a complete answer",
+            "duration": 1.349273999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws (unbilled) and names the failed keyword by position when one stays unanswered",
+            "status": "failed",
+            "title": "throws (unbilled) and names the failed keyword by position when one stays unanswered",
+            "duration": 5.995198999999957,
+            "failureMessages": [
+              "AssertionError: expected [ 'upstream', 'code', …(5) ] to not include 'failedKeywords'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts:242:46\n    at file:///home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"301 redirect\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"301 redirect\" classifies as transient and reaches the breaker",
+            "duration": 1.3611229999999068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"404 page design\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"404 page design\" classifies as transient and reaches the breaker",
+            "duration": 0.9195230000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"403 forbidden error\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"403 forbidden error\" classifies as transient and reaches the breaker",
+            "duration": 0.6573030000001836,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"page not found fix\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"page not found fix\" classifies as transient and reaches the breaker",
+            "duration": 0.625287999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"410 gone status\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"410 gone status\" classifies as transient and reaches the breaker",
+            "duration": 0.614627000000155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) a Serper 503 on \"api key is required\" classifies as transient and reaches the breaker",
+            "status": "passed",
+            "title": "a Serper 503 on \"api key is required\" classifies as transient and reaches the breaker",
+            "duration": 0.6780769999998029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) the same holds for a full batch of them with mixed failures",
+            "status": "passed",
+            "title": "the same holds for a full batch of them with mixed failures",
+            "duration": 1.7792409999999563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1)"
+            ],
+            "fullName": "keyword-rank-batch the error /v1/do hands the circuit breaker carries no caller text (review round 3, M1) the opaque-redirect refusal does not carry the caller's domain into the message",
+            "status": "passed",
+            "title": "the opaque-redirect refusal does not carry the caller's domain into the message",
+            "duration": 1.6481059999998706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a Serper 503",
+            "status": "passed",
+            "title": "a Serper 503",
+            "duration": 0.29822599999988597,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a Serper 429",
+            "status": "passed",
+            "title": "a Serper 429",
+            "duration": 0.12953199999992648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a Serper 401",
+            "status": "passed",
+            "title": "a Serper 401",
+            "duration": 0.09051399999998466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) fetch failed (ECONNRESET)",
+            "status": "passed",
+            "title": "fetch failed (ECONNRESET)",
+            "duration": 0.29263799999989715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) fetch failed (ENOTFOUND)",
+            "status": "passed",
+            "title": "fetch failed (ENOTFOUND)",
+            "duration": 0.2744600000000901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) fetch failed (EAI_AGAIN)",
+            "status": "passed",
+            "title": "fetch failed (EAI_AGAIN)",
+            "duration": 0.263590000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a bare errno error",
+            "status": "passed",
+            "title": "a bare errno error",
+            "duration": 0.18757800000003044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a search timeout",
+            "status": "passed",
+            "title": "a search timeout",
+            "duration": 0.11823499999991327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) the call's own budget",
+            "status": "passed",
+            "title": "the call's own budget",
+            "duration": 0.0883089999999811,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) an unparseable body",
+            "status": "passed",
+            "title": "an unparseable body",
+            "duration": 0.20531199999982164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) labels a network errno whose message names no network term (isConnectionFailure only)",
+            "status": "passed",
+            "title": "labels a network errno whose message names no network term (isConnectionFailure only)",
+            "duration": 0.2747469999999339,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) labels a TimeoutError by its name when its message says nothing of time",
+            "status": "passed",
+            "title": "labels a TimeoutError by its name when its message says nothing of time",
+            "duration": 0.17952100000002247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) labels a AbortError by its name when its message says nothing of time",
+            "status": "passed",
+            "title": "labels a AbortError by its name when its message says nothing of time",
+            "duration": 0.10926999999992404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) labels Strale's own refusals as ours, never as Serper's",
+            "status": "passed",
+            "title": "labels Strale's own refusals as ours, never as Serper's",
+            "duration": 0.34313700000006975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) a network failure reaches the breaker as transient through the real message",
+            "status": "passed",
+            "title": "a network failure reaches the breaker as transient through the real message",
+            "duration": 0.5543100000002141,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) passes the paid-call guard's refusal through unchanged, before any search",
+            "status": "passed",
+            "title": "passes the paid-call guard's refusal through unchanged, before any search",
+            "duration": 1.1563960000000861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "failure labels name the right party and classify as the breaker expects (round 4)"
+            ],
+            "fullName": "keyword-rank-batch failure labels name the right party and classify as the breaker expects (round 4) passes the vendor control tower's refusal through unchanged",
+            "status": "passed",
+            "title": "passes the vendor control tower's refusal through unchanged",
+            "duration": 0.7476389999999355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "operators see Serper's status, never its body or caller input (rounds 4 and 5)"
+            ],
+            "fullName": "keyword-rank-batch operators see Serper's status, never its body or caller input (rounds 4 and 5) logs positions, labels and Serper's status, and no caller input in any form (round 5)",
+            "status": "passed",
+            "title": "logs positions, labels and Serper's status, and no caller input in any form (round 5)",
+            "duration": 5.853729000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "operators see Serper's status, never its body or caller input (rounds 4 and 5)"
+            ],
+            "fullName": "keyword-rank-batch operators see Serper's status, never its body or caller input (rounds 4 and 5) logs the Serper failures of a batch that also hit a Strale refusal (round 5)",
+            "status": "passed",
+            "title": "logs the Serper failures of a batch that also hit a Strale refusal (round 5)",
+            "duration": 0.9137110000001485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "operators see Serper's status, never its body or caller input (rounds 4 and 5)"
+            ],
+            "fullName": "keyword-rank-batch operators see Serper's status, never its body or caller input (rounds 4 and 5) logs nothing for a batch that answers",
+            "status": "passed",
+            "title": "logs nothing for a batch that answers",
+            "duration": 0.8023899999998321,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) ten keywords that all need a retry cost at most 12 searches",
+            "status": "passed",
+            "title": "ten keywords that all need a retry cost at most 12 searches",
+            "duration": 1.345875999999862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) two keywords that need a retry share the budget and the call still answers",
+            "status": "passed",
+            "title": "two keywords that need a retry share the budget and the call still answers",
+            "duration": 2.0339349999999286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "a call spends at most its keyword count plus two searches (review round 3, L1)"
+            ],
+            "fullName": "keyword-rank-batch a call spends at most its keyword count plus two searches (review round 3, L1) a third keyword needing a retry, once the two are spent, counts as failed",
+            "status": "passed",
+            "title": "a third keyword needing a retry, once the two are spent, counts as failed",
+            "duration": 17.487773999999945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch throws an error the rail's whole-call retry does not repeat (review F1)",
+            "status": "passed",
+            "title": "throws an error the rail's whole-call retry does not repeat (review F1)",
+            "duration": 3.332443999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry a keyword once another keyword has definitely failed (review F5)",
+            "status": "passed",
+            "title": "does not retry a keyword once another keyword has definitely failed (review F5)",
+            "duration": 21.978603999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch does not retry an error that a retry cannot fix",
+            "status": "passed",
+            "title": "does not retry an error that a retry cannot fix",
+            "duration": 0.6976740000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch starts no further searches once a keyword has definitely failed",
+            "status": "passed",
+            "title": "starts no further searches once a keyword has definitely failed",
+            "duration": 12.195709999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch"
+            ],
+            "fullName": "keyword-rank-batch refuses, like the single tool, when an opaque position could be the domain",
+            "status": "passed",
+            "title": "refuses, like the single tool, when an opaque position could be the domain",
+            "duration": 1.6935350000001108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) passes the authoring and structural gates",
+            "status": "passed",
+            "title": "passes the authoring and structural gates",
+            "duration": 1.4191359999999804,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "keyword-rank-batch",
+              "manifest (offline onboarding gates; the DB-backed ones run at onboarding)"
+            ],
+            "fullName": "keyword-rank-batch manifest (offline onboarding gates; the DB-backed ones run at onboarding) schemas accept the fixtures and describe the executor's real output",
+            "status": "passed",
+            "title": "schemas accept the fixtures and describe the executor's real output",
+            "duration": 38.63247799999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797990887979,
+        "endTime": 1797990888160.6326,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aa7a1d23760cc1c33/apps/api/src/capabilities/keyword-rank-batch.test.ts"
+      }
+    ]
+  }
+}

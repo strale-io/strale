@@ -1,0 +1,177 @@
+{
+  "representative": {
+    "risk_level": "critical",
+    "findings_count": 18,
+    "findings": [
+      {
+        "severity": "critical",
+        "category": "permissions_scope",
+        "location": "workflow",
+        "description": "Blanket \"write-all\" permission grants access to all scopes.",
+        "recommendation": "Declare individual permissions (contents: read, issues: write, etc.) with minimum required access."
+      },
+      {
+        "severity": "high",
+        "category": "permissions_scope",
+        "location": "jobs.build",
+        "description": "5 scopes have write access: contents, issues, packages, pull-requests, deployments.",
+        "recommendation": "Review whether all write scopes are necessary. Reduce to minimum required."
+      },
+      {
+        "severity": "medium",
+        "category": "runner_security",
+        "location": "jobs.build",
+        "description": "Self-hosted runner — ensure it is ephemeral and hardened. Persistent self-hosted runners retain state between workflow runs.",
+        "recommendation": "Use ephemeral self-hosted runners or GitHub-hosted runners when possible."
+      },
+      {
+        "severity": "high",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[0]",
+        "description": "Action \"step 1\" uses mutable ref \"v4\" (actions/checkout@v4). Version tags can be moved to point to different commits.",
+        "recommendation": "Pin to a full commit SHA: actions/checkout@<commit-sha> # v4"
+      },
+      {
+        "severity": "critical",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[1]",
+        "description": "Action \"step 2\" uses mutable ref \"main\" (actions/setup-node@main). Branch references can be force-pushed by the action maintainer.",
+        "recommendation": "Pin to a full commit SHA: actions/setup-node@<commit-sha> # main"
+      },
+      {
+        "severity": "high",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[2]",
+        "description": "Action \"step 3\" uses mutable ref \"v1.2\" (someone/tool@v1.2). Version tags can be moved to point to different commits.",
+        "recommendation": "Pin to a full commit SHA: someone/tool@<commit-sha> # v1.2"
+      },
+      {
+        "severity": "medium",
+        "category": "trusted_publishers",
+        "location": "jobs.build.steps[2]",
+        "description": "Action from third-party publisher \"someone\" (someone/tool@v1.2).",
+        "recommendation": "Verify someone is a trusted publisher. Consider forking critical actions into your org."
+      },
+      {
+        "severity": "info",
+        "category": "trusted_publishers",
+        "location": "jobs.build.steps[3]",
+        "description": "Action from third-party publisher \"trusted-but-unknown\" (trusted-but-unknown/thing@0123456789abcdef0123456789abcdef01234567).",
+        "recommendation": "Verify trusted-but-unknown is a trusted publisher. Consider forking critical actions into your org."
+      },
+      {
+        "severity": "high",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[4]",
+        "description": "Action \"step 5\" runs a container image that is not pinned to a digest (docker://alpine:3). The tag can be moved to a different image.",
+        "recommendation": "Pin the image by digest: docker://image@sha256:<digest>"
+      },
+      {
+        "severity": "medium",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[6]",
+        "description": "Unrecognized action reference format: not-a-ref",
+        "recommendation": "Use owner/repo@sha format for third-party actions."
+      },
+      {
+        "severity": "critical",
+        "category": "secret_exposure",
+        "location": "jobs.build.steps[7]",
+        "description": "Step \"Leak\" appears to echo secret ${{ secrets.NPM_TOKEN }} to output.",
+        "recommendation": "Never echo secrets. Use them directly in environment variables or command arguments."
+      },
+      {
+        "severity": "high",
+        "category": "secret_exposure",
+        "location": "jobs.build.steps[7]",
+        "description": "Step \"Leak\" uses secrets with external HTTP request. Potential exfiltration vector.",
+        "recommendation": "Verify the external URL is trusted. Consider using OIDC tokens instead of long-lived secrets."
+      },
+      {
+        "severity": "critical",
+        "category": "secret_exposure",
+        "location": "jobs.build.steps[8]",
+        "description": "Step \"Echo twice\" appears to echo secret ${{ secrets.TWICE }} to output.",
+        "recommendation": "Never echo secrets. Use them directly in environment variables or command arguments."
+      },
+      {
+        "severity": "critical",
+        "category": "secret_exposure",
+        "location": "jobs.build.steps[8]",
+        "description": "Step \"Echo twice\" appears to echo secret ${{ secrets.TWICE }} to output.",
+        "recommendation": "Never echo secrets. Use them directly in environment variables or command arguments."
+      },
+      {
+        "severity": "low",
+        "category": "secret_exposure",
+        "location": "jobs.build.steps[10]",
+        "description": "Step \"Env\" maps secret to non-uppercase env var \"lowerCase\". Convention: secret env vars should be UPPER_CASE.",
+        "recommendation": "Rename to LOWERCASE."
+      },
+      {
+        "severity": "high",
+        "category": "action_pinning",
+        "location": "jobs.test.steps[0]",
+        "description": "Action \"step 1\" uses mutable ref \"v3\" (actions/cache@v3). Version tags can be moved to point to different commits.",
+        "recommendation": "Pin to a full commit SHA: actions/cache@<commit-sha> # v3"
+      },
+      {
+        "severity": "critical",
+        "category": "dangerous_triggers",
+        "location": "on.pull_request_target",
+        "description": "pull_request_target runs with write permissions and secrets access in the context of the base branch. Attackers can submit PRs that execute arbitrary code with repository write access.",
+        "recommendation": "Avoid pull_request_target unless absolutely necessary. If used, never checkout the PR head ref or run untrusted code."
+      },
+      {
+        "severity": "info",
+        "category": "dangerous_triggers",
+        "location": "on.workflow_dispatch",
+        "description": "workflow_dispatch with no defined inputs. Any user with write access can trigger this workflow.",
+        "recommendation": "Define explicit inputs with descriptions and constraints if the workflow performs sensitive operations."
+      }
+    ],
+    "summary": {
+      "critical": 6,
+      "high": 6,
+      "medium": 3,
+      "low": 1,
+      "info": 2
+    },
+    "checks_performed": [
+      "action_pinning",
+      "permissions_scope",
+      "secret_exposure",
+      "trusted_publishers",
+      "dangerous_triggers",
+      "runner_security"
+    ]
+  },
+  "minimal": {
+    "risk_level": "medium",
+    "findings_count": 1,
+    "findings": [
+      {
+        "severity": "medium",
+        "category": "permissions_scope",
+        "location": "workflow",
+        "description": "No explicit permissions declared. Workflow inherits default repository permissions, which may be overly broad.",
+        "recommendation": "Add explicit 'permissions' block with minimum required scopes."
+      }
+    ],
+    "summary": {
+      "critical": 0,
+      "high": 0,
+      "medium": 1,
+      "low": 0,
+      "info": 0
+    },
+    "checks_performed": [
+      "action_pinning",
+      "permissions_scope",
+      "secret_exposure",
+      "trusted_publishers",
+      "dangerous_triggers",
+      "runner_security"
+    ]
+  }
+}
