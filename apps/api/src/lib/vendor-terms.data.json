@@ -782,5 +782,30 @@
       "email-deliverability-check's lookup of this list was removed on 2026-12-23, no executor queries it, and the zone is in PROHIBITED_UPSTREAM_HOSTS."
     ],
     "decision_ref": "DEC-20261023-A (removed 2026-12-23; no open decision)"
+  },
+  {
+    "vendor": "DefiLlama",
+    "hosts": [
+      "api.llama.fi",
+      "stablecoins.llama.fi",
+      "bridges.llama.fi"
+    ],
+    "capabilities": [
+      "protocol-fees-lookup",
+      "protocol-tvl-lookup",
+      "stablecoin-flow-check"
+    ],
+    "resale": "prohibited",
+    "basis": "published_terms",
+    "terms_url": "https://defillama.com/terms",
+    "accessed": "2026-12-23",
+    "how_read": "Fetched the terms page on 2026-12-23 (HTTP 200; it states 'Effective Date: 24 June 2025') and read it in full; the quoted words are copied from the page.",
+    "findings": [
+      "The terms define the services as including the 'official public API(s)'. Clause 7 licenses use 'for personal, non-commercial purposes'. Clause 8 asks users not to 'resell the data or resell access to the data through your plan without permission'. No permission is on record.",
+      "protocol-tvl-lookup and protocol-fees-lookup call api.llama.fi and stablecoin-flow-check calls stablecoins.llama.fi, sold at EUR 0.02 a call each. The terms do not cover this use, a never item under DEC-20261023-A.",
+      "Three web3-assurance checks (protocol-risk, cross-protocol-exposure, bridge-legitimacy) read api.llama.fi and bridges.llama.fi for the free public page GET /v1/web3-assurance/trust-index. They now go through web3-assurance/lib/defillama-client.ts, which refuses before any request, and the page answers 503.",
+      "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
+    ],
+    "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
   }
 ]

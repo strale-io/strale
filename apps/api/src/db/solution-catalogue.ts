@@ -61,8 +61,9 @@ export interface SolutionDef {
 /**
  * Bundles taken off sale because a core step is a deactivated tool (listed in
  * capabilities/auto-register.ts DEACTIVATED). The definitions stay above as the
- * record of what each one was; startup block 0171 switches the live rows off
- * and writes this reason. Relist only after rebuilding the bundle on tools
+ * record of what each one was; the startup block each entry names switches the
+ * live row off and writes a reason (0171 this exact text, 0189 its own).
+ * Relist only after rebuilding the bundle on tools
  * that are switched on. `solution-catalogue.integrity.test.ts` fails if a
  * bundle that calls a deactivated tool is not named here.
  */
@@ -77,6 +78,8 @@ export const DELISTED_SOLUTIONS: Readonly<Record<string, string>> = {
     "delisted 2026-12-21 (block 0171): three of its six steps, crypto-price, token-security-check and wallet-risk-score, are deactivated tools (CoinGecko plan, GoPlus licence); it was already taken down on 2026-09-06 and 2026-09-10 when they were deactivated. Relist only after a rebuild on tools that are switched on.",
   "keyword-scout":
     "delisted 2026-12-21 (block 0171): its core step keyword-suggest is a deactivated tool (undocumented Google endpoint, vendor-terms audit 2026-09-06); there is no compliant reactivation without a licensed keyword-data vendor.",
+  "web3-protocol-health":
+    "withheld 2026-12-23 (block 0189, Petter): its three core steps, protocol-tvl-lookup, protocol-fees-lookup and stablecoin-flow-check, are paused because the terms of their source do not cover this use. Only the domain and certificate checks remain, which is not the protocol report it describes. Relist after a rebuild on tools that are switched on, or once the three are relisted on another source.",
 };
 
 /**
@@ -2420,35 +2423,36 @@ export const SOLUTIONS: SolutionDef[] = [
     slug: "web3-pre-trade",
     name: "Web3 Pre-Trade Intelligence",
     marketingName: "Web3 Pre-Trade Intelligence",
-    description: "Everything a trading agent needs before placing a trade. Market price, token contract safety, protocol health, deployer wallet risk, market sentiment, and gas costs — all in one call.",
-    agentDescription: "pre-trade intelligence, should i buy this token, trading bot research, defi trade analysis, token price and safety, market sentiment check, gas cost check",
+    description: "Everything a trading agent needs before placing a trade. Market price, token contract safety, deployer wallet risk, market sentiment, and gas costs — all in one call.",
+    agentDescription: "pre-trade intelligence, should i buy this token, trading bot research, token price and safety, market sentiment check, gas cost check",
     category: "web3",
+    // Off sale (DELISTED_SOLUTIONS). The protocol check went on 2026-12-23: its tool
+    // is paused (block 0189). The five steps left list at 13 cents together.
+    // Startup blocks have not rewritten the withheld production row, so a relisting must.
     priceCents: 12,
-    componentSumCents: 12,
+    componentSumCents: 13,
     valueTier: "data-lookup",
     maintenanceLevel: "low",
     geography: "global",
     targetAudience: "Autonomous trading bots, portfolio rebalancing agents, DeFi yield optimizers, quantitative trading systems",
     transparencyTag: null,
-    extendsWith: ["stablecoin-flow-check", "wallet-age-check"],
+    extendsWith: ["wallet-age-check"],
     inputSchema: {
       type: "object",
       properties: {
         token_id: { type: "string", description: "CoinGecko token ID or symbol (e.g., 'ethereum', 'bitcoin')" },
         contract_address: { type: "string", description: "Token contract address for security check" },
-        protocol: { type: "string", description: "DeFi Llama protocol slug for TVL check" },
         chain_id: { type: "string", description: "Chain ID, default 1" },
       },
       required: ["token_id"],
     },
-    exampleInput: { token_id: "ethereum", contract_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", protocol: "aave-v3", chain_id: "1" },
+    exampleInput: { token_id: "ethereum", contract_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", chain_id: "1" },
     steps: [
       { capabilitySlug: "crypto-price", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { coin: "$input.token_id" } },
       { capabilitySlug: "token-security-check", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { contract_address: "$input.contract_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "protocol-tvl-lookup", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { protocol: "$input.protocol" } },
-      { capabilitySlug: "wallet-risk-score", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.contract_address", chain_id: "$input.chain_id" } },
-      { capabilitySlug: "fear-greed-index", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: {} },
-      { capabilitySlug: "gas-price-check", stepOrder: 6, canParallel: true, parallelGroup: 2, inputMap: { chain_id: "$input.chain_id" } },
+      { capabilitySlug: "wallet-risk-score", stepOrder: 3, canParallel: true, parallelGroup: 2, inputMap: { address: "$input.contract_address", chain_id: "$input.chain_id" } },
+      { capabilitySlug: "fear-greed-index", stepOrder: 4, canParallel: true, parallelGroup: 2, inputMap: {} },
+      { capabilitySlug: "gas-price-check", stepOrder: 5, canParallel: true, parallelGroup: 2, inputMap: { chain_id: "$input.chain_id" } },
     ],
   },
   {
