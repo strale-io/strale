@@ -101,8 +101,8 @@ const frameworks = [
     id: "composio",
     name: "Composio",
     install: "pip install composio-strale",
-    code: `import os\nfrom composio import Composio\nfrom composio_strale import strale_tools\n\ncomposio = Composio()\nsession = composio.create(\n    user_id="user_1",\n    experimental={"local_tools": strale_tools(composio, api_key=os.environ["STRALE_API_KEY"])},\n)\ntools = session.tools()`,
-    note: "Tested with composio 0.20 to 0.37; before 0.32, write custom_tools instead of local_tools. Adds STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE to the session, with LOCAL_ in front of their names.",
+    code: `import os\nfrom composio import Composio\nfrom composio_strale import register_strale_tools\n\ncomposio = Composio()\nregister_strale_tools(composio, api_key=os.environ["STRALE_API_KEY"])`,
+    note: "Python 3.10 or later. Registers STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE under the strale toolkit.",
   },
 ];
 

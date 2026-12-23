@@ -6,7 +6,9 @@
 from importlib.metadata import PackageNotFoundError, version
 
 import os
+import re
 import uuid
+import warnings
 from typing import Any, Optional
 
 import httpx
@@ -18,6 +20,17 @@ _BASE_URL = "https://api.strale.io"
 # The server may run a call for up to 60 seconds and charges it when it
 # succeeds, so the client must wait longer than that.
 _EXECUTE_TIMEOUT_SECONDS = 65
+_HEADER_SAFE = re.compile(r"[\x20-\x7e]+")
+# Raised before any of the request leaves this machine.
+_NOT_SENT = (
+    httpx.InvalidURL,
+    httpx.UnsupportedProtocol,
+    httpx.LocalProtocolError,
+    httpx.ProxyError,
+    httpx.ConnectError,
+    httpx.ConnectTimeout,
+    httpx.PoolTimeout,
+)
 
 
 def _client_version() -> str:
@@ -36,6 +49,40 @@ def _no_clear_answer(what: str, key: str) -> dict:
         ),
         "idempotency_key": key,
     }
+
+
+def _not_sent(why: str, earlier_key: Optional[str]) -> dict:
+    """This request never left; a call made earlier with the same key may have."""
+    if earlier_key is None:
+        return {"error": f"{why} Nothing was sent, so nothing was charged."}
+    return {
+        "error": (
+            f"{why} Nothing was sent this time, but the earlier call may still have been charged. Call "
+            "strale_execute again with the same inputs and this idempotency_key."
+        ),
+        "idempotency_key": earlier_key,
+    }
+
+
+def _says_what_happened(status_code: int, data: Any) -> bool:
+    """Whether the body is Strale's own word on the call, not a gateway's or a server fault's."""
+    if not isinstance(data, dict):
+        return False
+    code = data.get("error_code")
+    if isinstance(code, str):  # Cloudflare's own error pages carry a number here
+        return code != "internal_error"
+    result = data.get("result", data)  # a replayed call is not nested
+    return 200 <= status_code < 300 and isinstance(result, dict) and bool(result.get("transaction_id"))
+
+
+def _warn_if_local_tools_is_ignored() -> None:
+    found = re.match(r"(\d+)\.(\d+)", version("composio"))
+    if found and (int(found[1]), int(found[2])) < (0, 32):
+        warnings.warn(
+            f"composio {version('composio')} ignores experimental={{'local_tools': ...}} without an error. "
+            "Pass the Strale tools as 'custom_tools', or upgrade to composio 0.32 or later.",
+            stacklevel=3,
+        )
 
 
 def _matches(items: list, category: Optional[str]) -> list[dict]:
@@ -88,8 +135,8 @@ class StraleExecuteInput(BaseModel):
         min_length=1,
         max_length=255,
         description=(
-            "Leave out for a new call. After a timeout or a lost connection, send the key that error "
-            "returned, with the same inputs, to collect the result without a second charge."
+            "Leave out for a new call. After an error that returned an idempotency_key, send it with the same "
+            "inputs to collect the result without a second charge."
         ),
     )
 
@@ -106,7 +153,11 @@ class StraleToolkit:
         api_key: str | None = None,
         base_url: str = _BASE_URL,
     ):
-        self.api_key = api_key or os.environ.get("STRALE_API_KEY", "")
+        self.api_key = (api_key or os.environ.get("STRALE_API_KEY", "")).strip()
+        if self.api_key and not _HEADER_SAFE.fullmatch(self.api_key):
+            raise ValueError(
+                "The Strale API key contains a line break or another character that cannot be sent. Copy it again."
+            )
         self.base_url = base_url.rstrip("/")
 
     def _headers(self) -> dict[str, str]:
@@ -114,6 +165,20 @@ class StraleToolkit:
         if self.api_key:
             h["Authorization"] = f"Bearer {self.api_key}"
         return h
+
+    def _get(self, path: str, **kwargs: Any) -> tuple[Optional[dict], str]:
+        """The JSON object at ``path``, or None and why. Exception text stays here: it can quote a header."""
+        try:
+            resp = httpx.get(f"{self.base_url}{path}", headers=self._headers(), timeout=10, **kwargs)
+        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+            return None, type(exc).__name__
+        try:
+            data = resp.json()
+        except ValueError:
+            data = None
+        if isinstance(data, dict) and (resp.status_code == 200 or data.get("error_code")):
+            return data, ""
+        return None, f"HTTP {resp.status_code}"
 
     def tools(self, composio: Composio) -> list:
         """Build STRALE_SEARCH, STRALE_EXECUTE and STRALE_BALANCE for a Composio session."""
@@ -125,6 +190,7 @@ class StraleToolkit:
                 "is tested with are listed at https://pypi.org/project/composio-strale/. Without it, connect to the "
                 "Strale MCP server instead: https://api.strale.io/mcp"
             )
+        _warn_if_local_tools_is_ignored()
 
         @tool(preload=True)
         def strale_search(request: StraleSearchInput) -> dict:
@@ -136,30 +202,25 @@ class StraleToolkit:
                 # The typeahead endpoint returns its matches under "results",
                 # capped at 10. Solutions are left out: strale_execute runs
                 # capabilities only.
-                resp = httpx.get(
-                    f"{toolkit.base_url}/v1/suggest/typeahead",
-                    params={"q": query, "limit": "10", "type": "capability"},
-                    headers=toolkit._headers(),
-                    timeout=10,
+                found, _ = toolkit._get(
+                    "/v1/suggest/typeahead", params={"q": query, "limit": "10", "type": "capability"}
                 )
-                if resp.status_code == 200:
-                    hits = resp.json().get("results")
+                if found and "error_code" not in found:
+                    hits = found.get("results")
                     return {"capabilities": _matches(hits if isinstance(hits, list) else [], None)}
             # The catalogue path serves a category filter (typeahead takes none,
             # and filtering its top 10 loses most matches) and stands in when
             # typeahead fails. The catalogue ignores search terms, so the query
             # is matched here.
-            resp2 = httpx.get(
-                f"{toolkit.base_url}/v1/capabilities",
-                headers=toolkit._headers(),
-                timeout=10,
-            )
-            if resp2.status_code != 200:
-                return {"error": f"Search failed: HTTP {resp2.status_code}"}
+            catalogue, problem = toolkit._get("/v1/capabilities")
+            if catalogue is None:
+                return {"error": f"Search failed: {problem}"}
+            if "error_code" in catalogue:
+                return catalogue
             terms = query.lower().split()
             caps = [
                 c
-                for c in resp2.json().get("capabilities", [])
+                for c in (catalogue.get("capabilities") or [])
                 if isinstance(c, dict)
                 and all(
                     t in " ".join(str(c.get(k) or "") for k in ("slug", "name", "description", "category")).lower()
@@ -173,7 +234,17 @@ class StraleToolkit:
             """Execute a Strale capability. Pass the slug from strale_search and the required inputs. Returns structured output with execution status, latency, and data provenance."""
             if not toolkit.api_key:
                 return {"error": "STRALE_API_KEY required. Get one at https://strale.io/signup (trial credits where eligible)."}
-            key = request.idempotency_key or str(uuid.uuid4())
+            earlier_key = request.idempotency_key
+            if earlier_key is not None:
+                earlier_key = earlier_key.strip()
+                if not _HEADER_SAFE.fullmatch(earlier_key):
+                    return {
+                        "error": (
+                            "idempotency_key is blank or has a character that cannot be sent. Nothing was sent. "
+                            "Send the key exactly as the earlier call returned it."
+                        )
+                    }
+            key = earlier_key or str(uuid.uuid4())
             try:
                 resp = httpx.post(
                     f"{toolkit.base_url}/v1/do",
@@ -185,17 +256,18 @@ class StraleToolkit:
                     headers={**toolkit._headers(), "Idempotency-Key": key},
                     timeout=_EXECUTE_TIMEOUT_SECONDS,
                 )
+            except _NOT_SENT as exc:
+                return _not_sent(f"Could not reach Strale ({type(exc).__name__}).", earlier_key)
             except httpx.TimeoutException:
                 return _no_clear_answer(f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds.", key)
-            except httpx.TransportError as exc:
-                return _no_clear_answer(f"The connection to Strale failed ({type(exc).__name__}).", key)
+            except httpx.RequestError as exc:
+                return _no_clear_answer(f"The answer from Strale was lost ({type(exc).__name__}).", key)
             try:
                 data = resp.json()
             except ValueError:
                 data = None
-            # A gateway's error page, or a server fault with no word on the charge.
-            if not isinstance(data, dict) or data.get("error_code") == "internal_error":
-                return _no_clear_answer(f"Strale answered HTTP {resp.status_code} without a result.", key)
+            if not _says_what_happened(resp.status_code, data):
+                return _no_clear_answer(f"HTTP {resp.status_code} came back without a result from Strale.", key)
             # The key belongs to a call that already failed: sending it again
             # only repeats that failure. Failed calls are never charged.
             if data.get("status") == "failed" and (data.get("meta") or {}).get("idempotency_replay"):
@@ -217,12 +289,8 @@ class StraleToolkit:
             """Check your Strale wallet balance in EUR cents."""
             if not toolkit.api_key:
                 return {"error": "STRALE_API_KEY required."}
-            resp = httpx.get(
-                f"{toolkit.base_url}/v1/wallet/balance",
-                headers=toolkit._headers(),
-                timeout=10,
-            )
-            return resp.json()
+            balance, problem = toolkit._get("/v1/wallet/balance")
+            return {"error": f"Balance check failed: {problem}"} if balance is None else balance
 
         return [strale_search, strale_execute, strale_balance]
 

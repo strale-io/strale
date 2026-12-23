@@ -13,8 +13,8 @@ def no_key(monkeypatch):
 
 def test_header_on_search_fallback_execute_and_balance(run):
     with patch("composio_strale.toolkit.httpx.get") as get, patch("composio_strale.toolkit.httpx.post") as post:
-        get.side_effect = [Mock(status_code=500), Mock(status_code=200, json=lambda: {"capabilities": []}), Mock(json=lambda: {})]
-        post.return_value = Mock(json=lambda: {})
+        get.side_effect = [Mock(status_code=500, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: {"capabilities": []}), Mock(status_code=200, json=lambda: {})]
+        post.return_value = Mock(status_code=200, json=lambda: {})
         run("STRALE_SEARCH", {"query": "fixture"})
         run("STRALE_EXECUTE", {"capability_slug": "fixture", "inputs": {}})
         run("STRALE_BALANCE", {})
@@ -32,7 +32,7 @@ def test_missing_distribution_metadata_keeps_header_without_auth(no_key):
 
 def test_public_fallback_search_sends_no_authorization_without_a_key(run, no_key):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=500), Mock(status_code=200, json=lambda: {"capabilities": []})]
+        get.side_effect = [Mock(status_code=500, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: {"capabilities": []})]
         assert run("STRALE_SEARCH", {"query": "fixture"}, api_key="") == {"capabilities": []}
         assert get.call_count == 2
         for call in get.call_args_list:

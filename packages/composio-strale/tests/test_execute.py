@@ -32,7 +32,7 @@ def _request(**extra):
     return {"capability_slug": "page-speed-test", "inputs": {"url": "https://example.com"}, **extra}
 
 
-OK = {"return_value": Mock(json=lambda: {"result": {"status": "completed"}, "meta": {}})}
+OK = {"return_value": Mock(status_code=200, json=lambda: {"result": {"transaction_id": "txn_1", "status": "completed"}, "meta": {}})}
 
 
 def test_waits_longer_than_the_server_may_run(execute):
@@ -67,11 +67,54 @@ def test_a_timeout_hands_back_the_key_that_collects_the_result(execute):
     assert "may still have completed and been charged" in result["error"]
 
 
-@pytest.mark.parametrize("error", [httpx.ConnectError, httpx.ReadError, httpx.RemoteProtocolError])
+@pytest.mark.parametrize("error", [httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError, httpx.DecodingError])
 def test_a_lost_connection_hands_back_the_key_too(execute, error):
     result, sent = execute(_request(), side_effect=error("gone"))
     assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
     assert "may still have completed and been charged" in result["error"]
+
+
+def test_a_corrupt_answer_hands_back_the_key(run, server):
+    server.answers["/v1/do"] = lambda _: (200, {"Content-Encoding": "gzip"}, b"not gzip")
+    result = run("STRALE_EXECUTE", _request())
+    (sent,) = [r for r in server.seen if r.path == "/v1/do"]
+    assert result["idempotency_key"] == sent.headers["Idempotency-Key"]
+    assert "may still have completed and been charged" in result["error"]
+
+
+NEVER_SENT = [
+    httpx.ConnectError("x"),
+    httpx.ConnectTimeout("x"),
+    httpx.ProxyError("x"),
+    httpx.UnsupportedProtocol("x"),
+    httpx.InvalidURL("x"),
+]
+
+
+@pytest.mark.parametrize("error", NEVER_SENT)
+def test_a_call_that_never_left_is_not_called_charged(execute, error):
+    result, _ = execute(_request(), side_effect=error)
+    assert "nothing was charged" in result["error"]
+    assert "may still" not in result["error"]
+
+
+@pytest.mark.parametrize("error", NEVER_SENT)
+def test_a_retry_that_never_left_keeps_the_key_of_the_first_call(execute, error):
+    result, _ = execute(_request(idempotency_key="order-7"), side_effect=error)
+    assert result["idempotency_key"] == "order-7"
+    assert "the earlier call may still have been charged" in result["error"]
+
+
+@pytest.mark.parametrize("damaged", [" ", "order\n7", "ordér-7"])
+def test_a_damaged_key_is_refused_instead_of_starting_a_new_call(execute, damaged):
+    result, sent = execute(_request(idempotency_key=damaged), **OK)
+    sent.assert_not_called()
+    assert "exactly as the earlier call returned it" in result["error"]
+
+
+def test_the_price_cap_is_sent_and_defaults_to_two_euro(execute):
+    assert execute(_request(), **OK)[1].call_args.kwargs["json"]["max_price_cents"] == 200
+    assert execute(_request(max_price_cents=5), **OK)[1].call_args.kwargs["json"]["max_price_cents"] == 5
 
 
 @pytest.mark.parametrize(
@@ -79,12 +122,21 @@ def test_a_lost_connection_hands_back_the_key_too(execute, error):
     [
         httpx.Response(502, text="<html>Bad gateway</html>"),
         httpx.Response(500, json={"error_code": "internal_error", "message": "Internal error"}),
+        # Railway's edge, for Accept: application/json.
+        httpx.Response(502, json={"status": "error", "code": 502, "message": "Application failed to respond"}),
+        httpx.Response(524, json={"status": 524, "error_code": 524, "title": "Error 524: A timeout occurred"}),
+        httpx.Response(200, json={"status": "ok"}),
+        httpx.Response(200, json={"result": {}}),
+        httpx.Response(200, json=[]),
+        httpx.Response(200, text=""),
+        httpx.Response(307, headers={"Location": "/elsewhere"}),
     ],
 )
 def test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key(execute, response):
     result, sent = execute(_request(), return_value=response)
     assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
     assert f"HTTP {response.status_code}" in result["error"]
+    assert "may still have completed and been charged" in result["error"]
 
 
 def test_a_failure_the_server_explains_is_passed_on_unchanged(execute):
@@ -94,7 +146,7 @@ def test_a_failure_the_server_explains_is_passed_on_unchanged(execute):
 
 
 def test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key(execute):
-    body = {"status": "failed", "price_cents": 5, "output": None, "meta": {"idempotency_replay": True}}
+    body = {"transaction_id": "txn_1", "status": "failed", "price_cents": 5, "output": None, "meta": {"idempotency_replay": True}}
     result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
     assert result["status"] == "failed"
     assert "was not charged" in result["error"]
@@ -102,7 +154,7 @@ def test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key(execute):
 
 
 def test_replaying_a_completed_call_is_not_an_error(execute):
-    body = {"status": "completed", "output": {"ok": True}, "meta": {"idempotency_replay": True}}
+    body = {"transaction_id": "txn_1", "status": "completed", "output": {"ok": True}, "meta": {"idempotency_replay": True}}
     result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
     assert result == body
 

@@ -61,7 +61,7 @@ def test_category_uses_the_catalogue_so_matches_past_the_top_ten_are_kept(search
 
 def test_search_results_carry_no_price_on_either_path(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503), Mock(status_code=200, json=lambda: CATALOGUE)]
+        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: CATALOGUE)]
         out = search(query="iban")
     assert out["capabilities"] and all("price_cents" not in c for c in out["capabilities"])
 
@@ -75,7 +75,7 @@ def test_a_query_under_two_characters_is_refused_without_a_request(search):
 
 def test_fallback_matches_the_query_instead_of_returning_the_catalogue_head(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503), Mock(status_code=200, json=lambda: CATALOGUE)]
+        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=200, json=lambda: CATALOGUE)]
         out = search(query="IBAN")
     assert [c["slug"] for c in out["capabilities"]] == ["iban-validate"]
     assert "params" not in get.call_args_list[1].kwargs
@@ -83,5 +83,5 @@ def test_fallback_matches_the_query_instead_of_returning_the_catalogue_head(sear
 
 def test_fallback_failure_is_reported(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
-        get.side_effect = [Mock(status_code=503), Mock(status_code=502)]
+        get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=502, json=lambda: {"status": "error"})]
         assert search(query="iban") == {"error": "Search failed: HTTP 502"}

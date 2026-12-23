@@ -22,7 +22,10 @@ LOCAL_TOOLS = "custom_tools" if _BEFORE_RENAME else "local_tools"
 
 @pytest.fixture
 def server(monkeypatch):
-    """Answers as Composio's session API and as Strale; keeps every request."""
+    """Answers as Composio's session API and as Strale; keeps every request.
+
+    An answer is a JSON body, or (status, headers, bytes) to misbehave.
+    """
     seen = []
 
     def composio_session(body):
@@ -42,7 +45,7 @@ def server(monkeypatch):
         "/session": composio_session,
         "/session/trs_fixture/tools": lambda _: {"items": [], "total_items": 0, "total_pages": 0, "current_page": 1},
         "/v1/suggest/typeahead": lambda _: {"results": [{"type": "capability", "slug": "iban-validate", "name": "IBAN"}]},
-        "/v1/do": lambda _: {"result": {"status": "completed", "output": {"valid": True}}, "meta": {}},
+        "/v1/do": lambda _: {"result": {"transaction_id": "txn_1", "status": "completed", "output": {"valid": True}}, "meta": {}},
         "/v1/wallet/balance": lambda _: {"balance_cents": 200},
     }
 
@@ -61,8 +64,11 @@ def server(monkeypatch):
                     headers=dict(self.headers),
                 )
             )
-            out = json.dumps(answers[path.split("/tool_router")[1] if to_composio else path](body)).encode()
-            self.send_response(200)
+            answer = answers[path.split("/tool_router")[1] if to_composio else path](body)
+            status, extra, out = answer if isinstance(answer, tuple) else (200, {}, json.dumps(answer).encode())
+            self.send_response(status)
+            for name, value in extra.items():
+                self.send_header(name, value)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(out)))
             self.end_headers()
@@ -76,8 +82,8 @@ def server(monkeypatch):
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
     url = f"http://127.0.0.1:{httpd.server_port}"
-    threading.Thread(target=httpd.serve_forever, daemon=True).start()
-    yield SimpleNamespace(url=url, seen=seen)
+    threading.Thread(target=httpd.serve_forever, args=(0.01,), daemon=True).start()
+    yield SimpleNamespace(url=url, seen=seen, answers=answers)
     httpd.shutdown()
     httpd.server_close()
 

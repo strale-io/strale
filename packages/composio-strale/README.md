@@ -42,7 +42,7 @@ result = session.execute(
 print(result.data)
 ```
 
-With `composio` 0.20 to 0.31, write `custom_tools` instead of `local_tools`: those versions ignore the new name.
+With `composio` 0.20 to 0.31, write `custom_tools` instead of `local_tools`: those versions ignore the new name. `strale_tools` warns when it finds one of them.
 
 ## Use with an agent
 
@@ -77,7 +77,13 @@ Three local tools. In `session.tools()` their names start with `LOCAL_`, for exa
 | `STRALE_EXECUTE` | Execute any capability with structured input |
 | `STRALE_BALANCE` | Check your wallet balance |
 
-`STRALE_EXECUTE` waits up to 65 seconds. After a timeout or a lost connection the call may still have run, so the error returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge.
+`STRALE_EXECUTE` refuses a capability that costs more than `max_price_cents`, which is 200 (€2.00) unless you send another limit.
+
+It waits up to 65 seconds. After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, the call may still have run and been charged. The error then returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge.
+
+## Moving from 0.1.x
+
+`register_strale_tools(composio, api_key=...)` and `StraleToolkit(...).register(composio)` are gone. Pass `strale_tools(composio, api_key=...)` to `composio.create(...)` as in the quick start, and run the tools through that session. Agents now see the names with `LOCAL_` in front.
 
 ## Get an API key
 

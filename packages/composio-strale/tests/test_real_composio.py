@@ -1,6 +1,8 @@
 """What a user of a Composio session gets: the three tools, by name and through a model's tool call."""
 
 import json
+import warnings
+from unittest.mock import patch
 
 import pytest
 from openai.types.chat import ChatCompletion
@@ -63,3 +65,13 @@ def test_the_strale_key_and_the_calls_stay_away_from_composio(run, session_with,
 def test_a_composio_without_local_tools_is_refused_with_the_way_out():
     with pytest.raises(RuntimeError, match=r"composio\.experimental\.tool.*https://api\.strale\.io/mcp"):
         strale_tools(object(), api_key="sk_fixture")
+
+
+@pytest.mark.parametrize("installed, ignored", [("0.20.0", True), ("0.31.9", True), ("0.32.0", False), ("1.0.0", False)])
+def test_a_composio_that_ignores_local_tools_is_warned_about(composio, installed, ignored):
+    with patch("composio_strale.toolkit.version", return_value=installed), warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        strale_tools(composio, api_key="sk_fixture")
+    about = [str(w.message) for w in seen if "local_tools" in str(w.message)]
+    assert len(about) == ignored
+    assert all("custom_tools" in text for text in about)
