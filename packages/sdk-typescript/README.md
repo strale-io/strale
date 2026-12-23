@@ -128,15 +128,18 @@ After a timeout, a lost connection or an answer that does not come from Strale, 
 
 ```typescript
 const request = { capability_slug: "vat-validate", inputs: { vat_number: "SE556703748501" }, max_price_cents: 10 };
+let result;
 try {
-  await strale.do(request);
+  result = await strale.do(request);
 } catch (err) {
   const key = err instanceof StraleError ? err.details?.idempotency_key : undefined;
-  if (typeof key === "string") await strale.do({ ...request, idempotency_key: key });
+  if (typeof key !== "string") throw err;
+  result = await strale.do({ ...request, idempotency_key: key });
 }
+console.log(result);
 ```
 
-A key works for 90 days. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat. `doBatch` works the same way.
+A key works for 90 days, or until you delete the transaction or close the account. If the original call is still running, the API answers `request_in_progress`: wait two seconds and repeat. `doBatch` works the same way.
 
 ## Resources
 

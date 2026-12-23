@@ -434,7 +434,7 @@ export function closestSlugs(input: string, candidates: readonly string[], limit
 
 // ─── Capability execution ───────────────────────────────────────────────────
 
-/** Input for a retry, on every tool that can charge. */
+/** Input for a retry, on every tool that runs a capability. */
 export const IDEMPOTENCY_KEY_INPUT = z
   .string()
   .max(255)
@@ -452,13 +452,15 @@ async function postCharged(
   path: string,
   body: Record<string, unknown>,
   opts: StraleClientOptions,
-  call: { tool: string; idempotencyKey?: string; free?: boolean },
+  call: { tool: string; idempotencyKey?: string; dryRun?: boolean },
 ): Promise<
   // `key` is set when the call can be charged. `retryNote` follows an error met by a retry.
   { data: Record<string, unknown>; status: number; key?: string; retryNote?: string } | { failure: ToolResult }
 > {
   // Without an account there is no wallet to charge, and the API ignores the key.
-  const chargeable = Boolean(opts.apiKey) && !call.free;
+  // With one, a tool the catalogue calls free counts too: the catalogue is
+  // cached, and the tool may have a price by now.
+  const chargeable = Boolean(opts.apiKey) && !call.dryRun;
   const again = `Call ${call.tool} again`;
   let key: string;
   try {
@@ -479,7 +481,7 @@ async function postCharged(
     if (!chargeable) return answer;
     const code = answer.data.error_code;
     const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
-    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, again) : null;
+    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, answer.data.details, again) : null;
     if (retry?.replaces) {
       return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
     }
@@ -577,7 +579,7 @@ export async function executeCapability(
   // A bundle runs at its own route: POST /v1/do answers a solution slug with
   // 400 "is a solution" (apps/api/src/routes/do.ts unknownSlugAnswer).
   const isSolution = context?.isSolution === true;
-  const call = { tool, idempotencyKey: context?.idempotencyKey, free: !isSolution && cap?.is_free_tier === true };
+  const call = { tool, idempotencyKey: context?.idempotencyKey };
   const answer = isSolution
     ? await postCharged(
         `/v1/solutions/${encodeURIComponent(slug)}/execute`,
@@ -616,7 +618,9 @@ export async function executeCapability(
           type: "text",
           text: JSON.stringify({
             status: "executing",
-            message: key ? stillRunning(undefined, `Call ${tool} again`) : `Capability '${slug}' is running asynchronously.`,
+            message: key
+              ? stillRunning(!isSolution && isFreeTier ? "The call is still running." : undefined, `Call ${tool} again`)
+              : `Capability '${slug}' is running asynchronously.`,
             ...(key ? { idempotency_key: key } : {}),
             transaction_id: txId,
             poll_url: `${publicOrigin(opts)}/v1/transactions/${txId}`,
@@ -777,7 +781,7 @@ export async function executeBatch(
       ...(args.dry_run ? { dry_run: true } : {}),
     },
     opts,
-    { tool, idempotencyKey: args.idempotency_key, free: args.dry_run === true },
+    { tool, idempotencyKey: args.idempotency_key, dryRun: args.dry_run === true },
   );
   if ("failure" in answer) return answer.failure;
   const { data, status, retryNote } = answer;

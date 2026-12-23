@@ -157,7 +157,9 @@ test('the recorded answer of a failed call is thrown, not returned', async (t) =
 test('a blank or damaged idempotency_key is refused before anything is sent', async (t) => {
   const { calls, client } = await api(t, (_q, res) => json(res, 200, { result: RESULT }));
   for (const idempotency_key of ['', '  ', 'a\nb', 'k\u20131']) {
-    assert.ok(await caught(client.do({ ...CALL, idempotency_key })) instanceof InvalidRequestError);
+    const err = await caught(client.do({ ...CALL, idempotency_key }));
+    assert.ok(err instanceof InvalidRequestError);
+    assert.match(err.message, /Nothing was sent\. For a new call, leave idempotency_key out\./);
     assert.ok(await caught(client.doBatch({ ...BATCH, idempotency_key })) instanceof InvalidRequestError);
   }
   assert.equal(calls.length, 0);
@@ -200,6 +202,33 @@ test('a retry that meets another error keeps the key', async (t) => {
   }
   assert.equal((await caught(client.do(CALL))).message, 'Slow down.');
 });
+
+test('a retry that ran and failed is settled: no reminder', async (t) => {
+  const { client } = await api(t, (_q, res) => json(res, 500, { error_code: 'execution_failed', message: 'You were not charged.', details: { transaction_id: 't-1' } }));
+  for (const call of [client.do({ ...CALL, idempotency_key: 'k-1' }), client.doBatch({ ...BATCH, idempotency_key: 'k-1' })]) {
+    const err = await caught(call);
+    assert.equal(err.message, 'You were not charged.');
+    assert.deepEqual(err.details, { transaction_id: 't-1' });
+  }
+});
+
+// The API sends these when it never got as far as the earlier call, so they
+// have no transaction and do not say what became of it
+// (solution-execute.ts, do/dispatch.ts, do-batch.ts).
+const notReached = {
+  'a payment that could not be taken': ['do', 500, { error_code: 'execution_failed', message: 'Failed to process payment.' }],
+  'a wallet that was busy': ['do', 503, { error_code: 'timeout_exceeded', message: 'Wallet was contended by a concurrent request that took too long. Retry with backoff.', details: { postgres_code: '55P03' } }],
+  'a wallet that was busy for a batch': ['doBatch', 503, { error_code: 'timeout_exceeded', message: 'The wallet was busy and the batch was not reserved or charged. Retry with backoff.', details: { postgres_code: '55P03' } }],
+};
+for (const [name, [method, status, body]] of Object.entries(notReached)) {
+  test(`${method}: a retry answered by ${name} keeps the key`, async (t) => {
+    const { client } = await api(t, (_q, res) => json(res, status, body));
+    const err = await caught(client[method]({ ...(method === 'do' ? CALL : BATCH), idempotency_key: 'k-1' }));
+    assert.equal(err.errorCode, body.error_code);
+    assert.equal(err.details.idempotency_key, 'k-1');
+    assert.ok(err.message.startsWith(`${body.message} The earlier call may still have been charged.`), err.message);
+  });
+}
 
 test('a retry while the call runs, or with other inputs, points back to the same key', async (t) => {
   let code = 'request_in_progress';

@@ -450,7 +450,7 @@ export class Strale {
     if (!response.ok) {
       const errorBody = data as ApiErrorResponse;
       const keepsKey = charge && !charge.dryRun && (charge.repeated || isAlreadyRunning(errorBody?.error_code));
-      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code) : null;
+      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code, errorBody.details) : null;
       if (retry) {
         // A retry met another error: the key of the earlier call must not get lost.
         const { fix, ...details } = errorBody.details ?? {};

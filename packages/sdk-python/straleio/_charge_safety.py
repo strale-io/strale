@@ -3,7 +3,8 @@
 Every paid call carries an Idempotency-Key. When no usable answer comes back,
 the caller gets that key and can collect the result with it: the API returns
 the recorded result and does not charge again. It keeps the key for 90 days
-(apps/api/src/lib/data-retention.ts), or until the account closes.
+(apps/api/src/lib/data-retention.ts), or until the transaction is deleted or
+the account closes.
 
 The sentences are the same as in packages/mcp-server/src/charge-safety.ts.
 """
@@ -15,7 +16,8 @@ import re
 import uuid
 from typing import Any, Optional, Tuple
 
-# Errors saying that the call with this key ran, failed and was not charged.
+# With a transaction, these say that the call with this key ran, failed and was
+# not charged. Without one, the API did not get as far as the earlier call.
 _RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_finalization_failed")
 # Header values these clients accept: printable ASCII.
 _SENDABLE = re.compile(r"[\x20-\x7e]+")
@@ -25,7 +27,8 @@ API_KEY_REFUSED = (
 )
 IDEMPOTENCY_KEY_REFUSED = (
     "idempotency_key is blank or has a character that cannot be sent. Nothing was sent. "
-    "Send the key exactly as the earlier call returned it."
+    "For a new call, leave idempotency_key out. "
+    "For a retry, send the key exactly as the earlier call returned it."
 )
 INPUTS_REFUSED = "The inputs hold a value that JSON cannot carry, such as NaN or broken text."
 FAILED_BEFORE = (
@@ -147,14 +150,15 @@ def is_already_running(code: Any) -> bool:
     return code == "request_in_progress"
 
 
-def error_on_retry(code: str, again: str = "Call again") -> Optional[Tuple[str, bool]]:
+def error_on_retry(code: str, details: Any, again: str = "Call again") -> Optional[Tuple[str, bool]]:
     """What to add when a retry meets one of the API's own errors, so that the key does not get lost.
 
     Returns the note and whether it replaces the error's own text, which can
     advise a new key and so a second payment. None when the error settles the
     call.
     """
-    if code in _RAN_AND_NOT_CHARGED:
+    ran = isinstance(details, dict) and bool(details.get("transaction_id"))
+    if ran and code in _RAN_AND_NOT_CHARGED:
         return None
     if is_already_running(code):
         return still_running("The call with this idempotency_key is still running.", again), True

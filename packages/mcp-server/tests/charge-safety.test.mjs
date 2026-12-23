@@ -162,10 +162,37 @@ test('a key sent with other inputs asks for the original ones, not for a new key
 });
 
 test('a retry that ran and failed is settled: no reminder',async t=>{
-  const {opts}=await api(t,(_q,res)=>json(res,500,{error_code:'execution_failed',message:'You were not charged.'}));
-  const res=await executeCapability('vat-validate',{},opts,caps,{idempotencyKey:'k-1'});
-  assert.equal(res.content[0].text,'Error (execution_failed): You were not charged.');
+  const {opts}=await api(t,(_q,res)=>json(res,500,{error_code:'execution_failed',message:'You were not charged.',details:{transaction_id:'t-1'}}));
+  for(const res of [
+    await executeCapability('vat-validate',{},opts,caps,{idempotencyKey:'k-1'}),
+    await batch(opts,{idempotency_key:'k-1'}),
+  ]){
+    assert.match(res.content[0].text,/^Error \(execution_failed\): You were not charged\./);
+    assert.doesNotMatch(res.content[0].text,/earlier call|k-1/);
+  }
 });
+
+// The API sends these when it never got as far as the earlier call, so they
+// have no transaction and do not say what became of it
+// (solution-execute.ts, do/dispatch.ts, do-batch.ts).
+const notReached={
+  'a bundle that could not take the payment':[500,{error_code:'execution_failed',message:'Failed to process payment.'}],
+  'a call that found the wallet busy':[503,{error_code:'timeout_exceeded',message:'Wallet was contended by a concurrent request that took too long. Retry with backoff.',details:{postgres_code:'55P03'}}],
+  'a batch that found the wallet busy':[503,{error_code:'timeout_exceeded',message:'The wallet was busy and the batch was not reserved or charged. Retry with backoff.',details:{postgres_code:'55P03'}}],
+};
+const retries={
+  'a bundle that could not take the payment':opts=>broadTools(opts,[bundle]).strale_execute.call({slug:'kyb-bundle',inputs:{},idempotency_key:'k-1'}),
+  'a call that found the wallet busy':opts=>broadTools(opts).strale_execute.call({slug:'vat-validate',inputs:{},idempotency_key:'k-1'}),
+  'a batch that found the wallet busy':opts=>batch(opts,{idempotency_key:'k-1'}),
+};
+for(const [name,[status,body]] of Object.entries(notReached)){
+  test(`a retry answered by ${name} keeps the key`,async t=>{
+    const {opts}=await api(t,(_q,res)=>json(res,status,body));
+    const res=await retries[name](opts);
+    assert.equal(res.isError,true);
+    assert.match(res.content[0].text,/The earlier call may still have been charged\. Once this is solved, call strale_\w+ again .* idempotency_key: k-1$/);
+  });
+}
 
 test('two new calls never share a key',async t=>{
   const {calls,opts}=await api(t,(_q,res)=>json(res,200,done()));
@@ -193,13 +220,34 @@ test('a call that never left says nothing was charged',async()=>{
 
 test('a call that cannot cost anything never warns of a charge',async t=>{
   const {opts}=await api(t,broken['a gateway 502 in JSON']);
-  const free=await executeCapability('iban-validate',{},opts,caps);
   const noAccount=await executeCapability('iban-validate',{},{...opts,apiKey:''},caps);
   const dryRun=await batch(opts,{dry_run:true});
-  for(const res of [free,noAccount,dryRun]){
+  for(const res of [noAccount,dryRun]){
     assert.equal(res.isError,true);
     assert.deepEqual(read(res),{error:'HTTP 502 came back without a result from Strale. Nothing was charged. Try again.'});
   }
+});
+
+// The catalogue is cached, so a tool it calls free may have a price by now.
+test('with an account, a tool the catalogue calls free gives the key too',async t=>{
+  const {calls,opts}=await api(t,broken['a gateway 502 in JSON']);
+  const narrow=entryTools(opts)['iban-validate'];
+  for(const run of [args=>broadTools(opts).strale_execute.call({slug:'iban-validate',inputs:{},...args}),args=>narrow.call({...args})]){
+    calls.length=0;
+    const body=read(await run({}));
+    assert.match(body.error,/may still have completed and been charged/);
+    assert.equal(body.idempotency_key,calls[0].headers['idempotency-key']);
+    await run({idempotency_key:body.idempotency_key});
+    assert.equal(calls[1].headers['idempotency-key'],body.idempotency_key);
+    assert.deepEqual(calls[1].body.inputs,{});
+  }
+});
+
+test('a slow tool the catalogue calls free is not called paid for, and gives the key',async t=>{
+  const {calls,opts}=await api(t,(_q,res)=>json(res,202,{result:{transaction_id:'t-9',status:'executing'}}));
+  const body=read(await executeCapability('iban-validate',{},opts,caps));
+  assert.match(body.message,/^The call is still running\. Call strale_execute again/);
+  assert.equal(body.idempotency_key,calls[0].headers['idempotency-key']);
 });
 
 test('an answer with one of the API\'s own codes is passed on as before',async t=>{
@@ -220,7 +268,7 @@ test('a blank or damaged idempotency_key is refused before anything is sent',asy
   for(const idempotency_key of ['','  ','a\nb','k\u20131']){
     for(const res of [await broadTools(opts).strale_execute.call({slug:'vat-validate',inputs:{},idempotency_key}),await batch(opts,{idempotency_key})]){
       assert.equal(res.isError,true);
-      assert.match(read(res).error,/^idempotency_key is blank or has a character that cannot be sent\. Nothing was sent\./);
+      assert.match(read(res).error,/^idempotency_key is blank or has a character that cannot be sent\. Nothing was sent\. For a new call, leave idempotency_key out\./);
     }
   }
   assert.equal(calls.length,0);
@@ -274,11 +322,10 @@ test('strale_web3_assurance reports a cut-off answer as an error',async t=>{
   assert.equal(res.isError,true);
 });
 
-test('only tools that can charge take an idempotency_key, and it never reaches the inputs',async t=>{
+test('every tool that runs a capability takes an idempotency_key, and it never reaches the inputs',async t=>{
   const {calls,opts}=await api(t,(_q,res)=>json(res,200,done()));
   const narrow=entryTools(opts);
-  assert.ok('idempotency_key' in narrow['vat-validate'].inputSchema.shape);
-  assert.ok(!('idempotency_key' in narrow['iban-validate'].inputSchema.shape));
+  for(const slug of ['vat-validate','iban-validate'])assert.ok(narrow[slug].inputSchema.shape.idempotency_key.isOptional());
   for(const connector of [false,true]){
     const shape=broadTools({...opts,connector}).strale_execute.inputSchema.shape;
     assert.ok(shape.idempotency_key.isOptional());
