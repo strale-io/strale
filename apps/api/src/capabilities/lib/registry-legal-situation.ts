@@ -87,13 +87,13 @@ const list = (value: unknown): any[] => (Array.isArray(value) ? value : value ==
  * in "i likvidation", "under tvangsopløsning", "under rekonstruktionsbehandling"
  * or "under konkurs" while such a proceeding runs.
  */
-const DK_SUFFIX = /\b(?:i|under)\s+(?:frivillig\s+)?(likvidation|tvangsopløsning|rekonstruktion(?:sbehandling)?|konkurs)[\s.)"'”’»]*$/i;
+const DK_SUFFIX = /\b(?:i|under)\s+(?:frivillig\s+)?(likvidation|tvangsopl(?:ø|oe?)sning|rekonstruktion(?:sbehandling)?|konkurs)[\s.,)"'”’»]*$/i;
 
 export function danishLegalSituation(data: Record<string, unknown>): LegalSituation {
   const flag = data.creditbankrupt;
   const code = data.creditstatus === null || data.creditstatus === undefined ? null : String(data.creditstatus).trim() || null;
   const suffix = str(data.name)?.match(DK_SUFFIX);
-  const term = suffix ? suffix[0].replace(/[\s.)"'”’»]+$/, "").replace(/\s+/g, " ") : null;
+  const term = suffix ? suffix[0].replace(/[\s.,)"'”’»]+$/, "").replace(/\s+/g, " ") : null;
   const kind = suffix?.[1].toLowerCase();
 
   const saysBankrupt = flag === true || code === "3" || kind === "konkurs";
@@ -102,7 +102,7 @@ export function danishLegalSituation(data: Record<string, unknown>): LegalSituat
   if (saysBankrupt) return { category: "bankruptcy", description: "bankruptcy", term, code };
   if (code !== null && code !== "2") return { ...UNCLEAR, term, code };
   if (kind === "likvidation") return { category: "liquidation", description: "in liquidation", term, code };
-  if (kind === "tvangsopløsning") return { category: "liquidation", description: "in compulsory dissolution", term, code };
+  if (kind?.startsWith("tvang")) return { category: "liquidation", description: "in compulsory dissolution", term, code };
   if (kind?.startsWith("rekonstruktion")) return { category: "reorganisation", description: "in reconstruction proceedings", term, code };
   if (flag !== false) return { category: "unknown", description: "the register data does not say whether the company is bankrupt", term, code };
   return { ...(code === "2" ? ENDED : NO_PROCEEDINGS), term, code };
@@ -173,23 +173,35 @@ const PL_DESCRIBED: ReadonlyArray<readonly [prefix: string, description: string,
   ["likwidacjaPZ", "a liquidation entry whose details this tool does not read", "likwidacja"],
   ["zarzadKomisaryczny", "an entry on compulsory administration of the company", "zarząd komisaryczny"],
 ];
+/** Lower case without accents, so composed, decomposed and unaccented spellings compare equal. */
+const plain = (text: string): string => text.toLowerCase().replace(/ł/g, "l").normalize("NFD").replace(/\p{M}/gu, "").normalize("NFC");
+const endText = (end: any): string =>
+  plain([end?.opisSposobuZakonczeniaPostepowania, end?.opis].filter((t) => typeof t === "string").join(" ; "));
+
 /**
- * What a recorded end says. Only two endings leave a company free of the case: a
- * bankruptcy completed (ukończenie) and an arrangement approved (zatwierdzenie
- * układu). Every other text settles nothing, a missing one included: a court
- * discontinues a bankruptcy when the assets do not cover its costs (article 361
- * of the Bankruptcy Law), and a restructuring also ends when the arrangement is
- * refused or none is reached (articles 324 to 326 of the Restructuring Law).
+ * What a recorded end says. An end leaves the company trading only when its
+ * text states, in so many words, that the arrangement was approved, or that
+ * arrangement proceedings under the law before 2016 were completed, and holds no
+ * word that puts it in doubt. Every other text settles nothing, a missing one
+ * included: a court discontinues a bankruptcy when the assets do not cover its
+ * costs (article 361 of the Bankruptcy Law), a completed bankruptcy has
+ * distributed the assets (article 368), and a restructuring also ends when the
+ * arrangement is refused or none is reached (articles 324 to 326 of the
+ * Restructuring Law).
  */
-const PL_COMPLETED = /ukończ|zatwierdz/i;
-const PL_NOT_COMPLETED = /umorz|umarza|uchyl|odmow|odmów|odmaw|wygaś|wygas|odrzuc|cofn|(?<!\p{L})nie\s*(?:ukończ|zatwierdz)|wnios\S*\s+o\s+zatwierdz/iu;
-const PL_DISCONTINUED = /umorz|umarza/i;
-const endText = (end: any): string => [end?.opisSposobuZakonczeniaPostepowania, end?.opis].filter((t) => typeof t === "string").join(" ");
-const isCompleted = (end: any): boolean => PL_COMPLETED.test(endText(end)) && !PL_NOT_COMPLETED.test(endText(end));
+const PL_APPROVED = /\bzatwierdz(?:eni(?:e|u|em)|ajac\w*|ono|il\w*)\s+uklad(?:u|em)?\b|\buklad\s+(?:zostal\s+)?(?:prawomocnie\s+)?zatwierdzony\b/;
+const PL_COMPLETED = /\bukonczeni\w+\s+postepowani|\bpostepowani[\s\S]*\bukonczone\b/;
+const PL_DOUBT = /\bnie\b|\bnie(?:zatwierdz|ukoncz)|\bbrak|\bbez\b|oddal|niewazn|rozwiaz|zmian|umorz|umarza|uchyl|odmow|odmaw|wygas|odrzuc|cofn|wnios/;
+const PL_DISCONTINUED = /umorz|umarza/;
+const says = (phrase: RegExp, end: any): boolean => phrase.test(endText(end)) && !PL_DOUBT.test(endText(end));
+const isApproved = (end: any): boolean => says(PL_APPROVED, end);
+const isCompleted = (end: any): boolean => says(PL_COMPLETED, end);
 
 /** Bankruptcy Law and Restructuring Law: the name carries one of these while the case runs. */
-const PL_NAME_SUFFIX = /\sw\s+(upadłości|likwidacji|restrukturyzacji)(?:\s+(?:likwidacyjnej|układowej|z możliwością zawarcia układu))?[\s."'”]*$/iu;
-const PL_NAME_ENGLISH: Readonly<Record<string, string>> = { upadłości: "bankruptcy", likwidacji: "liquidation", restrukturyzacji: "restructuring" };
+const PL_NAME_SUFFIX = /[\s(]w\s+(?:stanie\s+)?(upadlosci|likwidacji|restrukturyzacji)(?:\s+(?:likwidacyjnej|ukladowej|z mozliwoscia zawarcia ukladu))?[\s.,)"'”]*$/;
+const PL_NAME_WORDS: Readonly<Record<string, readonly [polish: string, english: string]>> = {
+  upadlosci: ["upadłości", "bankruptcy"], likwidacji: ["likwidacji", "liquidation"], restrukturyzacji: ["restrukturyzacji", "restructuring"],
+};
 const PL_SUSPENDED = "business suspended";
 
 /** Does a value hold anything beyond entry numbers that is not struck out? */
@@ -206,7 +218,11 @@ const currentEntries = (value: unknown): any[] => list(value).filter(hasCurrentC
 
 interface Proceedings { open: any[]; ends: any[]; unclear: boolean; looseEnds: any[] }
 
-const entryNumber = (e: any): number => Number(e?.nrWpisuWprow);
+/** NaN when the number is missing, empty or not above zero. */
+const entryNumber = (e: any): number => {
+  const n = Number(e?.nrWpisuWprow);
+  return n > 0 && Number.isFinite(n) ? n : Number.NaN;
+};
 
 /**
  * Openings with no recorded end. Entries are numbered in the order they were
@@ -278,12 +294,14 @@ export function polishLegalSituation(section6: unknown, section4?: unknown, name
   }
   const s = section6 as Record<string, any>;
   let ended = false;
-  const settle = (p: Proceedings, earlier: string, term: string) => {
-    const unsettled = p.ends.filter((end) => !isCompleted(end));
+  const settle = (p: Proceedings, earlier: string, term: string, leavesTrading: (end: any) => boolean) => {
+    const unsettled = p.ends.filter((end) => !leavesTrading(end));
     if (unsettled.length > 0) {
       const how = unsettled.some((end) => PL_DISCONTINUED.test(endText(end)))
         ? "discontinued, not completed"
-        : "recorded as ended, but not as completed";
+        : unsettled.every(isCompleted)
+          ? "recorded as completed, but without an approved arrangement"
+          : "recorded as ended, but not in a way that settles whether the company still trades";
       found.push({ ...UNCLEAR, description: `${earlier} ${how}`, term });
     }
     if (p.unclear) found.push({ ...UNCLEAR, term });
@@ -292,7 +310,7 @@ export function polishLegalSituation(section6: unknown, section4?: unknown, name
 
   const bankruptcy = openProceedings(s.postepowanieUpadlosciowe, "informacjaOOgloszeniuUpadlosci", "opisZakonczeniaProcesuUpadlosci");
   if (bankruptcy.open.length > 0) found.push({ category: "bankruptcy", description: "bankruptcy", term: "postępowanie upadłościowe" });
-  settle(bankruptcy, "an earlier bankruptcy case that was", "postępowanie upadłościowe");
+  settle(bankruptcy, "an earlier bankruptcy case that was", "postępowanie upadłościowe", isApproved);
 
   const liquidation = openProceedings(s.likwidacja, "otwarcieLikwidacji", "zakonczenieLikwidacji");
   if (liquidation.open.length > 0) found.push({ category: "liquidation", description: "in liquidation", term: "likwidacja" });
@@ -314,8 +332,8 @@ export function polishLegalSituation(section6: unknown, section4?: unknown, name
       ? { category: "liquidation", description: "in orderly liquidation", term: "uporządkowana likwidacja" }
       : { category: "reorganisation", description: "in restructuring proceedings", term: "postępowanie restrukturyzacyjne" });
   }
-  settle(arrangement, "earlier arrangement proceedings that were", "postępowanie układowe");
-  settle(restructuring, "earlier restructuring proceedings that were", "postępowanie restrukturyzacyjne");
+  settle(arrangement, "earlier arrangement proceedings that were", "postępowanie układowe", (end) => isApproved(end) || isCompleted(end));
+  settle(restructuring, "earlier restructuring proceedings that were", "postępowanie restrukturyzacyjne", isApproved);
 
   for (const block of currentEntries(s.rozwiazanieUniewaznienie)) {
     const entries = currentEntries(block?.okreslenieOkolicznosci);
@@ -333,11 +351,11 @@ export function polishLegalSituation(section6: unknown, section4?: unknown, name
     found.push(known ? { ...UNCLEAR, description: known[1], term: known[2] } : UNCLEAR);
   }
 
-  const inName = str(name)?.match(PL_NAME_SUFFIX)?.[1].toLowerCase();
+  const inName = PL_NAME_WORDS[plain(str(name) ?? "").match(PL_NAME_SUFFIX)?.[1] ?? ""];
   if (inName) {
     found.push({
-      ...UNCLEAR, term: `w ${inName}`,
-      description: `the registered name still says "w ${inName}" (in ${PL_NAME_ENGLISH[inName]}), but the register data shows no open proceeding`,
+      ...UNCLEAR, term: `w ${inName[0]}`,
+      description: `the registered name still says "w ${inName[0]}" (in ${inName[1]}), but the register data shows no open proceeding`,
     });
   }
 
@@ -384,7 +402,7 @@ function austrianKind(text: string): AustrianKind {
 
   const insolvency = /insolven|konkurs|sanierungs|ausgleichsverf|restrukturierungsverf|reorganisationsverf|zahlungsunfaeh|einstweilige[nr]? vorkehrung/.test(t);
   if (!insolvency) {
-    if (!/liquidat|abwickl/.test(t)) return "unrelated";
+    if (!/liquidat|abwickl(?!ungsgesellschaft)/.test(t)) return "unrelated";
     return /beend|widerruf|aufgehoben|geloescht|abberufen/.test(t) ? "unclear" : "liquidation";
   }
   // The insolvency of a partner is not the company's own, though it can end a partnership.
@@ -394,8 +412,9 @@ function austrianKind(text: string): AustrianKind {
   if (/aufgehoben|aufhebung|eingestellt|einstellung/.test(t)) {
     // A text that also names an opening may report either.
     if (/eroeffn|eingeleitet/.test(t)) return "ended or opened";
-    // Lifted for lack of assets, or after the assets were distributed: over, but nothing to trade with.
-    return /mangels|verteilung/.test(t) ? "ended without a going concern" : "ended";
+    // Lifted for lack of assets, or after the assets were distributed: over, but nothing to
+    // trade with. A bare paragraph number does not say which of the reasons applied.
+    return /mangels|verteilung/.test(t) || (/§|paragra/.test(t) && !/plan|ausgleich|einverstaendnis/.test(t)) ? "ended without a going concern" : "ended";
   }
   if (/nicht ?eroeffn|mangels|abgewiesen|abweisung|zurueckgewiesen|zurueckgezogen|antrag(?:s|es)? auf/.test(t)) return "unclear";
   const bankruptcy = /konkurs/.test(t);

@@ -198,8 +198,8 @@
     }
   ],
   "screenshots": {
-    "output/mobile.png": "f1119e5c447d8d52b8ac69aa03dabccd9f1982044c394b1a31b8cc2ecd06d1dc",
-    "output/desktop.png": "6d3c2d256a7d68c4759790e39a96e6651c9db56b95b2a796bcd43ac6c8c0b38d"
+    "output/mobile.png": "4d02fcb31cf59e3395d9ed3c8b131324cce7896f54a900b896faf95ca41fef5b",
+    "output/desktop.png": "d0cf0825bdfdab8c3cec91a192f0e376bde6606729d96065c014807dcb53c56c"
   },
   "limits": [
     "Illustrative static design study, not live product responses or production navigation.",
