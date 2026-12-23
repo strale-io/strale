@@ -82,6 +82,9 @@ const REVIEWED_NOT_DECIDING = new Set([
   // 0170 promotes cobalt-us-company-data to 'active' once its key is set,
   // only from validating/probation/active, so a deactivated row stays off.
   "startup-migrations/blocks/0170-list-cobalt-when-keyed.ts",
+  // 0178 restores the row the billing pause switched off, only while its
+  // lifecycle is already 'active'.
+  "startup-migrations/blocks/0178-relist-cobalt.ts",
   // Writes and reverses vendor-owned suspensions. It never gates a request;
   // the shared serving predicates observe the resulting capability state.
   "lib/vendor-control-tower.ts",

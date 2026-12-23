@@ -386,11 +386,6 @@ const DEACTIVATED = new Map<string, string>([
     "ticker-lookup",
     "switched off 2026-12-21 (Petter, 2026-12-21, \"2-4 are ok\"): it calls Yahoo Finance's undocumented search endpoint (query1.finance.yahoo.com/v1/finance/search). Yahoo offers no public market-data API, and its terms of service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html, read 2026-12-21) bar collecting data from the Services \"using any automated means\", access by \"a method other than the interface and the instructions that we provide\", and reuse \"for any commercial purpose\". Selling each lookup per call is reselling against vendor terms through an undocumented endpoint, a never item under DEC-20261023-A. Block 0168 records the reason in the database. Relist only on a licensed source (for US issuers, the SEC's public-domain company_tickers_exchange.json is a candidate): remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
-  // ─── Paused for a billing fix, 2026-12-22 ─────────────────────────────────
-  [
-    "us-company-data-cobalt",
-    "paused 2026-12-22 (Petter, 2026-12-22 16:43 CET: \"Yes, pause Cobalt and fix it\"): a read-only review found the executor never reads Cobalt's own body status, so a no-match (status Complete with alternativeResults), an unfinished lookup (Incomplete, statusCode 202) and a Failed lookup all came back as a billed found:true at EUR 2.50, and several fields were read under names Cobalt does not use. No call had been paid for when it was paused. COBALT_API_KEY stays set in Railway; block 0170 never re-lists a row it did not withdraw itself. Relist when the validation fix ships with offline fixtures for every documented Cobalt response: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
-  ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit
   // competitor post (Journal 33f67c87...d9049b). Audit on 2026-04-21
