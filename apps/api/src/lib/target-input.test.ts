@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toBareHost, toFetchUrl } from "./target-input.js";
+import { longValues, withinBudget } from "../test-support/long-values.js";
+import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, toBareHost, toFetchUrl } from "./target-input.js";
 
 describe("toFetchUrl", () => {
   it.each([
@@ -29,4 +30,34 @@ describe("toBareHost", () => {
     ["  Example.com  ", "example.com"],
     ["", ""],
   ])("%s -> %s", (raw, want) => expect(toBareHost(raw)).toBe(want));
+});
+
+describe("toBareHost bounds the length of what it reads", () => {
+  const label = "a".repeat(63);
+  const longest = `${label}.${label}.${label}.${"b".repeat(61)}`;
+
+  it("keeps the longest valid hostname, with or without a scheme, port, path and trailing dots", () => {
+    expect(longest).toHaveLength(MAX_HOSTNAME_CHARS);
+    expect(toBareHost(longest)).toBe(longest);
+    expect(toBareHost(`https://${longest}..:443/a?b#c`)).toBe(longest);
+  });
+
+  it("keeps the host of a long URL up to the URL limit", () => {
+    const start = "https://www.example.com/?q=";
+    expect(toBareHost(start + "x".repeat(MAX_URL_CHARS - start.length))).toBe("example.com");
+  });
+
+  it.each([
+    ["a hostname over the limit", `a${longest}`],
+    ["a URL over the limit", `https://example.com/${"x".repeat(MAX_URL_CHARS)}`],
+    ["a value spread over lines", "example.com/a\nexample.org"],
+  ])("returns no host for %s", (_name, raw) => expect(toBareHost(raw)).toBe(""));
+
+  it.each([8_000, 60_000])("answers long values within the time budget (%i characters)", async (length) => {
+    expect(await withinBudget(500, (attempt) => longValues(length, attempt).forEach(toBareHost))).toBe(true);
+  }, 120_000);
+
+  it("toFetchUrl answers long values within the time budget", async () => {
+    expect(await withinBudget(500, (attempt) => longValues(60_000, attempt).forEach(toFetchUrl))).toBe(true);
+  }, 120_000);
 });

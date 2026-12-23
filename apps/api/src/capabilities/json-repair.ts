@@ -8,7 +8,8 @@ registerCapability("json-repair", async (input: CapabilityInput) => {
   let repaired = raw;
 
   // 1. Extract JSON from markdown code blocks
-  const codeBlockMatch = repaired.match(/```(?:json)?\s*([\s\S]*?)```/);
+  // trim() removes the whitespace around the block.
+  const codeBlockMatch = repaired.match(/```(?:json)?([\s\S]*?)```/);
   if (codeBlockMatch) {
     repaired = codeBlockMatch[1].trim();
     fixes.push("Extracted JSON from markdown code block");

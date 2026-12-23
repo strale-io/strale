@@ -1,0 +1,1361 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "153b9fd57564856ae63578c2ac6991d35a069af1"
+  },
+  "at": "2026-12-23T13:59:06.950Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/bound-host-input-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 113,
+    "numPassedTests": 102,
+    "numFailedTests": 11,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "success": false,
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  },
+  "topic": "bound-host-input-before",
+  "raw": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 14,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 113,
+    "numPassedTests": 102,
+    "numFailedTests": 11,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves https://example.com/path as example.com",
+            "status": "passed",
+            "title": "resolves https://example.com/path as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves HTTPS://WWW.Example.COM.:443/x?y=1#z as example.com",
+            "status": "passed",
+            "title": "resolves HTTPS://WWW.Example.COM.:443/x?y=1#z as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves www.Example.COM. as example.com",
+            "status": "passed",
+            "title": "resolves www.Example.COM. as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves example.com/ as example.com",
+            "status": "passed",
+            "title": "resolves example.com/ as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms resolves example.com:8080 as example.com",
+            "status": "passed",
+            "title": "resolves example.com:8080 as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms reads 'hostname' when 'domain' is an empty string",
+            "status": "passed",
+            "title": "reads 'hostname' when 'domain' is an empty string",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dns-lookup input forms"
+            ],
+            "fullName": "dns-lookup input forms refuses an unusable hostname as caller input, not an internal error",
+            "status": "passed",
+            "title": "refuses an unusable hostname as caller input, not an internal error",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/capabilities/dns-lookup.input-forms.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback uses a registration event and registrar vCard from RDAP",
+            "status": "passed",
+            "title": "uses a registration event and registrar vCard from RDAP",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "status": "passed",
+            "title": "treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP HTTP 503",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP HTTP 503",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP timeout",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP timeout",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback cancels an unread RDAP error body before WHOIS fallback",
+            "status": "passed",
+            "title": "cancels an unread RDAP error body before WHOIS fallback",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback goes straight to WHOIS when the bootstrap has no TLD entry",
+            "status": "passed",
+            "title": "goes straight to WHOIS when the bootstrap has no TLD entry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback still succeeds through WHOIS when the bootstrap fetch fails",
+            "status": "passed",
+            "title": "still succeeds through WHOIS when the bootstrap fetch fails",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "status": "passed",
+            "title": "refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback throws the RDAP failure when the TLD has no WHOIS fallback",
+            "status": "passed",
+            "title": "throws the RDAP failure when the TLD has no WHOIS fallback",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNRESET",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNRESET",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNREFUSED",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNREFUSED",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ETIMEDOUT",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ETIMEDOUT",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names both public registry paths and the reset without sanitizer masking",
+            "status": "passed",
+            "title": "names both public registry paths and the reset without sanitizer masking",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback caches the IANA bootstrap for 24 hours across calls",
+            "status": "passed",
+            "title": "caches the IANA bootstrap for 24 hours across calls",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "status": "passed",
+            "title": "shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap within 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap within 60 seconds",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "status": "passed",
+            "title": "names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap just before 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap just before 60 seconds",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback retries a failed bootstrap after 60 seconds",
+            "status": "passed",
+            "title": "retries a failed bootstrap after 60 seconds",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses an oversized RDAP body cleanly",
+            "status": "passed",
+            "title": "refuses an oversized RDAP body cleanly",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "status": "passed",
+            "title": "asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: WHOIS says it is rate limited",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: WHOIS says it is rate limited",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails and the WHOIS connection resets",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails and the WHOIS connection resets",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS reply is empty",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS reply is empty",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "status": "passed",
+            "title": "throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "status": "passed",
+            "title": "keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "status": "passed",
+            "title": "reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "status": "passed",
+            "title": "still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date keeps DENIC's not-registered reply as the real negative",
+            "status": "passed",
+            "title": "keeps DENIC's not-registered reply as the real negative",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats https://www.Example.COM/path?x=1 as example.com",
+            "status": "passed",
+            "title": "treats https://www.Example.COM/path?x=1 as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats www.Example.com. as example.com",
+            "status": "passed",
+            "title": "treats www.Example.com. as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats example.com:443 as example.com",
+            "status": "passed",
+            "title": "treats example.com:443 as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats HTTPS://user@example.com:8443/#top as example.com",
+            "status": "passed",
+            "title": "treats HTTPS://user@example.com:8443/#top as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats   EXAMPLE.com/   as example.com",
+            "status": "passed",
+            "title": "treats   EXAMPLE.com/   as example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) reads 'url' when 'domain' is empty",
+            "status": "passed",
+            "title": "reads 'url' when 'domain' is empty",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/capabilities/domain-age-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget dns-lookup (domain starting \"\")",
+            "status": "failed",
+            "title": "dns-lookup (domain starting \"\")",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:46:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget json-repair (json starting \"```\")",
+            "status": "failed",
+            "title": "json-repair (json starting \"```\")",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:46:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget iban-validate (iban starting \"\")",
+            "status": "passed",
+            "title": "iban-validate (iban starting \"\")",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget bitcoin-address-validate (address starting \"\")",
+            "status": "failed",
+            "title": "bitcoin-address-validate (address starting \"\")",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:46:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget xrp-address-validate (address starting \"\")",
+            "status": "failed",
+            "title": "xrp-address-validate (address starting \"\")",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:46:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget xrp-address-validate (address starting \"X\")",
+            "status": "failed",
+            "title": "xrp-address-validate (address starting \"X\")",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:46:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget eth-address-validate (address starting \"0x\")",
+            "status": "passed",
+            "title": "eth-address-validate (address starting \"0x\")",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget solana-address-validate (address starting \"\")",
+            "status": "passed",
+            "title": "solana-address-validate (address starting \"\")",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget tron-address-validate (address starting \"T\")",
+            "status": "passed",
+            "title": "tron-address-validate (address starting \"T\")",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "free tools answer long values within the time budget"
+            ],
+            "fullName": "free tools answer long values within the time budget dogecoin-address-validate (address starting \"D\")",
+            "status": "passed",
+            "title": "dogecoin-address-validate (address starting \"D\")",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before bitcoin 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+            "status": "passed",
+            "title": "bitcoin 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before bitcoin bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+            "status": "passed",
+            "title": "bitcoin bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before bitcoin 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb",
+            "status": "passed",
+            "title": "bitcoin 1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNb",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before bitcoin xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8",
+            "status": "passed",
+            "title": "bitcoin xpub661MyMwAqRbcFtXgS5sYJABqqG9YLmC4Q1Rdap9gSE8NqtwybGhePY2gZ29ESFjqJoCu1Rupje8YtGqsefD265TMg7usUDFdp6W1EGMcet8",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before bitcoin 11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+            "status": "passed",
+            "title": "bitcoin 11111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before xrp rPdvC6ccq8hCdPKSPJkPmyZ4Mi1oG2FFkT",
+            "status": "passed",
+            "title": "xrp rPdvC6ccq8hCdPKSPJkPmyZ4Mi1oG2FFkT",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before xrp X7AcgcsBL6XDcUb289X4mJ8djcdyKaB5hJDWMArnXr61cqZ",
+            "status": "passed",
+            "title": "xrp X7AcgcsBL6XDcUb289X4mJ8djcdyKaB5hJDWMArnXr61cqZ",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before xrp rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "status": "passed",
+            "title": "xrp rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before json-repair reads the block in \"```json\\n\\n  {\\\"a\\\": 1,}\\n ```\"",
+            "status": "passed",
+            "title": "json-repair reads the block in \"```json\\n\\n  {\\\"a\\\": 1,}\\n ```\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before json-repair reads the block in \"Here you go:\\n```\\n{\\\"a\\\": 1}\\n```\\nBye\"",
+            "status": "passed",
+            "title": "json-repair reads the block in \"Here you go:\\n```\\n{\\\"a\\\": 1}\\n```\\nBye\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before json-repair reads the block in \"```{\\\"a\\\":1}```\"",
+            "status": "passed",
+            "title": "json-repair reads the block in \"```{\\\"a\\\":1}```\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "ordinary values are answered as before"
+            ],
+            "fullName": "ordinary values are answered as before dns-lookup refuses an over-long name as not a hostname, before any lookup",
+            "status": "failed",
+            "title": "dns-lookup refuses an over-long name as not a hostname, before any lookup",
+            "failureMessages": [
+              "Error: expected [Function] to throw error including '\\'domain\\' must be a hostname' but got 'no lookup expected'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/free-tools.long-input.test.ts:79:74\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/capabilities/free-tools.long-input.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "json-repair large integers (reported 2026-12-12)"
+            ],
+            "fullName": "json-repair large integers (reported 2026-12-12) keeps every digit of an integer beyond 2^53 in the json text",
+            "status": "passed",
+            "title": "keeps every digit of an integer beyond 2^53 in the json text",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "json-repair large integers (reported 2026-12-12)"
+            ],
+            "fullName": "json-repair large integers (reported 2026-12-12) returns the unsafe integer as an exact string in parsed and says so",
+            "status": "passed",
+            "title": "returns the unsafe integer as an exact string in parsed and says so",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "json-repair large integers (reported 2026-12-12)"
+            ],
+            "fullName": "json-repair large integers (reported 2026-12-12) leaves safe numbers, floats and digits inside strings alone",
+            "status": "passed",
+            "title": "leaves safe numbers, floats and digits inside strings alone",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "formatJson"
+            ],
+            "fullName": "formatJson matches JSON.stringify indentation for ordinary input",
+            "status": "passed",
+            "title": "matches JSON.stringify indentation for ordinary input",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "quoteUnsafeIntegers"
+            ],
+            "fullName": "quoteUnsafeIntegers quotes only integers outside strings that lose precision",
+            "status": "passed",
+            "title": "quotes only integers outside strings that lose precision",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "passed",
+        "message": "",
+        "name": "apps/api/src/capabilities/json-repair.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl example.com -> https://example.com",
+            "status": "passed",
+            "title": "example.com -> https://example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl   example.com/path  -> https://example.com/path",
+            "status": "passed",
+            "title": "  example.com/path  -> https://example.com/path",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl httpbin.org -> https://httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org -> https://httpbin.org",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl httpstat.us/200 -> https://httpstat.us/200",
+            "status": "passed",
+            "title": "httpstat.us/200 -> https://httpstat.us/200",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl HTTPS://Example.com/a -> https://Example.com/a",
+            "status": "passed",
+            "title": "HTTPS://Example.com/a -> https://Example.com/a",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl Http://Example.com -> http://Example.com",
+            "status": "passed",
+            "title": "Http://Example.com -> http://Example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl https:/example.com -> https://example.com/",
+            "status": "passed",
+            "title": "https:/example.com -> https://example.com/",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl http:example.com/a -> http://example.com/a",
+            "status": "passed",
+            "title": "http:example.com/a -> http://example.com/a",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl HTTPS:/Example.com -> https://example.com/",
+            "status": "passed",
+            "title": "HTTPS:/Example.com -> https://example.com/",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl http://example.com -> http://example.com",
+            "status": "passed",
+            "title": "http://example.com -> http://example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl //example.com/x -> https://example.com/x",
+            "status": "passed",
+            "title": "//example.com/x -> https://example.com/x",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toFetchUrl"
+            ],
+            "fullName": "toFetchUrl  -> ",
+            "status": "passed",
+            "title": " -> ",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost https://example.com/path -> example.com",
+            "status": "passed",
+            "title": "https://example.com/path -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost www.Example.COM. -> example.com",
+            "status": "passed",
+            "title": "www.Example.COM. -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost example.com/ -> example.com",
+            "status": "passed",
+            "title": "example.com/ -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost example.com:8443/a?b=1#c -> example.com",
+            "status": "passed",
+            "title": "example.com:8443/a?b=1#c -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost HTTPS://user:pw@www.Example.com:443/x -> example.com",
+            "status": "passed",
+            "title": "HTTPS://user:pw@www.Example.com:443/x -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost example.com?x=1 -> example.com",
+            "status": "passed",
+            "title": "example.com?x=1 -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost   Example.com   -> example.com",
+            "status": "passed",
+            "title": "  Example.com   -> example.com",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost"
+            ],
+            "fullName": "toBareHost  -> ",
+            "status": "passed",
+            "title": " -> ",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads keeps the longest valid hostname, with or without a scheme, port, path and trailing dots",
+            "status": "failed",
+            "title": "keeps the longest valid hostname, with or without a scheme, port, path and trailing dots",
+            "failureMessages": [
+              "AssertionError: expected 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…' to have a length of undefined but got 253\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/target-input.test.ts:40:21\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads keeps the host of a long URL up to the URL limit",
+            "status": "passed",
+            "title": "keeps the host of a long URL up to the URL limit",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads returns no host for a hostname over the limit",
+            "status": "failed",
+            "title": "returns no host for a hostname over the limit",
+            "failureMessages": [
+              "AssertionError: expected 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…' to be '' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/target-input.test.ts:54:72\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads returns no host for a URL over the limit",
+            "status": "failed",
+            "title": "returns no host for a URL over the limit",
+            "failureMessages": [
+              "AssertionError: expected 'example.com' to be '' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/target-input.test.ts:54:72\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads returns no host for a value spread over lines",
+            "status": "failed",
+            "title": "returns no host for a value spread over lines",
+            "failureMessages": [
+              "AssertionError: expected 'example.com/a\\nexample.org' to be '' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/target-input.test.ts:54:72\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads answers long values within the time budget (8000 characters)",
+            "status": "passed",
+            "title": "answers long values within the time budget (8000 characters)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads answers long values within the time budget (60000 characters)",
+            "status": "failed",
+            "title": "answers long values within the time budget (60000 characters)",
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/target-input.test.ts:57:99\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toBareHost bounds the length of what it reads"
+            ],
+            "fullName": "toBareHost bounds the length of what it reads toFetchUrl answers long values within the time budget",
+            "status": "passed",
+            "title": "toFetchUrl answers long values within the time budget",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/lib/target-input.test.ts"
+      }
+    ],
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  }
+}
