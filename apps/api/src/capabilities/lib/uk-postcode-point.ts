@@ -77,7 +77,7 @@ const COUNTRIES: Readonly<Record<string, string>> = {
   N92000002: "Northern Ireland",
 };
 
-export type PostcodeCountry = "England" | "Wales" | "Scotland" | "Northern Ireland" | "Channel Islands" | "Isle of Man";
+export type PostcodeCountry = "England" | "Wales" | "Scotland" | "Northern Ireland" | "the Channel Islands" | "the Isle of Man";
 
 /** A postcode in its published form ("SW1A 2AA"), or null when it is not shaped like one. */
 export function formatPostcode(raw: string): string | null {
@@ -89,8 +89,8 @@ export function formatPostcode(raw: string): string | null {
 export function countryFromArea(postcode: string): PostcodeCountry | null {
   const area = /^[A-Z]+/.exec(postcode)?.[0];
   if (area === "BT") return "Northern Ireland";
-  if (area === "JE" || area === "GY") return "Channel Islands";
-  if (area === "IM") return "Isle of Man";
+  if (area === "JE" || area === "GY") return "the Channel Islands";
+  if (area === "IM") return "the Isle of Man";
   return null;
 }
 
@@ -119,7 +119,7 @@ const unknownPostcode = (postcode: string) =>
   inputRefusal(
     `'postcode' must be a live UK postcode; ${postcode} is not in the ONS Postcode Directory.`,
     "postcode",
-    "Check the postcode, or send latitude and longitude instead. Retired postcodes and postcodes issued in the last few months are not in the directory.",
+    "Send 'postcode' as it is used today, or 'latitude' and 'longitude'. Retired postcodes and postcodes issued in the last few months are not in the directory.",
   );
 
 /**
@@ -170,7 +170,7 @@ export async function lookupPostcode(postcode: string, timeoutMs: number): Promi
     throw inputRefusal(
       `'postcode' must be a postcode with a published location; ${postcode} has none.`,
       "postcode",
-      "Send latitude and longitude instead.",
+      "Send 'latitude' and 'longitude' instead.",
     );
   }
   // The column carries the vintage in its name (CTRY26CD in the 2026 release).

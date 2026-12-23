@@ -381,4 +381,5 @@ limitations:
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
   lane: preferred
+  upstream_vendor: planning.data.gov.uk
   acquisition_method: direct_api

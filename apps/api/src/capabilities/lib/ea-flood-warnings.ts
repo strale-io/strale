@@ -239,7 +239,7 @@ async function readEach<T, R>(items: readonly T[], deadline: number, read: (item
       try {
         results[i] = await read(items[i]!);
       } catch (err) {
-        // Left null: the caller reports this area as not determined.
+        // degraded-ok: left null, which the caller reports as status "incomplete" or covers_location null, never as none.
         if (!(err instanceof UpstreamUnavailableError)) throw err;
       }
     }
@@ -257,6 +257,7 @@ export async function floodsAt(lat: number, lon: number, pending: Promise<FloodL
   try {
     list = await pending;
   } catch (err) {
+    // degraded-ok: status "unavailable" with this explanation, which the executor names in unavailable_parts; never an empty list.
     if (!(err instanceof UpstreamUnavailableError)) throw err;
     return unavailable("The Environment Agency's list of current warnings could not be read, so this answer does not say whether one is in force. Check again shortly.");
   }

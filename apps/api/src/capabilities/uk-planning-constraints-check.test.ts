@@ -6,6 +6,9 @@
  * national dataset holds nothing, a Cardiff postcode, and the flood list, area
  * index and one outline of that morning.
  */
+import { readFileSync } from "node:fs";
+import Ajv from "ajv";
+import yaml from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import saved from "./__fixtures__/uk-planning-constraints-check/replies-2026-12-23.json" with { type: "json" };
 import { getExecutor } from "./index.js";
@@ -18,6 +21,8 @@ import {
 import { EA_FLOOD_ATTRIBUTION, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
 import { formatPostcode } from "./lib/uk-postcode-point.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import type { Manifest } from "../lib/capability-manifest-types.js";
+import { validateCapabilityStructure, validateManifest } from "../lib/onboarding-gates.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 const SLUG = "uk-planning-constraints-check";
@@ -273,5 +278,41 @@ describe("flood warnings at a point", () => {
     expect(pointInRings(2, 2, rings)).toBe(true);
     expect(pointInRings(5, 5, rings)).toBe(false);
     expect(pointInRings(11, 5, rings)).toBe(false);
+  });
+});
+
+describe("manifest (offline onboarding gates; the database-backed ones run at onboarding)", () => {
+  const m = yaml.load(readFileSync(new URL(`../../../../manifests/${SLUG}.yaml`, import.meta.url), "utf8")) as Manifest;
+
+  it("passes the authoring and structural gates", () => {
+    expect(validateManifest(m, false)).toEqual([]);
+    expect(validateCapabilityStructure({
+      slug: m.slug, name: m.name, description: m.description, category: m.category,
+      priceCents: m.price_cents, isFreeTier: m.is_free_tier ?? false,
+      inputSchema: m.input_schema, outputSchema: m.output_schema, dataSource: m.data_source,
+      dataClassification: m.data_source_type, transparencyTag: m.transparency_tag ?? null,
+      maintenanceClass: m.maintenance_class ?? null, processesPersonalData: m.processes_personal_data,
+      gdprArt22Classification: "data_lookup",
+    })).toEqual([]);
+  });
+
+  it("describes the real output, whole and degraded, and names a reliability for every field", async () => {
+    const ajv = new Ajv({ strict: false });
+    const validInput = ajv.compile(m.input_schema);
+    const validOutput = ajv.compile({ ...m.output_schema, additionalProperties: false });
+    const input = (m.test_fixtures.known_answer as { input: Record<string, unknown> }).input;
+    expect(validInput(input)).toBe(true);
+    expect(validInput({ latitude: 51.5 })).toBe(false);
+
+    const whole = (await getExecutor(SLUG)!(input)).output;
+    expect(validOutput(whole), JSON.stringify(validOutput.errors)).toBe(true);
+    expect(Object.keys(m.output_field_reliability ?? {}).sort()).toEqual(Object.keys(whole).sort());
+
+    clearFloodCaches();
+    clearCoverageCache();
+    overrides = { near: 503, council: 503, floods: 503 };
+    const degraded = (await getExecutor(SLUG)!(input)).output;
+    expect((degraded.unavailable_parts as unknown[]).length).toBeGreaterThan(0);
+    expect(validOutput(degraded), JSON.stringify(validOutput.errors)).toBe(true);
   });
 });

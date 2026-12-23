@@ -37,7 +37,6 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * stands, and names the part that is missing.
  */
 
-const SLUG = "uk-planning-constraints-check";
 const PLANNING = "https://www.planning.data.gov.uk/entity.json";
 const PLANNING_LABEL = "planning.data.gov.uk";
 
@@ -203,6 +202,7 @@ async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number,
       PLANNING_TIMEOUT_MS,
     );
   } catch (err) {
+    // degraded-ok: the group is returned as "unavailable" with a null count, named in unavailable_parts, never as none.
     if (!(err instanceof UpstreamUnavailableError)) throw err;
     return UNAVAILABLE_GROUP;
   }
@@ -236,34 +236,38 @@ async function councilRecords(slug: string, lpaEntity: number): Promise<number |
     coverageCache.set(key, count);
     return count;
   } catch (err) {
+    // degraded-ok: null is reported as council_coverage "unknown" and named in unavailable_parts, never as zero records.
     if (!(err instanceof UpstreamUnavailableError)) throw err;
     return null;
   }
 }
 
-function readCoordinate(raw: unknown, field: "latitude" | "longitude", limit: number): number {
+/** A coordinate as a number within its range, or null. */
+function readCoordinate(raw: unknown, limit: number): number | null {
   const n = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
-  if (!Number.isFinite(n) || Math.abs(n) > limit) {
-    throw inputRefusal(`'${field}' must be a number in decimal degrees.`, field, `Send ${field} in decimal degrees (WGS84), for example ${field === "latitude" ? "51.5034" : "-0.1277"}.`);
-  }
-  return n;
+  return Number.isFinite(n) && Math.abs(n) <= limit ? n : null;
 }
 
 const present = (v: unknown): boolean => v !== undefined && v !== null && v !== "";
 
-function outsideEngland(field: string, where: string) {
-  return inputRefusal(
-    `'${field}' must be in England; ${where}.`,
-    field,
-    "This tool covers England only: the planning dataset and the Environment Agency's warnings stop at the border. For Scotland, Wales or Northern Ireland ask the local planning authority, and SEPA, Natural Resources Wales or DfI Rivers for flooding.",
+const postcodeOutside = (postcode: string, country: string) =>
+  inputRefusal(
+    `'postcode' must be in England; ${postcode} is in ${country}.`,
+    "postcode",
+    "Send 'postcode' for a place in England; the planning dataset and the Environment Agency's warnings stop at the border. Elsewhere ask the local planning authority, and SEPA, Natural Resources Wales or DfI Rivers for flooding.",
   );
-}
+
+const pointOutside = (why: string) =>
+  inputRefusal(
+    `'latitude' and 'longitude' must be in England; ${why}.`,
+    "latitude",
+    "Send 'latitude' and 'longitude' for a place in England; the planning dataset and the Environment Agency's warnings stop at the border. Elsewhere ask the local planning authority, and SEPA, Natural Resources Wales or DfI Rivers for flooding.",
+  );
 
 interface Place {
   postcode: string | null;
   latitude: number;
   longitude: number;
-  field: "postcode" | "latitude";
 }
 
 async function resolvePlace(input: CapabilityInput): Promise<Place> {
@@ -273,26 +277,37 @@ async function resolvePlace(input: CapabilityInput): Promise<Place> {
     throw inputRefusal(
       "'postcode' must be sent, or latitude and longitude, but not both.",
       "postcode",
-      "Send postcode (for example \"SW1A 2AA\"), or latitude and longitude for an exact spot.",
+      "Send 'postcode' (for example SW1A 2AA), or 'latitude' and 'longitude' for an exact spot.",
     );
   }
   if (hasPoint) {
-    const latitude = readCoordinate(input.latitude, "latitude", 90);
-    const longitude = readCoordinate(input.longitude, "longitude", 180);
-    if (latitude < 49.8 || latitude > 55.9 || longitude < -6.5 || longitude > 1.9) {
-      throw outsideEngland("latitude", "the point sent is not. Check that latitude and longitude are not swapped");
+    const latitude = readCoordinate(input.latitude, 90);
+    const longitude = readCoordinate(input.longitude, 180);
+    if (latitude === null || longitude === null) {
+      throw inputRefusal(
+        "'latitude' and 'longitude' must both be numbers in decimal degrees.",
+        "latitude",
+        "Send 'latitude' and 'longitude' in decimal degrees (WGS84), for example 51.5034 and -0.1277.",
+      );
     }
-    return { postcode: null, latitude, longitude, field: "latitude" };
+    if (latitude < 49.8 || latitude > 55.9 || longitude < -6.5 || longitude > 1.9) {
+      throw pointOutside("the point sent is not. Check that they are not swapped");
+    }
+    return { postcode: null, latitude, longitude };
   }
   const postcode = typeof input.postcode === "string" ? formatPostcode(input.postcode) : null;
   if (!postcode) {
-    throw inputRefusal("'postcode' must be a full UK postcode.", "postcode", "Send a full postcode such as \"SW1A 2AA\", or latitude and longitude.");
+    throw inputRefusal(
+      "'postcode' must be a full UK postcode.",
+      "postcode",
+      "Send 'postcode' in full, such as SW1A 2AA, or send 'latitude' and 'longitude'.",
+    );
   }
   const elsewhere = countryFromArea(postcode);
-  if (elsewhere) throw outsideEngland("postcode", `${postcode} is in ${elsewhere === "Channel Islands" ? "the Channel Islands" : elsewhere === "Isle of Man" ? "the Isle of Man" : elsewhere}`);
+  if (elsewhere) throw postcodeOutside(postcode, elsewhere);
   const found = await lookupPostcode(postcode, POSTCODE_TIMEOUT_MS);
-  if (found.country !== "England") throw outsideEngland("postcode", `${postcode} is in ${found.country ?? "another country"}`);
-  return { postcode, latitude: found.latitude, longitude: found.longitude, field: "postcode" };
+  if (found.country !== "England") throw postcodeOutside(postcode, found.country ?? "another country");
+  return { postcode, latitude: found.latitude, longitude: found.longitude };
 }
 
 /** The credit lines the sources' licences ask for, as published on 2026-12-23. */
@@ -326,7 +341,7 @@ function meaningOfZero(publisher: Publisher, coverage: CouncilCoverage | null): 
   return "Whether this council has published could not be read, so no match says nothing about whether one applies. Ask the council.";
 }
 
-registerCapability(SLUG, async (input: CapabilityInput) => {
+registerCapability("uk-planning-constraints-check", async (input: CapabilityInput) => {
   const radiusM = readBoundedInt(input.radius_m, "radius_m", { min: 10, max: MAX_RADIUS_M, fallback: DEFAULT_RADIUS_M });
   const place = await resolvePlace(input);
   const { latitude, longitude } = place;
@@ -344,7 +359,7 @@ registerCapability(SLUG, async (input: CapabilityInput) => {
       const lpa = current.find((e) => e.dataset === "local-planning-authority");
       // The boundary is England's own, so a point outside it matches neither.
       if (place.postcode === null && !lpa && !current.some((e) => e.dataset === "border")) {
-        throw outsideEngland(place.field, "the point sent is outside England's boundary");
+        throw pointOutside("the point sent is outside England's boundary");
       }
       const lpaEntity = typeof lpa?.entity === "number" ? lpa.entity : null;
       const councilCounts = new Map(
@@ -431,7 +446,6 @@ registerCapability(SLUG, async (input: CapabilityInput) => {
     provenance: {
       source: "planning.data.gov.uk, Environment Agency flood-monitoring API" + (place.postcode ? ", ONS Postcode Directory" : ""),
       fetched_at: now.toISOString(),
-      acquisition_method: "direct_api",
       attribution: attribution.join("\n"),
       license: "Open Government Licence v3.0",
       license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",

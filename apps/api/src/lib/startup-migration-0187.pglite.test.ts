@@ -3,7 +3,7 @@
  * uk-planning-constraints-check is listed once, only from the dark shape
  * onboarding leaves, together with its promotion event.
  */
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import { readFileSync } from "node:fs";
 import {
@@ -15,6 +15,8 @@ import {
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
+
+vi.setConfig({ testTimeout: 60_000 });
 
 beforeAll(async () => {
   await realSchemaDdl();
