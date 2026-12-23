@@ -189,6 +189,66 @@ def test_an_accepted_call_whose_lookup_fails_still_gives_the_key(api, lookup):
     assert caught.value.details["idempotency_key"] == calls[0]["headers"]["Idempotency-Key"]
 
 
+def test_a_slow_call_is_polled_to_its_result_and_paid_for_once(api):
+    accepted = sends(202, {"result": {"transaction_id": "t-9", "status": "executing"}})
+    detail = {"id": "t-9", "capability_slug": "x", "price_cents": 2, "latency_ms": 1, "created_at": ""}
+    lookups = [
+        sends(200, {**detail, "status": "executing"}),
+        sends(200, {**detail, "status": "completed", "output": {"text": "paid"}}),
+    ]
+    client, calls = api(lambda h: (accepted if h.command == "POST" else lookups.pop(0))(h))
+    assert client.do(CALL).output == {"text": "paid"}
+    assert [c["method"] for c in calls].count("POST") == 1
+
+
+def test_a_retry_that_meets_another_error_keeps_the_key(api):
+    client, _ = api(sends(429, {"error_code": "rate_limited", "message": "Slow down.", "details": {"fix": "Wait."}}))
+    with pytest.raises(StraleError) as caught:
+        client.do(replace(CALL, idempotency_key="k-1"))
+    assert caught.value.error_code == "rate_limited"
+    assert caught.value.details == {"fix": "Wait.", "idempotency_key": "k-1"}
+    assert str(caught.value).startswith("Slow down. The earlier call may still have been charged.")
+    assert str(caught.value).endswith("idempotency_key: k-1")
+    with pytest.raises(StraleError) as caught:
+        client.do(CALL)
+    assert str(caught.value) == "Slow down."
+
+
+@pytest.mark.parametrize(
+    "code, text",
+    [
+        ("request_in_progress", "The earlier call is still running. Call again"),
+        ("idempotency_key_reused", "Call again with the original inputs and this idempotency_key"),
+    ],
+)
+def test_a_retry_that_conflicts_points_back_to_the_same_key(api, code, text):
+    client, _ = api(sends(409, {"error_code": code, "message": "Use a new key.", "details": {"fix": "Send a new key."}}))
+    with pytest.raises(StraleError) as caught:
+        client.do(replace(CALL, idempotency_key="k-1"))
+    assert caught.value.error_code == code
+    assert text in str(caught.value) and "Use a new key" not in str(caught.value)
+    assert caught.value.details == {"idempotency_key": "k-1"}
+
+
+@pytest.mark.parametrize("value", [float("nan"), "\ud800", {1}], ids=["nan", "surrogate", "set"])
+def test_inputs_that_cannot_be_sent_are_named_as_the_problem(api, value):
+    client, calls = api(sends(200, {"result": RESULT}))
+    with pytest.raises(InvalidRequestError) as caught:
+        client.do(replace(CALL, inputs={"x": value}))
+    assert str(caught.value) == (
+        "The inputs hold a value that JSON cannot carry, such as NaN or broken text. "
+        "Nothing was sent, so nothing was charged."
+    )
+    assert calls == []
+
+
+def test_json_nested_too_deep_to_read_gives_the_key(api):
+    client, _ = api(sends(200, "[" * 200_000))
+    with pytest.raises(StraleError) as caught:
+        client.do(CALL)
+    assert caught.value.details["idempotency_key"]
+
+
 def test_a_result_with_a_short_provenance_is_returned(api):
     client, _ = api(sends(200, {"result": {**RESULT, "provenance": {"source": "vies"}}}))
     assert client.do(CALL).provenance.source == "vies"

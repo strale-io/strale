@@ -14,8 +14,11 @@ import httpx
 from ._charge_safety import (
     FAILED_BEFORE,
     clean_api_key,
+    could_not_reach,
+    error_on_retry,
     idempotency_key_for,
     is_failed_replay,
+    json_body,
     lost_answer,
     may_have_been_charged,
     no_answer_within,
@@ -77,15 +80,30 @@ class _Charge:
             return TimeoutExceededError(message, details)
         return StraleError(error_code, message, status_code, details)
 
-    def not_sent(self, exc: Exception) -> StraleError:
+    def not_sent(self, what: str, cls: Any = None) -> StraleError:
         """The error for a request that never left."""
         repeated = self.repeated and not self.dry_run
-        message = nothing_was_sent(exc, repeated)
-        details: Dict[str, Any] = {"retryable": True}
+        message = nothing_was_sent(what, repeated)
+        details: Dict[str, Any] = {} if cls else {"retryable": True}
         if repeated:
             message += f" idempotency_key: {self.key}"
             details["idempotency_key"] = self.key
+        if cls:
+            return cls(message, details)
         return StraleError("execution_failed", message, 0, details)
+
+    def refused(self, data: Dict[str, Any], status_code: int) -> StraleError:
+        """One of the API's own errors; on a retry it keeps the key of the earlier call."""
+        code, message = data["error_code"], data.get("message", "Unknown error")
+        details = data.get("details")
+        note = error_on_retry(code) if self.repeated and not self.dry_run else None
+        if note:
+            text, replaces = note
+            details = {**(details or {}), "idempotency_key": self.key}
+            if replaces:
+                details.pop("fix", None)
+            message = f"{'' if replaces else message + ' '}{text} idempotency_key: {self.key}"
+        return create_error(code, message, status_code, details)
 
 
 def _client_version() -> str:
@@ -325,16 +343,21 @@ class Strale:
         extra_headers: Optional[Dict[str, str]] = None,
         charge: Optional[_Charge] = None,
     ) -> Dict[str, Any]:
+        headers = dict(extra_headers or {})
+        body = None
+        if json is not None:
+            try:
+                body = json_body(json)
+            except ValueError as e:
+                if charge:
+                    raise charge.not_sent(str(e), InvalidRequestError) from None
+                raise InvalidRequestError(f"{e} Nothing was sent.") from None
+            headers["Content-Type"] = "application/json"
         try:
-            response = self._client.request(
-                method,
-                path,
-                json=json,
-                headers=extra_headers,
-            )
+            response = self._client.request(method, path, content=body, headers=headers)
         except _NOT_SENT as e:
             if charge:
-                raise charge.not_sent(e) from e
+                raise charge.not_sent(could_not_reach(e)) from e
             if isinstance(e, httpx.TimeoutException):
                 raise StraleError(
                     "timeout_exceeded",
@@ -381,6 +404,8 @@ class Strale:
             )
 
         if not response.is_success:
+            if charge:  # says_what_happened: an error with one of the API's own codes
+                raise charge.refused(data, response.status_code)
             if isinstance(data, dict) and "error_code" in data:
                 raise create_error(
                     data["error_code"],

@@ -10,10 +10,13 @@ The sentences are the same as in packages/mcp-server/src/charge-safety.ts.
 
 from __future__ import annotations
 
+import json
 import re
 import uuid
-from typing import Any, Optional
+from typing import Any, Optional, Tuple
 
+# Errors saying that the call with this key ran, failed and was not charged.
+_RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_finalization_failed")
 # Header values these clients accept: printable ASCII.
 _SENDABLE = re.compile(r"[\x20-\x7e]+")
 
@@ -24,6 +27,7 @@ IDEMPOTENCY_KEY_REFUSED = (
     "idempotency_key is blank or has a character that cannot be sent. Nothing was sent. "
     "Send the key exactly as the earlier call returned it."
 )
+INPUTS_REFUSED = "The inputs hold a value that JSON cannot carry, such as NaN or broken text."
 FAILED_BEFORE = (
     "The call with this idempotency_key failed and was not charged. "
     "To run it again, call without idempotency_key."
@@ -50,6 +54,14 @@ def idempotency_key_for(given: Optional[str]) -> str:
     if not given.strip() or not _SENDABLE.fullmatch(given):
         raise ValueError(IDEMPOTENCY_KEY_REFUSED)
     return given
+
+
+def json_body(payload: Any) -> bytes:
+    """``payload`` as JSON. Raises ValueError when it holds something JSON cannot carry."""
+    try:
+        return json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError, RecursionError):
+        raise ValueError(INPUTS_REFUSED) from None
 
 
 def says_what_happened(status_code: int, data: Any) -> bool:
@@ -113,9 +125,50 @@ def not_charged(what: str) -> str:
     return f"{what} Nothing was charged. Try again."
 
 
-def nothing_was_sent(exc: BaseException, repeated: bool, again: str = "Call again") -> str:
+def still_running(
+    what: str = "The call is still running and is already paid for.", again: str = "Call again"
+) -> str:
+    """The call was accepted and has no result yet.
+
+    The API charges a slow tool up front and answers before it is done; only
+    the same key collects the result without paying again.
+    """
+    return (
+        f"{what} {again} with the same inputs and this idempotency_key in a few seconds to collect the "
+        "result without a second charge."
+    )
+
+
+def error_on_retry(code: str, again: str = "Call again") -> Optional[Tuple[str, bool]]:
+    """What to add when a retry meets one of the API's own errors, so that the key does not get lost.
+
+    Returns the note and whether it replaces the error's own text, which can
+    advise a new key and so a second payment. None when the error settles the
+    call.
+    """
+    if code in _RAN_AND_NOT_CHARGED:
+        return None
+    if code == "request_in_progress":
+        return still_running("The earlier call is still running.", again), True
+    if code == "idempotency_key_reused":
+        return (
+            "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
+            f"charged. {again} with the original inputs and this idempotency_key to collect its result. "
+            "A call with a new key is a new paid call."
+        ), True
+    return (
+        f"The earlier call may still have been charged. Once this is solved, {again[0].lower()}{again[1:]} "
+        "with the same inputs and this idempotency_key."
+    ), False
+
+
+def could_not_reach(exc: BaseException) -> str:
+    """First sentence for a request that never left. Names the error only."""
+    return f"Could not reach Strale ({type(exc).__name__})."
+
+
+def nothing_was_sent(what: str, repeated: bool, again: str = "Call again") -> str:
     """The request never left. ``repeated``: the caller brought the key, so an earlier call may have used it."""
-    what = f"Could not reach Strale ({type(exc).__name__})."
     if not repeated:
         return f"{what} Nothing was sent, so nothing was charged."
     return (
