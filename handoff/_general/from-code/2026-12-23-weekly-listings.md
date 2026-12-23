@@ -2,7 +2,7 @@ Intent: run the overdue weekly-listings job (docs/company/RECURRING.yaml), repor
 
 # Weekly listings, 2026-12-23
 
-Read-only on the outside world: public pages and APIs, one request each, user agent `listing-check/1.0`, no sign-in. Nothing was submitted, claimed or published. A page that refused the read is recorded as unread and was not tried another way. Production database not used; `weekly-free-callers` is not done here. Observations as data: `archive/receipts/2026-12-23-check-weekly-listings.json`.
+Read-only on the outside world: public pages and APIs, user agent `listing-check/1.0`, no sign-in. Nothing was submitted, claimed or published. A page that refused the read is recorded as unread and was not tried another way. Production database not used; `weekly-free-callers` is not done here. Observations as data: `archive/receipts/2026-12-23-check-weekly-listings.json`.
 
 Compared with `GET /v1/platform/facts` at 09:57:27Z: 296 active tools, 95 solutions, 11 free tools, 25 company-data countries, 300 free calls a month per IP, lowest price 2 cents.
 
