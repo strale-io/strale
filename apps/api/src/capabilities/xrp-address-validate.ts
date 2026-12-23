@@ -6,6 +6,9 @@ import {
   xAddressToClassicAddress,
 } from "ripple-address-codec";
 
+/** A classic address has at most 35 characters and an X-address 47. */
+const MAX_ADDRESS_CHARS = 64;
+
 registerCapability("xrp-address-validate", async (input: CapabilityInput) => {
   const raw = ((input.address as string) ?? (input.xrp_address as string) ?? "").trim();
   if (!raw) {
@@ -14,8 +17,10 @@ registerCapability("xrp-address-validate", async (input: CapabilityInput) => {
     );
   }
 
-  const looksXAddress = /^[XT][1-9A-HJ-NP-Za-km-z]+$/.test(raw);
-  const classic_valid = isValidClassicAddress(raw);
+  // A longer value is neither kind of address, so it is not decoded.
+  const decodable = raw.length <= MAX_ADDRESS_CHARS;
+  const looksXAddress = decodable && /^[XT][1-9A-HJ-NP-Za-km-z]+$/.test(raw);
+  const classic_valid = decodable && isValidClassicAddress(raw);
   const x_valid = looksXAddress && isValidXAddress(raw);
   const valid = classic_valid || x_valid;
 

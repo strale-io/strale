@@ -96,6 +96,13 @@ limitations:
     category: coverage
     severity: info
     workaround: If repair fails, extract valid JSON segments manually and reconstruct the intended structure.
+  - title: Limits on nesting and size
+    text: >-
+      Refuses JSON nested deeper than 128 levels, or whose repaired and indented text is over 5 million characters. A
+      refused call is not charged.
+    category: coverage
+    severity: info
+    workaround: Send the inner part as its own document, or split the document.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
