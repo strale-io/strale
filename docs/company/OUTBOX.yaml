@@ -533,7 +533,7 @@ threads:
     status: draft
     note: Drafted in petter@strale.io's Outlook 2026-12-23; Petter sends (DEC-20261221-A).
   - id: dilisense-resale-confirmation
-    to: "Dilisense (Mirko); address in the petter@strale.io mailbox"
+    to: "Dilisense; address in the petter@strale.io mailbox"
     subject: "RE: API Starter plan — reseller use case confirmation"
     asked: Written confirmation of our per-call resale use on the current plan
     unblocks: A settled supplier-terms record for the screening tools
