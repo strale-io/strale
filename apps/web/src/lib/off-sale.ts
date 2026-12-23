@@ -21,7 +21,11 @@ export const BUNDLES_LISTING = "/tools#bundled";
 /** Cloudflare Pages reads at most 2,000 static rules and 100 dynamic ones, and drops the rest without failing the deploy. */
 export const PAGES_STATIC_LIMIT = 2000;
 export const PAGES_DYNAMIC_LIMIT = 100;
-/** Twice the catalogue of December 2026. Reaching it means the input is wrong, so the build stops. */
+/**
+ * A last stop against a wrong list of known slugs. It cannot notice a catalogue that came back
+ * incomplete: the repository knows about 480 slugs in all (December 2026), so even an empty one stays
+ * below it. loadLive catches that, by comparing the lists with the platform facts.
+ */
 const MAX_OFF_SALE_RULES = 1000;
 
 /**
