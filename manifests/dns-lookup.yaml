@@ -110,8 +110,8 @@ output_field_reliability:
   cname_records: guaranteed
   dmarc_record: rare
 limitations:
-  - title: A domain without an address is still a normal, charged result
-    text: A domain that has only mail (MX), name-server (NS), TXT or CNAME records returns those records with empty address lists, at the normal price. A domain that does not exist, or has no record of any of these types, is refused and not charged. If DNS does not answer for one of the types, the call fails and is not charged, so a missing answer is never shown as an empty list.
+  - title: A domain with only mail or name servers counts as a normal result
+    text: A domain that has mail (MX) or name-server (NS) records but no address returns its records with empty address lists. That counts as a normal result; it is charged where the call is paid. A domain that does not exist, or that has only TXT or CNAME records or none at all, is refused and not charged. If DNS does not answer for one of the types, the call fails and is not charged, so a missing answer is never shown as an empty list.
     category: coverage
     severity: info
     workaround: Read a_records and aaaa_records to see whether the domain points to a server

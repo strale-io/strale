@@ -4,8 +4,8 @@
  * were timeouts: one lost answer among seven queries failed the call after
  * c-ares' own ~21 seconds, a domain with dead nameservers counted against the
  * tool and could open the breaker for every caller, and a domain with only
- * mail records was told it "may not exist". Since DEC-20261223-B that last one
- * is a normal, billed result.
+ * mail records was told it "may not exist". Since DEC-20261223-B a
+ * domain with mail or name servers and no address is a normal, billed result.
  *
  * Each case is scripted per query name and record type; the module-level
  * functions answer from the same script, so the cases also run against the
@@ -191,18 +191,34 @@ describe("no records", () => {
   });
 });
 
-// DEC-20261223-B: any record we look up is an answer worth the price.
+// DEC-20261223-B: mail or name servers are an answer worth the price; TXT or
+// CNAME records alone are not.
 describe("a domain that has records but no address", () => {
   const EMPTY = { a_records: [], aaaa_records: [], mx_records: [], ns_records: [], txt_records: [], cname_records: [] };
   it.each<[string, unknown[], Record<string, unknown>]>([
     ["MX", [{ priority: 10, exchange: "mx.example.net" }], { mx_records: [{ priority: 10, exchange: "mx.example.net" }] }],
     ["NS", ["ns.example.net"], { ns_records: ["ns.example.net"] }],
-    ["TXT", [["v=spf1 -all"]], { txt_records: ["v=spf1 -all"], has_spf: true }],
-    ["CNAME", ["gone.example.net"], { cname_records: ["gone.example.net"] }],
   ])("only %s: a normal result, with an empty list for every other type", async (type, answer, expected) => {
     net.script = { [`${type} ${D}`]: [answer] };
     const { output } = await lookup();
     expect(output).toEqual({ domain: D, has_spf: false, has_dmarc: false, ...EMPTY, ...expected });
+  });
+
+  // An alias of a name that does not exist: the CNAME query is answered, and the
+  // resolver follows it for every other type and answers NXDOMAIN.
+  const DEAD_ALIAS = { ...all("ENOTFOUND"), [`CNAME ${D}`]: [["gone.example.net"]] };
+  it.each<[string, Record<string, Array<unknown[] | string>>, string]>([
+    ["only TXT", { [`TXT ${D}`]: [[["v=spf1 -all"]]] }, "TXT"],
+    ["only CNAME", { [`CNAME ${D}`]: [["alias.example.net"]] }, "CNAME"],
+    ["TXT and CNAME", { [`TXT ${D}`]: [[["x"]]], [`CNAME ${D}`]: [["alias.example.net"]] }, "TXT, CNAME"],
+    ["an alias of a dead name", DEAD_ALIAS, "CNAME"],
+  ])("%s: refused and unbilled, as before", async (_label, script, types) => {
+    net.script = script;
+    const err = await failure();
+    expect(err.message).toBe(`"${D}" exists but has no address: No DNS records found of type A or AAAA. It has ${types} records.`);
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
+    expect(isUserInputError(err.message)).toBe(true);
+    expect(classifyTransactionFailure(err.message)).toBe("caller_input");
   });
 
   it.each(["A", "AAAA", "NS", "TXT", "CNAME"])("mail servers found but the %s query unanswered: fails, never an empty list", async (type) => {

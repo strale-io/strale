@@ -11,8 +11,11 @@
  * it, and the €0.03 is taken over x402. The wallet cases below therefore run
  * the same executor twice: as a paid row, to prove the debit rule, and as the
  * free-tier row it is in production, to prove that stays free.
+ *
+ * The last block runs the website-security-audit bundle: the price he approved
+ * is the lookup's, so a lookup without an address must not carry a bundle.
  */
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -21,7 +24,7 @@ import { randomUUID } from "node:crypto";
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
 import {
-  capabilities, transactions, users, walletReservations, wallets, walletTransactions, x402SettlementIntents,
+  capabilities, solutions, solutionSteps, transactions, users, walletReservations, wallets, walletTransactions, x402SettlementIntents,
 } from "../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
@@ -39,20 +42,27 @@ const net = vi.hoisted(() => ({ answers: {} as Record<string, unknown[] | string
 
 vi.mock("node:dns/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:dns/promises")>();
+  const answer = async (name: string, type: string) => {
+    const found = name === DOMAIN ? net.answers[type] ?? "ENODATA" : "ENOTFOUND";
+    if (typeof found === "string") throw Object.assign(new Error(`query ${found}`), { code: found });
+    return found;
+  };
   const types = { resolve4: "A", resolve6: "AAAA", resolveMx: "MX", resolveNs: "NS", resolveTxt: "TXT", resolveCname: "CNAME" };
   class Resolver {
     constructor() {
       for (const [fn, type] of Object.entries(types)) {
-        Object.assign(this, { [fn]: async (name: string) => {
-          const answer = name === DOMAIN ? net.answers[type] ?? "ENODATA" : "ENOTFOUND";
-          if (typeof answer === "string") throw Object.assign(new Error(`query ${answer}`), { code: answer });
-          return answer;
-        } });
+        Object.assign(this, { [fn]: (name: string) => answer(name, type) });
       }
     }
     cancel() {}
   }
-  return { ...actual, default: { ...actual, Resolver }, Resolver };
+  // The other tools of a bundle check the host with these before they connect.
+  const scripted = {
+    ...Object.fromEntries(Object.entries(types).map(([fn, type]) => [fn, (name: string) => answer(name, type)])),
+    lookup: async (name: string) => (await answer(name, "A")).map((address) => ({ address, family: 4 })),
+    Resolver,
+  };
+  return { ...actual, ...scripted, default: { ...actual, ...scripted } };
 });
 
 const settleSpy = vi.hoisted(() => vi.fn(async (..._args: unknown[]) => ({ valid: true, settlementId: "dns-billing-settlement" })));
@@ -74,11 +84,14 @@ const EMPTY = { a_records: [], aaaa_records: [], mx_records: [], ns_records: [],
 const BILLED: Array<[string, Record<string, unknown[] | string>, Record<string, unknown>]> = [
   ["only mail servers", { MX }, { ...EMPTY, mx_records: MX }],
   ["only name servers", { NS: ["ns1.example.net"] }, { ...EMPTY, ns_records: ["ns1.example.net"] }],
-  ["only TXT", { TXT: [["v=spf1 -all"]] }, { ...EMPTY, txt_records: ["v=spf1 -all"], has_spf: true }],
 ];
+const NO_ADDRESS = (type: string) => new RegExp(`^"mail-only\\.example\\.com" exists but has no address: No DNS records found of type A or AAAA\\. It has ${type} records\\.$`);
 const UNBILLED: Array<[string, Record<string, unknown[] | string>, RegExp]> = [
   ["the domain does not exist", allTypes("ENOTFOUND"), /^No DNS records found for "mail-only\.example\.com"\. Domain may not exist\.$/],
   ["the domain exists with no record of any kind", {}, /^No DNS records found for "mail-only\.example\.com"\. Domain may not exist\.$/],
+  ["it has only TXT records", { TXT: [["v=spf1 -all"]] }, NO_ADDRESS("TXT")],
+  ["it is an alias with no records behind it", { CNAME: ["alias.example.net"] }, NO_ADDRESS("CNAME")],
+  ["it is an alias of a name that does not exist", { ...allTypes("ENOTFOUND"), CNAME: ["gone.example.net"] }, NO_ADDRESS("CNAME")],
   ["it has mail servers but the address query timed out", { MX, A: "ETIMEOUT" }, /DNS A query.*\(ETIMEOUT\)/],
   ["it has name servers but the mail query timed out", { NS: ["ns1.example.net"], MX: "ETIMEOUT" }, /DNS MX query.*\(ETIMEOUT\)/],
   ["nothing answered at all", allTypes("ETIMEOUT"), /DNS A query.*\(ETIMEOUT\)/],
@@ -209,5 +222,109 @@ describeMaybe("what a dns-lookup call costs", () => {
     expect(body.error ?? body.transaction?.error).toBe(NOTHING_FOUND);
     // The audit record can be shared by link, so the domain stays masked there.
     expect(JSON.stringify(body.audit_trail ?? body.transaction?.audit_trail)).not.toContain(DOMAIN);
+  }, 60_000);
+});
+
+describeMaybe("a bundle whose only result is a domain lookup", () => {
+  const BUNDLE_PRICE = 45;
+  const CENTS = 200;
+  // The production steps, under a slug of its own.
+  const BUNDLE = `dns-billing-audit-${randomUUID().slice(0, 8)}`;
+  let client: ReturnType<typeof postgres>;
+  let db: ReturnType<typeof drizzle>;
+  let app: Awaited<typeof import("../app.js")>["app"];
+  let userId = "", walletId = "", apiKey = "", solutionId = "", capabilityIds: string[] = [];
+
+  beforeAll(async () => {
+    client = postgres(DATABASE_URL_TEST!, { max: 4 });
+    db = drizzle(client);
+    await Promise.all([
+      import("../capabilities/dns-lookup.js"), import("../capabilities/ssl-check.js"),
+      import("../capabilities/header-security-check.js"), import("../capabilities/tech-stack-detect.js"),
+    ]);
+    ({ app } = await import("../app.js"));
+  }, 120_000);
+  afterAll(async () => { await client.end(); });
+
+  beforeEach(async () => {
+    const { SOLUTIONS } = await import("../db/solution-catalogue.js");
+    const audit = SOLUTIONS.find((s) => s.slug === "website-security-audit")!;
+    [userId, solutionId] = [randomUUID(), randomUUID()];
+    apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
+    capabilityIds = [];
+    for (const { capabilitySlug: slug } of audit.steps) {
+      const id = randomUUID();
+      capabilityIds.push(id);
+      await db.insert(capabilities).values({
+        id, slug, name: slug, description: "Seeded by the dns-lookup billing test.", category: "web-intelligence", priceCents: PRICE,
+        isActive: true, visible: true, lifecycleState: "active", avgLatencyMs: 50, inputSchema: { type: "object" }, outputSchema: { type: "object" },
+      });
+    }
+    await db.insert(solutions).values({
+      id: solutionId, slug: BUNDLE, name: audit.name, description: audit.description, category: audit.category, priceCents: BUNDLE_PRICE,
+      componentSumCents: audit.componentSumCents, valueTier: audit.valueTier, maintenanceLevel: audit.maintenanceLevel, geography: audit.geography,
+      inputSchema: audit.inputSchema, isActive: true, x402Enabled: true, x402PriceUsd: 0.5,
+    });
+    await db.insert(solutionSteps).values(audit.steps.map((step) => ({ solutionId, ...step })));
+    await db.insert(users).values({ id: userId, email: `dns-${userId}@example.test`, apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) });
+    const { openWallet } = await import("../lib/wallet-service.js");
+    walletId = (await db.transaction((tx) => openWallet(tx, { userId, grantCents: CENTS, type: "trial_credit", description: "dns billing test" }))).id;
+    (await import("./x402-gateway-v2.js")).__resetX402CacheForTests();
+  });
+  afterEach(async () => {
+    settleSpy.mockClear();
+    await db.delete(x402SettlementIntents).where(eq(x402SettlementIntents.slug, BUNDLE));
+    await db.delete(walletReservations).where(eq(walletReservations.userId, userId));
+    await db.delete(walletTransactions).where(eq(walletTransactions.walletId, walletId));
+    await db.delete(transactions).where(eq(transactions.solutionSlug, BUNDLE));
+    await db.delete(solutionSteps).where(eq(solutionSteps.solutionId, solutionId));
+    await db.delete(solutions).where(eq(solutions.id, solutionId));
+    await db.delete(wallets).where(eq(wallets.id, walletId));
+    await db.delete(users).where(eq(users.id, userId));
+    for (const id of capabilityIds) await db.delete(capabilities).where(eq(capabilities.id, id));
+  });
+
+  const byWallet = () => app.request(`http://localhost/v1/solutions/${BUNDLE}/execute`, {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+    body: JSON.stringify({ inputs: { url: `https://${DOMAIN}` } }),
+  });
+  const byX402 = () => app.request(`http://localhost/x402/solutions/${BUNDLE}`, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-PAYMENT": `dns-auth-${randomUUID()}` },
+    body: JSON.stringify({ url: `https://${DOMAIN}` }),
+  });
+  const balance = async () => (await db.select({ cents: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId)))[0]!.cents;
+  const usable = (steps: Record<string, { error?: string }>) => Object.keys(steps).filter((slug) => !steps[slug]!.error);
+
+  it("wallet: a domain with only mail servers returns the lookup and is refunded", async () => {
+    net.answers = { MX };
+    const { result } = await (await byWallet()).json() as any;
+    expect(usable(result.steps), JSON.stringify(result)).toEqual(["dns-lookup"]);
+    expect(result.steps["dns-lookup"].mx_records).toEqual(MX);
+    expect(result.price_cents).toBe(0);
+    expect(await balance()).toBe(CENTS);
+    const reasons = (await db.select({ text: walletTransactions.description }).from(walletTransactions).where(eq(walletTransactions.walletId, walletId))).map((r) => r.text).join();
+    expect(reasons).toContain("no A or AAAA address");
+    expect(reasons).not.toContain("all steps failed");
+  }, 60_000);
+
+  it("x402: a domain with only mail servers settles nothing and says why", async () => {
+    net.answers = { MX };
+    const res = await byX402();
+    const body = await res.json() as any;
+    expect(usable(body.steps), JSON.stringify(body)).toEqual(["dns-lookup"]);
+    expect(res.status).toBe(502);
+    expect(body.error).toMatch(/no A or AAAA address.*No payment was taken\.$/);
+    expect(settleSpy).not.toHaveBeenCalled();
+  }, 60_000);
+
+  it("both rails still charge when the lookup found an address and the other checks failed", async () => {
+    // A documentation address: the other tools refuse to connect to it.
+    net.answers = { A: ["192.0.2.1"] };
+    const { result } = await (await byWallet()).json() as any;
+    expect(usable(result.steps), JSON.stringify(result)).toEqual(["dns-lookup"]);
+    expect(await balance()).toBe(CENTS - BUNDLE_PRICE);
+    const res = await byX402();
+    expect(res.status).toBe(200);
+    expect(settleSpy).toHaveBeenCalledTimes(1);
   }, 60_000);
 });

@@ -69,14 +69,17 @@ registerCapability("dns-lookup", async (input: CapabilityInput) => {
     results.dmarc_record = dmarc.map((r) => r.join("")).find((r) => r.startsWith("v=DMARC1")) ?? null;
   }
 
-  // Any record we look up is an answer, billed as usual: a domain with only
-  // mail, name-server, TXT or CNAME records comes back with empty address lists
-  // (DEC-20261223-B). Every type was answered by here (queryName throws
-  // otherwise), so an empty list always means DNS said there are none.
-  // "No DNS records found" is how the breaker and the taxonomy recognise the
-  // unbilled refusal of a name with nothing at all.
-  if ([a, aaaa, mx, ns, txt, cname].every((list) => list.length === 0)) {
-    throw new Error(`No DNS records found for "${cleaned}". Domain may not exist.`);
+  // An address, or without one the domain's mail or name servers, is an answer,
+  // billed as usual (DEC-20261223-B). TXT or CNAME records alone are not: an
+  // alias of a dead name has a CNAME record and nothing else. Every type was
+  // answered by here (queryName throws otherwise), so an empty list always means
+  // DNS said there are none. "No DNS records found" is how the breaker and the
+  // taxonomy recognise this unbilled refusal.
+  if ([a, aaaa, mx, ns].every((list) => list.length === 0)) {
+    const found = [txt.length > 0 && "TXT", cname.length > 0 && "CNAME"].filter(Boolean);
+    throw new Error(found.length > 0
+      ? `"${cleaned}" exists but has no address: No DNS records found of type A or AAAA. It has ${found.join(", ")} records.`
+      : `No DNS records found for "${cleaned}". Domain may not exist.`);
   }
 
   return {

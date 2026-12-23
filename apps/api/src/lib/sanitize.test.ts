@@ -285,6 +285,8 @@ describe("sanitizeFailureReason — the caller's own host", () => {
     ["a www. they typed", { domain: "www.example.com" }, "www.example.com"],
     ["a deep subdomain", { domain: "a.b.shop.example.co.uk" }, "a.b.shop.example.co.uk"],
     ["a domain sent as the task", { task: "example.com" }, "example.com"],
+    ["the host of a URL with an @ in its path", { url: "https://example.com/@team" }, "example.com"],
+    ["a domain that is not ASCII", { domain: "m\u00fcnchen.example" }, "m\u00fcnchen.example"],
   ])("keeps %s", (_label, input, host) => {
     expect(sanitizeFailureReason(refusal(host), input)).toBe(refusal(host));
     expect(sanitizeFailureReason(refusal(host))).toContain("[service]");
@@ -298,6 +300,8 @@ describe("sanitizeFailureReason — the caller's own host", () => {
     ["a longer name that starts with it", "example.com.internal", { domain: "example.com" }],
     ["a longer label that ends with it", "my-example.com", { domain: "example.com" }],
     ["a host they only quoted inside a text", "vendor.example.net", { text: "is vendor.example.net up?" }],
+    ["the user name of a URL", "vendor.example.net", { url: "https://vendor.example.net@example.com/" }],
+    ["a longer name with a letter that is not ASCII", "\u00fcexample.com", { domain: "example.com" }],
     ["a host inside a nested value", "vendor.example.net", { options: { host: "vendor.example.net" } }],
     ["an internal name, even if they typed it", "postgres.railway.internal", { domain: "postgres.railway.internal" }],
     ["everything, for an input that is not an object", "example.com", "example.com"],
@@ -314,6 +318,40 @@ describe("sanitizeFailureReason — the caller's own host", () => {
 
   it("does not let their host carry a network error past the canned text", () => {
     expect(sanitizeFailureReason("getaddrinfo ENOTFOUND example.com", { domain: "example.com" })).toBe("Service temporarily unreachable");
+  });
+
+  // Review of PR 1279: the hosts of every field went into one pattern, and
+  // 40,000 of them blocked the event loop for 1.3 seconds on a short message.
+  describe("a large input costs one bounded look per field, and the field that counts can come last", () => {
+    const fields = (value: (i: number) => string, count = 40_000): Record<string, unknown> => ({
+      ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, value(i)])),
+      domain: "example.com",
+    });
+    it.each<[string, () => Record<string, unknown>]>([
+      ["40,000 host names", () => fields((i) => `h${i}.example.net`)],
+      ["40,000 host names that begin alike", () => fields((i) => `${"a".repeat(50)}${i}.example.net`)],
+      ["4,000 long runs of dots", () => fields((i) => `${".".repeat(2_000)}${i}`, 4_000)],
+      ["4,000 long runs of dotted labels", () => fields((i) => `${"a.".repeat(1_000)}${i}`, 4_000)],
+      ["4,000 long runs of digits after a colon", () => fields((i) => `a:${"1".repeat(2_000)}${i}x`, 4_000)],
+      ["100,000 one-letter values", () => fields(() => "a", 100_000)],
+      ["one value of 8 MB", () => fields(() => "a.".repeat(4_000_000), 1)],
+    ])("%s", (_label, build) => {
+      const input = build();
+      const filler = "no answer from the name server that was asked ".repeat(40);
+      // The fastest of three, so a busy machine does not fail it.
+      const ms = Math.min(...[1, 2, 3].map(() => {
+        const started = performance.now();
+        const out = sanitizeFailureReason(`${refusal("example.com")} vendor.example.org: ${filler}`, input);
+        expect(out).toContain(`${refusal("example.com")} [service]: no answer`);
+        return performance.now() - started;
+      }));
+      expect(ms).toBeLessThan(500);
+    });
+
+    it("does not read the input at all when the message names no host", () => {
+      const input = Object.defineProperty({}, "domain", { enumerable: true, get: () => { throw new Error("read"); } });
+      expect(sanitizeFailureReason("Nothing to show here", input)).toBe("Nothing to show here");
+    });
   });
 
   it("is idempotent and bounded, wherever the cut falls", () => {
