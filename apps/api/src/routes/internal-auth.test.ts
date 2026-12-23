@@ -55,6 +55,7 @@ describe("F-0-003: /v1/internal/* rejects requests without admin auth", () => {
     ["/v1/internal/onboarding/readiness", "GET", [401]],
     ["/v1/internal/onboarding/fix-latency", "POST", [401]],
     ["/v1/internal/onboarding/run", "POST", [401, 503]],
+    ["/v1/internal/monitors-trial", "POST", [401, 503]],
   ])("real app protects %s without credentials", async (path, method, statuses) => {
     const app = await loadApp();
     const res = await app.request(path, { method });

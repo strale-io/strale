@@ -59,6 +59,13 @@ export const INTERNAL_EMAIL_SUFFIXES = [
  */
 export const SYSTEM_ACCOUNT_EMAIL = "system@strale.internal";
 
+/**
+ * The account the one-week monitors trial runs on (lib/monitors/trial.ts):
+ * Strale's own test account with a topped-up wallet. Matches the suffix rule
+ * above, so everything the trial does is excluded from customer figures.
+ */
+export const MONITORS_TRIAL_ACCOUNT_EMAIL = "test2@strale.io";
+
 export const EXTRA_EXCLUDED_EMAILS = [
   // Founder personal account (Railway CLI, ad-hoc testing).
   "petterlindstrom@hotmail.com",
@@ -122,7 +129,7 @@ export function isInternalAccountEmail(email: string | null | undefined): boolea
 export const EXCLUDED_INTERNAL_EMAILS = [
   "petter@strale.io",
   "test@strale.io",
-  "test2@strale.io",
+  MONITORS_TRIAL_ACCOUNT_EMAIL,
   SYSTEM_ACCOUNT_EMAIL,
   "test@example.com",
   ...EXTRA_EXCLUDED_EMAILS,

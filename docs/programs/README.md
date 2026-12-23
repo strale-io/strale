@@ -14,14 +14,13 @@ decided. Project truth lives in `docs/project/` (candidate until M4) and
 | [Distribution](distribution/PROGRAM.md) | `distribution/tracks.yaml` | active from 2026-10-27; D1 active, D0 in the same unmerged PR |
 | [Promise audit](promise-audit/PROGRAM.md) | `promise-audit/tracks.yaml` | active from 2026-11-06; T1 money promises active, waves 2a and 2b merged, wave 2c in review |
 | [Robustness](robustness/PROGRAM.md) | `robustness/tracks.yaml` | active from 2026-11-06; R1 untrusted-input bounds done 2026-11-11; R3 alert and signal correctness active |
-| [Agentic commerce](agentic-commerce/PROGRAM.md) | `agentic-commerce/tracks.yaml` | active from 2026-12-21; six research lanes running in parallel (T1) |
-| [Agent verticals](agent-verticals/PROGRAM.md) | `agent-verticals/tracks.yaml` | active from 2026-12-21; sectors beyond retail, screen first (T1), runs beside agentic commerce |
+| [Agentic commerce](agentic-commerce/PROGRAM.md) | `agentic-commerce/tracks.yaml` | paused: T1 and T2 finished 2026-12-21; T3 follows the new-tools track in the plan |
+| [Agent verticals](agent-verticals/PROGRAM.md) | `agent-verticals/tracks.yaml` | complete 2026-12-21; shortlist decided in DEC-20261221-B |
 | [Remediation](../remediation/REMEDIATION-LEDGER.md) | legacy program; per-package YAML under `../remediation/packages/`, not a track register | closure tracked by CTO-readiness track T4 |
 
-**Growth readiness:** [GROWTH-READINESS.md](GROWTH-READINESS.md) is the single list of what
-must close before a growth push (A), what is fixed along the way (B) and what is parked (C),
-with the roadmap dates and the bar for new list-A items. Petter approved it on 2026-11-11.
-It points at the tracks above; it does not replace them.
+**The plan:** [docs/plan/PLAN.md](../plan/PLAN.md) is the one plan: current items, order, and what
+waits on the founder. Its companion [BACKLOG.md](../plan/BACKLOG.md) holds the rest. The tracks
+below it are execution detail. [GROWTH-READINESS.md](GROWTH-READINESS.md) (2026-11-11) is history.
 
 Rules:
 
