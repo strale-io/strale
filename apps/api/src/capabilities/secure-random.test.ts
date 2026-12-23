@@ -65,12 +65,10 @@ it("respects integer bounds and loose chi-square uniformity", async () => {
   for (let batch = 0; batch < 50; batch++) {
     const { output } = await execute({ operation: "integers", min: -5, max: 4, count: 1000 });
     expect(output.values).toHaveLength(1000);
-    for (const value of output.values as number[]) {
-      expect(Number.isInteger(value)).toBe(true);
-      expect(value).toBeGreaterThanOrEqual(-5);
-      expect(value).toBeLessThanOrEqual(4);
-      buckets[value + 5]++;
-    }
+    const values = output.values as number[];
+    // One assertion per batch: 150,000 separate ones made this test time out.
+    expect(values.filter(v => !Number.isInteger(v) || v < -5 || v > 4)).toEqual([]);
+    for (const value of values) buckets[value + 5]++;
   }
   // df=9, threshold far above ordinary sampling variation (tail < 1e-16).
   expect(buckets.reduce((sum, n) => sum + (n - 5000) ** 2 / 5000, 0)).toBeLessThan(100);
