@@ -38,3 +38,4 @@ Intent: every answer a tool gives carries the fields its manifest guarantees, st
 - `archive/receipts/2026-12-23-test-run-small-fixes-uptime-before.json`: the new tests on the code of `main`.
 - `archive/receipts/2026-12-23-test-run-small-fixes-uptime.json`: the same tests on this branch.
 - `archive/receipts/2026-12-23-test-run-small-fixes-uptime-r2-final-before.json` and `-r2-final.json`: the tests of the review round on the reviewed code (875b375d) and after it, the two-rail bundle test on a real database included. The `-r2` pair is the same run before two more bundle tests were added.
+- `archive/receipts/2026-12-23-test-run-small-fixes-uptime-r3-before.json` and `-r3.json`: the Accept guard and the fetch tests on 837bef08 and after the throw moved into the two tools.
