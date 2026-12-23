@@ -21,6 +21,10 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 - **The two list tools answer for all countries and say what was checked.** Each answer carries `official_check`: whether that country and year were compared with an official list, the source, the dates left open, and a sentence. For an unchecked list the sentence says a missing date is "not in our list", which does not show that it is a working day.
 - **Weekends are compared with the holiday library.** The table file carries the library's weekend per country. `business-day-check.test.ts` fails when a country differs without a written reason; seven differ, each with its source.
 
+## Test runs
+
+The checked-calendar tests against the previous code and against this one: `archive/receipts/2026-12-23-test-run-verified-calendars-r2-before.json` and `archive/receipts/2026-12-23-test-run-verified-calendars-r2-after.json`. The pair without `r2` is the same run one commit earlier, with one test fewer.
+
 ## Adding a country or a year
 
 Read the official list, enter its closing days with source and link in `verified-calendars.json`, move `VERIFIED_CALENDARS_AS_OF` when all of it was read again, run `npx tsx scripts/holidays/write-checked-countries.ts` from `apps/api` (it writes the countries into the three manifests), then run `verified-calendars.test.ts`. A day that fails there is a gap in the table: mark it `unsettled` or leave the country out. Most entries end with 2027, so the 2028 lists are due during 2027.
