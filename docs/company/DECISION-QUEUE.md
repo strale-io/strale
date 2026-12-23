@@ -14,6 +14,22 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
+
+*What is established (2026-12-23):*
+- The tool asked three blocklists. Spamhaus' free service is for non-commercial use only, and Barracuda's site refused our reader, so its terms are unread. Both lookups are removed.
+- SpamCop (owned by Cisco) says to query its list "manually, or from custom software", asks only for an optional donation, and disclaims all warranties. Nothing we read forbids commercial use or passing an answer on. Nothing grants it either. The quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`, "SpamCop (Cisco)").
+- We make one lookup per paid call, plus retries and our own scheduled live tests of the tool, and never download the list.
+
+*Options:*
+1. **Accept the reading.** Your acceptance is recorded with a date on the vendor-terms row. The row itself stays "unverified", because it can only say "permitted" on published terms or a written permission.
+2. **Drop the blocklist part.** The tool keeps mail server, SPF, DKIM and DMARC checks, and its 20 blocklist points are shared out again.
+3. **Ask SpamCop in writing.** You would send it, as with Access2Markets (DQ-48).
+
+*My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and our use is light: one lookup per call, plus retries and scheduled tests.
+
+*Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
+
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*
@@ -194,7 +210,7 @@ The Terms link text "strale.dev/capabilities" becomes "strale.io/tools" at the s
 
 *The consequence:* 3 costs nothing and recovers the ~€2–3/week the tool was earning once the API is in; doing nothing leaves it listed and failing. The sister case `price-compare` (pricerunner redirects to a disallowed `/results` path; no non-harness revenue in 14 days) is delisted by this run as policy-determined, not a revenue earner.
 
-**DQ-41** · `your_call` · owner Petter · raised 2026-10-27 · authorization, not judgement — **four new tools and the rewritten public limitation texts are merged but not live, because the onboarding button has no key yet**
+**DQ-41** · `answered` · owner Petter · raised 2026-10-27 · closed 2026-12-23 (key set and used 2026-10-30; listing the four tools is PLAN.md P-012) · authorization, not judgement — **four new tools and the rewritten public limitation texts are merged but not live, because the onboarding button has no key yet**
 
 *Settled:* `company-status-check`, `entity-resolve`, `eurostat-data` and `invoice-counterparty-check` (PRs #742, #744, #749, #752) and the 558 rewritten limitation texts (#756) were merged on 2026-10-26 and need onboarding to reach production. The button built for that (#755, #757: Actions → Onboard capability) runs inside the deployed API and was reviewed and merged. Evidence, 2026-10-27 ~07:30Z: none of the four slugs is in the production `capabilities` table; `GET /v1/capabilities/entity-resolve` → 404; `POST /v1/internal/onboarding/run` without credentials → 503 `not_configured` ("Set ONBOARDING_RUN_SECRET … in Railway"); the workflow has never run and the `production-onboarding` GitHub environment does not exist. Six further manifests (bulgarian, cypriot, hungarian, luxembourgish, maltese, romanian company data) are also not in the table; all six were added on 2026-05-16 and are not part of this request.
 

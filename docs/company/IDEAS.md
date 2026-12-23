@@ -1,6 +1,6 @@
 # Ideas
 
-Append-only inbox. Not a task list (that's `docs/company/DECISION-QUEUE.md`)
+Append-only inbox. Not a task list (that's `docs/plan/PLAN.md`)
 and not research (that's `docs/research/`, see its `README.md`). One line
 per idea, oldest first, never edited in place — a status change is a new
 line, not a rewrite of the old one.

@@ -26,11 +26,16 @@ const dns = vi.hoisted(() => ({
   resolveSoa: vi.fn(),
   lookup: vi.fn(),
 }));
-/** dns-lookup asks through its own bounded Resolver; it answers from the same stubs. */
+/**
+ * dns-lookup and the blocklist lookup ask through their own bounded Resolver;
+ * it answers from the same stubs. `resolvers` records how each one was bounded,
+ * and `onCancel` lets a silent stub fail the way a cancelled query does.
+ */
+const net = vi.hoisted(() => ({ resolvers: [] as unknown[], onCancel: () => {} }));
 const dnsModule = vi.hoisted(() => () => {
   class Resolver {
-    constructor() { Object.assign(this, dns); }
-    cancel() {}
+    constructor(options?: unknown) { net.resolvers.push(options); Object.assign(this, dns); }
+    cancel() { net.onCancel(); }
   }
   return { default: { ...dns, Resolver }, ...dns, Resolver };
 });
@@ -147,10 +152,11 @@ describe.each(["ETIMEOUT", "ESERVFAIL"])("a resolver failure (%s) throws, unbill
     await expectUnbilledUpstreamFailure(run("email-deliverability-check", { domain: "example.com" }), code);
   });
 
-  it("email-deliverability-check, when every blocklist errored", async () => {
-    dns.resolve4.mockImplementation((name: string) =>
-      name === "example.com" ? Promise.resolve([IP]) : Promise.reject(dnsError(code)),
-    );
+  // A blocklist that gave no answer does not fail the call (SpamCop is the only
+  // list, and the mail-record checks stand without it); the describe block on
+  // the blocklist below covers it. A resolver that is down altogether does.
+  it("email-deliverability-check, when the resolver answers nothing at all", async () => {
+    for (const fn of Object.values(dns)) fn.mockImplementation(reject(code));
     await expectUnbilledUpstreamFailure(run("email-deliverability-check", { domain: "example.com" }), code);
   });
 
@@ -278,11 +284,7 @@ describe("a real negative keeps today's output, and is still billed", () => {
     dmarc: { exists: false, record: null, policy: null },
     dkim: { detected: false, selector_found: null },
     blacklisted: false,
-    blacklists_checked: [
-      { name: "zen.spamhaus.org", listed: false },
-      { name: "bl.spamcop.net", listed: false },
-      { name: "b.barracudacentral.org", listed: false },
-    ],
+    blacklists_checked: [{ name: "bl.spamcop.net", listed: false }],
     issues: [
       "No MX records found",
       "No SPF record found",
@@ -297,7 +299,7 @@ describe("a real negative keeps today's output, and is still billed", () => {
     ],
   };
 
-  it("email-deliverability-check: resolves, no mail records, not listed (NXDOMAIN on every list)", async () => {
+  it("email-deliverability-check: resolves, no mail records, not listed (NXDOMAIN from SpamCop)", async () => {
     dns.resolve4.mockImplementation((name: string) =>
       name === "example.com" ? Promise.resolve([IP]) : Promise.reject(dnsError("ENOTFOUND")),
     );
@@ -407,43 +409,114 @@ describe("a real negative keeps today's output, and is still billed", () => {
   });
 });
 
-describe("email-deliverability-check: an errored blocklist is unknown, never 'not listed'", () => {
-  function lists(answer: (list: string) => Promise<string[]>) {
-    dns.resolve4.mockImplementation((name: string) => {
-      if (name === "example.com") return Promise.resolve([IP]);
-      const list = name.split(".").slice(4).join(".");
-      return answer(list);
+describe("email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'", () => {
+  /** A domain with every mail record in order, so its score is 100 when the list is clean. */
+  function healthyDomain(answer: () => Promise<string[]>) {
+    dns.resolve4.mockImplementation((name: string) => (name === "example.com" ? Promise.resolve([IP]) : answer()));
+    dns.resolveMx.mockResolvedValue([{ exchange: "mx.example.com", priority: 10 }]);
+    dns.resolveTxt.mockImplementation((name: string) => {
+      if (name === "example.com") return Promise.resolve([["v=spf1 -all"]]);
+      if (name === "_dmarc.example.com") return Promise.resolve([["v=DMARC1; p=reject"]]);
+      if (name === "google._domainkey.example.com") return Promise.resolve([["v=DKIM1; p=abc"]]);
+      return Promise.reject(dnsError("ENOTFOUND"));
     });
   }
+  const deliverability = async () => (await run("email-deliverability-check", { domain: "example.com" })).output;
+  const UNANSWERED =
+    "Blocklist check incomplete: SpamCop gave no usable answer, so the listing status is unknown and the score leaves out its 20 points";
 
-  it("one list timing out is reported unknown, and not credited", async () => {
-    lists((list) => (list === "bl.spamcop.net" ? Promise.reject(dnsError("ETIMEOUT")) : Promise.reject(dnsError("ENOTFOUND"))));
-    const { output } = await run("email-deliverability-check", { domain: "example.com" });
-    expect(output.blacklisted).toBe(false);
-    expect(output.blacklists_checked).toEqual([
-      { name: "zen.spamhaus.org", listed: false },
-      { name: "bl.spamcop.net", listed: null, error: "ETIMEOUT" },
-      { name: "b.barracudacentral.org", listed: false },
-    ]);
-    expect(output.issues).toContain("Blocklist check incomplete: 1 of 3 lists did not answer, so their listing status is unknown");
-    expect(output.score).toBe(13);
+  it("REGRESSION: asks SpamCop only; Spamhaus and Barracuda are never queried", async () => {
+    healthyDomain(reject("ENOTFOUND"));
+    const output = await deliverability();
+    expect(dns.resolve4.mock.calls.map((c) => c[0])).toEqual(["example.com", "34.216.184.93.bl.spamcop.net"]);
+    expect(output.blacklists_checked).toEqual([{ name: "bl.spamcop.net", listed: false }]);
+    expect(output).toMatchObject({ blacklisted: false, score: 100, grade: "A", issues: [] });
   });
 
-  it("a Spamhaus refusal code (127.255.255.254) is not a listing", async () => {
-    lists((list) => (list === "zen.spamhaus.org" ? Promise.resolve(["127.255.255.254"]) : Promise.reject(dnsError("ENOTFOUND"))));
-    const { output } = await run("email-deliverability-check", { domain: "example.com" });
-    expect(output.blacklisted).toBe(false);
-    expect((output.blacklists_checked as unknown[])[0]).toEqual({ name: "zen.spamhaus.org", listed: null, error: "127.255.255.254" });
+  it.each(["ETIMEOUT", "ESERVFAIL", "EREFUSED"])(
+    "REGRESSION: a %s from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+    async (code) => {
+      healthyDomain(reject(code));
+      const output = await deliverability();
+      expect(output).toMatchObject({
+        blacklisted: null,
+        blacklists_checked: [{ name: "bl.spamcop.net", listed: null, error: code }],
+        issues: [UNANSWERED],
+        score: 80,
+        spf: { exists: true },
+        dmarc: { policy: "reject" },
+        dkim: { detected: true },
+      });
+      expect(() => assertBillableOutput("email-deliverability-check", output)).not.toThrow();
+    },
+  );
+
+  it.each([
+    ["a refusal code", "127.255.255.254"],
+    // spamcop.net lapsed in January 2021 and its zone answered every query with
+    // a parking address; a resolver that rewrites NXDOMAIN does the same.
+    ["an address no blocklist returns", "91.195.240.87"],
+    ["loopback, which a blocking resolver returns,", "127.0.0.1"],
+  ])("REGRESSION: %s is unknown, not a listing", async (_what, answer) => {
+    healthyDomain(() => Promise.resolve([answer]));
+    expect(await deliverability()).toMatchObject({
+      blacklisted: null,
+      blacklists_checked: [{ name: "bl.spamcop.net", listed: null, error: answer }],
+      issues: [UNANSWERED],
+      score: 80,
+    });
+  });
+
+  it("REGRESSION: a silent list is given up within its own bound, and the rest of the answer stands", async () => {
+    let giveUp: (e: Error) => void = () => {};
+    healthyDomain(() => new Promise((_resolve, rejectQuery) => { giveUp = rejectQuery; }));
+    net.resolvers.length = 0;
+    net.onCancel = () => giveUp(dnsError("ECANCELLED"));
+    vi.useFakeTimers();
+    try {
+      const pending = deliverability();
+      await vi.advanceTimersByTimeAsync(6_500);
+      expect(await pending).toMatchObject({
+        blacklisted: null,
+        blacklists_checked: [{ name: "bl.spamcop.net", listed: null, error: "ETIMEOUT" }],
+        issues: [UNANSWERED],
+        score: 80,
+      });
+      expect(net.resolvers).toEqual([{ timeout: 2000, tries: 2 }]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      net.onCancel = () => {};
+    }
+  });
+
+  it("REGRESSION: a domain with no address at all is not checked, and earns no blocklist credit", async () => {
+    healthyDomain(reject("ENOTFOUND"));
+    dns.resolve4.mockImplementation(reject("ENODATA"));
+    dns.resolve6.mockImplementation(reject("ENODATA"));
+    const output = await deliverability();
+    expect(output).toMatchObject({ blacklisted: null, blacklists_checked: [], score: 80 });
+    expect(output.issues).toEqual([
+      "Domain has no A/AAAA records (may still receive email via MX)",
+      "Blocklist check not performed: the domain has no address to check, so the score leaves out its 20 points",
+    ]);
+    expect(dns.resolve4.mock.calls.map((c) => c[0])).toEqual(["example.com"]);
+  });
+
+  it("a defect of our own in the blocklist step is thrown, not sold as an unanswered list", async () => {
+    healthyDomain(() => Promise.reject(new TypeError("boom")));
+    await expect(deliverability()).rejects.toThrow("boom");
   });
 
   it("an IPv6-only domain is not checked, and earns no blocklist credit", async () => {
     for (const fn of Object.values(dns)) fn.mockImplementation(reject("ENODATA"));
     dns.resolve6.mockResolvedValue(["2001:db8::1"]);
-    const { output } = await run("email-deliverability-check", { domain: "example.com" });
-    expect(output.blacklisted).toBe(false);
+    const output = await deliverability();
+    // Null, not false: nothing was asked, so nothing says the address is clean.
+    expect(output.blacklisted).toBeNull();
     expect(output.blacklists_checked).toEqual([]);
     expect(output.issues).toContain(
-      "Blocklist check not performed: the domain resolves only to IPv6, and the checked lists cover IPv4 only",
+      "Blocklist check not performed: the domain resolves only to IPv6, and the checked list covers IPv4 only",
     );
     // No MX, SPF, DMARC or DKIM, and no blocklist credit: nothing is earned.
     expect(output.score).toBe(0);
@@ -451,11 +524,14 @@ describe("email-deliverability-check: an errored blocklist is unknown, never 'no
     expect(dns.resolve4.mock.calls.map((c) => c[0])).toEqual(["example.com"]);
   });
 
-  it("a real listing is still a listing", async () => {
-    lists((list) => (list === "bl.spamcop.net" ? Promise.resolve(["127.0.0.2"]) : Promise.reject(dnsError("ENOTFOUND"))));
-    const { output } = await run("email-deliverability-check", { domain: "example.com" });
-    expect(output.blacklisted).toBe(true);
-    expect(output.issues).toContain("Domain IP is listed on one or more DNS blocklists");
+  it("a real listing is still a listing, names SpamCop and costs the 20 points", async () => {
+    healthyDomain(() => Promise.resolve(["127.0.0.2"]));
+    expect(await deliverability()).toMatchObject({
+      blacklisted: true,
+      blacklists_checked: [{ name: "bl.spamcop.net", listed: true }],
+      issues: ["Domain IP is listed on the SpamCop blocklist"],
+      score: 80,
+    });
   });
 });
 
