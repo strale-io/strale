@@ -327,26 +327,28 @@ describe("sanitizeFailureReason — the caller's own host", () => {
       ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, value(i)])),
       domain: "example.com",
     });
-    it.each<[string, () => Record<string, unknown>]>([
-      ["40,000 host names", () => fields((i) => `h${i}.example.net`)],
-      ["40,000 host names that begin alike", () => fields((i) => `${"a".repeat(50)}${i}.example.net`)],
-      ["4,000 long runs of dots", () => fields((i) => `${".".repeat(2_000)}${i}`, 4_000)],
-      ["4,000 long runs of dotted labels", () => fields((i) => `${"a.".repeat(1_000)}${i}`, 4_000)],
-      ["4,000 long runs of digits after a colon", () => fields((i) => `a:${"1".repeat(2_000)}${i}x`, 4_000)],
+    // `n` makes each attempt's values new, so no pattern cache can hide the cost.
+    it.each<[string, (n: number) => Record<string, unknown>]>([
+      ["40,000 host names", (n) => fields((i) => `h${n}-${i}.example.net`)],
+      ["40,000 host names that begin alike", (n) => fields((i) => `${"a".repeat(50)}${n}-${i}.example.net`)],
+      ["4,000 long runs of dots", (n) => fields((i) => `${".".repeat(2_000)}${n}-${i}`, 4_000)],
+      ["4,000 long runs of dotted labels", (n) => fields((i) => `${"a.".repeat(1_000)}${n}-${i}`, 4_000)],
+      ["4,000 long runs of digits after a colon", (n) => fields((i) => `a:${"1".repeat(2_000)}${n}-${i}`, 4_000)],
       ["100,000 one-letter values", () => fields(() => "a", 100_000)],
       ["one value of 8 MB", () => fields(() => "a.".repeat(4_000_000), 1)],
     ])("%s", (_label, build) => {
-      const input = build();
       const filler = "no answer from the name server that was asked ".repeat(40);
       // The fastest of three, so a busy machine does not fail it.
-      const ms = Math.min(...[1, 2, 3].map(() => {
+      const ms = Math.min(...[1, 2, 3].map((n) => {
+        const input = build(n);
         const started = performance.now();
         const out = sanitizeFailureReason(`${refusal("example.com")} vendor.example.org: ${filler}`, input);
+        const took = performance.now() - started;
         expect(out).toContain(`${refusal("example.com")} [service]: no answer`);
-        return performance.now() - started;
+        return took;
       }));
       expect(ms).toBeLessThan(500);
-    });
+    }, 60_000);
 
     it("does not read the input at all when the message names no host", () => {
       const input = Object.defineProperty({}, "domain", { enumerable: true, get: () => { throw new Error("read"); } });
