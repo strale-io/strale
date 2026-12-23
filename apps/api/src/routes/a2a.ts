@@ -849,7 +849,7 @@ async function handleTasksGet(
     }
 
     if (state === "failed" && txn.error) {
-      const failureMessage = sanitizeFailureReason(txn.error);
+      const failureMessage = sanitizeFailureReason(txn.error, txn.input);
       const failureDetails = recoveryDetails("execution_failed", "", { error: failureMessage });
       result.status.message = {
         role: "agent",

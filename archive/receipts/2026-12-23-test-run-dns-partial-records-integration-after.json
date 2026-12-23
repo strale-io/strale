@@ -1,0 +1,2472 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "147c8919a9267654abc19528ba35ce20310ef8f2"
+  },
+  "at": "2026-12-23T11:57:02.627Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/after-int.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 35,
+    "numPassedTestSuites": 35,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 193,
+    "numPassedTests": 193,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798026194572,
+    "success": true
+  },
+  "topic": "dns-partial-records-integration-after",
+  "raw": {
+    "numTotalTestSuites": 35,
+    "numPassedTestSuites": 35,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 193,
+    "numPassedTests": 193,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798026194572,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again returns the full result when the second try answers, and repeats only what failed",
+            "status": "passed",
+            "title": "returns the full result when the second try answers, and repeats only what failed",
+            "duration": 11.384619000000043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again asks at most twice, and never bills a partial result",
+            "status": "passed",
+            "title": "asks at most twice, and never bills a partial result",
+            "duration": 2.2470990000000484,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "status": "passed",
+            "title": "bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "duration": 7.910753999999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again does not ask again when the call has too little time left",
+            "status": "passed",
+            "title": "does not ask again when the call has too little time left",
+            "duration": 1.649045000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when the resolver answered another record type",
+            "status": "passed",
+            "title": "the domain's, when the resolver answered another record type",
+            "duration": 7.785673999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered (\"ENOTFOUND\")",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered (\"ENOTFOUND\")",
+            "duration": 2.1829720000000634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered (\"ENODATA\")",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered (\"ENODATA\")",
+            "duration": 2.09795900000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered ([\"ns.example.net\"])",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered ([\"ns.example.net\"])",
+            "duration": 2.1376770000000533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was asks a control name nobody has asked before, so a cache cannot answer it",
+            "status": "passed",
+            "title": "asks a control name nobody has asked before, so a cache cannot answer it",
+            "duration": 2.5411340000000564,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the control query fails too",
+            "status": "passed",
+            "title": "ours and still counted, when the control query fails too",
+            "duration": 1.2968600000000379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the control query gets SERVFAIL",
+            "status": "passed",
+            "title": "ours and still counted, when the control query gets SERVFAIL",
+            "duration": 1.148286999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the resolver refuses us",
+            "status": "passed",
+            "title": "ours and still counted, when the resolver refuses us",
+            "duration": 0.8196219999999812,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when only the cached name servers of .com answer",
+            "status": "passed",
+            "title": "ours and still counted, when only the cached name servers of .com answer",
+            "duration": 0.9819870000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when only a cached record of the domain answers",
+            "status": "passed",
+            "title": "ours and still counted, when only a cached record of the domain answers",
+            "duration": 0.9007440000000315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a name the resolver says does not exist is settled at once, whatever else timed out",
+            "status": "passed",
+            "title": "a name the resolver says does not exist is settled at once, whatever else timed out",
+            "duration": 6.244588000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a domain that exists with no record of any kind is refused, unbilled, as before",
+            "status": "passed",
+            "title": "a domain that exists with no record of any kind is refused, unbilled, as before",
+            "duration": 10.72067800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a name whose only record is its _dmarc policy has none of its own, and is refused",
+            "status": "passed",
+            "title": "a name whose only record is its _dmarc policy has none of its own, and is refused",
+            "duration": 0.6083250000000362,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only MX: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only MX: a normal result, with an empty list for every other type",
+            "duration": 0.8326099999999315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only NS: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only NS: a normal result, with an empty list for every other type",
+            "duration": 0.6986249999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only TXT: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only TXT: a normal result, with an empty list for every other type",
+            "duration": 2.211020000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only CNAME: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only CNAME: a normal result, with an empty list for every other type",
+            "duration": 0.6012309999999843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the A query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the A query unanswered: fails, never an empty list",
+            "duration": 3.039348000000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the AAAA query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the AAAA query unanswered: fails, never an empty list",
+            "duration": 0.6308139999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the NS query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the NS query unanswered: fails, never an empty list",
+            "duration": 0.5898050000000694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the TXT query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the TXT query unanswered: fails, never an empty list",
+            "duration": 0.4818799999999328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the CNAME query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the CNAME query unanswered: fails, never an empty list",
+            "duration": 0.5078709999999091,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the _dmarc query unanswered: fails, never has_dmarc: false",
+            "status": "passed",
+            "title": "mail servers found but the _dmarc query unanswered: fails, never has_dmarc: false",
+            "duration": 2.4677259999999706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026217089,
+        "endTime": 1798026217164.4678,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres applies once, roundtrips JSONB as objects and limitations, and leaves DB-owned values intact",
+            "status": "passed",
+            "title": "applies once, roundtrips JSONB as objects and limitations, and leaves DB-owned values intact",
+            "duration": 159.535212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres skips an overlapping boot under a real session lock and resumes after release",
+            "status": "passed",
+            "title": "skips an overlapping boot under a real session lock and resumes after release",
+            "duration": 10.33332600000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "manifest text sync against disposable Postgres"
+            ],
+            "fullName": "manifest text sync against disposable Postgres refuses injected empty limitations without deleting the stored limitation",
+            "status": "passed",
+            "title": "refuses injected empty limitations without deleting the stored limitation",
+            "duration": 18.652934000000187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026221512,
+        "endTime": 1798026221700.6528,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/manifest-text-sync.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps Reviews.io in the ToS refusal message (the bug case)",
+            "status": "passed",
+            "title": "keeps Reviews.io in the ToS refusal message (the bug case)",
+            "duration": 3.8821920000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps the blocked site's own name so the caller knows what was refused",
+            "status": "passed",
+            "title": "keeps the blocked site's own name so the caller knows what was refused",
+            "duration": 0.7312489999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names is case-insensitive about allowlisted names",
+            "status": "passed",
+            "title": "is case-insensitive about allowlisted names",
+            "duration": 0.22017199999999093,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an internal infrastructure hostname",
+            "status": "passed",
+            "title": "strips an internal infrastructure hostname",
+            "duration": 0.2225300000000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an arbitrary third-party hostname that is not allowlisted",
+            "status": "passed",
+            "title": "strips an arbitrary third-party hostname that is not allowlisted",
+            "duration": 0.22611999999998034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips full URLs",
+            "status": "passed",
+            "title": "strips full URLs",
+            "duration": 5.109989000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should still keeps the pre-existing code-ish exemptions",
+            "status": "passed",
+            "title": "still keeps the pre-existing code-ish exemptions",
+            "duration": 0.24242000000000985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should handles null and empty input",
+            "status": "passed",
+            "title": "handles null and empty input",
+            "duration": 0.3868280000000084,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a URL through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a URL through the network-error branch",
+            "duration": 0.9126420000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a bare hostname through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a bare hostname through the network-error branch",
+            "duration": 14.147106000000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak through the `fetch failed` branch either",
+            "status": "passed",
+            "title": "does not leak through the `fetch failed` branch either",
+            "duration": 0.2591189999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a provider name through a canned branch",
+            "status": "passed",
+            "title": "does not leak a provider name through a canned branch",
+            "duration": 0.10678000000001475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps an allowlisted vendor name in the prefix",
+            "status": "passed",
+            "title": "still keeps an allowlisted vendor name in the prefix",
+            "duration": 0.06546700000001238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps the capability name, which is the point of the prefix",
+            "status": "passed",
+            "title": "still keeps the capability name, which is the point of the prefix",
+            "duration": 0.05808799999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not change which branch fires",
+            "status": "passed",
+            "title": "does not change which branch fires",
+            "duration": 0.15540599999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "duration": 0.08984599999999432,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "duration": 0.11094600000001265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "duration": 0.06065599999999449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "duration": 0.04429099999998698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "duration": 0.08334499999998002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "duration": 0.05386699999999678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "duration": 0.03844300000000089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "duration": 0.04014900000001376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "duration": 0.0367300000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "duration": 0.04196999999999207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "duration": 0.037676000000004706,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "duration": 0.04032000000000835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "duration": 0.05343500000000745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "duration": 0.05432199999998488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "duration": 0.03477799999998865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent bounds every output at 500 characters, on every path",
+            "status": "passed",
+            "title": "bounds every output at 500 characters, on every path",
+            "duration": 0.5070580000000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary is idempotent when truncation would have split an allowlisted token",
+            "status": "passed",
+            "title": "is idempotent when truncation would have split an allowlisted token",
+            "duration": 0.10155600000001641,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary leaves no partial allowlisted token at the cut",
+            "status": "passed",
+            "title": "leaves no partial allowlisted token at the cut",
+            "duration": 0.10575499999998783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary still bounds the output at 500 characters",
+            "status": "passed",
+            "title": "still bounds the output at 500 characters",
+            "duration": 0.16540999999998007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary takes a hard cut when there is no space in the window",
+            "status": "passed",
+            "title": "takes a hard cut when there is no space in the window",
+            "duration": 0.1331519999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary backs up only a little, not arbitrarily far",
+            "status": "passed",
+            "title": "backs up only a little, not arbitrarily far",
+            "duration": 0.1168830000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "status": "passed",
+            "title": "redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "duration": 0.09033400000001279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring still keeps an exact allowlisted name",
+            "status": "passed",
+            "title": "still keeps an exact allowlisted name",
+            "duration": 0.051865999999989754,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring keeps a subdomain of an allowlisted name, which is still authored copy",
+            "status": "passed",
+            "title": "keeps a subdomain of an allowlisted name, which is still authored copy",
+            "duration": 0.048965000000009695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring is idempotent for a long token that contains an allowlisted name",
+            "status": "passed",
+            "title": "is idempotent for a long token that contains an allowlisted name",
+            "duration": 0.07432399999999006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain",
+            "status": "passed",
+            "title": "keeps a domain",
+            "duration": 3.174568999999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps any case, port, path or trailing dot of it",
+            "status": "passed",
+            "title": "keeps any case, port, path or trailing dot of it",
+            "duration": 0.4970149999999762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a www. they typed",
+            "status": "passed",
+            "title": "keeps a www. they typed",
+            "duration": 0.13238799999999173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a deep subdomain",
+            "status": "passed",
+            "title": "keeps a deep subdomain",
+            "duration": 0.17434400000001915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain sent as the task",
+            "status": "passed",
+            "title": "keeps a domain sent as the task",
+            "duration": 0.07832300000001169,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks another host",
+            "status": "passed",
+            "title": "still masks another host",
+            "duration": 0.1135409999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a subdomain of it",
+            "status": "passed",
+            "title": "still masks a subdomain of it",
+            "duration": 0.06928299999998444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks its parent",
+            "status": "passed",
+            "title": "still masks its parent",
+            "duration": 0.1563069999999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a www. they did not type",
+            "status": "passed",
+            "title": "still masks a www. they did not type",
+            "duration": 0.12444500000000858,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name that starts with it",
+            "status": "passed",
+            "title": "still masks a longer name that starts with it",
+            "duration": 0.07761899999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer label that ends with it",
+            "status": "passed",
+            "title": "still masks a longer label that ends with it",
+            "duration": 0.06299400000000333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host they only quoted inside a text",
+            "status": "passed",
+            "title": "still masks a host they only quoted inside a text",
+            "duration": 0.06351600000002122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host inside a nested value",
+            "status": "passed",
+            "title": "still masks a host inside a nested value",
+            "duration": 0.05454600000001619,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks an internal name, even if they typed it",
+            "status": "passed",
+            "title": "still masks an internal name, even if they typed it",
+            "duration": 0.05943999999999505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks everything, for an input that is not an object",
+            "status": "passed",
+            "title": "still masks everything, for an input that is not an object",
+            "duration": 0.056348000000014054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the same way as without an input around the caller's host",
+            "status": "passed",
+            "title": "masks the same way as without an input around the caller's host",
+            "duration": 0.08732500000002119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host does not let their host carry a network error past the canned text",
+            "status": "passed",
+            "title": "does not let their host carry a network error past the canned text",
+            "duration": 0.06410199999999122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host is idempotent and bounded, wherever the cut falls",
+            "status": "passed",
+            "title": "is idempotent and bounded, wherever the cut falls",
+            "duration": 31.751488999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026217393,
+        "endTime": 1798026217459.7515,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "A2A tasks/get does not serve a raw internal error"
+            ],
+            "fullName": "A2A tasks/get does not serve a raw internal error the fixture really is leaky, so the assertions below are not vacuous",
+            "status": "passed",
+            "title": "the fixture really is leaky, so the assertions below are not vacuous",
+            "duration": 8.606201000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "A2A tasks/get does not serve a raw internal error"
+            ],
+            "fullName": "A2A tasks/get does not serve a raw internal error serves the SANITISED error, not the stored raw one",
+            "status": "passed",
+            "title": "serves the SANITISED error, not the stored raw one",
+            "duration": 119.5655469999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "A2A tasks/get does not serve a raw internal error"
+            ],
+            "fullName": "A2A tasks/get does not serve a raw internal error no forbidden material survives ANYWHERE in the A2A response",
+            "status": "passed",
+            "title": "no forbidden material survives ANYWHERE in the A2A response",
+            "duration": 20.716781000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "A2A tasks/get does not serve a raw internal error"
+            ],
+            "fullName": "A2A tasks/get does not serve a raw internal error leaves the stored row raw, so operators keep the diagnostic",
+            "status": "passed",
+            "title": "leaves the stored row raw, so operators keep the diagnostic",
+            "duration": 32.82102799999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026220204,
+        "endTime": 1798026220385.821,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/a2a-error-leak.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers wallet: returns the records and debits the price",
+            "status": "passed",
+            "title": "wallet: returns the records and debits the price",
+            "duration": 231.5780749999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "status": "passed",
+            "title": "wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "duration": 135.78704700000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers x402: returns the records and settles once, at the price",
+            "status": "passed",
+            "title": "x402: returns the records and settles once, at the price",
+            "duration": 988.8134530000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers wallet: returns the records and debits the price",
+            "status": "passed",
+            "title": "wallet: returns the records and debits the price",
+            "duration": 98.43224499999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "status": "passed",
+            "title": "wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "duration": 99.98779299999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers x402: returns the records and settles once, at the price",
+            "status": "passed",
+            "title": "x402: returns the records and settles once, at the price",
+            "duration": 103.72005600000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only TXT"
+            ],
+            "fullName": "what a dns-lookup call costs only TXT wallet: returns the records and debits the price",
+            "status": "passed",
+            "title": "wallet: returns the records and debits the price",
+            "duration": 89.99910699999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only TXT"
+            ],
+            "fullName": "what a dns-lookup call costs only TXT wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "status": "passed",
+            "title": "wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "duration": 115.53806900000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only TXT"
+            ],
+            "fullName": "what a dns-lookup call costs only TXT x402: returns the records and settles once, at the price",
+            "status": "passed",
+            "title": "x402: returns the records and settles once, at the price",
+            "duration": 81.19082100000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs the domain does not exist wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 107.94329299999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs the domain does not exist x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 97.05682699999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain exists with no record of any kind"
+            ],
+            "fullName": "what a dns-lookup call costs the domain exists with no record of any kind wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 109.4285689999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain exists with no record of any kind"
+            ],
+            "fullName": "what a dns-lookup call costs the domain exists with no record of any kind x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 85.74951800000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has mail servers but the address query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has mail servers but the address query timed out wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1216.6444199999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has mail servers but the address query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has mail servers but the address query timed out x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1206.026363,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has name servers but the mail query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has name servers but the mail query timed out wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1154.1755810000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has name servers but the mail query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has name servers but the mail query timed out x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1085.0540699999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "nothing answered at all"
+            ],
+            "fullName": "what a dns-lookup call costs nothing answered at all wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1108.5907619999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "nothing answered at all"
+            ],
+            "fullName": "what a dns-lookup call costs nothing answered at all x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1100.7247390000011,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs"
+            ],
+            "fullName": "what a dns-lookup call costs the transaction lookup shows the refusal the caller was given, with their own domain in it",
+            "status": "passed",
+            "title": "the transaction lookup shows the refusal the caller was given, with their own domain in it",
+            "duration": 56.97285399999964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026206889,
+        "endTime": 1798026216163.973,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error no leaked material survives ANYWHERE in the served body",
+            "status": "passed",
+            "title": "no leaked material survives ANYWHERE in the served body",
+            "duration": 260.68880400000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error the audit copy is byte-identical to the caller-visible error",
+            "status": "passed",
+            "title": "the audit copy is byte-identical to the caller-visible error",
+            "duration": 94.13677800000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error the fixture really is leaky, so the assertions above are not vacuous",
+            "status": "passed",
+            "title": "the fixture really is leaky, so the assertions above are not vacuous",
+            "duration": 74.20300600000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error WRITE SIDE: what is STORED in audit_trail is already sanitised",
+            "status": "passed",
+            "title": "WRITE SIDE: what is STORED in audit_trail is already sanitised",
+            "duration": 63.404599999999846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error SERVE SIDE: a legacy row stored RAW is redacted on the way out",
+            "status": "passed",
+            "title": "SERVE SIDE: a legacy row stored RAW is redacted on the way out",
+            "duration": 23.41045699999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error REPLAY PATH: an idempotency replay does not serve a stored raw audit",
+            "status": "passed",
+            "title": "REPLAY PATH: an idempotency replay does not serve a stored raw audit",
+            "duration": 41.76263200000085,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error SOLUTION REPLAY PATH: the same, on the rail the lint alone was guarding",
+            "status": "passed",
+            "title": "SOLUTION REPLAY PATH: the same, on the rail the lint alone was guarding",
+            "duration": 28.67522800000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "GET /v1/transactions/:id does not leak the raw error"
+            ],
+            "fullName": "GET /v1/transactions/:id does not leak the raw error keeps the raw text at rest for operators, on the internal surface only",
+            "status": "passed",
+            "title": "keeps the raw text at rest for operators, on the internal surface only",
+            "duration": 64.54344600000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026203581,
+        "endTime": 1798026204232.5435,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/transactions.audit-leak.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database identical declarations deduplicate to exactly one snapshot",
+            "status": "passed",
+            "title": "identical declarations deduplicate to exactly one snapshot",
+            "duration": 23.663099999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "status": "passed",
+            "title": "changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "duration": 2.290315000000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "status": "passed",
+            "title": "changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "duration": 0.2659769999999071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be UPDATED",
+            "status": "passed",
+            "title": "a stored snapshot cannot be UPDATED",
+            "duration": 5.772621000000072,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "status": "passed",
+            "title": "a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "duration": 3.5796020000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a blanket DELETE — what generic retention would issue — is refused too",
+            "status": "passed",
+            "title": "a blanket DELETE — what generic retention would issue — is refused too",
+            "duration": 1.6238470000000689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database db-retention.ts does not, and must never, list this table",
+            "status": "passed",
+            "title": "db-retention.ts does not, and must never, list this table",
+            "duration": 0.751135999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the snapshot round-trips, so a receipt stays recomputable years later",
+            "status": "passed",
+            "title": "the snapshot round-trips, so a receipt stays recomputable years later",
+            "duration": 1.9510890000000245,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "status": "passed",
+            "title": "a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "duration": 2.435929999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database solution identity binds ordered step identities, so swapping a step moves the digest",
+            "status": "passed",
+            "title": "solution identity binds ordered step identities, so swapping a step moves the digest",
+            "duration": 0.6353129999999965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a skipped step is represented explicitly, not omitted",
+            "status": "passed",
+            "title": "a skipped step is represented explicitly, not omitted",
+            "duration": 0.3467950000000428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the input changes the receipt digest",
+            "status": "passed",
+            "title": "changing the input changes the receipt digest",
+            "duration": 0.5308049999999866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible result changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible result changes the receipt digest",
+            "duration": 0.21447200000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible error changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible error changes the receipt digest",
+            "duration": 0.42054799999993975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the deploy commit changes the receipt digest",
+            "status": "passed",
+            "title": "changing the deploy commit changes the receipt digest",
+            "duration": 0.2689460000000281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the manifest digest changes the receipt digest",
+            "status": "passed",
+            "title": "changing the manifest digest changes the receipt digest",
+            "duration": 0.2054560000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the rail, method or source observation changes the receipt digest",
+            "status": "passed",
+            "title": "changing the rail, method or source observation changes the receipt digest",
+            "duration": 0.49927900000000136,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing solution step order or identity changes the receipt digest",
+            "status": "passed",
+            "title": "changing solution step order or identity changes the receipt digest",
+            "duration": 0.4752139999999372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the same steps in a different ARRAY order produce the SAME digest",
+            "status": "passed",
+            "title": "the same steps in a different ARRAY order produce the SAME digest",
+            "duration": 0.36416699999995217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database call-site key insertion order cannot change the receipt digest",
+            "status": "passed",
+            "title": "call-site key insertion order cannot change the receipt digest",
+            "duration": 0.26200699999992594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database an incomplete fixed point REFUSES rather than omitting a member",
+            "status": "passed",
+            "title": "an incomplete fixed point REFUSES rather than omitting a member",
+            "duration": 0.29028100000004997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database production refuses a receipt without a full 40-hex deploy commit",
+            "status": "passed",
+            "title": "production refuses a receipt without a full 40-hex deploy commit",
+            "duration": 0.38748899999995956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the digest is the full 256 bits, over the exact canonical bytes",
+            "status": "passed",
+            "title": "the digest is the full 256 bits, over the exact canonical bytes",
+            "duration": 0.2767000000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a successful execution whose receipt FAILED is not recorded as complete",
+            "status": "passed",
+            "title": "a successful execution whose receipt FAILED is not recorded as complete",
+            "duration": 11.05419900000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "status": "passed",
+            "title": "a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "duration": 11.701545000000124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a 'complete' receipt with no digest",
+            "status": "passed",
+            "title": "the database refuses a 'complete' receipt with no digest",
+            "duration": 2.8283900000001267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a pending/failed row with no reason",
+            "status": "passed",
+            "title": "the database refuses a pending/failed row with no reason",
+            "duration": 2.593163000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a truncated receipt digest",
+            "status": "passed",
+            "title": "the database refuses a truncated receipt digest",
+            "duration": 4.846594999999979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason stays pending and is picked up; a terminal one does not",
+            "status": "passed",
+            "title": "a retryable reason stays pending and is picked up; a terminal one does not",
+            "duration": 13.202526000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason becomes failed once the attempt budget is spent",
+            "status": "passed",
+            "title": "a retryable reason becomes failed once the attempt budget is spent",
+            "duration": 10.176246999999876,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database monitoring can see pending and failed receipts by reason",
+            "status": "passed",
+            "title": "monitoring can see pending and failed receipts by reason",
+            "duration": 9.609934000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a complete receipt records everything needed to recompute it",
+            "status": "passed",
+            "title": "a complete receipt records everything needed to recompute it",
+            "duration": 5.826544000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "status": "passed",
+            "title": "a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "duration": 7.8847299999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database no historical row was given a receipt",
+            "status": "passed",
+            "title": "no historical row was given a receipt",
+            "duration": 0.6545869999999923,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v1 row hashes exactly as it did before v2 existed",
+            "status": "passed",
+            "title": "a v1 row hashes exactly as it did before v2 existed",
+            "duration": 1.0227580000000671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a receipt digest present on a v1 row does NOT change its hash",
+            "status": "passed",
+            "title": "a receipt digest present on a v1 row does NOT change its hash",
+            "duration": 0.27795500000001994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "status": "passed",
+            "title": "v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "duration": 0.20633999999995467,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v2 row with no receipt still hashes deterministically, with the key present",
+            "status": "passed",
+            "title": "a v2 row with no receipt still hashes deterministically, with the key present",
+            "duration": 0.31029100000000653,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the verifier selects the rule from the stored version",
+            "status": "passed",
+            "title": "the verifier selects the rule from the stored version",
+            "duration": 0.2029970000000958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database linkage crosses the epoch unchanged, so the chain stays continuous",
+            "status": "passed",
+            "title": "linkage crosses the epoch unchanged, so the chain stays continuous",
+            "duration": 0.29544399999986126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026195728,
+        "endTime": 1798026195860.2954,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/receipt/execution-receipt.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the lifecycle never writes integrity_payload_version",
+            "status": "passed",
+            "title": "the lifecycle never writes integrity_payload_version",
+            "duration": 26.127528999999868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a row hashed under v1 and declaring v2 is exactly what we now prevent",
+            "status": "passed",
+            "title": "a row hashed under v1 and declaring v2 is exactly what we now prevent",
+            "duration": 1.3445589999998901,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed chainVersionOf fails closed on a version it does not know",
+            "status": "passed",
+            "title": "chainVersionOf fails closed on a version it does not know",
+            "duration": 1.3368510000000242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed complete is absorbing — it cannot go back to pending or on to failed",
+            "status": "passed",
+            "title": "complete is absorbing — it cannot go back to pending or on to failed",
+            "duration": 31.234557000000223,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed failed is absorbing — a late success cannot resurrect it",
+            "status": "passed",
+            "title": "failed is absorbing — a late success cannot resurrect it",
+            "duration": 12.14934100000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a complete row's digest cannot be swapped",
+            "status": "passed",
+            "title": "a complete row's digest cannot be swapped",
+            "duration": 6.984437999999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed receipt metadata cannot be rewritten to something we never produce",
+            "status": "passed",
+            "title": "receipt metadata cannot be rewritten to something we never produce",
+            "duration": 8.605673999999908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed reason codes are a closed set",
+            "status": "passed",
+            "title": "reason codes are a closed set",
+            "duration": 2.934434999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed post-epoch state cannot be cleared back to looking pre-epoch",
+            "status": "passed",
+            "title": "post-epoch state cannot be cleared back to looking pre-epoch",
+            "duration": 10.231844999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a lifecycle write against a missing row is an error, not a silent no-op",
+            "status": "passed",
+            "title": "a lifecycle write against a missing row is an error, not a silent no-op",
+            "duration": 0.9788220000000365,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed pending is not a failure, so monitoring is not poisoned at birth",
+            "status": "passed",
+            "title": "pending is not a failure, so monitoring is not poisoned at birth",
+            "duration": 3.029984000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a row already chained cannot acquire receipt state afterwards",
+            "status": "passed",
+            "title": "a row already chained cannot acquire receipt state afterwards",
+            "duration": 11.99228499999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed an unchained row still accepts receipt state normally",
+            "status": "passed",
+            "title": "an unchained row still accepts receipt state normally",
+            "duration": 9.889292000000296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed receipt_manifest_digest cannot be swapped on a complete row",
+            "status": "passed",
+            "title": "receipt_manifest_digest cannot be swapped on a complete row",
+            "duration": 5.554700000000139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a failure reason cannot be stamped onto a complete row",
+            "status": "passed",
+            "title": "a failure reason cannot be stamped onto a complete row",
+            "duration": 12.92537399999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the chain version is WRITE-ONCE, not frozen-on-terminal",
+            "status": "passed",
+            "title": "the chain version is WRITE-ONCE, not frozen-on-terminal",
+            "duration": 8.730961000000207,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the receipt builder refuses malformed steps, not just the normalizer",
+            "status": "passed",
+            "title": "the receipt builder refuses malformed steps, not just the normalizer",
+            "duration": 0.8278120000004492,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed skipped and unresolved produce DIFFERENT receipt digests",
+            "status": "passed",
+            "title": "skipped and unresolved produce DIFFERENT receipt digests",
+            "duration": 0.6064499999997679,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a mis-addressed snapshot is refused on read, not returned",
+            "status": "passed",
+            "title": "a mis-addressed snapshot is refused on read, not returned",
+            "duration": 4.524038000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed subject columns cannot disagree with the hashed content",
+            "status": "passed",
+            "title": "subject columns cannot disagree with the hashed content",
+            "duration": 1.0845279999998638,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a snapshot with no subject keys at all is refused",
+            "status": "passed",
+            "title": "a snapshot with no subject keys at all is refused",
+            "duration": 1.9618570000002364,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed each subject key is checked independently",
+            "status": "passed",
+            "title": "each subject key is checked independently",
+            "duration": 1.3783849999999802,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a correctly addressed snapshot still round-trips",
+            "status": "passed",
+            "title": "a correctly addressed snapshot still round-trips",
+            "duration": 1.698537000000215,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed duplicate step_order is refused, so array position is never load-bearing",
+            "status": "passed",
+            "title": "duplicate step_order is refused, so array position is never load-bearing",
+            "duration": 0.3007009999996626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed non-positive and non-integer step_order are refused",
+            "status": "passed",
+            "title": "non-positive and non-integer step_order are refused",
+            "duration": 0.35473099999990154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a solution with no steps is refused",
+            "status": "passed",
+            "title": "a solution with no steps is refused",
+            "duration": 0.12865499999998065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed skipped and unresolved are DIFFERENT receipts",
+            "status": "passed",
+            "title": "skipped and unresolved are DIFFERENT receipts",
+            "duration": 0.3879940000001625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a disposition and its digest must agree",
+            "status": "passed",
+            "title": "a disposition and its digest must agree",
+            "duration": 0.4234240000000682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the same steps in a different array order still agree, now that order is unique",
+            "status": "passed",
+            "title": "the same steps in a different array order still agree, now that order is unique",
+            "duration": 0.18720200000007026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed TRUNCATE cannot empty the snapshot table",
+            "status": "passed",
+            "title": "TRUNCATE cannot empty the snapshot table",
+            "duration": 2.4655689999999595,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026197822,
+        "endTime": 1798026197992.4656,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/receipt/receipt-invariants.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the raw message a /v1/do row stores",
+            "status": "passed",
+            "title": "binds the served text from the raw message a /v1/do row stores",
+            "duration": 2.4248580000000857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the already served message an x402 row stores",
+            "status": "passed",
+            "title": "binds the served text from the already served message an x402 row stores",
+            "duration": 0.34329200000001947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError still masks a host the caller did not send",
+            "status": "passed",
+            "title": "still masks a host the caller did not send",
+            "duration": 0.2823559999999361,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026222276,
+        "endTime": 1798026222279.3433,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/receipt/settle.caller-error.test.ts"
+      }
+    ]
+  }
+}

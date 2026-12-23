@@ -2,7 +2,7 @@ Intent: record Petter's standing approval for new tools (DEC-20261223-A) and mak
 
 Branch `claude/new-tool-gate`, draft PR. Nothing deployed, nothing published.
 
-**Recorded.** `docs/strategy/2026-12-23-new-tools-standing-approval.md` has Petter's words, our reading (marked as ours) and what stays with Petter. CLAUDE.md, CHARTER.md, AGENTS.md and the `onboard-capability` skill point to it. The two skill copies had drifted; the `.agents` one is now the same as the `.claude` one.
+**Recorded.** `docs/strategy/2026-12-23-new-tools-standing-approval.md` has Petter's words, our reading (marked as ours) and what stays with Petter. `docs/decisions/ACTIVE.md` has the entry; AGENTS.md (rule 2), CHARTER.md, REVIEW.md and the `onboard-capability` skill point to it. The two skill copies had drifted; the `.agents` one is now the same as the `.claude` one.
 
 **Checked by code.** `npm run new-tools:check` runs on every pull request. It looks only at tools with no manifest at the merge base with main, and refuses one that misses a condition on terms, tests, website, external text or price. `npm run tool:verify-live -- <slug>` compares seven public surfaces with the manifest after launch. It spends nothing.
 
@@ -18,4 +18,3 @@ Branch `claude/new-tool-gate`, draft PR. Nothing deployed, nothing published.
 - A new tool that calls the AI model cannot pass until Anthropic's terms are recorded in `vendor-terms.data.json`. There is no record today.
 - No existing terms record has a `deciding_quote`. The first new tool to use a recorded source adds it, after reading the terms again.
 - Tools already on main but not yet live, `us-carrier-check` included, are not covered by the check.
-- PR #1241 shortens CLAUDE.md and AGENTS.md and will conflict with the lines added here.

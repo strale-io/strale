@@ -1,7 +1,7 @@
 # Operating Charter — DEC-20260815-A
 
-**Status: ACTIVE.** Approved by Petter 2026-08-15, recorded in CLAUDE.md's
-Active Decisions as DEC-20260815-A, and filed in the Notion Decisions DB at
+**Status: ACTIVE.** Approved by Petter 2026-08-15, recorded in
+`docs/decisions/ACTIVE.md` as DEC-20260815-A, and filed in the Notion Decisions DB at
 `3be67c87-082c-8143-b70d-c6503893ba73`. All three say the same thing; if they
 ever diverge, this file is the text and the other two are pointers to it.
 

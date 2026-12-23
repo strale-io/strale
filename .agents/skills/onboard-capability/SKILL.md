@@ -7,9 +7,9 @@ description: Use when creating, modifying or onboarding a capability (a new exec
 
 The prompt says **what** the capability does. This skill is **how** it enters
 the system, and that part is not optional because the prompt left it out.
-Authority: `CLAUDE.md` → "Capability Onboarding Protocol (DEC-20260320-B)" and
-"Adding New Capabilities (MANDATORY PIPELINE)". If this file and `CLAUDE.md`
-disagree, `CLAUDE.md` wins; fix this file. The reviewer's checklist is in the
+Authority: `CAPABILITY_ONBOARDING.md` (DEC-20260320-B) and
+`CAPABILITY_ONBOARDING_PIPELINE.md` in `docs/governance/protocols/`. If this file
+and they disagree, they win; fix this file. The reviewer's checklist is in the
 root `REVIEW.md`.
 
 ## A new tool: what must be true (DEC-20261223-A)
@@ -51,7 +51,7 @@ still approves each run of the `production-onboarding` environment.
 ## 0. Before writing code
 
 - Read the onboarding spec: Notion page `32467c87-082c-819a-a731-d8a5f7237b33`
-  if Notion is reachable, otherwise the two `CLAUDE.md` sections above.
+  if Notion is reachable, otherwise the two files above.
 - **Data access** (DEC-20261023-A). Name the lane the upstream source is in:
   preferred (official API, licensed data, statutory registry), allowed with
   checks, or never. A "never" source stops here. Check that the host is **not**
@@ -85,7 +85,7 @@ still approves each run of the `production-onboarding` environment.
 
 ## 2. Manifest — `manifests/<slug>.yaml`
 
-Start from the template in `CLAUDE.md`. Required:
+Start from `docs/governance/protocols/MANIFEST_TEMPLATE.md`. Required:
 
 - `slug`, `name`, `description` (50–160 chars), `category`
 - `input_schema`, `output_schema`
