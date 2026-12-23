@@ -125,7 +125,7 @@ describe("Eurostat input and reuse restrictions", () => {
 });
 
 describe("Eurostat executor", () => {
-  it("returns canonical fields, exact URL, attribution and modification disclaimer", async () => {
+  it("[success] returns canonical fields, exact URL, attribution and modification disclaimer", async () => {
     const fetch = mock(); const result = await executeEurostat(input);
     expect(result.output).toMatchObject({ dataset: "nama_10_gdp", source: "Eurostat", licence_note: EUROSTAT_LICENCE_NOTE, dataset_doi: "10.2908/NAMA_10_GDP", accessed_at: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), unit: "CP_MEUR", observation_count: 4, dropped_observation_count: 0, updated: "2026-10-22T21:00:00.000Z" });
     expect(result.output.source_url).toBe(fetch.mock.calls[0][0]);
@@ -138,10 +138,10 @@ describe("Eurostat executor", () => {
     expect((await executeEurostat(input)).output).not.toHaveProperty("unit");
   });
   it("normalises absent update to null", async () => { const data = fixture(); delete data.updated; mock(data); expect((await executeEurostat(input)).output.updated).toBeNull(); });
-  it("handles unknown dataset HTTP 404 without reflecting HTML", async () => { mock("<html>secret</html>", 404); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "not_found", details: { dataset: "nama_10_gdp" } }); });
+  it("[not-found] handles unknown dataset HTTP 404 without reflecting HTML", async () => { mock("<html>secret</html>", 404); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "not_found", details: { dataset: "nama_10_gdp" } }); });
   it("handles error JSON naming an unknown dataset", async () => { mock(recorded("unknown-dataset"), 404); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "not_found" }); });
   it("passes sanitised upstream dimension errors", async () => { mock(recorded("unknown-dimension"), 400); await expect(executeEurostat(input)).rejects.toThrow('INVALID_QUERY_DIMENSION: Query is invalid as per its structure'); });
-  it("rejects non-JSON and non-dataset responses", async () => { vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("<html>secret</html>")); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "upstream_invalid_response" }); });
+  it("[upstream-failure] rejects non-JSON and non-dataset responses", async () => { vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("<html>secret</html>")); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "upstream_invalid_response" }); });
   it("returns a structured over-cap error", async () => { const data = fixture(); data.size = [2, 1, 3000]; mock(data); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "observation_limit_exceeded" }); });
   it("preserves timeout classification while reading the response body", async () => {
     const response = new Response("{}");
@@ -149,7 +149,7 @@ describe("Eurostat executor", () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(response);
     await expect(executeEurostat(input)).rejects.toMatchObject({ code: "timeout_exceeded" });
   });
-  it("turns timeouts into retryable structured errors", async () => { vi.spyOn(globalThis, "fetch").mockRejectedValue(new DOMException("timed out", "TimeoutError")); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "timeout_exceeded" }); });
+  it("[upstream-failure] turns timeouts into retryable structured errors", async () => { vi.spyOn(globalThis, "fetch").mockRejectedValue(new DOMException("timed out", "TimeoutError")); await expect(executeEurostat(input)).rejects.toMatchObject({ code: "timeout_exceeded" }); });
   it("does not expose network errors and serialises attribution alongside an error", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("private stack detail"));
     try { await executeEurostat(input); throw new Error("expected refusal"); } catch (error) {

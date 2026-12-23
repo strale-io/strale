@@ -19,6 +19,8 @@ Intent: get composio-strale 0.2.0 ready to release to PyPI, working with the cur
 - A timeout, a lost connection, an unreadable answer, a gateway error or an unexplained server error returns the idempotency key and says the call may have run and been charged. Calling again with that key does not charge twice.
 - A slow tool (average over 10 seconds, for example document-ocr) is charged up front and answers "executing". The agent now gets the idempotency key and is told to call again with it; the answer to a call that is still running keeps the key too. Before, asking again was a second paid call.
 - A retry that meets another error (rate limit, empty wallet) keeps its key and the reminder that the earlier call may have been charged. A key sent with other inputs asks for the original inputs instead of a new key.
+- A new call that Strale says is already running returns its key too. Something between the package and Strale can send a call twice.
+- After the request was sent, any failure returns the key, a redirect to a bad address included. A `base_url` that cannot be used is found before anything is sent.
 - Inputs that JSON cannot carry (NaN, broken text) are refused before sending. An answer nested too deep to read counts as unreadable and returns the key.
 - A call that never left the machine says nothing was charged.
 - A key with a trailing line break is now handled. A key with other characters that cannot be sent is refused when the toolkit is created, and no result quotes the key.
@@ -72,7 +74,9 @@ Expected: `on composio 0.37.0` or newer; `smoke ok: … composio-strale/0.2.0`; 
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-slow-calls-versions.json`: the tests against the final 0.2.0 wheel (sha256 32011f03…) on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-odd-answers-versions.json`: the tests against the final 0.2.0 wheel (sha256 b51332a3…) on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-odd-answers-fail-before.json`: the payment tests against the code of d1385e8e; 9 of 63 fail. It also lists each check with how many tests fail when it is taken out.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-slow-calls-versions.json`: the round before, sha256 32011f03…. **That wheel is not the one to release**: after some odd answers it raises or says that nothing was charged, instead of returning the key.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-slow-calls-fail-before.json`: `test_execute.py` against the code before the slow-tool fix; 12 of its 49 tests fail. It also lists each new check with the tests that fail when it is taken out.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-versions.json`: the round before, sha256 92481f99…. **That wheel is not the one to release**: it does not return the key of a slow call.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-fail-before.json`: the same tests against the code as it was before the review fixes; they fail.
