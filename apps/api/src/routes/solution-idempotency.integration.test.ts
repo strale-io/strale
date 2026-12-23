@@ -165,7 +165,7 @@ describeMaybe("solution execute: Idempotency-Key", () => {
       solutionId,
       capabilitySlug: capSlug,
       stepOrder: 1,
-      inputMap: { probe: "probe" },
+      inputMap: { probe: "$input.probe" },
     });
     if (!second) return;
     await db.insert(capabilities).values({

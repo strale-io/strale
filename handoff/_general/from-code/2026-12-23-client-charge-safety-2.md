@@ -8,7 +8,7 @@ Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` 
 - **All seven:** a repeat answered by `execution_failed` or `timeout_exceeded` without a transaction keeps its key, as in #1303.
 - **strale-cli:** the error has `idempotency_key`, and its fix is to run the same command with `--idempotency-key`. `retryable` is false when the same command could be charged again.
 - **strale-ai-sdk:** `strale_execute` takes an optional `idempotency_key`. Errors that are thrown keep their name and carry the key.
-- **straleio-langchain:** the key goes on the last line of the input, after `idempotency_key: `.
+- **straleio-langchain:** the key goes on a line of its own at the end of the input, after `idempotency_key: `.
 - **n8n-nodes-strale, zapier-strale:** a new optional Idempotency Key field. One key covers all checks of an item or action run; each check sends it with its own name added. A repeat collects the paid checks and runs a check that failed without a charge anew. This matters for name screening, which has two paid checks.
 - **zapier-strale:** an answer that may follow a charge now halts the action. Before, a gateway error was an ordinary error, which Zapier can replay by itself with a second charge.
 
@@ -25,7 +25,16 @@ Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` 
 - **n8n and Zapier:** the key field accepts a key pasted with its label or quotes, and refuses one with whitespace inside before sending. The n8n field says that a key belongs to one item.
 - **API, a repeated key of a bundle:** the answer left out that the bundle was stopped, failed in part or was refunded, so a stopped bundle collected by key read as a success. `apps/api/src/lib/solution-replay.ts` now builds it from the stored run. No migration. The shared file has `bundle_stopped`, checked against that function.
 
-Two things the first answer says are not stored, so the replay leaves them out: whether a retry could help, and, when the refund rule needs more than the results, the reason (`charged: false` is always there). After #1315 that second case covers a bundle that returned only general information. Storing the reason with the run would close it.
+## What the third review found (pass with nits at 4fc4dee3)
+
+- **API, a repeated key of a bundle:** the run now stores what its answer said in its audit, under `answer`: status, refund reason, the steps listed as not done (skipped ones included) and a stop by a gate, with the error texts already redacted. The first answer and the repeat both read it. Runs from before this are still worked out from their results; for those, today's gates count only when no other reason for the refund is found. No migration, and the order against #1315 no longer matters.
+- **Correction.** The earlier version of this note said that after #1315 only the refund reason would be missing from a repeat. It was more than that: a run with a step skipped for a missing value would have read as completed, without that step. With the stored answer both are right; checked on a local merge with #1315 at 277574fd.
+- **x402, a repeated payment for a bundle:** the answer left out `errors`, so a partial run read as complete. They were already stored and are now returned, redacted. Only charged, completed runs are repeated on this rail, so there is no refund reason to store.
+- **straleio-langchain:** more ways of writing the key line went out as new paid calls (the key alone, other labels, an escaped underscore, other hyphens). The line is now read only on a line of its own. Any other text with "idempoten" in it, or with a last line that is a key with or without a short label, is refused and not charged; the error says how to repeat a call or start a new one. Nothing is cut from the task's own line, and a long text no longer takes seconds to read.
+- **strale-cli:** a recorded failure no longer says to leave out a flag that was not used.
+- **n8n and Zapier:** the key field also accepts a key in brackets or after "Key:", and refuses one with a colon, bracket or equals sign inside.
+
+The first answer's own `errors` lines show a tool's error text as the tool gave it, as before; `details.errors`, the stored answer and the repeat use the redacted text. The two can differ when redaction changes the text.
 
 ## Known limits
 
@@ -44,3 +53,5 @@ None is made here, and the version numbers are unchanged. Each needs Petter's ye
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-key-kept-fail-before.json` and `…-2-key-kept-after.json`: the round on repeats that never reached the earlier call, and on free tools, before and after.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-replay-and-proxy-fail-before.json` and `…-2-replay-and-proxy-after.json`: the fixes after the failed review, before and after.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-key-line-and-bundle-fail-before.json` and `…-2-key-line-and-bundle-after.json`: the fixes after the second review, before and after.
+- `archive/receipts/2026-12-23-test-run-client-charge-safety-2-stored-answer-fail-before.json` and `…-2-stored-answer-after.json`: the fixes after the third review, before and after.
+- `archive/receipts/2026-12-23-test-run-client-charge-safety-2-with-1315.json`: the first answer against the repeat on a local merge with #1315.
