@@ -8,6 +8,7 @@ import {
 } from "./transaction-failure-taxonomy.js";
 import { assertTargetAllowed } from "./tos-blocklist.js";
 import { siteAccessRefusal } from "./site-access.js";
+import { sanitizeFailureReason } from "./sanitize.js";
 
 /**
  * Every string in this file was taken verbatim from `transactions.error` in
@@ -204,6 +205,14 @@ describe("classes that were already right stay right", () => {
     expect(classOf("ReceitaWS returned HTTP 429")).toBe("upstream");
     expect(classOf("The Danish business registry API quota has been temporarily exceeded. Please try again in a few hours.")).toBe("upstream");
     expect(classOf("External service temporarily unavailable")).toBe("upstream");
+  });
+
+  it("a dropped connection is upstream before and after sanitize.ts rewords it", () => {
+    for (const raw of ["connect ECONNREFUSED 192.0.2.1:443", "read ECONNRESET", "getaddrinfo ENOTFOUND site.test"]) {
+      expect(classOf(raw)).toBe("upstream");
+      expect(sanitizeFailureReason(raw)).toContain("Service temporarily unreachable");
+      expect(classOf(sanitizeFailureReason(raw))).toBe("upstream");
+    }
   });
 
   it("timeouts", () => {

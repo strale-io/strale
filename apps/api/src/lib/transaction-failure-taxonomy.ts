@@ -210,7 +210,9 @@ const TARGET_NAMESERVERS_RE = /the domain's own nameservers gave no answer/i;
 // Upstream/vendor failure. Checked BEFORE the caller-input patterns so
 // target-site 5xx phrasings ("URL returned HTTP 503", "registry returned a
 // server error (HTTP 503)") land here, not in caller_input (review H-2).
-const UPSTREAM_RE = /HTTP 5\d\d|overloaded_error|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
+// "temporarily unreachable" is what lib/sanitize.ts makes of ECONNREFUSED and the
+// other network codes below, and what the x402 rail stores.
+const UPSTREAM_RE = /temporarily unreachable|HTTP 5\d\d|overloaded_error|API error 5\d\d|upstream|unavailable|rate.?limit(?:ed)?|too many requests|\b429\b|quota|service.*(?:down|error)|returned a server error|ECONNRESET|ECONNREFUSED|ENOTFOUND|socket hang up|connection (reset|refused)|anti-bot challenge/i;
 
 // Curated caller-attributable patterns. Route-level validation phrasings plus
 // the subset of the circuit-breaker's user-input list that is genuinely the
