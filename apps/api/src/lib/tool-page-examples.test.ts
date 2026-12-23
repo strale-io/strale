@@ -26,14 +26,15 @@ import "../capabilities/latvian-company-data.js";
 import "../capabilities/protocol-fees-lookup.js";
 
 it("the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval", async () => {
-  // What data.gov.lv answered for this company on 2026-12-23: its row, no insolvency
-  // proceedings, and the size of the insolvency dataset, which the tool asks for separately.
+  // What data.gov.lv answered for this company on 2026-12-23: its row, nothing in
+  // the insolvency, liquidation and suspension datasets, and their sizes, asked for separately.
   const record = { regcode: 40003245752, name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: " " };
   const answer = (url: unknown) => {
     const params = new URL(String(url)).searchParams;
     const records = params.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : [];
-    const isDatasetSize = params.get("resource_id")!.startsWith("8065ad80") && params.get("limit") === "0";
-    return new Response(JSON.stringify({ success: true, result: { records, total: isDatasetSize ? 18101 : records.length } }));
+    const sizes: Record<string, number> = { "8065ad80": 18101, "59e7ec49": 9623, "1a077ff6": 10659 };
+    const datasetSize = params.get("limit") === "0" ? sizes[params.get("resource_id")!.slice(0, 8)] : undefined;
+    return new Response(JSON.stringify({ success: true, result: { records, total: datasetSize ?? records.length } }));
   };
   const fetcher = vi.fn(async (url: unknown) => answer(url));
   vi.stubGlobal("fetch", fetcher);

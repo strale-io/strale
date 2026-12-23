@@ -40,17 +40,23 @@ describe("success paths", () => {
     const lv = (output: Record<string, unknown>, extra: Record<string, unknown> = {}) => deps({
       "latvian-company-data": async () => ok({ company_name: "Test SIA", reg_number: "40003245752", ...output }, extra),
     });
-    const open = await run(lv({ status: "bankrupt", legal_situation: "INSOLVENCY", legal_situation_since: "2026-01-02", insolvency_register_unavailable: false }, { insolvency_source_url: source }),
+    const open = await run(lv({ status: "bankrupt", register_entries: [{ register: "insolvency", type: "INSOLVENCY", since: "2026-01-02" }], insolvency_register_unavailable: false }, { insolvency_source_url: source }),
       { country: "LV", identifier: "40003245752" });
     expect(open.output).toMatchObject({
       status: "in_insolvency",
       insolvency: { checked: true, notices_found: 1, notices: [{ date: "2026-01-02", type: "INSOLVENCY", source_url: source }] },
     });
-    const clean = await run(lv({ status: "Reģistrēts", legal_situation: null, insolvency_register_unavailable: false }), { country: "LV", identifier: "40003245752" });
+    const clean = await run(lv({ status: "Reģistrēts", register_entries: [], insolvency_register_unavailable: false }), { country: "LV", identifier: "40003245752" });
     expect(clean.output).toMatchObject({ status: "active", insolvency: { checked: true, notices_found: 0 } });
-    const silent = await run(lv({ status: "unknown", status_reason: "The Latvian insolvency register was not reached on this call.", legal_situation: null, insolvency_register_unavailable: true }),
+    const silent = await run(lv({ status: "unknown", status_reason: "The Latvian insolvency register was not reached on this call.", register_entries: [], insolvency_register_unavailable: true }),
       { country: "LV", identifier: "40003245752" });
     expect(silent.output).toMatchObject({ status: "unknown", insolvency: { checked: false, reason: expect.stringContaining("not reached") } });
+    const liquidating = await run(lv({ status: "liquidation", register_entries: [{ register: "liquidation", type: "LIQUIDATION", since: "2026-12-22" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(liquidating.output).toMatchObject({ status: "in_liquidation", registry_status_raw: "liquidation", insolvency: { checked: true, notices_found: 0, notices: [] } });
+    const both = await run(lv({ status: "liquidation", register_entries: [{ register: "liquidation", type: "LIQUIDATION", since: "2026-12-22" }, { register: "insolvency", type: "LEGAL_PROTECTION", since: "2026-01-02" }], insolvency_register_unavailable: false }),
+      { country: "LV", identifier: "40003245752" });
+    expect(both.output).toMatchObject({ status: "in_liquidation", insolvency: { checked: true, notices_found: 1, notices: [{ type: "LEGAL_PROTECTION" }] } });
   });
 
   it("SE: an open konkurs sets in_insolvency, read from the same record (no second call)", async () => {

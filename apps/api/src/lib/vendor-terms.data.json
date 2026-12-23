@@ -788,10 +788,10 @@
     "resale": "permitted",
     "terms_url": "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi",
     "accessed": "2026-12-23",
-    "how_read": "Read the portal's own package metadata for the three datasets used (https://data.gov.lv/dati/api/3/action/package_show, ids uz, officers and maksatnespejas-procesi) on 2026-12-23.",
+    "how_read": "Read the portal's own package metadata for the five datasets used (https://data.gov.lv/dati/api/3/action/package_show, ids uz, officers, maksatnespejas-procesi, liquidations and suspensions-prohibitions) on 2026-12-23.",
     "findings": [
-      "All three packages (companies, officers and insolvency proceedings) carry license_id 'CC0-1.0' and organisation 'LR Uzņēmumu reģistrs'. CC0 1.0 permits commercial reuse and asks for no attribution; the tool names the register and the licence in its provenance anyway.",
-      "The insolvency package 'maksatnespejas-procesi' is updated daily (its file was last modified 2026-12-22). Only the proceeding's form, dates and outcome are requested; the debtor's name and address are not."
+      "All five packages (companies, officers, insolvency proceedings, liquidations, and suspensions and prohibitions) carry license_id 'CC0-1.0' and organisation 'LR Uzņēmumu reģistrs'. CC0 1.0 permits commercial reuse and asks for no attribution; the tool names the register and the licence in its provenance anyway.",
+      "The packages 'maksatnespejas-procesi', 'liquidations' and 'suspensions-prohibitions' are updated daily (their files were last modified 2026-12-22). Only the entry's type, dates and outcome are requested; the debtor's name and address and the text of the decision are not."
     ],
     "decision_ref": "DEC-20261023-A (official registry open data)",
     "basis": "published_terms"

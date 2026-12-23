@@ -5,7 +5,7 @@
  *
  * Before: slovak-company-data ignored `legalStatuses` and read "active" from
  * open dates; latvian-company-data read "Reģistrēts" and never looked at the
- * insolvency dataset; the narrative counted French gazette notices and an
+ * insolvency, liquidation and suspension datasets; the narrative counted French gazette notices and an
  * "unknown" legal status as passed checks.
  *
  * Codes, labels, proceeding forms and notice names are the ones the three
@@ -15,6 +15,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { parse } from "yaml";
 import type { CapabilityExecutor, CapabilityInput } from "./index.js";
+
+// A model that calls everything a pass. The narrative reaches it only with a key set.
+const { messageCreate } = vi.hoisted(() => ({
+  messageCreate: vi.fn(async () => ({
+    stop_reason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 },
+    content: [{ type: "text", text: JSON.stringify({
+      risk_level: "none", risk_score: 0, summary: "All automated checks passed.", flags: [],
+      passed_checks: ["french company data", "french insolvency check", "fr bodacc lookup"],
+    }) }],
+  })),
+}));
+vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: messageCreate }; } }));
 
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const manifest = (slug: string) =>
@@ -30,14 +42,14 @@ async function run(slug: string, input: CapabilityInput) {
   const result = await (await load(slug))(input);
   return { output: result.output as Record<string, any>, provenance: result.provenance as Record<string, any> };
 }
-/** The rule-based narrative. With no model key there is no model call. */
-async function narrative(checks: Record<string, unknown>, context: string) {
-  vi.stubEnv("ANTHROPIC_API_KEY", "");
+/** The narrative. Without a model key it is the rule-based one. */
+async function narrative(checks: Record<string, unknown>, context: string, key = "") {
+  vi.stubEnv("ANTHROPIC_API_KEY", key);
   return (await run("risk-narrative-generate", { check_results: checks, context })).output;
 }
 
 beforeEach(() => { vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("no network in tests"); })); });
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); vi.restoreAllMocks(); messageCreate.mockClear(); });
 
 const CONTEXTS = ["kyb", "invoice_fraud"] as const;
 
@@ -149,27 +161,45 @@ describe("slovak-company-data", () => {
 // ─── Latvia ──────────────────────────────────────────────────────────────────
 
 describe("latvian-company-data", () => {
-  const INSOLVENCY = "8065ad80-1a4d-4afb-b1d1-d93b9a62b1cc";
+  /** The three datasets, with the column that holds the company and the size read on 2026-12-23. */
+  const DATASETS = {
+    insolvency: { id: "8065ad80-1a4d-4afb-b1d1-d93b9a62b1cc", company: "debtor_registration_number", size: 18_101 },
+    liquidation: { id: "59e7ec49-f1c6-4410-8ee6-e7737ac5eaee", company: "legal_entity_registration_number", size: 9_623 },
+    suspension: { id: "1a077ff6-4c4e-4cfe-b603-b7e40851e8a9", company: "legal_entity_registration_number", size: 10_659 },
+  } as const;
+  type Register = keyof typeof DATASETS;
+  const REGISTERS = Object.keys(DATASETS) as Register[];
   const row = (extra: Record<string, unknown>) => ({
     debtor_registration_number: 40000000001, proceeding_started_on: "2026-03-01T00:00:00", proceeding_ended_on: null,
     proceeding_form: "INSOLVENCY", proceeding_resolution_type: null, ...extra,
   });
+  const liquidation = (type: string | null, since = "2026-12-22", company = 40000000001) =>
+    ({ legal_entity_registration_number: company, liquidation_type: type, date_from: `${since}T00:00:00` });
+  const suspension = (code: string | null, since = "2026-12-20", company = 40000000001) =>
+    ({ legal_entity_registration_number: company, suspension_code: code, date_from: `${since}T00:00:00` });
   type Answer = unknown[] | ((init?: RequestInit) => Response | Promise<Response>);
   const size = (total: unknown) => () => json({ success: true, result: { records: [], total } });
-  async function lookup(insolvency: Answer, company: Record<string, unknown> = {}, datasetSize: () => Response = size(18_101)) {
+  type Sizes = Partial<Record<Register, () => Response>>;
+  /** What each register answers for the company; a register left out lists nothing. */
+  async function registers(answers: Partial<Record<Register, Answer>>, company: Record<string, unknown> = {}, sizes: Sizes = {}) {
     const fetchMock = vi.fn(async (raw: string, init?: RequestInit) => {
       const url = decodeURIComponent(String(raw));
-      if (url.includes(INSOLVENCY) && !url.includes("filters=")) return datasetSize();
-      if (url.includes(INSOLVENCY)) {
-        return Array.isArray(insolvency) ? json({ success: true, result: { records: insolvency, total: insolvency.length } }) : insolvency(init);
+      const register = REGISTERS.find((r) => url.includes(DATASETS[r].id));
+      if (register && !url.includes("filters=")) return (sizes[register] ?? size(DATASETS[register].size))();
+      if (register) {
+        expect(url).toContain(`{"${DATASETS[register].company}":40000000001}`);
+        const answer = answers[register] ?? [];
+        return Array.isArray(answer) ? json({ success: true, result: { records: answer, total: answer.length } }) : answer(init);
       }
       if (url.includes("e665114a")) return json({ success: true, result: { records: [], total: 0 } });
       return json({ success: true, result: { records: [{ regcode: 40000000001, name: "SIA Piemērs", type: "SIA", registered: "2010-01-01T00:00:00", ...company }] } });
     });
     vi.stubGlobal("fetch", fetchMock);
     const result = await run("latvian-company-data", { reg_number: "40000000001" });
-    return { ...result, calls: fetchMock.mock.calls.filter(([u]) => decodeURIComponent(String(u)).includes(INSOLVENCY)) };
+    return { ...result, calls: fetchMock.mock.calls.map(([u]) => decodeURIComponent(String(u))) };
   }
+  const lookup = (insolvency: Answer, company?: Record<string, unknown>, datasetSize?: () => Response) =>
+    registers({ insolvency }, company, datasetSize ? { insolvency: datasetSize } : {});
 
   it.each([
     ["INSOLVENCY", "bankrupt"],
@@ -179,9 +209,11 @@ describe("latvian-company-data", () => {
     expect(output).toMatchObject({
       status, status_reason: null, registration_status: "Reģistrēts", legal_situation: form,
       legal_situation_since: "2026-03-01", insolvency_register_unavailable: false,
+      register_entries: [{ register: "insolvency", type: form, since: "2026-03-01" }],
     });
-    // The lookup, and the size of the dataset.
-    expect(calls).toHaveLength(2);
+    // For each of the three datasets the lookup and the size; plus the company and its officers.
+    for (const { id } of Object.values(DATASETS)) expect(calls.filter((url) => url.includes(id))).toHaveLength(2);
+    expect(calls).toHaveLength(8);
   });
 
   it.each([["none listed", []], ["only one that ended", [row({ proceeding_ended_on: "2026-05-01T00:00:00" })]]])(
@@ -202,7 +234,7 @@ describe("latvian-company-data", () => {
   });
 
   it.each<[string, Answer, RegExp]>([
-    ["more proceedings than were read", () => json({ success: true, result: { records: [row({ proceeding_ended_on: "2020-01-01T00:00:00" })], total: 2 } }), /more proceedings for this company than were read/],
+    ["more proceedings than were read", () => json({ success: true, result: { records: [row({ proceeding_ended_on: "2020-01-01T00:00:00" })], total: 2 } }), /more entries for this company than were read/],
     ["a proceeding without a form", [row({ proceeding_form: null })], /does not settle/],
   ])("%s: unknown, and the insolvency check does not count as done", async (_label, answer, reason) => {
     for (const company of [{}, { terminated: "2024-01-01T00:00:00" }]) {
@@ -220,7 +252,7 @@ describe("latvian-company-data", () => {
     expect((await lookup([], {}, datasetSize)).output).toMatchObject({ status: "unknown", insolvency_register_unavailable: true });
   });
 
-  it("the insolvency register gets 10 seconds, no more and no less", async () => {
+  it.each(REGISTERS)("a silent %s register gets 10 seconds, no more and no less", async (register) => {
     vi.useFakeTimers();
     try {
       vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
@@ -230,12 +262,12 @@ describe("latvian-company-data", () => {
       });
       let done = false;
       const hanging = (init?: RequestInit) => new Promise<Response>((_, reject) => init!.signal!.addEventListener("abort", () => reject(init!.signal!.reason)));
-      const pending = lookup(hanging).then((r) => { done = true; return r; });
-      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(4), { timeout: 60_000, interval: 0 });
+      const pending = registers({ [register]: hanging }).then((r) => { done = true; return r; });
+      await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(8), { timeout: 60_000, interval: 0 });
       await vi.advanceTimersByTimeAsync(9_900);
       expect(done).toBe(false);
       await vi.advanceTimersByTimeAsync(200);
-      expect((await pending).output).toMatchObject({ status: "unknown", insolvency_register_unavailable: true });
+      expect((await pending).output).toMatchObject({ status: "unknown", [`${register}_register_unavailable`]: true });
     } finally {
       vi.useRealTimers();
     }
@@ -266,10 +298,141 @@ describe("latvian-company-data", () => {
     expect(output).toMatchObject({ status: "Likvidēts", status_reason: null, insolvency_register_unavailable: true });
   });
 
-  it("the provenance names the insolvency dataset, its licence and its publisher", async () => {
-    const text = JSON.stringify((await lookup([])).provenance);
-    expect(text).toMatch(/CC0/);
-    expect(text).toMatch(/maksatnespejas/);
+  it("the provenance names the three datasets, their licence and their publisher, and which one did not answer", async () => {
+    const { provenance } = await registers({ liquidation: () => json({}, 503) });
+    expect(provenance).toMatchObject({ license: "CC0 1.0", attribution: expect.stringContaining("Uzņēmumu reģistrs"), insolvency_source_url: "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi" });
+    expect(provenance.source_note).toContain("dataset/maksatnespejas-procesi, ");
+    expect(provenance.source_note).toContain("dataset/liquidations (no usable answer on this call), ");
+    expect(provenance.source_note).toContain("dataset/suspensions-prohibitions.");
+    expect((await lookup(() => json({}, 503))).provenance.insolvency_source_url).toBeNull();
+  });
+
+  // Every type in the two datasets on 2026-12-23.
+  it.each([
+    ["LIQUIDATION", "liquidation"],
+    ["ACTIVITY_TERMINATED", "liquidation"],
+    ["ACTIVITY_TERMINATED_BY_COURT", "liquidation"],
+    ["NON_REREGISTRATION", "liquidation"],
+    ["REFORM_OF_POLITICAL_PARTIES", "liquidation"],
+    ["REFORM_OF_ASSOCIATIONS", "liquidation"],
+    ["ECONOMIC_ACTIVITY_SUSPENDED", "suspended"],
+    ["ACTIVITY_SUSPENDED", "suspended"],
+    ["PROHIBITION_ON_PUBLIC_ACTIVITY", "suspended"],
+  ])("a company still registered with a current %s entry reads %s, never Reģistrēts", async (type, status) => {
+    const [register, entry] = status === "liquidation" ? ["liquidation", liquidation(type)] : ["suspension", suspension(type)];
+    const { output } = await registers({ [register as string]: [entry] });
+    const since = status === "liquidation" ? "2026-12-22" : "2026-12-20";
+    expect(output).toMatchObject({
+      status, status_reason: null, registration_status: "Reģistrēts", legal_situation: type, legal_situation_since: since,
+      register_entries: [{ register, type, since }],
+      insolvency_register_unavailable: false, liquidation_register_unavailable: false, suspension_register_unavailable: false,
+    });
+    const { normaliseStatus } = await import("../lib/company-status/normalise.js");
+    expect(normaliseStatus("latvian-company-data", output.status).status).toBe(status === "liquidation" ? "in_liquidation" : "inactive");
+    for (const context of CONTEXTS) {
+      const result = await narrative({ "latvian-company-data": output }, context);
+      expect(result.passed_checks).toEqual([]);
+      expect(result.risk_level).toBe("high");
+      expect(result.flags).toEqual([expect.objectContaining({ severity: "high", finding: expect.stringMatching(status === "liquidation" ? /in liquidation/ : /suspended/) })]);
+    }
+  });
+
+  it.each<[string, Partial<Record<Register, Answer>>, string, string, number]>([
+    ["insolvency outranks liquidation and suspension", { insolvency: [row({})], liquidation: [liquidation("LIQUIDATION")], suspension: [suspension("ACTIVITY_SUSPENDED")] }, "bankrupt", "INSOLVENCY", 3],
+    ["an ended insolvency does not hide a liquidation", { insolvency: [row({ proceeding_ended_on: "2026-05-01T00:00:00" })], liquidation: [liquidation("LIQUIDATION")] }, "liquidation", "LIQUIDATION", 1],
+    ["liquidation outranks legal protection, which stays listed", { insolvency: [row({ proceeding_form: "LEGAL_PROTECTION" })], liquidation: [liquidation("LIQUIDATION")] }, "liquidation", "LIQUIDATION", 2],
+    ["the newest of two liquidation entries is named", { liquidation: [liquidation("ACTIVITY_TERMINATED", "2025-01-01"), liquidation("LIQUIDATION", "2025-06-01")] }, "liquidation", "LIQUIDATION", 2],
+    ["a definite entry outranks an unlisted one", { insolvency: [row({ proceeding_form: "SOMETHING_NEW" })], suspension: [suspension("ACTIVITY_SUSPENDED")] }, "suspended", "ACTIVITY_SUSPENDED", 2],
+  ])("%s", async (_label, answers, status, type, entries) => {
+    const { output } = await registers(answers);
+    expect(output).toMatchObject({ status, status_reason: null, legal_situation: type });
+    expect(output.register_entries).toHaveLength(entries);
+  });
+
+  it("the two datasets list current entries only: once an entry is gone, the company reads Reģistrēts again", async () => {
+    expect((await registers({ liquidation: [liquidation("LIQUIDATION")] })).output.status).toBe("liquidation");
+    expect((await registers({ liquidation: [] })).output).toMatchObject({ status: "Reģistrēts", status_reason: null, register_entries: [] });
+  });
+
+  const entry = { liquidation, suspension };
+  describe.each(["liquidation", "suspension"] as const)("the %s register", (register) => {
+    const flag = `${register}_register_unavailable`;
+    const other = register === "liquidation" ? "suspension_register_unavailable" : "liquidation_register_unavailable";
+
+    it("a type it adds later reads unknown, and is named", async () => {
+      const { output } = await registers({ [register]: [entry[register]("SOMETHING_NEW")] });
+      expect(output).toMatchObject({ status: "unknown", status_reason: expect.stringMatching(/does not settle/), legal_situation: "SOMETHING_NEW", [flag]: false });
+    });
+
+    it.each<[string, Answer]>([
+      ["HTTP 503", () => json({}, 503)],
+      ["records without a total", () => json({ success: true, result: { records: [] } })],
+      ["a total without records", () => json({ success: true, result: { records: [], total: 1 } })],
+      ["a time-out", () => { throw new DOMException("timed out", "TimeoutError"); }],
+      ["an answer without records", () => json({ success: false })],
+      ["another company's entry", [entry[register]("LIQUIDATION", "2026-12-22", 40000000002)]],
+    ])("%s: the status is unknown and says the register was not reached", async (_label, answer) => {
+      const { output } = await registers({ [register]: answer });
+      expect(output).toMatchObject({
+        status: "unknown", registration_status: "Reģistrēts", legal_situation: null,
+        status_reason: expect.stringContaining(`The Latvian ${register} register was not reached`),
+        [flag]: true, [other]: false, insolvency_register_unavailable: false,
+      });
+      expect((await narrative({ "latvian-company-data": output }, "kyb")).passed_checks).toEqual([]);
+    });
+
+    it.each<[string, () => Response]>([
+      ["is empty", size(0)],
+      ["does not give its size", size(undefined)],
+      ["does not answer the size question", () => json({}, 503)],
+    ])("a dataset that %s never reads Reģistrēts", async (_label, datasetSize) => {
+      expect((await registers({}, {}, { [register]: datasetSize })).output).toMatchObject({ status: "unknown", [flag]: true });
+    });
+
+    it("an entry without a type reads unknown", async () => {
+      expect((await registers({ [register]: [entry[register](null)] })).output).toMatchObject({ status: "unknown", legal_situation: null, register_entries: [], [flag]: true });
+    });
+
+    it("a known entry stands when more were listed than read", async () => {
+      const type = register === "liquidation" ? "LIQUIDATION" : "ACTIVITY_SUSPENDED";
+      const { output } = await registers({ [register]: () => json({ success: true, result: { records: [entry[register](type)], total: 2 } }) });
+      expect(output).toMatchObject({ status: register === "liquidation" ? "liquidation" : "suspended", [flag]: false });
+    });
+  });
+
+  it("a finding stands when the other registers are down, and they are marked", async () => {
+    const down = () => json({}, 503);
+    const { output } = await registers({ insolvency: down, liquidation: [liquidation("LIQUIDATION")], suspension: down });
+    expect(output).toMatchObject({ status: "liquidation", status_reason: null, insolvency_register_unavailable: true, liquidation_register_unavailable: false, suspension_register_unavailable: true });
+  });
+
+  it("with all three down the reason names each of them", async () => {
+    const down = () => json({}, 503);
+    const { output } = await registers({ insolvency: down, liquidation: down, suspension: down });
+    expect(output.status).toBe("unknown");
+    for (const register of REGISTERS) expect(output.status_reason).toContain(`${register} register was not reached`);
+  });
+
+  it("a removed company keeps its removal status whatever the other registers say", async () => {
+    const { output } = await registers({ liquidation: [liquidation("LIQUIDATION")] }, { terminated: "2026-12-23T00:00:00" });
+    expect(output).toMatchObject({ status: "Likvidēts", status_reason: null });
+  });
+
+  it("only the columns the status needs are requested", async () => {
+    const { calls } = await registers({});
+    const requested = calls.filter((url) => url.includes("fields=")).map((url) => new URL(url).searchParams.get("fields"));
+    expect(requested.sort()).toEqual([
+      "debtor_registration_number,proceeding_form,proceeding_started_on,proceeding_ended_on,proceeding_resolution_type",
+      "legal_entity_registration_number,liquidation_type,date_from",
+      "legal_entity_registration_number,suspension_code,date_from",
+    ]);
+  });
+
+  it("the manifest explains every status word, every type and every flag", () => {
+    const { properties } = manifest("latvian-company-data").output_schema;
+    for (const word of ["Reģistrēts", "bankrupt", "liquidation", "restructuring", "suspended", "Likvidēts", "Slēgts", "unknown"]) expect(properties.status.description).toContain(word);
+    for (const type of ["INSOLVENCY", "LEGAL_PROTECTION", "LIQUIDATION", "ACTIVITY_TERMINATED", "ECONOMIC_ACTIVITY_SUSPENDED", "ACTIVITY_SUSPENDED"]) expect(properties.legal_situation.description).toContain(type);
+    for (const register of REGISTERS) expect(properties[`${register}_register_unavailable`].type).toBe("boolean");
   });
 
   it.each(CONTEXTS)("the %s narrative does not pass a company in insolvency", async (context) => {
@@ -282,11 +445,11 @@ describe("latvian-company-data", () => {
 // ─── France ──────────────────────────────────────────────────────────────────
 
 describe("French insolvency notices in the narrative", () => {
-  type Row = [date: string, famille: string, nature: string, type?: string];
+  type Row = [date: string, famille: string, nature: string, type?: string, extra?: { typeavis_lib?: string; complementJugement?: string }];
   async function both(rows: Row[], input: CapabilityInput = { siren: "123456789" }) {
-    const results = rows.map(([dateparution, famille, nature, type = "initial"], i) => ({
+    const results = rows.map(([dateparution, famille, nature, type = "initial", { typeavis_lib = "Avis initial", complementJugement } = {}], i) => ({
       id: `B${i}`, dateparution, commercant: "EXEMPLE SARL", registre: ["123 456 789", "123456789"],
-      familleavis: "collective", familleavis_lib: "Procédures collectives", jugement: JSON.stringify({ famille, nature, type }),
+      familleavis: "collective", familleavis_lib: "Procédures collectives", typeavis_lib, jugement: JSON.stringify({ famille, nature, type, complementJugement }),
     }));
     const calls: string[] = [];
     vi.stubGlobal("fetch", vi.fn(async (url: string) => { calls.push(decodeURIComponent(String(url))); return json({ total_count: results.length, results }); }));
@@ -298,6 +461,8 @@ describe("French insolvency notices in the narrative", () => {
   }
   const OPENED: Row = ["2025-03-01", "Jugement d'ouverture", "Jugement d'ouverture de liquidation judiciaire"];
   const CLAIMS: Row = ["2025-09-01", "Avis de dépôt", "Dépôt de l'état des créances"];
+  const PAID = (typeavis_lib: string, complementJugement?: string): Row =>
+    ["2026-01-01", "Jugement de clôture", "Jugement de clôture pour extinction du passif", "initial", { typeavis_lib, complementJugement }];
   const cases: Array<[string, Row[], "high" | "medium" | null, RegExp | null]> = [
     ["liquidation", [OPENED], "high", /court-ordered liquidation/],
     ["liquidation, then a list of claims", [CLAIMS, OPENED], "high", /court-ordered liquidation/],
@@ -308,6 +473,10 @@ describe("French insolvency notices in the narrative", () => {
     ["an approved plan", [["2026-01-01", "Extrait de jugement", "Jugement de plan de redressement"]], "medium", /plan to repay creditors/],
     ["an appeal court ruling", [["2026-01-01", "Arrêt de la Cour d'Appel", "Autre arrêt de la Cour d'Appel"], OPENED], "medium", /does not settle/],
     ["an annulled notice", [["2026-01-01", "Jugement d'ouverture", "Jugement d'ouverture de liquidation judiciaire", "annule"]], "medium", /does not settle/],
+    ["proceedings brought to an end", [["2026-01-01", "Jugement de clôture", "Jugement mettant fin à la procédure de redressement judiciaire"], OPENED], "medium", /does not settle/],
+    ["a withdrawn closing that still calls itself initial", [PAID("Avis d’annulation"), OPENED], "medium", /does not settle/],
+    ["filed as debts paid, but the text says the assets fell short", [PAID("Avis initial", "Jugement prononçant la clôture pour insuffisance d'actif"), OPENED], "medium", /does not settle/],
+    ["a correction to debts paid", [PAID("Avis rectificatif", "Jugement rectifiant une erreur matérielle, prononçant la clôture pour extinction du passif en lieu et place d'une clôture pour insuffisance d'actif"), OPENED], null, null],
     ["debts paid in full", [["2026-01-01", "Jugement de clôture", "Jugement de clôture pour extinction du passif"], OPENED], null, null],
     ["no notices", [], null, null],
   ];
@@ -326,6 +495,36 @@ describe("French insolvency notices in the narrative", () => {
           if (severity === "high") expect(result.risk_level, slug).toBe("high");
         }
       }
+    }
+  });
+
+  // The model answers "none, all passed" to whatever it is sent.
+  it.each(cases.filter(([, , severity]) => severity))("with a model key, %s is still a finding and never reaches the model", async (_label, rows, severity, wording) => {
+    const answers = await both(rows);
+    for (const slug of ["french-insolvency-check", "fr-bodacc-lookup"] as const) {
+      for (const context of CONTEXTS) {
+        const result = await narrative({ "french-company-data": { company_name: "EXEMPLE", status: "active" }, [slug]: answers[slug].output }, context, "test");
+        expect(messageCreate, slug).not.toHaveBeenCalled();
+        expect(result.risk_level, slug).toBe(severity === "high" ? "high" : "medium");
+        expect(result.passed_checks, slug).toEqual(["french company data"]);
+        expect(result.flags, slug).toEqual([expect.objectContaining({ source_check: slug, severity, finding: expect.stringMatching(wording!) })]);
+      }
+    }
+  });
+
+  it("with a model key, notices found by name only never reach the model either", async () => {
+    const answers = await both([OPENED], { company_name: "EXEMPLE" });
+    const result = await narrative({ "french-insolvency-check": answers["french-insolvency-check"].output }, "kyb", "test");
+    expect(messageCreate).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ risk_level: "medium", passed_checks: [] });
+  });
+
+  it("a clean gazette answer and a failed gazette step go to the model as before", async () => {
+    const answers = await both([]);
+    for (const gazette of [answers["fr-bodacc-lookup"].output, { error: "BODACC API returned HTTP 503" }, { skipped: true }]) {
+      messageCreate.mockClear();
+      await narrative({ "french-company-data": { company_name: "EXEMPLE", status: "active" }, "fr-bodacc-lookup": gazette }, "kyb", "test");
+      expect(messageCreate).toHaveBeenCalledTimes(1);
     }
   });
 

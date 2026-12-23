@@ -27,6 +27,7 @@ type Announcement = {
   date: string;
   family: string;
   family_label: string;
+  notice_type: string | null;
   court: string | null;
   entity_name: string | null;
   city: string | null;
@@ -90,6 +91,8 @@ function mapResult(r: any): Announcement {
     date: r?.dateparution ?? "",
     family: r?.familleavis ?? "",
     family_label: r?.familleavis_lib ?? "",
+    // First notice, correction or withdrawal; the judgment does not always say.
+    notice_type: r?.typeavis_lib ?? null,
     court: r?.tribunal ?? null,
     entity_name: r?.commercant ?? null,
     city: r?.ville ?? null,
@@ -160,6 +163,7 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
         ? {
             date: mostRecentInsolvency.date,
             court: mostRecentInsolvency.court,
+            notice_type: mostRecentInsolvency.notice_type,
             judgment_type: (mostRecentInsolvency.judgment?.type as string) ?? null,
             judgment_nature: (mostRecentInsolvency.judgment?.nature as string) ?? null,
             judgment_date: (mostRecentInsolvency.judgment?.date as string) ?? null,

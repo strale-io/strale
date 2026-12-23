@@ -98,20 +98,23 @@ const UNLISTED = [
   "Autre rétractation sur tierce opposition",
 ];
 
-type Row = [nature: string | null, date?: string, type?: string | null];
+type Row = [nature: string | null, date?: string, type?: string | null, more?: { text?: string; kind?: string }];
 const OPENING = "Jugement d'ouverture de liquidation judiciaire";
 const CLOSED = PAID[0];
 
 /** The same notices, newest first, through both tools' answers. They must agree. */
 function finding(...rows: Row[]) {
-  const notices = rows.map(([nature, date, type = "initial"], i) => ({ date: date ?? `2026-0${9 - i}-01`, judgment: nature === null ? null : { nature, type } }));
+  const notices = rows.map(([nature, date, type = "initial", more = {}], i) => ({
+    date: date ?? `2026-0${9 - i}-01`, notice_type: more.kind ?? "Avis initial",
+    judgment: nature === null ? null : { nature, type, complementJugement: more.text ?? null },
+  }));
   const check = frenchInsolvencyFinding("french-insolvency-check", {
-    query: { siren: "123456789" }, insolvency_notices: notices.map((n) => ({ publication_date: n.date, judgment: n.judgment })),
+    query: { siren: "123456789" }, insolvency_notices: notices.map(({ date, ...n }) => ({ publication_date: date, ...n })),
   });
   const [newest] = notices;
   const lookup = frenchInsolvencyFinding("fr-bodacc-lookup", {
     has_insolvency_filing: notices.length > 0,
-    most_recent_insolvency: newest ? { date: newest.date, judgment_nature: newest.judgment?.nature ?? null, judgment_type: newest.judgment?.type ?? null } : null,
+    most_recent_insolvency: newest ? { date: newest.date, judgment_nature: newest.judgment?.nature ?? null, judgment_type: newest.judgment?.type ?? null, notice_type: newest.notice_type, summary: newest.judgment?.complementJugement ?? null } : null,
     announcements: notices.map((n) => ({ ...n, family: "collective" })),
   });
   expect(lookup).toEqual(check);
@@ -180,6 +183,34 @@ describe("only a whole known name reassures", () => {
 describe("a reassuring notice must stand on its own", () => {
   it.each([[CLOSED, "annule"], [CLOSED, null], [CLOSED, "rectificatif"], [PLAN[0], "annule"], [OPENING, "annule"]])(
     "%s of type %s is unclear", (nature, type) => expect(finding([nature, "2026-05-01", type])).toMatchObject(UNCLEAR));
+
+  // Wording found in notices filed under "clôture pour extinction du passif"; case numbers are made up.
+  it.each([
+    "Jugement prononçant la clôture pour insuffisance d'actif",
+    "jugement prononçant la clôture pour insuffisance d’actif de la procédure de liquidation judiciaire.",
+    "Jugement prononçant la clôture de la procédure pour insufisance d'actif",
+    "Jugement de clÃ´ture pour INSUFFISANCE d'actif",
+    "Clôture pour insuffisance d'actif en lieu et place d'une clôture pour extinction du passif",
+    "En lieu et place d'une clôture pour insuffisance d'actif",
+  ])("filed as debts paid, but its text says otherwise: %s", (text) => {
+    for (const kind of ["Avis initial", "Avis rectificatif"]) {
+      expect(finding([CLOSED, "2026-05-01", "initial", { text, kind }], [OPENING, "2025-01-01"])).toMatchObject(UNCLEAR);
+      expect(finding([CLOSED, "2026-05-01"], [CLOSED, "2026-05-01", "initial", { text, kind }])).toMatchObject(UNCLEAR);
+    }
+  });
+
+  it.each([
+    ["Avis initial", "Jugement prononçant la clôture de la procédure de liquidation judiciaire pour extinction du passif. N° RG : 00/00001"],
+    ["Avis initial", "N° RG : 00/00002"],
+    ["Avis rectificatif", "Jugement de clôture de la liquidation judiciaire par extinction du passif."],
+    ["Avis rectificatif", "Jugement rectifiant une erreur matérielle dans un jugement antérieur, prononçant la clôture pour extinction du passif en lieu et place d'une clôture pour insuffisance d'actif"],
+  ])("%s that does say the debts were paid is clean: %s", (kind, text) => {
+    expect(finding([CLOSED, "2026-05-01", "initial", { text, kind }], [OPENING, "2025-01-01"])).toBeNull();
+  });
+
+  it.each([CLOSED, PLAN[0], OPENING])("a withdrawal is unclear even when its judgment says initial: %s", (nature) => {
+    expect(finding([nature, "2026-05-01", "initial", { kind: "Avis d’annulation" }], [OPENING, "2025-01-01"])).toMatchObject(UNCLEAR);
+  });
 
   it("something worse published the same day wins, in either order", () => {
     const day = "2026-05-01";

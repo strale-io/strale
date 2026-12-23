@@ -143,7 +143,7 @@ limitations:
     text: >-
       Registries use different status terms and do not all publish every state; the original value is
       returned in `registry_status_raw`. Unrecognised values return unknown status with the original
-      value.
+      value. A Latvian company whose activity is suspended is still registered but reads `inactive`.
     category: coverage
     severity: info
     workaround: Read registry_status_raw when status is "unknown".
@@ -170,7 +170,8 @@ limitations:
       dates where supplied, open Latvian insolvency or legal-protection proceedings (LV), and Swedish
       pending proceedings, where open konkurs or likvidation also sets status; deletion alone in Norway
       is not insolvency, Czech registry insolvency still maps to in_insolvency, and sole-trader notices
-      can contain personal financial data. Other countries, Latvia when its insolvency register did not
+      can contain personal financial data. A Latvian liquidation or suspension shows in the status, not as a notice.
+      Other countries, Latvia when its insolvency register did not
       answer, and Sweden when no proceeding is listed or the relevant record cannot be confirmed as
       loaded, return `checked` false; an empty GB, FR, LV or NO notice list means only that the
       connected source lists none for this company.

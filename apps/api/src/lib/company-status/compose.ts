@@ -157,12 +157,14 @@ function seNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] {
   return notices;
 }
 
-/** The open proceeding latvian-company-data read, or null when the insolvency register gave no usable answer. */
+/** The open proceedings latvian-company-data read, or null when the insolvency register gave no usable answer. */
 function lvNotices(registryOut: Record<string, unknown>, sourceUrl: string | null): InsolvencyNotice[] | null {
-  if (registryOut.insolvency_register_unavailable !== false) return null;
-  const type = str(registryOut.legal_situation);
-  if (!type) return [];
-  return [{ date: str(registryOut.legal_situation_since), type, source_url: sourceUrl }];
+  if (registryOut.insolvency_register_unavailable !== false || !Array.isArray(registryOut.register_entries)) return null;
+  // Liquidations and suspensions are listed there too; they show in the status, not here.
+  return registryOut.register_entries
+    .map(asRecord)
+    .filter((entry) => entry.register === "insolvency")
+    .map((entry) => ({ date: str(entry.since), type: str(entry.type) ?? "INSOLVENCY", source_url: sourceUrl }));
 }
 
 /** Singapore's executor names the field entity_name; the others use company_name. */

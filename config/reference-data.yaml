@@ -573,21 +573,21 @@ datasets:
     evidence: "Distinct forms of 145,949 insolvency notices read 2026-12-23: 120,000 published since January 2025, and 25,949 older ones left after excluding the common forms; pinned in register-findings.test.ts"
     review_days: 365
     as_of_symbol: FRENCH_JUDGMENT_FORMS_AS_OF
-  - id: latvian-insolvency-proceeding-forms
+  - id: latvian-legal-situations
     harm: A
-    file: apps/api/src/capabilities/lib/latvian-insolvency.ts
-    symbol: LATVIAN_PROCEEDING_FORMS
+    file: apps/api/src/capabilities/lib/latvian-legal-situation.ts
+    symbol: LATVIAN_LEGAL_SITUATIONS
     tools:
       - latvian-company-data
     active: true
-    holds: The three proceeding forms of the Latvian insolvency dataset and the company status each gives
-    source: Latvian Enterprise Register open data, dataset maksatnespejas-procesi (data.gov.lv)
-    recheck_against: The distinct proceeding forms in the same dataset
-    trigger: When the dataset changes its columns or forms; annually
+    holds: The proceeding, liquidation and suspension types in three datasets of the Latvian register and the company status each gives
+    source: Latvian Enterprise Register open data, datasets maksatnespejas-procesi, liquidations and suspensions-prohibitions (data.gov.lv)
+    recheck_against: The distinct proceeding, liquidation and suspension types in the same datasets
+    trigger: When a dataset changes its columns or types; annually
     as_of: 2026-12-23
-    evidence: "All 18,101 rows of https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi read 2026-12-23: three forms; pinned in sk-lv-fr-company-status.test.ts"
+    evidence: "All rows read 2026-12-23 (18,101 proceedings, 9,623 liquidations, 10,659 suspensions, under https://data.gov.lv/dati/lv/dataset/): three, six and three types; pinned in sk-lv-fr-company-status.test.ts"
     review_days: 365
-    as_of_symbol: LATVIAN_PROCEEDING_FORMS_AS_OF
+    as_of_symbol: LATVIAN_LEGAL_SITUATIONS_AS_OF
   - id: iban-validate-bank-code-positions
     harm: C
     file: apps/api/src/capabilities/iban-validate.ts

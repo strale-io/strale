@@ -37,7 +37,13 @@ Name search selects one record from up to ten source matches, preferring records
 
 The [Latvian Enterprise Register dataset](https://data.gov.lv/dati/lv/dataset/uz) is refreshed daily. A request today can still precede the publication of a recent filing. The tool derives `Reģistrēts` (registered), `Likvidēts` (liquidated) and `Slēgts` (closed) from the source’s termination and closure fields.
 
-For a company still on the register, the tool also reads the register’s insolvency dataset. An open insolvency proceeding makes `status` `bankrupt`, an open legal protection proceeding makes it `restructuring`, and `registration_status` keeps the register label. If that dataset gives no usable answer, or lists a proceeding that does not settle the question, `status` is `unknown` and `status_reason` says which. None of these values assesses solvency.
+For a company still on the register, the tool also reads three more daily datasets of the register, and `registration_status` keeps the register label:
+
+- [Insolvency proceedings](https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi): an open insolvency proceeding makes `status` `bankrupt`, and an open legal protection proceeding makes it `restructuring`.
+- [Liquidations](https://data.gov.lv/dati/lv/dataset/liquidations): a current entry makes it `liquidation`, whether the owners, the register or a court started it.
+- [Suspensions and prohibitions](https://data.gov.lv/dati/lv/dataset/suspensions-prohibitions): a current entry makes it `suspended`. Most are decisions of the tax authority to suspend economic activity.
+
+`legal_situation` holds the register’s own code for the entry that decides, and `register_entries` lists every current entry. If one of the datasets gives no usable answer and the others show nothing, or an entry does not settle the question, `status` is `unknown` and `status_reason` says which. Ended liquidations and suspensions are not published. None of these values assesses solvency.
 
 `legal_representatives` contains available current officers and other persons entitled to represent the entity. An empty array means the lookup returned no named entries; `null` means that lookup failed. Read `tier_2_available_reason` alongside it. A failure can leave the company record available while officer information is unavailable.
 

@@ -37,6 +37,7 @@ output_schema:
         date: "2021-08-27"
         family: modification
         family_label: Modifications diverses
+        notice_type: Avis initial
         court: GREFFE DU TRIBUNAL DE COMMERCE DE BOBIGNY
         entity_name: Société nationale SNCF
         city: Saint-Denis

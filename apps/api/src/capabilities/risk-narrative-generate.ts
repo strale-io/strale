@@ -182,8 +182,8 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
     "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion",
     "De-Registered ICAV", "De-Registered Investment Company", "InActive", "Conv. to IndProvSoc",
     "Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information)"],
-  // latvian-company-data.ts registrationStatus, and lib/latvian-insolvency.ts
-  "latvian-company-data": ["Likvidēts", "Slēgts", "bankrupt", "restructuring", "unknown"],
+  // latvian-company-data.ts registrationStatus, and lib/latvian-legal-situation.ts
+  "latvian-company-data": ["Likvidēts", "Slēgts", "bankrupt", "restructuring", "liquidation", "suspended", "unknown"],
   // croatian-company-data.ts:92-95
   "croatian-company-data": ["inactive"],
   // lib/slovak-legal-situation.ts
@@ -252,7 +252,9 @@ function isNonActiveStatus(checkName: string, status: string): boolean {
 
 function registryNeedsReview(checkName: string, result: any): boolean {
   if (belgianLegalSituationFinding(checkName, result)) return true;
-  if (frenchInsolvencyFinding(checkName, result)?.severity === "high") return true;
+  // Any gazette finding, not only a high one: nothing would correct a model that calls it a pass.
+  // A failed or skipped step has no notices and is reported as failed, like every other step.
+  if (!result?.error && !result?.skipped && frenchInsolvencyFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     isNonActiveStatus(checkName, result.status);
@@ -334,7 +336,6 @@ function algorithmicAssessment(
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
     const legalStatusGap = legalStatusNotChecked(checkName, result);
-    const frenchFinding = frenchInsolvencyFinding(checkName, result);
 
     if (isError) {
       failed.push(checkName.replace(/-/g, " "));
@@ -350,8 +351,8 @@ function algorithmicAssessment(
       if (legalStatusGap.severity === "high") failed.push(checkName.replace(/-/g, " "));
       else notChecked.push(checkName);
       flags.push({ source_check: checkName, ...legalStatusGap });
-    } else if (registryNeedsReview(checkName, result) || frenchFinding) {
-      const legalSituation = belgianLegalSituationFinding(checkName, result) ?? frenchFinding;
+    } else if (registryNeedsReview(checkName, result)) {
+      const legalSituation = belgianLegalSituationFinding(checkName, result) ?? frenchInsolvencyFinding(checkName, result);
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,

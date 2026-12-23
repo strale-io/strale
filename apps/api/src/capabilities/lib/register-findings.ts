@@ -1,4 +1,4 @@
-import { readFrenchJudgment, repairAccents } from "./french-judgment-forms.js";
+import { readFrenchJudgment, repairAccents, type JudgmentReading } from "./french-judgment-forms.js";
 
 /**
  * Two readings the risk narrative needs before it may count a register check as
@@ -46,26 +46,50 @@ interface Notice {
   date: string | null;
   nature: string;
   type: string | null;
+  /** The gazette withdrew the notice. 126 of its 2,300 withdrawals still call their judgment "initial". */
+  withdrawn: boolean;
+  /** Filed as "debts paid", but its own text says the assets fell short. */
+  contradicted: boolean;
 }
 
-const notice = (date: unknown, judgment: any): Notice => ({
+/**
+ * Some notices filed under "clôture pour extinction du passif" say "pour
+ * insuffisance d'actif" in their text. A correction may also name the wrong
+ * closing it replaces ("extinction du passif en lieu et place d'une clôture pour
+ * insuffisance d'actif"); that one does say the debts were paid.
+ */
+function saysAssetsFellShort(judgmentText: string): boolean {
+  const replaced = judgmentText.replace(/(?:en lieu et place|au lieu) d(?:e |['’]une )[^.;,]{0,40}insuff?isance/gi, "");
+  return /insuff?isance/i.test(/extinction/i.test(replaced) ? replaced : judgmentText);
+}
+
+/** `kind` is the gazette's own label: "Avis initial", "Avis rectificatif" or "Avis d’annulation". */
+const notice = (date: unknown, kind: unknown, judgment: any): Notice => ({
   date: text(date),
   nature: repairAccents(text(judgment?.nature) ?? ""),
   type: text(judgment?.type),
+  withdrawn: judgment?.type === "annule" || /annulation/i.test(text(kind) ?? ""),
+  contradicted: saysAssetsFellShort(repairAccents(text(judgment?.complementJugement) ?? "")),
 });
+
+/** What the notice settles; undefined when its name or its text leaves that open. */
+function read(n: Notice): JudgmentReading | undefined {
+  const reading = readFrenchJudgment(n.nature);
+  return reading?.kind === "debts_paid" && n.contradicted ? undefined : reading;
+}
 
 /** Newest first. null when the answer does not carry the notices at all. */
 function frenchNotices(checkName: string, result: any): Notice[] | null {
   if (checkName === "french-insolvency-check") {
     if (!Array.isArray(result?.insolvency_notices)) return null;
-    return result.insolvency_notices.map((n: any) => notice(n?.publication_date, n?.judgment));
+    return result.insolvency_notices.map((n: any) => notice(n?.publication_date, n?.notice_type, n?.judgment));
   }
   if (typeof result?.has_insolvency_filing !== "boolean") return null;
   const newest = result.most_recent_insolvency;
   const listed = (Array.isArray(result.announcements) ? result.announcements : []).filter((a: any) => a?.family === "collective");
   return [
-    ...(newest ? [notice(newest.date, { nature: newest.judgment_nature, type: newest.judgment_type })] : []),
-    ...listed.map((a: any) => notice(a.date, a.judgment)),
+    ...(newest ? [notice(newest.date, newest.notice_type, { nature: newest.judgment_nature, type: newest.judgment_type, complementJugement: newest.summary })] : []),
+    ...listed.map((a: any) => notice(a.date, a.notice_type, a.judgment)),
   ];
 }
 
@@ -98,20 +122,20 @@ export function frenchInsolvencyFinding(checkName: string, result: any): Registe
   // The first notice that leaves the outcome open: good news older than it does not count.
   let open: Notice | null = null;
   for (const [i, n] of notices.entries()) {
-    const reading = readFrenchJudgment(n.nature);
+    const reading = read(n);
     if (reading?.kind === "neutral") continue;
     if (reading?.kind === "unspecified") {
       open ??= n;
       continue;
     }
-    if (!reading || n.type === "annule") return unclear(n);
+    if (!reading || n.withdrawn) return unclear(n);
     if (reading.kind === "distress") return found("high", reading.meaning, n);
-    // From here on the reading is reassuring, so it must be beyond doubt: an
-    // original notice, with nothing else undecided or worse on or after its date.
+    // From here on the reading is reassuring, so it must be beyond doubt: a
+    // notice that stands, with nothing else undecided or worse on or after its date.
     if (open || n.type !== "initial") return unclear(open ?? n);
     for (const other of notices.slice(i + 1).filter((o) => o.date === n.date)) {
-      const sameDay = readFrenchJudgment(other.nature);
-      if (sameDay?.kind === "distress" && other.type !== "annule") return found("high", sameDay.meaning, other);
+      const sameDay = read(other);
+      if (sameDay?.kind === "distress" && !other.withdrawn) return found("high", sameDay.meaning, other);
       if (sameDay?.kind !== "neutral" && sameDay?.kind !== reading.kind) return unclear(other);
     }
     return reading.kind === "plan" ? found("medium", reading.meaning, n) : null;

@@ -32,7 +32,10 @@ output_schema:
     registration_status: Reģistrēts
     legal_situation: null
     legal_situation_since: null
+    register_entries: []
     insolvency_register_unavailable: false
+    liquidation_register_unavailable: false
+    suspension_register_unavailable: false
     address: Mārupes nov., Mārupes pag., Lidosta "Rīga", Tehnikas iela 3
     postal_index: "1053"
     registration_date: "1995-02-08"
@@ -58,32 +61,47 @@ output_schema:
     status:
       type: string
       description: >-
-        Reģistrēts (registered, no open insolvency proceeding found), bankrupt, restructuring,
-        Likvidēts or Slēgts (removed), or unknown when insolvency could not be settled (see
-        status_reason)
+        Reģistrēts (registered, and not in the register's lists of open insolvency proceedings,
+        current liquidations and current suspensions), bankrupt, liquidation, restructuring, suspended
+        (still registered but barred from operating, mostly by the tax authority), Likvidēts or Slēgts
+        (removed), or unknown when one of the lists could not be settled (see status_reason)
     status_reason:
       type:
         - string
         - "null"
-      description: Why status is unknown, for example that the insolvency register was not reached; null otherwise
+      description: Why status is unknown, for example that the liquidation register was not reached; null otherwise
     registration_status:
       type: string
-      description: "Whether the company is on the register, without regard to insolvency: Reģistrēts, Likvidēts or Slēgts"
+      description: "Whether the company is on the register, without regard to insolvency, liquidation or suspension: Reģistrēts, Likvidēts or Slēgts"
     legal_situation:
       type:
         - string
         - "null"
       description: >-
-        Form of the open proceeding in the insolvency register (INSOLVENCY, LEGAL_PROTECTION or
-        OUT_OF_COURT_LEGAL_PROTECTION); null when none is open or the register gave no usable answer
+        The register's own code for the entry that decides the status. Insolvency: INSOLVENCY,
+        LEGAL_PROTECTION, OUT_OF_COURT_LEGAL_PROTECTION. Liquidation: LIQUIDATION, ACTIVITY_TERMINATED,
+        ACTIVITY_TERMINATED_BY_COURT, NON_REREGISTRATION, REFORM_OF_POLITICAL_PARTIES,
+        REFORM_OF_ASSOCIATIONS. Suspension: ECONOMIC_ACTIVITY_SUSPENDED, ACTIVITY_SUSPENDED,
+        PROHIBITION_ON_PUBLIC_ACTIVITY. null when no current entry was found
     legal_situation_since:
       type:
         - string
         - "null"
-      description: Date the open proceeding started
+      description: Start date of that entry
+    register_entries:
+      type: array
+      description: >-
+        Every current entry in the three lists, the deciding one first: register (insolvency,
+        liquidation or suspension), type (the code) and since (start date)
     insolvency_register_unavailable:
       type: boolean
       description: true when the insolvency register gave no usable answer on this call, so open proceedings are not settled
+    liquidation_register_unavailable:
+      type: boolean
+      description: true when the liquidation register gave no usable answer on this call, so a current liquidation is not ruled out
+    suspension_register_unavailable:
+      type: boolean
+      description: true when the suspension register gave no usable answer on this call, so a current suspension is not ruled out
     address:
       type: string
     postal_index:
@@ -209,10 +227,13 @@ output_field_reliability:
   status: guaranteed
   status_reason: rare
   registration_status: guaranteed
-  # Null unless a proceeding is open in the insolvency register.
+  # Null or empty unless the company has a current insolvency, liquidation or suspension entry.
   legal_situation: rare
   legal_situation_since: rare
+  register_entries: rare
   insolvency_register_unavailable: common
+  liquidation_register_unavailable: common
+  suspension_register_unavailable: common
   address: common
   postal_index: common
   registration_date: guaranteed
@@ -237,11 +258,12 @@ output_field_reliability:
   registered_address: guaranteed
   date_incorporated: guaranteed
 limitations:
-  - title: Insolvency comes from a separate daily register file
+  - title: Insolvency, liquidation and suspension come from separate daily files
     text: >-
-      Open insolvency and legal-protection proceedings come from a separate daily dataset of the Enterprise
-      Register. A proceeding registered today can be missing until the next update. When that dataset does not
-      answer, `status` is `unknown` with a reason. Voluntary liquidation is not shown.
+      Open insolvency proceedings, current liquidations and current suspensions come from three daily datasets of the
+      Enterprise Register. An entry registered today can be missing until the next update. When one of them does not
+      answer and the others show nothing, `status` is `unknown` with a reason. Ended liquidations and suspensions are
+      not published, so they are not shown. Other encumbrances, such as pledges, are not read.
     category: coverage
     severity: warning
   - title: Only current officers are listed; no birth dates
