@@ -9,7 +9,7 @@
  * is a spy, and so is the facilitator.
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { randomUUID } from "node:crypto";
@@ -69,6 +69,8 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   let app: Awaited<typeof import("../app.js")>["app"];
   let userId = "", walletId = "", apiKey = "", solutionId = "";
   let answers: Record<string, Record<string, unknown>> = {};
+  /** `meta.audit` of the last wallet answer. */
+  let audit: Record<string, unknown> = {};
 
   beforeAll(async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "test-placeholder");
@@ -125,6 +127,7 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     });
     const body = await res.json() as any;
     expect(body.result, JSON.stringify(body)).toBeDefined();
+    audit = body.meta.audit;
     return body.result;
   };
   const byX402 = async (inputs: object) => {
@@ -135,6 +138,12 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   };
   const balance = async () => (await db.select({ cents: wallets.balanceCents }).from(wallets).where(eq(wallets.id, walletId)))[0]!.cents;
 
+  /** Whether the last wallet run reads as refunded: in the answer, and in the stored record. */
+  const refunded = async () => {
+    const [row] = await db.select({ trail: transactions.auditTrail }).from(transactions).where(eq(transactions.solutionSlug, BUNDLE));
+    return [audit.refunded, (row!.trail as Record<string, unknown>).refunded];
+  };
+
   it.each([["every input", ALL_INPUTS], ["only the required input", REQUIRED]])("wallet, %s: costs nothing when every check failed", async (_label, inputs) => {
     await seed({});
     const result = await byWallet(inputs);
@@ -143,6 +152,7 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     expect(result.details.next_step).toMatch(/^This run was refunded/);
     const [row] = await db.select({ status: transactions.status, price: transactions.priceCents }).from(transactions).where(eq(transactions.solutionSlug, BUNDLE));
     expect(row).toEqual({ status: "failed", price: 0 });
+    expect(await refunded()).toEqual([true, true]);
   }, 60_000);
 
   it.each([["every input", ALL_INPUTS], ["only the required input", REQUIRED]])("x402, %s: settles nothing when every check failed", async (_label, inputs) => {
@@ -184,10 +194,25 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     expect(result).toMatchObject({ price_cents: 0, details: { charged: false } });
     expect(result.details.reason).toContain("the domain has no A or AAAA address");
     expect(await balance()).toBe(START);
+    expect(await refunded()).toEqual([true, true]);
     const { status, body } = await byX402(ALL_INPUTS);
     expect(status).toBe(502);
     expect(body.error).toMatch(/no A or AAAA address.*No payment was taken\.$/);
     expect(settleSpy).not.toHaveBeenCalled();
+  }, 60_000);
+
+  it.each([
+    ["stopped by a gate", () => db.update(solutionSteps).set({ gateCondition: { field: "status", equals: "active" } })
+      .where(and(eq(solutionSteps.solutionId, solutionId), eq(solutionSteps.capabilitySlug, "norwegian-company-data")))],
+    ["with a step Strale withheld", () => db.update(capabilities).set({ lifecycleState: "suspended" }).where(eq(capabilities.slug, "no-bankruptcy-check"))],
+  ])("the audit record of a run %s says refunded, although a check answered", async (_label, change) => {
+    await seed({ "norwegian-company-data": { company_name: "Example AS", status: "active" } });
+    await change();
+    const result = await byWallet(REQUIRED);
+    expect(result.steps["norwegian-company-data"]).toMatchObject({ company_name: "Example AS" });
+    expect(result.price_cents).toBe(0);
+    expect(await balance()).toBe(START);
+    expect(await refunded()).toEqual([true, true]);
   }, 60_000);
 
   it("both rails charge the full price as before when one check returned a result", async () => {
@@ -197,6 +222,7 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
     expect(result).toMatchObject({ status: "partial", price_cents: PRICE });
     expect(result.details).not.toHaveProperty("charged");
     expect(await balance()).toBe(START - PRICE);
+    expect(await refunded()).toEqual([false, false]);
     const { status, body } = await byX402(REQUIRED);
     expect(status, JSON.stringify(body)).toBe(200);
     expect(settleSpy).toHaveBeenCalledTimes(1);

@@ -604,7 +604,7 @@ solutionExecuteRoute.post(
     // TODO: extract to buildFullSolutionAudit() once the shape stabilizes
     // across multiple solution executions in production. See DEC-20260405-B.
     const auditTrail = buildInlineAudit(
-      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, allFailed, c,
+      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
     );
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
