@@ -132,8 +132,8 @@ Each package's own README is the reference for that integration; this file
 only points at them. Maintenance-only packages get fixes but no new features;
 for new work, connect any MCP client to `strale-mcp`. The former
 `strale-semantic-kernel` package is deprecated and no longer listed. Every distribution PR against an external framework
-repo, and every publish of one of these packages, follows CLAUDE.md's
-Distribution PR Integrity Protocol — a package claiming framework-native
+repo, and every publish of one of these packages, follows
+`docs/governance/protocols/DISTRIBUTION_PR_INTEGRITY.md` — a package claiming framework-native
 integration is verified against the published artefact, not the source
 tree, before the claim ships.
 
@@ -205,7 +205,8 @@ strale/
 │                       fixtures. The onboarding pipeline
 │                       (apps/api/scripts/onboard.ts) is the only
 │                       sanctioned way a capability enters the system —
-│                       see CLAUDE.md's Capability Onboarding Protocol.
+│                       see docs/governance/protocols/
+│                       CAPABILITY_ONBOARDING.md.
 ├── design/             Design tokens as data (colors, type, spacing) —
 │                       one active file per surface, candidates carry a
 │                       status, promotion is a decision plus a file swap.
@@ -218,8 +219,8 @@ strale/
 ```
 
 `apps/api/scripts/` and `apps/api/src/capabilities/` carry the same idea at
-capability-authoring scope — read `CLAUDE.md`'s "Adding New Capabilities"
-section before writing a new executor.
+capability-authoring scope — read
+`docs/governance/protocols/CAPABILITY_ONBOARDING_PIPELINE.md` before writing a new executor.
 
 ## How the company runs the repository
 
@@ -228,8 +229,10 @@ Notion into this repository (`docs/project/`), but the migration is not
 complete: `docs/project/START-HERE.md` and the rest of `docs/project/` are
 explicitly **candidates** (`authority_active: false`) until a founder-
 confirmed cutover. Until then, Notion (Project Home, the To-do & Build
-Plan, the Decisions DB) is authoritative, and `CLAUDE.md` / `AGENTS.md` say
-so at the top of every session. `docs/README.md` indexes every `docs/`
+Plan, the Decisions DB) is authoritative, as
+`docs/governance/protocols/NOTION_AND_SESSION_CLOSE.md` says. The rules and the
+list of active decisions are already here: `docs/governance/protocols/` and
+`docs/decisions/ACTIVE.md`. `docs/README.md` indexes every `docs/`
 subtree with its current authority status; `docs/project/STRUCTURE.md`
 records exactly where the repo's layout still deviates from the migration's
 target and why.
@@ -240,10 +243,9 @@ target and why.
 `tracks.yaml`. A session resuming a program reads only those two files and
 follows their pointers — chat history is never required.
 
-**How sessions work.** `CLAUDE.md` is the canonical operating manual for
-Claude Code sessions; `AGENTS.md` is its condensed derivative for Codex-CLI
-sessions and points back at `CLAUDE.md` for anything that can drift rather
-than restating it. Every session ends through a handoff gate
+**How sessions work.** `AGENTS.md` is the short instruction file for both
+Claude Code and Codex; `CLAUDE.md` imports it and adds Claude-only notes. Its
+reading map says which rule file to read before which task. Every session ends through a handoff gate
 (`scripts/handoff/handoff-check.mjs`, installed as a git hook) that refuses
 to let a session leave uncommitted work, an unpushed branch, a stale
 worktree, or code changes with no resume surface for the next session.
