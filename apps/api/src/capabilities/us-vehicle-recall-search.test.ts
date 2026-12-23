@@ -116,6 +116,13 @@ describe("us-vehicle-recall-search", () => {
     expect(campaign).toMatchObject({ result: "not_found", summary: "The dataset has no recall numbered 99V999000." });
   });
 
+  it("says so when limit cuts the list", async () => {
+    serve({ body: live.escape });
+    const { output } = await run({ make: "Ford", model: "Escape", model_year: 2020, limit: 2 });
+    expect(output).toMatchObject({ total_matches: 3, returned: 2, truncated: true });
+    expect(output.summary).toMatch(/The list holds only the first 2;/);
+  });
+
   it("says so when the search filled its row limit", async () => {
     serve({ body: Array.from({ length: MAX_ROWS }, () => live.campaign[0]) });
     const { output } = await run({ make: "Ford", model: "Escape", model_year: 2020 });
@@ -131,17 +138,15 @@ describe("us-vehicle-recall-search", () => {
     ["a reply that is not JSON", { text: "<html></html>" }, "unparseable"],
     ["a reply that is not a list", { body: { error: true } }, "unparseable"],
   ];
-  for (const [name, reply, code] of failures) {
-    it(`[upstream-failure] ${name} fails the call and never reads as no recalls`, async () => {
-      for (const input of [{ make: "Ford", model: "Escape", model_year: 2020 }, { campaign_number: "26V782" }]) {
-        serve(reply);
-        const err = await run(input).then(() => null, (e: unknown) => e);
-        expect(err).toBeInstanceOf(UpstreamUnavailableError);
-        expect((err as UpstreamUnavailableError).code).toBe(code);
-        expect(outcomeFromError(err).fault).toBe("provider");
-      }
-    });
-  }
+  it.each(failures)("[upstream-failure] %s fails the call and never reads as no recalls", async (_name, reply, code) => {
+    for (const input of [{ make: "Ford", model: "Escape", model_year: 2020 }, { campaign_number: "26V782" }]) {
+      serve(reply);
+      const err = await run(input).then(() => null, (e: unknown) => e);
+      expect(err).toBeInstanceOf(UpstreamUnavailableError);
+      expect((err as UpstreamUnavailableError).code).toBe(code);
+      expect(outcomeFromError(err).fault).toBe("provider");
+    }
+  });
 
   it("refuses bad input before any request", async () => {
     serve({ body: [] });

@@ -34,7 +34,7 @@ const DATASET_URL = "https://data.transportation.gov/resource/6axg-epim.json";
 const LABEL = "NHTSA Recalls Data (data.transportation.gov)";
 const TIMEOUT_MS = 12_000;
 
-/** The most rows one search reads. A search that fills it says so in `truncated`. */
+/** The most rows one search reads. `truncated` says when it, or `limit`, left matches out. */
 export const MAX_ROWS = 1000;
 
 export const ATTRIBUTION =
@@ -413,7 +413,7 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
     $order: "report_received_date DESC",
     $limit: String(MAX_ROWS),
   });
-  const truncated = rows.length >= MAX_ROWS;
+  const capped = rows.length >= MAX_ROWS;
   const named = rows.filter((r) => namesModel(str(r.defect_summary) ?? "", q.model));
   const year = q.year;
   const judged = named.map((row) => ({
@@ -436,13 +436,14 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
   } else {
     result = stated.length > 0 ? "found" : unclear.length > 0 ? "possible_matches_only" : "not_found";
     summary = `${plural(stated.length)} state${stated.length === 1 ? "s" : ""} model year ${year} for ${vehicle}.`;
-    if (unclear.length > 0) summary += ` ${plural(unclear.length)} more name${unclear.length === 1 ? "s" : ""} the model without a clear model year; read the text.`;
+    if (unclear.length > 0) summary += ` Another ${plural(unclear.length)} name${unclear.length === 1 ? "s" : ""} the model without a clear model year; read the text.`;
     if (excluded > 0) summary += ` ${plural(excluded)} for other model years left out.`;
   }
   if (result === "not_found") {
     summary += " This is not proof that there are no recalls: recall texts from before about 2008 often name no model or year.";
   }
-  if (truncated) summary += ` Only the newest ${MAX_ROWS} candidate recalls were read; use a more specific model name.`;
+  if (kept.length > q.limit) summary += ` The list holds only the first ${q.limit}; raise limit for more.`;
+  if (capped) summary += ` Only the newest ${MAX_ROWS} candidate recalls were read; use a more specific model name.`;
 
   const recalls = kept
     .slice(0, q.limit)
@@ -457,7 +458,7 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
       unclear_year_matches: year === null ? null : unclear.length,
       excluded_other_years: year === null ? null : excluded,
       returned: recalls.length,
-      truncated,
+      truncated: capped || kept.length > q.limit,
       recalls,
       data_as_of: lastModified,
       ...fixed,

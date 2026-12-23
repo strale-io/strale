@@ -48,13 +48,13 @@ output_schema:
       model: ESCAPE
       model_year: 2020
     result: found
-    summary: "26 recalls state model year 2020 for FORD ESCAPE. 1 recall more names the model without a clear model year; read the text. 66 recalls for other model years left out."
+    summary: "26 recalls state model year 2020 for FORD ESCAPE. Another 1 recall names the model without a clear model year; read the text. 66 recalls for other model years left out. The list holds only the first 1; raise limit for more."
     total_matches: 27
     stated_year_matches: 26
     unclear_year_matches: 1
     excluded_other_years: 66
     returned: 1
-    truncated: false
+    truncated: true
     recalls:
       - campaign_number: 26V782000
         report_received_date: "2026-11-24"
@@ -101,7 +101,7 @@ output_schema:
       type: integer
     truncated:
       type: boolean
-      description: "True when the search hit the 1,000 newest candidate recalls and older ones were not read."
+      description: "True when matches are missing from the list: limit cut it, or only the 1,000 newest candidate recalls were read."
     recalls:
       type: array
       description: "Recalls that state the year first, then unclear ones; newest first in each."

@@ -140,17 +140,15 @@ describe("us-medical-device-check", () => {
     ["a 200 without a result list", { body: { meta: {} } }, "unparseable"],
     ["the used-up shared allowance (429)", { status: 429, body: { error: { code: "OVER_RATE_LIMIT" } } }, "HTTP 429"],
   ];
-  for (const [name, reply, code] of failures) {
-    it(`[upstream-failure] ${name} on either dataset fails the call and never reads as nothing found`, async () => {
-      for (const legs of [[reply, { body: live.listings }], [{ body: live.clearances }, reply]] as [Reply, Reply][]) {
-        serve(...legs);
-        const err = await run({ company_name: "Dexcom" }).then(() => null, (e: unknown) => e);
-        expect(err).toBeInstanceOf(UpstreamUnavailableError);
-        expect((err as UpstreamUnavailableError).code).toBe(code);
-        expect(outcomeFromError(err).fault).toBe("provider");
-      }
-    });
-  }
+  it.each(failures)("[upstream-failure] %s on either dataset fails the call and never reads as nothing found", async (_name, reply, code) => {
+    for (const legs of [[reply, { body: live.listings }], [{ body: live.clearances }, reply]] as [Reply, Reply][]) {
+      serve(...legs);
+      const err = await run({ company_name: "Dexcom" }).then(() => null, (e: unknown) => e);
+      expect(err).toBeInstanceOf(UpstreamUnavailableError);
+      expect((err as UpstreamUnavailableError).code).toBe(code);
+      expect(outcomeFromError(err).fault).toBe("provider");
+    }
+  });
 
   it("refuses bad input before any request", async () => {
     serve(NONE, NONE);
