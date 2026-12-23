@@ -1,6 +1,6 @@
 # strale-capabilities
 
-Local catalog of available [Strale](https://strale.io?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) capabilities — IBAN validation, VAT checks, company data across supported countries, sanctions screening, SSL certificate checks, EU compliance automation, and more.
+Local catalog of available [Strale](https://strale.io?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) capabilities — IBAN validation, VAT checks, company data across supported countries, sanctions screening, SSL certificate checks, and more.
 
 Use this package to explore the Strale capability catalog offline, build tool selectors, or integrate capability metadata into your AI agent setup.
 
@@ -21,7 +21,7 @@ console.log(strale.totalCount); // size of the snapshot this release was built f
 // Find by slug
 const iban = strale.find("iban-validate");
 console.log(iban.name);        // "IBAN Validate"
-console.log(iban.price_cents); // 0 (free tier)
+console.log(iban.price_cents); // catalogue price; free-tier tools run without charge
 
 // Filter by category
 const compliance = strale.byCategory("compliance");
@@ -55,7 +55,7 @@ interface Capability {
   name: string;          // e.g. "IBAN Validate"
   description: string;   // What it does
   category: string;      // e.g. "validation"
-  price_cents: number;   // Price in EUR cents (0 = free)
+  price_cents: number;   // Catalogue price in EUR cents (free-tier tools carry one too)
   input_schema: object;  // JSON Schema for inputs
 }
 ```
@@ -64,15 +64,14 @@ interface Capability {
 
 | Category | Examples |
 |----------|----------|
-| **compliance** | sanctions-check, pep-check, adverse-media-check, vat-validate |
-| **validation** | iban-validate, vat-format-validate, lei-lookup, swift-validate |
-| **financial** | exchange-rate, invoice-validate, invoice-extract |
-| **web-intelligence** | ssl-check, dns-lookup, domain-reputation, seo-audit |
-| **web-scraping** | cookie-scan, privacy-policy-analyze, trustpilot-score |
-| **data-extraction** | pdf-extract, web-extract, url-to-markdown |
-| **developer-tools** | cve-lookup, npm-package-info, github-repo-compare |
-| **security** | header-security-check, ssl-certificate-chain, port-check |
-| **monitoring** | uptime-check, page-speed-test, redirect-trace |
+| **compliance** | sanctions-check, pep-check, adverse-media-check |
+| **validation** | iban-validate, vat-validate, vat-format-validate, lei-lookup, swift-validate |
+| **financial** | exchange-rate |
+| **web-intelligence** | ssl-check, dns-lookup |
+| **web-scraping** | url-to-markdown |
+| **data-extraction** | pdf-extract, web-extract, npm-package-info, github-repo-compare |
+| **security** | header-security-check, cve-lookup |
+| **monitoring** | uptime-check, port-check, ssl-certificate-chain, redirect-trace |
 
 Full list at [strale.io/tools](https://strale.io/tools?src=npm-readme&utm_source=npm-readme&utm_medium=listing&utm_campaign=distribution-d0-d1).
 
@@ -87,7 +86,7 @@ This package is a **catalog** — it tells you what's available. To actually _ex
 
 ## Free Tier
 
-available capabilities work without an API key: `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`, `iban-validate`.
+These free-tier capabilities work without an API key, within a monthly per-IP allowance: `email-validate`, `dns-lookup`, `json-repair`, `url-to-markdown`, `iban-validate`.
 
 ## Trust & Quality
 

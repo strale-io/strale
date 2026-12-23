@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "3996567e64d15e800fd1fb5c95ea26b85f8a03c753579c4d816e2913460da7b5",
+      "sha256": "0c3bcff1aa7e67d5458341b0cefc70dc18b0eb42968fa841c51db2032ff7007c",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -645,7 +645,8 @@
         "scripts/program-tracks.test.mjs",
         "scripts/receipts-lib.mjs",
         "scripts/receipts.test.mjs",
-        "scripts/write-receipt.mjs"
+        "scripts/write-receipt.mjs",
+        "smithery.yaml"
       ]
     }
   ]
