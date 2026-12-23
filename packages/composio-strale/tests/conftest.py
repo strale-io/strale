@@ -9,7 +9,9 @@ import json
 import threading
 from importlib.metadata import version
 from types import SimpleNamespace
+from unittest.mock import Mock
 
+import httpx
 import pytest
 from composio import Composio
 
@@ -117,3 +119,15 @@ def run(session_with):
         return result.data
 
     return call
+
+
+@pytest.fixture
+def paid_request(monkeypatch):
+    """Stands in for sending the paid request and is called with it. Every other request is really sent."""
+    send, stand_in = httpx.Client.send, Mock()
+
+    def sent(client, request, **kwargs):
+        return stand_in(request) if request.url.path == "/v1/do" else send(client, request, **kwargs)
+
+    monkeypatch.setattr(httpx.Client, "send", sent)
+    return stand_in

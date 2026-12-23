@@ -85,3 +85,8 @@ def test_fallback_failure_is_reported(search):
     with patch("composio_strale.toolkit.httpx.get") as get:
         get.side_effect = [Mock(status_code=503, json=lambda: {"status": "error"}), Mock(status_code=502, json=lambda: {"status": "error"})]
         assert search(query="iban") == {"error": "Search failed: HTTP 502"}
+
+
+def test_a_bad_redirect_is_an_error_not_a_crash(run, server):
+    server.answers["/v1/suggest/typeahead"] = server.answers["/v1/capabilities"] = lambda _: (307, {"Location": "http://xn--/"}, b"")
+    assert run("STRALE_SEARCH", {"query": "iban"})["error"].startswith("Search failed: ")

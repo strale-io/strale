@@ -24,9 +24,9 @@ _EXECUTE_TIMEOUT_SECONDS = 65
 # The call with this key ran, failed and was not charged.
 _RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_finalization_failed")
 _HEADER_SAFE = re.compile(r"[\x20-\x7e]+")
-# Raised before any of the request leaves this machine.
+# Raised before any of the request leaves this machine. Not InvalidURL: a bad
+# redirect in the answer raises it too.
 _NOT_SENT = (
-    httpx.InvalidURL,
     httpx.UnsupportedProtocol,
     httpx.LocalProtocolError,
     httpx.ProxyError,
@@ -84,8 +84,6 @@ def _error_on_retry(data: dict, key: str) -> dict:
     code = data["error_code"]
     if code in _RAN_AND_NOT_CHARGED:
         return data
-    if code == "request_in_progress":
-        return _still_running(data, "The earlier call is still running.", key)
     if code == "idempotency_key_reused":
         # The server's own text advises a new key, which would pay a second time.
         return {
@@ -213,7 +211,7 @@ class StraleToolkit:
         """The JSON object at ``path``, or None and why. Exception text stays here: it can quote a header."""
         try:
             resp = httpx.get(f"{self.base_url}{path}", headers=self._headers(), timeout=10, **kwargs)
-        except (httpx.HTTPError, httpx.InvalidURL) as exc:
+        except (httpx.HTTPError, httpx.InvalidURL, ValueError) as exc:  # ValueError: a bad host name
             return None, type(exc).__name__
         try:
             data = resp.json()
@@ -300,18 +298,23 @@ class StraleToolkit:
                 ).encode("utf-8")
             except (TypeError, ValueError, RecursionError):
                 return _not_sent("The inputs hold a value that JSON cannot carry, such as NaN or broken text.", earlier_key)
+            # Set up apart from sending: what goes wrong here cannot have been charged.
+            headers = {**toolkit._headers(), "Idempotency-Key": key}
             try:
-                resp = httpx.post(
-                    f"{toolkit.base_url}/v1/do",
-                    content=body,
-                    headers={**toolkit._headers(), "Idempotency-Key": key},
-                    timeout=_EXECUTE_TIMEOUT_SECONDS,
+                client = httpx.Client(timeout=_EXECUTE_TIMEOUT_SECONDS)
+                paid_request = client.build_request("POST", f"{toolkit.base_url}/v1/do", content=body, headers=headers)
+            except (httpx.InvalidURL, ValueError) as exc:
+                return _not_sent(
+                    f"The base_url or a proxy setting is not a usable web address ({type(exc).__name__}).", earlier_key
                 )
+            try:
+                with client:
+                    resp = client.send(paid_request)
             except _NOT_SENT as exc:
                 return _not_sent(f"Could not reach Strale ({type(exc).__name__}).", earlier_key)
             except httpx.TimeoutException:
                 return _no_clear_answer(f"No answer within {_EXECUTE_TIMEOUT_SECONDS} seconds.", key)
-            except httpx.RequestError as exc:
+            except Exception as exc:  # whatever it is, the request may have arrived
                 return _no_clear_answer(f"The answer from Strale was lost ({type(exc).__name__}).", key)
             try:
                 data = resp.json()
@@ -319,11 +322,15 @@ class StraleToolkit:
                 data = None
             if not _says_what_happened(resp.status_code, data):
                 return _no_clear_answer(f"HTTP {resp.status_code} came back without a result from Strale.", key)
+            if data.get("error_code") == "request_in_progress":
+                # Also possible for a new call: something on the way can send it twice.
+                return _still_running(data, "The call with this idempotency_key is still running.", key)
             if isinstance(data.get("error_code"), str):
                 return data if earlier_key is None else _error_on_retry(data, key)
             # The key belongs to a call that already failed: sending it again
             # only repeats that failure. Failed calls are never charged.
-            if data.get("status") == "failed" and (data.get("meta") or {}).get("idempotency_replay"):
+            meta = data.get("meta")
+            if data.get("status") == "failed" and isinstance(meta, dict) and meta.get("idempotency_replay"):
                 return {
                     **data,
                     "error": (

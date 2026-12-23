@@ -9,21 +9,24 @@ import json
 import re
 import threading
 from pathlib import Path
-from unittest.mock import Mock, patch
+from unittest.mock import Mock
 
 import httpx
 import pytest
+
+from composio_strale import strale_tools
 
 SERVER_MAX_SECONDS = 60
 
 
 @pytest.fixture
-def execute(run):
+def execute(run, paid_request):
     """STRALE_EXECUTE through a real Composio session, with only the paid request stood in for."""
 
-    def call(arguments, **post):
-        with patch("composio_strale.toolkit.httpx.post", **post) as sent:
-            return run("STRALE_EXECUTE", arguments), sent
+    def call(arguments, **answer):
+        paid_request.reset_mock(return_value=True, side_effect=True)
+        paid_request.configure_mock(**answer)
+        return run("STRALE_EXECUTE", arguments), paid_request
 
     return call
 
@@ -33,7 +36,11 @@ def _request(**extra):
 
 
 def _body(sent):
-    return json.loads(sent.call_args.kwargs["content"])
+    return json.loads(sent.call_args.args[0].content)
+
+
+def _key(sent):
+    return sent.call_args.args[0].headers["Idempotency-Key"]
 
 
 OK = {"return_value": Mock(status_code=200, json=lambda: {"result": {"transaction_id": "txn_1", "status": "completed"}, "meta": {}})}
@@ -41,7 +48,7 @@ OK = {"return_value": Mock(status_code=200, json=lambda: {"result": {"transactio
 
 def test_waits_longer_than_the_server_may_run(execute):
     _, sent = execute(_request(), **OK)
-    assert sent.call_args.kwargs["timeout"] > SERVER_MAX_SECONDS
+    assert sent.call_args.args[0].extensions["timeout"]["read"] > SERVER_MAX_SECONDS
 
 
 def test_the_server_maximum_above_is_the_servers_own():
@@ -53,28 +60,28 @@ def test_the_server_maximum_above_is_the_servers_own():
 
 
 def test_every_call_carries_its_own_idempotency_key(execute):
-    keys = [execute(_request(), **OK)[1].call_args.kwargs["headers"]["Idempotency-Key"] for _ in range(2)]
+    keys = [_key(execute(_request(), **OK)[1]) for _ in range(2)]
     assert all(0 < len(k) <= 255 for k in keys)
     assert keys[0] != keys[1]
 
 
 def test_a_key_the_caller_sends_is_used(execute):
     _, sent = execute(_request(idempotency_key="order-7"), **OK)
-    assert sent.call_args.kwargs["headers"]["Idempotency-Key"] == "order-7"
+    assert _key(sent) == "order-7"
     assert "idempotency_key" not in _body(sent)
 
 
 def test_a_timeout_hands_back_the_key_that_collects_the_result(execute):
     result, sent = execute(_request(), side_effect=httpx.ReadTimeout("timed out"))
     assert sent.call_count == 1
-    assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
+    assert result["idempotency_key"] == _key(sent)
     assert "may still have completed and been charged" in result["error"]
 
 
-@pytest.mark.parametrize("error", [httpx.ReadError, httpx.WriteError, httpx.RemoteProtocolError, httpx.DecodingError])
+@pytest.mark.parametrize("error", [httpx.ReadError, httpx.WriteError, httpx.DecodingError, httpx.InvalidURL, RuntimeError])
 def test_a_lost_connection_hands_back_the_key_too(execute, error):
     result, sent = execute(_request(), side_effect=error("gone"))
-    assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
+    assert result["idempotency_key"] == _key(sent)
     assert "may still have completed and been charged" in result["error"]
 
 
@@ -91,7 +98,6 @@ NEVER_SENT = [
     httpx.ConnectTimeout("x"),
     httpx.ProxyError("x"),
     httpx.UnsupportedProtocol("x"),
-    httpx.InvalidURL("x"),
 ]
 
 
@@ -107,6 +113,31 @@ def test_a_retry_that_never_left_keeps_the_key_of_the_first_call(execute, error)
     result, _ = execute(_request(idempotency_key="order-7"), side_effect=error)
     assert result["idempotency_key"] == "order-7"
     assert "the earlier call may still have been charged" in result["error"]
+
+
+@pytest.mark.parametrize("location", ["mailto:a", "http:foo", "http://xn--/"])
+def test_a_bad_redirect_hands_back_the_key(run, server, location):
+    server.answers["/v1/do"] = lambda _: (307, {"Location": location}, b"")
+    result = run("STRALE_EXECUTE", _request())
+    (sent,) = [r for r in server.seen if r.path == "/v1/do"]
+    assert result["idempotency_key"] == sent.headers["Idempotency-Key"]
+    assert "may still have completed and been charged" in result["error"]
+
+
+@pytest.mark.parametrize("base_url", ["", "nowhere", "http:foo", "ftp://x", "http://[::1", "http://xn--"])
+def test_an_address_that_cannot_be_used_is_not_called_charged(composio, base_url):
+    execute = strale_tools(composio, api_key="sk_fixture", base_url=base_url)[1]
+    result = execute.execute(execute.input_params(**_request()), None)
+    assert result["error"].endswith("Nothing was sent, so nothing was charged.")
+    retry = execute.execute(execute.input_params(**_request(idempotency_key="order-7")), None)
+    assert retry["idempotency_key"] == "order-7"
+
+
+def test_a_mistake_before_sending_is_raised_not_called_charged(composio, monkeypatch):
+    execute = strale_tools(composio, api_key="sk_fixture")[1]
+    monkeypatch.setattr(httpx.Client, "build_request", Mock(side_effect=TypeError("a bug")))
+    with pytest.raises(TypeError, match="a bug"):
+        execute.execute(execute.input_params(**_request()), None)
 
 
 @pytest.mark.parametrize("damaged", [" ", "order\n7", "ordér-7"])
@@ -133,12 +164,13 @@ def test_the_price_cap_is_sent_and_defaults_to_two_euro(execute):
         httpx.Response(200, json={"result": {}}),
         httpx.Response(200, json=[]),
         httpx.Response(200, text=""),
+        httpx.Response(502, json={"transaction_id": "txn_1", "status": "completed"}),
         httpx.Response(307, headers={"Location": "/elsewhere"}),
     ],
 )
 def test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key(execute, response):
     result, sent = execute(_request(), return_value=response)
-    assert result["idempotency_key"] == sent.call_args.kwargs["headers"]["Idempotency-Key"]
+    assert result["idempotency_key"] == _key(sent)
     assert f"HTTP {response.status_code}" in result["error"]
     assert "may still have completed and been charged" in result["error"]
 
@@ -225,6 +257,19 @@ def test_a_slow_tool_is_paid_for_once_and_its_result_collected(run, slow_tool):
     assert list(slow_tool) == [key], "the slow call was charged a second time"
 
 
+def test_a_new_call_that_is_already_running_hands_back_the_key(execute):
+    body = {"error_code": "request_in_progress", "message": "Retry with the same Idempotency-Key."}
+    result, sent = execute(_request(), return_value=httpx.Response(409, json=body))
+    assert result == {
+        "error_code": "request_in_progress",
+        "message": (
+            "The call with this idempotency_key is still running. Call strale_execute again with the same inputs "
+            "and this idempotency_key in a few seconds to collect the result without a second charge."
+        ),
+        "idempotency_key": _key(sent),
+    }
+
+
 @pytest.mark.parametrize("status, code", [(429, "rate_limited"), (401, "unauthorized"), (402, "insufficient_balance")])
 def test_a_retry_that_meets_another_error_keeps_the_key(execute, status, code):
     body = {"error_code": code, "message": "Not now.", "details": {"fix": "Later."}}
@@ -260,13 +305,20 @@ def test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key(execute):
     assert "without idempotency_key" in result["error"]
 
 
+@pytest.mark.parametrize("meta", [["x"], "x", None])
+def test_a_failed_call_with_unexpected_meta_is_passed_on(execute, meta):
+    body = {"transaction_id": "txn_1", "status": "failed", "meta": meta}
+    result, _ = execute(_request(), return_value=httpx.Response(200, json=body))
+    assert result == body
+
+
 def test_replaying_a_completed_call_is_not_an_error(execute):
     body = {"transaction_id": "txn_1", "status": "completed", "output": {"ok": True}, "meta": {"idempotency_replay": True}}
     result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(200, json=body))
     assert result == body
 
 
-def test_a_timeout_and_a_retry_charge_once(session_with):
+def test_a_timeout_and_a_retry_charge_once(session_with, paid_request):
     """Against a local server that charges each new Idempotency-Key, listening client or not."""
     charged, by_key, first_done = [], {}, threading.Event()
 
@@ -300,17 +352,20 @@ def test_a_timeout_and_a_retry_charge_once(session_with):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Server)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    def post(url, timeout, **kwargs):
-        with httpx.Client(trust_env=False) as client:
-            return client.post(
-                f"http://127.0.0.1:{server.server_port}/v1/do", timeout=0.5 if not charged else 10, **kwargs
-            )
+    def post(request):
+        return httpx.post(
+            f"http://127.0.0.1:{server.server_port}/charge",
+            content=request.content,
+            headers={"Idempotency-Key": request.headers["Idempotency-Key"]},
+            timeout=0.5 if not charged else 10,
+            trust_env=False,
+        )
 
+    paid_request.side_effect = post
     session = session_with()
 
     def call(**arguments):
-        with patch("composio_strale.toolkit.httpx.post", side_effect=post):
-            return session.execute("STRALE_EXECUTE", arguments=_request(**arguments)).data
+        return session.execute("STRALE_EXECUTE", arguments=_request(**arguments)).data
 
     try:
         first = call()
