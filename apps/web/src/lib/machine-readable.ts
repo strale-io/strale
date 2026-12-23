@@ -17,6 +17,8 @@ export const API = "https://api.strale.io";
 /** Every API path these files link to. test/machine-readable.test.ts checks each is a real route in apps/api. */
 export const API_PATHS = {
   llms: "/llms.txt",
+  llmsFull: "/llms-full.txt",
+  skill: "/SKILL.md",
   x402Catalog: "/x402/catalog",
   x402Discovery: "/.well-known/x402.json",
   facts: "/v1/platform/facts",
@@ -26,6 +28,20 @@ export const API_PATHS = {
   a2a: "/a2a",
   do: "/v1/do",
 } as const;
+
+/**
+ * The narrow hosted MCP servers: one job each, one MCP tool per catalogue tool. The API owns the list
+ * (packages/mcp-server/src/entry-points.ts) and the use-when line (apps/api/src/lib/scoped-mcp-servers.ts);
+ * test/machine-readable.test.ts fails when this copy differs from either, a retired server included.
+ */
+export interface NarrowMcpServer { id: string; title: string; useWhen: string }
+export const NARROW_MCP_SERVERS: readonly NarrowMcpServer[] = [
+  { id: "company-check", title: "Strale Company Check", useWhen: "Use when you need company records by country from public registries, with LEI, VAT and name screening." },
+  { id: "eu-vat-check", title: "Strale EU VAT Check", useWhen: "Use when you need to check EU VAT numbers, VAT rates, EORI numbers or IBANs." },
+  { id: "web-reader", title: "Strale Web Page Reader", useWhen: "Use when you need a public web page as Markdown or text, or its links, metadata or requested fields." },
+];
+/** Tagged like the API's own lists (llms-txt, mcp-card), so discovery_hits can tell the site's traffic apart. */
+export const narrowMcpUrl = (id: string) => `${API}${API_PATHS.mcp}/${id}?src=website`;
 
 const base = (site: string) => site.replace(/\/$/, "");
 const api = (k: keyof typeof API_PATHS) => API + API_PATHS[k];
@@ -45,6 +61,8 @@ This file is a short pointer. The authoritative, current list of tools, prices a
 ## Read
 
 - [Dynamic llms.txt](${api("llms")}): the API's own, generated from the live catalogue
+- [Dynamic llms-full.txt](${api("llmsFull")}): the same, plus the tool slugs grouped by category
+- [Agent skill](${api("skill")}): SKILL.md, how an agent finds a tool, calls it and pays
 - [Tool catalogue](${s}/tools): each tool's inputs, price and limits
 - [Platform facts](${api("facts")}): live counts and settings
 - [OpenAPI document](${api("openapi")}): the REST API reference
@@ -57,6 +75,12 @@ This file is a short pointer. The authoritative, current list of tools, prices a
 - [REST API](${api("openapi")}): call POST ${api("do")} with a capability_slug, an inputs object and max_price_cents
 - [Agent card](${s}/.well-known/agent.json): a pointer card; the canonical A2A card is ${api("agentCard")}
 - [MCP server card](${s}/.well-known/mcp.json): how to connect over MCP
+
+## Narrow MCP servers
+
+Streamable HTTP endpoints for one job each, with one MCP tool per catalogue tool and no search step. Your API key works here too, and each tool costs the same. Tools marked free in tools/list need no key.
+
+${NARROW_MCP_SERVERS.map((m) => `- [${m.title}](${narrowMcpUrl(m.id)}): ${m.useWhen}`).join("\n")}
 
 ## Pay
 
