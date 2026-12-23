@@ -8,7 +8,7 @@ Strale publishes four Python packages out of this monorepo through
 | `langchain-strale` | `packages/langchain-strale` | `langchain-strale/<version>` | LangChain tools; the first package through this workflow |
 | `straleio` | `packages/sdk-python` | `straleio-python/<version>` | Python SDK |
 | `crewai-strale` | `packages/crewai-strale` | `crewai-strale/<version>` | CrewAI tools; most of its tests need a key and skip here |
-| `composio-strale` | `packages/composio-strale` | `composio-strale/<version>` | Composio custom tools; tag releases use `pypi/composio-strale/v<version>` |
+| `composio-strale` | `packages/composio-strale` | `composio-strale/<version>` | Composio local tools; tag releases use `pypi/composio-strale/v<version>` |
 
 The workflow uses **PyPI trusted publishing (OIDC)**. There is no `PYPI_TOKEN`
 secret and no long-lived credential anywhere in the pipeline: the publish job
@@ -90,8 +90,9 @@ It checks the commit is on `main`, resolves the name and version from
 `pyproject.toml`, runs the framework-package integrity check
 (DEC-20260422-A), refuses a version already on PyPI, builds the sdist and
 wheel, runs `twine check --strict`, runs the package's offline tests against the
-installed wheel, and runs the smoke test (below) on the wheel. Nothing is
-published.
+installed wheel, and runs the smoke test (below) on the wheel. For
+`composio-strale` it repeats the tests and the smoke test on the oldest
+`composio` that `pyproject.toml` allows. Nothing is published.
 
 ### Real release
 
@@ -162,6 +163,17 @@ The contract, per package, with no key (the catalogue is public):
   list (the constructor insists on a key; the catalogue route ignores it).
 - **`crewai-strale`:** `crewai_strale.client.StraleClient(api_key="").list_capabilities()`
   returns a non-empty list.
+- **`composio-strale`:** the search tool, built by the real `composio` client pip
+  installed, returns matches. A full session needs a Composio API key, so this
+  check does not cover Composio's own server:
+
+  ```python
+  from composio import Composio
+  from composio_strale import strale_tools
+  from composio_strale.toolkit import StraleSearchInput
+  search = strale_tools(Composio(api_key="fixture", allow_tracking=False), api_key="")[0]
+  print(search.slug, search.execute(StraleSearchInput(query="iban"), None))
+  ```
 
 Read the whole output, including warnings the package prints and then carries
 on from; that is the class of defect CI cannot see. After the first real call
