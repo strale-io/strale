@@ -140,7 +140,7 @@ const toc = [
 
   <section id="narrow" aria-labelledby="narrow-title">
     <h2 id="narrow-title" class="t-section">Narrow servers for one job</h2>
-    <p class="t-body">If your agent does one job, connect it to a narrow server instead. It lists only that job’s tools, by name, so the agent calls them directly without searching first. Your API key, the prices and the free tools are the same as on the main server.</p>
+    <p class="t-body">If your agent does one job, connect it to a narrow server instead. It lists only that job’s tools, by name, so the agent calls them directly without searching first. Your API key works here too, and each tool costs the same. Tools marked free need no key.</p>
     <ul class="doc-list t-body">
       {narrow.map((m) => (
         <li>
@@ -149,7 +149,7 @@ const toc = [
       ))}
     </ul>
     <CodeBlock id="mcp-narrow" title="Narrow server config" wrap panels={narrowPanels} />
-    <p class="t-body">For paid tools, add the same <code>Authorization</code> header as in the “Hosted, with key” config above.</p>
+    <p class="t-body">For paid tools, add the same <code>Authorization</code> header as in the “Hosted, with key” config above. Narrow servers have no <code>strale_transaction</code> tool, so when a slow call returns a <code>poll_url</code>, request that URL with the same key until the status is <code>completed</code> or <code>failed</code>.</p>
   </section>
 
   <section id="keys" aria-labelledby="keys-title">

@@ -40,7 +40,8 @@ export const NARROW_MCP_SERVERS: readonly NarrowMcpServer[] = [
   { id: "eu-vat-check", title: "Strale EU VAT Check", useWhen: "Use when you need to check EU VAT numbers, VAT rates, EORI numbers or IBANs." },
   { id: "web-reader", title: "Strale Web Page Reader", useWhen: "Use when you need a public web page as Markdown or text, or its links, metadata or requested fields." },
 ];
-export const narrowMcpUrl = (id: string) => `${API}${API_PATHS.mcp}/${id}`;
+/** Tagged like the API's own lists (llms-txt, mcp-card), so discovery_hits can tell the site's traffic apart. */
+export const narrowMcpUrl = (id: string) => `${API}${API_PATHS.mcp}/${id}?src=website`;
 
 const base = (site: string) => site.replace(/\/$/, "");
 const api = (k: keyof typeof API_PATHS) => API + API_PATHS[k];
@@ -77,7 +78,7 @@ This file is a short pointer. The authoritative, current list of tools, prices a
 
 ## Narrow MCP servers
 
-Streamable HTTP endpoints for one job each, with one MCP tool per catalogue tool and no search step. Same API key, prices and free tools as the main MCP endpoint.
+Streamable HTTP endpoints for one job each, with one MCP tool per catalogue tool and no search step. Your API key works here too, and each tool costs the same. Tools marked free in tools/list need no key.
 
 ${NARROW_MCP_SERVERS.map((m) => `- [${m.title}](${narrowMcpUrl(m.id)}): ${m.useWhen}`).join("\n")}
 

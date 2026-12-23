@@ -166,12 +166,19 @@ tracks:
       2026-10-29) at api.strale.io/mcp/company-check (28 tools), eu-vat-check
       (7) and web-reader (5), verified in production. Calls forward with
       src=mcp-<id>; attribution-rollup section 4b compares executions with the
-      broad server. Waiting on Petter for two acts, asked on PR 806
-      (bus returned 403). First, run publish-mcp-entry-points.yml from main
-      once per entry, since the session gets 403 on dispatch. Second, add the
-      three URL servers on Smithery. After each publish, record name, version
-      1.0.0 and the registry entry here and set that entry's 45-day review
-      date. Baseline 2026-10-28 is Smithery strale/agent-tools useCount 989
+      broad server. All three are in the official MCP registry at version 1.0.0,
+      published 2026-12-07 (19.38 to 19.40 Swedish time; read from the registry
+      2026-12-23) as io.github.strale-io/company-check,
+      io.github.strale-io/eu-vat-check and io.github.strale-io/web-reader. The
+      45-day review is on 2027-01-21 for all three. strale.io links them from
+      the merge of PR 1267 (write the merge date here once it is merged), with
+      src=website. Leave src_tag website out of that review, since section 4b
+      does not split by tag; its paid calls and payers cannot be split, because
+      transactions carry mcp-<id>. If a server is retired, keep its path
+      answering, as an alias of /mcp or with a clear pointer to it, because
+      the registry and the site have published configs that use it. Still with
+      Petter, asked on PR 806, is adding the three URL servers on Smithery (the
+      2026-12-20 listing sweep found no Strale listing there). Baseline 2026-10-28 is Smithery strale/agent-tools useCount 989
       and zero narrow uses. Retire all three at day 45 if none beats the broad
       server's weekly executions.
     resume_file: docs/research/2026-10-27-distribution-strategy.md

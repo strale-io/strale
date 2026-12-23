@@ -102,7 +102,7 @@ test("every API path the files link to is a route in apps/api", () => {
   }
   // And the files link only to paths in the table.
   const linked = files.flatMap((f) => [...f.text.matchAll(/https:\/\/api\.strale\.io(\/[^\s"),]*)/g)].map((m) => m[1].replace(/\.$/, "")));
-  const known = new Set([...(Object.values(API_PATHS) as string[]), ...NARROW_MCP_SERVERS.map((m) => new URL(narrowMcpUrl(m.id)).pathname)]);
+  const known = new Set([...(Object.values(API_PATHS) as string[]), ...NARROW_MCP_SERVERS.map((m) => narrowMcpUrl(m.id).replace("https://api.strale.io", ""))]);
   for (const p of linked) assert.ok(known.has(p), `${p} is linked but not in API_PATHS`);
 });
 
@@ -117,5 +117,5 @@ test("the narrow MCP servers are the API's own list, in its order, with its use-
   const mcp = readFileSync(resolve(repo, "apps/api/src/routes/mcp.ts"), "utf8");
   assert.match(mcp, /findEntryPoint\(/, "routes/mcp.ts no longer serves the entry points");
   const llms = renderLlmsTxt(SITE);
-  for (const m of NARROW_MCP_SERVERS) assert.ok(llms.includes(`- [${m.title}](https://api.strale.io/mcp/${m.id}): ${m.useWhen}`), m.id);
+  for (const m of NARROW_MCP_SERVERS) assert.ok(llms.includes(`- [${m.title}](https://api.strale.io/mcp/${m.id}?src=website): ${m.useWhen}`), m.id);
 });
