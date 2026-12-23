@@ -1,4 +1,5 @@
 import { logWarn } from "../../lib/log.js";
+import { readJsonWithLimit } from "../../lib/resource-limits.js";
 
 /**
  * Open insolvency and legal-protection proceedings of a Latvian company, from
@@ -90,7 +91,7 @@ export async function fetchLatvianInsolvency(regcode: string): Promise<LatvianIn
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = (await res.json()) as { success?: boolean; result?: { records?: Row[]; total?: number } };
+    const data = await readJsonWithLimit<{ success?: boolean; result?: { records?: Row[]; total?: number } }>(res);
     const rows = data.success ? data.result?.records : undefined;
     if (!Array.isArray(rows)) throw new Error("no records in the answer");
     if (rows.some((row) => String(row.debtor_registration_number) !== String(Number(regcode)))) {
