@@ -27,3 +27,37 @@ Where it lands:
 - `vendor-terms.data.json` gains `prohibited` records for ReceitaWS and Nager.Date, and
   `vendor-terms.ts` lists both API hosts as prohibited upstreams.
 - `website-to-company` no longer routes `.br` sites to the paused Brazilian lookup.
+
+## The three crypto-data tools
+
+The Strale master session asked whether to pause the three crypto-data tools. Petter
+approved it in session on 2026-12-23: **"Pause the three crypto-data tools? - yes, see
+if we can find replacements"**. It is the same founder gate (DEC-20260812-A) and the
+same never lane item (DEC-20261023-A).
+
+All three read DefiLlama. Its terms (https://defillama.com/terms, effective 24 June
+2025, read 2026-12-23) license the service, its public API included, "for personal,
+non-commercial purposes" (clause 7), and ask users not to "resell the data or resell
+access to the data through your plan without permission" (clause 8). The source's terms
+do not cover this use, and no permission is on record.
+
+| Tool | Price | What it returns | Route back |
+|---|---|---|---|
+| `protocol-tvl-lookup` | EUR 0.02 | A DeFi protocol's total value locked | A source whose terms permit commercial use, or the source's written permission. |
+| `protocol-fees-lookup` | EUR 0.02 | A DeFi protocol's fees and revenue | Same. |
+| `stablecoin-flow-check` | EUR 0.02 | Stablecoin supply by chain and asset | Same. |
+
+This too is a pause, not a retirement. Replacements are being researched separately.
+
+Where it lands:
+
+- All three are in `DEACTIVATED`. Startup-migration block 0189 records the reasons in the
+  database and withholds any solution that has one of the three as a step.
+- `web3-protocol-health` (EUR 0.18) goes off sale with them: its three core steps are the
+  paused tools, and the domain and certificate checks left are not a protocol report.
+- `web3-pre-trade` (EUR 0.12, already off sale since block 0171) loses its protocol step,
+  input and claims in the catalogue. Its price is unchanged.
+- `GET /v1/web3-assurance/trust-index`, a free public page, read the same source. It
+  answers 503 until the source is replaced.
+- `vendor-terms.data.json`, `vendor-terms.ts` and `config/vendors.yaml` record the source as
+  prohibited for resale, and its health probe is off.

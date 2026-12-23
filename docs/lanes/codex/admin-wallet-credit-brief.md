@@ -6,7 +6,7 @@ Intent: Codex builder brief: an admin route that grants a small, ledgered goodwi
   - Source: the 2026-11-15 and 2026-11-16 operating records in `handoff/_general/from-code/`, item "credit the benchmark account". A benchmark site asked for a small credit to re-test us. No path exists to grant it: money reaches a wallet only by Stripe top-up (`routes/webhook.ts`), the signup trial credit (`wallet-service.openWallet`) or a refund.
 - **Branch:** push only `codex/admin-wallet-credit`. Never push `main`, and never label, approve, merge or comment.
 - **Data:** this brief and the repository only. No secrets, no production data, no real email addresses: test fixtures use `@customer.test` addresses, as `admin-close-account.test.ts` does.
-- **Trigger surface:** this route moves money. It gets an independent Claude review before its label, and the Audit-Follow-up Test Coverage Protocol (DEC-20260504-A, `CLAUDE.md`) applies in full.
+- **Trigger surface:** this route moves money. It gets an independent Claude review before its label, and the Audit-Follow-up Test Coverage Protocol (DEC-20260504-A, `docs/governance/protocols/AUDIT_FOLLOWUP_TEST_COVERAGE.md`) applies in full.
 - **Read first:**
   - `apps/api/src/routes/admin.ts`, the whole `POST /accounts/close` section (comment block, `looksPersonal`, the handler) and the `adminOnly` wall at the top;
   - `apps/api/src/routes/admin-close-account.test.ts` (the no-database test pattern to copy);
@@ -43,7 +43,7 @@ Add it to `adminRoute` in `admin.ts`, behind the existing admin wall. Put it aft
    - call `credit(tx, { walletId, amountCents, type: "operator_credit", description: \`operator: ${reason}\` })`;
    - read the new balance with `readBalance`.
 
-**Response 200:** `{ status: "credited", user_id, amount_cents, balance_cents, ledger_type: "operator_credit" }`. Money is integer cents only, never a formatted string (the wire-shape rule in `CLAUDE.md`).
+**Response 200:** `{ status: "credited", user_id, amount_cents, balance_cents, ledger_type: "operator_credit" }`. Money is integer cents only, never a formatted string (the wire-shape rule in `docs/governance/protocols/WIRE_SHAPE_TRUST_ENDPOINTS.md`).
 
 **Logging:** one `log.info` with `label: "admin-wallet-credited"`, `user_id` and `amount_cents`. Never the email or the reason.
 
