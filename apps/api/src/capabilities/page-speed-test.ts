@@ -6,7 +6,7 @@ import { LOAD_WAIT_MS, type DocumentSeen, type LighthouseReport, type Strategy }
 import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
 import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
+import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS, PAGE_SPEED_MIN_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/site-access.js";
@@ -29,8 +29,6 @@ import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
 const DEFAULT_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
 /** A caller who asked for longer (timeout_seconds on /v1/do) gets it. */
 const MAX_BUDGET_MS = DO_MAX_TIMEOUT_SECONDS * 1000;
-/** A whole run (MIN_RUN_MS in lib/lighthouse/engine.ts), the first look at the page and the answer. */
-const MIN_BUDGET_SECONDS = 40;
 /** Slack for the milliseconds between the route setting the deadline and this reading it. */
 const BUDGET_TOLERANCE_MS = 500;
 /** Kept back so our own answer, or our own failure, arrives before the rail's timeout. */
@@ -55,8 +53,10 @@ const PAGE_NOT_LOADED = new Set([
   "DNS_FAILURE",
   "NOT_HTML",
   "NO_FCP",
-  "PAGE_HUNG",
 ]);
+
+/** Lighthouse codes that mean the page kept the browser too busy to be measured. */
+const PAGE_TOO_BUSY = new Set(["PAGE_HUNG", "PROTOCOL_TIMEOUT", "TARGET_CRASHED"]);
 
 const SCORED_METRICS = [
   "largest-contentful-paint",
@@ -132,15 +132,37 @@ function notLoadable(url: string): Error {
 }
 
 /**
- * The page was still loading when the fixed load wait ended. Its numbers would
+ * What a visitor sees first was still missing when the fixed load wait ended,
+ * or the page kept the browser too busy to be measured. Its numbers would
  * describe part of a page, usually far too kindly, so there is no score and no
  * charge. The caller's site, like any other site that does not answer in time.
  */
 function stillLoading(url: string): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
     new URL(url).hostname,
-    `URL did not answer completely: the page was still loading after ${LOAD_WAIT_MS / 1000} seconds, so it was not scored. You were not charged.`,
+    `URL did not answer completely: the page was still loading or busy after ${LOAD_WAIT_MS / 1000} seconds, so it was not scored. You were not charged.`,
     { code: "page_load_timeout", retryable: false, targetFault: true },
+  );
+}
+
+/** The last part of an address that sites send a browser to when they refuse to serve it: /supported-browsers, /unsupported_browser.html … */
+const UNSUPPORTED_BROWSER_PAGE =
+  /^(?:(?:un|not-?)?supported-?browsers?|browsers?-?(?:is-?)?(?:not-?supported|unsupported|support|upgrade|update)|(?:upgrade|update|outdated|old)-?(?:your-?)?browsers?)$/;
+
+/** Did the site send our browser to its page for browsers it does not serve? Never true for the page the caller asked for. */
+function isUnsupportedBrowserPage(asked: string, landed: string): boolean {
+  const path = new URL(landed).pathname.toLowerCase();
+  if (path === new URL(asked).pathname.toLowerCase()) return false;
+  const last = path.split("/").filter(Boolean).at(-1) ?? "";
+  return UNSUPPORTED_BROWSER_PAGE.test(last.replace(/\.[a-z]+$/, "").replaceAll("_", "-"));
+}
+
+/** A score would be that notice's, not the page's. */
+function unsupportedBrowser(url: string): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    new URL(url).hostname,
+    "URL did not answer with the page: the site sent our browser to a page for browsers it does not support, so there was nothing to score. You were not charged.",
+    { code: "browser_not_supported", retryable: false, targetFault: true },
   );
 }
 
@@ -163,11 +185,11 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   }
 
   const budgetMs = remainingCallMs(currentCallCost()?.deadline === undefined ? DEFAULT_BUDGET_MS : MAX_BUDGET_MS);
-  if (budgetMs < MIN_BUDGET_SECONDS * 1000 - BUDGET_TOLERANCE_MS) {
+  if (budgetMs < PAGE_SPEED_MIN_TIMEOUT_SECONDS * 1000 - BUDGET_TOLERANCE_MS) {
     // Not a refusal of the input: timeout_seconds belongs to the call, not to this tool's input.
     throw new UpstreamUnavailableError(
       "Lighthouse measurement",
-      `timeout: a page speed test needs at least ${MIN_BUDGET_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. On POST /v1/do send timeout_seconds between ${MIN_BUDGET_SECONDS} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+      `timeout: a page speed test needs at least ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. On POST /v1/do send timeout_seconds between ${PAGE_SPEED_MIN_TIMEOUT_SECONDS} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
       { code: "timeout", retryable: false, ownBudget: true },
     );
   }
@@ -207,13 +229,17 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
       checkDocument: (seen: DocumentSeen) => {
         if (isBlockStatus(seen.status)) throw siteAccessRefusal(seen.url, { kind: "http", status: seen.status });
         if (seen.challenge || looksLikeJsChallenge(seen.head)) throw siteAccessRefusal(seen.url, { kind: "challenge" });
+        if (isUnsupportedBrowserPage(url, seen.url)) throw unsupportedBrowser(url);
       },
     });
     return new Response(null, { status: 200 });
   });
 
+  // Also reached by the page's own script, without a new page load.
+  if (isUnsupportedBrowserPage(url, report.finalUrl)) throw unsupportedBrowser(url);
   // NO_FCP is also what a page that is merely slow to show anything gets.
   if (report.loadCut && (report.runtimeErrorCode === null || report.runtimeErrorCode === "NO_FCP")) throw stillLoading(url);
+  if (report.runtimeErrorCode && PAGE_TOO_BUSY.has(report.runtimeErrorCode)) throw stillLoading(url);
   if (report.runtimeErrorCode && PAGE_NOT_LOADED.has(report.runtimeErrorCode)) throw notLoadable(url);
 
   const { audits } = report;
@@ -236,6 +262,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   return {
     output: {
       url,
+      final_url: report.finalUrl,
       strategy,
       performance_score: score,
       performance_score_missing_reason: score === null ? missingScoreReason(audits) : null,

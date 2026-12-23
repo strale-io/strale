@@ -29,14 +29,14 @@ vi.mock("./lib/web-provider.js", async (importOriginal) => ({
 
 import { getDirectExecutor } from "./index.js";
 import "./page-speed-test.js";
-import { MIN_RUN_MS, tooSlow, type MeasureOptions } from "./lib/lighthouse/engine.js";
+import { MIN_RUN_MS, tooHeavy, type MeasureOptions } from "./lib/lighthouse/engine.js";
 import { STRALE_USER_AGENT } from "../lib/user-agent.js";
 import type { AuditSummary, LighthouseReport } from "./lib/lighthouse/shared.js";
 import { currentCallCost, withCallCost } from "../lib/call-cost.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isUserInputError } from "../lib/circuit-breaker.js";
 import { x402CallBudgetMs } from "../lib/do/timeout.js";
-import { outcomeFromError } from "../lib/execution-outcome.js";
+import { outcomeFromError, shouldCountAgainstCapability } from "../lib/execution-outcome.js";
 import { classifyTransactionFailure, countsAgainstCapability } from "../lib/transaction-failure-taxonomy.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -47,7 +47,7 @@ const audit = (over: Partial<AuditSummary>): AuditSummary => ({
 
 function report(over: Partial<LighthouseReport> = {}): LighthouseReport {
   return {
-    lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.87, runtimeErrorCode: null, loadCut: false, warnings: [],
+    lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.87, runtimeErrorCode: null, finalUrl: "https://example.com/", loadCut: false, warnings: [],
     audits: {
       "largest-contentful-paint": audit({ title: "Largest Contentful Paint", numericValue: 2400.5 }),
       "first-contentful-paint": audit({ title: "First Contentful Paint", numericValue: 1200.25 }),
@@ -83,6 +83,7 @@ describe("a normal page", () => {
     const { output, provenance } = await run();
     expect(output).toEqual({
       url: "https://example.com",
+      final_url: "https://example.com/",
       strategy: "mobile",
       performance_score: 87,
       performance_score_missing_reason: null,
@@ -223,24 +224,55 @@ describe("the time it may take", () => {
   });
 
   it("a page still loading when the load wait ends gets no score and no charge", async () => {
-    for (const cut of [report({ loadCut: true }), report({ loadCut: true, score: null, runtimeErrorCode: "NO_FCP" })]) {
+    const failed = (runtimeErrorCode: string, loadCut = false) => report({ loadCut, score: null, runtimeErrorCode });
+    for (const cut of [report({ loadCut: true }), failed("NO_FCP", true), failed("PAGE_HUNG"), failed("PROTOCOL_TIMEOUT"), failed("TARGET_CRASHED")]) {
       measureMock.mockResolvedValue(cut);
       const err = await failure();
-      expect(err.message).toMatch(/still loading after 20 seconds/);
+      expect(err.message).toMatch(/still loading or busy after 10 seconds/);
       expect(isUserInputError(err.message), "one slow site would suspend the tool for everyone").toBe(true);
-      expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
+      expect(err.message, "it blamed the caller's input").not.toContain("'url'");
+      expect(outcomeFromError(err)).toMatchObject({ billable: false });
+      expect(shouldCountAgainstCapability(err)).toBe(false);
     }
   });
 
-  it("running out of time and an unreachable browser are unbilled and count against us", async () => {
-    measureMock.mockRejectedValue(tooSlow());
-    const late = await failure();
-    expect(classifyTransactionFailure(late.message)).toBe("timeout");
-    expect(outcomeFromError(late)).toMatchObject({ billable: false, counts_against_capability: true });
+  it("running out of time is unbilled; only an unreachable browser counts against us", async () => {
+    for (const code of ["timeout", "out_of_memory"] as const) {
+      measureMock.mockRejectedValue(tooHeavy("https://example.com", code));
+      const late = await failure();
+      expect(isUserInputError(late.message)).toBe(true);
+      expect(outcomeFromError(late)).toMatchObject({ billable: false, counts_against_capability: false });
+    }
     measureMock.mockRejectedValue(new UpstreamUnavailableError("browser service", "the browser that loads the page could not be reached. You were not charged.", { code: "browser_connect" }));
     const down = await failure();
     expect(classifyTransactionFailure(down.message)).toBe("upstream");
     expect(outcomeFromError(down)).toMatchObject({ billable: false, counts_against_capability: true });
+  });
+});
+
+describe("a site that sends our browser to its unsupported-browser page", () => {
+  const SENT_TO = ["/supported-browsers", "/en/unsupported_browser.html", "/browser-not-supported/", "/upgrade-your-browser"];
+
+  it.each(SENT_TO)("%s is not scored and not charged", async (path) => {
+    const url = `https://example.com${path}`;
+    measureMock.mockResolvedValue(report({ finalUrl: url }));
+    const byScript = await failure();
+    const seen = { type: "document" as const, status: 200, challenge: false, head: "" };
+    measureMock.mockImplementation(async (options: MeasureOptions) => { options.checkDocument({ ...seen, url }); return report(); });
+    for (const err of [byScript, await failure()]) {
+      expect(err.message).toMatch(/browsers it does not support/);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
+      expect(isUserInputError(err.message)).toBe(true);
+    }
+  });
+
+  it("any other landing page is scored and named, and so is that page when it is the one asked for", async () => {
+    for (const path of ["/sv/", "/shop/browsers", "/support/browser-games", "/blog/supported-browsers-in-2026"]) {
+      measureMock.mockResolvedValue(report({ finalUrl: `https://example.com${path}` }));
+      expect((await run()).output).toMatchObject({ url: "https://example.com", final_url: `https://example.com${path}`, performance_score: 87 });
+    }
+    measureMock.mockResolvedValue(report({ finalUrl: "https://example.com/supported-browsers" }));
+    expect((await run({ url: "https://example.com/supported-browsers" })).output.performance_score).toBe(87);
   });
 });
 

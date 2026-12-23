@@ -24,7 +24,7 @@ curl -X POST https://api.strale.io/v1/do \
   }'
 ```
 
-Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score. A test usually takes 15 to 40 seconds. Pages that refuse automated visitors are not tested, a page still loading after 20 seconds is not scored, and a failed test is not charged.
+Use a public URL that Lighthouse can load without signing in. `strategy` accepts `mobile` or `desktop` and defaults to `mobile`. Keep it the same when comparing results before and after a change. If the page cannot be loaded, handle the error separately from a low performance score. A test usually takes 15 to 40 seconds. Pages that refuse automated visitors are not tested, a page whose first view has not loaded after 10 seconds is not scored, and a failed test is not charged. When a page is only waiting for other parts, such as ads, you get a score and a warning that it may be incomplete. A batch takes at most 6 pages.
 
 ## Read the measurements
 
@@ -39,7 +39,9 @@ In `output`, `performance_score` runs from 0 to 100. Strale assigns `grade` from
 
 For example, `lcp_ms: 2400` means 2.4 seconds. Individual values can be null when Lighthouse does not supply a measurement. Read null as unavailable, not zero.
 
-`measurement` says how the result was made: the Lighthouse and Chrome versions, the simulated device, the location and any warnings, for example that the page kept making requests until the time limit.
+`final_url` is the address the browser ended on after any redirects, so you can see which page the numbers describe.
+
+`measurement` says how the result was made: the Lighthouse and Chrome versions, the simulated device, the location and any warnings, for example that the page was still loading when its time ended.
 
 ## Keep lab and field data separate
 

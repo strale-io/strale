@@ -26,6 +26,7 @@ output_schema:
   # documentation address; two of each list are kept.
   example:
     url: "https://www.example.com/"
+    final_url: "https://www.example.com/"
     strategy: "mobile"
     performance_score: 60
     performance_score_missing_reason: null
@@ -59,6 +60,9 @@ output_schema:
       location: "Strale's server in the Netherlands"
       warnings: []
   properties:
+    final_url:
+      type: string
+      description: "The address the browser ended on, after any redirects: the page the numbers describe."
     grade:
       type: [string, "null"]
     metrics:
@@ -94,6 +98,7 @@ test_fixtures:
   health_check_input:
     url: https://example.com
 output_field_reliability:
+  final_url: guaranteed
   grade: common
   metrics: guaranteed
   measurement: guaranteed
@@ -123,10 +128,13 @@ limitations:
     workaround: Compare runs of the same page over time instead of reading one result as what visitors everywhere see
   - title: Slow pages can run out of time
     text: >-
-      A test usually takes 15 to 40 seconds. A page still loading after 20 seconds is not scored: the call
-      fails with an error and is not billed. A page that has loaded but keeps making requests is scored, and
-      measurement.warnings says so. The call also fails unbilled when no result is ready within its time
-      limit or all measuring slots are busy. A time limit under 40 seconds is refused before the test starts.
+      A test usually takes 15 to 40 seconds. The page gets 10 seconds to load. If what a visitor sees first
+      has not arrived by then, or the page keeps the browser too busy to be measured, the call fails with an
+      error and is not billed. A page that is only waiting for other parts, such as ads or tracking, is scored
+      without them, and measurement.warnings says the result may be incomplete. The call also fails unbilled
+      when no result is ready within its time limit or all measuring slots are busy. A time limit under 40
+      seconds is refused before the test starts. A batch takes at most 6 pages, or 3 with timeout_seconds
+      above 50.
     category: performance
     severity: info
     workaround: On POST /v1/do send timeout_seconds 60, or try again in a minute when the slots are busy
@@ -140,7 +148,8 @@ limitations:
   - title: Pages Lighthouse cannot load are refused, not scored
     text: >-
       If Lighthouse cannot load the page because it is unavailable, requires authentication, redirects in
-      a loop or is not a web page, the call is refused. No score is returned and no charge is taken.
+      a loop or is not a web page, the call is refused. The same goes for a site that sends the test browser
+      to its unsupported-browser page. No score is returned and no charge is taken.
     category: coverage
     severity: info
     workaround: Check the URL loads in a browser from a clean session, and that it is reachable without a login

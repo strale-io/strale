@@ -516,7 +516,7 @@ export const openApiSpec = {
         description:
           "Run one paid capability over up to 100 inputs in one request: one quote, one reservation of the whole quote, results per item in input order.\n\n" +
           "The quote is `price_cents × number of inputs` and must not exceed `max_total_price_cents`. The whole quote is held on the wallet before anything runs; each item is then charged only if it succeeds. Failed items, and items not started because the batch's 90-second budget ran out (`status: \"not_run\"`), are not charged.\n\n" +
-          "Every input is validated first; one invalid input refuses the whole batch with its index, and nothing is charged. Free tools and tools that run asynchronously cannot be batched.\n\n" +
+          "Every input is validated first; one invalid input refuses the whole batch with its index, and nothing is charged. Free tools and tools that run asynchronously cannot be batched. page-speed-test takes at most 6 inputs per batch, or 3 with `timeout_seconds` above 50; a longer batch is refused before anything runs.\n\n" +
           "Limits count items, not requests: 300 items per minute per API key, and the hourly spend cap and per-key spend limits count the whole quote. One `Idempotency-Key` covers the whole batch; a retry with the same key returns the recorded results without charging again. API key and wallet only for now; x402 batches are not available.",
         security: [{ BearerAuth: [] }],
         "x-ratelimit": { limit: 300, window: "1m", scope: "items per API key" },
@@ -536,7 +536,7 @@ export const openApiSpec = {
                     example: [{ vat_number: "SE556703748501" }, { vat_number: "DE811569869" }],
                   },
                   max_total_price_cents: { type: "integer" as const, minimum: 1, maximum: 10000, description: "The most the whole batch may cost, in EUR cents." },
-                  timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, default: 30, description: "Time budget per item in seconds; values are clamped to 5–60." },
+                  timeout_seconds: { type: "number" as const, exclusiveMinimum: 0, description: "Time budget per item in seconds (default 30, unless a tool needs longer: the same defaults as on POST /v1/do); values are clamped to 5–60." },
                   dry_run: { type: "boolean" as const, description: "Validate and quote without reserving or running anything." },
                 },
               },

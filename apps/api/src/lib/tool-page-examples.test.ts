@@ -122,7 +122,7 @@ it("the page-speed illustration matches lab-score mapping and units from the exe
     "cumulative-layout-shift": { numericValue: 0.04, metricSavings: {} }, "total-blocking-time": { numericValue: 180, metricSavings: {} },
     "server-response-time": { numericValue: 200, metricSavings: {} }, "speed-index": { numericValue: 2100, metricSavings: {} },
   };
-  measureMock.mockImplementation(async () => ({ lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.82, runtimeErrorCode: null, warnings: [], audits }));
+  measureMock.mockImplementation(async () => ({ lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.82, runtimeErrorCode: null, finalUrl: "https://web.dev/", warnings: [], audits }));
   vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
   vi.stubEnv("BROWSERLESS_API_KEY", "test");
   try {

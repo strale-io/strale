@@ -1,5 +1,6 @@
 /**
- * The execution budget of one POST /v1/do call, in seconds.
+ * The execution budget of one POST /v1/do call, in seconds, and of one item
+ * of POST /v1/do/batch.
  *
  * The caller's `timeout_seconds` wins, clamped to 5–60. When the caller sends
  * none, the default is 30 seconds, unless the tool is listed below as needing
@@ -32,6 +33,10 @@ export const COBALT_MAX_BUDGET_SECONDS = 55;
 
 /** page-speed-test's POST /v1/do default; apps/web's docs read it by name. */
 export const PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS = 50;
+/** The least time one page-speed-test runs with: a whole run, the first look at the page and the answer. */
+export const PAGE_SPEED_MIN_TIMEOUT_SECONDS = 40;
+/** How many page-speed-tests one caller may have running at once; the rest wait or are refused as busy. */
+export const PAGE_SPEED_RUNS_PER_CALLER = 3;
 
 /**
  * Tools whose answer routinely takes longer than the 30-second default.

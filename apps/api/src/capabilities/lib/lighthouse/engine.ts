@@ -26,6 +26,7 @@ import { constants, setPriority } from "node:os";
 import { fileURLToPath } from "node:url";
 import { stripToken } from "../../../lib/browserless-launch.js";
 import { currentCallerKey } from "../../../lib/caller-scope.js";
+import { PAGE_SPEED_RUNS_PER_CALLER } from "../../../lib/do/timeout.js";
 import { logWarn } from "../../../lib/log.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import { childIdentity } from "../ocr/engine.js";
@@ -39,15 +40,17 @@ import type { CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, Strategy,
  * the container's 24 (read 2026-12-23).
  */
 export const MAX_RUNNING = 4;
-export const MAX_PER_CALLER = 3;
+export const MAX_PER_CALLER = PAGE_SPEED_RUNS_PER_CALLER;
 export const MAX_WAITING = 4;
 export const MAX_WAITING_PER_CALLER = 2;
 /** An ordinary page's child uses 200 to 400 MB resident. */
 export const WORKER_HEAP_MB = 512;
-/** Starting the child and connecting, before the page is asked for. */
-const START_UP_MS = 3_000;
-/** Recording and scoring after the page has loaded; 13 s was the most measured for a heavy page. */
-const AFTER_LOAD_MS = 14_000;
+/** Starting the child and setting up the browser, before the page is asked for: 3 s next to it, 8 s with the Atlantic between. */
+const START_UP_MS = 8_000;
+/** Collecting the recording and scoring it once the load wait is over; 19 s was the most measured across that distance, for a news front page. */
+const AFTER_LOAD_MS = 19_000;
+/** A failure this close to the deadline is the deadline. */
+const DEADLINE_RACE_MS = 1_000;
 /** A run is not started with less than this left. */
 export const MIN_RUN_MS = START_UP_MS + LOAD_WAIT_MS + AFTER_LOAD_MS;
 export interface MeasureOptions {
@@ -83,13 +86,29 @@ function busy(): UpstreamUnavailableError {
   );
 }
 
-export function tooSlow(): UpstreamUnavailableError {
-  // Not retryable: a second full run of the same slow page would outlive the call.
+/**
+ * The page used up its time or its memory. The caller's page (targetFault, and
+ * the opening words the circuit breaker exempts): one buyer's heavy page must
+ * not suspend the tool for everyone. Not retryable: a second full run of the
+ * same page would outlive the call.
+ */
+export function tooHeavy(url: string, code: "timeout" | "out_of_memory"): UpstreamUnavailableError {
   return new UpstreamUnavailableError(
-    NAME,
-    "timeout: the page could not be measured in the time this call had; it may be very slow to load. You were not charged. Try again later, or on POST /v1/do send timeout_seconds 60.",
-    { code: "timeout", retryable: false },
+    new URL(url).hostname,
+    code === "timeout"
+      ? "URL did not answer completely: the measurement timed out, because the page was too slow for the time this call had. You were not charged. Try again later, or on POST /v1/do send timeout_seconds 60."
+      : "URL did not answer completely: the page did too much to be measured. You were not charged. Try a lighter page of the site.",
+    { code, retryable: false, targetFault: true },
   );
+}
+
+/**
+ * Our own side stopped: the worker never got as far as asking for the page, or
+ * ended by itself, or the browser went away. These count against the tool, so
+ * a broken browser service or a broken worker does suspend it.
+ */
+function stoppedByUs(code: string, detail: string): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(NAME, `${detail} You were not charged.`, { code, retryable: false });
 }
 
 function tooLittleTime(): UpstreamUnavailableError {
@@ -160,6 +179,8 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
       ...(childIdentity() ?? {}),
     });
     let settled = false;
+    /** The browser is up and has asked for the page: from here on, running out of time is the page's doing. */
+    let pageAsked = false;
     const finish = (settle: () => void) => {
       if (settled) return;
       settled = true;
@@ -168,19 +189,22 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
       settle();
     };
     const fail = (err: unknown) => finish(() => reject(err));
-    const timer = setTimeout(() => fail(tooSlow()), Math.max(1, options.deadline - Date.now()));
+    const outOfTime = () => pageAsked
+      ? tooHeavy(options.url, "timeout")
+      : stoppedByUs("browser_no_start", "timeout: the browser did not open the page in the time this call had.");
+    const timer = setTimeout(() => fail(outOfTime()), Math.max(1, options.deadline - Date.now()));
 
     const stopped = (detail: string) => {
       if (settled) return;
       logWarn("lighthouse-worker-stopped", "the Lighthouse worker ended without a report", { detail });
-      fail(new UpstreamUnavailableError(
-        NAME,
-        "the measurement stopped before it finished. You were not charged.",
-        { code: "worker_stopped", retryable: false },
-      ));
+      fail(stoppedByUs("worker_stopped", "the measurement stopped before it finished."));
     };
     child.on("error", (err) => stopped(err.message));
-    child.on("exit", (code, signal) => stopped(`exit ${code ?? signal}`));
+    child.on("exit", (code, signal) => {
+      // How Node ends when its heap is full (WORKER_HEAP_MB): the page's recording did not fit.
+      if (pageAsked && (signal === "SIGABRT" || code === 134)) fail(tooHeavy(options.url, "out_of_memory"));
+      else stopped(`exit ${code ?? signal}`);
+    });
 
     const answer = (message: CheckAnswer) => {
       if (child.connected) child.send(message, () => undefined);
@@ -189,6 +213,7 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
       if (settled) return;
       switch (message.type) {
         case "check":
+          pageAsked ||= message.navigation;
           options.checkRequest(message.url, message.navigation).then(
             () => answer({ type: "answer", id: message.id, allowed: true }),
             (err: unknown) => {
@@ -213,7 +238,10 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
           logWarn("lighthouse-run-failed", "a Lighthouse measurement failed", { stage: message.stage, detail });
           fail(message.stage === "connect"
             ? new UpstreamUnavailableError("browser service", "the browser that loads the page could not be reached. You were not charged.", { code: "browser_connect", retryable: true })
-            : new UpstreamUnavailableError(NAME, "the browser stopped before the measurement finished. You were not charged.", { code: "browser_run", retryable: false }));
+            // The worker's own calls and the browser session end at the same deadline and may report it first.
+            : options.deadline - Date.now() < DEADLINE_RACE_MS
+              ? outOfTime()
+              : stoppedByUs("browser_run", "the browser stopped before the measurement finished."));
         }
       }
     });

@@ -105,9 +105,12 @@ const EXPECTED_CALLS: Record<string, number> = {
   // dns-lookup's queries: a domain whose own nameservers do not answer is the
   // target's failure. DNS only, so there is no Accept header to refuse.
   "lib/bounded-dns.ts": 0,
+  // Files a page that used up its time or memory as the target's failure. It
+  // makes no request itself; "page-speed-test asks through" below covers it.
+  "lib/lighthouse/engine.ts": 0,
   "lib/web-provider.ts": 2,
   "page-exists.ts": 1,
-  // Files a page still loading after its 20 seconds as the target's failure. Its
+  // Files a page still loading after its 10 seconds as the target's failure. Its
   // only plain request is web-provider's first look, which accepts */*.
   // The page itself is loaded by the browser: see "page-speed-test asks through" below.
   "page-speed-test.ts": 0,

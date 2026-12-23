@@ -4,10 +4,13 @@ export type Strategy = "mobile" | "desktop";
 
 /**
  * How long a page may take to load, the same for every run: how long a call
- * waited for its turn must never change what is measured. A page that is still
- * loading when it ends is not scored.
+ * waited for its turn must never change what is measured. Most heavy pages
+ * never go quiet and use all of it, and what the browser records in that time
+ * then has to be collected and scored, so a longer wait costs twice. A page
+ * still loading when it ends is scored with Lighthouse's own warning, unless
+ * what a visitor sees first has not arrived.
  */
-export const LOAD_WAIT_MS = 20_000;
+export const LOAD_WAIT_MS = 10_000;
 
 /** The one job a worker gets. The browser address carries its access token, so it travels by IPC, never argv or env. */
 export interface RunRequest {
@@ -72,7 +75,9 @@ export interface LighthouseReport {
   score: number | null;
   /** Lighthouse's own code when the whole run failed (FAILED_DOCUMENT_REQUEST …). */
   runtimeErrorCode: string | null;
-  /** The page was still loading when its load wait ended, so the numbers describe part of a page. */
+  /** The address the browser ended on, after every redirect. */
+  finalUrl: string;
+  /** What a visitor sees first had not all arrived when the load wait ended, so the numbers would flatter the page. */
   loadCut: boolean;
   warnings: string[];
   audits: Record<string, AuditSummary>;

@@ -292,7 +292,9 @@ curl -X POST https://api.strale.io/v1/do/batch \
   held before anything runs.
 - Every input is validated first. One invalid input refuses the batch with its
   index in `details.invalid_items`, and nothing is charged.
-- Items run five at a time. Each completed item is charged its price; a failed
+- Items run five at a time, `page-speed-test` three at a time and at most 6 per
+  batch (3 with `timeout_seconds` above 50); a longer one is refused before
+  anything runs. Each completed item is charged its price; a failed
   item is not. Items not started within the batch's 90-second budget come back
   as `not_run`, not charged, and can be resent.
 - `results` is in input order, one entry per input, each with `status`,

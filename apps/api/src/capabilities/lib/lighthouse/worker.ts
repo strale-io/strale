@@ -13,7 +13,10 @@
  * Nothing is launched here.
  */
 import lighthouse, { defaultConfig, desktopConfig } from "lighthouse";
+import { ProtocolSession } from "lighthouse/core/gather/session.js";
+import Scripts from "lighthouse/core/gather/gatherers/scripts.js";
 import SourceMaps from "lighthouse/core/gather/gatherers/source-maps.js";
+import TraceElements from "lighthouse/core/gather/gatherers/trace-elements.js";
 import puppeteer, { type Browser, type CDPSession, type Page } from "puppeteer-core";
 import { createRequestJudge } from "./guard.js";
 import type { AuditSummary, CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
@@ -50,19 +53,86 @@ class SourceMapsNotFetched extends SourceMaps {
 }
 
 /**
- * The start of the loaded page, for the engine's challenge check. Cut to
- * length inside the browser, so a huge page never crosses the connection, and
- * read in a world of its own, so the page's scripts cannot change the answer.
+ * Lighthouse asks the browser to describe every element its findings name, one
+ * after another and two calls each: 25 s on a heavy page with an ocean between
+ * the two. The tables those descriptions fill are not returned, so each
+ * element is counted without being described.
  */
-async function documentHead(cdp: CDPSession): Promise<string> {
+class ElementsNotDescribed extends TraceElements {
+  override async getNodeDetails(): ReturnType<TraceElements["getNodeDetails"]> {
+    const boundingRect = { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 };
+    return { node: { lhId: "", devtoolsNodePath: "", selector: "", nodeLabel: "", snippet: "", boundingRect } };
+  }
+}
+
+/**
+ * Lighthouse calls a page hung, and gives no result, when it does not answer
+ * within 1 s of the load wait ending. Ordinary news and shop pages are busy for
+ * longer than that on a shared browser an ocean away, so nothing is given up on
+ * in less than this.
+ */
+const LEAST_ANSWER_MS = 5_000;
+const setNextProtocolTimeout = ProtocolSession.prototype.setNextProtocolTimeout;
+ProtocolSession.prototype.setNextProtocolTimeout = function (ms: number) {
+  setNextProtocolTimeout.call(this, Math.max(ms, LEAST_ANSWER_MS));
+};
+
+/**
+ * The time a page gets to load. When it ends the page is stopped: nothing more
+ * is loaded, and its own scripts no longer run. A page that stays busy made
+ * every later question wait for it, 12 s for one of them on a news front page.
+ */
+class LoadWait {
+  over = false;
+  constructor(private readonly cdp: CDPSession) {}
+
+  end(): void {
+    this.over = true;
+    this.allowScripts(false).catch(() => {
+      // degraded-ok: the page closed first; its scripts are over either way.
+    });
+  }
+
+  async allowScripts(allowed: boolean): Promise<void> {
+    await this.cdp.send("Emulation.setScriptExecutionDisabled", { value: !allowed });
+  }
+}
+
+/** Chrome does not hand out a page's scripts while they are stopped, unless it was asked just before. */
+class ScriptsOfStoppedPage extends Scripts {
+  constructor(private readonly loadWait: LoadWait) { super(); }
+
+  override async getArtifact(context: Parameters<Scripts["getArtifact"]>[0]): ReturnType<Scripts["getArtifact"]> {
+    this.loadWait.end(); // Lighthouse has finished waiting, whatever the timer says
+    await this.loadWait.allowScripts(true);
+    await context.driver.defaultSession.sendCommand("Debugger.enable");
+    await this.loadWait.allowScripts(false);
+    return super.getArtifact(context);
+  }
+}
+
+/** Lighthouse's own gatherers that this tool replaces. */
+const REPLACED_GATHERERS: Record<string, (loadWait: LoadWait) => Scripts | SourceMaps | TraceElements> = {
+  Scripts: (loadWait) => new ScriptsOfStoppedPage(loadWait),
+  SourceMaps: () => new SourceMapsNotFetched(),
+  TraceElements: () => new ElementsNotDescribed(),
+};
+
+/** Reads from the page in a world of its own, so the page's scripts cannot change the answer. */
+async function inPage(cdp: CDPSession, expression: string): Promise<unknown> {
   const { frameTree } = await cdp.send("Page.getFrameTree");
   const { executionContextId } = await cdp.send("Page.createIsolatedWorld", { frameId: frameTree.frame.id });
-  const { result } = await cdp.send("Runtime.evaluate", {
-    expression: `document.documentElement.outerHTML.slice(0, ${DOCUMENT_HEAD_CHARS})`,
-    contextId: executionContextId,
-    returnByValue: true,
-  });
-  return typeof result.value === "string" ? result.value : "";
+  const { result } = await cdp.send("Runtime.evaluate", { expression, contextId: executionContextId, returnByValue: true });
+  return result.value;
+}
+
+/**
+ * The start of the loaded page, for the engine's challenge check. Cut to
+ * length inside the browser, so a huge page never crosses the connection.
+ */
+async function documentHead(cdp: CDPSession): Promise<string> {
+  const head = await inPage(cdp, `document.documentElement.outerHTML.slice(0, ${DOCUMENT_HEAD_CHARS})`);
+  return typeof head === "string" ? head : "";
 }
 
 /**
@@ -83,11 +153,19 @@ async function closeOtherTargets(browser: Browser): Promise<void> {
   ready = true;
 }
 
-/** Every request the page makes waits for the engine's yes, and the engine sees the page's own answer. */
-async function guardRequests(page: Page): Promise<void> {
+/**
+ * Every request the page makes waits for the engine's yes, and the engine sees
+ * the page's own answer. Once the load wait has ended nothing more is loaded: a
+ * page that keeps fetching would hold up the end of the recording, by up to
+ * 15 s on a heavy page.
+ */
+async function guardRequests(page: Page, loadWait: LoadWait): Promise<void> {
   const judge = createRequestJudge(ask);
   page.on("request", (request) => {
-    judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame())
+    const allowed = loadWait.over
+      ? Promise.resolve(false)
+      : judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame());
+    allowed
       .then((ok) => (ok ? request.continue() : request.abort("blockedbyclient")))
       .catch(() => {
         // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
@@ -118,20 +196,39 @@ async function guardRequests(page: Page): Promise<void> {
 }
 
 /**
- * Watches whether the page itself (its load event, the last one if it moves on
- * by script) arrives within the load wait. Lighthouse only says that its wait
- * ended, which is also true of a complete page that keeps polling.
+ * Asked of a page still loading when its wait ends: is part of what a visitor
+ * sees first still on its way? That is the HTML, the first thing painted, or an
+ * image on the first screen (tiny ones and hidden ones aside).
  */
-async function watchLoad(page: Page, waitMs: number): Promise<() => boolean> {
+const FIRST_VIEW_MISSING = `document.readyState === "loading"
+  || performance.getEntriesByName("first-contentful-paint").length === 0
+  || [...document.images].some((image) => {
+    if (image.complete || image.getClientRects().length === 0) return false;
+    const { top, bottom, left, right, width, height } = image.getBoundingClientRect();
+    if (width > 0 && height > 0 && width * height < 2500) return false;
+    if (image.getAttribute("width") === "1" || image.getAttribute("height") === "1") return false;
+    return bottom >= 0 && right >= 0 && top < innerHeight && left < innerWidth;
+  })`;
+
+/**
+ * Watches whether the page itself (its load event, the last one if it moves on
+ * by script) arrives within the load wait, and if not, whether that leaves the
+ * first view incomplete. Lighthouse only says that its wait ended, which is
+ * also true of a complete page that keeps polling, or one waiting for an ad.
+ */
+async function watchLoad(page: Page, waitMs: number, loadWait: LoadWait): Promise<() => Promise<boolean>> {
   const cdp = await page.createCDPSession();
   let started = false;
   let loading = true;
-  let cut = false;
+  let cut = Promise.resolve(false);
   page.on("request", (request) => {
     if (!request.isNavigationRequest() || request.frame() !== page.mainFrame() || !/^https?:/i.test(request.url())) return;
     if (started) return;
     started = true;
-    setTimeout(() => { cut = loading; }, waitMs).unref();
+    setTimeout(() => {
+      if (loading) cut = inPage(cdp, FIRST_VIEW_MISSING).then((missing) => missing === true, () => true);
+      if (!loadWait.over) loadWait.end();
+    }, waitMs).unref();
   });
   cdp.on("Page.frameNavigated", ({ frame }) => { if (!frame.parentId) loading = true; });
   cdp.on("Page.loadEventFired", () => { loading = false; });
@@ -168,15 +265,18 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
   // send client hints naming a Google Chrome on a phone or a Mac.
   await page.setUserAgent({ userAgent: job.userAgent });
   await closeOtherTargets(browser);
-  await guardRequests(page);
-  const loadCut = await watchLoad(page, job.loadWaitMs);
+  const loadWait = new LoadWait(await page.createCDPSession());
+  await guardRequests(page, loadWait);
+  const loadCut = await watchLoad(page, job.loadWaitMs, loadWait);
   const result = await lighthouse(
     job.url,
     { logLevel: "silent", output: "json" },
     {
       ...defaultConfig,
-      artifacts: defaultConfig.artifacts?.map((artifact) =>
-        artifact.id === "SourceMaps" ? { ...artifact, gatherer: { instance: new SourceMapsNotFetched() } } : artifact),
+      artifacts: defaultConfig.artifacts?.map((artifact) => {
+        const instance = REPLACED_GATHERERS[artifact.id]?.(loadWait);
+        return instance ? { ...artifact, gatherer: { instance } } : artifact;
+      }),
       settings: {
         ...(job.strategy === "desktop" ? desktopConfig.settings : defaultConfig.settings),
         onlyCategories: ["performance"],
@@ -185,7 +285,8 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
         maxWaitForFcp: job.loadWaitMs,
         disableFullPageScreenshot: true,
         // Nothing page-speed-test returns comes from these; bf-cache loads the page a second time.
-        skipAudits: ["bf-cache", "screenshot-thumbnails", "final-screenshot", "script-treemap-data"],
+        // unsized-images is the only one that measures every image again, which took up to 6 s on a heavy page.
+        skipAudits: ["bf-cache", "unsized-images", "screenshot-thumbnails", "final-screenshot", "script-treemap-data"],
       },
     },
     page,
@@ -199,7 +300,8 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
     chromeVersion: /Chrome\/(\d+)/.exec(lhr.environment?.hostUserAgent ?? "")?.[1] ?? null,
     score: numberOrNull(lhr.categories.performance?.score),
     runtimeErrorCode: lhr.runtimeError?.code ?? null,
-    loadCut: loadCut(),
+    finalUrl: lhr.finalDisplayedUrl || lhr.mainDocumentUrl || job.url,
+    loadCut: await loadCut(),
     warnings: (lhr.runWarnings ?? []).map((w) => String(w).slice(0, 300)).slice(0, 10),
     audits,
   };

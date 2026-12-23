@@ -29,7 +29,7 @@ import { getDirectExecutor } from "../capabilities/index.js";
 import "../capabilities/url-to-text.js";
 import "../capabilities/base64-encode-url.js";
 import "../capabilities/page-speed-test.js";
-import { tooSlow } from "../capabilities/lib/lighthouse/engine.js";
+import { tooHeavy } from "../capabilities/lib/lighthouse/engine.js";
 import { isUserInputError } from "./circuit-breaker.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
 import { defaultTimeoutSeconds, doTimeoutSeconds } from "./do/timeout.js";
@@ -92,12 +92,14 @@ describe("page-speed-test gets the time a Lighthouse run needs", () => {
     vi.stubEnv("BROWSERLESS_URL", "http://browser.test:3000");
     vi.stubEnv("BROWSERLESS_API_KEY", "test");
     safeFetchMock.mockImplementation(async () => new Response("<html><title>t</title>hello</html>", { headers: { "content-type": "text/html" } }));
-    measureMock.mockRejectedValue(tooSlow());
+    measureMock.mockRejectedValue(tooHeavy("https://example.com", "timeout"));
     const err = await failure("page-speed-test", { url: "https://example.com" });
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect((err as UpstreamUnavailableError).retryable).toBe(false);
     expect(classifyTransactionFailure(err.message)).toBe("timeout");
-    expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: true });
+    // The page's doing: three slow pages in a row must not suspend the tool for everyone.
+    expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
+    expect(isUserInputError(err.message)).toBe(true);
   });
 });
 

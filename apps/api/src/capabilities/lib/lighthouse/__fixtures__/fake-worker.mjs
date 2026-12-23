@@ -5,6 +5,7 @@ const report = (job) => ({
   chromeVersion: "121",
   score: 0.5,
   runtimeErrorCode: null,
+  finalUrl: job.url,
   loadCut: false,
   warnings: [JSON.stringify({ apiSetting: process.env.BROWSERLESS_API_KEY ?? null, args: process.execArgv, argv: process.argv.slice(2), strategy: job.strategy, loadWaitMs: job.loadWaitMs })],
   audits: {},
@@ -20,7 +21,16 @@ process.on("message", async (message) => {
   if (message.type === "answer") return answers.get(message.id)?.(message.allowed);
   const job = message;
   const path = new URL(job.url).pathname;
-  if (path === "/hang") return; // the parent's kill is the only way out
+  if (path === "/no-start") return; // never gets as far as asking for the page
+  if (path === "/hang") return ask(`${job.url}?pid=${process.pid}`, true); // the parent's kill is the only way out
+  if (path === "/full-heap") {
+    await ask(job.url, true);
+    process.abort(); // what Node itself does when its heap is full
+  }
+  if (path === "/late-run-error") {
+    await ask(job.url, true);
+    return setTimeout(() => process.send({ type: "failed", stage: "run", message: "Protocol error: timed out" }), Number(new URL(job.url).searchParams.get("ms")));
+  }
   if (path === "/crash") process.exit(7);
   if (path === "/connect") return process.send({ type: "failed", stage: "connect", message: "socket hang up ws://browser?token=secret-value&x=1" });
   if (path === "/run-error") return process.send({ type: "failed", stage: "run", message: "Protocol error" });

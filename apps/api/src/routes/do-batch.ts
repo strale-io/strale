@@ -22,6 +22,8 @@ import {
   BATCH_ITEMS_PER_MINUTE,
   BATCH_MAX_ITEMS,
   BATCH_MAX_TOTAL_CENTS,
+  BATCH_TIME_BUDGET_MS,
+  batchLimits,
   computeBatchFingerprint,
   loadBatchResults,
   reserveBatch,
@@ -30,12 +32,10 @@ import {
   validateBatchItem,
   type BatchItemResult,
 } from "../lib/do/batch.js";
+import { DO_MAX_TIMEOUT_SECONDS, doTimeoutSeconds } from "../lib/do/timeout.js";
 import { setCreditsHeaders } from "../lib/do/dispatch.js";
 import type { CapabilityInfo } from "../lib/do/types.js";
 import { clientIpOrNull } from "../lib/client-ip.js";
-
-const MAX_TIMEOUT_SECONDS = 60;
-const DEFAULT_TIMEOUT_SECONDS = 30;
 
 export const doBatchRoute = new Hono<AppEnv>();
 
@@ -126,7 +126,7 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
       (typeof body.timeout_seconds !== "number" || !Number.isFinite(body.timeout_seconds) || body.timeout_seconds <= 0)) {
     return c.json(apiError("invalid_request", "'timeout_seconds' must be a positive finite number.", { fix: "Send 'timeout_seconds' as a positive number of seconds per item (maximum 60)." }), 400);
   }
-  const itemTimeoutMs = Math.min(Math.max(5, body.timeout_seconds ?? DEFAULT_TIMEOUT_SECONDS), MAX_TIMEOUT_SECONDS) * 1000;
+  const itemTimeoutMs = doTimeoutSeconds(body.timeout_seconds, slug) * 1000;
   const dryRun = body.dry_run === true;
 
   const idempotencyKey = c.req.header("Idempotency-Key") || null;
@@ -155,6 +155,19 @@ doBatchRoute.post("/do/batch", authMiddleware, async (c) => {
   }
   if (shouldExecuteAsync(capability.avgLatencyMs)) {
     return c.json(apiError("invalid_request", `'${slug}' runs asynchronously and cannot be batched yet.`, { fix: "Call this tool one input at a time with POST /v1/do and poll each transaction." }), 400);
+  }
+
+  // A tool with limits of its own: say what fits before anything is held.
+  const { maxItems, minStartMs } = batchLimits(capability.slug, itemTimeoutMs);
+  if (maxItems === 0) {
+    return c.json(apiError("invalid_request", `One '${slug}' needs at least ${minStartMs / 1000} seconds; nothing was run or charged.`, {
+      fix: `Send 'timeout_seconds' between ${minStartMs / 1000} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+    }), 400);
+  }
+  if (objectInputs.length > maxItems) {
+    return c.json(apiError("invalid_request",
+      `A batch of '${slug}' takes at most ${maxItems} inputs at ${itemTimeoutMs / 1000} seconds each: more might not finish in the batch's ${BATCH_TIME_BUDGET_MS / 1000} seconds. Nothing was run or charged.`,
+      { fix: `Split the inputs into batches of at most ${maxItems} and send them one after another.`, max_items: maxItems }), 400);
   }
 
   const quoted = capability.priceCents * objectInputs.length;
