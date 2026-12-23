@@ -37,7 +37,7 @@ The current tool checks both fields for UEN-like text before searching names. A 
 
 `status` comes from the source; `is_active` is true when that value is Registered. This is not a solvency or compliance assessment. `uen_issue_date` is the source’s UEN issue date. Missing source details can be null.
 
-`registered_address` combines the available street and postal code. It lacks building and unit numbers, so do not treat it as a complete mailing address. The tool returns `entity_name`; it does not return a `company_name` or `vat_number` field or check GST registration.
+`registered_address` combines the available street and postal code. It lacks building and unit numbers, so do not treat it as a complete mailing address. The registered name is in `entity_name`. `company_name` repeats it, but is left out when a name search found a company with another name than the one you sent. A missing legal form such as Pte Ltd does not count as another name. The tool does not return a `vat_number` field or check GST registration.
 
 The [Entities Registered with ACRA dataset](https://data.gov.sg/datasets/d_3f960c10fed6145404ca7b821f263b87/view) is updated monthly. Fetching the API today does not make every record current today. Directors, beneficial owners and financial statements are outside this lookup.
 

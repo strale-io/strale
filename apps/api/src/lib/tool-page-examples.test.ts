@@ -103,7 +103,7 @@ it("the Singapore example maps the source record and does not promise missing de
     const request = new URL(String(fetcher.mock.calls[0]?.[0]));
     expect(JSON.parse(request.searchParams.get("filters")!)).toEqual({ uen: "197200078R" });
     expect(result.output).toMatchObject(example.output);
-    expect(result.output).not.toHaveProperty("company_name");
+    expect(result.output.company_name).toBe("SINGAPORE AIRLINES LIMITED");
     expect(result.output).not.toHaveProperty("vat_number");
     expect(result.output.uen_issue_date).toBeNull();
     records[0]!.reg_street_name = ""; records[0]!.reg_postal_code = "";

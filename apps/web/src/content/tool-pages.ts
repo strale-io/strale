@@ -130,7 +130,7 @@ export const toolPages: Partial<Record<string, ToolPage>> = {
     ],
     inputDescriptions: { uen: "Singapore Unique Entity Number, such as 197200078R. Provide uen or company_name; uen takes priority.", company_name: "Name text, such as DBS BANK. UEN-like text can trigger identifier lookup instead; see the name-search limitations above. Check the selected record’s UEN." },
     outputOverrides: {
-      company_name: { appears: "Not returned by this tool; use entity_name" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
+      company_name: { appears: "The registered name, same as entity_name. Left out when a name search found a differently named record" }, vat_number: { appears: "Not returned; this lookup does not check GST registration" },
       entity_name: { type: "string or null", appears: "May be null when the source value is missing" }, entity_type: { type: "string or null", appears: "May be null when the source value is missing" },
       status: { type: "string or null", appears: "May be null when the source value is missing" }, issuance_agency: { type: "string or null", appears: "May be null when the source value is missing" },
       uen_issue_date: { type: "string or null", appears: "UEN issue date; may be null" }, registered_street: { type: "string or null" }, registered_postal_code: { type: "string or null" }, registered_address: { type: "string or null" },

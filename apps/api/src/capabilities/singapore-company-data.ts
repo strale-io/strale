@@ -75,10 +75,12 @@ async function callDatastore(params: Record<string, string>): Promise<SgRecord[]
 async function lookupByUen(uen: string): Promise<SgRecord> {
   const filters = JSON.stringify({ uen });
   const records = await callDatastore({ filters, limit: "1" });
-  if (!records.length) {
+  // Only the record with this UEN is an answer; any other company is not.
+  const record = records.find((r) => typeof r.uen === "string" && r.uen.trim().toUpperCase() === uen);
+  if (!record) {
     throw new Error(`No Singapore entity found for UEN ${uen}.`);
   }
-  return records[0];
+  return record;
 }
 
 async function lookupByName(name: string): Promise<SgRecord> {
@@ -103,6 +105,18 @@ function clean(s: string | null | undefined): string | null {
   if (typeof s !== "string") return null;
   const trimmed = s.trim();
   return trimmed.length > 0 ? trimmed : null;
+}
+
+/**
+ * True when the found name is the one sent, give or take a left-out legal form:
+ * "DBS Bank" and "DBS BANK LTD.". Stricter than the shared name matcher, which
+ * also drops words such as Group and Holdings that tell companies apart.
+ */
+function isSameName(sent: string, found: string): boolean {
+  const key = (s: string) =>
+    s.toUpperCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().replace(/\bLIMITED\b/g, "LTD").replace(/\bPRIVATE\b/g, "PTE");
+  const name = key(found);
+  return key(sent) === name || key(sent) === name.replace(/( (PTE|LTD|LLP|LP))+$/, "");
 }
 
 function formatAddress(record: SgRecord): string | null {
@@ -131,9 +145,17 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
 
   const uen = findUen(trimmed);
   const record = uen ? await lookupByUen(uen) : await lookupByName(trimmed);
+  const entityName = clean(record.entity_name);
+  // The bundles screen `company_name`. A UEN identifies the record, so its
+  // registered name is the one to screen. The name search is loose and can pick
+  // another company; then the field is left out and the bundles screen the name
+  // the caller sent.
+  const registeredName =
+    entityName && (uen || isSameName(trimmed, entityName)) ? entityName : null;
 
   const output = {
-    entity_name: clean(record.entity_name),
+    entity_name: entityName,
+    ...(registeredName && { company_name: registeredName }),
     uen: clean(record.uen) ?? record.uen,
     entity_type: clean(record.entity_type_desc),
     status: clean(record.uen_status_desc),

@@ -116,6 +116,9 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string | URL) => {
       if (String(url).endsWith("/roller")) return Response.json({ rollegrupper: [] });
       const body = record(String(url).includes("subjekty-vr/") ? "cz-vr-liquidation" : file);
+      // The capture leaves identities out. The register always returns the UEN
+      // it was asked for, and the tool now refuses a record without it.
+      if ("uen" in input) body.result.records[0].uen = input.uen;
       return typeof body === "string" ? new Response(body) : Response.json(body);
     }));
     const { output } = await getDirectExecutor(slug)!(input);
