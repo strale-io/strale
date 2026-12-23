@@ -80,7 +80,6 @@ output_schema:
         device_class: "2"
         regulation_number: "862.1355"
         medical_specialty: Clinical Chemistry
-        applicant_country: US
     listings_total: 10
     listings_returned: 1
     listings:
@@ -91,9 +90,6 @@ output_schema:
         registration_expires_year: "2027"
         establishment_types:
           - Manufacture Medical Device
-        city: Bandar Cassia Pulau Pinang
-        state: null
-        country: MY
         trade_names:
           - Stelo
         trade_names_total: 1
@@ -147,7 +143,6 @@ output_schema:
           device_class: { type: [string, "null"], description: "FDA risk class: 1 (low), 2 or 3 (high)." }
           regulation_number: { type: [string, "null"] }
           medical_specialty: { type: [string, "null"] }
-          applicant_country: { type: [string, "null"] }
     listings_total:
       type: integer
       description: "All matching listing records. One device can have several, one for each establishment."
@@ -165,9 +160,6 @@ output_schema:
           registration_status: { type: [string, "null"] }
           registration_expires_year: { type: [string, "null"] }
           establishment_types: { type: array, items: { type: string }, description: "What the establishment says it does with the device." }
-          city: { type: [string, "null"] }
-          state: { type: [string, "null"] }
-          country: { type: [string, "null"] }
           trade_names: { type: array, items: { type: string }, description: "At most 10, matching names first." }
           trade_names_total: { type: integer }
           products: { type: array, items: { type: object }, description: "At most 10, the requested product code first." }
@@ -184,7 +176,8 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 # Applicants and establishments are companies, but a few are named after a
-# person. Contacts, agents and correspondents are never mapped into the output.
+# person. Contacts, agents, correspondents and all addresses, city and country
+# included, are never mapped into the output.
 processes_personal_data: true
 personal_data_categories:
   - name
@@ -267,6 +260,13 @@ limitations:
     category: coverage
     severity: info
     workaround: Search by company and device name to find the listing.
+  - title: No addresses or locations
+    text: >-
+      The answer names the applicant, establishment and owner, but not where they are. Two companies with the same name
+      can be told apart only by registration number and devices.
+    category: coverage
+    severity: info
+    workaround: Look up the registration number in the FDA's own registration and listing search.
   - title: Updated weekly or less often, not in real time
     text: >-
       openFDA publishes these datasets with a delay, so a recent clearance or registration can be missing. data_as_of

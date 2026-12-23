@@ -26,6 +26,10 @@ import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../
  * many name no model at all. So an empty result is "no recall text names this
  * model", never "no recalls".
  *
+ * Makes are written several ways ("Harley-Davidson", "Harley Davidson"), so a
+ * make is compared with its separators removed, then checked as a whole word.
+ * A make that no recall names is reported as such, not as "no recalls".
+ *
  * Failure rule (lib/upstream-result.ts): a source that does not answer is
  * never read as "no recalls". It throws UpstreamUnavailableError, unbilled.
  */
@@ -36,6 +40,10 @@ const TIMEOUT_MS = 12_000;
 
 /** The most rows one search reads. `truncated` says when it, or `limit`, left matches out. */
 export const MAX_ROWS = 1000;
+/** Rows read to see whether a make is in the dataset at all. */
+const MAKE_CHECK_ROWS = 200;
+/** One recall number has at most 27 parts in the dataset (2026-12-23). */
+export const MAX_CAMPAIGN_ROWS = 200;
 
 export const ATTRIBUTION =
   "Source: U.S. Department of Transportation, National Highway Traffic Safety Administration (NHTSA), " +
@@ -75,15 +83,19 @@ function present(v: unknown): boolean {
   return v !== undefined && v !== null && !(typeof v === "string" && v.trim() === "");
 }
 
-/** "26V782", "26v-782", "NHTSA 26V782000" → "26V782000". */
+/**
+ * "26V782", "26v-782" → "26V782"; "NHTSA 26V782000" → "26V782000". The short
+ * form is kept short: some recalls are filed in parts, and 99V333 exists only
+ * as 99V333001 and 99V333002. In 2021 NHTSA also used a letter in place of the
+ * sixth digit (21V00A000).
+ */
 export function normalizeCampaign(raw: unknown): string {
   const text = typeof raw === "string" ? raw : "";
   const cleaned = text.trim().toUpperCase().replace(/^NHTSA/, "").replace(/[\s\-#:.]/g, "");
-  const m = cleaned.match(/^(\d{2})([VETCI])(\d{3})(\d{3})?$/);
-  if (!m) {
+  if (!/^\d{2}[VETCI]\d{2}[0-9A-Z](?:\d{3})?$/.test(cleaned)) {
     throw new Error("'campaign_number' must be an NHTSA recall number, such as 26V782 or 26V782000.");
   }
-  return `${m[1]}${m[2]}${m[3]}${m[4] ?? "000"}`;
+  return cleaned;
 }
 
 /** Upper-cased, with everything but letters, digits and separators removed. */
@@ -136,6 +148,9 @@ export function readQuery(input: CapabilityInput): RecallQuery {
 
 // ─── Name matching ───────────────────────────────────────────────────────────
 
+/** One word in the dataset, so "Chrysler" as a whole word misses it. The second is its own misspelling. */
+const DAIMLER_CHRYSLER = ["DAIMLERCHRYSLER", "DAILMERCHRYSLER"];
+
 /**
  * Other names a recall may use for a make: a short form, or the company that
  * files its recalls. "General Motors is recalling certain 2014 Malibu
@@ -150,10 +165,10 @@ const MAKE_NAMES: Record<string, string[]> = {
   PONTIAC: ["GENERAL MOTORS"],
   SATURN: ["GENERAL MOTORS"],
   OLDSMOBILE: ["GENERAL MOTORS"],
-  DODGE: ["CHRYSLER", "FCA US"],
-  JEEP: ["CHRYSLER", "FCA US"],
-  RAM: ["CHRYSLER", "FCA US"],
-  CHRYSLER: ["FCA US"],
+  DODGE: ["CHRYSLER", ...DAIMLER_CHRYSLER, "FCA US"],
+  JEEP: ["CHRYSLER", ...DAIMLER_CHRYSLER, "FCA US"],
+  RAM: ["CHRYSLER", ...DAIMLER_CHRYSLER, "FCA US"],
+  CHRYSLER: [...DAIMLER_CHRYSLER, "FCA US"],
   LINCOLN: ["FORD"],
   MERCURY: ["FORD"],
   LEXUS: ["TOYOTA"],
@@ -165,12 +180,25 @@ const MAKE_NAMES: Record<string, string[]> = {
   VOLKSWAGEN: ["VW"],
   AUDI: ["VOLKSWAGEN"],
   MINI: ["BMW"],
-  MERCEDES: ["MERCEDES-BENZ"],
-  "MERCEDES BENZ": ["MERCEDES-BENZ"],
 };
 
 export function makeNames(make: string): string[] {
-  return [...new Set([make, ...(MAKE_NAMES[make] ?? [])])];
+  return [...new Set([make, ...(MAKE_NAMES[squash(make)] ?? [])])];
+}
+
+/** The characters a make's name can be written with, or without. */
+const SEPARATORS = ["-", " ", ".", "&", "/", "'"];
+
+/** "HARLEY-DAVIDSON", "HARLEY DAVIDSON" and "HARLEYDAVIDSON" → "HARLEYDAVIDSON". */
+function squash(name: string): string {
+  return name.replace(/[^A-Z0-9]/g, "");
+}
+
+/** Is this name in the text as a whole word, whichever separators either is written with? */
+export function namesMake(text: string, name: string): boolean {
+  const body = squash(name).split("").join("[-\\s.&/']*");
+  // Real texts also run a year into the name and use a plural: "2011Cadillac", "Jeeps".
+  return new RegExp(`(?<![A-Z])${body}S?(?![A-Z0-9])`).test(text.toUpperCase());
 }
 
 /** A name as its runs of letters and digits: "F-150" → ["F", "150"]. */
@@ -215,13 +243,21 @@ function lit(value: string): string {
   return `'${value.replace(/'/g, "''")}'`;
 }
 
+/** A column in capitals with the separators removed, to compare with a squashed name. */
+function squashedColumn(column: string): string {
+  return SEPARATORS.reduce((expr, sep) => `replace(${expr},${lit(sep)},'')`, `upper(${column})`);
+}
+
+/** Candidates only: "RAM" is also inside "PROGRAM", so namesMake() checks each row read. */
+export function makeWhere(names: string[]): string {
+  return names
+    .flatMap((n) => ["manufacturer", "defect_summary"].map((c) => `${squashedColumn(c)} like ${lit(`%${squash(n)}%`)}`))
+    .join(" or ");
+}
+
 export function vehicleWhere(make: string, model: string): string {
-  const makes = makeNames(make).flatMap((m) => [
-    `upper(manufacturer) like ${lit(`%${m}%`)}`,
-    `upper(defect_summary) like ${lit(`%${m}%`)}`,
-  ]);
   const models = modelSpellings(model).map((m) => `upper(defect_summary) like ${lit(`%${m}%`)}`);
-  return `(${makes.join(" or ")}) and (${models.join(" or ")})`;
+  return `(${makeWhere(makeNames(make))}) and (${models.join(" or ")})`;
 }
 
 // ─── Model years in the recall text ──────────────────────────────────────────
@@ -374,6 +410,20 @@ function mapRecall(r: Row, match: "stated" | "unclear" | null) {
   };
 }
 
+function rowNamesMake(r: Row, names: string[]): boolean {
+  return names.some((n) => namesMake(str(r.manufacturer) ?? "", n) || namesMake(str(r.defect_summary) ?? "", n));
+}
+
+/** False only when the whole candidate list was read and no recall names the make. */
+async function makeMayBeInDataset(make: string): Promise<boolean> {
+  const { rows } = await soda({
+    $where: makeWhere([make]),
+    $select: "manufacturer,defect_summary",
+    $limit: String(MAKE_CHECK_ROWS),
+  });
+  return rows.length >= MAKE_CHECK_ROWS || rows.some((r) => rowNamesMake(r, [make]));
+}
+
 const plural = (n: number) => `${n} recall${n === 1 ? "" : "s"}`;
 
 registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) => {
@@ -385,20 +435,39 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
   });
 
   if (q.kind === "campaign") {
-    const { rows, lastModified } = await soda({ nhtsa_id: q.campaign, $select: FIELDS.join(","), $limit: "10" });
+    // By prefix, so that a recall filed in parts is found under its short number.
+    const prefix = q.campaign.slice(0, 6);
+    const reply = await soda({
+      $where: `starts_with(nhtsa_id,${lit(prefix)})`,
+      $select: FIELDS.join(","),
+      $order: "nhtsa_id",
+      $limit: String(MAX_CAMPAIGN_ROWS),
+    });
+    const lastModified = reply.lastModified;
+    const exact = reply.rows.filter((r) => str(r.nhtsa_id) === q.campaign);
+    // "99V333000" is how a whole recall is usually written, so it gets the parts too when there is no such row.
+    const whole = q.campaign === prefix || (exact.length === 0 && q.campaign === `${prefix}000`);
+    const rows = whole ? reply.rows : exact;
+    const numbers = reply.rows.map((r) => str(r.nhtsa_id)).join(", ");
+    let summary: string;
+    if (rows.length === 1) summary = `NHTSA recall ${str(rows[0].nhtsa_id)} is in the dataset.`;
+    else if (rows.length > 1) summary = `NHTSA recall ${prefix} is in the dataset in ${rows.length} parts: ${numbers}.`;
+    else summary = `The dataset has no recall numbered ${q.campaign}.`;
+    if (reply.rows.length > rows.length) {
+      summary += ` ${rows.length > 0 ? "All recalls" : "It does have recalls"} that start with ${prefix}: ${numbers}.`;
+    }
+    const truncated = reply.rows.length >= MAX_CAMPAIGN_ROWS;
     return {
       output: {
         query: { campaign_number: q.campaign, make: null, model: null, model_year: null },
         result: rows.length > 0 ? "found" : "not_found",
-        summary: rows.length > 0
-          ? `NHTSA recall ${q.campaign} is in the dataset.`
-          : `The dataset has no recall numbered ${q.campaign}.`,
+        summary,
         total_matches: rows.length,
         stated_year_matches: null,
         unclear_year_matches: null,
         excluded_other_years: null,
         returned: rows.length,
-        truncated: false,
+        truncated,
         recalls: rows.map((r) => mapRecall(r, null)),
         data_as_of: lastModified,
         ...fixed,
@@ -414,7 +483,10 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
     $limit: String(MAX_ROWS),
   });
   const capped = rows.length >= MAX_ROWS;
-  const named = rows.filter((r) => namesModel(str(r.defect_summary) ?? "", q.model));
+  const makes = makeNames(q.make);
+  const named = rows.filter((r) => rowNamesMake(r, makes) && namesModel(str(r.defect_summary) ?? "", q.model));
+  // Nothing named: say whether it is the model or the make that is missing.
+  const makeMissing = named.length === 0 && !capped && !(await makeMayBeInDataset(q.make));
   const year = q.year;
   const judged = named.map((row) => ({
     row,
@@ -426,13 +498,17 @@ registerCapability("us-vehicle-recall-search", async (input: CapabilityInput) =>
   const kept = year === null ? judged : [...stated, ...unclear];
   const vehicle = `${q.make} ${q.model}`;
 
-  let result: "found" | "possible_matches_only" | "not_found";
+  let result: "found" | "possible_matches_only" | "not_found" | "make_not_in_dataset";
   let summary: string;
-  if (year === null) {
-    result = kept.length > 0 ? "found" : "not_found";
-    summary = kept.length > 0
-      ? `${plural(kept.length)} name${kept.length === 1 ? "s" : ""} ${vehicle}, for any model year.`
-      : `No recall text in the dataset names ${vehicle}.`;
+  if (makeMissing) {
+    result = "make_not_in_dataset";
+    summary = `No recall in the dataset names the make ${q.make}, so this does not say whether ${vehicle} was recalled. Check the spelling, or try the company that files its recalls.`;
+  } else if (named.length === 0) {
+    result = "not_found";
+    summary = `No recall text in the dataset names ${vehicle}.`;
+  } else if (year === null) {
+    result = "found";
+    summary = `${plural(kept.length)} name${kept.length === 1 ? "s" : ""} ${vehicle}, for any model year.`;
   } else {
     result = stated.length > 0 ? "found" : unclear.length > 0 ? "possible_matches_only" : "not_found";
     summary = `${plural(stated.length)} state${stated.length === 1 ? "s" : ""} model year ${year} for ${vehicle}.`;

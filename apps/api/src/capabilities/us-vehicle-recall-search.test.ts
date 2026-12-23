@@ -13,6 +13,7 @@ import {
   MAX_ROWS,
   makeNames,
   modelSpellings,
+  namesMake,
   namesModel,
   normalizeCampaign,
   vehicleWhere,
@@ -24,7 +25,7 @@ import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 type Row = Record<string, any>;
 const live = JSON.parse(
   readFileSync(new URL("./__fixtures__/us-vehicle-recall-search.live.json", import.meta.url), "utf8"),
-) as { escape: Row[]; campaign: Row[] };
+) as { escape: Row[]; campaign: Row[]; makes: Row[]; parts: Row[] };
 
 type Reply = { status?: number; body?: unknown; text?: string } | Error;
 const calls: URL[] = [];
@@ -39,6 +40,36 @@ function serve(reply: Reply) {
     });
   });
 }
+
+/**
+ * Answers as the dataset does, from these rows: each "like" on the column it
+ * names, with that column's separators removed when the query asks for it, and
+ * recall numbers by equality or prefix. So a query that asks too narrowly finds
+ * too little here, as it would live.
+ */
+function serveDataset(rows: Row[]) {
+  const like = (clause: string, row: Row) => {
+    const column = /manufacturer|defect_summary/.exec(clause)![0];
+    let value = String(row[column] ?? "").toUpperCase();
+    for (const [, sep] of clause.matchAll(/,'(''|[^'])',''\)/g)) value = value.replaceAll(sep === "''" ? "'" : sep, "");
+    return value.includes(/like '%(.*)%'$/.exec(clause)![1]);
+  };
+  vi.stubGlobal("fetch", async (input: string | URL | Request) => {
+    const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url);
+    calls.push(url);
+    const id = url.searchParams.get("nhtsa_id");
+    const where = url.searchParams.get("$where") ?? "";
+    const prefix = /^starts_with\(nhtsa_id,'(.*)'\)$/.exec(where)?.[1];
+    const groups = where.replace(/^\((?=.*\) and \()|\)$/g, "").split(") and (");
+    const found = rows.filter((row) =>
+      id !== null ? row.nhtsa_id === id
+      : prefix !== undefined ? row.nhtsa_id.startsWith(prefix)
+      : groups.every((g) => g.split(" or ").some((clause) => like(clause, row))));
+    return new Response(JSON.stringify(found), { status: 200 });
+  });
+}
+
+const numbers = (output: Row) => output.recalls.map((r: Row) => r.campaign_number);
 
 async function run(input: Record<string, unknown>) {
   return (await getExecutor("us-vehicle-recall-search")!(input)) as { output: Row; provenance: Row };
@@ -89,7 +120,7 @@ describe("us-vehicle-recall-search", () => {
   it("[success] looks up one recall by its number", async () => {
     serve({ body: live.campaign });
     const { output } = await run({ campaign_number: "26v-782" });
-    expect(calls[0].searchParams.get("nhtsa_id")).toBe("26V782000");
+    expect(calls[0].searchParams.get("$where")).toBe("starts_with(nhtsa_id,'26V782')");
     expect(output).toMatchObject({ result: "found", total_matches: 1, stated_year_matches: null, excluded_other_years: null });
     expect(output.recalls[0].campaign_number).toBe("26V782000");
   });
@@ -108,12 +139,91 @@ describe("us-vehicle-recall-search", () => {
   });
 
   it("[not-found] an empty reply is an answer, and is not called proof of no recalls", async () => {
-    serve({ body: [] });
-    const { output } = await run({ make: "Lada", model: "Niva", model_year: 1995 });
-    expect(output).toMatchObject({ result: "not_found", total_matches: 0, recalls: [] });
-    expect(output.summary).toMatch(/not proof that there are no recalls/);
+    serveDataset(live.escape);
+    const { output } = await run({ make: "Ford", model: "Focus", model_year: 2015 });
+    expect(output).toMatchObject({ result: "not_found", total_matches: 0, excluded_other_years: 0, recalls: [] });
+    expect(output.summary).toMatch(/^No recall text in the dataset names FORD FOCUS\. This is not proof that there are no recalls/);
     const campaign = (await run({ campaign_number: "99V999" })).output;
-    expect(campaign).toMatchObject({ result: "not_found", summary: "The dataset has no recall numbered 99V999000." });
+    expect(campaign).toMatchObject({ result: "not_found", summary: "The dataset has no recall numbered 99V999." });
+  });
+
+  it("[not-found] says so when recalls exist, but only for other years", async () => {
+    serveDataset(live.makes);
+    const { output } = await run({ make: "Alfa Romeo", model: "Giulia", model_year: 1999 });
+    expect(output).toMatchObject({ result: "not_found", total_matches: 0, excluded_other_years: 1 });
+    expect(output.summary).toMatch(/1 recall for other model years left out/);
+  });
+
+  it("[not-found] a make no recall names is reported as that, not as no recalls", async () => {
+    serveDataset([...live.escape, ...live.makes]);
+    for (const input of [{ make: "Lada", model: "Niva" }, { make: "Lada", model: "Niva", model_year: 1995 }]) {
+      const { output } = await run(input);
+      expect(output).toMatchObject({ result: "make_not_in_dataset", total_matches: 0, recalls: [] });
+      expect(output.summary).toMatch(/^No recall in the dataset names the make LADA, so this does not say whether LADA NIVA was recalled/);
+    }
+  });
+
+  it("[upstream-failure] a make check that does not answer fails the call", async () => {
+    let n = 0;
+    vi.stubGlobal("fetch", async () => new Response("[]", { status: n++ === 0 ? 200 : 503 }));
+    await expect(run({ make: "Lada", model: "Niva" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+    expect(n).toBe(2);
+  });
+
+  const spellings: [string, string, string[]][] = [
+    ["Harley-Davidson", "Road King", ["18V734000"]],
+    ["Harley Davidson", "Road King", ["18V734000"]],
+    ["HarleyDavidson", "Road King", ["18V734000"]],
+    // One of these recalls writes "Rolls-Royce", the other "Rolls Royce".
+    ["Rolls-Royce", "Ghost", ["23V645000", "21V554000"]],
+    ["Rolls Royce", "Ghost", ["23V645000", "21V554000"]],
+    ["Alfa Romeo", "Giulia", ["25V845000"]],
+    ["Alfa-Romeo", "Giulia", ["25V845000"]],
+    ["Land Rover", "Discovery", ["26V599000"]],
+    ["Land-Rover", "Discovery", ["26V599000"]],
+    // Likewise "Mercedes-Benz" and "Mercedes Benz".
+    ["Mercedes-Benz", "Sprinter", ["25V725000", "21V410000"]],
+    ["Mercedes Benz", "Sprinter", ["25V725000", "21V410000"]],
+  ];
+  it.each(spellings)("finds the same recalls for %s %s, however the make is written", async (make, model, expected) => {
+    serveDataset(live.makes);
+    const { output } = await run({ make, model });
+    expect(output.result).toBe("found");
+    expect(numbers(output)).toEqual(expected);
+  });
+
+  it("does not take a make found inside a longer word", async () => {
+    serveDataset(live.makes);
+    // The only recall here with "1500" is about a frame, and is not a Ram.
+    expect((await run({ make: "Ram", model: "1500" })).output.total_matches).toBe(0);
+    expect(namesMake("certain 2011Cadillac SRX vehicles", "CADILLAC")).toBe(true);
+    expect(namesMake("certain Jeeps", "JEEP")).toBe(true);
+    expect(namesMake("S&S Cycle Inc", "S S CYCLE")).toBe(true);
+    expect(makeNames("CHRYSLER").some((n) => namesMake("DaimlerChrysler Corporation", n))).toBe(true);
+  });
+
+  it.each([
+    ["99V333", ["99V333001", "99V333002"]],
+    ["00V002", ["00V002001", "00V002002", "00V002003"]],
+    ["00E020", ["00E020000", "00E020001"]],
+  ])("returns every part of a recall filed in parts: %s", async (campaign_number, expected) => {
+    serveDataset(live.parts);
+    const { output } = await run({ campaign_number });
+    expect(output).toMatchObject({ result: "found", total_matches: expected.length, returned: expected.length, truncated: false });
+    expect(numbers(output)).toEqual(expected);
+    expect(output.summary).toContain(expected.join(", "));
+  });
+
+  it("keeps a nine-character number exact, and names the other parts", async () => {
+    serveDataset(live.parts);
+    const one = (await run({ campaign_number: "99V333002" })).output;
+    expect(numbers(one)).toEqual(["99V333002"]);
+    expect(one.summary).toContain("99V333001");
+    // No such row, but 000 is how a whole recall is usually written.
+    expect(numbers((await run({ campaign_number: "99V333000" })).output)).toEqual(["99V333001", "99V333002"]);
+    const none = (await run({ campaign_number: "99V333009" })).output;
+    expect(none).toMatchObject({ result: "not_found", total_matches: 0 });
+    expect(none.summary).toMatch(/no recall numbered 99V333009\. It does have recalls that start with 99V333: 99V333001, 99V333002/);
   });
 
   it("says so when limit cuts the list", async () => {
@@ -167,9 +277,9 @@ describe("us-vehicle-recall-search", () => {
     expect(u.origin + u.pathname).toBe("https://data.transportation.gov/resource/6axg-epim.json");
     expect(u.searchParams.get("$order")).toBe("report_received_date DESC");
     const where = u.searchParams.get("$where")!;
-    expect(where).toContain("like '%FO RD%'");
-    // Every quote opens or closes one '%...%' literal.
-    expect(where.replace(/'%[A-Z0-9.\- ]*%'/g, "")).not.toMatch(/['%]/);
+    expect(where).toContain("like '%FORD%'");
+    // Every quote opens or closes one '%...%' literal, or one separator that is removed.
+    expect(where.replace(/'%[A-Z0-9.\- ]*%'/g, "").replace(/,'(?:''|[-\s.&/])',''\)/g, ")")).not.toMatch(/['%]/);
     expect(where).not.toContain("ESC_APE");
   });
 
@@ -182,13 +292,15 @@ describe("us-vehicle-recall-search", () => {
     expect(namesModel("certain 2025 CX-50 vehicles", "CX-5")).toBe(false);
     expect(namesModel("certain F-1500 vehicles", "F150")).toBe(false);
     expect(makeNames("CHEVY")).toContain("CHEVROLET");
-    expect(vehicleWhere("FORD", "ESCAPE")).toBe(
-      "(upper(manufacturer) like '%FORD%' or upper(defect_summary) like '%FORD%') and (upper(defect_summary) like '%ESCAPE%')",
+    expect(vehicleWhere("FORD", "ESCAPE")).toMatch(
+      /^\(replace\(.*upper\(manufacturer\).* like '%FORD%' or replace\(.*upper\(defect_summary\).* like '%FORD%'\) and \(upper\(defect_summary\) like '%ESCAPE%'\)$/,
     );
   });
 
   it("normalises recall numbers", () => {
-    expect(normalizeCampaign("NHTSA 26V-782")).toBe("26V782000");
+    expect(normalizeCampaign("NHTSA 26V-782")).toBe("26V782");
+    expect(normalizeCampaign("26V782000")).toBe("26V782000");
+    expect(normalizeCampaign("21V00A000")).toBe("21V00A000"); // a real 2021 number
     expect(normalizeCampaign("01V227002")).toBe("01V227002");
   });
 

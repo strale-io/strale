@@ -1,7 +1,7 @@
 /**
  * Block 0191 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
- * PGlite): us-medical-device-check is listed once, and only when onboarding
- * finished with its five suites green, its source terms are permitted and the
+ * PGlite): us-medical-device-check is listed once, and only after its first
+ * green week, when onboarding finished, its source terms are permitted and the
  * row is ready. Anything less waits with no ledger row; a row moved by another
  * route is left alone. Each readiness case is also put to checkReadiness, so
  * the block and the platform's own check cannot disagree on it.
@@ -16,6 +16,7 @@ import "../capabilities/us-medical-device-check.js";
 import {
   runMigration0191_listUsMedicalDeviceCheck as run,
   LISTING_PRICE_CENTS_0191,
+  PROMOTION_CONFIG_0191,
   REQUIRED_SUITES_0191,
 } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { BLOCKS } from "./startup-migrations.js";
@@ -50,6 +51,7 @@ type Manifest = {
   cost_class: string;
   avg_latency_ms: number;
   transparency_tag: string;
+  maintenance_class: string;
   input_schema: unknown;
   output_schema: unknown;
   output_field_reliability: unknown;
@@ -65,12 +67,22 @@ const result = (db: PGlite, type: string, passed: boolean, age: string, slug = S
     [passed, age, slug, type],
   );
 
-/** The row, limitation, suites and results a clean onboarding leaves, from the real manifest. */
-async function onboard(db: PGlite, slug = SLUG) {
+/** What the scheduler gives a free_quota tool: four suites a day, edge_case every third. */
+async function testDays(db: PGlite, days: number, slug = SLUG, passed = true) {
+  for (let day = 0; day < days; day++) {
+    for (const type of REQUIRED_SUITES_0191) {
+      if (type === "edge_case" && day % 3 !== 0) continue;
+      await result(db, type, passed, `${day * 24 + 1} hours`, slug);
+    }
+  }
+}
+
+/** The row, limitation and suites a clean onboarding leaves, from the real manifest, then that many days of passes. */
+async function onboard(db: PGlite, slug = SLUG, days = 6) {
   await db.query(
     `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, output_field_reliability,
-                               price_cents, avg_latency_ms, transparency_tag, is_active, visible, lifecycle_state, x402_enabled)
-     VALUES ($1, 'n', 'd', 'compliance', $2, $3, $4, $5, $6, $7, true, false, 'validating', false)`,
+                               price_cents, avg_latency_ms, transparency_tag, maintenance_class, is_active, visible, lifecycle_state, x402_enabled)
+     VALUES ($1, 'n', 'd', 'compliance', $2, $3, $4, $5, $6, $7, $8, true, false, 'validating', false)`,
     [
       slug,
       JSON.stringify(manifest.input_schema),
@@ -79,6 +91,7 @@ async function onboard(db: PGlite, slug = SLUG) {
       manifest.price_cents,
       manifest.avg_latency_ms,
       manifest.transparency_tag,
+      manifest.maintenance_class,
     ],
   );
   await db.query(`INSERT INTO capability_limitations (capability_slug, limitation_text, category) VALUES ($1, 't', 'coverage')`, [slug]);
@@ -88,8 +101,8 @@ async function onboard(db: PGlite, slug = SLUG) {
        VALUES ($1, $2, $2, '{}', '{"checks":[]}', true)`,
       [slug, type],
     );
-    await result(db, type, true, "1 hour", slug);
   }
+  await testDays(db, days, slug);
 }
 
 const capRow = async (db: PGlite, slug = SLUG) =>
@@ -126,6 +139,29 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
     expect(PROMOTION_EVIDENCE_SQL).toMatch(/interval '7 days'/i);
     const fastestHours = minRetestIntervalHours("normal", "live", "A", manifest.cost_class);
     expect(REQUIRED_SUITES_0191.length * ((7 * 24) / fastestHours)).toBeLessThan(DEFAULT_PROMOTION_CONFIG.minTests);
+    // Four suites a day can reach the block's floor in the five days the job asks for.
+    expect(PROMOTION_CONFIG_0191).toEqual({ ...DEFAULT_PROMOTION_CONFIG, minTests: 20 });
+  });
+
+  it("does not list after one pass per suite, nor before the fifth day of results", async () => {
+    const db = await realSchemaDb();
+    await onboard(db, SLUG, 1);
+    const { tx } = recordingExecutor(db);
+    const waiting = { rows_affected: 0, outcome: "waiting: onboarded, but no green week; nothing written" };
+    expect(await run(tx)).toMatchObject(waiting);
+
+    // Enough results, all passing, but on four days only.
+    await db.query(`DELETE FROM test_results`);
+    for (let i = 0; i < 2; i++) await testDays(db, 4);
+    expect(await run(tx)).toMatchObject(waiting);
+    expect(await capRow(db)).toMatchObject(DARK);
+    expect(await ledger(db)).toHaveLength(0);
+    expect(await events(db)).toHaveLength(0);
+
+    await db.query(`DELETE FROM test_results`);
+    await testDays(db, 5);
+    expect((await run(tx)).rows_affected).toBe(1);
+    expect(await capRow(db)).toMatchObject(LISTED);
   });
 
   it("waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer", async () => {
@@ -152,8 +188,13 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
       capability_slug: SLUG,
       tier: 1,
       action_taken: "promoted_with_x402",
-      human_override: true,
-      details: { mode: "enforce", source: "startup-migration 0191" },
+      human_override: false,
+      details: {
+        mode: "enforce",
+        source: "startup-migration 0191",
+        dec: "DEC-20260812-A",
+        reason: expect.stringMatching(/^100% over 26 results across 6 days, known_answer 100% .*green week met/),
+      },
     });
 
     // Second boot: nothing more happens.
@@ -204,6 +245,31 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
       NOT_READY,
     ],
     [
+      "fewer than 95% of the week's results passed",
+      async (db) => {
+        for (const type of ["schema_check", "negative"]) await result(db, type, false, "3 days 2 hours");
+      },
+      query(`DELETE FROM test_results WHERE passed = false`),
+    ],
+    [
+      "one known answer failed days ago",
+      (db) => result(db, "known_answer", false, "3 days 2 hours"),
+      query(`DELETE FROM test_results WHERE passed = false`),
+    ],
+    [
+      "the circuit breaker is open",
+      query(`INSERT INTO source_health (capability_slug, state) VALUES ('${SLUG}', 'open')`),
+      query(`UPDATE source_health SET state = 'closed'`),
+    ],
+    ["its source counts as fragile", cap("maintenance_class = 'scraping-fragile-target'"), cap("maintenance_class = 'free-stable-api'")],
+    ["it is not marketplace eligible", cap("marketplace_eligible = false"), cap("marketplace_eligible = true")],
+    [
+      "it was taken down before",
+      query(`INSERT INTO health_monitor_events (event_type, capability_slug, tier, action_taken, details)
+             VALUES ('lifecycle_transition', '${SLUG}', 1, 'Unpublished by admin', '{}')`),
+      query(`DELETE FROM health_monitor_events`),
+    ],
+    [
       "a suite is missing",
       query(`UPDATE test_suites SET active = false WHERE test_type = 'negative'`),
       query(`UPDATE test_suites SET active = true`),
@@ -211,19 +277,17 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
     [
       "a suite has never run",
       query(`DELETE FROM test_results WHERE test_suite_id IN (SELECT id FROM test_suites WHERE test_type = 'known_answer')`),
-      (db) => result(db, "known_answer", true, "1 minute"),
+      (db) => testDays(db, 6),
     ],
     [
       "the latest known answer failed",
       (db) => result(db, "known_answer", false, "5 minutes"),
-      (db) => result(db, "known_answer", true, "1 minute"),
+      query(`DELETE FROM test_results WHERE passed = false`),
     ],
     [
       "the results are stale",
       query(`UPDATE test_results SET executed_at = now() - interval '8 days'`),
-      async (db) => {
-        for (const type of REQUIRED_SUITES_0191) await result(db, type, true, "1 minute");
-      },
+      (db) => testDays(db, 6),
     ],
   ])("waits with no ledger row when %s, and lists once that is put right", async (_label, spoil, repair, notReady) => {
     const db = await realSchemaDb();
@@ -232,11 +296,12 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
     await spoil(db);
     if (notReady) expect(await ready(db)).toBe(false);
     const before = await capRow(db);
+    const eventsBefore = await events(db);
     const { tx } = recordingExecutor(db);
     expect(await run(tx)).toMatchObject({ rows_affected: 0, outcome: expect.stringMatching(/^waiting: onboarded, but no/) });
     expect(await capRow(db)).toEqual(before);
     expect(await ledger(db)).toHaveLength(0);
-    expect(await events(db)).toHaveLength(0);
+    expect(await events(db)).toEqual(eventsBefore);
 
     await repair(db);
     expect((await run(tx)).rows_affected).toBe(1);

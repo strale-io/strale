@@ -25,7 +25,9 @@ import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../
  * Personal data: the 510(k) `contact`, the US agent, and the owner-operator's
  * official correspondent and contact address name people with phone numbers and
  * e-mail addresses. The mapping below is an allow-list that never reads them,
- * nor any street address, DUNS number or GMDN term.
+ * nor any address, DUNS number or GMDN term. A company can be named after a
+ * person, so where an applicant or establishment is (city, state, country) is
+ * left out as well: the approved personal-data category is names only.
  *
  * Failure rule (lib/upstream-result.ts): openFDA answers "no matches" with
  * HTTP 404 and code NOT_FOUND, which is an answer. Anything else that is not a
@@ -240,7 +242,6 @@ export function mapClearance(r: Row) {
     device_class: str(fda.device_class),
     regulation_number: str(fda.regulation_number),
     medical_specialty: str(r.advisory_committee_description),
-    applicant_country: str(r.country_code),
   };
 }
 
@@ -279,9 +280,6 @@ export function mapListing(r: Row, q: DeviceQuery) {
     registration_status: status === null ? null : REGISTRATION_STATUS[status] ?? `code ${status}`,
     registration_expires_year: str(reg.reg_expiry_date_year),
     establishment_types: strings(r.establishment_type),
-    city: str(reg.city),
-    state: str(reg.state_code),
-    country: str(reg.iso_country_code),
     trade_names: matchesFirst(names, (n) => wanted !== null && n.toLowerCase().includes(wanted), MAX_NAMES),
     trade_names_total: names.length,
     products: matchesFirst(products, (p) => q.product_code !== null && p.product_code === q.product_code, MAX_PRODUCTS),

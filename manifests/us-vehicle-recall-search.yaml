@@ -13,7 +13,7 @@ category: data-extraction
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5
-avg_latency_ms: 800
+avg_latency_ms: 1500
 is_free_tier: false
 input_schema:
   type: object
@@ -24,21 +24,21 @@ input_schema:
   properties:
     make:
       type: string
-      description: "Brand (e.g. Ford, Chevrolet). Use with model."
+      description: "Brand (e.g. Ford, Harley-Davidson). Use with model. Hyphens and spaces do not matter."
     model:
       type: string
-      description: "Model name without the trim (e.g. Escape, F-150, CR-V). Hyphens and spaces do not matter. A trim or number the recall text leaves out hides matches: prefer Silverado to Silverado 1500."
+      description: "Model name without the trim (e.g. Escape, F-150, CR-V). F-150, F150 and F 150 are the same, but keep separate words apart (Road King, not Roadking). A trim or number the recall text leaves out hides matches: prefer Silverado to Silverado 1500."
     model_year:
       type: integer
       description: "Model year (e.g. 2020). Without it, recalls for every year are returned."
     campaign_number:
       type: string
-      description: "NHTSA recall number (e.g. 26V782 or 26V782000). Use on its own."
+      description: "NHTSA recall number (e.g. 26V782 or 26V782000). Use on its own. The short form returns every part of a recall filed in parts (99V333 gives 99V333001 and 99V333002)."
     limit:
       type: integer
       minimum: 1
       maximum: 100
-      description: "Most recalls to return. Default: 25. The totals count every match."
+      description: "Most recalls to return for a make and model. Default: 25. The totals count every match. A campaign_number search returns all its parts."
 output_schema:
   type: object
   example:
@@ -81,8 +81,8 @@ output_schema:
       description: "What was searched, after cleaning."
     result:
       type: string
-      enum: [found, possible_matches_only, not_found]
-      description: "possible_matches_only: recalls name the model but no text states the requested year for it. not_found: no recall text names the model, which is not proof that there are no recalls. A source that does not answer is an error, never not_found."
+      enum: [found, possible_matches_only, not_found, make_not_in_dataset]
+      description: "found: recalls match. possible_matches_only: recalls name the model but no text states the requested year for it. not_found: no recall text names this make and model, or, when excluded_other_years is above 0, recalls exist but their texts state only other model years. Neither is proof that there are no recalls. make_not_in_dataset: no recall names the make at all, so nothing is known about the vehicle; check the spelling. A source that does not answer is an error, never one of these."
     summary:
       type: string
     total_matches:
@@ -104,7 +104,7 @@ output_schema:
       description: "True when matches are missing from the list: limit cut it, or only the 1,000 newest candidate recalls were read."
     recalls:
       type: array
-      description: "Recalls that state the year first, then unclear ones; newest first in each."
+      description: "For a make and model: recalls that state the year first, then unclear ones; newest first in each. For a campaign_number: its parts in number order."
       items:
         type: object
         properties:

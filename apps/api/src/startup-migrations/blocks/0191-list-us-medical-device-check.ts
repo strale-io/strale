@@ -1,31 +1,37 @@
 import { sql } from "drizzle-orm";
 import { getExecutor } from "../../capabilities/index.js";
+import { PROMOTION_EVIDENCE_SQL, toPromotionStats, type PromotionEvidenceRow } from "../../jobs/capability-promotion.js";
+import { DEFAULT_PROMOTION_CONFIG, evaluatePromotion, type PromotionConfig } from "../../lib/capability-promotion.js";
 import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "../../lib/vendor-terms.js";
 import type { MigrationExecutor, BlockResult } from "../types.js";
 
 /**
- * Block 0191 — list us-medical-device-check once, after a finished onboarding
+ * Block 0191 — list us-medical-device-check once, after its first green week
  * and with its source terms recorded as permitted (2026-12-23).
  *
  * Why not the automatic promotion job (jobs/capability-promotion.ts): it
  * cannot reach this tool. It needs 40 test results inside seven days
  * (lib/capability-promotion.ts minTests). The tool is cost_class free_quota,
  * because openFDA allows 1,000 keyless requests a day, and the scheduler runs
- * each live suite of such a tool at most once in 24 hours. Five suites give at
- * most 35 results in seven days. Block 0112 met the same limit. Tools with
- * cost_class free_unlimited run hourly and are left to that job.
+ * each live suite of such a tool at most once in 24 hours, edge_case once in
+ * 72. That gives about 30 results in seven days. Block 0112 met the same limit.
+ *
+ * So this block asks the job's own question, with the job's evidence query and
+ * the job's evaluatePromotion(), and changes one number: the least results. The
+ * green week of DEC-20260812-A is not overridden. Results on five separate
+ * days, 95% passing overall, in the last 24 hours and for known_answer, a
+ * closed circuit breaker, marketplace_eligible and no earlier takedown all
+ * hold here as they do there.
  *
  * Authority: DEC-20260815-A (promotion is delegated). It does not decide the
  * tool's personal-data classification, which is Petter's: onboarding is started
  * by hand only after his yes, and without onboarding this block does nothing.
  *
- * It lists the tool only when all of this holds:
+ * On top of the green week, all of this must hold:
  *   - onboarding finished: the exact dark shape it leaves (active, not visible,
  *     lifecycle 'validating', no deactivation_reason) at the manifest price, and
  *     all five generated suites present and active, each with its most recent
- *     result a pass, no older than three days (edge_case: seven; it runs every
- *     72 hours). 'validating' alone is not proof: the row commits before the
- *     onboarding hook runs, so a deploy in between would see it half done;
+ *     result a pass, no older than three days (edge_case: seven);
  *   - its source terms are permitted, by the same rule the promotion job uses
  *     (sourceTermsFor in lib/vendor-terms.ts);
  *   - what checkReadiness (lib/capability-readiness.ts) asks: a registered
@@ -46,6 +52,15 @@ const SLUG = "us-medical-device-check";
 export const LISTING_PRICE_CENTS_0191 = 10;
 /** The five suite types onboarding generates (lib/onboarding-pipeline.ts). */
 export const REQUIRED_SUITES_0191 = ["known_answer", "schema_check", "negative", "edge_case", "dependency_health"] as const;
+
+/**
+ * The promotion job's bar with a result floor this tool can reach: its four
+ * daily suites over the job's five days. Everything else is the job's.
+ */
+export const PROMOTION_CONFIG_0191: PromotionConfig = {
+  ...DEFAULT_PROMOTION_CONFIG,
+  minTests: 4 * DEFAULT_PROMOTION_CONFIG.minDistinctTestDays,
+};
 
 const rowsOf = <T>(res: unknown): T[] => (Array.isArray(res) ? (res as T[]) : []);
 
@@ -72,12 +87,23 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
   if (prior.length > 0) return done("no change (already applied once; a later delisting is not undone)");
 
   // The device check always fetches, so no lane is passed: only a permitted record will do.
-  const blocked =
-    sourceTermsFor(SLUG, undefined, register) !== "permitted"
-      ? "no permitted source-terms record"
-      : !getExecutor(SLUG)
-        ? "no registered executor"
-        : null;
+  const sourceTerms = sourceTermsFor(SLUG, undefined, register);
+  let blocked =
+    sourceTerms !== "permitted" ? "no permitted source-terms record"
+    : !getExecutor(SLUG) ? "no registered executor"
+    : null;
+  let greenWeek = "";
+  if (!blocked) {
+    const evidence = rowsOf<PromotionEvidenceRow>(
+      await tx.execute(sql`SELECT * FROM (${sql.raw(PROMOTION_EVIDENCE_SQL)}) AS evidence WHERE evidence.slug = ${SLUG}`),
+    );
+    const [decision] = evaluatePromotion(
+      toPromotionStats(evidence).map((stats) => ({ ...stats, sourceTerms })),
+      PROMOTION_CONFIG_0191,
+    );
+    if (decision?.action === "promote" && decision.enableX402) greenWeek = decision.reason;
+    else blocked = `no green week${decision ? ` (${decision.reason})` : ""}`;
+  }
 
   // One statement, so the listing never lands without its event and ledger row.
   const listed = blocked ? [] : rowsOf(
@@ -139,11 +165,11 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
       SELECT 'capability_promotion', listed.slug, 1, 'promoted_with_x402',
              ${JSON.stringify({
                mode: "enforce",
-               reason: "new tool, listed once after onboarding with permitted source terms and its five suites green; free_quota pacing keeps it below the promotion job's 40-result floor",
-               dec: "DEC-20260815-A",
+               reason: `${greenWeek}. Listed by this block because free_quota pacing keeps the tool below the promotion job's ${DEFAULT_PROMOTION_CONFIG.minTests}-result floor`,
+               dec: "DEC-20260812-A",
                source: "startup-migration 0191",
              })}::jsonb,
-             true
+             false
         FROM listed
       RETURNING capability_slug
     `),
@@ -163,7 +189,7 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
   if (!row) return done("waiting: not onboarded yet; nothing written");
   if (!row.settled) {
     return done(
-      `waiting: onboarded, but ${blocked ?? "not ready with all five suites green at the manifest price"}; nothing written`,
+      `waiting: onboarded, but ${blocked ?? "not in the state onboarding leaves, or a suite has no recent pass"}; nothing written`,
     );
   }
   await tx.execute(sql`

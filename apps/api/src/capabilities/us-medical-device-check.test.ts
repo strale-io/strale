@@ -70,13 +70,11 @@ describe("us-medical-device-check", () => {
       device_class: "2",
       regulation_number: "862.1355",
       medical_specialty: "Clinical Chemistry",
-      applicant_country: "US",
     });
     expect(output.listings[0]).toMatchObject({
       establishment: "Dexcom (Malaysia) Sdn. Bhd.",
       owner_operator: "DEXCOM, INC.",
       registration_status: "active",
-      country: "MY",
       trade_names: ["Stelo"],
       marketing_submissions_cited: ["K261359"],
     });
@@ -99,13 +97,17 @@ describe("us-medical-device-check", () => {
     expect(search).toBe('(applicant:"Dexcom OR applicant x") AND (device_name:"Stelo" OR openfda.device_name:"Stelo")');
   });
 
-  it("never returns the contact person, US agent, official correspondent, street address or fax", async () => {
+  it("never returns the contact person, US agent, official correspondent, fax, or any part of an address", async () => {
     serve({ body: live.clearances }, { body: live.listings });
     const text = JSON.stringify((await run({ company_name: "Dexcom", device_name: "Stelo" })).output);
     const raw = JSON.stringify(live);
-    for (const secret of ["Contact Person", "Agent Person", "Correspondent", "agent@example.com", "0100200", "6340 Sequence", "Persiaran"]) {
+    for (const secret of ["Contact Person", "Agent Person", "Correspondent", "agent@example.com", "0100200", "6340 Sequence", "Persiaran", "Bandar Cassia", "San Diego", "Mesa"]) {
       expect(raw).toContain(secret);
       expect(text).not.toContain(secret);
+    }
+    const { output } = await run({ company_name: "Dexcom", device_name: "Stelo" });
+    for (const row of [...output.clearances, ...output.listings]) {
+      expect(Object.keys(row).filter((k) => /city|state$|country|address|postal|zip/.test(k))).toEqual([]);
     }
   });
 
