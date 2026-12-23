@@ -51,7 +51,7 @@ Every vendor in `config/vendors.yaml`, one row per vendor, current lifecycle sta
 | cro | CRO | active | 2026-09-10 | unknown | unknown |
 | cvrapi-dk | cvrapi.dk | active | 2026-09-10 | unknown | unknown |
 | deepgram | Deepgram | evaluating | 2026-10-29 | unknown | conditional (verified 2026-10-29) |
-| defillama | DefiLlama | active | 2026-09-10 | unknown | unknown |
+| defillama | DefiLlama | held | 2026-12-23 | unknown | prohibited (verified 2026-12-23) |
 | dilisense | Dilisense | active | 2026-09-10 | DEC-20260429-A | unknown |
 | einsearch | EINsearch | active | 2026-09-10 | unknown | unknown |
 | elevenlabs | ElevenLabs | rejected | 2026-10-29 | unknown | conditional (verified 2026-10-29) |

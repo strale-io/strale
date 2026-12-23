@@ -35,6 +35,7 @@ const EXEMPT: Record<string, string> = {
 /** Shared clients that may name a prohibited host only behind a licence gate. */
 const GATED: Record<string, RegExp> = {
   "capabilities/lib/etherscan-client.ts": /if \(!etherscanCommercialUseLicensed\(\)\) \{\s*throw new Error/,
+  "web3-assurance/lib/defillama-client.ts": /if \(!defillamaUsePermitted\(\)\) \{\s*throw new Error/,
 };
 
 function walk(dir: string, out: string[] = []): string[] {
