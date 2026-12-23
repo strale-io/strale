@@ -12,15 +12,14 @@ import { getExecutor } from "./index.js";
 import {
   ATTRIBUTION,
   NOT_APPROVAL,
+  RECALLS_NOT_CHECKED,
   clearanceSearch,
-  companyPhrase,
   listingSearch,
   mapListing,
   normalizeKNumber,
   readQuery,
-  shorterName,
-  spellings,
 } from "./us-medical-device-check.js";
+import { companyPhrase, companyPhrases, shorterName, spellings } from "./lib/openfda-phrase.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -204,7 +203,6 @@ describe("us-medical-device-check", () => {
     ["Novo Nordisk A/S", "Novo Nordisk"], //                          1 → 19
     // Endings as registrants write them in openFDA.
     ["BIOHIT OYJ", "BIOHIT"],
-    ["Palodex Group Oy", "Palodex Group"],
     ["MEDISTIM ASA", "MEDISTIM"],
     ["Agilent Technologies Denmark ApS", "Agilent Technologies Denmark"],
     ["Elekta AB", "Elekta"],
@@ -224,10 +222,43 @@ describe("us-medical-device-check", () => {
     ["Merck & Co., Inc.", "Merck"],
     ["Mölnlycke Health Care AB", "Mölnlycke Health Care"],
     ["Beispiel İlaç Anonim Şirketi", "Beispiel İlaç"],
+    ["Beispiel Tıbbi Cihazlar A.Ş.", "Beispiel Tıbbi Cihazlar"],
+    ["Össur hf.", "Össur"],
+    ["Össur ehf", "Össur"],
+    ["Elekta Aktiebolag", "Elekta"],
+    ["Elekta AB (publ)", "Elekta"],
+    ["Drägerwerk Aktiengesellschaft", "Drägerwerk"],
+    ["Radiometer Medical Aktieselskab", "Radiometer Medical"],
+    ["Medicor Nyrt.", "Medicor"],
+    ["Exemplo EIRELI", "Exemplo"],
+    ["Barco NV/SA", "Barco"],
+    ["Barco S.A./N.V.", "Barco"],
+    ["Balton Sp. k.", "Balton"],
+    ["Balton Sp. z o.o. Sp. k.", "Balton"],
+    ["Dexcom Limited Liability Company", "Dexcom"],
+    ["Linet spol. s r.o.", "Linet"],
+    ["bioMérieux Sàrl", "bioMérieux"],
+    ["Medos International S.à r.l.", "Medos International"],
+    ["Carl Zeiss Meditec AG (Jena)", "Carl Zeiss Meditec"],
   ])("searches %s as %s", (given, searched) => {
     const q = readQuery({ company_name: given });
     expect(q.company).toBe(given);
-    expect(q.company_searched).toBe(searched);
+    expect(q.company_searched).toEqual([searched]);
+  });
+
+  // Clearances / registrations live, 2026-12-23, are in the pull request.
+  it.each([
+    ["Zimmer Biomet Holdings, Inc.", ["Zimmer Biomet Holdings", "Zimmer Biomet"]],
+    ["Straumann Holding AG", ["Straumann Holding", "Straumann"]],
+    ["Palodex Group Oy", ["Palodex Group", "Palodex"]],
+    ["SunMed Group Holdings, LLC", ["SunMed Group Holdings", "SunMed"]],
+    ["Primo Medical Group, Inc", ["Primo Medical Group", "Primo Medical"]],
+  ])("searches a parent company, %s, with and without that last word, and names both", async (given, searched) => {
+    expect(readQuery({ company_name: given }).company_searched).toEqual(searched);
+    serve(NONE, NONE);
+    const { output } = await run({ company_name: given });
+    for (const u of calls) for (const p of searched) expect(u.searchParams.get("search")).toContain(`"${p}"`);
+    expect(output.summary).toContain(`Company name searched: "${searched[0]}" or "${searched[1]}".`);
   });
 
   it.each([
@@ -237,11 +268,23 @@ describe("us-medical-device-check", () => {
     ["Costco", "Costco"],
     ["Medisa", "Medisa"],
     ["SE", "SE"],
-    ["AB Co", "AB Co"],
-    ["The Company", "The Company"],
-    ["Medical Co., Ltd.", "Medical Co"],
-  ])("does not strip %s down to a form, one letter or one everyday word (%s)", (given, searched) => {
-    expect(readQuery({ company_name: given }).company_searched).toBe(searched);
+    ["Holding AG", "Holding AG"],
+    ["Synthes (USA)", "Synthes USA"],
+  ])("does not strip %s down to a form, one letter or only everyday words (%s)", (given, searched) => {
+    expect(readQuery({ company_name: given }).company_searched).toEqual([searched]);
+  });
+
+  // Live, 2026-12-23: "Diagnostic Products Corp" 321 clearances, "Diagnostic Products Corporation" 3, and "Medical Systems" alone 4,125.
+  it.each([
+    ["Diagnostic Products Corporation", ["Diagnostic Products Corporation", "Diagnostic Products Corp"]],
+    ["Medical Systems Inc.", ["Medical Systems Inc.", "Medical Systems Incorporated"]],
+    ["American Medical Systems, Inc.", ["American Medical Systems Inc.", "American Medical Systems Incorporated"]],
+    ["Medical Co., Ltd.", ["Medical Co", "Medical Company"]],
+    ["Medical Holdings Inc", ["Medical Holdings Inc", "Medical Holdings Incorporated"]],
+    ["AB Co", ["AB Co", "AB Company"]],
+    ["The Company", ["The Company", "The Co"]],
+  ])("keeps the ending of %s, which has only everyday words, and searches it both ways", (given, searched) => {
+    expect(readQuery({ company_name: given }).company_searched).toEqual(searched);
   });
 
   it("searches '&' and 'and', and initials with and without spaces, because each finds other records", () => {
@@ -270,28 +313,56 @@ describe("us-medical-device-check", () => {
     serve(NONE, NONE);
     const { output } = await run({ company_name: "Radiometer Medical Aktieselskab" });
     expect(output.result).toBe("not_found");
-    expect(output.summary).toContain('Company name searched: "Radiometer Medical Aktieselskab".');
-    expect(output.summary).toMatch(/not that the company has no cleared or registered devices/);
+    expect(output.summary).toContain('Company name searched: "Radiometer Medical".');
+    expect(output.summary).toMatch(/does not mean the company has no cleared or registered devices/);
     expect(output.summary).toContain('try a shorter form, such as "Radiometer"');
 
     // One list empty is enough for the warning.
     serve({ body: live.clearances }, NONE);
-    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).toMatch(/Company name searched: "Dexcom"\. An empty list means/);
+    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).toMatch(/Company name searched: "Dexcom"\. .*An empty list therefore/);
     serve({ body: live.clearances }, { body: live.listings });
-    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).not.toMatch(/An empty list means/);
-
-    expect(shorterName("Karl Storz")).toBe("Storz");
-    expect(shorterName("B. Braun Melsungen")).toBe("Braun");
-    expect(shorterName("The Company")).toBeNull();
-    expect(shorterName("Radiometer")).toBeNull();
+    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).not.toMatch(/An empty list/);
   });
 
-  it("says on every answer that recalls were not checked, and which tool does", async () => {
+  it("says on every company answer that records under the group's other names are not counted", async () => {
     for (const legs of [[NONE, NONE], [{ body: live.clearances }, { body: live.listings }]] as [Reply, Reply][]) {
       serve(...legs);
-      expect((await run({ device_name: "Stelo" })).output.summary).toContain(
-        'Recalls were not checked; fda-safety-search with domain "device" covers them.',
-      );
+      expect((await run({ company_name: "Dexcom, Inc." })).output.summary).toContain("those under another name of the company or its group are not");
+    }
+    serve({ body: live.clearances }, { body: live.listings });
+    expect((await run({ device_name: "Stelo" })).output.summary).not.toContain("Company name searched");
+  });
+
+  it.each([
+    ["Karl Storz", "Storz"],
+    ["B. Braun Melsungen", "Braun"],
+    ["Koninklijke Philips", "Philips"],
+    ["Kabushiki Kaisha Topcon", "Topcon"],
+    ["Smith Associates", "Smith"],
+    ["Hill-Rom Services", "Hill-Rom"],
+    ["The Company", null],
+    ["Radiometer", null],
+    ["Limited Liability Partners", null],
+    ["Hill Medical", null],
+    ["General Electric", null],
+    ["Medical Device Business Services", null],
+  ])("suggests a telling word of %s, or nothing: %s", (phrase, word) => {
+    expect(shorterName(phrase)).toBe(word);
+  });
+
+  it("says how many of the matches it shows when it leaves some out", async () => {
+    const more = { ...live.clearances, meta: { ...live.clearances.meta, results: { ...live.clearances.meta.results, total: 113 } } };
+    serve({ body: more }, NONE);
+    const { output } = await run({ company_name: "Dexcom" });
+    expect(output.summary).toContain(`113 510(k) or De Novo decisions (showing the newest ${output.clearances_returned} of 113) and 0 device listing records match.`);
+  });
+
+  it("says on every answer that recalls were not checked, and points to the FDA's own database, not to a tool that is not on sale", async () => {
+    for (const legs of [[NONE, NONE], [{ body: live.clearances }, { body: live.listings }]] as [Reply, Reply][]) {
+      serve(...legs);
+      const { output } = await run({ device_name: "Stelo" });
+      expect(output.summary).toContain(RECALLS_NOT_CHECKED);
+      expect(JSON.stringify(output)).not.toContain("fda-safety-search");
     }
   });
 
@@ -302,6 +373,7 @@ describe("us-medical-device-check", () => {
     expect(companyPhrase("Medtronic")).toBe("Medtronic");
     expect(companyPhrase("Cochlear Limited")).toBe("Cochlear");
     expect(companyPhrase("3M Company")).toBe("3M");
+    expect(companyPhrases("Medtronic")).toEqual(["Medtronic"]);
   });
 
   it("reads 510(k) and De Novo numbers, and builds both searches from every field given", () => {

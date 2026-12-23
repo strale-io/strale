@@ -25,6 +25,7 @@ import { minRetestIntervalHours } from "../jobs/test-scheduler.js";
 import { PROMOTION_EVIDENCE_SQL } from "../jobs/capability-promotion.js";
 import { DEFAULT_PROMOTION_CONFIG } from "./capability-promotion.js";
 import { checkReadiness } from "./capability-readiness.js";
+import { transitionCapability } from "./lifecycle.js";
 import type { Database } from "../db/index.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 
@@ -34,6 +35,13 @@ vi.mock("../capabilities/index.js", async (original) => {
   const real = await original<typeof import("../capabilities/index.js")>();
   return { ...real, getExecutor: (slug: string) => (executor.missing ? undefined : real.getExecutor(slug)) };
 });
+
+/** The database transitionCapability writes to; a test that calls it sets this first. */
+const live = vi.hoisted(() => ({ db: null as unknown }));
+vi.mock("../db/index.js", async (original) => ({
+  ...(await original<typeof import("../db/index.js")>()),
+  getDb: () => live.db,
+}));
 
 beforeEach(() => {
   vi.stubEnv("CAPABILITY_PROMOTION_ENFORCE", "true");
@@ -333,6 +341,40 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
     expect((await run(tx)).rows_affected).toBe(1);
     expect(await capRow(db)).toMatchObject(LISTED);
     expect(await ledger(db)).toEqual([{ rows_affected: 1 }]);
+  });
+
+  // The route validate-capability.ts --apply takes, with the event its own writer leaves. A fresh database per test.
+  const validated = () => transitionCapability(SLUG, "probation", "All Gate 1 checks passed", "validation");
+  const later = query(`UPDATE health_monitor_events SET created_at = created_at - interval '1 hour'`);
+
+  it("lists a tool the validator moved to probation", async () => {
+    const db = await realSchemaDb();
+    live.db = drizzle(db);
+    await onboard(db);
+    await validated();
+    expect(await events(db)).toMatchObject([
+      { event_type: "lifecycle_transition", action_taken: "validating → probation: All Gate 1 checks passed" },
+    ]);
+    expect((await run(recordingExecutor(db).tx)).rows_affected).toBe(1);
+    expect(await capRow(db)).toMatchObject(LISTED);
+  });
+
+  it("does not list a tool that was suspended while on sale, also after the validator passes it again", async () => {
+    const db = await realSchemaDb();
+    live.db = drizzle(db);
+    await onboard(db);
+    await cap("visible = true, lifecycle_state = 'active'")(db);
+    await transitionCapability(SLUG, "suspended", "source blocked us");
+    await later(db);
+    await transitionCapability(SLUG, "validating", "trying again");
+    await later(db);
+    await validated();
+    expect(await run(recordingExecutor(db).tx)).toMatchObject({
+      rows_affected: 0,
+      outcome: expect.stringMatching(/^waiting: onboarded, but no green week/),
+    });
+    expect(await capRow(db)).toMatchObject({ visible: false, lifecycle_state: "probation" });
+    expect(await ledger(db)).toHaveLength(0);
   });
 
   it.each<[string, { capabilities: string[]; resale: "prohibited" | "unverified" | "permitted" }[]]>([

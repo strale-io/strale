@@ -410,13 +410,13 @@ describe("the evidence query", () => {
     // SQL and mirror disagreed. Now any edit inside this branch breaks the
     // pin, forcing a matching update to isListingStateEvent (and vice versa
     // via the fixture suite).
-    it("the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape", () => {
+    it("the lifecycle_transition branch carries the complete grouped clause: event-type scope, all three prefixes, and the arrow shape without pre-listing moves", () => {
       const normalize = (s: string) => s.replace(/\s+/g, " ");
       expect(normalize(LISTING_EVENT_MATCH_SQL)).toContain(
         normalize(`(e.event_type = 'lifecycle_transition' AND (e.action_taken LIKE 'Unpublished%'
                                                     OR e.action_taken LIKE 'Suspended%'
                                                     OR e.action_taken LIKE 'Published%'
-                                                    OR e.action_taken LIKE '%→%')))`),
+                                                    OR (e.action_taken LIKE '%→%' AND e.action_taken !~ '^(draft|validating|probation) → (draft|validating|probation):'))))`),
       );
     });
   });
@@ -498,6 +498,26 @@ describe("isListingStateEvent — producer coverage (Codex round-3 MAJOR)", () =
         null,
       ),
     ).toBe(true);
+  });
+
+  // 2026-12-23: validate-capability.ts --apply logs the first of these for every tool it passes.
+  it.each([
+    "validating → probation: All Gate 1 checks passed",
+    "validating → draft: Gate 1 failed: Gate 2: schema",
+    "draft → validating: suites seeded",
+    "probation → validating: active → suspended was a typo",
+  ])("a move between states before the first listing is not a listing event: %s", (actionTaken) => {
+    expect(isListingStateEvent("lifecycle_transition", actionTaken, null)).toBe(false);
+  });
+
+  it.each([
+    "active → probation: pulled for rework",
+    "degraded → validating: restored for re-validation",
+    "probation → suspended: source blocked us",
+    "probation → deactivated: withdrawn",
+    "deactivated → draft: starting again",
+  ])("a move into or out of any other state still is: %s", (actionTaken) => {
+    expect(isListingStateEvent("lifecycle_transition", actionTaken, null)).toBe(true);
   });
 
   it("negative fixture: an unrelated lifecycle_transition-shaped string with no arrow and no known prefix does NOT match", () => {

@@ -54,14 +54,16 @@ output_schema:
   example:
     query:
       company: Dexcom Inc.
-      company_searched: Dexcom
+      company_searched: [Dexcom]
       device_name: Stelo
       k_number: null
       product_code: null
     result: found
     summary: >-
-      4 510(k) or De Novo decisions and 10 device listing records match. Company name searched: "Dexcom". Recalls were
-      not checked; fda-safety-search with domain "device" covers them.
+      4 510(k) or De Novo decisions (showing the newest 1 of 4) and 10 device listing records (showing the newest 1 of 10)
+      match. Company name searched: "Dexcom". Only records with these words are counted: those under another name of the
+      company or its group are not, and an unrelated company sharing the words is. Recalls were not checked; the FDA's
+      public Medical Device Recalls database, on accessdata.fda.gov, has them.
     not_fda_approval: >-
       FDA registration and device listing are not FDA approval, clearance or authorisation: a company registers itself and
       lists its own devices. A 510(k) clearance means the FDA found the device substantially equivalent to one already
@@ -111,7 +113,7 @@ output_schema:
   properties:
     query:
       type: object
-      description: "What was asked and searched. company is the name as given; company_searched is the name without its legal form, which is what was looked up. Accented letters are searched in both plain spellings (Dräger as Drager and Draeger), and so are '&' and 'and', and initials (B. Braun and B.Braun)."
+      description: "What was asked and searched. company is the name as given; company_searched lists the phrases looked up: the name without its legal form and, for a name ending in Holding or Group, also without that word. A name of only everyday words keeps its legal form, searched both ways (Corp and Corporation). Accented letters are searched in both plain spellings (Dräger as Drager and Draeger), and so are '&' and 'and', and initials (B. Braun and B.Braun)."
     result:
       type: string
       enum: [found, not_found]
@@ -247,12 +249,11 @@ limitations:
       This tool does not say whether a device has been recalled or has adverse event reports.
     category: coverage
     severity: info
-    workaround: Use fda-safety-search with domain set to device for recalls.
+    workaround: Search the FDA's public Medical Device Recalls database.
   - title: Names are matched as phrases
     text: >-
       A company name matches the words as the FDA has them. Common legal endings, '&' or 'and', accents and initials are
-      evened out, but a former name, a subsidiary with another name or a
-      misspelling is not found, and an unrelated company sharing the words is. A 510(k) stays under the name of the
+      evened out, but a former name, a subsidiary with another name or a misspelling is not found, and an unrelated company sharing the words is. A 510(k) stays under the name of the
       applicant at the time, even after the device was sold on.
     category: accuracy
     severity: warning
