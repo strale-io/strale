@@ -1570,7 +1570,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0178_relistCobalt",
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
-      "runMigration0186_listUsDeviceAndRecallTools",
+      "runMigration0186_listUsMedicalDeviceCheck",
     ]);
   });
 });
@@ -2491,9 +2491,8 @@ describe("startup-migrations — block identity is unique, not just the function
     // fields), or block 0162's exact listing key (its once-only listing of
     // officer-pep-screen inside an every_boot block), or block 0170's, the
     // same shape for us-company-data-cobalt, block 0177's, the same shape
-    // for keyword-rank-batch, block 0178's once-only relist, or block 0186's
-    // one exact listing key per tool.
-    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY|US_TOOL_LISTING_LEDGER_KEY)\}/g)];
+    // for keyword-rank-batch, or block 0178's once-only relist.
+    const lookups = [...src.matchAll(/FROM startup_migration_ledger WHERE block = \$\{(?:BLOCK|SQS_RETIREMENT_MARKER|SQS_RETIREMENT_LAST_BEAT|LISTING_LEDGER_KEY|COBALT_LISTING_LEDGER_KEY|KEYWORD_BATCH_LISTING_LEDGER_KEY|COBALT_RELIST_LEDGER_KEY)\}/g)];
     const anyLedgerRead = [...src.matchAll(/FROM startup_migration_ledger WHERE /g)];
     expect(lookups.length).toBe(anyLedgerRead.length);
     expect(lookups.length).toBeGreaterThanOrEqual(2);

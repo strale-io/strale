@@ -1,10 +1,11 @@
-Intent: build two free-source US tools, us-medical-device-check and us-vehicle-recall-search, with a one-shot listing each.
+Intent: build two free-source US tools, us-medical-device-check and us-vehicle-recall-search, and give each a way on sale.
 
 ## What is here
 
 - `us-medical-device-check` (€0.10): FDA 510(k) and De Novo decisions plus device registration and listing, from openFDA. Inputs: company, device name, 510(k) number, product code. The output says that registration, listing and a 510(k) are not FDA approval. GMDN terms, DUNS numbers, contacts, the US agent and the official correspondent are never mapped.
 - `us-vehicle-recall-search` (€0.05): NHTSA recalls by make, model and year, or by recall number, from the Recalls Data dataset on data.transportation.gov. Each match is `stated` or `unclear` for the year asked, and the output says a recall covers a group of vehicles, not one car.
-- Block 0186 (M126) lists each tool once, on the first boot after its own onboarding, with one ledger row per tool. Numbers 0181 to 0185 are reserved by other open branches.
+- How each goes on sale. `us-vehicle-recall-search` is `free_unlimited`: its suites run hourly, so the daily promotion job can list it after about five green days. It has no block. `us-medical-device-check` is `free_quota`: five suites once a day give at most 35 results in the job's seven-day window, below its floor of 40, so block 0186 (M126) lists it. The block waits, with no ledger row, until onboarding has finished cleanly, the row is ready and all five suites have a recent green result; then it acts once.
+- Numbers 0181 to 0184 are reserved by other open branches; 0185 was given up by #1284.
 
 ## What to know
 
@@ -14,6 +15,6 @@ Intent: build two free-source US tools, us-medical-device-check and us-vehicle-r
 
 ## Next
 
-1. Independent review, then merge #1278, #1284 and this one in any order, fixing the small list conflicts.
-2. Onboarding run for `us-medical-device-check` and `us-vehicle-recall-search`, then check readiness and the smoke test, then one boot for block 0186.
-3. `us-carrier-check` (#1284) still waits for its source terms.
+1. Petter: a yes or no on the personal-data classification of `us-medical-device-check` (`processes_personal_data: true`, categories `[name]`, `data_lookup`). Classifying personal data stays his in `docs/company/CHARTER.md` and DEC-20261223-A, and no approval is on record. Do not onboard it before that. `us-vehicle-recall-search` is `processes_personal_data: false`.
+2. Independent review, then merge #1278 and this one, keeping both parts of the shared release list.
+3. Onboarding run for `us-vehicle-recall-search`, and for `us-medical-device-check` after the yes. Check readiness and the smoke test. The device tool then needs its suites to run and one more boot; edge_case can take up to three days.

@@ -1,8 +1,8 @@
 /**
  * Block 0186 against the real schema (drizzle-kit DDL from src/db/schema.ts, in
- * PGlite): each of the two US tools waits until onboarding has created its row,
- * is listed once at its manifest price with a promotion event, independently of
- * the other, and a row in any other shape, or a later quarantine, is left alone.
+ * PGlite): us-medical-device-check is listed once, and only when onboarding
+ * finished, the row is ready and all five suites are green. Anything less
+ * waits with no ledger row; a row moved by another route is left alone.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -10,117 +10,215 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { PGlite } from "@electric-sql/pglite";
 import yaml from "js-yaml";
 import {
-  runMigration0186_listUsDeviceAndRecallTools as run,
-  US_TOOL_LISTINGS,
-  usToolListingLedgerKey,
-} from "../startup-migrations/blocks/0186-list-us-device-and-recall-tools.js";
+  runMigration0186_listUsMedicalDeviceCheck as run,
+  LISTING_PRICE_CENTS_0186,
+  REQUIRED_SUITES_0186,
+} from "../startup-migrations/blocks/0186-list-us-medical-device-check.js";
 import { BLOCKS } from "./startup-migrations.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
+import { minRetestIntervalHours } from "../jobs/test-scheduler.js";
+import { PROMOTION_EVIDENCE_SQL } from "../jobs/capability-promotion.js";
+import { DEFAULT_PROMOTION_CONFIG } from "./capability-promotion.js";
 import { realSchemaDb, realSchemaDdl, recordingExecutor } from "../test-helpers/real-schema-pglite.js";
 
 beforeAll(async () => {
   await realSchemaDdl();
 }, 60_000);
 
-const [DEVICE, RECALL] = US_TOOL_LISTINGS;
-type Cap = { price_cents?: number; is_active?: boolean; visible?: boolean; lifecycle_state?: string; deactivation_reason?: string | null };
+const SLUG = "us-medical-device-check";
+const BLOCK = "0186_listUsMedicalDeviceCheck";
+type Manifest = {
+  slug: string;
+  price_cents: number;
+  cost_class: string;
+  avg_latency_ms: number;
+  transparency_tag: string;
+  input_schema: unknown;
+  output_schema: unknown;
+  output_field_reliability: unknown;
+};
+const manifest = yaml.load(
+  readFileSync(resolve(import.meta.dirname, `../../../../manifests/${SLUG}.yaml`), "utf8"),
+) as Manifest;
 
-async function addCap(db: PGlite, slug: string, price: number, c: Cap = {}) {
-  await db.query(
-    `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, price_cents,
-                               is_active, visible, lifecycle_state, deactivation_reason, x402_enabled)
-     VALUES ($1, 'n', 'd', 'data-extraction', '{}', '{}', $2, $3, $4, $5, $6, false)`,
-    [slug, c.price_cents ?? price, c.is_active ?? true, c.visible ?? false, c.lifecycle_state ?? "validating", c.deactivation_reason ?? null],
+const result = (db: PGlite, type: string, passed: boolean, age: string, slug = SLUG) =>
+  db.query(
+    `INSERT INTO test_results (test_suite_id, capability_slug, passed, response_time_ms, executed_at)
+     SELECT id, capability_slug, $1, 10, now() - $2::interval FROM test_suites WHERE capability_slug = $3 AND test_type = $4`,
+    [passed, age, slug, type],
   );
+
+/** The row, limitation, suites and results a clean onboarding leaves, from the real manifest. */
+async function onboard(db: PGlite, slug = SLUG) {
+  await db.query(
+    `INSERT INTO capabilities (slug, name, description, category, input_schema, output_schema, output_field_reliability,
+                               price_cents, avg_latency_ms, transparency_tag, is_active, visible, lifecycle_state, x402_enabled)
+     VALUES ($1, 'n', 'd', 'compliance', $2, $3, $4, $5, $6, $7, true, false, 'validating', false)`,
+    [
+      slug,
+      JSON.stringify(manifest.input_schema),
+      JSON.stringify(manifest.output_schema),
+      JSON.stringify(manifest.output_field_reliability),
+      manifest.price_cents,
+      manifest.avg_latency_ms,
+      manifest.transparency_tag,
+    ],
+  );
+  await db.query(`INSERT INTO capability_limitations (capability_slug, limitation_text, category) VALUES ($1, 't', 'coverage')`, [slug]);
+  for (const type of REQUIRED_SUITES_0186) {
+    await db.query(
+      `INSERT INTO test_suites (capability_slug, test_name, test_type, input, validation_rules, active)
+       VALUES ($1, $2, $2, '{}', '{"checks":[]}', true)`,
+      [slug, type],
+    );
+    await result(db, type, true, "1 hour", slug);
+  }
 }
-const capRow = async (db: PGlite, slug: string) =>
+
+const capRow = async (db: PGlite, slug = SLUG) =>
   (await db.query(`SELECT visible, lifecycle_state, x402_enabled, is_active, price_cents FROM capabilities WHERE slug = $1`, [slug])).rows[0];
-const ledger = async (db: PGlite, slug: string) =>
-  (await db.query<{ rows_affected: number }>(`SELECT rows_affected FROM startup_migration_ledger WHERE block = $1`, [usToolListingLedgerKey(slug)])).rows;
+const ledger = async (db: PGlite) =>
+  (await db.query<{ rows_affected: number }>(`SELECT rows_affected FROM startup_migration_ledger WHERE block = $1`, [BLOCK])).rows;
 const events = async (db: PGlite) =>
-  (await db.query<{ capability_slug: string; details: Record<string, unknown> }>(
-    `SELECT event_type, capability_slug, tier, action_taken, details, human_override FROM health_monitor_events`)).rows;
+  (await db.query(`SELECT event_type, capability_slug, tier, action_taken, details, human_override FROM health_monitor_events`)).rows;
 
 const LISTED = { visible: true, lifecycle_state: "active", x402_enabled: true };
 const DARK = { visible: false, lifecycle_state: "validating", x402_enabled: false };
 
-// Several fresh databases per test; a loaded machine needs more than the default five seconds.
-describe("block 0186: list the two US tools", { timeout: 30_000 }, () => {
+type Step = (db: PGlite) => Promise<unknown>;
+const cap = (change: string): Step => (db) => db.query(`UPDATE capabilities SET ${change} WHERE slug = '${SLUG}'`);
+const query = (text: string, params: unknown[] = []): Step => (db) => db.query(text, params);
+
+// A fresh database per test; a loaded machine needs more than the default five seconds.
+describe("block 0186: list us-medical-device-check", { timeout: 30_000 }, () => {
   it("is registered as every_boot (a waiting return is not completion)", () => {
-    expect(BLOCKS.map((fn) => fn.name)).toContain("runMigration0186_listUsDeviceAndRecallTools");
-    expect(BLOCK_RUN_POLICY.runMigration0186_listUsDeviceAndRecallTools.policy).toBe("every_boot");
+    expect(BLOCKS.map((fn) => fn.name)).toContain("runMigration0186_listUsMedicalDeviceCheck");
+    expect(BLOCK_RUN_POLICY.runMigration0186_listUsMedicalDeviceCheck.policy).toBe("every_boot");
   });
 
-  it.each(US_TOOL_LISTINGS)("lists $slug at its manifest price", ({ slug, priceCents }) => {
-    const m = yaml.load(readFileSync(resolve(import.meta.dirname, `../../../../manifests/${slug}.yaml`), "utf8")) as { slug: string; price_cents: number };
-    expect(m).toMatchObject({ slug, price_cents: priceCents });
+  it("lists at the manifest price", () => {
+    expect(manifest).toMatchObject({ slug: SLUG, price_cents: LISTING_PRICE_CENTS_0186 });
   });
 
-  it("waits for each tool on its own, writing nothing for one that is not onboarded", async () => {
+  it("is needed: five suites paced as free_quota cannot reach the promotion job's result floor in its seven days", () => {
+    expect(manifest.cost_class).toBe("free_quota");
+    expect(PROMOTION_EVIDENCE_SQL).toMatch(/interval '7 days'/i);
+    const fastestHours = minRetestIntervalHours("normal", "live", "A", manifest.cost_class);
+    expect(REQUIRED_SUITES_0186.length * ((7 * 24) / fastestHours)).toBeLessThan(DEFAULT_PROMOTION_CONFIG.minTests);
+  });
+
+  it("waits until onboarded, then lists once with its event, touches no other row, and binds no Date or Buffer", async () => {
     const db = await realSchemaDb();
-    const { tx } = recordingExecutor(db);
-    const first = await run(tx);
-    expect(first.rows_affected).toBe(0);
-    expect(first.outcome.match(/waiting, not onboarded yet/g)).toHaveLength(2);
-    expect(await events(db)).toHaveLength(0);
-
-    await addCap(db, RECALL.slug, RECALL.priceCents);
-    expect((await run(tx)).rows_affected).toBe(1);
-    expect(await capRow(db, RECALL.slug)).toMatchObject(LISTED);
-    expect(await ledger(db, DEVICE.slug)).toHaveLength(0);
-
-    await addCap(db, DEVICE.slug, DEVICE.priceCents);
-    expect((await run(tx)).rows_affected).toBe(1);
-    expect(await capRow(db, DEVICE.slug)).toMatchObject(LISTED);
-    expect(await events(db)).toHaveLength(2);
-  });
-
-  it("lists both dark rows once with their events, touches no other row, and binds no Date or Buffer", async () => {
-    const db = await realSchemaDb();
-    for (const t of US_TOOL_LISTINGS) await addCap(db, t.slug, t.priceCents);
-    await addCap(db, "another-dark-tool", 5);
     const { tx, params } = recordingExecutor(db);
-    expect(await run(tx)).toMatchObject({ block: "0186_listUsDeviceAndRecallTools", rows_affected: 2 });
+    expect(await run(tx)).toMatchObject({ block: BLOCK, rows_affected: 0, outcome: expect.stringMatching(/^waiting: not onboarded/) });
+    expect(await ledger(db)).toHaveLength(0);
+
+    await onboard(db);
+    await onboard(db, "another-dark-tool");
+    expect((await run(tx)).rows_affected).toBe(1);
     expect(params.length).toBeGreaterThan(0);
     for (const p of params.flat()) {
       expect(p instanceof Date).toBe(false);
       expect(Buffer.isBuffer(p)).toBe(false);
     }
-    for (const t of US_TOOL_LISTINGS) {
-      expect(await capRow(db, t.slug)).toMatchObject({ ...LISTED, price_cents: t.priceCents });
-      expect((await ledger(db, t.slug))[0].rows_affected).toBe(1);
-    }
+    expect(await capRow(db)).toMatchObject({ ...LISTED, price_cents: 10 });
     expect(await capRow(db, "another-dark-tool")).toMatchObject(DARK);
+    expect(await ledger(db)).toEqual([{ rows_affected: 1 }]);
     const ev = await events(db);
-    expect(ev.map((e) => e.capability_slug).sort()).toEqual([DEVICE.slug, RECALL.slug]);
-    expect(ev[0]).toMatchObject({ event_type: "capability_promotion", tier: 1, action_taken: "promoted", human_override: true });
-    expect(ev[0].details).toMatchObject({ mode: "enforce", source: "startup-migration 0186" });
+    expect(ev).toHaveLength(1);
+    expect(ev[0]).toMatchObject({
+      event_type: "capability_promotion",
+      capability_slug: SLUG,
+      tier: 1,
+      action_taken: "promoted_with_x402",
+      human_override: true,
+      details: { mode: "enforce", source: "startup-migration 0186" },
+    });
 
     // Act once: a later quarantine back to the dark shape is not undone.
-    await db.query(`UPDATE capabilities SET visible = false, lifecycle_state = 'validating', x402_enabled = false WHERE slug = $1`, [DEVICE.slug]);
-    const again = await run(tx);
-    expect(again.rows_affected).toBe(0);
-    expect(again.outcome.match(/already applied once/g)).toHaveLength(2);
-    expect(await capRow(db, DEVICE.slug)).toMatchObject(DARK);
-    expect(await events(db)).toHaveLength(2);
+    await cap("visible = false, lifecycle_state = 'validating', x402_enabled = false")(db);
+    expect(await run(tx)).toMatchObject({ rows_affected: 0, outcome: expect.stringContaining("already applied once") });
+    expect(await capRow(db)).toMatchObject(DARK);
+    expect(await events(db)).toHaveLength(1);
   });
 
-  it.each<[string, Cap]>([
-    ["already visible", { visible: true }],
-    ["suspended", { lifecycle_state: "suspended" }],
-    ["inactive", { is_active: false }],
-    ["deactivated with a reason", { deactivation_reason: "withdrawn" }],
-    ["repriced", { price_cents: 25 }],
-  ])("leaves a row that is %s untouched, and records the ledger", async (_label, c) => {
+  it.each<[string, Step, Step]>([
+    ["the onboarding hook failed", cap("lifecycle_state = 'hook_failed'"), cap("lifecycle_state = 'validating'")],
+    ["the price differs from the manifest", cap("price_cents = 25"), cap("price_cents = 10")],
+    ["latency is missing", cap("avg_latency_ms = NULL"), cap("avg_latency_ms = 300")],
+    ["the transparency tag is missing", cap("transparency_tag = NULL"), cap("transparency_tag = 'algorithmic'")],
+    [
+      "the input schema has no properties",
+      cap("input_schema = '{}'"),
+      query(`UPDATE capabilities SET input_schema = $1`, [JSON.stringify(manifest.input_schema)]),
+    ],
+    [
+      "reliability is missing",
+      cap("output_field_reliability = NULL"),
+      query(`UPDATE capabilities SET output_field_reliability = $1`, [JSON.stringify(manifest.output_field_reliability)]),
+    ],
+    [
+      "one output field has no reliability",
+      cap("output_field_reliability = output_field_reliability - 'summary'"),
+      cap(`output_field_reliability = output_field_reliability || '{"summary":"guaranteed"}'`),
+    ],
+    [
+      "there is no active limitation",
+      query(`UPDATE capability_limitations SET active = false`),
+      query(`UPDATE capability_limitations SET active = true`),
+    ],
+    [
+      "a suite is missing",
+      query(`UPDATE test_suites SET active = false WHERE test_type = 'negative'`),
+      query(`UPDATE test_suites SET active = true`),
+    ],
+    [
+      "a suite has never run",
+      query(`DELETE FROM test_results WHERE test_suite_id IN (SELECT id FROM test_suites WHERE test_type = 'known_answer')`),
+      (db) => result(db, "known_answer", true, "1 minute"),
+    ],
+    [
+      "the latest known answer failed",
+      (db) => result(db, "known_answer", false, "5 minutes"),
+      (db) => result(db, "known_answer", true, "1 minute"),
+    ],
+    [
+      "the results are stale",
+      query(`UPDATE test_results SET executed_at = now() - interval '8 days'`),
+      async (db) => {
+        for (const type of REQUIRED_SUITES_0186) await result(db, type, true, "1 minute");
+      },
+    ],
+  ])("waits with no ledger row when %s, and lists once that is put right", async (_label, spoil, repair) => {
     const db = await realSchemaDb();
-    for (const t of US_TOOL_LISTINGS) await addCap(db, t.slug, t.priceCents, c);
-    const before = await Promise.all(US_TOOL_LISTINGS.map((t) => capRow(db, t.slug)));
+    await onboard(db);
+    await spoil(db);
+    const before = await capRow(db);
     const { tx } = recordingExecutor(db);
-    const r = await run(tx);
-    expect(r.rows_affected).toBe(0);
-    expect(r.outcome.match(/not in the dark onboarding shape/g)).toHaveLength(2);
-    expect(await Promise.all(US_TOOL_LISTINGS.map((t) => capRow(db, t.slug)))).toEqual(before);
+    expect(await run(tx)).toMatchObject({ rows_affected: 0, outcome: expect.stringMatching(/^waiting: onboarded, but not ready/) });
+    expect(await capRow(db)).toEqual(before);
+    expect(await ledger(db)).toHaveLength(0);
     expect(await events(db)).toHaveLength(0);
-    for (const t of US_TOOL_LISTINGS) expect((await ledger(db, t.slug))[0].rows_affected).toBe(0);
+
+    await repair(db);
+    expect((await run(tx)).rows_affected).toBe(1);
+    expect(await capRow(db)).toMatchObject(LISTED);
+  });
+
+  it.each<[string, Step]>([
+    ["already listed", cap("visible = true, lifecycle_state = 'active'")],
+    ["suspended", cap("lifecycle_state = 'suspended'")],
+    ["inactive", cap("is_active = false")],
+    ["deactivated with a reason", cap("deactivation_reason = 'withdrawn'")],
+  ])("leaves a row that is %s untouched, and records the ledger", async (_label, move) => {
+    const db = await realSchemaDb();
+    await onboard(db);
+    await move(db);
+    const before = await capRow(db);
+    const { tx } = recordingExecutor(db);
+    expect(await run(tx)).toMatchObject({ rows_affected: 0, outcome: expect.stringContaining("left as it is") });
+    expect(await capRow(db)).toEqual(before);
+    expect(await events(db)).toHaveLength(0);
+    expect(await ledger(db)).toEqual([{ rows_affected: 0 }]);
   });
 });
