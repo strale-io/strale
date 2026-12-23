@@ -39,7 +39,8 @@ output_schema:
       type: string
       description: >-
         The registered name, same as entity_name. Left out when a name search found a company with another name
-        than the one sent; a missing legal form such as Pte Ltd does not count as another name.
+        than the one sent, or more than one company with that name. A missing legal form such as Pte Ltd does not
+        count as another name.
     vat_number:
       type:
         - string

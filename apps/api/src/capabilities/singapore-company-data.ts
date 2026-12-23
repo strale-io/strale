@@ -24,14 +24,14 @@ const SG_RESOURCE_ID = "d_3f960c10fed6145404ca7b821f263b87";
 //   Old (pre-2009 businesses):  NNNNNNNNX or NNNNNNNNNX  (9-10 chars)
 //   Modern companies:            YYYYNNNNNX                (10 chars)
 //   Trust/Society/Foreign etc.:  TYYxxNNNNX, SYYxxNNNNX, FNNNNNNNNX  (10 chars)
-// We accept any 9-10 char alphanumeric uppercase token; the API resolves real UENs.
-const UEN_RE = /^[A-Z0-9]{9,10}$/;
+const UEN = "(?:\\d{8,9}|[A-Z]\\d{2}[A-Z]{2}\\d{4}|[A-Z]\\d{8})[A-Z]";
+const UEN_RE = new RegExp(`^${UEN}$`);
+const UEN_IN_TEXT_RE = new RegExp(`(?<![\\p{L}\\p{N}])${UEN}(?![\\p{L}\\p{N}])`, "u");
 
-function findUen(input: string): string | null {
-  const cleaned = input.replace(/[\s.-]/g, "").toUpperCase();
-  if (UEN_RE.test(cleaned)) return cleaned;
-  const match = input.toUpperCase().match(/[A-Z0-9]{9,10}/);
-  return match && UEN_RE.test(match[0]) ? match[0] : null;
+/** The UEN when the whole text is one, give or take spaces, dots, hyphens and case. */
+function asUen(text: string): string | null {
+  const cleaned = text.replace(/[\s.-]/g, "").toUpperCase();
+  return UEN_RE.test(cleaned) ? cleaned : null;
 }
 
 interface SgRecord {
@@ -83,14 +83,14 @@ async function lookupByUen(uen: string): Promise<SgRecord> {
   return record;
 }
 
-async function lookupByName(name: string): Promise<SgRecord> {
+async function searchByName(name: string): Promise<SgRecord[]> {
   const records = await callDatastore({ q: name, limit: "20" });
   if (!records.length) {
     throw new Error(`No Singapore entity found matching "${name}".`);
   }
   // Full-text search ranks loosely — prefer exact-substring + Registered status.
   const upper = name.toUpperCase();
-  const sorted = [...records].sort((a, b) => {
+  return [...records].sort((a, b) => {
     const aSub = (a.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
     const bSub = (b.entity_name ?? "").toUpperCase().includes(upper) ? 0 : 1;
     if (aSub !== bSub) return aSub - bSub;
@@ -98,7 +98,6 @@ async function lookupByName(name: string): Promise<SgRecord> {
     const bLive = b.uen_status_desc === "Registered" ? 0 : 1;
     return aLive - bLive;
   });
-  return sorted[0];
 }
 
 function clean(s: string | null | undefined): string | null {
@@ -108,7 +107,7 @@ function clean(s: string | null | undefined): string | null {
 }
 
 /**
- * True when the found name is the one sent, give or take a left-out legal form:
+ * True when a found name is the one sent, give or take a left-out legal form:
  * "DBS Bank" and "DBS BANK LTD.". Stricter than the shared name matcher, which
  * also drops words such as Group and Holdings that tell companies apart.
  */
@@ -143,15 +142,26 @@ registerCapability("singapore-company-data", async (input: CapabilityInput) => {
     throw new Error("Input must be at least 2 characters.");
   }
 
-  const uen = findUen(trimmed);
-  const record = uen ? await lookupByUen(uen) : await lookupByName(trimmed);
+  // A UEN is the subject only when it is all the caller sent. Beside a name it
+  // may be another company's, so that text is searched for as a name. Free text
+  // (`task`) can hold a UEN among other words.
+  const uen = asUen(trimmed);
+  const uenInTask =
+    uen === null && input.uen == null && input.company_name == null
+      ? (trimmed.toUpperCase().match(UEN_IN_TEXT_RE)?.[0] ?? null)
+      : null;
+  const lookedUp = uen ?? uenInTask;
+  const records = lookedUp ? [await lookupByUen(lookedUp)] : await searchByName(trimmed);
+  const record = records[0];
   const entityName = clean(record.entity_name);
   // The bundles screen `company_name`. A UEN identifies the record, so its
-  // registered name is the one to screen. The name search is loose and can pick
-  // another company; then the field is left out and the bundles screen the name
-  // the caller sent.
-  const registeredName =
-    entityName && (uen || isSameName(trimmed, entityName)) ? entityName : null;
+  // registered name is the one to screen. The name search is loose: it can pick
+  // another company, or one of several that share the name (an LLP and a Pte
+  // Ltd). Then the field is left out and the bundles screen the name the caller
+  // sent.
+  const sameName = records.filter((r) => isSameName(trimmed, r.entity_name ?? ""));
+  const certain = uen !== null || (sameName.length === 1 && sameName[0] === record);
+  const registeredName = certain ? entityName : null;
 
   const output = {
     entity_name: entityName,

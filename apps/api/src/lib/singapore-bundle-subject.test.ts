@@ -61,11 +61,11 @@ const BUNDLES: Record<string, Step[]> = {
 };
 const FIELD: Record<string, string> = { "sanctions-check": "name", "adverse-media-check": "entity_name", "lei-lookup": "company_name" };
 
-function registerAnswers(entity_name: string | null, uen = UEN) {
-  const records = entity_name === null ? [] : [{
+function registerAnswers(found: string | string[] | null, uen = UEN) {
+  const records = (found === null ? [] : [found].flat()).map((entity_name) => ({
     uen, entity_name, entity_type_desc: "Local Company", uen_status_desc: "Registered", issuance_agency_desc: "ACRA",
     uen_issue_date: "1972-01-28", reg_street_name: "AIRLINE ROAD", reg_postal_code: "819829",
-  }];
+  }));
   const fetcher = vi.fn(async (_url: unknown) => new Response(JSON.stringify({ success: true, result: { records } })));
   vi.stubGlobal("fetch", fetcher);
   return fetcher;
@@ -113,24 +113,84 @@ describe.each(Object.keys(BUNDLES))("%s", (bundle) => {
     expect(asked).toEqual(everyStep("Acme Food Supplies"));
   });
 
-  it("never screens a company the register returned for another UEN", async () => {
-    registerAnswers("ACME TRADING HOUSE PTE LTD", "200000001A");
-    const { result, asked } = await run(UEN);
+  it("screens the typed name when more than one company has it, and the answer says so", async () => {
+    registerAnswers(["ACME FOOD LLP", "ACME FOOD PTE. LTD."]);
+    const { result, asked, screened } = await run("Acme Food");
+    expect(asked).toEqual(everyStep("Acme Food"));
+    expect(screened).toBe("Acme Food");
+    expect(result.steps["singapore-company-data"]).toMatchObject({ entity_name: "ACME FOOD LLP" });
+  });
+
+  it.each(["Acme Foods 197200078R", "197200078RX"])("a text that is not a UEN as a whole is searched for as a name: %s", async (typed) => {
+    const fetcher = registerAnswers(REGISTERED);
+    const { asked } = await run(typed);
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("q")).toBe(typed);
+    expect(asked).toEqual(everyStep(typed));
+  });
+
+  // Still open: without a registered name the executor passes the UEN itself on
+  // as the name. These two pin what is screened today, not what should be.
+  it.each<[string, string | null, string]>([
+    ["finds nothing", null, UEN], ["returns the company of another UEN", "ACME TRADING HOUSE PTE LTD", "200000001A"],
+  ])("screens the typed UEN, not a company name, when the register %s", async (_label, found, uen) => {
+    registerAnswers(found, uen);
+    const { result, asked, screened } = await run(UEN);
     expect(result.errors).toHaveLength(1);
-    expect(JSON.stringify([asked, result.steps])).not.toContain("ACME");
+    expect(asked).toEqual(everyStep(UEN));
+    expect(screened).toBe(UEN);
+    expect(JSON.stringify(result.steps)).not.toContain("ACME");
   });
 });
 
 describe("singapore-company-data company_name", () => {
   const run = async (input: CapabilityInput) => (await getExecutor("singapore-company-data")!(input)).output as Record<string, unknown>;
 
-  it.each([[{ uen: UEN }], [{ company_name: UEN }], [{ task: `check ${UEN} please` }]])("repeats entity_name for a UEN lookup: %j", async (input) => {
+  it.each([[{ uen: UEN }], [{ company_name: UEN }], [{ task: UEN }], [{ company_name: " 1972-00078 r " }]])("repeats entity_name for a UEN lookup: %j", async (input) => {
     registerAnswers(REGISTERED, " 197200078r ");
     expect(await run(input)).toMatchObject({ entity_name: REGISTERED, company_name: REGISTERED, legal_name: REGISTERED });
   });
 
+  it("finds a UEN among other words in free text, without calling the match certain", async () => {
+    const fetcher = registerAnswers(REGISTERED);
+    const output = await run({ task: `check ${UEN} please` });
+    expect(JSON.parse(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("filters")!)).toEqual({ uen: UEN });
+    expect(output.entity_name).toBe(REGISTERED);
+    expect(output).not.toHaveProperty("company_name");
+  });
+
+  it.each(["check 197200078RX please", "check A197200078R please"])("finds no UEN inside a longer word: %s", async (task) => {
+    const fetcher = registerAnswers(REGISTERED);
+    await run({ task });
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("q")).toBe(task);
+  });
+
+  it.each(["197200078R", "12345678A", "T08LL1234A", "S99FC1234B", "F12345678A"])("looks up %s as a UEN", async (uen) => {
+    const fetcher = registerAnswers(REGISTERED, uen);
+    await run({ company_name: uen });
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.has("filters")).toBe(true);
+  });
+
+  it.each(["Starbucks", "Acme Foods", "Singapore Airlines", "1972000789"])("searches for %s as a name", async (name) => {
+    const fetcher = registerAnswers(REGISTERED);
+    await run({ company_name: name });
+    expect(new URL(String(fetcher.mock.calls[0]![0])).searchParams.get("q")).toBe(name);
+  });
+
+  it.each<[string, string[], string | undefined]>([
+    ["Acme Food", ["ACME FOOD LLP", "ACME FOOD PTE. LTD."], undefined],
+    ["Acme Food", ["ACME FOOD PTE. LTD.", "ACME FOOD PTE. LTD."], undefined],
+    ["Acme Food", ["ACME FOOD PTE. LTD.", "ACME FOOD HOLDINGS PTE. LTD."], "ACME FOOD PTE. LTD."],
+    ["ACME FOOD PTE. LTD.", ["ACME FOOD PTE. LTD.", "ACME FOOD LLP"], "ACME FOOD PTE. LTD."],
+    ["Acme Food Pte Ltd", ["ACME FOOD LLP", "ACME FOOD PTE. LTD."], undefined],
+  ])("a name search for %s that finds %j repeats %s", async (sent, found, expected) => {
+    registerAnswers(found);
+    expect((await run({ company_name: sent })).company_name).toBe(expected);
+  });
+
   it.each([
     ["DBS Bank", "DBS BANK LTD.", true], ["Tan & Sons", "TAN & SONS PTE. LTD.", true], ["tan & sons private limited", "TAN & SONS PTE. LTD.", true],
+    ["Tan & Sons", "TAN & SONS LLP", true], ["Tan & Sons", "TAN & SONS LP", true],
+    ["Tan", "TAN HOLDINGS LTD", false], ["Tan", "TAN GROUP PTE. LTD.", false], ["Tan 陈", "TAN PTE. LTD.", false], ["Tan", "TAN 陈 PTE. LTD.", false], ["Müller", "M LLER PTE. LTD.", false],
     ["Tan & Sons LLP", "TAN & SONS PTE. LTD.", false], ["Tan Holdings", "TAN LTD.", false], ["Tan Group", "TAN GROUP HOLDINGS LTD.", false], ["Tan", "TAN & SONS PTE. LTD.", false],
   ])("a name search for %s that finds %s: repeats the name %s", async (sent, found, same) => {
     registerAnswers(found);
