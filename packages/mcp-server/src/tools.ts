@@ -20,6 +20,7 @@ import {
   FAILED_BEFORE,
   idempotencyKeyFor,
   errorOnRetry,
+  isAlreadyRunning,
   isFailedReplay,
   lostAnswer,
   mayHaveBeenCharged,
@@ -271,6 +272,8 @@ export async function stralePost<T>(
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    redirect: "manual",
   });
 
   const data = (await resp.json().catch(() => ({}))) as T;
@@ -475,7 +478,8 @@ async function postCharged(
     if (!saysWhatHappened(answer.status, answer.data)) return unclear(strangeAnswer(answer.status));
     if (!chargeable) return answer;
     const code = answer.data.error_code;
-    const retry = call.idempotencyKey != null && typeof code === "string" ? errorOnRetry(code, again) : null;
+    const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
+    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, again) : null;
     if (retry?.replaces) {
       return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
     }

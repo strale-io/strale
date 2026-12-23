@@ -91,7 +91,11 @@ function isText(value: unknown): value is string {
 
 const CERTIFICATE_ERROR = /^(ERR_TLS_CERT|CERT_|DEPTH_ZERO_SELF_SIGNED|SELF_SIGNED_CERT|UNABLE_TO_)/;
 
-/** True when fetch failed before the request left: no address, no connection, no trusted certificate. */
+/**
+ * True when fetch failed before the request left: no address, no connection,
+ * no trusted certificate. Only for a request sent with `redirect: "manual"`:
+ * a redirect that is followed can fail in the same ways after the call ran.
+ */
 export function neverSent(err: unknown): boolean {
   const e = err as { code?: unknown; syscall?: unknown; message?: unknown; errors?: unknown; cause?: unknown } | null | undefined;
   if (typeof e !== "object" || e === null) return false;
@@ -149,6 +153,14 @@ export function stillRunning(what = "The call is still running and is already pa
 }
 
 /**
+ * True when Strale says that this call is running already. That can happen to
+ * a new call too: something on the way can send it twice.
+ */
+export function isAlreadyRunning(code: unknown): boolean {
+  return code === "request_in_progress";
+}
+
+/**
  * What to add when a retry meets one of the API's own errors, so that the key
  * of the earlier call does not get lost. `replaces` marks the errors whose own
  * text is not to be shown: it would advise a new key, which pays again.
@@ -156,8 +168,8 @@ export function stillRunning(what = "The call is still running and is already pa
  */
 export function errorOnRetry(code: string, again = "Call again"): { note: string; replaces: boolean } | null {
   if (RAN_AND_NOT_CHARGED.includes(code)) return null;
-  if (code === "request_in_progress") {
-    return { note: stillRunning("The earlier call is still running.", again), replaces: true };
+  if (isAlreadyRunning(code)) {
+    return { note: stillRunning("The call with this idempotency_key is still running.", again), replaces: true };
   }
   if (code === "idempotency_key_reused") {
     return {

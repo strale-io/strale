@@ -139,6 +139,14 @@ def still_running(
     )
 
 
+def is_already_running(code: Any) -> bool:
+    """True when Strale says that this call is running already.
+
+    That can happen to a new call too: something on the way can send it twice.
+    """
+    return code == "request_in_progress"
+
+
 def error_on_retry(code: str, again: str = "Call again") -> Optional[Tuple[str, bool]]:
     """What to add when a retry meets one of the API's own errors, so that the key does not get lost.
 
@@ -148,8 +156,8 @@ def error_on_retry(code: str, again: str = "Call again") -> Optional[Tuple[str, 
     """
     if code in _RAN_AND_NOT_CHARGED:
         return None
-    if code == "request_in_progress":
-        return still_running("The earlier call is still running.", again), True
+    if is_already_running(code):
+        return still_running("The call with this idempotency_key is still running.", again), True
     if code == "idempotency_key_reused":
         return (
             "This idempotency_key belongs to an earlier call with other inputs, which may already have been "

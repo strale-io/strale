@@ -17,6 +17,7 @@ from ._charge_safety import (
     could_not_reach,
     error_on_retry,
     idempotency_key_for,
+    is_already_running,
     is_failed_replay,
     json_body,
     lost_answer,
@@ -45,9 +46,9 @@ DEFAULT_TIMEOUT = 60.0
 DEFAULT_POLL_INTERVAL = 2.0
 DEFAULT_MAX_POLL_WAIT = 120.0
 
-# Raised before any of the request leaves this machine.
+# Raised before any of the request leaves this machine. Not InvalidURL: a bad
+# redirect in the answer raises it too.
 _NOT_SENT = (
-    httpx.InvalidURL,
     httpx.UnsupportedProtocol,
     httpx.LocalProtocolError,
     httpx.ProxyError,
@@ -96,10 +97,11 @@ class _Charge:
         """One of the API's own errors; on a retry it keeps the key of the earlier call."""
         code, message = data["error_code"], data.get("message", "Unknown error")
         details = data.get("details")
-        note = error_on_retry(code) if self.repeated and not self.dry_run else None
+        keeps_key = not self.dry_run and (self.repeated or is_already_running(code))
+        note = error_on_retry(code) if keeps_key else None
         if note:
             text, replaces = note
-            details = {**(details or {}), "idempotency_key": self.key}
+            details = {**(details if isinstance(details, dict) else {}), "idempotency_key": self.key}
             if replaces:
                 details.pop("fix", None)
             message = f"{'' if replaces else message + ' '}{text} idempotency_key: {self.key}"
@@ -301,6 +303,8 @@ class Strale:
                 raise charge.unclear(
                     str(e), e.error_code, e.status_code, initial.transaction_id
                 ) from e
+            except Exception as e:  # an odd answer: no JSON object, a missing field
+                raise charge.unclear(lost_answer(e), "execution_failed", 0, initial.transaction_id) from e
 
             if detail.status == "completed":
                 return DoResponse(
@@ -353,8 +357,16 @@ class Strale:
                     raise charge.not_sent(str(e), InvalidRequestError) from None
                 raise InvalidRequestError(f"{e} Nothing was sent.") from None
             headers["Content-Type"] = "application/json"
+        # Set up apart from sending: what goes wrong here cannot have been charged.
         try:
-            response = self._client.request(method, path, content=body, headers=headers)
+            request = self._client.build_request(method, path, content=body, headers=headers)
+        except (httpx.InvalidURL, ValueError) as e:
+            what = f"The base_url is not a usable web address ({type(e).__name__})."
+            if charge:
+                raise charge.not_sent(what) from e
+            raise StraleError("execution_failed", what, 0)
+        try:
+            response = self._client.send(request)
         except _NOT_SENT as e:
             if charge:
                 raise charge.not_sent(could_not_reach(e)) from e
@@ -381,6 +393,10 @@ class Strale:
                 f"Network error: {e}",
                 0,
             )
+        except Exception as e:  # whatever it is, the request may have arrived
+            if charge:
+                raise charge.unclear(lost_answer(e), "execution_failed", 0) from e
+            raise StraleError("execution_failed", f"Network error: {type(e).__name__}", 0) from e
 
         try:
             data = response.json()
@@ -429,6 +445,8 @@ class Strale:
         r = data.get("result", data)
         m = data.get("meta", {})
         prov = r.get("provenance")
+        if not isinstance(prov, dict):
+            prov = None
         return DoResponse(
             transaction_id=r["transaction_id"],
             status=r["status"],

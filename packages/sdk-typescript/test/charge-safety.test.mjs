@@ -40,7 +40,11 @@ const broken = {
   'a gateway 502 with a numeric error_code': [502, (_q, res) => json(res, 502, { error_code: 502, message: 'Bad gateway' })],
   'a gateway 504 page': [504, (_q, res) => { res.writeHead(504); res.end('<html>504</html>'); }],
   'an internal_error': [500, (_q, res) => json(res, 500, { error_code: 'internal_error', message: 'Something went wrong' })],
+  'a 502 that holds a transaction': [502, (_q, res) => json(res, 502, { transaction_id: 't-1', status: 'completed' })],
   'a dropped connection': [0, (req) => req.socket.destroy()],
+  ...Object.fromEntries(['http://127.0.0.1:1/', 'http:foo', 'mailto:a', 'http://[::1'].map((location) => [
+    `a redirect to ${location}`, [307, (_q, res) => { res.writeHead(307, { location }); res.end(); }],
+  ])),
 };
 
 for (const [name, [status, answer]] of Object.entries(broken)) {
@@ -124,6 +128,18 @@ test('a call that never left says nothing was charged', async () => {
   assert.match(retry.message, /Nothing was sent this time\. An earlier call with this idempotency_key may still have been charged\..* idempotency_key: k-1$/);
 });
 
+test('a new call that is already running gives the key', async (t) => {
+  const { calls, client } = await api(t, (_q, res) => json(res, 409, { error_code: 'request_in_progress', message: 'Running.', details: { fix: 'Retry with the same Idempotency-Key.' } }));
+  for (const call of [() => client.do(CALL), () => client.doBatch(BATCH)]) {
+    calls.length = 0;
+    const err = await caught(call());
+    const key = calls[0].headers['idempotency-key'];
+    assert.equal(err.details.idempotency_key, key);
+    assert.match(err.message, /^The call with this idempotency_key is still running\. Call again/);
+    assert.ok(err.message.endsWith(`idempotency_key: ${key}`), err.message);
+  }
+});
+
 test('a dry run never warns of a charge', async (t) => {
   const { client } = await api(t, (_q, res) => json(res, 502, {}));
   const err = await caught(client.do({ ...CALL, dry_run: true }));
@@ -189,7 +205,7 @@ test('a retry while the call runs, or with other inputs, points back to the same
   let code = 'request_in_progress';
   const { client } = await api(t, (_q, res) => json(res, 409, { error_code: code, message: 'Use a new key.', details: { fix: 'Send a new key.' } }));
   const running = await caught(client.do({ ...CALL, idempotency_key: 'k-1' }));
-  assert.match(running.message, /^The earlier call is still running\. Call again .* idempotency_key: k-1$/);
+  assert.match(running.message, /^The call with this idempotency_key is still running\. Call again .* idempotency_key: k-1$/);
   code = 'idempotency_key_reused';
   const reused = await caught(client.do({ ...CALL, idempotency_key: 'k-1' }));
   assert.equal(reused.errorCode, 'idempotency_key_reused');
