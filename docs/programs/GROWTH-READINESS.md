@@ -1,4 +1,8 @@
-# Growth readiness: the single list
+# Growth readiness (history, 2026-11-11)
+
+**Superseded on 2026-12-23 by [docs/plan/PLAN.md](../plan/PLAN.md) and its
+[BACKLOG.md](../plan/BACKLOG.md).** The bar for new items lives in PLAN.md now. This page is kept
+as the record of the November triage; do not work from it or add to it.
 
 Petter approved this triage and roadmap on 2026-11-11 ("go with your recommendations",
 strale-io/strale#1011). The proposal it came from, with its reasoning, is
