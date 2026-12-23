@@ -18,7 +18,7 @@ curl -X POST https://api.strale.io/v1/do \
   -d '{
     "capability_slug": "pep-check",
     "inputs": { "name": "Example Person" },
-    "max_price_cents": 10
+    "max_price_cents": 30
   }'
 ```
 ```bash Sanctions check
