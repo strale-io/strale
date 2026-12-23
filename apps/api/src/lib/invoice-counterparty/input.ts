@@ -78,7 +78,7 @@ export function registryIdFromTaxId(taxId: string): string | undefined {
   if (/^BE[01]\d{9}$/.test(taxId)) return taxId.slice(2);
   // DK is deliberately absent: VAT can be an SE administrative-unit number,
   // not CVR. https://www.dst.dk/da/Statistik/dokumentation/Times/moduldata-for-arbejdsmarked/senr
-  // NL BTW is not KVK. entity-resolve's VAT route uses a name search, so is
-  // deliberately NOT called: https://www.kvk.nl/en/starting/everything-you-need-to-know-about-the-vat-identification-number/
+  // NL BTW is not KVK, and entity-resolve takes no VAT numbers, so an NL VAT
+  // number stays without a registry number: https://www.kvk.nl/en/starting/everything-you-need-to-know-about-the-vat-identification-number/
   return undefined;
 }

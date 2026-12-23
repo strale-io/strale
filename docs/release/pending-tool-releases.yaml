@@ -10,5 +10,19 @@
 #   - slug: example-tool
 #     needs: [strale-capabilities]
 tools:
+  - slug: citation-graph
+    needs: [strale-capabilities]
+  # Held until the founder answers its personal-data classification.
+  - slug: entity-resolve
+    needs: [strale-capabilities]
+  - slug: eurostat-data
+    needs: [strale-capabilities]
+  - slug: fda-safety-search
+    needs: [strale-capabilities]
+  # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
+  - slug: google-news-search
+    needs: [strale-capabilities]
+  - slug: secure-random
+    needs: [strale-capabilities]
   - slug: security-identifier-lookup
     needs: [strale-capabilities]
