@@ -12,6 +12,8 @@ import {
   LISTING_EVENT_MATCH_SQL,
   type PromotionEvidenceRow,
 } from "../jobs/capability-promotion.js";
+import { registerDataAccess } from "./data-access.js";
+import { sourceTermsFor, VENDOR_TERMS_RECORDS } from "./vendor-terms.js";
 
 // Promotion semantics pinned both directions (DEC-20260504-A). Each test
 // asserts one specific gate, so breaking that gate breaks that test — verified
@@ -20,6 +22,7 @@ import {
 function cap(partial: Partial<PromotionStats>): PromotionStats {
   return {
     slug: "x",
+    sourceTerms: "permitted",
     lifecycleState: "validating",
     visible: false,
     x402Enabled: false,
@@ -104,6 +107,58 @@ describe("evaluatePromotion — evidence gates", () => {
     const d = only([cap({ knownAnswerTotal: 0, knownAnswerPassed: 0, latestKnownAnswerPassed: null })]);
     expect(d.action).toBe("none");
     expect(d.reason).toContain("correctness unproven");
+  });
+});
+
+describe("evaluatePromotion — a green tool whose source terms are not recorded as permitted is not listed", () => {
+  it.each(["unrecorded", "not_permitted"] as const)("holds a first listing when terms are %s", (sourceTerms) => {
+    const d = only([cap({ sourceTerms })]);
+    expect(d).toMatchObject({ action: "none", enableX402: false });
+    expect(d.reason).toContain("vendor-terms record");
+  });
+
+  it.each(["permitted", "no_source"] as const)("lists it when terms are %s", (sourceTerms) => {
+    expect(only([cap({ sourceTerms })]).action).toBe("promote");
+  });
+
+  it("still recovers a floor-quarantined tool that was sold before records were required, but never one with a refusing record", () => {
+    const quarantined = { wasDelisted: true, wasFloorQuarantine: true, delistingReason: "quarantined", floorQuarantineCount: 1 };
+    expect(only([cap({ ...quarantined, sourceTerms: "unrecorded" })]).action).toBe("promote");
+    expect(only([cap({ ...quarantined, sourceTerms: "not_permitted" })]).action).toBe("none");
+  });
+
+  it("does not spend the per-run budget on a held tool", () => {
+    const decisions = evaluatePromotion(
+      [cap({ slug: "a-held", sourceTerms: "unrecorded" }), cap({ slug: "b-listed" })],
+      { ...DEFAULT_PROMOTION_CONFIG, maxPromotionsPerRun: 1 },
+    );
+    expect(decisions.map((d) => [d.slug, d.action])).toEqual([["a-held", "none"], ["b-listed", "promote"]]);
+  });
+
+  it("reads the register: a permitted record lists a tool, and its absence holds it", () => {
+    const green = (slug: string) => only(toPromotionStats([row({ slug })]));
+    expect(green("us-vehicle-recall-search").action).toBe("promote");
+    registerDataAccess("promotion-test-unrecorded", { lane: "preferred", acquisition_method: "direct_api" });
+    registerDataAccess("promotion-test-computed", { lane: "not_applicable", acquisition_method: "computed" });
+    expect(green("promotion-test-unrecorded").action).toBe("none");
+    expect(green("promotion-test-computed").action).toBe("promote");
+    const refused = VENDOR_TERMS_RECORDS.find((r) => r.resale !== "permitted" && r.capabilities.length > 0);
+    expect(green(refused!.capabilities[0]).action).toBe("none");
+  });
+});
+
+describe("sourceTermsFor", () => {
+  const permitted = { capabilities: ["t"], resale: "permitted" } as const;
+  const unverified = { capabilities: ["t"], resale: "unverified" } as const;
+  it.each([
+    ["no record, fetches from a source", "preferred", [], "unrecorded"],
+    ["no record, lane unknown", undefined, [], "unrecorded"],
+    ["no record, fetches nothing", "not_applicable", [], "no_source"],
+    ["a record for another tool", "preferred", [{ capabilities: ["u"], resale: "permitted" as const }], "unrecorded"],
+    ["one permitted record", "preferred", [permitted], "permitted"],
+    ["one permitted and one unverified record", "preferred", [permitted, unverified], "not_permitted"],
+  ])("%s", (_label, lane, register, expected) => {
+    expect(sourceTermsFor("t", lane, register)).toBe(expected);
   });
 });
 
@@ -468,6 +523,7 @@ describe("toPromotionStats", () => {
     // would report correctness as green on the strength of liveness tests.
     expect(toPromotionStats([row({ is_free_tier: true, total_tests: 90, passed_tests: 89, distinct_test_days: 6, ka_total: 10, ka_passed: 3, recent_total: 9, recent_passed: 8, piggyback_total: 2, piggyback_passed: 1 })])[0]).toEqual({
       slug: "s",
+      sourceTerms: "unrecorded",
       lifecycleState: "validating",
       visible: false,
       x402Enabled: false,
@@ -541,6 +597,9 @@ describe("toPromotionStats", () => {
   });
 
   it("carries a correctness failure through the mapping into a refusal", () => {
-    expect(only(toPromotionStats([row({ passed_tests: 97, ka_total: 10, ka_passed: 1 })])).action).toBe("none");
+    // A tool with a permitted terms record, so the refusal is about correctness.
+    const d = only(toPromotionStats([row({ slug: "us-vehicle-recall-search", passed_tests: 97, ka_total: 10, ka_passed: 1 })]));
+    expect(d.action).toBe("none");
+    expect(d.reason).toContain("failing correctness");
   });
 });

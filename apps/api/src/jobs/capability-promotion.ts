@@ -62,6 +62,8 @@ import {
   DEFAULT_PROMOTION_CONFIG,
   type PromotionStats,
 } from "../lib/capability-promotion.js";
+import { getDataAccess } from "../lib/data-access.js";
+import { sourceTermsFor } from "../lib/vendor-terms.js";
 import { shouldExecuteAsync } from "../lib/execution-routing.js";
 import { logError, logWarn } from "../lib/log.js";
 import { registerJobSync } from "../lib/job-coordinator.js";
@@ -130,6 +132,7 @@ export function toPromotionStats(rows: PromotionEvidenceRow[]): PromotionStats[]
       wasDelisted && r.last_listing_event === "quarantined" && r.last_listing_event_mode === "enforce";
     return {
       slug: r.slug,
+      sourceTerms: sourceTermsFor(r.slug, getDataAccess(r.slug)?.lane),
       lifecycleState: r.lifecycle_state,
       visible: r.visible,
       x402Enabled: r.x402_enabled,
