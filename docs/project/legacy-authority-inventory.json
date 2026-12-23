@@ -78,6 +78,7 @@
         "apps/api/src/lib/solution-pricing.ts",
         "apps/api/src/lib/startup-migration-0153.test.ts",
         "apps/api/src/lib/startup-migration-0168.test.ts",
+        "apps/api/src/lib/startup-migration-0181.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",
@@ -386,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "c11a9e348877766f26c55d932a4b9a0da12d1b4590ca5e07041f07c53c99a909",
+      "sha256": "1562571465a7aa69ed74d8644e8ad88bc891729d75f0ee6c4b7c30bd77038276",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -408,6 +409,7 @@
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
+        "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
