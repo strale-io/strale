@@ -32,6 +32,10 @@ def _request(**extra):
     return {"capability_slug": "page-speed-test", "inputs": {"url": "https://example.com"}, **extra}
 
 
+def _body(sent):
+    return json.loads(sent.call_args.kwargs["content"])
+
+
 OK = {"return_value": Mock(status_code=200, json=lambda: {"result": {"transaction_id": "txn_1", "status": "completed"}, "meta": {}})}
 
 
@@ -57,7 +61,7 @@ def test_every_call_carries_its_own_idempotency_key(execute):
 def test_a_key_the_caller_sends_is_used(execute):
     _, sent = execute(_request(idempotency_key="order-7"), **OK)
     assert sent.call_args.kwargs["headers"]["Idempotency-Key"] == "order-7"
-    assert "idempotency_key" not in sent.call_args.kwargs["json"]
+    assert "idempotency_key" not in _body(sent)
 
 
 def test_a_timeout_hands_back_the_key_that_collects_the_result(execute):
@@ -113,8 +117,8 @@ def test_a_damaged_key_is_refused_instead_of_starting_a_new_call(execute, damage
 
 
 def test_the_price_cap_is_sent_and_defaults_to_two_euro(execute):
-    assert execute(_request(), **OK)[1].call_args.kwargs["json"]["max_price_cents"] == 200
-    assert execute(_request(max_price_cents=5), **OK)[1].call_args.kwargs["json"]["max_price_cents"] == 5
+    assert _body(execute(_request(), **OK)[1])["max_price_cents"] == 200
+    assert _body(execute(_request(max_price_cents=5), **OK)[1])["max_price_cents"] == 5
 
 
 @pytest.mark.parametrize(
@@ -139,9 +143,112 @@ def test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key(execute
     assert "may still have completed and been charged" in result["error"]
 
 
-def test_a_failure_the_server_explains_is_passed_on_unchanged(execute):
+def test_a_redirect_is_not_followed(run, server):
+    server.answers["/v1/do"] = lambda _: (307, {"Location": "/elsewhere"}, b"")
+    server.answers["/elsewhere"] = lambda _: {"transaction_id": "txn_1", "status": "completed", "output": {}}
+    result = run("STRALE_EXECUTE", _request())
+    assert "HTTP 307" in result["error"]
+    assert [r.path for r in server.seen if r.to == "strale"] == ["/v1/do"]
+
+
+def test_json_nested_too_deep_to_read_hands_back_the_key(run, server):
+    server.answers["/v1/do"] = lambda _: (200, {}, b"[" * 200_000)
+    result = run("STRALE_EXECUTE", _request())
+    (sent,) = [r for r in server.seen if r.path == "/v1/do"]
+    assert result["idempotency_key"] == sent.headers["Idempotency-Key"]
+    assert "may still have completed and been charged" in result["error"]
+
+
+@pytest.mark.parametrize("value", [float("nan"), float("inf"), "\ud800", {1}], ids=["nan", "inf", "surrogate", "set"])
+def test_inputs_that_cannot_be_sent_are_named_as_the_problem(execute, value):
+    result, sent = execute(_request(inputs={"x": value}), **OK)
+    sent.assert_not_called()
+    assert result == {
+        "error": (
+            "The inputs hold a value that JSON cannot carry, such as NaN or broken text. "
+            "Nothing was sent, so nothing was charged."
+        )
+    }
+
+
+@pytest.fixture
+def slow_tool(server):
+    """Strale as it runs a slow tool: charged and answered with 202, then 409 while it runs, then the result."""
+    charged = {}
+
+    def do(_):
+        key = [r for r in server.seen if r.path == "/v1/do"][-1].headers["Idempotency-Key"]
+        charged[key] = charged.get(key, 0) + 1
+        if charged[key] == 1:
+            result = {
+                "transaction_id": f"txn_{len(charged)}",
+                "status": "executing",
+                "capability_used": "document-ocr",
+                "price_cents": 10,
+                "poll_url": f"/v1/transactions/txn_{len(charged)}",
+            }
+            return 202, {}, json.dumps({"result": result, "meta": {"audit": {"status": "pending"}}}).encode()
+        if charged[key] == 2:
+            body = {"error_code": "request_in_progress", "message": "The original request is still running."}
+            return 409, {}, json.dumps(body).encode()
+        return {
+            "transaction_id": f"txn_{len(charged)}",
+            "status": "completed",
+            "output": {"text": "paid"},
+            "meta": {"idempotency_replay": True},
+        }
+
+    server.answers["/v1/do"] = do
+    return charged
+
+
+def test_a_slow_tool_is_paid_for_once_and_its_result_collected(run, slow_tool):
+    request = _request()
+    accepted = run("STRALE_EXECUTE", request)
+    (key,) = slow_tool
+    assert accepted["status"] == "executing"
+    assert accepted["transaction_id"] == "txn_1"
+    assert "output" not in accepted
+    assert accepted["idempotency_key"] == key
+    assert accepted["message"] == (
+        "The call is still running and is already paid for. Call strale_execute again with the same inputs and "
+        "this idempotency_key in a few seconds to collect the result without a second charge."
+    )
+
+    running = run("STRALE_EXECUTE", {**request, "idempotency_key": accepted["idempotency_key"]})
+    assert running["error_code"] == "request_in_progress"
+    assert running["idempotency_key"] == key
+    assert "still running" in running["message"] and "in a few seconds" in running["message"]
+
+    done = run("STRALE_EXECUTE", {**request, "idempotency_key": running["idempotency_key"]})
+    assert done["output"] == {"text": "paid"}
+    assert list(slow_tool) == [key], "the slow call was charged a second time"
+
+
+@pytest.mark.parametrize("status, code", [(429, "rate_limited"), (401, "unauthorized"), (402, "insufficient_balance")])
+def test_a_retry_that_meets_another_error_keeps_the_key(execute, status, code):
+    body = {"error_code": code, "message": "Not now.", "details": {"fix": "Later."}}
+    result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(status, json=body))
+    assert result["idempotency_key"] == "order-7"
+    assert "The earlier call may still have been charged" in result["error"]
+    assert {k: result[k] for k in body} == body
+    first_call, _ = execute(_request(), return_value=httpx.Response(status, json=body))
+    assert first_call == body
+
+
+def test_a_key_sent_with_other_inputs_asks_for_the_original_ones(execute):
+    body = {"error_code": "idempotency_key_reused", "message": "… Use a new key.", "details": {"fix": "Send a new key."}}
+    result, _ = execute(_request(idempotency_key="order-7"), return_value=httpx.Response(409, json=body))
+    assert result["idempotency_key"] == "order-7"
+    assert "may already have been charged" in result["error"]
+    assert "with the original inputs and this idempotency_key" in result["error"]
+    assert "Use a new key" not in str(result) and "Send a new key" not in str(result)
+
+
+@pytest.mark.parametrize("key", [{}, {"idempotency_key": "order-7"}])
+def test_a_failure_the_server_explains_is_passed_on_unchanged(execute, key):
     body = {"error_code": "execution_failed", "message": "The tool failed. You were not charged."}
-    result, _ = execute(_request(), return_value=httpx.Response(500, json=body))
+    result, _ = execute(_request(**key), return_value=httpx.Response(500, json=body))
     assert result == body
 
 

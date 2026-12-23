@@ -81,6 +81,8 @@ Three local tools. In `session.tools()` their names start with `LOCAL_`, for exa
 
 It waits up to 65 seconds. After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, the call may still have run and been charged. The error then returns an `idempotency_key`: call again with the same inputs and that key to collect the result without a second charge.
 
+Slow tools, such as `document-ocr`, are paid for up front and answer with `status: "executing"` and an `idempotency_key`: call again with the same inputs and that key after a few seconds to collect the result.
+
 ## Moving from 0.1.x
 
 `register_strale_tools(composio, api_key=...)` and `StraleToolkit(...).register(composio)` are gone. Pass `strale_tools(composio, api_key=...)` to `composio.create(...)` as in the quick start, and run the tools through that session. Agents now see the names with `LOCAL_` in front.

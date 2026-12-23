@@ -17,6 +17,9 @@ Intent: get composio-strale 0.2.0 ready to release to PyPI, working with the cur
 ## What changed
 
 - A timeout, a lost connection, an unreadable answer, a gateway error or an unexplained server error returns the idempotency key and says the call may have run and been charged. Calling again with that key does not charge twice.
+- A slow tool (average over 10 seconds, for example document-ocr) is charged up front and answers "executing". The agent now gets the idempotency key and is told to call again with it; the answer to a call that is still running keeps the key too. Before, asking again was a second paid call.
+- A retry that meets another error (rate limit, empty wallet) keeps its key and the reminder that the earlier call may have been charged. A key sent with other inputs asks for the original inputs instead of a new key.
+- Inputs that JSON cannot carry (NaN, broken text) are refused before sending. An answer nested too deep to read counts as unreadable and returns the key.
 - A call that never left the machine says nothing was charged.
 - A key with a trailing line break is now handled. A key with other characters that cannot be sent is refused when the toolkit is created, and no result quotes the key.
 - The licence file ships in the wheel and the source archive.
@@ -36,7 +39,9 @@ After the pull request is merged to `main`:
 4. Open the new run. Wait until `build` is green; `publish` and `post-publish-smoke` are skipped. The summary says `composio-strale==0.2.0` and "Not published (dry run)". If anything is red, stop.
 5. Real release: **Run workflow** again, same branch and package, **dry_run** unticked.
 6. Open that run. When it shows it is waiting, click **Review deployments**, tick `pypi-release`, click **Approve and deploy**. This cannot be undone: a version number on PyPI is used up for good.
-7. Wait until `publish` and `post-publish-smoke` are green, and check https://pypi.org/project/composio-strale/ shows 0.2.0.
+7. Wait until `publish` and `post-publish-smoke` are green, and check https://pypi.org/project/composio-strale/ shows 0.2.0. If one of them goes red, do not run anything again yet. First look at https://pypi.org/project/composio-strale/#history:
+   - **0.2.0 is listed:** it is published, whatever the run says. Do not start the release again; it cannot replace a published version. Give a session the link to the run and ask it to do "Check after publishing" below. If the package turns out to be broken, yank 0.2.0 (as in step 8) and a session prepares 0.2.1.
+   - **0.2.0 is not listed:** wait five minutes and reload. Still not there: nothing was published. Give a session the link to the run and ask what failed before you start it again.
 8. Recommended afterwards: on https://pypi.org/manage/project/composio-strale/releases/ yank 0.1.4, 0.1.5 and 0.1.6 (Options, then Yank; it can be undone). Otherwise pip can still fall back to one of them for someone who asks for an older Composio in the same install.
 9. Merge the docs page pull request https://github.com/strale-io/strale/pull/1296 (a draft: mark it ready first). Not before: the page shows `strale_tools`, which 0.1.6 does not have. Until then the page shows the old code, which 0.2.0 does not have, so do this the same day.
 

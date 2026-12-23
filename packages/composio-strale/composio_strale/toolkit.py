@@ -5,6 +5,7 @@
 
 from importlib.metadata import PackageNotFoundError, version
 
+import json
 import os
 import re
 import uuid
@@ -20,6 +21,8 @@ _BASE_URL = "https://api.strale.io"
 # The server may run a call for up to 60 seconds and charges it when it
 # succeeds, so the client must wait longer than that.
 _EXECUTE_TIMEOUT_SECONDS = 65
+# The call with this key ran, failed and was not charged.
+_RAN_AND_NOT_CHARGED = ("execution_failed", "timeout_exceeded", "transaction_finalization_failed")
 _HEADER_SAFE = re.compile(r"[\x20-\x7e]+")
 # Raised before any of the request leaves this machine.
 _NOT_SENT = (
@@ -61,6 +64,46 @@ def _not_sent(why: str, earlier_key: Optional[str]) -> dict:
             "strale_execute again with the same inputs and this idempotency_key."
         ),
         "idempotency_key": earlier_key,
+    }
+
+
+def _still_running(body: dict, what: str, key: str) -> dict:
+    """No result yet, and only the same key collects it without paying again."""
+    return {
+        **body,
+        "message": (
+            f"{what} Call strale_execute again with the same inputs and this idempotency_key in a few seconds "
+            "to collect the result without a second charge."
+        ),
+        "idempotency_key": key,
+    }
+
+
+def _error_on_retry(data: dict, key: str) -> dict:
+    """Strale's own error on a call that repeats an earlier key: that key must not get lost."""
+    code = data["error_code"]
+    if code in _RAN_AND_NOT_CHARGED:
+        return data
+    if code == "request_in_progress":
+        return _still_running(data, "The earlier call is still running.", key)
+    if code == "idempotency_key_reused":
+        # The server's own text advises a new key, which would pay a second time.
+        return {
+            "error_code": code,
+            "error": (
+                "This idempotency_key belongs to an earlier call with other inputs, which may already have been "
+                "charged. Call strale_execute again with the original inputs and this idempotency_key to collect "
+                "its result. A call with a new key is a new paid call."
+            ),
+            "idempotency_key": key,
+        }
+    return {
+        **data,
+        "error": (
+            f"Strale answered {code}. The earlier call may still have been charged. Once this is solved, call "
+            "strale_execute again with the same inputs and this idempotency_key."
+        ),
+        "idempotency_key": key,
     }
 
 
@@ -135,7 +178,7 @@ class StraleExecuteInput(BaseModel):
         min_length=1,
         max_length=255,
         description=(
-            "Leave out for a new call. After an error that returned an idempotency_key, send it with the same "
+            "Leave out for a new call. After an answer that returned an idempotency_key, send it with the same "
             "inputs to collect the result without a second charge."
         ),
     )
@@ -174,7 +217,7 @@ class StraleToolkit:
             return None, type(exc).__name__
         try:
             data = resp.json()
-        except ValueError:
+        except (ValueError, RecursionError):
             data = None
         if isinstance(data, dict) and (resp.status_code == 200 or data.get("error_code")):
             return data, ""
@@ -246,13 +289,21 @@ class StraleToolkit:
                     }
             key = earlier_key or str(uuid.uuid4())
             try:
-                resp = httpx.post(
-                    f"{toolkit.base_url}/v1/do",
-                    json={
+                body = json.dumps(
+                    {
                         "capability_slug": request.capability_slug,
                         "inputs": request.inputs,
                         "max_price_cents": request.max_price_cents,
                     },
+                    ensure_ascii=False,
+                    allow_nan=False,
+                ).encode("utf-8")
+            except (TypeError, ValueError, RecursionError):
+                return _not_sent("The inputs hold a value that JSON cannot carry, such as NaN or broken text.", earlier_key)
+            try:
+                resp = httpx.post(
+                    f"{toolkit.base_url}/v1/do",
+                    content=body,
                     headers={**toolkit._headers(), "Idempotency-Key": key},
                     timeout=_EXECUTE_TIMEOUT_SECONDS,
                 )
@@ -264,10 +315,12 @@ class StraleToolkit:
                 return _no_clear_answer(f"The answer from Strale was lost ({type(exc).__name__}).", key)
             try:
                 data = resp.json()
-            except ValueError:
+            except (ValueError, RecursionError):
                 data = None
             if not _says_what_happened(resp.status_code, data):
                 return _no_clear_answer(f"HTTP {resp.status_code} came back without a result from Strale.", key)
+            if isinstance(data.get("error_code"), str):
+                return data if earlier_key is None else _error_on_retry(data, key)
             # The key belongs to a call that already failed: sending it again
             # only repeats that failure. Failed calls are never charged.
             if data.get("status") == "failed" and (data.get("meta") or {}).get("idempotency_replay"):
@@ -282,6 +335,9 @@ class StraleToolkit:
             if "result" in data and isinstance(data["result"], dict):
                 flat = {**data["result"], "meta": data.get("meta", {})}
                 data = flat
+            # Slow tools are charged up front and finish after this answer.
+            if data.get("status") == "executing":
+                return _still_running(data, "The call is still running and is already paid for.", key)
             return data
 
         @tool(preload=True)
