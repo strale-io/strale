@@ -327,6 +327,18 @@ describe("keyword-rank-batch", () => {
       expect(categorizeFailureReason(label)).toBe(category);
     });
 
+    it("labels a network errno whose message names no network term (isConnectionFailure only)", () => {
+      const err = Object.assign(new Error("the peer went away"), { code: "ECONNRESET" });
+      expect(failureLabel(err)).toBe("could not reach Serper (network error)");
+      expect(categorizeFailureReason(failureLabel(err))).toBe("transient");
+    });
+
+    it.each(["TimeoutError", "AbortError"])("labels a %s by its name when its message says nothing of time", (name) => {
+      const err = Object.assign(new Error("the operation did not finish"), { name });
+      expect(failureLabel(err)).toBe("the search timed out");
+      expect(categorizeFailureReason(failureLabel(err))).toBe("transient");
+    });
+
     it("labels Strale's own refusals as ours, never as Serper's", () => {
       for (const err of [new VendorUnavailableError("serper", "exhausted"), new PaidCallBlockedError("serper", "internal_test")]) {
         const label = failureLabel(err);
@@ -366,33 +378,60 @@ describe("keyword-rank-batch", () => {
     const batchWarns = () =>
       vi.mocked(logWarn).mock.calls.filter(([label]) => label === "keyword-rank-batch-unanswered");
 
-    it("logs one caller-free line per failed batch", async () => {
+    it("logs positions, labels and Serper's status, and no caller input in any form (round 5)", async () => {
+      // Serper's error body echoes the query: verbatim, re-cased, JSON- and
+      // URL-escaped, and long enough to be cut mid-word upstream.
+      const echo = (q: string) =>
+        JSON.stringify({
+          message: `no results for ${q} on acme.example`,
+          q: q.toUpperCase(),
+          site: "ACME.EXAMPLE",
+          esc: `${q.replace(/ /g, "\\u0020")} ${encodeURIComponent(q)} acme%2Eexample`,
+          pad: "x".repeat(190) + q,
+        });
       stubSearch((q) =>
-        q === "secret term"
-          ? new Response(`{"message":"upstream busy for secret term on mysite.example","statusCode":503}${"x".repeat(400)}`, { status: 503 })
-          : q === "other term"
-            ? new Response("bad key", { status: 401 })
-            : okJson(serp(q, 1)),
+        q === "acme.example layoffs"
+          ? new Response(echo(q), { status: 503 })
+          : q === "secret term"
+            ? new Response(echo(q), { status: 401 })
+            : okJson(serp(q, 1, "acme.example")),
       );
 
-      await run({ domain: "mysite.example", keywords: ["alpha term", "secret term", "other term"] }).then(
+      await run({ domain: "acme.example", keywords: ["alpha term", "acme.example layoffs", "secret term"] }).then(
         () => null,
         (e: unknown) => e,
       );
       const warns = batchWarns();
       expect(warns).toHaveLength(1);
-      const [, , ctx] = warns[0];
-      const line = JSON.stringify(ctx);
-      expect(line).not.toContain("secret term");
-      expect(line).not.toContain("other term");
-      expect(line).not.toContain("alpha term");
-      expect(line).not.toContain("mysite.example");
-      const failed = (ctx as { failed: Array<{ position: number; http_status?: number; serper_body?: string }> }).failed;
-      const byPosition = Object.fromEntries(failed.map((f) => [f.position, f]));
-      expect(byPosition[2].http_status).toBe(503);
-      expect(byPosition[2].serper_body).toContain("upstream busy for [input] on [input]");
-      expect(byPosition[2].serper_body!.length).toBeLessThanOrEqual(200);
-      expect(byPosition[3].http_status).toBe(401);
+      const logged = JSON.stringify(warns[0]).toLowerCase();
+      for (const fragment of ["acme", "layoffs", "secret", "alpha", "%20", "%2e", "u0020"]) {
+        expect(logged, fragment).not.toContain(fragment);
+      }
+      const failed = (warns[0][2] as { failed: Array<Record<string, unknown>> }).failed;
+      expect(failed).toEqual([
+        { position: 2, reason: "Serper returned HTTP 503", http_status: 503 },
+        { position: 3, reason: "Serper returned HTTP 401", http_status: 401 },
+      ]);
+    });
+
+    it("logs the Serper failures of a batch that also hit a Strale refusal (round 5)", async () => {
+      fetchMock.mockImplementation((_url: string | URL, init?: RequestInit) => {
+        const q = JSON.parse(String(init?.body ?? "{}")).q as string;
+        if (q === "alpha term") return Promise.resolve(new Response("bad key", { status: 401 }));
+        return Promise.reject(new VendorUnavailableError("serper", "exhausted"));
+      });
+
+      const error = await run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(VendorUnavailableError);
+      const warns = batchWarns();
+      expect(warns).toHaveLength(1);
+      expect((warns[0][2] as { failed: unknown[] }).failed).toEqual([
+        { position: 1, reason: "Serper returned HTTP 401", http_status: 401 },
+        { position: 2, reason: "Strale refused the paid search before it was sent" },
+      ]);
     });
 
     it("logs nothing for a batch that answers", async () => {

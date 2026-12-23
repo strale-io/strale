@@ -203,33 +203,18 @@ export function failureLabel(err: unknown): string {
 }
 
 /**
- * One operator line per failed batch: positions, labels, Serper's HTTP status
- * and a short excerpt of its body. Caller-free: the excerpt is cut to 200
- * characters with every keyword and the domain replaced, and no keyword,
- * domain or other input is logged.
+ * One operator line per failed batch: positions, the fixed labels and
+ * Serper's HTTP status. Nothing else is logged: no keyword, no domain and no
+ * part of Serper's error body, which can echo the query in forms no scrub
+ * reliably catches (cut mid-word, re-cased, JSON- or URL-escaped). The labels
+ * are fixed text built in failureLabel, never caller input.
  */
-function logFailedBatch(
-  failed: Array<{ position: number; keyword: string; reason: string; detail?: string }>,
-  domain: string,
-  total: number,
-): void {
-  const scrub = (text: string, keywords: string[]) => {
-    let out = text;
-    for (const k of [domain, ...keywords].filter((v) => v.length > 0)) {
-      out = out.split(k).join("[input]");
-    }
-    return out.slice(0, 200);
-  };
-  const keywords = failed.map((f) => f.keyword);
+function logFailedBatch(failed: Array<{ position: number; reason: string; detail?: string }>, total: number): void {
   logWarn("keyword-rank-batch-unanswered", "keyword batch had unanswered keywords; call not billed", {
     keywords_total: total,
     failed: failed.map((f) => {
-      const m = /Serper API returned HTTP (\d{3}): ?([\s\S]*)/.exec(f.detail ?? "");
-      return {
-        position: f.position,
-        reason: f.reason,
-        ...(m ? { http_status: Number(m[1]), serper_body: scrub(m[2], keywords) } : {}),
-      };
+      const status = /Serper API returned HTTP (\d{3})/.exec(f.detail ?? "")?.[1];
+      return { position: f.position, reason: f.reason, ...(status ? { http_status: Number(status) } : {}) };
     }),
   });
 }
@@ -310,12 +295,20 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
     (keyword): Outcome => ({ keyword, ok: false, reason: "not searched, because an earlier keyword failed" }),
   );
 
-  // Strale's own refusal is passed through unchanged; see STRALE_REFUSALS.
-  const refusal = outcomes.find((o) => !o.ok && isStraleRefusal(o.error));
-  if (refusal && !refusal.ok) throw refusal.error;
-
   const failedAt = outcomes.flatMap((o, i) => (o.ok ? [] : [i + 1]));
   if (failedAt.length > 0) {
+    const failedKeywords = failedAt.map((i) => {
+      const o = outcomes[i - 1] as Extract<Outcome, { ok: false }>;
+      return { position: i, keyword: o.keyword, reason: o.reason, ...(o.detail ? { detail: o.detail } : {}) };
+    });
+    // Logged first, so Serper failures in a batch that also hit a Strale
+    // refusal still reach operators.
+    logFailedBatch(failedKeywords, keywords.length);
+
+    // Strale's own refusal is passed through unchanged; see STRALE_REFUSALS.
+    const refusal = outcomes.find((o) => !o.ok && isStraleRefusal(o.error));
+    if (refusal && !refusal.ok) throw refusal.error;
+
     // Positions and fixed labels only; see the header comment (M1).
     const byReason = new Map<string, number[]>();
     for (const i of failedAt) {
@@ -331,11 +324,6 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       // Not retryable by the rail: the call already spent its retries.
       { code: "partial_batch", retryable: false },
     );
-    const failedKeywords = failedAt.map((i) => {
-      const o = outcomes[i - 1] as Extract<Outcome, { ok: false }>;
-      return { position: i, keyword: o.keyword, reason: o.reason, ...(o.detail ? { detail: o.detail } : {}) };
-    });
-    logFailedBatch(failedKeywords, domain, keywords.length);
     throw Object.assign(err, { failedKeywords });
   }
 
