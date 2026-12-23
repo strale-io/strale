@@ -171,9 +171,11 @@ tracks:
       published 2026-12-07 (19.38 to 19.40 Swedish time; read from the registry
       2026-12-23) as io.github.strale-io/company-check,
       io.github.strale-io/eu-vat-check and io.github.strale-io/web-reader. The
-      45-day review is on 2027-01-21 for all three. strale.io links them from
-      the merge of PR 1267 (write the merge date here once it is merged), with
-      src=website. Leave src_tag website out of that review, since section 4b
+      45-day review is on 2027-01-21 for all three. strale.io links them since
+      PR 1267 merged on 2026-12-23 (commit 6e18a870), with src=website; read
+      live the same day on strale.io/docs/mcp ("Narrow servers for one job")
+      and in strale.io/llms.txt ("Narrow MCP servers"), with
+      strale.io/solutions/website-launch-check answering 200. Leave src_tag website out of that review, since section 4b
       does not split by tag; its paid calls and payers cannot be split, because
       transactions carry mcp-<id>. If a server is retired, keep its path
       answering, as an alias of /mcp or with a clear pointer to it, because
