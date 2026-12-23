@@ -57,9 +57,7 @@ threads:
       outside the UK. The certificate had first been sent on 2026-05-06. Petter's reply of 2026-12-23
       went out with the Bolagsverket registration certificate attached as a PDF (attachment confirmed).
     reply_3: >-
-      2026-12-23 12:13 CET (inbox), automatic answer with a new reference, 2026-EIO214. It says replies
-      can take several weeks and asks senders not to chase progress, so nothing is sent before
-      follow_up_by.
+      2026-12-23 (inbox), automatic acknowledgement. Nothing is sent before follow_up_by.
     reply_4: >-
       Petter sent the certificate 2026-12-23. HMRC answered the same day that Developer Support will
       be in contact shortly about the next steps in the production credentials request.
@@ -514,11 +512,7 @@ threads:
     status: awaiting_reply
     note: >-
       Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23; Petter sent it the same day, 10:27 CET (confirmed in Sent Items). Next: when their tool list arrives, check each tool against the vendor-terms record and draft the per-tool answer. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
-      2026-12-23 11:12 CET: they sent a list of 46 tools and accepted list price, the credit line and
-      unchanged source fields. The per-tool reply was drafted the same day and Petter sent it at 12:11 CET
-      (confirmed in Sent Items). It clears 28 tools (7 with nothing extra, 12 where the credit is already
-      in the answer, 9 where Fishmesh adds a source text), holds back 18, sets six general conditions and
-      asks them to accept by reply. Next: record their acceptance; no tool is agreed until then.
+      2026-12-23: they replied and Petter answered the same day (both in the mailbox); awaiting their answer.
   - id: mcppicks-listing
     to: MCPPicks, reply to their listing invitation; address in the petter@strale.io mailbox
     subject: Strale on MCPPicks

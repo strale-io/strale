@@ -25,6 +25,11 @@ Record layout (decoded by apps/api/src/lib/public-holidays.ts), one per country:
   types      letters from TYPES
   days       "MMDD@1976-2003,2005" for a fixed date, or
              "@1976:04160408----" (four characters a year, ---- for none)
+
+"weekends" holds the source's weekend for each country where it is not always
+Saturday and Sunday: "2009-01-01:56" is Friday and Saturday (0 is Sunday) from
+that date on. business-day-check keeps its own sourced weekends; its test
+compares the two and asks for a written reason where they differ.
 """
 
 from __future__ import annotations
@@ -34,6 +39,7 @@ import pathlib
 import re
 import sys
 import warnings
+from datetime import date, timedelta
 
 import holidays
 from holidays.holiday_base import HolidayBase
@@ -50,9 +56,10 @@ OUT = pathlib.Path(__file__).resolve().parents[2] / "src/lib/public-holidays.dat
 # equated with public holidays by its Annual Leave Act (1977:480, section 7).
 TYPES = {"public": "P", "de_facto": "P", "bank": "B", "government": "A", "optional": "O"}
 ORDER = "PBOA"
-# Ukraine suspended days off under martial law in 2022, and the source carries
-# that forward without end. Its list is empty from 2023; later years than this are not claimed.
-LAST_YEAR = {"UA": 2027}
+# Ukraine suspended days off under martial law in 2022, and the source lists
+# none from 2023 on. An empty year reads as "no holidays", so the table stops
+# before it and the tools say why (COVERAGE_NOTES in public-holidays.ts).
+LAST_YEAR = {"UA": 2022}
 HALF_DAY = re.compile(r"\((from \d|afternoon)", re.I)
 
 if holidays.__version__ != VERSION:
@@ -161,6 +168,21 @@ def country(code):
     return {"from": first, "to": last, "regions": len(probe.subdivisions), "sets": sets, "holidays": out}
 
 
+def weekends(code, first, last):
+    """The source's weekend changes, or None when it is Saturday and Sunday throughout."""
+    probe = holidays.country_holidays(code)
+    changes, day = [], date(first, 1, 1)
+    while day.year <= last:
+        off = "".join(str((d + 1) % 7) for d in sorted(probe._get_weekend(day)))
+        if not changes or changes[-1][-1] != off:
+            changes.append((day.isoformat(), off))
+        day += timedelta(days=1)
+    # Taiwan had alternate Saturdays off before 2001: only the settled weekend is kept.
+    if len(changes) > 10:
+        changes = changes[-1:]
+    return None if changes == [(date(first, 1, 1).isoformat(), "60")] else ",".join(f"{d}:{off}" for d, off in changes)
+
+
 def ranges(years):
     parts, start = [], years[0]
     for y, nxt in zip(years, [*years[1:], None]):
@@ -181,7 +203,8 @@ if __name__ == "__main__":
         for c, v in data.items()
         if v
     )
-    head = {"source": "vacanza/holidays", "version": VERSION, "released": RELEASED, "license": "MIT"}
+    weeks = {c: w for c, v in data.items() if v and (w := weekends(c, v["from"], v["to"]))}
+    head = {"source": "vacanza/holidays", "version": VERSION, "released": RELEASED, "license": "MIT", "weekends": weeks}
     OUT.write_text(json.dumps(head)[:-1] + ',\n"countries":{\n' + lines + "\n}}\n", encoding="utf-8")
     print(len(data), "countries", OUT.stat().st_size, "bytes; none:", [c for c, v in data.items() if not v])
     print({c: (v["from"], v["to"]) for c, v in data.items() if v and (v["from"], v["to"]) != (FIRST, LAST)})

@@ -11,7 +11,9 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 - **Vendor-terms register.** 14 rows with quotes, read 2026-12-23. Four compared sources that are not used are on the prohibited-host list. DQ-51 is open for findthatcharity.uk.
 - **Alchemy.** The six tools that read blockchain data through Alchemy have a vendor-terms row, `unverified`, quoting its Terms of Service 3.0 (effective 2026-11-12). DQ-53 asks for written confirmation. `requireAddress` moved to `capabilities/lib/evm-address.ts`, because `contract-verify-check` only checks an address and does not call Alchemy.
 - **Outbox.** Three rows brought up to date. The Dilisense and Alchemy questions have their rows from another session (`dilisense-resale-confirmation`, sent; `alchemy-use-confirmation`, draft).
-- **DPIA wording.** The two Dilisense assessments (`docs/dpia/sanctions-and-pep-check.md`, `docs/dpia/adverse-media-check.md`) say that no signed reseller agreement or DPA is on file and that both are being requested.
+- **Privacy assessments: pending.** `docs/dpia/sanctions-and-pep-check.md` and `docs/dpia/adverse-media-check.md` are unchanged. Their wording about the Dilisense agreements needs Petter's yes, which is asked for separately.
+- **Refusals in the holiday tools**, all unbilled. A country is a two-letter code or an exact country name; the old guess read "Austria" as Australia and "in Germany" as India. `business-day-check` refuses 17 countries whose weekend has no source and, in 13 countries, dates before the current weekend began (`UNCONFIRMED_WEEKEND` and `WEEKEND_SINCE`). It also refuses dates that do not exist, such as 30 February.
+- **Weekends are compared with the holiday library.** The table file carries the library's weekend per country. `business-day-check.test.ts` fails when an answered country differs without a written reason; seven differ, each with its source.
 
 ## Updating the holiday table
 
@@ -20,7 +22,8 @@ Pin the new library version in `apps/api/scripts/holidays/generate-public-holida
 ## Known limits
 
 - The holiday calendar has no answer for years before a country's list starts (Germany 1991, Romania 1997, Spain 2008) or after 2076.
-- Ukraine has no holidays listed from 2023, because its public holidays are ordinary working days under martial law.
+- Ukraine is refused from 2023: its public holidays are ordinary working days under martial law, and an empty list would not say so. When that ends, raise `LAST_YEAR` in the generator and drop its `COVERAGE_NOTES` entry.
+- For countries without a start date in `WEEKEND_SINCE`, today's weekend is applied to every year. A change of the working week the table does not know, in either direction, gives a wrong answer for older dates.
 - No licence statement specific to Brazil's CNPJ dataset was found; the general open-data decree (8.777/2016) is the basis for the data.
 
 ## After the deploy

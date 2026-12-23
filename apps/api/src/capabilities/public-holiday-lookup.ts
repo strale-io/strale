@@ -1,40 +1,12 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { PUBLIC_HOLIDAYS_PROVENANCE } from "../lib/public-holidays.js";
-import { getHolidays } from "./holiday-calendar.js";
+import { countryInput, getHolidays, yearInput } from "./holiday-calendar.js";
 
 // Answers from the bundled holiday table (lib/public-holidays.ts).
 
 registerCapability("public-holiday-lookup", async (input: CapabilityInput) => {
-  const rawCountry =
-    (input.country_code as string) ??
-    (input.country as string) ??
-    (input.task as string) ??
-    "";
-  if (typeof rawCountry !== "string" || !rawCountry.trim()) {
-    throw new Error(
-      "'country_code' is required. Provide a 2-letter country code (e.g. 'SE', 'DE', 'US').",
-    );
-  }
-
-  // Try to extract a 2-letter country code from the input
-  let countryCode = rawCountry.trim().toUpperCase();
-  const codeMatch = countryCode.match(/\b([A-Z]{2})\b/);
-  if (codeMatch) {
-    countryCode = codeMatch[1];
-  }
-
-  const currentYear = new Date().getFullYear();
-  const year =
-    input.year != null
-      ? typeof input.year === "number"
-        ? input.year
-        : parseInt(String(input.year), 10)
-      : currentYear;
-
-  if (isNaN(year) || year < 1900 || year > 2100) {
-    throw new Error("'year' must be a valid year between 1900 and 2100.");
-  }
-
+  const countryCode = countryInput(input);
+  const year = yearInput(input);
   const data = getHolidays(countryCode, year);
 
   // Format holidays

@@ -204,12 +204,21 @@ limitations:
       working days, and days kept by one religious or ethnic community are left out.
     category: coverage
     severity: info
+  - title: What total_holidays and next_upcoming include
+    text: >-
+      "total_holidays" is the number of rows listed, including regional, optional, bank and government-office days, so it
+      is usually higher than the number of days off in any one place, and one date can be counted more than once.
+      "next_upcoming" is the next row of the requested year, so it can be an optional or regional day and is null when
+      that year has none left. Use "global" and "type" to select the days you need.
+    category: accuracy
+    severity: info
   - title: Countries and years covered
     text: >-
       Holds 247 countries and territories. Most have 1976 to 2076; some start later (for example Germany 1991, Romania
-      1997, Spain 2008) and three end earlier (Ukraine 2027, Sri Lanka 2027, India 2035). A country or year outside the
-      calendar is refused and not charged. Ukraine has no holidays listed from 2023, because its public holidays are
-      ordinary working days under martial law.
+      1997, Spain 2008) and three end earlier (Ukraine 2022, Sri Lanka 2027, India 2035). A country or year outside the
+      calendar is refused and not charged. Ukraine stops in 2022 because its public holidays are ordinary working days
+      under martial law. The country must be a two-letter code or a full English country name; anything else is refused and
+      not charged.
     category: coverage
     severity: warning
   - title: Later dates are calculated

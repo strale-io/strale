@@ -33,8 +33,41 @@ const LICENCE = {
 async function expectRefusal(promise: Promise<unknown>, message: RegExp) {
   const err = await promise.then(() => { throw new Error("expected a refusal"); }, (e: unknown) => e as Error);
   expect(err.message).toMatch(message);
+  expect((err as { details?: { field: string; fix: string } }).details).toMatchObject({ fix: expect.stringMatching(/^Send '(year|country_code)' as .*\.$/) });
   expect(outcomeFromError(err)).toMatchObject({ billable: false, failure_class: "capability_refused", counts_against_capability: false });
 }
+
+describe.each([["holiday-calendar", calendar], ["public-holiday-lookup", lookup]] as const)("%s input", (_slug, tool) => {
+  it.each([
+    ["se", "SE"], ["UK", "GB"], [" DE ", "DE"], ["Austria", "AT"], ["germany", "DE"],
+    ["South Korea", "KR"], ["Cote d'Ivoire", "CI"], ["USA", "US"], ["UAE", "AE"],
+  ])("reads %s as %s", async (country_code, code) => {
+    expect((await tool({ country_code, year: 2021 })).output).toMatchObject({ country_code: code, year: 2021 });
+  });
+
+  it.each([
+    "in Germany", "holidays in Germany", "Germany, DE", "Austri", "Congo", "SWE", "276", "S", "1!", "constructor", "", " ", 276, null, undefined,
+  ])("refuses the country %j, unbilled, instead of guessing one", async (country_code) => {
+    await expectRefusal(tool({ country_code, year: 2026 }), /^'country_code' must be a 2-letter ISO country code or a country's full English name/);
+  });
+
+  it("applies the same rule to a country given in another field", async () => {
+    await expectRefusal(tool({ task: "holidays in Austria" }), /'holidays in Austria' is neither/);
+    expect((await tool({ country: "Austria", year: "2026" })).output).toMatchObject({ country_code: "AT", year: 2026 });
+  });
+
+  it.each(["2026abc", "26", "", 2026.5, 1899, 2101, Number.NaN, {}])("refuses the year %j", async (year) => {
+    await expectRefusal(tool({ country_code: "SE", year }), /^'year' must be a 4-digit year between 1900 and 2100/);
+  });
+
+  it("refuses Ukraine from 2023, given or by default, and says why", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-23T12:00:00Z") });
+    const why = /^'year' must be between 1991 and 2022 for UA\..*under martial law/;
+    for (const input of [{ year: 2023 }, { year: 2026 }, { year: 2077 }, {}]) await expectRefusal(tool({ country_code: "UA", ...input }), why);
+    await expectRefusal(tool({ country_code: "UA", year: 1990 }), /for UA\.$/);
+    expect((await tool({ country_code: "UA", year: 2021 })).output.total_holidays).toBeGreaterThan(8);
+  });
+});
 
 describe("holiday-calendar", () => {
   it("returns the documented shape and the source's licence", async () => {

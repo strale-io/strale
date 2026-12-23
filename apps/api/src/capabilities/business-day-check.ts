@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
+import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
@@ -25,9 +25,9 @@ export const FRI_SAT_WEEKEND: ReadonlySet<string> = new Set([
   "OM", // Council of Ministers statement: Fri-Sat from 1 May 2013 for public and private sectors, as reported by Gulf News (2013)
   "QA", // Qatar Central Bank: Thursday 1 January 2026 a holiday, work resumes Sunday, as reported by The Peninsula (2025-12-29)
   "SA", // SAMA Rulebook, Working Hours of Banks' Remittance Centers: business days Sunday to Thursday, Friday off, Saturday optional (rulebook.sama.gov.sa)
-  "SD", // unverified as of 2026-11-06: no official or press source found
-  "SY", // unverified as of 2026-11-06: no official or press source found
-  "YE", // unverified as of 2026-11-06: no official or press source found
+  "SD", // unverified as of 2026-11-06: no official or press source found; refused below
+  "SY", // unverified as of 2026-11-06: no official or press source found; refused below
+  "YE", // unverified as of 2026-11-06: no official or press source found; refused below
 ]);
 // The United Arab Emirates (AE) moved from Fri-Sat to Sat-Sun on 1 January
 // 2022: UAE Government Media Office announcement of 2021-12-07, reported by
@@ -39,7 +39,8 @@ export const FRI_ONLY_OFF: ReadonlySet<string> = new Set([
   "IR", // unverified as of 2026-11-06: Friday-only for government; a 2024 Fri-Sat bill was rejected by the Guardian Council and a 2025 Thu-Fri bill's status is unknown
 ]);
 
-function isWeekend(date: Date, countryCode: string): boolean {
+/** Whether a date falls on the weekend the tables above give its country. */
+export function isWeekend(date: Date, countryCode: string): boolean {
   const day = date.getUTCDay(); // 0=Sun, 6=Sat; UTC, because dates are parsed as UTC midnight
   if (FRI_SAT_WEEKEND.has(countryCode)) return day === 5 || day === 6;
   if (FRI_ONLY_OFF.has(countryCode)) return day === 5;
@@ -48,16 +49,32 @@ function isWeekend(date: Date, countryCode: string): boolean {
 
 /**
  * Countries the holiday table covers but whose working week no source here
- * confirms (see the unverified rows above; Israel, Nepal and Palestine have no
- * row, Brunei takes Friday and Sunday off, North Korea's week is not
- * published). A wrong weekend makes a wrong answer, so they are refused.
+ * confirms. A wrong weekend makes a wrong answer, so they are refused.
  */
-export const UNCONFIRMED_WEEKEND: ReadonlySet<string> = new Set(["AF", "BN", "IL", "IR", "JO", "KP", "MV", "NP", "PS"]);
+export const UNCONFIRMED_WEEKEND: ReadonlySet<string> = new Set([
+  "AF", "IR", "JO", "MV", "SD", "SY", "YE", // see the unverified rows above
+  "BN", // Friday and Sunday, which the tables above cannot state
+  "KP", // not published
+  "IL", "NP", "PS", // no row and no source read
+  "DJ", // Friday-Saturday in the holiday library; no source found 2026-12-23
+  "SO", // Saturday-Sunday in the holiday library; no source found 2026-12-23
+  "CD", "NE", "TK", // the holiday library says Sunday only; no source for either weekend could be read 2026-12-23
+]);
 
-/** First date the weekend above applies in countries that changed it; earlier dates are refused. */
+/**
+ * First date the weekend above applies in countries that changed it; earlier
+ * dates are refused. A source that gives only a month or a year is rounded up.
+ */
 export const WEEKEND_SINCE: Readonly<Record<string, string>> = {
   AE: "2022-01-01", // see the note on the UAE above
+  BD: "2005-09-09", // Saturday added to Friday, as reported by The Daily Star (2005-09-06)
+  BH: "2006-09-01", // from Thu-Fri, as reported by Dawn/AFP
+  DZ: "2009-08-14", // from Thu-Fri, as reported by Gulf News and The Media Line (2009)
+  HK: "2006-09-04", // five-day clearing week of the Hong Kong Association of Banks; government offices from 1 July 2006
+  IQ: "2005-03-01", // Saturday added to Friday in late February 2005, as reported by Al Jazeera (2005-02-28)
   KW: "2007-09-01", // cabinet decision for government offices, as reported by Asharq Al-Awsat (2007-05-27)
+  LY: "2007-01-01", // Saturday added to Friday in 2006, as reported by The National (2021-12-07)
+  MR: "2014-10-01", // from Fri-Sat to Sat-Sun, as reported by Financial Afrik (2014-09-12)
   OM: "2013-05-01", // see the OM row above
   QA: "2003-08-01", // as reported by Arab News (2003-07-21)
   SA: "2013-06-29", // royal order of 2013-06-23, as reported by Crowell & Moring and Arab News
@@ -122,7 +139,8 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
   }
 
   const date = new Date(dateStr + "T00:00:00Z");
-  if (isNaN(date.getTime())) {
+  // 30 February would otherwise be read as 2 March.
+  if (isNaN(date.getTime()) || formatDate(date) !== dateStr) {
     throw inputRefusal("Invalid date format. Use YYYY-MM-DD.", "date", "Send 'date' as a valid calendar date in YYYY-MM-DD format.");
   }
 
@@ -145,8 +163,9 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
   if (formatDate(searchStart) < from || searchEnd.getUTCFullYear() > coverage.to) {
     const first = formatDate(addDays(new Date(`${from}T00:00:00Z`), SEARCH_DAYS));
     const last = formatDate(addDays(new Date(`${coverage.to}-12-31T00:00:00Z`), -SEARCH_DAYS));
+    const note = searchEnd.getUTCFullYear() > coverage.to ? COVERAGE_NOTES[countryCode] : undefined;
     throw inputRefusal(
-      `'date' must be between ${first} and ${last} for ${countryCode}, the dates its calendar covers.`,
+      `'date' must be between ${first} and ${last} for ${countryCode}, the dates its calendar covers.${note ? ` ${note}` : ""}`,
       "date",
       "Send 'date' as a YYYY-MM-DD date inside the range the message names.",
     );

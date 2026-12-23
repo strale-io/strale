@@ -13,6 +13,11 @@ import table from "./public-holidays.data.json" with { type: "json" };
 /** Release date of the library version the table was generated from. */
 export const PUBLIC_HOLIDAYS_AS_OF = "2026-12-15";
 
+/** Why a country's list stops early, for the refusal of a later year. */
+export const COVERAGE_NOTES: Readonly<Record<string, string>> = {
+  UA: "From 2023 there is no list to give: under martial law Ukraine's public holidays are ordinary working days.",
+};
+
 /** Provenance fields every tool that answers from the table sets. */
 export const PUBLIC_HOLIDAYS_PROVENANCE = {
   source: "vacanza/holidays",

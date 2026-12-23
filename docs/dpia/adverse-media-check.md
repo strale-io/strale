@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-04-30
 **Owner:** Strale (controller for Strale-side processing; processor for customer-supplied search inputs)
 **Re-review trigger:** vendor change (Dilisense or Serper.dev), a change to the data-access rule (DEC-20261023-A, which superseded DEC-20260428-A) or a DEC-20260428-B amendment, addition of an AI-synthesis step
-**Re-review note (2026-10-24, engineering, not legal):** triggered by DEC-20261023-A superseding DEC-20260428-A. Processing is unchanged. Under the new rule, PEP and adverse-media screening for AML/KYB stays allowed (its never lane excepts it), and Dilisense remains the primary vendor. The Serper.dev fallback is now conditional: the rule allows vendor data only where the vendor's terms permit resale, and Serper's terms are not yet recorded as doing so (`apps/api/src/lib/vendor-terms.ts`, decision-queue DQ-39). The rule's vendor condition is not recorded as met for Dilisense either: no signed reseller agreement or data processing agreement (DPA) with Dilisense is on file. As of 2026-04-29 Strale used Dilisense's starter tier on an informal, vendor-granted arrangement (docs/research/2026-04-28-payee-assurance-build-vs-buy.md). The capability's manifest marks its checks pending. **Update (2026-12-23, engineering, not legal):** both agreements are being requested. The wording here and in section 4 that called this a documented redistribution licence was corrected the same day.
+**Re-review note (2026-10-24, engineering, not legal):** triggered by DEC-20261023-A superseding DEC-20260428-A. Processing is unchanged. Under the new rule, PEP and adverse-media screening for AML/KYB stays allowed (its never lane excepts it), and Dilisense remains the primary vendor. The Serper.dev fallback is now conditional: the rule allows vendor data only where the vendor's terms permit resale, and Serper's terms are not yet recorded as doing so (`apps/api/src/lib/vendor-terms.ts`, decision-queue DQ-39). The mitigation in section 4 that names DEC-20260428-A Tier 2 describes the basis on which Dilisense was chosen; it remains true of Dilisense and does not cover Serper. **Correction (2026-10-24, same day):** as of 2026-04-29, the reseller service agreement with Dilisense was not signed; Strale used Dilisense's starter tier on an informal, vendor-granted arrangement (docs/research/2026-04-28-payee-assurance-build-vs-buy.md). Section 4's "documented redistribution licence" overstates that, so the rule's vendor condition is not recorded as met; the capability's manifest marks its checks pending.
 
 ## 1. Description of processing
 
@@ -67,9 +67,8 @@ to 7 years).
 ## 4. Mitigations
 
 - **Vendor wrap doctrine** (DEC-20260428-A Tier 2): Dilisense is selected
-  for provenance per fact + Switzerland-based processing (EEA-adequate).
-  No signed reseller agreement or DPA is on file; both are being
-  requested (2026-12-23). Serper fallback is
+  because it has a documented redistribution licence + provenance per
+  fact + Switzerland-based processing (EEA-adequate). Serper fallback is
   US-processing (DPF-eligible). The audit response carries
   `provenance.upstream_vendor`, `acquisition_method`, and
   `primary_source_reference` so the customer can verify.

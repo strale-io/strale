@@ -742,7 +742,7 @@ datasets:
     as_of_symbol: WEEKEND_TABLE_AS_OF
     evidence: "PR #961"
     review_days: 365
-    note: "UAE corrected to Saturday-Sunday in PR #961; several rows still marked unverified in the code."
+    note: "UAE corrected to Saturday-Sunday in PR #961; several rows still marked unverified in the code. The code also holds the countries refused for lack of a source and the start date of changed weekends (2026-12-23); business-day-check.test.ts compares every weekend with the holiday library's."
   - id: public-holidays-table
     harm: C
     file: apps/api/src/lib/public-holidays.ts

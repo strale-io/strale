@@ -5,7 +5,7 @@
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { holidayCoverage, PUBLIC_HOLIDAY_COUNTRIES, PUBLIC_HOLIDAYS_AS_OF, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays } from "./public-holidays.js";
+import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAY_COUNTRIES, PUBLIC_HOLIDAYS_AS_OF, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays } from "./public-holidays.js";
 import table from "./public-holidays.data.json" with { type: "json" };
 
 const weekday = (date: string) => ![0, 6].includes(new Date(date).getUTCDay());
@@ -15,6 +15,7 @@ const dates = (cc: string, year: number, keep: (h: NonNullable<ReturnType<typeof
 describe("official calendars", () => {
   it.each([
     ["GB-ENG", 2022, ["2022-01-03", "2022-04-15", "2022-04-18", "2022-05-02", "2022-06-02", "2022-06-03", "2022-08-29", "2022-09-19", "2022-12-26", "2022-12-27"]],
+    ["GB-SCT", 2026, ["2026-01-01", "2026-01-02", "2026-04-03", "2026-05-04", "2026-05-25", "2026-06-15", "2026-08-03", "2026-11-30", "2026-12-25", "2026-12-28"]],
     ["GB-SCT", 2027, ["2027-01-01", "2027-01-04", "2027-03-26", "2027-05-03", "2027-05-31", "2027-08-02", "2027-11-30", "2027-12-27", "2027-12-28"]],
     ["GB-NIR", 2026, ["2026-01-01", "2026-03-17", "2026-04-03", "2026-04-06", "2026-05-04", "2026-05-25", "2026-07-13", "2026-08-31", "2026-12-25", "2026-12-28"]],
   ])("%s %i: the weekdays off are gov.uk's", (region, year, official) => {
@@ -42,8 +43,6 @@ describe("table and decoder", () => {
       const { from, to } = holidayCoverage(cc)!;
       for (const year of [from, Math.min(to, Math.max(from, 2026)), to]) {
         const list = publicHolidays(cc, year)!;
-        // Ukraine keeps no days off under martial law.
-        if (list.length === 0 && cc !== "UA") problems.push(`${cc} ${year}: empty`);
         for (const h of list) {
           const valid = new Date(`${h.date}T00:00:00Z`);
           if (Number.isNaN(valid.getTime()) || valid.toISOString().slice(0, 10) !== h.date) problems.push(`${cc} ${h.date}: not a date`);
@@ -54,6 +53,20 @@ describe("table and decoder", () => {
       }
     }
     expect(problems).toEqual([]);
+  });
+
+  it("has no year without a holiday: an empty list would claim a country keeps none", () => {
+    const empty: string[] = [];
+    for (const cc of PUBLIC_HOLIDAY_COUNTRIES) {
+      const { from, to } = holidayCoverage(cc)!;
+      for (let year = from; year <= to; year++) if (publicHolidays(cc, year)!.length === 0) empty.push(`${cc} ${year}`);
+    }
+    expect(empty).toEqual([]);
+  }, 60_000);
+
+  it("says why the list of Ukraine stops in 2022", () => {
+    expect(holidayCoverage("UA")).toMatchObject({ from: 1991, to: 2022 });
+    expect(COVERAGE_NOTES.UA).toContain("martial law");
   });
 
   it("reads one-off, moving and regional days", () => {
