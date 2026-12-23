@@ -17,6 +17,7 @@ from ._charge_safety import (
     could_not_reach,
     error_on_retry,
     idempotency_key_for,
+    is_already_running,
     is_failed_replay,
     json_body,
     lost_answer,
@@ -34,13 +35,9 @@ KEY_DESCRIPTION = (
     "the result without a second charge."
 )
 
-_NOT_SENT = (
-    requests.exceptions.ConnectTimeout,
-    requests.exceptions.ProxyError,
-    requests.exceptions.InvalidURL,
-    requests.exceptions.MissingSchema,
-    requests.exceptions.InvalidSchema,
-)
+# Raised before any of the request leaves this machine. Not InvalidURL and its
+# like: a bad redirect in the answer raises them too.
+_NOT_SENT = (requests.exceptions.ConnectTimeout, requests.exceptions.ProxyError)
 
 
 class Answer(NamedTuple):
@@ -51,7 +48,7 @@ class Answer(NamedTuple):
     body: dict[str, Any]
 
 
-def never_sent(exc: requests.RequestException) -> bool:
+def never_sent(exc: Exception) -> bool:
     """Whether the request failed before any of it left this machine."""
     if isinstance(exc, _NOT_SENT):
         return True
@@ -101,16 +98,26 @@ def post_charged(
     headers = {"Content-Type": "application/json"}
     if api_key:
         headers.update({"Authorization": f"Bearer {api_key}", "Idempotency-Key": key})
+    # Set up apart from sending: what goes wrong here cannot have been charged.
+    # Redirects are not followed, because that can fail after the call ran.
     try:
-        resp = session.post(url, data=data, headers=headers, timeout=timeout)
+        request = session.prepare_request(requests.Request("POST", url, data=data, headers=headers))
+        session.get_adapter(request.url)
+        settings = session.merge_environment_settings(request.url, {}, None, None, None)
     except requests.RequestException as e:
+        message = nothing_was_sent(f"The base_url is not a usable web address ({type(e).__name__}).", repeated, again)
+        raise type(e)(f"{message} idempotency_key: {key}" if repeated else message) from None
+    try:
+        resp = session.send(request, timeout=timeout, allow_redirects=False, **settings)
+    except Exception as e:  # whatever it is, the request may have arrived
         if never_sent(e):
             message, give_key = nothing_was_sent(could_not_reach(e), repeated, again), repeated
         else:
             what = no_answer_within(timeout) if isinstance(e, requests.Timeout) else lost_answer(e)
             message, give_key = unclear(what)["message"], chargeable
         # The original text can quote a header, so it is not chained.
-        raise type(e)(f"{message} idempotency_key: {key}" if give_key else message) from None
+        kind = type(e) if isinstance(e, requests.RequestException) else requests.ConnectionError
+        raise kind(f"{message} idempotency_key: {key}" if give_key else message) from None
 
     status = resp.status_code
     try:
@@ -126,7 +133,9 @@ def post_charged(
             {"error_code": code if isinstance(code, str) else "unclear_answer", **unclear(strange_answer(status))},
         )
     if status >= 400:
-        note = error_on_retry(body.get("error_code", ""), again) if repeated else None
+        code = body.get("error_code", "")
+        keeps_key = repeated or (chargeable and is_already_running(code))
+        note = error_on_retry(code, again) if keeps_key else None
         if note:
             text, replaces = note
             body = {**body, "message": text if replaces else f"{body.get('message', 'Unknown error')} {text}", **with_key}

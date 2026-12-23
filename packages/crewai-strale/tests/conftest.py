@@ -25,12 +25,14 @@ CAPABILITIES = [
 ]
 
 
-def sends(status, value, length=None):
+def sends(status, value, length=None, location=None):
     raw = value.encode() if isinstance(value, str) else json.dumps(value).encode()
 
     def answer(handler):
         handler.send_response(status)
         handler.send_header("Content-Length", str(length or len(raw)))
+        if location:
+            handler.send_header("Location", location)
         handler.end_headers()
         handler.wfile.write(raw)
 

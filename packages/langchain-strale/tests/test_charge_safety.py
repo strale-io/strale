@@ -41,7 +41,12 @@ BROKEN = {
     "a gateway 502 with a numeric error_code": sends(502, {"error_code": 502, "message": "Bad gateway"}),
     "a gateway 504 page": sends(504, "<html>504</html>"),
     "an internal_error": sends(500, {"error_code": "internal_error", "message": "Something went wrong"}),
+    "a 502 that holds a result": sends(502, {"result": RESULT}),
     "a dropped connection": hangs_up,
+    "a redirect to a closed port": sends(307, "", location="http://127.0.0.1:1/"),
+    "a redirect to a mail address": sends(307, "", location="mailto:a"),
+    "a redirect to no address": sends(307, "", location="http:foo"),
+    "a redirect to a bad address": sends(307, "", location="http://[::1"),
 }
 
 
@@ -111,10 +116,19 @@ def test_a_slow_tool_is_paid_for_once_and_its_result_collected(api, tool):
     assert f"The call is still running and is already paid for. Call {tool} again" in first
     ok, second = use(kit, tool, idempotency_key=key_in(first))
     assert not ok
-    assert "The earlier call is still running." in second
+    assert "The call with this idempotency_key is still running." in second
     ok, third = use(kit, tool, idempotency_key=key_in(second))
     assert ok and json.loads(third)["output"] == {"valid": True}
     assert charged == [key_in(first)]
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_new_call_that_is_already_running_gives_the_key(api, tool):
+    url, calls = api(sends(409, {"error_code": "request_in_progress", "message": "Still running."}))
+    ok, text = use(toolkit(url), tool)
+    assert not ok
+    assert f"The call with this idempotency_key is still running. Call {tool} again" in text
+    assert calls[0]["key"] == key_in(text)
 
 
 @pytest.mark.parametrize("tool", TOOLS)
