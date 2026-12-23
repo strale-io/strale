@@ -1,0 +1,66 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "2f35ca9d4aeac4e38a1fe90716cb1c31a2cd6555"
+  },
+  "at": "2026-12-23T14:59:00.703Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/zz-pause-crypto/rec2.json"
+  },
+  "summary": {
+    "runner": "node --test --experimental-strip-types",
+    "build": "live build of apps/web, 4 min 48 s, 94 off-sale redirects"
+  },
+  "topic": "web-off-sale-redirects",
+  "raw": {
+    "runner": "node --test --experimental-strip-types",
+    "files": [
+      "test/off-sale.test.ts",
+      "test/live-loader.test.ts",
+      "test/redirects.test.ts",
+      "test-built/redirects.test.ts"
+    ],
+    "build": "live build of apps/web, 4 min 48 s, 94 off-sale redirects",
+    "after": {
+      "tests": 24,
+      "pass": 24,
+      "fail": 0
+    },
+    "before": [
+      {
+        "change": "old request loop in load-live.ts, without the empty-list checks",
+        "file": "test/live-loader.test.ts",
+        "pass": 4,
+        "fail": 3
+      },
+      {
+        "change": "generated rules placed after the hand-written ones",
+        "file": "test/off-sale.test.ts",
+        "pass": 5,
+        "fail": 1
+      },
+      {
+        "change": "dist/_redirects equal to public/_redirects",
+        "file": "test-built/redirects.test.ts",
+        "pass": 1,
+        "fail": 1
+      }
+    ],
+    "local_pages_server": {
+      "tool": "wrangler pages dev on the live build, with a file put back at /tools/stock-quote",
+      "rules_parsed": 155,
+      "answers": {
+        "/tools/stock-quote": "302 /tools",
+        "/tools/stock-quote?x=1": "302 /tools?x=1",
+        "/tools/public-holiday-lookup": "302 /tools",
+        "/solutions/web3-pre-trade": "302 /tools#bundled",
+        "/capabilities/stock-quote": "301 /tools/stock-quote",
+        "/tools/iban-validate": "200",
+        "/solutions/kyb-essentials-se": "200",
+        "/audit/abc": "200",
+        "/tools/no-such": "404"
+      }
+    }
+  }
+}
