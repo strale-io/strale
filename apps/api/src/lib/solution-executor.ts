@@ -37,6 +37,7 @@ import {
 import { recordPaidInvocation } from "./invocation-facts.js";
 import { enrichCompanyOutput } from "../capabilities/lib/enrich-company-output.js";
 import { executeWithTransientRetry } from "./retry.js";
+import { isRegisterOrTaxNumber } from "../capabilities/lib/register-identifiers.js";
 import { assertNoFilesOffAsyncPath, FileOutputError } from "./jobs/files.js";
 import { logWarn } from "./log.js";
 
@@ -71,6 +72,13 @@ export function isSuccessfulStepOutput(v: unknown): boolean {
 export function isAbsentStepInput(v: unknown): boolean {
   return v === null || v === undefined || (Array.isArray(v) && v.length === 0);
 }
+
+/** Why a step that checks a name did not run, in the answer the customer gets. */
+export const NO_NAME_FOR_NUMBER = "No name was found for the number that was sent, so nothing was screened or looked up";
+export const NO_NAME = "No name was found, so nothing was screened or looked up";
+/** Beside the answer of a check that used the caller's own text as the name. */
+export const UNCONFIRMED_NAME =
+  "The register did not confirm this name. The check used the text as it was sent.";
 
 // ─── Input reference resolution ─────────────────────────────────────────────
 
@@ -198,8 +206,8 @@ export function resolveInputRef(
     if (stepOutput !== null) {
       try {
         const value = walkPath(stepOutput, segments, sourceExpr);
-        // If step output resolved to a non-null value, use it
-        if (value !== null && value !== undefined) return value;
+        // A blank text is no value: a register that answers with an empty name gave none.
+        if (value !== null && value !== undefined && !(typeof value === "string" && value.trim() === "")) return value;
       } catch {
         // walkPath threw — step output was null/undefined at some segment
       }
@@ -313,6 +321,37 @@ export function stepBasis(
  */
 const namesSubject = (ref: string) =>
   isSubjectInput(INPUT_REF.exec(ref)?.[1]) || SUBJECT_INPUTS.has(topField(STEP_REF.exec(ref)?.[2] ?? ""));
+
+/** Fields of an earlier result that hold the name a later step screens or looks up. */
+const NAME_FIELDS: ReadonlySet<string> = new Set(["company_name", "entity_name", "legal_name", "name"]);
+
+/** The name an earlier step should have given, when it gave none. */
+interface NameGap {
+  /** The earlier step, by index. */
+  step: number;
+  /** The caller's own text that stands in for the name; undefined when there is none. */
+  typed?: unknown;
+}
+
+/**
+ * The name this step was to take from an earlier one that failed or answered
+ * without it. `resolveInputRef` then hands over the caller's own text, which
+ * for a register can be a number: a sanctions check of a number finds nothing
+ * and reads as clean.
+ */
+export function missingName(
+  inputMap: Record<string, string>,
+  stepInput: Record<string, unknown>,
+  completedSteps: Array<Record<string, unknown> | null>,
+): NameGap | null {
+  for (const [field, ref] of Object.entries(inputMap)) {
+    const [, step, path] = STEP_REF.exec(ref) ?? [];
+    if (step === undefined || !NAME_FIELDS.has(path!)) continue;
+    if (!isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) continue;
+    return { step: Number(step), ...(!isAbsentStepInput(stepInput[field]) && { typed: stepInput[field] }) };
+  }
+  return null;
+}
 
 /** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
 const hasNoValue = (stepInput: Record<string, unknown>) =>
@@ -733,10 +772,18 @@ export async function executeSolution(
           stepInput[stepField] = resolveInputRef(sourceExpr, inputs, completedSteps, stepResults);
         }
 
+        const nameGap = missingName(inputMap, stepInput, completedSteps);
+        const typedNumber = nameGap?.typed !== undefined &&
+          isRegisterOrTaxNumber(steps[nameGap.step]!.capabilitySlug, String(nameGap.typed));
         const missingInput = missingInputReason(inputMap, stepInput);
-        if (missingInput) {
-          stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
-          starved[stepIndex.get(step)!] = { reason: missingInput, by: stepsWithoutValue(inputMap, stepInput) };
+        if (missingInput || typedNumber) {
+          const withoutName = nameGap !== null && (typedNumber || nameGap.typed === undefined);
+          const reason = typedNumber ? NO_NAME_FOR_NUMBER : withoutName ? NO_NAME : missingInput!;
+          stepResults[step.capabilitySlug] = { skipped: true, reason, ...(withoutName && { no_name: true }) };
+          starved[stepIndex.get(step)!] = {
+            reason,
+            by: typedNumber ? [nameGap!.step] : stepsWithoutValue(inputMap, stepInput),
+          };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
@@ -790,10 +837,15 @@ export async function executeSolution(
         assertNoFilesOffAsyncPath(step.capabilitySlug, result.files);
         phase = "enrich";
         // Enrich company data outputs with derived fields (e.g., vat_number)
-        const output = enrichCompanyOutput(
+        const enriched = enrichCompanyOutput(
           step.capabilitySlug,
           result.output as Record<string, unknown>,
         );
+        // A name nobody confirmed was checked. The answer has to say so, or a
+        // clean result reads as one about the registered company.
+        const output = nameGap && outcomeFromOutput(step.capabilitySlug, enriched).success
+          ? { ...enriched, checked_name: { value: nameGap.typed, confirmed_by_register: false, note: UNCONFIRMED_NAME } }
+          : enriched;
         // WP9 — the defect this package exists to close. A bundle writes ONE
         // transaction with `capability_id = NULL`, so before this line a
         // capability invoked only inside solutions produced no per-capability

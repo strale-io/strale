@@ -190,7 +190,9 @@ describeMaybe.each(["kyb-complete-no", "invoice-verify-no"])("%s", (productSlug)
   it("a summary beside a domain lookup without an address costs nothing either, and says so", async () => {
     await seed({ "dns-lookup": MAIL_ONLY });
     const result = await byWallet(ALL_INPUTS);
-    expect(result.steps[SUMMARY].summary).toBe(NARRATIVE.summary);
+    // The register gave no name, so the summary is made without the model.
+    expect(result.steps[SUMMARY].summary).toContain("the checks that need its name did not run");
+    expect(model).not.toHaveBeenCalled();
     expect(result).toMatchObject({ price_cents: 0, details: { charged: false } });
     expect(result.details.reason).toContain("the domain has no A or AAAA address");
     expect(await balance()).toBe(START);

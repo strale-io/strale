@@ -29,28 +29,12 @@
 
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { firstString } from "./lib/input-aliases.js";
+import { normaliseFnr } from "./lib/register-identifiers.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { pickByName } from "../lib/company-name-match.js";
 import { austrianLegalSituation, isActiveStatus, statusFromSituation } from "./lib/registry-legal-situation.js";
 
 const FBW_ENDPOINT = "https://justizonline.gv.at/jop/api/at.gv.justiz.fbw/ws";
-
-function normaliseFnr(raw: string): { fnr: string; formatted: string } | null {
-  const cleaned = raw
-    .trim()
-    .toLowerCase()
-    .replace(/^fn\s*/, "")
-    .replace(/[\s.-]/g, "");
-  const m = cleaned.match(/^(\d{1,6})([a-z])$/);
-  if (!m) return null;
-  const digits = m[1];
-  // The registry accepts both padded and unpadded; send zero-padded (the
-  // form the search endpoint itself returns, e.g. "093363z").
-  return {
-    fnr: `${digits.padStart(6, "0")}${m[2]}`,
-    formatted: `FN ${String(Number(digits))} ${m[2]}`,
-  };
-}
 
 function escapeXml(s: string): string {
   return s

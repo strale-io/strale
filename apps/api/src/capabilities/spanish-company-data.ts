@@ -21,13 +21,11 @@
 
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { firstString } from "./lib/input-aliases.js";
+import { normaliseEsIdentifier } from "./lib/register-identifiers.js";
 import { classifyNameMatch } from "../lib/company-name-match.js";
 import { logWarn } from "../lib/log.js";
 
 const OM_API = "https://openmercantil.es/api/v1";
-
-// CIF/NIF canonical: 1 letter + 7 digits + 1 check char (letter or digit).
-const ES_NIF_RE = /^[A-Z]\d{7}[A-Z0-9]$/;
 
 // Trailing Spanish legal forms, stripped LOCALLY before scoring so
 // "Banco Santander" matches "BANCO SANTANDER SA". Deliberately not added to
@@ -36,12 +34,6 @@ const ES_NIF_RE = /^[A-Z]\d{7}[A-Z0-9]$/;
 // "kg"/"ev" out of the shared regex.
 const ES_LEGAL_FORM_TAIL_RE =
   /[,\s]+(s\.?\s?a\.?u?|s\.?\s?l\.?u?|s\.?\s?l\.?l|s\.?\s?coop(?:erativa)?|s\.?\s?com|a\.?\s?i\.?\s?e|s\.?\s?c\.?\s?p)\.?\s*$/i;
-
-function normaliseEsIdentifier(raw: string): string | null {
-  const cleaned = raw.replace(/[\s.-]/g, "").toUpperCase();
-  const stripped = cleaned.startsWith("ES") ? cleaned.slice(2) : cleaned;
-  return ES_NIF_RE.test(stripped) ? stripped : null;
-}
 
 function stripEsLegalForm(name: string): string {
   return name.replace(ES_LEGAL_FORM_TAIL_RE, "").trim();

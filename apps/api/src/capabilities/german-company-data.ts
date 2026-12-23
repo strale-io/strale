@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
+import { DE_COMPANY_ID_RE, DE_REGISTER_NUMBER_RE } from "./lib/register-identifiers.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
 // German company data via OpenRegister (https://api.openregister.de).
@@ -21,10 +22,6 @@ import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 
 const API = "https://api.openregister.de";
 const TIMEOUT_MS = 10_000;
-
-// OpenRegister canonical id: "DE-{REGISTER_TYPE}-{COURT_CODE}-{NUMBER}".
-const COMPANY_ID_RE = /^DE-(HRB|HRA|GnR|PR|VR|GsR)-[A-Z0-9]+-\d+$/i;
-const HRB_RE = /^(HRB|HRA|GnR|PR|VR|GsR)\s*\d+$/i;
 
 export interface AutocompleteResult {
   company_id: string;
@@ -373,9 +370,9 @@ registerCapability("german-company-data", async (input: CapabilityInput) => {
 
   let resolvedId = "";
 
-  if (COMPANY_ID_RE.test(companyId)) {
+  if (DE_COMPANY_ID_RE.test(companyId)) {
     resolvedId = companyId;
-  } else if (HRB_RE.test(hrbNumber)) {
+  } else if (DE_REGISTER_NUMBER_RE.test(hrbNumber)) {
     if (!court) {
       throw new Error(
         "German HRB/HRA numbers are not unique across courts. 'court' (Registergericht) is required when providing a registration number. Example: { \"hrb_number\": \"HRB 2001\", \"court\": \"Amtsgericht Landsberg a. Lech\" }",
