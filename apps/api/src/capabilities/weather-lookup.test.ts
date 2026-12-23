@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { isUserInputError } from "../lib/circuit-breaker.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getDirectExecutor } from "./index.js";
 import { clearPlaceCacheForTest, hitMatchesQualifiers } from "./weather-lookup.js";
@@ -28,11 +29,11 @@ function forecast() {
   return { properties: { timeseries: [step(hour), step(hour + 3_600_000)] } };
 }
 
-interface Place { name: string; latitude: number; longitude: number; country_code?: string; country?: string; admin1?: string; admin2?: string; confidence?: number }
+interface Place { name: string; latitude: number; longitude: number; country_code?: string; country?: string; admin1?: string; admin2?: string; confidence?: number; level?: string }
 
 const geoapify = (p: Place) => ({
-  result_type: "city", city: p.name, state: p.admin1, county: p.admin2,
-  country: p.country, country_code: p.country_code?.toLowerCase(), lat: p.latitude, lon: p.longitude,
+  result_type: p.level ?? "city", city: undefined as string | undefined, state: p.admin1, county: p.admin2,
+  country: p.country, [p.level ?? "city"]: p.name, country_code: p.country_code?.toLowerCase(), lat: p.latitude, lon: p.longitude,
   timezone: { name: "Europe/London" }, rank: { match_type: "full_match", confidence: p.confidence ?? 1 },
 });
 
@@ -232,7 +233,7 @@ describe("weather-lookup place resolution", () => {
     fetchMock = fakeUpstreams({ [city]: [], Richmond: [richmondBc, richmondCa] });
     vi.stubGlobal("fetch", fetchMock);
 
-    await expect(exec({ city })).rejects.toThrow(`Location "${city}" is ambiguous: "CA" can mean a US state or a country. Write the state or country name in full, or pass latitude and longitude.`);
+    await expect(exec({ city })).rejects.toThrow(`Ambiguous location "${city}": "CA" can mean a US state or a country. Write the state or country name in full, or pass latitude and longitude.`);
     expect(forecastCall(fetchMock)).toBeUndefined();
   });
 
@@ -478,6 +479,135 @@ describe("weather-lookup place resolution", () => {
       vi.stubGlobal("fetch", fetchMock);
     };
     const MUNICH = { name: "Munich", latitude: 48.13743, longitude: 11.57549, country_code: "DE", country: "Germany", admin1: "Bavaria" };
+
+    const SPRINGFIELD_IL = { name: "Springfield", latitude: 39.79902, longitude: -89.64396, country_code: "US", country: "United States", admin1: "Illinois", admin2: "Sangamon County" };
+    const SPRINGFIELD_MO = { ...SPRINGFIELD_IL, latitude: 37.20817, longitude: -93.29227, admin1: "Missouri", admin2: "Greene County" };
+    const PARIS_FR = { name: "Paris", latitude: 48.85889, longitude: 2.32004, country_code: "FR", country: "France", admin1: "Ile-de-France" };
+    const PARIS_TX = { name: "Paris", latitude: 33.66094, longitude: -95.55551, country_code: "US", country: "United States", admin1: "Texas" };
+    const AUSTRALIA = { name: "Australia", latitude: -24.77611, longitude: 134.755, country_code: "AU", country: "Australia", level: "country" };
+    const WESTERN_AUSTRALIA = { name: "Western Australia", latitude: -25.23034, longitude: 121.01873, country_code: "AU", country: "Australia", level: "state" };
+    const PERTH = { name: "Perth", latitude: -31.95589, longitude: 115.86059, country_code: "AU", country: "Australia", admin1: "Western Australia" };
+    const names = () => geoCalls().map((u) => u.searchParams.get("text"));
+
+    describe("which place was used, and how sure it is", () => {
+      it.each([
+        ["London", [LONDON_GB, LONDON_CA], { name: "London", region: "England", country: "United Kingdom" }],
+        ["Paris", [PARIS_FR, PARIS_TX], { name: "Paris", region: "Ile-de-France", country: "France" }],
+        ["Springfield", [SPRINGFIELD_IL, SPRINGFIELD_MO], { name: "Springfield", region: "Illinois", country: "United States" }],
+      ])("takes the best match for '%s' and says which place it is", async (city, hits, matched) => {
+        use({ [city]: hits });
+        const { output } = await exec({ city });
+        expect(output.matched_place).toEqual(matched);
+        expect(output.coordinates).toMatchObject({ latitude: hits[0].latitude });
+      });
+
+      it("gives no region for a region or country, and no place for coordinates", async () => {
+        use({ "Western Australia": [{ ...WESTERN_AUSTRALIA, admin1: "Western Australia" }], Australia: [AUSTRALIA] });
+        expect((await exec({ city: "Western Australia" })).output.matched_place).toEqual({ name: "Western Australia", region: null, country: "Australia" });
+        expect((await exec({ city: "Australia" })).output.matched_place).toEqual({ name: "Australia", region: null, country: "Australia" });
+        expect((await exec({ latitude: 51.5, longitude: -0.12 })).output.matched_place).toBeNull();
+      });
+
+      it.each([0.3, 0.49])("refuses a plain name matched with confidence %f, uncharged and before the forecast", async (confidence) => {
+        use({ Springfield: [{ ...SPRINGFIELD_IL, confidence }, SPRINGFIELD_MO] });
+        const error = await exec({ city: "Springfield" }).catch((e: unknown) => e);
+        const message = 'No confident match for location "Springfield": the closest is Springfield, Illinois, United States. Add a region or country, or pass latitude and longitude.';
+        expect((error as Error).message).toBe(message);
+        expect(outcomeFromError(error)).toMatchObject({ billable: false, counts_against_capability: false });
+        expect(isUserInputError(message)).toBe(true); // never opens the circuit breaker
+        expect(forecastCall(fetchMock)).toBeUndefined();
+        // The repeat costs no lookup and is still a refusal.
+        await expect(exec({ city: "springfield" })).rejects.toThrow(message);
+        expect(geoCalls()).toHaveLength(1);
+      });
+
+      it("takes a plain name from confidence 0.5", async () => {
+        use({ Springfield: [{ ...SPRINGFIELD_IL, confidence: 0.5 }] });
+        await expect(exec({ city: "Springfield" })).resolves.toBeDefined();
+      });
+
+      it("treats a match without a confidence as unsure", async () => {
+        const { rank: _, ...unranked } = geoapify(SPRINGFIELD_IL);
+        vi.stubGlobal("fetch", vi.fn(async () => json({ results: [unranked] })));
+        await expect(exec({ city: "Springfield" })).rejects.toThrow(/^No confident match/);
+      });
+
+      it("the ambiguous-code refusal does not open the circuit breaker either", async () => {
+        use({ Richmond: [PARIS_TX, LONDON_CA].map((p) => ({ ...p, name: "Richmond", admin1: p === PARIS_TX ? "California" : "Ontario" })) });
+        const error = await exec({ city: "Richmond, CA" }).catch((e: unknown) => e);
+        expect(isUserInputError((error as Error).message)).toBe(true);
+      });
+
+      it.each(["Springfield, Illinois", "Springfield, IL", "Springfield Illinois"])("an unsure match is taken when '%s' names its region", async (city) => {
+        use({ [city]: [{ ...SPRINGFIELD_IL, confidence: 0.3 }], Springfield: [{ ...SPRINGFIELD_IL, confidence: 0.3 }] });
+        expect((await exec({ city })).output.matched_place).toMatchObject({ region: "Illinois" });
+      });
+
+      it("naming only the country does not make an unsure match sure", async () => {
+        use({ Springfield: [{ ...SPRINGFIELD_IL, confidence: 0.3 }] });
+        await expect(exec({ city: "Springfield, USA" })).rejects.toThrow(/^No confident match for location "Springfield, USA": the closest is Springfield, Illinois/);
+      });
+
+      it.each(["Springfield 62701", "Springfield City"])("'%s' is refused when the name alone is unsure", async (city) => {
+        use({ Springfield: [{ ...SPRINGFIELD_IL, confidence: 0.3 }] });
+        await expect(exec({ city })).rejects.toThrow(/^No confident match/);
+      });
+
+      it("looks the name up without its postcode when the first answer is unsure", async () => {
+        use({ "Springfield 62701": [{ ...SPRINGFIELD_IL, confidence: 0.3 }], Springfield: [SPRINGFIELD_IL] });
+        await expect(exec({ city: "Springfield 62701" })).resolves.toBeDefined();
+        expect(names()).toEqual(["Springfield 62701", "Springfield"]);
+      });
+    });
+
+    describe("the first answer is only the region the caller named", () => {
+      it.each([
+        ["Perth, Australia", AUSTRALIA],
+        ["Perth, Australia", WESTERN_AUSTRALIA],
+        ["Perth, AU", AUSTRALIA],
+        ["Perth Australia", AUSTRALIA],
+        ["Perth Australia", WESTERN_AUSTRALIA],
+        ["Perth, Western Australia", WESTERN_AUSTRALIA],
+        ["Perth Western Australia", WESTERN_AUSTRALIA],
+      ])("'%s' looks the town up instead of taking the region", async (city, region) => {
+        use({ [city]: [region], "Perth Western": [region], Perth: [PERTH] });
+        const { output } = await exec({ city });
+        expect(output.matched_place).toEqual({ name: "Perth", region: "Western Australia", country: "Australia" });
+        expect(names().at(-1)).toBe("Perth");
+      });
+
+      it("'Toronto Ontario' is not the middle of Ontario", async () => {
+        const ontario = { name: "Ontario", latitude: 50.00068, longitude: -86.00098, country_code: "CA", country: "Canada", level: "state" };
+        const toronto = { name: "Toronto", latitude: 43.65348, longitude: -79.38393, country_code: "CA", country: "Canada", admin1: "Ontario" };
+        use({ "Toronto Ontario": [ontario], Toronto: [toronto] });
+        expect((await exec({ city: "Toronto Ontario" })).output.coordinates).toMatchObject({ latitude: toronto.latitude });
+      });
+
+      it.each(["Nowhereville, Australia", "Nowhereville Australia"])("'%s' is refused when no such town is found", async (city) => {
+        use({ [city]: [AUSTRALIA], Nowhereville: [AUSTRALIA] });
+        await expect(exec({ city })).rejects.toThrow(/not found/);
+        expect(forecastCall(fetchMock)).toBeUndefined();
+      });
+
+      it("prefers the town to a state of the same name", async () => {
+        const state = { name: "New York", latitude: 43.15617, longitude: -75.84499, country_code: "US", country: "United States", level: "state" };
+        const town = { name: "New York", latitude: 40.71273, longitude: -74.00602, country_code: "US", country: "United States", admin1: "New York" };
+        use({ "New York, New York": [state], "New York": [state, town] });
+        expect((await exec({ city: "New York, New York" })).output.coordinates).toMatchObject({ latitude: town.latitude });
+      });
+
+      it.each(["Singapore, Singapore", "Singapore"])("still answers '%s' when the country is all there is", async (city) => {
+        const singapore = { name: "Singapore", latitude: 1.35711, longitude: 103.81949, country_code: "SG", country: "Singapore", level: "country" };
+        use({ [city]: [singapore], Singapore: [singapore] });
+        expect((await exec({ city })).output.matched_place).toEqual({ name: "Singapore", region: null, country: "Singapore" });
+      });
+
+      it.each(["Bayern, Germany", "Bayern Germany"])("still answers a region asked for by its own name ('%s')", async (city) => {
+        const bavaria = { name: "Bavaria", latitude: 48.94676, longitude: 11.40387, country_code: "DE", country: "Germany", level: "state" };
+        use({ [city]: [bavaria], Bayern: [bavaria] });
+        expect((await exec({ city })).output.matched_place).toMatchObject({ name: "Bavaria" });
+      });
+    });
 
     it("asks the EU host for places only, in English, without favouring our server's country", async () => {
       use({ London: [LONDON_GB] });

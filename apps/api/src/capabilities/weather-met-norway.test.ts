@@ -9,6 +9,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { outcomeFromError } from "../lib/execution-outcome.js";
+import { sanitizeFailureReason } from "../lib/sanitize.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { getDirectExecutor } from "./index.js";
 import { GEOAPIFY_ATTRIBUTION } from "./lib/geoapify.js";
@@ -25,6 +26,7 @@ import {
   summarizeDays,
   truncateCoordinate,
 } from "./lib/met-norway.js";
+import { TIME_ZONE_TILES_MAX, timeZoneAt, timeZoneTilesForTest } from "./lib/time-zone-at.js";
 import { clearPlaceCacheForTest } from "./weather-lookup.js";
 
 const exec = getDirectExecutor("weather-lookup")!;
@@ -256,6 +258,14 @@ describe("local days", () => {
     for (const day of days) expect(day).toMatchObject({ precipitation_mm: 24, complete_day: true });
   });
 
+  it("uses the 6-hour period of a step whose next step is 6 hours away, also when it has an hourly one", () => {
+    const b = body({ from: "2026-01-01T00:00", hours: 0, sixHourly: 8, rain: (_t, h) => h });
+    for (const step of b.properties.timeseries.slice(0, -1)) {
+      Object.assign(step.data, { next_1_hours: { summary: { symbol_code: "cloudy" }, details: { precipitation_amount: 1 } } });
+    }
+    expect(summarizeDays(parseSteps(b), "UTC", utc("2026-01-01T00:00"))[0]).toMatchObject({ precipitation_mm: 24, complete_day: true });
+  });
+
   it("bridges a missing hourly period with the 6-hour one, still counting no hour twice", () => {
     const b = body({ from: "2026-01-01T00:00", hours: 30, rain: (_t, h) => h });
     delete (b.properties.timeseries[4].data as Record<string, unknown>).next_1_hours;
@@ -291,6 +301,8 @@ describe("local days", () => {
     const noon = utc("2026-01-01T12:00");
     const noRain = steps({ from: "2026-01-01T00:00", hours: 30, rain: (t) => (t === noon ? undefined : 1) });
     expect(summarizeDays(noRain, "UTC", utc("2026-01-01T00:00"))[0]).toMatchObject({ precipitation_mm: 23, complete_day: false });
+    const noTemperature = steps({ from: "2026-01-01T00:00", hours: 30, temp: (t) => (t === noon ? undefined : 10) });
+    expect(summarizeDays(noTemperature, "UTC", utc("2026-01-01T00:00"))[0]).toMatchObject({ high_c: 10, low_c: 10, complete_day: false });
     const nothing = steps({ from: "2026-01-01T00:00", hours: 30, rain: () => undefined, temp: () => undefined, symbol: () => "" });
     expect(summarizeDays(nothing, "UTC", utc("2026-01-01T00:00"))).toEqual([]);
   });
@@ -343,6 +355,21 @@ describe("requests to MET", () => {
     expect(metForecastCacheKeysForTest()).toEqual(["59.3293,18.0686"]);
     // A cached answer says when the forecast was really fetched.
     expect(second.provenance.fetched_at).toBe(first.provenance.fetched_at);
+  });
+
+  it.each([
+    ["is missing", {}, 10 * 60_000],
+    ["is unreadable", { expires: "soon" }, 10 * 60_000],
+    ["is a week ahead", { expires: http(NOW + 7 * 24 * HOUR) }, 24 * HOUR],
+  ])("when Expires %s, asks again after its own limit and not before", async (_what, headers, limit) => {
+    fetchMock.mockImplementation(async () => answer(headers as Record<string, string>));
+    await metForecast(1, 1);
+    vi.setSystemTime(NOW + limit - 1000);
+    await metForecast(1, 1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(NOW + limit);
+    await metForecast(1, 1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
   it("moves 'current' on with the clock inside a cached forecast", async () => {
@@ -459,5 +486,28 @@ describe("requests to MET", () => {
   ])("refuses %j before any request", async (input, message) => {
     await expect(exec(input)).rejects.toThrow(message);
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("time zones for coordinates", () => {
+  it("keeps the boundary data it holds in memory bounded, and still answers right", () => {
+    for (let latitude = -60; latitude < 75; latitude += 3) {
+      for (let longitude = -180; longitude < 180; longitude += 3) {
+        timeZoneAt(latitude + 0.37, longitude + 0.41);
+      }
+    }
+    expect(timeZoneTilesForTest()).toHaveLength(TIME_ZONE_TILES_MAX);
+    const last = timeZoneTilesForTest().at(-1);
+    expect(timeZoneAt(59.3293, 18.0686)).toBe("Europe/Stockholm");
+    expect(timeZoneAt(40.7127, -74.006)).toBe("America/New_York");
+    // The tiles used last stay; the oldest made room.
+    expect(timeZoneTilesForTest()).toContain(last);
+    expect(timeZoneTilesForTest()).toHaveLength(TIME_ZONE_TILES_MAX);
+  });
+});
+
+describe("failure messages shown to callers", () => {
+  it.each(["Open-Meteo", "MET Norway", "Geoapify"])("do not name %s", (provider) => {
+    expect(sanitizeFailureReason(`Upstream unavailable: ${provider} answered HTTP 503.`)).toBe("external service unavailable: External web service answered HTTP 503.");
   });
 });

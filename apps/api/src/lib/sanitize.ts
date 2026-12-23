@@ -42,7 +42,7 @@ const PROVIDER_NAMES = [
   /\bAviationStack\b/gi,
   /\bCoinGecko\b/gi,
   /\bVoyage\s*AI\b/gi,
-  /\bOpen-Meteo\b/gi,
+  /\b(?:Open-Meteo|MET Norway|Geoapify)\b/gi,
   /\bip-api\.com\b/gi,
 ];
 

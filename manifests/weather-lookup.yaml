@@ -46,6 +46,10 @@ output_schema:
       wind_direction_deg: 179
     location: Stockholm
     timezone: Europe/Stockholm
+    matched_place:
+      name: Stockholm
+      region: Stockholm County
+      country: Sweden
     coordinates:
       latitude: 59.3293
       longitude: 18.0686
@@ -106,13 +110,23 @@ output_schema:
         complete_day: true
         covers_from: "2026-03-13T23:00:00.000Z"
         covers_to: "2026-03-14T23:00:00.000Z"
-    attribution: "Based on data from MET Norway (The Norwegian Meteorological Institute, https://api.met.no/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Daily values, feels-like temperature, wind in km/h and condition texts are derived by Strale and are not the responsibility of MET Norway. Time zone boundaries © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)."
+    attribution: "Based on data from MET Norway (The Norwegian Meteorological Institute, https://api.met.no/), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Daily values, feels-like temperature, wind in km/h and condition texts are derived by Strale and are not the responsibility of MET Norway. Powered by Geoapify (https://www.geoapify.com/); © OpenStreetMap contributors (https://www.openstreetmap.org/copyright)"
   properties:
     current:
       type: object
       description: Forecast values for the current hour. precipitation_mm is the amount expected in the coming hour. feels_like_c is computed by Strale from temperature, humidity and wind. A value the source left out is null.
     location:
       type: string
+    matched_place:
+      type: [object, "null"]
+      description: The place the name was matched to, with its region and country (null when there is none, as for a country). Check it when a name is common. Null when coordinates are given.
+      properties:
+        name:
+          type: string
+        region:
+          type: [string, "null"]
+        country:
+          type: [string, "null"]
     timezone:
       type: string
       description: IANA time zone the forecast days follow.
@@ -180,6 +194,7 @@ output_field_reliability:
   forecast_7day: guaranteed
   timezone: guaranteed
   coordinates: guaranteed
+  matched_place: common
   attribution: guaranteed
 limitations:
   - title: Forecast accuracy decreases beyond three days
@@ -200,10 +215,15 @@ limitations:
     category: accuracy
     severity: info
   - title: Place names cover towns, regions and postcodes
-    text: Landmarks, airports, parks and street addresses are not looked up by name, and an ambiguous or uncertain name is refused rather than guessed. Name lookups share a daily and per-second allowance with the address tools; past it the call fails and is not charged.
+    text: Landmarks, airports, parks and street addresses are not looked up by name. Name lookups share a daily and per-second allowance with the address tools; past it the call fails and is not charged.
     category: coverage
     severity: info
     workaround: Pass latitude and longitude
+  - title: A name shared by several places gives the best match
+    text: A name on its own ("Springfield") gives the geocoder's best match, not a refusal; matched_place says which place that is. The call is refused, uncharged, when the geocoder's confidence in the match is below 0.5 and no region was named, when no place of that name is found in the region or country given, or when a two-letter code fits both a US state and a country. A postcode written after a name without a comma is ignored.
+    category: accuracy
+    severity: warning
+    workaround: Add the region or country, or pass latitude and longitude
   - title: Time zone in disputed or overlapping areas
     text: For coordinates in an area that more than one time zone claims, the days follow the first zone the boundary data lists.
     category: coverage
