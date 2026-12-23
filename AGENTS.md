@@ -31,7 +31,8 @@ flagship (DEC-20261023-B).
      licensed and its checked terms allow resale, it has relevant tests, the website shows
      it, and its external text and description are updated (or listed as waiting for a
      release). It costs at least €0.02 and more than a call costs us, with no upper limit,
-     and brings no new fixed cost. `npm run new-tools:check` must pass. What stays Petter's:
+     and brings no new fixed cost. `npm run new-tools:check` must pass. Free tools and tools
+     that fetch a page or host the caller names still need Petter's yes. What else stays Petter's:
      `docs/strategy/2026-12-23-new-tools-standing-approval.md`.
    - **Only Petter decides:** spending beyond that or any new recurring cost; anything
      legally binding, vendor and licence commitments included; switching off something that

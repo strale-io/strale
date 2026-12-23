@@ -1,7 +1,7 @@
 import { after, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { parse as parseYaml, stringify } from "yaml";
@@ -36,38 +36,68 @@ registerCapability("${SLUG}", async (input) => {
 });`;
 const cases = (...tags) => `// ${SLUG}\n${tags.map(t => `it("[${t}] works", async () => { expect(1).toBe(1); });`).join("\n")}\n`;
 
-/** A small repository whose main has one old, non-compliant tool, and whose branch adds a tool that meets every condition. */
-function repo(change = {}) {
+const BASE = {
+  "apps/web/src/content/jobs.ts": readFileSync(join(REPO, "apps/web/src/content/jobs.ts"), "utf8"),
+  "apps/web/src/content/countries.ts": readFileSync(join(REPO, "apps/web/src/content/countries.ts"), "utf8"),
+  "manifests/old-tool.yaml": "slug: old-tool\nname: Old\nprice_cents: 1\n",
+  "apps/api/src/capabilities/index.ts": "export function registerCapability(slug: string, run: unknown) {}\n",
+  "apps/api/src/capabilities/auto-register.ts": `const DEACTIVATED = new Map<string, string>([["gone-tool", "why"], ...["gone-too"].map((s): [string, string] => [s, "why"])]);\n`,
+  "apps/api/src/lib/dependency-manifest.ts": `export const PROVIDERS = [{ name: "p", authType: "api-key-header", healthProbe: { path: "/", skipAuth: true }, capabilities: ["probed-tool"] }, { name: "q", authType: "api-key-header", healthProbe: { path: "/" }, capabilities: ["${SLUG}"] }];\n`,
+  "apps/api/src/lib/vendor-terms.data.json": "[]",
+  "packages/strale-capabilities/capabilities.json": `{"capabilities":[{"slug":"old-tool"}]}`,
+  "packages/mcp-server/src/entry-points.ts": "export const lists = [];\n",
+  "docs/release/pending-tool-releases.yaml": "tools: []\n",
+};
+
+/** A small repository whose main has one old, non-compliant tool. */
+function baseRepo() {
   const root = mkdtempSync(join(tmpdir(), "new-tools-"));
   roots.push(root);
-  for (const path of ["apps/web/src/content/jobs.ts", "apps/web/src/content/countries.ts"]) {
-    mkdirSync(dirname(join(root, path)), { recursive: true }); copyFileSync(join(REPO, path), join(root, path));
-  }
-  write(root, "manifests/old-tool.yaml", "slug: old-tool\nname: Old\nprice_cents: 1\n");
-  write(root, "apps/api/src/capabilities/index.ts", "export function registerCapability(slug: string, run: unknown) {}\n");
-  write(root, "apps/api/src/capabilities/auto-register.ts", `const DEACTIVATED = new Map<string, string>([["gone-tool", "why"], ...["gone-too"].map((s): [string, string] => [s, "why"])]);\n`);
-  write(root, "apps/api/src/lib/dependency-manifest.ts", `export const PROVIDERS = [{ name: "p", authType: "api-key-header", healthProbe: { path: "/", skipAuth: true }, capabilities: ["probed-tool"] }, { name: "q", authType: "api-key-header", healthProbe: { path: "/" }, capabilities: ["${SLUG}"] }];\n`);
-  write(root, "apps/api/src/lib/vendor-terms.data.json", "[]");
-  write(root, "packages/strale-capabilities/capabilities.json", `{"capabilities":[{"slug":"old-tool"}]}`);
-  write(root, "packages/mcp-server/src/entry-points.ts", "export const lists = [];\n");
-  write(root, "docs/release/pending-tool-releases.yaml", "tools: []\n");
+  for (const [path, text] of Object.entries(BASE)) write(root, path, text);
   git(root, "init", "-q", "-b", "main"); git(root, "add", "-A"); git(root, "commit", "-qm", "base");
   git(root, "update-ref", "refs/remotes/origin/main", "HEAD"); git(root, "checkout", "-qb", "branch");
+  return root;
+}
 
+/** The files a branch adds or changes: a tool that meets every condition, but for `change`. */
+function branchFiles(change) {
   const manifest = { ...structuredClone(MANIFEST), ...change.manifest };
   for (const key of Object.keys(manifest)) if (manifest[key] === undefined) delete manifest[key];
-  write(root, `manifests/${manifest.slug}.yaml`, stringify(manifest));
-  write(root, "apps/api/src/lib/vendor-terms.data.json", JSON.stringify([{ ...TERMS, ...change.terms }]));
-  if (change.executor !== null) write(root, `apps/api/src/capabilities/${SLUG}.ts`, change.executor ?? EXECUTOR);
-  if (change.tests !== null) write(root, `apps/api/src/capabilities/${SLUG}.test.ts`, change.tests ?? cases("success", "not-found", "upstream-failure"));
-  write(root, "docs/release/pending-tool-releases.yaml", change.pending ?? `tools:\n  - slug: ${SLUG}\n    needs: [strale-capabilities]\n`);
-  for (const [path, text] of Object.entries(change.files ?? {})) write(root, path, text);
+  return {
+    [`manifests/${manifest.slug}.yaml`]: stringify(manifest),
+    "apps/api/src/lib/vendor-terms.data.json": JSON.stringify(change.records ?? [{ ...TERMS, ...change.terms }]),
+    ...(change.executor !== null && { [`apps/api/src/capabilities/${SLUG}.ts`]: change.executor ?? EXECUTOR }),
+    ...(change.tests !== null && { [`apps/api/src/capabilities/${SLUG}.test.ts`]: change.tests ?? cases("success", "not-found", "upstream-failure") }),
+    "docs/release/pending-tool-releases.yaml": change.pending ?? `tools:\n  - slug: ${SLUG}\n    needs: [strale-capabilities]\n`,
+    ...change.files,
+  };
+}
+
+/** A repository of its own, with the branch committed: for tests that go on to change it. */
+function repo(change = {}) {
+  const root = baseRepo();
+  for (const [path, text] of Object.entries(branchFiles(change))) write(root, path, text);
   git(root, "add", "-A"); git(root, "commit", "-qm", "add tool");
   return root;
 }
 
+/** One run in a repository all these tests share. The check reads the working tree, so nothing is committed. */
+let shared;
+async function check(change = {}) {
+  shared ??= baseRepo();
+  const files = branchFiles(change);
+  for (const [path, text] of Object.entries(files)) write(shared, path, text);
+  try { return await run(shared); }
+  finally { for (const path of Object.keys(files)) if (path in BASE) write(shared, path, BASE[path]); else rmSync(join(shared, path)); }
+}
+
 const COMPUTED = { data_access: { lane: "not_applicable", acquisition_method: "computed" } };
 const PURE = `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async () => ({ output: {} }));`;
+
+/** An executor that already names a recorded host, plus one more request. */
+const also = (code, head = "") => ({ executor: `${head}${EXECUTOR}\nconst LISTED = "https://register.example-gov.net";\n${code}` });
+const HTTPS = `import https from "node:https";\n`;
+const HANDLER = body => `registerCapability("second", async (input) => { ${body} });`;
 
 test("a new tool that meets every condition passes, and an old one is never checked", async () => {
   const { ok, lines } = await run(repo());
@@ -77,7 +107,7 @@ test("a new tool that meets every condition passes, and an old one is never chec
 });
 
 test("a computed tool passes without a terms record", async () => {
-  const { ok, lines } = await run(repo({ manifest: COMPUTED, executor: PURE, tests: cases("success", "bad-input") }));
+  const { ok, lines } = await check({ manifest: COMPUTED, executor: PURE, tests: cases("success", "bad-input") });
   assert.ok(ok, lines.join("\n"));
 });
 
@@ -126,28 +156,81 @@ const PLANTED = {
 for (const [expected, changes] of Object.entries(PLANTED)) {
   test(`refused: ${expected}`, async () => {
     for (const change of [changes].flat()) {
-      const { ok, lines } = await run(repo(change));
+      const { ok, lines } = await check(change);
       assert.equal(ok, false, JSON.stringify(change));
       assert.ok(lines.some(l => l.startsWith(`  ${expected}: `)), `${JSON.stringify(change)}\n${lines.join("\n")}`);
     }
   });
 }
 
+/** What a tool whose vendor bills each call must state, and a health probe for it that is free. */
+const BILLED = { terms: { metered_id: "demo" }, manifest: { cost_class: "paid_prepaid", external_cost_cents: 1 },
+  files: { "apps/api/src/lib/dependency-manifest.ts": BASE["apps/api/src/lib/dependency-manifest.ts"].replace("probed-tool", SLUG) } };
+const CLAUDE = `import Anthropic from "@anthropic-ai/sdk";\nimport { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async () => new Anthropic().messages.create({}));`;
+const METERED = `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async () => meteredVendorFetch("demo", "https://register.example-gov.net/v1"));`;
+const EUROSTAT = { ...TERMS, vendor: "Eurostat", hosts: ["stats.example-gov.net"], url_prefixes: ["https://stats.example-gov.net/eurostat/"] };
+const STATS = url => ({ records: [EUROSTAT], executor: EXECUTOR.replace("https://register.example-gov.net/v1/", url) });
+/** Each names the line the check must print. */
+const NAMED = {
+  "a path the terms record does not cover": [STATS("https://stats.example-gov.net/taxes/v1/"),
+    /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net\/taxes\/v1\/ .*covers only https:\/\/stats\.example-gov\.net\/eurostat\/\. Write the full path/],
+  "a host written without the path the terms record covers": [{ records: [EUROSTAT], executor: `const BASE = "https://stats.example-gov.net";\n${EXECUTOR.replace("https://register.example-gov.net/v1/", "${BASE}/taxes/")}` },
+    /TERMS NO_TERMS_RECORD: https:\/\/stats\.example-gov\.net \(.*Write the full path/],
+  "a metered vendor without a terms record": [{ ...BILLED, executor: METERED, terms: {} }, /TERMS NO_TERMS_RECORD: metered vendor "demo"/],
+  "Browserless without a terms record": [also(HANDLER("return browserlessFetch(LISTED);")), /TERMS NO_TERMS_RECORD: metered vendor "browserless"/],
+  "the Anthropic SDK without a terms record": [{ manifest: COMPUTED, executor: CLAUDE }, /TERMS NO_TERMS_RECORD: api\.anthropic\.com /],
+  "a host reached by running another tool": [{ ...also(HANDLER(`return getExecutor("other-tool")(input);`)),
+    files: { "apps/api/src/capabilities/other-tool.ts": `registerCapability("other-tool", async () => fetch("https://api.unrecorded.net/v1"));` } },
+    /TERMS NO_TERMS_RECORD: api\.unrecorded\.net \(in apps\/api\/src\/capabilities\/other-tool\.ts\)/],
+  "a data address on a host whose licence page is only text": [also(HANDLER(`return fetch("https://www.openstreetmap.org/api/0.6/node/1");`)), /TERMS NO_TERMS_RECORD: www\.openstreetmap\.org /],
+  "an import that is no file": [also("", `import { get } from "../lib/other-client";\n`), /TERMS IMPORT_NOT_FOUND: apps\/api\/src\/capabilities\/demo-registry-check\.ts imports "\.\.\/lib\/other-client"/],
+  "no upstream-failure test for a tool that calls a model": [{ manifest: COMPUTED, executor: CLAUDE, tests: cases("success", "bad-input") }, /TESTS TEST_CASES_MISSING: .*\[upstream-failure\]/],
+  "a metered vendor called free": [{ executor: METERED, terms: { metered_id: "demo" } }, /TESTS COST_CLASS_WRONG: free_unlimited, but metered vendor "demo" bills each call/],
+  "a metered vendor without a stated cost": [{ executor: METERED, terms: { metered_id: "demo" } }, /PRICE COST_UNKNOWN: metered vendor "demo" needs external_cost_cents/],
+  "the AI model called free": [{ manifest: COMPUTED, executor: CLAUDE }, /TESTS COST_CLASS_WRONG: free_unlimited, but the AI model \(api\.anthropic\.com\) bills each call/],
+  "the AI model without a stated cost": [{ manifest: COMPUTED, executor: CLAUDE }, /PRICE COST_UNKNOWN: the AI model \(api\.anthropic\.com\) needs external_cost_cents/],
+};
+for (const [what, [change, line]] of Object.entries(NAMED)) {
+  test(`refused: ${what}`, async () => {
+    const { ok, lines } = await check(change);
+    assert.equal(ok, false);
+    assert.ok(lines.some(l => line.test(l)), lines.join("\n"));
+  });
+}
+
+test("the same tools pass once they are right", async () => {
+  const model = { ...TERMS, vendor: "Anthropic", hosts: ["api.anthropic.com"] };
+  for (const [what, change] of Object.entries({
+    "the path the record covers": STATS("https://stats.example-gov.net/eurostat/v1/"),
+    "a record for the whole host beside one for a path": { ...STATS("https://stats.example-gov.net/taxes/v1/"), records: [EUROSTAT, { ...EUROSTAT, vendor: "Taxes", url_prefixes: undefined }] },
+    "a paid vendor": { ...BILLED, executor: METERED },
+    "a tool that calls a model": { ...BILLED, records: [model], manifest: { ...BILLED.manifest, ...COMPUTED }, executor: CLAUDE, tests: cases("success", "bad-input", "upstream-failure") },
+    "a licence page": also(HANDLER(`return { attribution: "https://www.openstreetmap.org/copyright" };`)),
+    "an import written with .mjs": { ...also("", `import { x } from "../lib/x.mjs";\n`), files: { "apps/api/src/lib/x.mts": "export const x = 1;\n" } },
+  })) {
+    const { ok, lines } = await check(change);
+    assert.ok(ok, `${what}\n${lines.join("\n")}`);
+  }
+});
+
+test("a tool with personal data, or a screening output, is marked as needing Petter's yes", async () => {
+  const marks = async manifest => (await check({ manifest })).lines.filter(l => l.startsWith("  needs Petter's yes: "));
+  assert.deepEqual(await marks({ processes_personal_data: false, gdpr_art_22_classification: "data_lookup" }), []);
+  assert.match((await marks({ processes_personal_data: true, gdpr_art_22_classification: "data_lookup" })).join("\n"), /^[^\n]*personal data[^\n]*$/);
+  assert.match((await marks({ processes_personal_data: false, gdpr_art_22_classification: "screening_signal" })).join("\n"), /^[^\n]*screening_signal[^\n]*sanctions-type[^\n]*$/);
+});
+
 test("the price has a floor and no ceiling", async () => {
-  for (const price_cents of [2, 100, 101, 2500]) assert.ok((await run(repo(manifest({ price_cents })))).ok, `${price_cents}`);
+  for (const price_cents of [2, 100, 101, 2500]) assert.ok((await check(manifest({ price_cents }))).ok, `${price_cents}`);
 });
 
 test("an upstream reached through a shared module or another tool is found", async () => {
-  const shared = { executor: `import { registerCapability } from "./index.js";\nimport { get } from "../lib/other-client.js";\nregisterCapability("${SLUG}", async () => get());`,
+  const change = { executor: `import { registerCapability } from "./index.js";\nimport { get } from "../lib/other-client.js";\nregisterCapability("${SLUG}", async () => get());`,
     files: { "apps/api/src/lib/other-client.ts": `export const get = () => fetch("https://unrecorded.example-gov.net/v1");\n` } };
-  const { lines } = await run(repo(shared));
+  const { lines } = await check(change);
   assert.ok(lines.some(l => l.includes("unrecorded.example-gov.net (in apps/api/src/lib/other-client.ts)")), lines.join("\n"));
 });
 
-/** An executor that already names a recorded host, plus one more request. */
-const also = (code, head = "") => ({ executor: `${head}${EXECUTOR}\nconst LISTED = "https://register.example-gov.net";\n${code}` });
-const HTTPS = `import https from "node:https";\n`;
-const HANDLER = body => `registerCapability("second", async (input) => { ${body} });`;
 const OTHER_HOST = {
   "scheme + constant": also(`const HOST = "api.unrecorded.net";\n${HANDLER(`return fetch("https://" + HOST + "/v1");`)}`),
   "template with a constant": also(`const HOST = "api.unrecorded.net";\n${HANDLER("return fetch(`https://${HOST}/v1`);")}`),
@@ -166,7 +249,7 @@ const OTHER_HOST = {
 };
 for (const [form, change] of Object.entries(OTHER_HOST)) {
   test(`an unrecorded host is found: ${form}`, async () => {
-    const { ok, lines } = await run(repo(change));
+    const { ok, lines } = await check(change);
     assert.equal(ok, false);
     assert.ok(lines.some(l => l.startsWith("  TERMS NO_TERMS_RECORD: api.unrecorded.net ")), lines.join("\n"));
     assert.ok(!lines.some(l => l.includes("NO_UPSTREAM_NOTE")), lines.join("\n"));
@@ -201,28 +284,33 @@ Object.assign(OPEN_ADDRESS, {
 const NOTE = "Fetches the page the caller names, once, and stops when the site refuses.";
 for (const [form, code] of Object.entries(OPEN_ADDRESS)) {
   test(`an address nobody wrote down needs a sentence for the reviewer: ${form}`, async () => {
-    const executor = { ...also(code, `import https, { request as ask } from "node:https";\n`), terms: { metered_id: "demo" } };
+    const executor = { ...also(code, `import https, { request as ask } from "node:https";\n`), ...(code.includes("meteredVendorFetch") && BILLED) };
     const where = new RegExp(`apps/api/src/capabilities/${SLUG}\\.ts:\\d+ requests an address`);
-    for (const upstream_note of [undefined, "", "see code"]) {
-      const { ok, lines } = await run(repo({ ...executor, manifest: { upstream_note } }));
-      assert.equal(ok, false);
-      assert.ok(lines.some(l => l.startsWith("  TERMS NO_UPSTREAM_NOTE: ") && where.test(l)), lines.join("\n"));
-    }
-    const { ok, lines } = await run(repo({ ...executor, manifest: { upstream_note: NOTE } }));
+    const without = await check(executor);
+    assert.equal(without.ok, false);
+    assert.ok(without.lines.some(l => l.startsWith("  TERMS NO_UPSTREAM_NOTE: ") && where.test(l)), without.lines.join("\n"));
+    const { ok, lines } = await check({ ...executor, manifest: { ...executor.manifest, upstream_note: NOTE } });
     assert.ok(ok, lines.join("\n"));
-    assert.ok(lines.includes(`  for the reviewer, upstream_note: ${NOTE}`) && lines.some(l => where.test(l)), lines.join("\n"));
+    assert.ok(lines.includes(`  for the reviewer, upstream_note (a page or host the caller names is outside the standing approval and needs Petter's yes): ${NOTE}`)
+      && lines.some(l => where.test(l)), lines.join("\n"));
   });
 }
+test("an empty sentence, or a few words, is not one for the reviewer", async () => {
+  for (const upstream_note of ["", "see code"]) {
+    const { lines } = await check({ ...also(HANDLER("return fetch(input.url);")), manifest: { upstream_note } });
+    assert.ok(lines.some(l => l.startsWith("  TERMS NO_UPSTREAM_NOTE: ")), lines.join("\n"));
+  }
+});
 test("the sentence does not replace a terms record, and does not make a computed tool computed", async () => {
   const manifest = { upstream_note: NOTE };
-  assert.equal((await run(repo({ manifest, terms: { hosts: ["elsewhere.example-gov.net"] } }))).ok, false);
-  assert.equal((await run(repo({ manifest: { ...COMPUTED, ...manifest }, executor: PURE.replace("async () => (", "async (i) => fetch(i.url) && (") }))).ok, false);
+  assert.equal((await check({ manifest, terms: { hosts: ["elsewhere.example-gov.net"] } })).ok, false);
+  assert.equal((await check({ manifest: { ...COMPUTED, ...manifest }, executor: PURE.replace("async () => (", "async (i) => fetch(i.url) && (") })).ok, false);
 });
 
 test("an address that is rewritten many times is given up on, not followed forever", { timeout: 60_000 }, async () => {
   for (const [n, passes] of [[4, true], [40, true], [400, false]]) {
     const steps = Array.from({ length: n }, (_, i) => `if (input.a${i}) url = url + "&a${i}=1";`).join(" ");
-    const { ok, lines } = await run(repo(also(HANDLER(`let url = LISTED; ${steps} return fetch(url);`))));
+    const { ok, lines } = await check(also(HANDLER(`let url = LISTED; ${steps} return fetch(url);`)));
     assert.equal(ok, passes, lines.join("\n"));
     if (!passes) assert.match(lines.join("\n"), /NO_UPSTREAM_NOTE: \S+ could not be traced in \d+ steps/);
   }
@@ -248,7 +336,7 @@ test("an address that starts from a recorded host passes, however it is built", 
     `function pick(k) { if (k === "a") return LISTED; return undefined; }\n${HANDLER("return fetch(pick(input.k));")}`,
   ]) {
     const files = { "apps/api/src/lib/other.ts": `export const BASE = "https://register.example-gov.net";\nasync function getJson(label, u) { return fetch(u); }\nexport const other = () => getJson("x", BASE);\n` };
-    const { ok, lines } = await run(repo({ ...also(code), files }));
+    const { ok, lines } = await check({ ...also(code), files });
     assert.ok(ok, `${code}\n${lines.join("\n")}`);
   }
 });
@@ -304,7 +392,7 @@ test("it stops when it cannot see main, rather than finding nothing new", async 
 
 test("the pending-release list may only name real tools and packages", async () => {
   for (const [row, wanted] of [["{ slug: nobody, needs: [strale-capabilities] }", /"nobody" has no manifest/], ["{ slug: old-tool, needs: [nope] }", /unknown package "nope"/], ["{ slug: old-tool }", /lists no package/]]) {
-    const { ok, lines } = await run(repo({ pending: `tools:\n  - { slug: ${SLUG}, needs: [strale-capabilities] }\n  - ${row}\n` }));
+    const { ok, lines } = await check({ pending: `tools:\n  - { slug: ${SLUG}, needs: [strale-capabilities] }\n  - ${row}\n` });
     assert.equal(ok, false); assert.match(lines.join("\n"), wanted);
   }
 });

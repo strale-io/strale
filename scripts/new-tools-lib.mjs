@@ -144,9 +144,11 @@ export async function loadContext(root, today = new Date().toISOString().slice(0
   const [{ jobFor }, countries] = await Promise.all([
     siteModule(root, "apps/web/src/content/jobs.ts"), siteModule(root, "apps/web/src/content/countries.ts")]);
   const pending = parseYaml(readFileSync(join(root, PENDING_RELEASES), "utf8"))?.tools ?? [];
+  const sources = sourceIndex(root);
+  const found = new Map();
   return {
     root, today,
-    sources: sourceIndex(root),
+    upstreams: slug => { if (!found.has(slug)) found.set(slug, upstreamsOf(slug, sources)); return found.get(slug); },
     terms: JSON.parse(readFileSync(join(root, TERMS_REGISTER), "utf8")),
     deactivated: deactivatedSlugs(root),
     probed: freelyProbedSlugs(root),
@@ -159,9 +161,12 @@ export async function loadContext(root, today = new Date().toISOString().slice(0
 
 // ── the conditions; each returns [code, what is wrong and what to do] pairs ──
 
-function termsRecordFor(url, host, terms) {
-  const onHost = terms.filter(r => r.hosts.includes(host));
-  return onHost.find(r => r.url_prefixes?.some(p => url.startsWith(p) || p.startsWith(url))) ?? onHost.find(r => !r.url_prefixes);
+/** The record for one address: one that names its path, or else one for the whole host. */
+const termsRecordFor = (url, onHost) => onHost.find(r => r.url_prefixes?.some(p => url.startsWith(p))) ?? onHost.find(r => !r.url_prefixes);
+
+/** Does a call cost us money whatever the manifest says? Names the vendor that bills it. */
+function billedBy({ metered, hosts }) {
+  return [...metered.map(id => `metered vendor "${id}"`), ...(hosts.has("api.anthropic.com") ? ["the AI model (api.anthropic.com)"] : [])].join(" and ");
 }
 
 /** Each request whose address the code does not write out, as a line with its place. */
@@ -176,7 +181,7 @@ export function untracedRequests(open) {
 export function checkTerms({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const { executor, hosts, metered, open, network } = upstreamsOf(slug, ctx.sources);
+  const { executor, hosts, metered, open, unread, network } = ctx.upstreams(slug);
   if (!executor.length) return [["NO_EXECUTOR", `no file under apps/api/src/capabilities registers "${slug}"`]];
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
@@ -184,13 +189,16 @@ export function checkTerms({ slug, manifest }, ctx) {
   if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   const untraced = untracedRequests(open);
   const noted = (manifest.upstream_note ?? "").trim().length >= 20;
-  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed; the reviewer reads it`);
+  if (!noted) for (const where of untraced) fail("NO_UPSTREAM_NOTE", `${where}. Write the host out, or say in the manifest's upstream_note where the request goes and why that is allowed. A page or host the caller names needs Petter's yes`);
+  for (const { specifier, file } of unread) fail("IMPORT_NOT_FOUND", `${file} imports "${specifier}", which is no file here, so nobody checked what it reaches`);
 
   const records = new Map();
   for (const [host, uses] of hosts) {
+    const onHost = ctx.terms.filter(r => r.hosts.includes(host));
     for (const { url, file } of uses) {
-      const record = termsRecordFor(url, host, ctx.terms);
+      const record = termsRecordFor(url, onHost);
       if (record) records.set(record.vendor, record);
+      else if (onHost.length) fail("NO_TERMS_RECORD", `${url} (in ${file}): the record for ${host} covers only ${onHost.flatMap(r => r.url_prefixes).join(", ")}. Write the full path, or record the terms for this one`);
       else fail("NO_TERMS_RECORD", `${host} (in ${file}) has no record in ${TERMS_REGISTER}`);
     }
   }
@@ -251,7 +259,7 @@ export function checkTests({ slug, manifest }, ctx) {
   const fail = (code, detail) => out.push([code, detail]);
   const file = `apps/api/src/capabilities/${slug}.test.ts`;
   const kind = manifest.data_access?.acquisition_method !== "computed" ? "fetching"
-    : upstreamsOf(slug, ctx.sources).network ? "generated" : "computed";
+    : ctx.upstreams(slug).network ? "generated" : "computed";
   if (!existsSync(join(ctx.root, file))) fail("NO_TEST_FILE", `${file} does not exist`);
   else {
     const source = readFileSync(join(ctx.root, file), "utf8");
@@ -271,6 +279,8 @@ export function checkTests({ slug, manifest }, ctx) {
   if (!FREE.has(cost) && !PAID.has(cost)) fail("NO_COST_CLASS", "cost_class is missing or not a known class, so nothing says how the tool is monitored");
   if ((cost === "free_quota" || cost === "paid_with_free_tier") && !(manifest.quota_cap > 0)) fail("NO_QUOTA_CAP", `${cost} needs quota_cap, or scheduled tests can use up the allowance`);
   if (FREE.has(cost) && manifest.external_cost_cents > 0) fail("COST_CLASS_WRONG", `${cost} but external_cost_cents is ${manifest.external_cost_cents}: scheduled tests would spend money`);
+  const biller = billedBy(ctx.upstreams(slug));
+  if (FREE.has(cost) && biller) fail("COST_CLASS_WRONG", `${cost}, but ${biller} bills each call: use a paid cost_class, so scheduled tests do not spend money`);
   if (PAID.has(cost) && !ctx.probed.has(slug)) fail("PAID_NOT_PROBED", `${cost} is never tested on a schedule, so a provider in dependency-manifest.ts must list "${slug}" with a health probe that sends no credentials (skipAuth: true)`);
   return out;
 }
@@ -307,13 +317,14 @@ export function checkText({ slug, manifest }, ctx) {
   return out;
 }
 
-export function checkPrice({ manifest }) {
+export function checkPrice({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
   const { price_cents: price, external_cost_cents: cost, cost_class: costClass } = manifest;
   if (!Number.isInteger(price) || price < MIN_PRICE_CENTS) fail("BELOW_FLOOR", `price_cents is ${price}; the standing approval starts at ${MIN_PRICE_CENTS} (EUR 0.02)`);
   if (manifest.is_free_tier) fail("FREE_TOOL", "a free tool is outside the standing approval, which is for tools that cost at least EUR 0.02");
-  if (PAID.has(costClass) && !(cost > 0)) fail("COST_UNKNOWN", `${costClass} needs external_cost_cents, what one call costs us at most`);
+  const payer = PAID.has(costClass) ? costClass : billedBy(ctx.upstreams(slug));
+  if (payer && !(cost > 0)) fail("COST_UNKNOWN", `${payer} needs external_cost_cents, what one call costs us at most`);
   if (cost > 0 && !(price > cost)) fail("NOT_ABOVE_COST", `price_cents ${price} is not above what a call costs us (${cost})`);
   return out;
 }

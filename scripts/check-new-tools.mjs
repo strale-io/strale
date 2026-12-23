@@ -14,7 +14,6 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONDITIONS, checkPendingList, checkTool, loadContext, loadManifests, slugsAtBase, slugsBeforeGate, untracedRequests } from "./new-tools-lib.mjs";
 import { parseSlugs } from "../.github/scripts/onboard-capability.mjs";
-import { upstreamsOf } from "./new-tool-upstreams.mjs";
 import { requireInputs } from "./require-inputs.mjs";
 
 export async function run(root, args = []) {
@@ -64,12 +63,12 @@ export async function run(root, args = []) {
     lines.push(`${findings.length ? "FAIL" : "ok  "} ${tool.slug}`);
     for (const f of findings) lines.push(`  ${f.condition} ${f.code}: ${f.detail}`);
     if (tool.manifest.upstream_note) {
-      lines.push(`  for the reviewer, upstream_note: ${tool.manifest.upstream_note.trim()}`);
-      lines.push(...untracedRequests(upstreamsOf(tool.slug, ctx.sources).open).map(where => `    ${where}`));
+      lines.push(`  for the reviewer, upstream_note (a page or host the caller names is outside the standing approval and needs Petter's yes): ${tool.manifest.upstream_note.trim()}`);
+      lines.push(...untracedRequests(ctx.upstreams(tool.slug).open).map(where => `    ${where}`));
     }
-    if (tool.manifest.gdpr_art_22_classification && tool.manifest.gdpr_art_22_classification !== "data_lookup") {
-      lines.push(`  note: ${tool.manifest.gdpr_art_22_classification} output. Sanctions-type lists and bulk screening data still need Petter's own yes (DEC-20260428-B)`);
-    }
+    const { processes_personal_data: personal, gdpr_art_22_classification: art22 } = tool.manifest;
+    if (personal) lines.push("  needs Petter's yes: the tool processes personal data, and its classification is approval_required (docs/company/CHARTER.md)");
+    if (art22 && art22 !== "data_lookup") lines.push(`  needs Petter's yes: ${art22} output. Its classification, sanctions-type lists and bulk screening data are Petter's (DEC-20260428-B)`);
   }
   lines.push(`new-tools: ${selected.length} ${only || onboarding ? "checked" : "new"}, ${failed} problem${failed === 1 ? "" : "s"}${failed ? ". What each means: .claude/skills/onboard-capability/SKILL.md" : ""}`);
   return { ok: failed === 0, lines };

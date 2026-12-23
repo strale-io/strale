@@ -12,6 +12,9 @@
  * - a helper picked from a map (HANDLERS[kind](url)), or fetch handed on as a
  *   value or injected: urls.map(fetch), (deps.fetch ?? fetch)(url), or http
  *   loaded with import();
+ * - a host written without a scheme in a request made with axios or another
+ *   client not in REQUEST: axios.get(`https://${HOST}/v1`);
+ * - a module whose name is computed: import(name);
  * - an address changed after it was made: list.push(url), options.url = url,
  *   Object.assign;
  * - an address inside a request body, such as a page a vendor fetches for us;

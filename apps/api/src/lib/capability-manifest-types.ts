@@ -171,7 +171,8 @@ export interface Manifest {
   external_cost_cents?: number;
   // Where a request goes when its address is not written in the code (the page
   // the caller names, a link in an answer), and why that is allowed. Read by
-  // `npm run new-tools:check` and the reviewer; not written to the row.
+  // `npm run new-tools:check` and the reviewer; not written to the row. A new
+  // tool that fetches a page the caller names needs Petter's yes (DEC-20261223-A).
   upstream_note?: string;
   // SA.2b (F-A-003, F-A-009): per-capability PII classification.
   // Required for all new capabilities onboarded post-SA.2b.b.

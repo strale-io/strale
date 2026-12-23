@@ -90,7 +90,8 @@ Each line names its rule. The full text is the file with that heading in
       `validate-capability.ts` passing and readiness `ready: true`. The
       `/onboard-capability` skill runs these steps. For a new tool, also look for
       the requests `new-tools:check` cannot see (the list in that skill), and
-      judge its `upstream_note` and any new `NOT_REQUESTED` line.
+      judge its `upstream_note` and any new `NOT_REQUESTED` line. A tool that
+      fetches a page or host the caller names needs Petter's yes.
 - [ ] **Test cost principles** ("Test Infrastructure Cost Principles" A/B/C).
       Health probes on paid APIs send no auth (`skipAuth: true`). A paid call
       rejects empty or sub-2-character input before calling. Piggyback suites

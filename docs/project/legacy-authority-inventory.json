@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "198a1acdf11334c7c24f35f44b5364b5f4a6359fc25cfa9ca51c2fd0e3c2dcff",
+      "sha256": "643972499c2475208dd8386a367842d3220970748b56f2d342b05ecfd1d5a9dc",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -228,7 +228,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "e84dcd1eec516ae6b68d3abba38e3429287e551ced91423719008de50dd7dcd8",
+      "sha256": "cb55e9149edee60aed6573c3be1525babcfc7ae1792ddd09464be03dda6e7e59",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -355,6 +355,7 @@
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
+        "scripts/check-new-tools.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
@@ -378,7 +379,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "a7e8673b020739d73ad8d9f1d6022e902757dceedc31b225233b3a85fe7a12a2",
+      "sha256": "0e8e7d762fd13e83f6d1ee90fe83bd467904def57bce22bea59fbda6f44303d6",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",

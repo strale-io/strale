@@ -16,7 +16,7 @@
  * requests whose address is not written in the code (`open`). It lists what
  * neither file can see.
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, posix, resolve } from "node:path";
 import ts from "typescript";
 import { indexFile, literal, traceRequests, TRANSPORT } from "./new-tool-fetches.mjs";
@@ -149,12 +149,13 @@ export function sourceIndex(root) {
 
 /**
  * @returns {{ executor: string[], hosts: Map<string, {url: string, file: string}[]>, metered: string[],
- *   open: {node: ts.Node, why: string}[], network: boolean }}
+ *   open: {node: ts.Node, why: string}[], unread: {specifier: string, file: string}[], network: boolean }}
  */
 export function upstreamsOf(slug, index) {
   const hosts = new Map();
   const metered = new Set();
   const open = [];
+  const unread = [];
   let network = false;
   const seen = new Set();
   const reached = [];
@@ -180,13 +181,15 @@ export function upstreamsOf(slug, index) {
       if (SDK_HOSTS[specifier]) { add(SDK_HOSTS[specifier], `https://${SDK_HOSTS[specifier]}/`, path); network = true; }
       if (NETWORK_MODULES.test(specifier)) network = true;
       if (!specifier.startsWith(".")) continue;
-      const target = posix.join(dirname(path), specifier.replace(/\.js$/, ".ts"));
-      if (/\.(?:ts|json)$/.test(target) && existsSync(resolve(index.root, target))) walk(target);
+      // TypeScript is imported under the name it compiles to: ./x.js is x.ts, ./x.mjs is x.mts.
+      const target = [specifier.replace(/\.(m?)js$/, ".$1ts"), specifier].map(s => posix.join(dirname(path), s))
+        .find(p => statSync(resolve(index.root, p), { throwIfNoEntry: false })?.isFile());
+      if (target) walk(target); else unread.push({ specifier, file: path });
     }
   };
   const executor = index.bySlug.get(slug) ?? [];
   executor.forEach(walk);
   const traced = traceRequests(reached.map(f => (f.index ??= indexFile(f.tree))));
   for (const { host, url, tree } of traced.hosts) add(host, url, tree.fileName);
-  return { executor, hosts, metered: [...metered], open: [...open, ...traced.open], network };
+  return { executor, hosts, metered: [...metered], open: [...open, ...traced.open], unread, network };
 }

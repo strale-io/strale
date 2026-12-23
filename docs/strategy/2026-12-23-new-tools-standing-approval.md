@@ -50,10 +50,11 @@ longer a ceiling for them.
   environment is unchanged. He still approves every run.
 
 A tool that misses a condition is not covered. It needs his own yes, as before.
-Free tools are outside it by the reading above (below the €0.02 floor). A tool
-that fetches a page the caller names has no source licence to check: its manifest
-says so in one sentence, and the independent reviewer judges it under
-DEC-20261023-A.
+
+Two kinds are outside it by the reading above, and each such tool needs his own
+yes: tools that fetch a page or host the caller names (no licence to check), and
+free tools (below the €0.02 floor). A tool with no outside source at all, one
+that only computes its answer, is inside.
 
 ## What it amends
 
@@ -70,6 +71,14 @@ DEC-20261023-A.
 that misses a condition. The onboarding workflow repeats it before the database
 step for tools added after the check landed. `npm run tool:verify-live -- <slug>` checks the public
 surfaces after launch. The `onboard-capability` skill says what each needs and
-what a person still has to judge: whether the quoted sentence means what it is
-taken to mean, whether the tests prove anything, and whether the source is a
-sanctions-type list.
+what a person still has to judge:
+
+- whether the quoted sentence means what it is taken to mean;
+- whether the tests prove anything;
+- whether the source is a sanctions-type list;
+- whether the tool reads a page or host the caller names;
+- whether it processes personal data, whose classification needs Petter's yes;
+- whether it brings a new fixed cost.
+
+The check prints a line when the manifest says the tool processes personal data
+or screens people, and when it has an `upstream_note`.
