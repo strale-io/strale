@@ -8,6 +8,11 @@
  *     the trigger after it and the workflow read as low risk.
  *   - `Invalid YAML: …` was a plain Error, which the circuit breaker counted.
  *
+ * And of 5519e0a2 (2026-12-23): U+0085, U+2028 and U+2029 hid a trigger the same
+ * way, a 1,000-space bound still cost 0.6 s, and parsing collected an error per
+ * line. Fail-before receipt:
+ * archive/receipts/2026-12-23-test-run-wsa-round5-fail-before.json.
+ *
  * Fail-before receipt:
  * archive/receipts/2026-12-22-test-run-wsa-input-limits-fail-before.json.
  */
@@ -62,7 +67,12 @@ const HEAD = "on: push\njobs:\n  a:\n    steps: []\n";
 /** Repeats `unit` to about `length` characters. */
 const fill = (unit: string, length = 62_000) => unit.repeat(Math.floor(length / unit.length));
 const SPACES = " ".repeat(62_000);
-const RUN = " ".repeat(1000);
+const RUN = " ".repeat(100);
+/**
+ * Milliseconds any one input may take. The worst measured is about 120; at a run
+ * bound of 1,000, or collecting every parse error, inputs below take longer.
+ */
+const LIMIT_MS = 400;
 
 beforeAll(async () => {
   await run(HEAD);
@@ -77,21 +87,26 @@ describe("long whitespace runs are refused before parsing", () => {
     ["tabs and spaces mixed", `${HEAD}k: 'a\n${fill(" \t")}b'\n`],
     ["lone CRs around the run", `on: push\rjobs: {}\rk: 'a\r${SPACES}b'\r`],
     ["one more than the bound", `${HEAD}k: a${RUN} b\n`],
+    ["101 tabs", `${HEAD}k: a${"\t".repeat(101)}b\n`],
   ];
   for (const [what, workflow] of cases) {
     it(what, async () => {
       const { result, ms } = await timed(workflow);
-      expect(result).toMatch(/^'workflow' must be free of runs of more than 1000 spaces or tabs/);
-      expect(ms).toBeLessThan(1000);
+      expect(result).toMatch(/^'workflow' must be free of runs of more than 100 spaces or tabs/);
+      expect(ms).toBeLessThan(LIMIT_MS);
     });
   }
+
+  it("a run of exactly the bound is audited", async () => {
+    await expect(run(`${HEAD}k: a${" ".repeat(99)} b\n`)).resolves.toBeDefined();
+  });
 });
 
-describe("the worst inputs that do reach the parser finish in under a second", () => {
+describe("the worst inputs that do reach the parser finish quickly", () => {
   const cases: Array<[string, string]> = [
     ["a run at the bound, then a long single-quoted line", `${HEAD}k: 'a\n${RUN}${fill("b")}'\n`],
     ["a run at the bound, then a long plain line", `${HEAD}k: a\n${RUN}${fill("b")}\n`],
-    ["runs at the bound all along one line", `${HEAD}k: 'a\n${RUN}${fill(`x${" ".repeat(999)}`)}'\n`],
+    ["runs at the bound all along one line", `${HEAD}k: 'a\n${RUN}${fill(`x${" ".repeat(99)}`)}'\n`],
     ["many scalars each with a run at the bound", `${HEAD}l:\n${fill(`- 'a\n${RUN}b'\n`)}`],
     ["short lines of spaces in single quotes", `${HEAD}k: 'a\n${fill("     \n")} b'\n`],
     ["short lines of spaces in double quotes", `${HEAD}k: "a\n${fill("     \n")} b"\n`],
@@ -107,13 +122,16 @@ describe("the worst inputs that do reach the parser finish in under a second", (
     ["flow sequence of commas", `${HEAD}k: [${fill(",")}]\n`],
     ["unbalanced closing brackets", `${HEAD}k: ${fill("]")}\n`],
     ["unterminated quotes on every line", `${HEAD}${fill('- "x\ny\n')}`],
+    ["an error on every line of a flow mapping", `${HEAD}k: {${fill("@\n", 65_000)}`],
+    ["an error on every line of a flow sequence", `${HEAD}k: [${fill("'\n", 65_000)}`],
+    ["a directive on every line", fill("%\n", 65_000)],
   ];
   for (const [what, workflow] of cases) {
     it(what, async () => {
       // Best of three: the bound is on the work, not on a busy test runner.
       let ms = Infinity;
-      for (let i = 0; i < 3 && ms >= 1000; i++) ms = Math.min(ms, (await timed(workflow)).ms);
-      expect(ms).toBeLessThan(1000);
+      for (let i = 0; i < 3 && ms >= LIMIT_MS; i++) ms = Math.min(ms, (await timed(workflow)).ms);
+      expect(ms).toBeLessThan(LIMIT_MS);
     });
   }
 });
@@ -140,6 +158,16 @@ describe("a lone CR is a line break", () => {
     const out = await run(`on: push # hi\rpermissions: write-all\n${steps}`);
     expect(out.findings).toContainEqual(expect.objectContaining({ severity: "critical", location: "workflow" }));
   });
+});
+
+describe("Unicode line breaks, which GitHub reads and `yaml` does not, are refused", () => {
+  for (const [name, code] of [["U+0085", 0x85], ["U+2028", 0x2028], ["U+2029", 0x2029]] as const) {
+    it(`${name} cannot hide a trigger behind a comment`, async () => {
+      const workflow = `name: x # hi${String.fromCharCode(code)}on: pull_request_target\njobs:\n  a:\n    steps:\n      - run: ls\n`;
+      const e = await refusalOf(workflow);
+      expect(e.message).toMatch(/^'workflow' must be free of the characters U\+0085, U\+2028 and U\+2029/);
+    });
+  }
 });
 
 describe("control characters and depth", () => {
@@ -172,6 +200,9 @@ describe("every refusal is the caller's: unbilled, not counted, breaker untouche
     ["too large", `${HEAD}#${"x".repeat(70_000)}`],
     ["control character", `${HEAD}k: a\u0000b`],
     ["whitespace run", `${HEAD}k: a${RUN}  b`],
+    ["Unicode line break", `${HEAD}k: a\u2028b`],
+    ["error token", `${HEAD}k: ]]]`],
+    ["second document", `${HEAD}---\nk: 1`],
     ["parse error", `${HEAD}k: "unclosed`],
     ["not a mapping", "just a long plain string, no keys"],
     ["duplicate key", `${HEAD}on: push`],

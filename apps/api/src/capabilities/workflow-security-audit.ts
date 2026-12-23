@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { isAlias, isMap, isNode, isScalar, isSeq, parseDocument, Scalar, visit, type Alias, type Node, type Pair } from "yaml";
+import { Composer, isAlias, isMap, isNode, isScalar, isSeq, Parser, Scalar, visit, type Alias, type Document, type Node, type Pair } from "yaml";
 import { ResourceLimitError } from "../lib/resource-limits.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.js";
@@ -20,11 +20,15 @@ import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.
  *   - input over MAX_WORKFLOW_BYTES is refused before parsing;
  *   - line breaks are normalised to LF, because `yaml` does not treat a lone CR
  *     as one and a comment would swallow the line after it;
- *   - control characters other than tab and LF are refused, and so is a run of
- *     more than MAX_WHITESPACE_RUN spaces or tabs: `yaml`'s scalar folding
- *     (`foldLines`) takes run length times scalar length, which was 10 s for
- *     62,000 spaces;
- *   - every refusal is a caller-input refusal (`refuseInput`), so it is not
+ *   - control characters other than tab and LF are refused, and so are U+0085,
+ *     U+2028 and U+2029, which GitHub's parser reads as line breaks and `yaml`
+ *     does not;
+ *   - a run of more than MAX_WHITESPACE_RUN spaces or tabs is refused: `yaml`'s
+ *     scalar folding (`foldLines`) takes run length times scalar length, which
+ *     was 10 s for 62,000 spaces;
+ *   - parsing stops at the first error (`parseStrict`), so input that is wrong
+ *     on every line does not collect tens of thousands of errors;
+ *   - every refusal is a caller-input refusal (`inputError`), so it is not
  *     billed and counts neither against the capability nor its circuit breaker;
  *   - the parsed tree is checked before it is converted to objects
  *     (`loadWorkflow`): no list or mapping as a key, bounded nesting, anchors,
@@ -49,14 +53,19 @@ import { classifyTransactionFailure } from "../lib/transaction-failure-taxonomy.
 /** 64 KB. Real workflows are a few KB; GitHub's own limit on a file is far above any we need. */
 export const MAX_WORKFLOW_BYTES = 64 * 1024;
 /**
- * Consecutive spaces or tabs. Real workflows indent by tens at most. At this
- * bound the library's folding costs about 0.6 s on a full-size input.
+ * Consecutive spaces or tabs. The longest run in 37 real workflow-like files was
+ * 18. At this bound the library's folding costs under 0.1 s on a full-size input.
  */
-export const MAX_WHITESPACE_RUN = 1000;
+export const MAX_WHITESPACE_RUN = 100;
 /** The lookbehind tries each run once; without it this check is itself quadratic. */
 const LONG_WHITESPACE_RE = new RegExp(`(?<![ \t])[ \t]{${MAX_WHITESPACE_RUN + 1}}`);
 /** C0 control characters other than tab (09) and LF (0A). CR is normalised first. */
 const CONTROL_CHAR_RE = /[\x00-\x08\x0B-\x1F]/;
+/**
+ * Line breaks to YamlDotNet (actions/runner) and go-yaml v3, ordinary characters
+ * to `yaml`: after one, a comment here would swallow a line GitHub reads.
+ */
+const UNICODE_LINE_BREAK_RE = /[\u0085\u2028\u2029]/;
 /** Steps walked across all jobs. */
 export const MAX_STEPS_AUDITED = 2000;
 /** Findings returned. */
@@ -104,7 +113,7 @@ function isMergeKey(key: unknown): boolean {
  *   - More than MAX_DEPTH levels, MAX_ANCHOR_NODES anchors and aliases, or
  *     MAX_MERGE_NODES nodes of `<<` expansion.
  */
-function checkTree(doc: ReturnType<typeof parseDocument>): void {
+function checkTree(doc: Document.Parsed): void {
   const anchors = new Map<string, Node>();
   const targets = new Map<Alias, Node>();
   const sizes = new Map<unknown, number>();
@@ -190,6 +199,43 @@ function checkTree(doc: ReturnType<typeof parseDocument>): void {
   });
 }
 
+/** The composer's error callback: `onError` is not part of the library's typed surface. */
+type OnError = (source: unknown, code: string, message: string, warning?: boolean) => void;
+
+/**
+ * What `parseDocument` does, stopping at the first error. It has no option for
+ * that, and collecting an error per line of a 64 KB input took up to 0.7 s.
+ * Errors reach the composer two ways: as `error` tokens from the CST parser, and
+ * through its `onError` callback, which is replaced here. Should a later version
+ * stop calling it, the caller's check of `doc.errors` still refuses the input.
+ */
+function parseStrict(text: string, options: ConstructorParameters<typeof Composer>[0]): Document.Parsed {
+  const composer = new Composer(options);
+  let failure: Error | undefined;
+  // The first one wins: the library catches a throw and reports it again.
+  const fail = (message: string): never => {
+    failure ??= new Error(message);
+    throw failure;
+  };
+  const internals = composer as unknown as { onError: OnError };
+  internals.onError = (_source, code, message, warning) => {
+    // The one warning that refuses is failed on like an error. The others were
+    // ignored, and a file of unknown directives raises one per line.
+    if (!warning || code === "TAG_RESOLVE_FAILED") fail(message);
+  };
+
+  const docs: Document.Parsed[] = [];
+  for (const token of new Parser().parse(text)) {
+    if (token.type === "error") {
+      fail(token.source ? `${token.message}: ${JSON.stringify(token.source)}` : token.message);
+    }
+    for (const doc of composer.next(token)) docs.push(doc);
+  }
+  for (const doc of composer.end(true, text.length)) docs.push(doc);
+  if (docs.length > 1) fail("Source contains multiple documents");
+  return docs[0]!;
+}
+
 /**
  * One YAML 1.2 document as plain objects, throwing on anything refused.
  *
@@ -203,12 +249,11 @@ function checkTree(doc: ReturnType<typeof parseDocument>): void {
  *     `checkTree` bounds anchors, aliases and merge expansion instead.
  */
 function loadWorkflow(text: string): unknown {
-  const doc = parseDocument(text, {
+  const doc = parseStrict(text, {
     schema: "core",
     merge: true,
     uniqueKeys: false, // checkTree does this
     resolveKnownTags: false,
-    prettyErrors: false,
     logLevel: "error",
   });
   const problem = doc.errors[0] ?? doc.warnings.find((w) => w.code === "TAG_RESOLVE_FAILED");
@@ -218,12 +263,12 @@ function loadWorkflow(text: string): unknown {
 }
 
 /**
- * A refusal of the caller's input. The message opens with the quoted field name
+ * A refusal of the caller's input, returned for the caller to throw. The message opens with the quoted field name
  * (the house style `lib/capability-refusal.ts` recognises), because the circuit
  * breaker and the failure records keep only the string.
  */
-function refuseInput(message: string): never {
-  throw inputRefusal(message, "workflow", "Send one GitHub Actions workflow file as plain YAML in 'workflow'.");
+function inputError(message: string): Error {
+  return inputRefusal(message, "workflow", "Send one GitHub Actions workflow file as plain YAML in 'workflow'.");
 }
 
 const YAML_REFUSAL = "'workflow' must be valid YAML. Invalid YAML: ";
@@ -234,13 +279,13 @@ const YAML_REFUSAL = "'workflow' must be valid YAML. Invalid YAML: ";
  * an env-var name would have the string classifier read it as our failure. When
  * that happens the reason is left out.
  */
-function refuseYaml(error: unknown): never {
+function yamlRefusal(error: unknown): Error {
   const reason =
     error instanceof RangeError || (error instanceof Error && error.message.includes("Maximum call stack"))
       ? `nested more than ${MAX_DEPTH} levels deep`
       : clip(error instanceof Error ? error.message : String(error), 1000);
   const message = YAML_REFUSAL + reason;
-  refuseInput(
+  return inputError(
     classifyTransactionFailure(message) === "caller_input"
       ? message
       : `${YAML_REFUSAL}the document could not be parsed.`,
@@ -263,25 +308,31 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
   // applies to the input as sent.
   const workflow = typeof raw === "string" ? raw.replace(/\r\n?/g, "\n").trim() : "";
   if (!workflow || workflow.length < 20) {
-    refuseInput("'workflow' is required. Provide GitHub Actions workflow YAML content.");
+    throw inputError("'workflow' is required. Provide GitHub Actions workflow YAML content.");
   }
   // Both before the parser sees the text.
   if (CONTROL_CHAR_RE.test(workflow)) {
-    refuseInput("'workflow' must be plain text: it contains a control character other than tab or newline.");
+    throw inputError("'workflow' must be plain text: it contains a control character other than tab or newline.");
+  }
+  if (UNICODE_LINE_BREAK_RE.test(workflow)) {
+    throw inputError(
+      "'workflow' must be free of the characters U+0085, U+2028 and U+2029: GitHub reads them as line breaks. " +
+        "Replace them with newlines.",
+    );
   }
   if (LONG_WHITESPACE_RE.test(workflow)) {
-    refuseInput(`'workflow' must be free of runs of more than ${MAX_WHITESPACE_RUN} spaces or tabs.`);
+    throw inputError(`'workflow' must be free of runs of more than ${MAX_WHITESPACE_RUN} spaces or tabs.`);
   }
 
   let parsed: Record<string, unknown>;
   try {
     parsed = loadWorkflow(workflow) as Record<string, unknown>;
   } catch (e) {
-    refuseYaml(e);
+    throw yamlRefusal(e);
   }
 
   if (!parsed || typeof parsed !== "object") {
-    refuseInput("'workflow' must be a YAML mapping with a 'jobs' key.");
+    throw inputError("'workflow' must be a YAML mapping with a 'jobs' key.");
   }
 
   const findings = new Findings();

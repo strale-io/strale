@@ -78,3 +78,13 @@ All in `workflow-security-audit`, which is already live on the wallet rail.
 - **Refusals counted (medium):** every refusal is now a `CapabilityRefusalError` whose message opens `'workflow' …`. A parser message that quotes a word the string classifier would read as our failure is replaced by a generic one.
 - **Nits:** C0 control characters are refused; a stack overflow is reported as the depth limit; the manifest says non-standard indentation may be refused.
 - Tests: `workflow-security-audit.input-limits.test.ts`. Against d2a1eb87, 34 of 55 fail (`archive/receipts/2026-12-22-test-run-wsa-input-limits-fail-before.json`). Pass-after, 15 files and 470 tests: `archive/receipts/2026-12-22-test-run-wsa-input-limits-pass-after.json`.
+
+## Review round 5 (FAIL on 5519e0a2), fixed
+
+It replaces what round 3 says about the 1,000-space bound and about U+2028, U+2029 and U+0085.
+
+- **CI red (high):** the silent-catch guard could not see that `refuseYaml` throws. The catch now does `throw yamlRefusal(e)`.
+- **Unicode line breaks (medium):** U+0085, U+2028 and U+2029 are refused. GitHub's parser breaks lines on them and `yaml` does not, so a comment could hide a trigger.
+- **Whitespace bound:** lowered from 1,000 to 100 spaces or tabs.
+- **Parse-error floods (low):** parsing now stops at the first error (`parseStrict`). It replaces the composer's `onError`, which the library's types do not expose; if a later `yaml` stops calling it, the `doc.errors` check still refuses the input, only slower.
+- Receipts: `archive/receipts/2026-12-23-test-run-wsa-round5-fail-before.json` and `archive/receipts/2026-12-23-test-run-wsa-round5-pass-after.json`.
