@@ -11,7 +11,7 @@ What changed:
 - PGlite tests use the real schema, generated from `src/db/schema.ts` by drizzle-kit (`apps/api/src/test-helpers/real-schema-pglite.ts`).
 - `solution-gate.test.ts` now expects both gated bundles: page-seo-check and website-launch-check.
 
-Tests: archive/receipts/2026-12-22-test-run-keyword-batch-review-round2.json. Fail-before receipts:
+Tests: archive/receipts/2026-12-23-test-run-keyword-batch-review-round2.json. Fail-before receipts:
 - F1/F5 reverted: archive/receipts/2026-12-22-test-run-keyword-batch-review-f1-fail-before.json.
 - Block 0177 guards removed: archive/receipts/2026-12-22-test-run-block-0177-fail-before-guards-removed.json and archive/receipts/2026-12-22-test-run-block-0177-fail-before-price-guard-removed.json.
 - From round 1: archive/receipts/2026-12-22-test-run-keyword-batch-launch-bundle.json and archive/receipts/2026-12-22-test-run-keyword-rank-batch-guard-perturbed.json.
