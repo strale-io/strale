@@ -134,10 +134,11 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
 
   const budgetMs = remainingCallMs(currentCallCost()?.deadline === undefined ? DEFAULT_BUDGET_MS : MAX_BUDGET_MS);
   if (budgetMs < MIN_BUDGET_SECONDS * 1000 - BUDGET_TOLERANCE_MS) {
-    throw inputRefusal(
-      `'timeout_seconds' must be at least ${MIN_BUDGET_SECONDS} for a page speed test, and this call had ${Math.floor(budgetMs / 1000)} seconds left.`,
-      "timeout_seconds",
-      `Send 'timeout_seconds' between ${MIN_BUDGET_SECONDS} and 60, or leave it out on POST /v1/do, where this tool's default is ${PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS}; nothing was charged.`,
+    // Not a refusal of the input: timeout_seconds belongs to the call, not to this tool's input.
+    throw new UpstreamUnavailableError(
+      "Lighthouse measurement",
+      `timeout: a page speed test needs at least ${MIN_BUDGET_SECONDS} seconds and this call had ${Math.floor(budgetMs / 1000)} left. Nothing was measured and you were not charged. On POST /v1/do send timeout_seconds between ${MIN_BUDGET_SECONDS} and ${DO_MAX_TIMEOUT_SECONDS}, or leave it out.`,
+      { code: "timeout", retryable: false, ownBudget: true },
     );
   }
   const deadline = Date.now() + budgetMs - ANSWER_MARGIN_MS;
@@ -183,7 +184,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
       `'url' must be a page Lighthouse can load. It could not load ${url}: the page ` +
         "may be down, blocking automated visitors, behind a login, redirecting in a loop, empty, or not a web page.",
       "url",
-      "Check that the address opens in a browser without a login; nothing was charged.",
+      "Send 'url' as the address of a web page that opens in a browser without a login; nothing was charged.",
     );
   }
 

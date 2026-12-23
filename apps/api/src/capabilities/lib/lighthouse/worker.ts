@@ -14,8 +14,8 @@
  */
 import lighthouse, { defaultConfig, desktopConfig } from "lighthouse";
 import SourceMaps from "lighthouse/core/gather/gatherers/source-maps.js";
-import puppeteer, { type Browser, type HTTPRequest, type Page } from "puppeteer-core";
-import type { AuditSummary, CheckAnswer, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
+import puppeteer, { type Browser, type CDPSession, type HTTPRequest, type Page } from "puppeteer-core";
+import type { AuditSummary, CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
 
 const DOCUMENT_HEAD_CHARS = 6_000;
 /**
@@ -57,6 +57,22 @@ class SourceMapsNotFetched extends SourceMaps {
   }
 }
 
+/**
+ * The start of the loaded page, for the engine's challenge check. Cut to
+ * length inside the browser, so a huge page never crosses the connection, and
+ * read in a world of its own, so the page's scripts cannot change the answer.
+ */
+async function documentHead(cdp: CDPSession): Promise<string> {
+  const { frameTree } = await cdp.send("Page.getFrameTree");
+  const { executionContextId } = await cdp.send("Page.createIsolatedWorld", { frameId: frameTree.frame.id });
+  const { result } = await cdp.send("Runtime.evaluate", {
+    expression: `document.documentElement.outerHTML.slice(0, ${DOCUMENT_HEAD_CHARS})`,
+    contextId: executionContextId,
+    returnByValue: true,
+  });
+  return typeof result.value === "string" ? result.value : "";
+}
+
 /** Every request the page makes waits for the engine's yes; hosts are asked about once. */
 async function guardRequests(page: Page): Promise<void> {
   const hosts = new Map<string, Promise<boolean>>();
@@ -76,6 +92,8 @@ async function guardRequests(page: Page): Promise<void> {
         // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
       });
   });
+  const cdp = await page.createCDPSession();
+  let seen: DocumentSeen | null = null;
   page.on("response", (response) => {
     const request = response.request();
     if (!request.isNavigationRequest() || request.frame() !== page.mainFrame()) return;
@@ -83,13 +101,17 @@ async function guardRequests(page: Page): Promise<void> {
     const status = response.status();
     if (status >= 300 && status < 400) return;
     const challenge = response.headers()["cf-mitigated"]?.trim().toLowerCase() === "challenge";
-    const seen = { type: "document" as const, url: response.url(), status, challenge };
-    void send({ ...seen, head: "" });
-    response.text().then(
-      (html) => send({ ...seen, head: html.slice(0, DOCUMENT_HEAD_CHARS) }),
-      // degraded-ok: the page navigated on or sent no body; its status was judged above.
-      () => undefined,
-    );
+    seen = { type: "document", url: response.url(), status, challenge, head: "" };
+    void send(seen);
+  });
+  page.on("domcontentloaded", () => {
+    const answered = seen;
+    if (!answered) return; // about:blank, before the page itself
+    documentHead(cdp)
+      .then((head) => send({ ...answered, head }))
+      .catch(() => {
+        // degraded-ok: the page navigated on before it could be read; its status was judged above and the next page is read in turn.
+      });
   });
   await page.setRequestInterception(true);
 }
@@ -119,6 +141,9 @@ function summarise(audit: any): AuditSummary {
 
 async function measure(browser: Browser, job: RunRequest): Promise<LighthouseReport> {
   const page = await browser.newPage();
+  // Set here and not through Lighthouse's emulatedUserAgent, which would also
+  // send client hints naming a Google Chrome on a phone or a Mac.
+  await page.setUserAgent({ userAgent: job.userAgent });
   await guardRequests(page);
   const maxWaitForLoad = Math.max(MIN_LOAD_WAIT_MS, job.deadline - Date.now() - AFTER_LOAD_RESERVE_MS);
   const result = await lighthouse(
@@ -131,7 +156,7 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
       settings: {
         ...(job.strategy === "desktop" ? desktopConfig.settings : defaultConfig.settings),
         onlyCategories: ["performance"],
-        emulatedUserAgent: job.userAgent,
+        emulatedUserAgent: false,
         maxWaitForLoad,
         maxWaitForFcp: Math.min(30_000, maxWaitForLoad),
         disableFullPageScreenshot: true,

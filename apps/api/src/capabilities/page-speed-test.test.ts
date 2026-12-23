@@ -175,9 +175,9 @@ describe("no browser is opened for", () => {
     vi.stubEnv("BROWSERLESS_URL", "");
     expect(outcomeFromError(await failure())).toMatchObject({ billable: false });
   });
-  it("a call with too little time, naming the field to change", async () => {
+  it("a call with too little time, naming the setting to change", async () => {
     const err = await withCallDeadline(Date.now() + 9_000, () => failure());
-    expect(err.message).toMatch(/'timeout_seconds' must be at least 15/);
+    expect(err.message).toMatch(/needs at least 15 seconds/);
     expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
   });
 });
