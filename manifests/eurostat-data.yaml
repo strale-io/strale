@@ -1,6 +1,11 @@
 slug: eurostat-data
 name: Eurostat Data
 description: "Get statistics from a curated Eurostat dataset list, with EU/EFTA/candidate geo filters, numeric observations and source labels."
+search_tags:
+  - Eurostat API
+  - EU statistics
+  - GDP by country
+  - unemployment rate Europe
 category: finance
 cost_class: free_unlimited
 quota_window: none
@@ -8,6 +13,9 @@ price_cents: 3
 external_cost_cents: 0
 is_free_tier: false
 avg_latency_ms: 600
+upstream_note: >-
+  Every request goes to Eurostat's statistics API on ec.europa.eu. The address is built from a
+  fixed base, a dataset code on the curated list and encoded filters; redirects are refused.
 input_schema:
   type: object
   required: [dataset, filters]
@@ -113,11 +121,14 @@ test_fixtures:
       dataset: nama_10_gdp
       filters: {geo: [SE, DE], unit: CP_MEUR, na_item: B1GQ}
       since_period: '2020'
+      until_period: '2022'
     expected_fields:
       - {field: dataset, operator: equals, value: nama_10_gdp, reliability: guaranteed}
       - {field: source, operator: equals, value: Eurostat, reliability: guaranteed}
       - {field: observations, operator: type, value: array, reliability: guaranteed}
-      - {field: observation_count, operator: type, value: number, reliability: guaranteed}
+      - {field: observation_count, operator: equals, value: 6, reliability: guaranteed}
+      - {field: dropped_observation_count, operator: equals, value: 0, reliability: guaranteed}
+      - {field: dataset_doi, operator: equals, value: 10.2908/NAMA_10_GDP, reliability: guaranteed}
       - {field: licence_note, operator: not_null, reliability: guaranteed}
   health_check_input:
     dataset: nama_10_gdp
