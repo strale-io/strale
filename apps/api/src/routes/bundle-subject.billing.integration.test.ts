@@ -89,7 +89,16 @@ const REPO_HEALTH: (typeof SOLUTIONS)[number] = {
     { capabilitySlug: "secret-scan", stepOrder: 4, canParallel: true, parallelGroup: 1, inputMap: { content: "$steps[0].readme" } },
   ],
 };
-const PRODUCTS = [...SOLUTIONS, ...buildAllKybSolutions(), REPO_HEALTH];
+/** No bundle maps a step like this today: a screening that adds what the register knows to the caller's own name. */
+const SCREENING: (typeof SOLUTIONS)[number] = {
+  ...SOLUTIONS.find((s) => s.slug === "dependency-risk-check")!, slug: "screening-with-register", name: "Screening With Register",
+  inputSchema: { type: "object", required: ["company_name"], properties: { company_name: { type: "string" } } },
+  steps: [
+    { capabilitySlug: "norwegian-company-data", stepOrder: 1, canParallel: false, parallelGroup: null, inputMap: { company_name: "$input.company_name" } },
+    { capabilitySlug: "sanctions-check", stepOrder: 2, canParallel: false, parallelGroup: null, inputMap: { name: "$input.company_name", dob: "$steps[0].dob" } },
+  ],
+};
+const PRODUCTS = [...SOLUTIONS, ...buildAllKybSolutions(), REPO_HEALTH, SCREENING];
 const productOf = (slug: string) => PRODUCTS.find((s) => s.slug === slug)!;
 const GERMANY = "kyb-complete-de";
 
@@ -109,7 +118,7 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     const { registerCapability } = await import("../capabilities/index.js");
-    const slugs = [...CASES.map(({ slug }) => slug), "repo-health-check", "dependency-risk-check", GERMANY]
+    const slugs = [...CASES.map(({ slug }) => slug), "repo-health-check", "dependency-risk-check", SCREENING.slug, GERMANY]
       .flatMap((slug) => productOf(slug).steps.map((step) => step.capabilitySlug));
     for (const slug of new Set([...slugs, SUMMARY])) {
       registerCapability(slug, async (input) => {
@@ -286,6 +295,23 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
       await seed(REPO_HEALTH, HELD);
       const { result } = await byWallet({ repo: "example/example", use_case: "commercial" });
       expect(result).toMatchObject({ status: "failed", price_cents: 0, errors: ["github-repo-analyze: The register is closed."] });
+    }, 60_000);
+
+    it.each<[string, typeof answers, string]>([
+      ["answered without the birth date", { "norwegian-company-data": { company_name: "Example AS" } }, "completed"],
+      ["failed", {}, "partial"],
+    ])("a screening with the caller's own name runs and is charged when the register %s", async (_label, register, status) => {
+      const price = await seed(SCREENING, { ...register, "sanctions-check": { is_sanctioned: false } });
+      const { result } = await byWallet({ company_name: "Example AS" });
+      expect(calls["sanctions-check"]).toEqual([expect.objectContaining({ name: "Example AS" })]);
+      expect(result.steps["sanctions-check"]).toEqual({ is_sanctioned: false });
+      expect(result).toMatchObject({ status, price_cents: price });
+      expect(await balance()).toBe(START - price);
+
+      const { status: http, body } = await byX402({ company_name: "Example AS" });
+      expect(http, JSON.stringify(body)).toBe(200);
+      expect(body.steps["sanctions-check"]).toEqual({ is_sanctioned: false });
+      expect(settleSpy).toHaveBeenCalledTimes(1);
     }, 60_000);
 
     it("a KYB run without a VAT number keeps its status, price and step list on both rails", async () => {

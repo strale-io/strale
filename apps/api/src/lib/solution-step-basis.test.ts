@@ -74,6 +74,25 @@ describe("missingInputReason", () => {
     expect(skips(CONVERT, inputs, [first])).toBe(reason);
   });
 
+  const SCREEN = { name: "$input.company_name", dob: "$steps[0].dob" };
+  const OF_REGISTER = { name: "$steps[0].company_name", dob: "$steps[0].dob" };
+  const COMPANY = { company_name: "Example AS" };
+  it.each<[string, Record<string, string>, Record<string, unknown>, Record<string, unknown>]>([
+    ["the caller's name when the register answered without the rest", SCREEN, COMPANY, { company_name: "Example AS" }],
+    ["the caller's name when the register failed", SCREEN, COMPANY, { error: "x" }],
+    ["the register's name", OF_REGISTER, {}, { company_name: "Example AS", dob: null }],
+    ["the caller's name in place of the failed register's", OF_REGISTER, COMPANY, { error: "x" }],
+  ])("a step that still has %s runs without an optional value", (_label, map, inputs, first) => {
+    expect(skips(map, inputs, [first])).toBeNull();
+  });
+
+  it("a step that is left with a setting or a fixed value is skipped", () => {
+    const missing = "An earlier step returned no value for 'dob'";
+    expect(skips({ country: "$input.country_code", dob: "$steps[0].dob" }, { country_code: "NO" }, [{}])).toBe(missing);
+    expect(skips({ ...SCREEN, country: "$input.country_code" }, { country_code: "NO" }, [{}])).toBe(missing);
+    expect(skips({ list: "eu", country: "$steps[0].country_code", dob: "$steps[0].dob" }, {}, [{ country_code: "NO" }])).toBe(missing);
+  });
+
   it("a step whose only values are fixed in the definition is skipped when the caller left out the rest", () => {
     expect(skips({ to: "EUR", from: "$input.source_currency" }, {})).toBe("All required inputs were not provided");
   });
@@ -118,6 +137,19 @@ describe("the seeded bundles", () => {
       .flatMap((ref) => /^\$input\.([^.[]+)/.exec(ref)?.[1] ?? []);
     expect([...new Set(used)].filter((name) => !SUBJECT_INPUTS.has(name) && !SETTING_INPUTS.has(name))).toEqual([]);
     expect([...SUBJECT_INPUTS].filter((name) => SETTING_INPUTS.has(name))).toEqual([]);
+  });
+
+  it("have these steps that mix an earlier result with another value", () => {
+    // Such a step is skipped when the earlier result is missing, unless a value
+    // it still has names what to check. Before adding one here, check that a
+    // screening step cannot be skipped while the caller's own name is there.
+    const mixed = BUNDLES.flatMap((b) => b.steps
+      .filter(({ inputMap }) => Object.keys(inputMap).length > 1 && Object.values(inputMap).some((ref) => ref.startsWith("$steps")))
+      .map((s) => `${b.slug}: ${s.capabilitySlug}(${Object.entries(s.inputMap).map(([field, ref]) => `${field}=${ref}`).sort().join(", ")})`));
+    expect(mixed.sort()).toEqual([
+      "dependency-risk-check: license-compatibility-check(licenses=$steps[0].license.spdx_list, use_case=$input.use_case)",
+      "invoice-process: currency-convert(amount=$steps[0].total_amount, from=$steps[0].currency, to=$input.target_currency)",
+    ]);
   });
 
   it("have these steps whose answer is general even when the caller sent everything", () => {

@@ -306,6 +306,14 @@ export function stepBasis(
   return aboutSubject ? "subject" : "general";
 }
 
+/**
+ * Does this reference name something to check: the caller's own input, or a
+ * field of an earlier result such as `$steps[0].company_name`? A result field
+ * that is on no list (an amount, a currency) does not count.
+ */
+const namesSubject = (ref: string) =>
+  isSubjectInput(INPUT_REF.exec(ref)?.[1]) || SUBJECT_INPUTS.has(topField(STEP_REF.exec(ref)?.[2] ?? ""));
+
 /** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
 const hasNoValue = (stepInput: Record<string, unknown>) =>
   Object.keys(stepInput).length > 0 && Object.values(stepInput).every(isAbsentStepInput);
@@ -316,9 +324,11 @@ const hasNoValue = (stepInput: Record<string, unknown>) =>
  * Its inputs are optional one by one, so a missing one is left out. Two gaps
  * would make the tool answer from its own defaults instead of the caller's
  * values: every referenced input is missing, or one that an earlier step was to
- * supply is. An empty list counts as missing: a registry that lists no officers
- * returns [] where another omits the field, and the officer screen in KYB
- * Complete must skip on both rather than fail the bundle.
+ * supply is, and no value left names what to check. A sanctions check with a
+ * name but no birth date from the register still runs. An empty list counts as
+ * missing: a registry that lists no officers returns [] where another omits the
+ * field, and the officer screen in KYB Complete must skip on both rather than
+ * fail the bundle.
  */
 export function missingInputReason(inputMap: Record<string, string>, stepInput: Record<string, unknown>): string | null {
   const nothing = "All required inputs were not provided";
@@ -326,7 +336,8 @@ export function missingInputReason(inputMap: Record<string, string>, stepInput: 
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
   const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
-  if (fromSteps.length > 0) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
+  const subjectLeft = referenced.some(([field, ref]) => namesSubject(ref) && !isAbsentStepInput(stepInput[field]));
+  if (fromSteps.length > 0 && !subjectLeft) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
   return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
 }
 
@@ -556,7 +567,7 @@ export async function executeSolution(
   const stepTimings: StepTiming[] = [];
   const basisOfSteps: Array<StepBasis | undefined> = new Array(steps.length).fill(undefined);
   const basis: Record<string, StepBasis> = {};
-  const inputMaps = steps.map((step) => step.inputMap as Record<string, string>);
+  const inputMaps = steps.map((step) => (step.inputMap ?? {}) as Record<string, string>);
   const hasSubject = takesSubject(inputMaps);
   warnUnsortedInputs(solutionId, inputMaps);
   /** By step index: why a step was skipped, and the earlier steps that gave it no value. */
@@ -878,12 +889,12 @@ export async function executeSolution(
   }
 
   // A step that had values of its own and was skipped because an earlier one
-  // answered without the rest is a gap in what was bought, so it is listed and
-  // the run reads as partial. Not when that earlier step failed, which is listed already, or was
-  // itself skipped, whose own reason applies. Read here and not at the skip:
-  // the steps of one parallel group have not all answered by then.
+  // gave no value is a gap in what was bought, so it is listed and the run
+  // reads as partial. Not when every such earlier step is listed itself: its
+  // own entry says why. Read here and not at the skip: the steps of one
+  // parallel group have not all answered by then.
   starved.forEach((gap, index) => {
-    if (!gap?.by.some((n) => isSuccessfulStepOutput(stepResults[steps[n]?.capabilitySlug ?? ""]))) return;
+    if (!gap || gap.by.every((n) => stepFailures.some((f) => f.capability_slug === steps[n]?.capabilitySlug))) return;
     const { capabilitySlug } = steps[index]!;
     stepErrors.push(`${capabilitySlug}: ${gap.reason}`);
     stepFailures.push(stepFailure(capabilitySlug, gap.reason, { final: true }));

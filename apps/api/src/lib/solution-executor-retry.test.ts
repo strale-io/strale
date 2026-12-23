@@ -1,14 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { APIError } from "@anthropic-ai/sdk";
 
-const state = vi.hoisted(() => ({ executor: vi.fn(), noExecutor: false }));
+const ONE_STEP: Array<{ capabilitySlug: string; inputMap: Record<string, string> | null }> = [{ capabilitySlug: "test-llm", inputMap: { text: "$input.text" } }];
+const state = vi.hoisted(() => ({ executor: vi.fn(), noExecutor: false, steps: undefined as undefined | Array<{ capabilitySlug: string; inputMap: Record<string, string> | null }> }));
 vi.mock("../db/index.js", () => ({ getDb: () => ({
   select: () => ({ from: () => ({ where: () => {
-    const rows = [{ slug: "test-llm", capabilityType: "ai_generated", isActive: true, visible: true, lifecycleState: "active" }];
-    return Object.assign(Promise.resolve(rows), { orderBy: async () => [{
-      capabilitySlug: "test-llm", stepOrder: 0, inputMap: { text: "$input.text" },
-      canParallel: false, parallelGroup: null, gateCondition: null,
-    }] });
+    const steps = state.steps ?? ONE_STEP;
+    const rows = steps.map(({ capabilitySlug: slug }) => ({ slug, capabilityType: "ai_generated", isActive: true, visible: true, lifecycleState: "active" }));
+    return Object.assign(Promise.resolve(rows), { orderBy: async () => steps.map((step, stepOrder) => (
+      { ...step, stepOrder, canParallel: false, parallelGroup: null, gateCondition: null })) });
   } }) }),
 }) }));
 vi.mock("../capabilities/index.js", () => ({ getExecutor: () => (state.noExecutor ? undefined : state.executor) }));
@@ -25,7 +25,7 @@ import { inputRefusal } from "./capability-refusal.js";
 import { recoveryDetails } from "./errors.js";
 import { assertGuardedAllow, BudgetExhaustedError, CapabilityInvocationRefusedError, CapabilityNotClassifiedError } from "../capabilities/guarded-executor.js";
 
-afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); });
+afterEach(() => { vi.useRealTimers(); vi.clearAllMocks(); state.steps = undefined; });
 it("a solution step succeeds after one real Anthropic 429", async () => {
   vi.useFakeTimers();
   state.executor.mockRejectedValueOnce(APIError.generate(429,
@@ -189,4 +189,44 @@ it("a run logs a bundle input nobody has sorted, once for each bundle", async ()
   const logged = warn.mock.calls.filter(([label]) => label === "solution-executor-unsorted-input").map(([, , details]) => details);
   expect(logged).toEqual([{ solution_id: "unsorted-one", field: "text" }, { solution_id: "unsorted-two", field: "text" }]);
   warn.mockRestore();
+});
+
+describe("a step that an earlier one gave no value for", () => {
+  beforeEach(() => { state.executor.mockReset(); });
+  const answer = (output: object) => ({ output, provenance: { source: "test" } });
+  const A = { capabilitySlug: "step-a", inputMap: { url: "$input.url" } };
+  const B = { capabilitySlug: "step-b", inputMap: { v: "$steps[0].v" } };
+  const C = { capabilitySlug: "step-c", inputMap: { w: "$steps[1].w", use_case: "$input.use_case" } };
+  const run = () => executeSolution("chain", { url: "https://example.com", use_case: "commercial" }, { userId: null });
+
+  it("is listed when the step before it was skipped without being listed", async () => {
+    state.steps = [A, B, C];
+    state.executor.mockResolvedValueOnce(answer({ found: true }));
+    const result = await run();
+    expect(state.executor).toHaveBeenCalledTimes(1);
+    expect(result?.steps).toEqual({
+      "step-a": { found: true },
+      "step-b": { skipped: true, reason: "All required inputs were not provided" },
+      "step-c": { skipped: true, reason: "An earlier step returned no value for 'w'" },
+    });
+    expect(result?.errors).toEqual(["step-c: An earlier step returned no value for 'w'"]);
+    expect(result?.failures.map((f) => f.capability_slug)).toEqual(["step-c"]);
+  });
+
+  it("is not listed again behind a step that is listed", async () => {
+    state.steps = [A, { capabilitySlug: "step-b", inputMap: { v: "$steps[0].v", use_case: "$input.use_case" } }, C];
+    state.executor.mockResolvedValueOnce(answer({ found: true }));
+    expect((await run())?.errors).toEqual(["step-b: An earlier step returned no value for 'v'"]);
+    state.steps = [A, { ...C, inputMap: { ...C.inputMap, w: "$steps[0].w" } }];
+    state.executor.mockRejectedValueOnce(new Error("The register is closed."));
+    expect((await run())?.errors).toEqual(["step-a: The register is closed."]);
+  });
+
+  it("a step whose definition has no input map fails alone, not the whole run", async () => {
+    state.steps = [A, { capabilitySlug: "step-b", inputMap: null }];
+    state.executor.mockResolvedValue(answer({ found: true }));
+    const result = await run();
+    expect(result?.steps["step-a"]).toEqual({ found: true });
+    expect(result?.failures.map((f) => f.capability_slug)).toEqual(["step-b"]);
+  });
 });
