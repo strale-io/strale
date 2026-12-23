@@ -169,6 +169,7 @@ import { runMigration0179_gazetteKnownAnswerWindow } from "../startup-migrations
 import { runMigration0180_undoStaleDateRewrites } from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 import { runMigration0181_pauseVendorTermsTools } from "../startup-migrations/blocks/0181-pause-vendor-terms-tools.js";
 import { runMigration0183_narrowEmailAuditCopy } from "../startup-migrations/blocks/0183-narrow-email-audit-copy.js";
+import { runMigration0191_listUsMedicalDeviceCheck } from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 import { LEDGER_BY_FUNCTION, planBlock, readApplied, recordApplied, type LedgerRow } from "../startup-migrations/applied.js";
 import { BLOCK_RUN_POLICY } from "../startup-migrations/run-policy.js";
 import { StartupFatalError } from "./startup-fatal.js";
@@ -298,6 +299,7 @@ export * from "../startup-migrations/blocks/0179-gazette-known-answer-window.js"
 export * from "../startup-migrations/blocks/0180-undo-stale-date-rewrites.js";
 export * from "../startup-migrations/blocks/0181-pause-vendor-terms-tools.js";
 export * from "../startup-migrations/blocks/0183-narrow-email-audit-copy.js";
+export * from "../startup-migrations/blocks/0191-list-us-medical-device-check.js";
 
 export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResult>> = [
   runMigration0029_actualCostCents,
@@ -429,6 +431,7 @@ export const BLOCKS: ReadonlyArray<(tx: MigrationExecutor) => Promise<BlockResul
   runMigration0180_undoStaleDateRewrites,
   runMigration0181_pauseVendorTermsTools,
   runMigration0183_narrowEmailAuditCopy,
+  runMigration0191_listUsMedicalDeviceCheck,
 ];
 
 /**

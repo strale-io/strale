@@ -1576,6 +1576,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0180_undoStaleDateRewrites",
       "runMigration0181_pauseVendorTermsTools",
       "runMigration0183_narrowEmailAuditCopy",
+      "runMigration0191_listUsMedicalDeviceCheck",
     ]);
   });
 });
