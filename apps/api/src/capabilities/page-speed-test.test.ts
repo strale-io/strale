@@ -29,7 +29,7 @@ vi.mock("./lib/web-provider.js", async (importOriginal) => ({
 
 import { getDirectExecutor } from "./index.js";
 import "./page-speed-test.js";
-import { tooSlow, type MeasureOptions } from "./lib/lighthouse/engine.js";
+import { MIN_RUN_MS, tooSlow, type MeasureOptions } from "./lib/lighthouse/engine.js";
 import { STRALE_USER_AGENT } from "../lib/user-agent.js";
 import type { AuditSummary, LighthouseReport } from "./lib/lighthouse/shared.js";
 import { currentCallCost, withCallCost } from "../lib/call-cost.js";
@@ -47,7 +47,7 @@ const audit = (over: Partial<AuditSummary>): AuditSummary => ({
 
 function report(over: Partial<LighthouseReport> = {}): LighthouseReport {
   return {
-    lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.87, runtimeErrorCode: null, warnings: [],
+    lighthouseVersion: "13.9.1", chromeVersion: "121", score: 0.87, runtimeErrorCode: null, loadCut: false, warnings: [],
     audits: {
       "largest-contentful-paint": audit({ title: "Largest Contentful Paint", numericValue: 2400.5 }),
       "first-contentful-paint": audit({ title: "First Contentful Paint", numericValue: 1200.25 }),
@@ -173,15 +173,26 @@ describe("no browser is opened for", () => {
     gate.mockRejectedValue(refusal);
     expect(await failure()).toBe(refusal);
   });
+  it.each([
+    [404, "text/html"], [410, "text/html; charset=utf-8"], [200, "application/pdf"], [206, "application/json"],
+  ])("a first look answered with HTTP %i %s", async (status, contentType) => {
+    preflightMock.mockImplementation(async (_url, opts) => { opts.onAnswer?.(status, contentType); });
+    expect((await failure()).message).toMatch(/'url' must be a page Lighthouse can load/);
+  });
   it("a missing browser service", async () => {
     vi.stubEnv("BROWSERLESS_URL", "");
     expect(outcomeFromError(await failure())).toMatchObject({ billable: false });
   });
   it("a call with too little time, naming the setting to change", async () => {
     const err = await withCallDeadline(Date.now() + 9_000, () => failure());
-    expect(err.message).toMatch(/needs at least 15 seconds/);
+    expect(err.message).toMatch(/needs at least 40 seconds/);
     expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
   });
+});
+
+it.each([[206, "text/html"], [200, "application/xhtml+xml"], [200, ""], [416, "text/plain"], [503, "text/plain"]])("a first look answered with HTTP %i %s is measured", async (status, contentType) => {
+  preflightMock.mockImplementation(async (_url, opts) => { opts.onAnswer?.(status, contentType); });
+  expect((await run()).output.performance_score).toBe(87);
 });
 
 describe("the time it may take", () => {
@@ -201,8 +212,24 @@ describe("the time it may take", () => {
 
   it("a shorter budget from the caller shortens the measurement", async () => {
     const before = Date.now();
-    await withCallDeadline(before + 20_000, () => run());
-    expect(sent().deadline - before).toBeLessThan(19_000);
+    await withCallDeadline(before + 42_000, () => run());
+    expect(sent().deadline - before).toBeLessThan(41_000);
+  });
+
+  it("the least time it accepts is enough for a whole run", async () => {
+    const before = Date.now();
+    await withCallDeadline(before + 40_000, () => run());
+    expect(sent().deadline - before).toBeGreaterThan(MIN_RUN_MS + 1_000);
+  });
+
+  it("a page still loading when the load wait ends gets no score and no charge", async () => {
+    for (const cut of [report({ loadCut: true }), report({ loadCut: true, score: null, runtimeErrorCode: "NO_FCP" })]) {
+      measureMock.mockResolvedValue(cut);
+      const err = await failure();
+      expect(err.message).toMatch(/still loading after 20 seconds/);
+      expect(isUserInputError(err.message), "one slow site would suspend the tool for everyone").toBe(true);
+      expect(outcomeFromError(err)).toMatchObject({ billable: false, counts_against_capability: false });
+    }
   });
 
   it("running out of time and an unreachable browser are unbilled and count against us", async () => {

@@ -5,7 +5,8 @@ const report = (job) => ({
   chromeVersion: "121",
   score: 0.5,
   runtimeErrorCode: null,
-  warnings: [JSON.stringify({ apiSetting: process.env.BROWSERLESS_API_KEY ?? null, args: process.execArgv, argv: process.argv.slice(2), strategy: job.strategy })],
+  loadCut: false,
+  warnings: [JSON.stringify({ apiSetting: process.env.BROWSERLESS_API_KEY ?? null, args: process.execArgv, argv: process.argv.slice(2), strategy: job.strategy, loadWaitMs: job.loadWaitMs })],
   audits: {},
 });
 const answers = new Map();

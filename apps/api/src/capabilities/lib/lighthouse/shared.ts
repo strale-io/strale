@@ -2,6 +2,13 @@
 
 export type Strategy = "mobile" | "desktop";
 
+/**
+ * How long a page may take to load, the same for every run: how long a call
+ * waited for its turn must never change what is measured. A page that is still
+ * loading when it ends is not scored.
+ */
+export const LOAD_WAIT_MS = 20_000;
+
 /** The one job a worker gets. The browser address carries its access token, so it travels by IPC, never argv or env. */
 export interface RunRequest {
   type: "run";
@@ -9,8 +16,10 @@ export interface RunRequest {
   url: string;
   strategy: Strategy;
   userAgent: string;
-  /** Epoch ms at which the engine kills the worker; the page-load wait is cut to fit. */
+  /** Epoch ms at which the engine kills the worker. */
   deadline: number;
+  /** LOAD_WAIT_MS; never cut to fit the deadline. */
+  loadWaitMs: number;
 }
 
 /** "May the browser send this request?", asked for every host and every main-page navigation. */
@@ -63,6 +72,8 @@ export interface LighthouseReport {
   score: number | null;
   /** Lighthouse's own code when the whole run failed (FAILED_DOCUMENT_REQUEST …). */
   runtimeErrorCode: string | null;
+  /** The page was still loading when its load wait ended, so the numbers describe part of a page. */
+  loadCut: boolean;
   warnings: string[];
   audits: Record<string, AuditSummary>;
 }

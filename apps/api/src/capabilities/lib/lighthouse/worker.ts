@@ -14,19 +14,11 @@
  */
 import lighthouse, { defaultConfig, desktopConfig } from "lighthouse";
 import SourceMaps from "lighthouse/core/gather/gatherers/source-maps.js";
-import puppeteer, { type Browser, type CDPSession, type HTTPRequest, type Page } from "puppeteer-core";
+import puppeteer, { type Browser, type CDPSession, type Page } from "puppeteer-core";
+import { createRequestJudge } from "./guard.js";
 import type { AuditSummary, CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, WorkerMessage } from "./shared.js";
 
 const DOCUMENT_HEAD_CHARS = 6_000;
-/**
- * Kept back from the page-load wait for recording and scoring. A page that
- * never goes quiet (polling, chat widgets) always uses the whole wait, so this
- * decides whether such a page gets an answer at all. Counted from here, not
- * from the fork: starting this process took 2 to 12 seconds depending on load.
- */
-const AFTER_LOAD_RESERVE_MS = 18_000;
-const MIN_LOAD_WAIT_MS = 5_000;
-
 function send(message: WorkerMessage): Promise<void> {
   return new Promise((resolve) => {
     if (!process.send) return resolve();
@@ -73,20 +65,29 @@ async function documentHead(cdp: CDPSession): Promise<string> {
   return typeof result.value === "string" ? result.value : "";
 }
 
-/** Every request the page makes waits for the engine's yes; hosts are asked about once. */
+/**
+ * Closes every window and shared worker the page opens: only the page itself is
+ * measured, and the request checks below see only that page. Its frames and
+ * its other workers are part of how it loads, and stay.
+ */
+async function closeOtherTargets(browser: Browser): Promise<void> {
+  const cdp = await browser.target().createCDPSession();
+  let ready = false; // the targets that exist already are announced first
+  cdp.on("Target.targetCreated", ({ targetInfo }) => {
+    if (!ready || !["page", "shared_worker"].includes(targetInfo.type)) return;
+    cdp.send("Target.closeTarget", { targetId: targetInfo.targetId }).catch(() => {
+      // degraded-ok: it closed by itself first, or cannot be closed; private addresses stay unreachable by the browser's own rules (browserless-launch.ts).
+    });
+  });
+  await cdp.send("Target.setDiscoverTargets", { discover: true });
+  ready = true;
+}
+
+/** Every request the page makes waits for the engine's yes, and the engine sees the page's own answer. */
 async function guardRequests(page: Page): Promise<void> {
-  const hosts = new Map<string, Promise<boolean>>();
-  const allowed = (request: HTTPRequest): Promise<boolean> => {
-    const url = request.url();
-    if (!/^https?:/i.test(url)) return Promise.resolve(true); // data:, blob:, about:
-    if (request.isNavigationRequest() && request.frame() === page.mainFrame()) return ask(url, true);
-    const { host } = new URL(url);
-    const known = hosts.get(host) ?? ask(url, false);
-    hosts.set(host, known);
-    return known;
-  };
+  const judge = createRequestJudge(ask);
   page.on("request", (request) => {
-    allowed(request)
+    judge(request.url(), request.isNavigationRequest() && request.frame() === page.mainFrame())
       .then((ok) => (ok ? request.continue() : request.abort("blockedbyclient")))
       .catch(() => {
         // degraded-ok: the request ended (navigation, page closed) before the answer; there is nothing left to continue.
@@ -114,6 +115,28 @@ async function guardRequests(page: Page): Promise<void> {
       });
   });
   await page.setRequestInterception(true);
+}
+
+/**
+ * Watches whether the page itself (its load event, the last one if it moves on
+ * by script) arrives within the load wait. Lighthouse only says that its wait
+ * ended, which is also true of a complete page that keeps polling.
+ */
+async function watchLoad(page: Page, waitMs: number): Promise<() => boolean> {
+  const cdp = await page.createCDPSession();
+  let started = false;
+  let loading = true;
+  let cut = false;
+  page.on("request", (request) => {
+    if (!request.isNavigationRequest() || request.frame() !== page.mainFrame() || !/^https?:/i.test(request.url())) return;
+    if (started) return;
+    started = true;
+    setTimeout(() => { cut = loading; }, waitMs).unref();
+  });
+  cdp.on("Page.frameNavigated", ({ frame }) => { if (!frame.parentId) loading = true; });
+  cdp.on("Page.loadEventFired", () => { loading = false; });
+  await cdp.send("Page.enable");
+  return () => cut;
 }
 
 function numberOrNull(value: unknown): number | null {
@@ -144,8 +167,9 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
   // Set here and not through Lighthouse's emulatedUserAgent, which would also
   // send client hints naming a Google Chrome on a phone or a Mac.
   await page.setUserAgent({ userAgent: job.userAgent });
+  await closeOtherTargets(browser);
   await guardRequests(page);
-  const maxWaitForLoad = Math.max(MIN_LOAD_WAIT_MS, job.deadline - Date.now() - AFTER_LOAD_RESERVE_MS);
+  const loadCut = await watchLoad(page, job.loadWaitMs);
   const result = await lighthouse(
     job.url,
     { logLevel: "silent", output: "json" },
@@ -157,8 +181,8 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
         ...(job.strategy === "desktop" ? desktopConfig.settings : defaultConfig.settings),
         onlyCategories: ["performance"],
         emulatedUserAgent: false,
-        maxWaitForLoad,
-        maxWaitForFcp: Math.min(30_000, maxWaitForLoad),
+        maxWaitForLoad: job.loadWaitMs,
+        maxWaitForFcp: job.loadWaitMs,
         disableFullPageScreenshot: true,
         // Nothing page-speed-test returns comes from these; bf-cache loads the page a second time.
         skipAudits: ["bf-cache", "screenshot-thumbnails", "final-screenshot", "script-treemap-data"],
@@ -175,6 +199,7 @@ async function measure(browser: Browser, job: RunRequest): Promise<LighthouseRep
     chromeVersion: /Chrome\/(\d+)/.exec(lhr.environment?.hostUserAgent ?? "")?.[1] ?? null,
     score: numberOrNull(lhr.categories.performance?.score),
     runtimeErrorCode: lhr.runtimeError?.code ?? null,
+    loadCut: loadCut(),
     warnings: (lhr.runWarnings ?? []).map((w) => String(w).slice(0, 300)).slice(0, 10),
     audits,
   };

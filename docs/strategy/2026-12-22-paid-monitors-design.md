@@ -313,6 +313,6 @@ Only spend, legal, pricing and public claims:
 4. **Monitor pricing.** v1 charges each run at the tool's price. Any monitor
    discount, plan or bundle (the research suggests some) is a pricing
    decision.
-5. **page-speed-test** needs its Google terms check before it can be
-   monitored at volume.
+5. **page-speed-test** needs a tolerance for scores that move from run to
+   run, and a limit on how many runs a monitor may take at once.
 6. **Prepaid x402 monitors** would hold customer USDC: custody and legal.

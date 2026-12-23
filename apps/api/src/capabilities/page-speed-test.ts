@@ -2,7 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { assertPlainPreflightAllowed } from "./lib/web-provider.js";
 import { getBrowserlessConfig } from "./lib/browserless-extract.js";
 import { measureWithLighthouse } from "./lib/lighthouse/engine.js";
-import type { DocumentSeen, LighthouseReport, Strategy } from "./lib/lighthouse/shared.js";
+import { LOAD_WAIT_MS, type DocumentSeen, type LighthouseReport, type Strategy } from "./lib/lighthouse/shared.js";
 import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
 import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
@@ -29,8 +29,8 @@ import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
 const DEFAULT_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
 /** A caller who asked for longer (timeout_seconds on /v1/do) gets it. */
 const MAX_BUDGET_MS = DO_MAX_TIMEOUT_SECONDS * 1000;
-/** With less than this left, even a light page is unlikely to finish. */
-const MIN_BUDGET_SECONDS = 15;
+/** A whole run (MIN_RUN_MS in lib/lighthouse/engine.ts), the first look at the page and the answer. */
+const MIN_BUDGET_SECONDS = 40;
 /** Slack for the milliseconds between the route setting the deadline and this reading it. */
 const BUDGET_TOLERANCE_MS = 500;
 /** Kept back so our own answer, or our own failure, arrives before the rail's timeout. */
@@ -121,6 +121,36 @@ function missingScoreReason(audits: LighthouseReport["audits"]): string {
     : "Lighthouse gave no performance score for this page.";
 }
 
+/** The caller's page, not our fault: named as their field so neither the breaker nor the quality floor counts it (#434 round 2). */
+function notLoadable(url: string): Error {
+  return inputRefusal(
+    `'url' must be a page Lighthouse can load. It could not load ${url}: the page ` +
+      "may be down, blocking automated visitors, behind a login, redirecting in a loop, empty, or not a web page.",
+    "url",
+    "Send 'url' as the address of a web page that opens in a browser without a login; nothing was charged.",
+  );
+}
+
+/**
+ * The page was still loading when the fixed load wait ended. Its numbers would
+ * describe part of a page, usually far too kindly, so there is no score and no
+ * charge. The caller's site, like any other site that does not answer in time.
+ */
+function stillLoading(url: string): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    new URL(url).hostname,
+    `URL did not answer completely: the page was still loading after ${LOAD_WAIT_MS / 1000} seconds, so it was not scored. You were not charged.`,
+    { code: "page_load_timeout", retryable: false, targetFault: true },
+  );
+}
+
+/** Lighthouse refuses these answers too, but only after a browser has opened the page. */
+function isWebPage(status: number, contentType: string): boolean {
+  if (status >= 200 && status < 300) return contentType === "" || /html|xml/i.test(contentType);
+  // 416 answers the first look's request for only the start of the page; a 5xx may pass.
+  return status < 400 || status === 416 || status >= 500;
+}
+
 registerCapability("page-speed-test", async (input: CapabilityInput) => {
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
   assertTargetAllowed(rawUrl);
@@ -148,7 +178,12 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
   // that blocks us is never opened in Chrome (DEC-20261023-A).
   await validateUrl(url);
   await assertRobotsAllowed(url);
-  await assertPlainPreflightAllowed(url, { opaqueRender: true });
+  let webPage = true;
+  await assertPlainPreflightAllowed(url, {
+    opaqueRender: true,
+    onAnswer: (status, contentType) => { webPage = isWebPage(status, contentType); },
+  });
+  if (!webPage) throw notLoadable(url);
 
   const { url: browserUrl, key } = getBrowserlessConfig();
   const socketUrl = buildBrowserlessSocketUrl(browserUrl, key, Math.max(1, deadline - Date.now()));
@@ -177,16 +212,9 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
     return new Response(null, { status: 200 });
   });
 
-  if (report.runtimeErrorCode && PAGE_NOT_LOADED.has(report.runtimeErrorCode)) {
-    // The caller's page, not our fault: named as their field so neither the
-    // breaker nor the quality floor counts it (#434 round 2).
-    throw inputRefusal(
-      `'url' must be a page Lighthouse can load. It could not load ${url}: the page ` +
-        "may be down, blocking automated visitors, behind a login, redirecting in a loop, empty, or not a web page.",
-      "url",
-      "Send 'url' as the address of a web page that opens in a browser without a login; nothing was charged.",
-    );
-  }
+  // NO_FCP is also what a page that is merely slow to show anything gets.
+  if (report.loadCut && (report.runtimeErrorCode === null || report.runtimeErrorCode === "NO_FCP")) throw stillLoading(url);
+  if (report.runtimeErrorCode && PAGE_NOT_LOADED.has(report.runtimeErrorCode)) throw notLoadable(url);
 
   const { audits } = report;
   const measured = SCORED_METRICS.some((id) => audits[id]?.numericValue != null);

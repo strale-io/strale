@@ -50,12 +50,30 @@ export function buildBrowserlessRequestUrl(
 }
 
 /**
- * Names the browser must never resolve for a session of its own: Railway's
- * private network and the browser's own machine. The per-request checks see
- * what a page loads over HTTP; this also covers what they cannot see, such as a
- * WebSocket a page opens.
+ * Hosts the browser must never connect to in a session of its own: Railway's
+ * private network, the browser's own machine, and private addresses written
+ * out as numbers. The per-request checks judge what the measured page loads;
+ * this also holds for connections those checks are not asked about.
+ *
+ * The browser has already turned every spelling of an IPv4 address into its
+ * dotted form when it applies these, to the host and then to `host:port`; `?`
+ * is zero or one character. The three one-number ranges end in at most three
+ * characters, the last a digit, which no ordinary host name does, with its
+ * port or without: 10.example.com and 10.cdn.example.com still load.
  */
-const PRIVATE_NAME_RULES = "--host-resolver-rules=MAP *.internal ~NOTFOUND , MAP localhost ~NOTFOUND";
+const numbers = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+const PRIVATE_HOSTS = [
+  "*.internal",
+  "localhost",
+  "*.localhost",
+  ...[0, 10, 127].flatMap((first) => numbers(0, 9).map((last) => `${first}.???.???.??${last}`)),
+  ...numbers(64, 127).map((second) => `100.${second}.*.*`),
+  "169.254.*.*",
+  ...numbers(16, 31).map((second) => `172.${second}.*.*`),
+  "192.168.*.*",
+  "*:*:*", // every IPv6 address
+];
+const PRIVATE_NAME_RULES = `--host-resolver-rules=${PRIVATE_HOSTS.map((host) => `MAP ${host} ~NOTFOUND`).join(",")}`;
 
 /**
  * The WebSocket address of one browser session (page-speed-test drives

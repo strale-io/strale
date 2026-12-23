@@ -5,8 +5,9 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fileURLToPath } from "node:url";
+import { runAsCaller } from "../../../lib/caller-scope.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
-import { MAX_RUNNING, MAX_WAITING, MIN_RUN_MS, WORKER_HEAP_MB, measureWithLighthouse, type MeasureOptions } from "./engine.js";
+import { MAX_PER_CALLER, MAX_RUNNING, MIN_RUN_MS, WORKER_HEAP_MB, measureWithLighthouse, type MeasureOptions } from "./engine.js";
 
 const { logWarnMock } = vi.hoisted(() => ({ logWarnMock: vi.fn() }));
 vi.mock("../../../lib/log.js", async (importOriginal) => ({
@@ -22,16 +23,18 @@ const measure = (path: string, over: Partial<MeasureOptions> = {}) =>
     url: `https://example.test${path}`,
     strategy: "mobile",
     userAgent: "test",
-    deadline: Date.now() + 30_000,
+    deadline: Date.now() + 48_500,
     checkRequest: async () => {},
     checkDocument: () => {},
     workerPath,
     ...over,
   });
+const as = <T,>(caller: string, call: () => Promise<T>) => runAsCaller(caller, call);
 const failure = (run: Promise<unknown>) =>
   run.then(() => { throw new Error("expected a failure"); }, (e: unknown) => e as UpstreamUnavailableError);
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   logWarnMock.mockReset();
 });
@@ -49,19 +52,25 @@ describe("one measurement", () => {
   });
 
   it("a run past its deadline is killed and fails as a timeout, not retried", async () => {
-    const started = Date.now();
-    const err = await failure(measure("/hang", { deadline: started + MIN_RUN_MS + 300 }));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    let over = false;
+    const late = failure(measure("/hang", { deadline: Date.now() + MIN_RUN_MS + 200 }));
+    void late.then(() => { over = true; });
+    await vi.advanceTimersByTimeAsync(MIN_RUN_MS);
+    expect(over).toBe(false);
+    await vi.advanceTimersByTimeAsync(300);
+    const err = await late;
+    vi.useRealTimers();
     expect(err).toBeInstanceOf(UpstreamUnavailableError);
     expect(err).toMatchObject({ code: "timeout", retryable: false });
     expect(err.message).toMatch(/not charged/);
-    expect(Date.now() - started).toBeLessThan(MIN_RUN_MS + 5_000);
     // The slot is free again.
     await expect(measure("/ok")).resolves.toHaveProperty("score", 0.5);
-  }, 30_000);
+  }, 60_000);
 
-  it("is not started at all when it could no longer finish", async () => {
+  it("is not started without the time for a whole run, about 35 seconds", async () => {
     const started = Date.now();
-    expect(await failure(measure("/ok", { deadline: started + MIN_RUN_MS - 1 }))).toMatchObject({ code: "timeout" });
+    expect(await failure(measure("/ok", { deadline: started + 35_000 }))).toMatchObject({ code: "timeout", ownBudget: true });
     expect(Date.now() - started).toBeLessThan(1_000);
   });
 
@@ -100,24 +109,50 @@ describe("addresses the page asks for", () => {
 });
 
 describe("the queue", () => {
-  it("runs a few at a time, lets a few wait, and refuses the rest at once", async () => {
+  const settled = (runs: Promise<unknown>[]) =>
+    Promise.all(runs.map((run) => run.then(() => "ok", (e: UpstreamUnavailableError) => e.code)));
+
+  it("three calls at once from one customer all run at once", async () => {
     const started = Date.now();
-    const accepted = Array.from({ length: MAX_RUNNING + MAX_WAITING }, () => measure("/ok?ms=700"));
-    let finished = 0;
-    for (const run of accepted) void run.then(() => finished++);
-    const err = await failure(measure("/ok"));
-    expect(finished, "the extra call waited for a slot").toBe(0);
-    expect(err).toMatchObject({ code: "busy", retryable: false, ownBudget: true });
-    await expect(Promise.all(accepted)).resolves.toHaveLength(MAX_RUNNING + MAX_WAITING);
-    // Six runs of 0.7 s, two at a time, take three turns.
-    expect(Date.now() - started).toBeGreaterThan(2_000);
-    await expect(measure("/ok")).resolves.toHaveProperty("score", 0.5);
+    const runs = as("one", () => settled([1, 2, 3].map(() => measure("/ok?ms=3000"))));
+    expect(await runs).toEqual(["ok", "ok", "ok"]);
+    expect(Date.now() - started, "one of them waited").toBeLessThan(5_900);
   }, 60_000);
 
-  it("a waiting call gives up while its caller is still there", async () => {
-    const running = Array.from({ length: MAX_RUNNING }, () => measure("/ok?ms=2500"));
-    expect(await failure(measure("/ok", { deadline: Date.now() + MIN_RUN_MS + 200 }))).toMatchObject({ code: "busy", ownBudget: true });
+  it("a large batch from one customer leaves a place for another", async () => {
+    let batchDone = false;
+    const batch = as("batch", () => settled(Array.from({ length: 15 }, () => measure("/ok?ms=3000"))));
+    void batch.then(() => { batchDone = true; });
+    await expect(as("other", () => measure("/ok"))).resolves.toHaveProperty("score", 0.5);
+    expect(batchDone, "the other customer waited for the batch").toBe(false);
+    const results = await batch;
+    // Three run, two wait for a place and get one, the rest are told at once.
+    expect(results.filter((r) => r === "ok")).toHaveLength(MAX_PER_CALLER + 2);
+    expect(results.filter((r) => r === "busy")).toHaveLength(10);
+  }, 60_000);
+
+  it("a call that can no longer have a whole run is refused straight away, unbilled, and never run late", async () => {
+    const running = ["a", "b"].map((caller) => as(caller, () => settled(Array.from({ length: MAX_RUNNING / 2 }, () => measure("/ok?ms=2500")))));
+    const started = Date.now();
+    const err = await failure(as("late", () => measure("/ok", { deadline: started + 35_000 })));
+    expect(err).toMatchObject({ code: "busy", retryable: false, ownBudget: true });
+    expect(err.message).toMatch(/not charged/);
+    expect(Date.now() - started).toBeLessThan(1_000);
+    // With half a second to spare it waits that long and no longer.
+    expect(await failure(as("late", () => measure("/ok", { deadline: Date.now() + MIN_RUN_MS + 500 })))).toMatchObject({ code: "busy" });
+    expect(Date.now() - started).toBeLessThan(2_400);
+    expect((await Promise.all(running)).flat()).toEqual(Array(MAX_RUNNING).fill("ok"));
+  }, 60_000);
+
+  it("a page gets the same load wait whether its call waited or not", async () => {
+    const loadWait = (report: { warnings: string[] }) => (JSON.parse(report.warnings[0]!) as { loadWaitMs: number }).loadWaitMs;
+    const direct = loadWait(await measure("/ok"));
+    const running = ["a", "b"].map((caller) => as(caller, () => settled(Array.from({ length: MAX_RUNNING / 2 }, () => measure("/ok?ms=1500")))));
+    const started = Date.now();
+    const waited = loadWait(await as("queued", () => measure("/ok")));
+    expect(Date.now() - started, "it did not wait").toBeGreaterThan(1_000);
+    expect(direct).toBe(20_000);
+    expect(waited).toBe(direct);
     await Promise.all(running);
-    await expect(measure("/ok")).resolves.toHaveProperty("score", 0.5);
   }, 60_000);
 });

@@ -7,10 +7,12 @@
  * outside measuring service.
  *
  * Every bound lives here:
- *  - MAX_RUNNING measurements at a time per API process, so a burst cannot take
- *    the browser service's sessions (10) from the other browser tools; up to
- *    MAX_WAITING calls wait their turn, and a call is refused, unbilled, once
- *    too little of its time is left to finish;
+ *  - MAX_RUNNING measurements at a time per API process, MAX_PER_CALLER of
+ *    them for one caller, so a burst can take neither the browser service's
+ *    ten sessions from the other browser tools nor every place here;
+ *  - a run only starts with the time for a whole one (MIN_RUN_MS). A few calls
+ *    wait for a place while they still have that; the rest are refused as
+ *    busy, unbilled. Waiting never shortens the page's load wait;
  *  - one deadline per measurement: the child is killed at it, which also drops
  *    the browser session;
  *  - the child's heap is capped at WORKER_HEAP_MB, apart from the API's own;
@@ -23,17 +25,31 @@ import { fork } from "node:child_process";
 import { constants, setPriority } from "node:os";
 import { fileURLToPath } from "node:url";
 import { stripToken } from "../../../lib/browserless-launch.js";
+import { currentCallerKey } from "../../../lib/caller-scope.js";
 import { logWarn } from "../../../lib/log.js";
 import { UpstreamUnavailableError } from "../../../lib/upstream-result.js";
 import { childIdentity } from "../ocr/engine.js";
+import { LOAD_WAIT_MS } from "./shared.js";
 import type { CheckAnswer, DocumentSeen, LighthouseReport, RunRequest, Strategy, WorkerMessage } from "./shared.js";
 
-export const MAX_RUNNING = 2;
+/**
+ * Room for three calls at once from one customer, and one more so that
+ * the caller sending them does not shut out everyone else. A child has reached
+ * 818 MB; four of those and the API's own peak of under 2 GB use about 5 GB of
+ * the container's 24 (read 2026-12-23).
+ */
+export const MAX_RUNNING = 4;
+export const MAX_PER_CALLER = 3;
 export const MAX_WAITING = 4;
-/** Peak use measured at about 220 MB resident for a 25-script test page. */
+export const MAX_WAITING_PER_CALLER = 2;
+/** An ordinary page's child uses 200 to 400 MB resident. */
 export const WORKER_HEAP_MB = 512;
-/** A measurement is not started with less than this left. */
-export const MIN_RUN_MS = 12_000;
+/** Starting the child and connecting, before the page is asked for. */
+const START_UP_MS = 3_000;
+/** Recording and scoring after the page has loaded; 13 s was the most measured for a heavy page. */
+const AFTER_LOAD_MS = 14_000;
+/** A run is not started with less than this left. */
+export const MIN_RUN_MS = START_UP_MS + LOAD_WAIT_MS + AFTER_LOAD_MS;
 export interface MeasureOptions {
   browserWSEndpoint: string;
   url: string;
@@ -49,8 +65,9 @@ export interface MeasureOptions {
   checkRequest: (url: string, navigation: boolean) => Promise<void>;
   /** Judges the page's own answer, by throwing (a site block, for instance). */
   checkDocument: (seen: DocumentSeen) => void;
-  /** Tests only: another worker script. */
+  /** Tests only: another worker script, and a shorter load wait. */
   workerPath?: string;
+  loadWaitMs?: number;
 }
 
 const NAME = "Lighthouse measurement";
@@ -75,34 +92,50 @@ export function tooSlow(): UpstreamUnavailableError {
   );
 }
 
-let running = 0;
-const queue: Array<() => void> = [];
+function tooLittleTime(): UpstreamUnavailableError {
+  return new UpstreamUnavailableError(
+    NAME,
+    "timeout: too little of this call's time was left for a whole measurement, so none was started. You were not charged. Try again.",
+    { code: "timeout", retryable: false, ownBudget: true },
+  );
+}
 
-/** Wait for a measuring slot, but never past the point where a run no longer fits. */
-async function takeSlot(deadline: number): Promise<void> {
-  if (deadline - Date.now() < MIN_RUN_MS) throw tooSlow();
-  if (running < MAX_RUNNING) {
-    running++;
+const running = new Map<string, number>();
+const queue: Array<{ caller: string; start: () => void }> = [];
+
+const runningFor = (caller: string) => running.get(caller) ?? 0;
+const freeFor = (caller: string) =>
+  [...running.values()].reduce((sum, n) => sum + n, 0) < MAX_RUNNING && runningFor(caller) < MAX_PER_CALLER;
+
+/** Wait for a measuring slot, but never past the point where a whole run no longer fits. */
+async function takeSlot(caller: string, deadline: number): Promise<void> {
+  const spare = deadline - MIN_RUN_MS - Date.now();
+  if (freeFor(caller)) {
+    if (spare < 0) throw tooLittleTime();
+    running.set(caller, runningFor(caller) + 1);
     return;
   }
-  if (queue.length >= MAX_WAITING) throw busy();
+  const waitingToo = queue.filter((entry) => entry.caller === caller).length;
+  if (spare <= 0 || queue.length >= MAX_WAITING || waitingToo >= MAX_WAITING_PER_CALLER) throw busy();
   await new Promise<void>((resolve, reject) => {
-    const turn = () => {
-      clearTimeout(timer);
-      resolve(); // the slot passes straight on; `running` is unchanged
-    };
+    const entry = { caller, start: () => { clearTimeout(timer); resolve(); } };
     const timer = setTimeout(() => {
-      queue.splice(queue.indexOf(turn), 1);
+      queue.splice(queue.indexOf(entry), 1);
       reject(busy());
-    }, deadline - MIN_RUN_MS - Date.now());
-    queue.push(turn);
+    }, spare);
+    queue.push(entry);
   });
 }
 
-function releaseSlot(): void {
-  const next = queue.shift();
-  if (next) next();
-  else running--;
+function releaseSlot(caller: string): void {
+  const left = runningFor(caller) - 1;
+  if (left > 0) running.set(caller, left);
+  else running.delete(caller);
+  const next = queue.findIndex((entry) => freeFor(entry.caller));
+  if (next < 0) return;
+  const [entry] = queue.splice(next, 1);
+  running.set(entry!.caller, runningFor(entry!.caller) + 1);
+  entry!.start();
 }
 
 function workerEntry(override?: string): { path: string; execArgv: string[] } {
@@ -198,6 +231,7 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
       strategy: options.strategy,
       userAgent: options.userAgent,
       deadline: options.deadline,
+      loadWaitMs: options.loadWaitMs ?? LOAD_WAIT_MS,
     };
     child.send(job, (err) => {
       if (err) stopped(err.message);
@@ -207,10 +241,12 @@ function runWorker(options: MeasureOptions): Promise<LighthouseReport> {
 
 /** Measure one page. Resolves with Lighthouse's own report; every failure throws, unbilled. */
 export async function measureWithLighthouse(options: MeasureOptions): Promise<LighthouseReport> {
-  await takeSlot(options.deadline);
+  // Calls without a caller of their own (our tests and monitors) share one key.
+  const caller = currentCallerKey() ?? "internal";
+  await takeSlot(caller, options.deadline);
   try {
     return await runWorker(options);
   } finally {
-    releaseSlot();
+    releaseSlot(caller);
   }
 }

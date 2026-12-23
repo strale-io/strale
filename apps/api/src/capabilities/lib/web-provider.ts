@@ -944,10 +944,13 @@ function readableRedirectError(err: unknown, targetUrl: string): unknown {
  * Chrome never captures a page the plain look did not see. The exception is a
  * failure only Node has (isNodeProtocolGap): Chrome opens those sites, and
  * refusing them would refuse real pages. That residual risk is recorded.
+ *
+ * `onAnswer` is told the final answer's status and content type, for a route
+ * that can already refuse on those.
  */
 export async function assertPlainPreflightAllowed(
   targetUrl: string,
-  opts: { opaqueRender?: boolean } = {},
+  opts: { opaqueRender?: boolean; onAnswer?: (status: number, contentType: string) => void } = {},
 ): Promise<number | undefined> {
   let res: Response;
   try {
@@ -981,6 +984,7 @@ export async function assertPlainPreflightAllowed(
     ? await readOpaquePreflightHead(res, targetUrl)
     : await readErrorTextTruncated(res, 8192);
   if (looksLikeJsChallenge(head)) throw siteAccessRefusal(targetUrl, { kind: "challenge" });
+  opts.onAnswer?.(res.status, res.headers.get("content-type") ?? "");
   return res.status;
 }
 

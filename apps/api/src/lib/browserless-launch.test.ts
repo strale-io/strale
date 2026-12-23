@@ -140,12 +140,32 @@ describe("buildBrowserlessSocketUrl", () => {
     expect(url.pathname).toBe("/");
     expect(url.searchParams.get("token")).toBe("tok+en");
     expect(url.searchParams.get("timeout")).toBe("48001");
-    const rules = "MAP *.internal ~NOTFOUND , MAP localhost ~NOTFOUND";
+    const rules = url.searchParams.get("--host-resolver-rules")!;
     // Browserless v1 reads flags as parameters, v2 reads the launch JSON.
     for (const flag of BROWSERLESS_LAUNCH_ARGS) expect(url.searchParams.has(flag), flag).toBe(true);
-    expect(url.searchParams.get("--host-resolver-rules")).toBe(rules);
     expect(JSON.parse(Buffer.from(url.searchParams.get("launch")!, "base64").toString()).args)
       .toEqual([...BROWSERLESS_LAUNCH_ARGS, `--host-resolver-rules=${rules}`]);
+  });
+
+  it("keeps the browser from private addresses, and only from those", () => {
+    const socket = buildBrowserlessSocketUrl("https://browser.test", "t", 1);
+    const patterns = new URL(socket).searchParams.get("--host-resolver-rules")!.split(",").map((rule) => {
+      const [map, host, target] = rule.trim().split(" ");
+      expect([map, target]).toEqual(["MAP", "~NOTFOUND"]);
+      return new RegExp(`^${host!.replaceAll(".", "\\.").replaceAll("*", ".*").replaceAll("?", ".?")}$`); // Chrome's own wildcards
+    });
+    // Chrome tries the host alone and then with its port, whose last digit once refused real names.
+    const kept = (host: string) => patterns.some((pattern) => [host, `${host}:80`, `${host}:443`, `${host}:8081`].some((name) => pattern.test(name)));
+    for (const host of [
+      "localhost", "chromium.railway.internal", "0.0.0.0", "10.0.0.1", "10.255.255.255", "100.64.0.1", "100.127.9.9", "127.0.0.1",
+      "169.254.169.254", "172.16.0.1", "172.31.255.1", "192.168.1.1", "::1", "fd12::1",
+    ]) expect(kept(host), host).toBe(true);
+    for (const host of [
+      "example.com", "10.example.com", "10.cdn.www.example.com", "127.a.b.example.com", "0.pool.a.example.com", "10.cdn.x.io", "127.a.b.co", "internal.example.com",
+      "100.63.1.1", "100.128.1.1", "11.0.0.1", "172.15.0.1", "172.32.0.1", "192.167.1.1", "8.8.8.8",
+    ]) expect(kept(host), host).toBe(false);
+    // The service reads the address as one HTTP request line, 16 KB at most.
+    expect(socket.length).toBeLessThan(12_000);
   });
 
   it("goes over ws:// on the private network, and stripToken hides its token", () => {

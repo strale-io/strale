@@ -22,43 +22,42 @@ input_schema:
       description: "mobile or desktop (default: mobile)"
 output_schema:
   type: object
-  # A real run on 2026-12-23 against a deliberately heavy local test page, shown
-  # under a documentation address; two of each list are kept.
+  # A real run on 2026-12-23 against a local test page, shown under a
+  # documentation address; two of each list are kept.
   example:
     url: "https://www.example.com/"
     strategy: "mobile"
-    performance_score: 39
+    performance_score: 60
     performance_score_missing_reason: null
     metrics:
-      lcp_ms: 33129
-      fcp_ms: 33129
+      lcp_ms: 6593
+      fcp_ms: 6593
       cls_score: 0
-      tbt_ms: 659
-      ttfb_ms: 2
-      speed_index: 33129
+      tbt_ms: 137
+      ttfb_ms: 1
+      speed_index: 6593
     opportunities:
-      - title: "Minify JavaScript"
-        savings_ms: 3150
-        description: "Minifying JavaScript files can reduce payload sizes and script parse time. [Learn how to minify JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/)."
       - title: "Reduce unused JavaScript"
-        savings_ms: 900
+        savings_ms: 1340
         description: "Reduce unused JavaScript and defer loading scripts until they are required to decrease bytes consumed by network activity. [Learn how to reduce unused JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/)."
+      - title: "Reduce unused CSS"
+        savings_ms: 750
+        description: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)."
     diagnostics:
-      - title: "Minimize main-thread work"
-        description: "Consider reducing the time spent parsing, compiling and executing JS. You may find delivering smaller JS payloads helps with this. [Learn how to minimize main-thread work](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)"
-        displayValue: "10.6 s"
+      - title: "Minify JavaScript"
+        description: "Minifying JavaScript files can reduce payload sizes and script parse time. [Learn how to minify JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/)."
+        displayValue: "Est savings of 94 KiB"
       - title: "Reduce unused CSS"
         description: "Reduce unused rules from stylesheets and defer CSS not used for above-the-fold content to decrease bytes consumed by network activity. [Learn how to reduce unused CSS](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)."
         displayValue: "Est savings of 100 KiB"
-    grade: "D"
+    grade: "C"
     measurement:
       tool: "Lighthouse 13.9.1"
       browser: "Chrome 121"
       data_type: "lab"
       device: "simulated phone (412x823 screen, slow 4G, 4x slower processor)"
       location: "Strale's server in the Netherlands"
-      warnings:
-        - "The page loaded too slowly to finish within the time limit. Results may be incomplete."
+      warnings: []
   properties:
     grade:
       type: [string, "null"]
@@ -124,13 +123,13 @@ limitations:
     workaround: Compare runs of the same page over time instead of reading one result as what visitors everywhere see
   - title: Slow pages can run out of time
     text: >-
-      A test takes about 15 to 50 seconds. A page that has not finished loading in time is measured as far as it
-      got, and measurement.warnings says so. When no result is ready within the call's time limit, or all
-      measuring slots are busy, the call fails with an error and is not billed. A time limit under 15
-      seconds is refused before the test starts.
+      A test usually takes 15 to 40 seconds. A page still loading after 20 seconds is not scored: the call
+      fails with an error and is not billed. A page that has loaded but keeps making requests is scored, and
+      measurement.warnings says so. The call also fails unbilled when no result is ready within its time
+      limit or all measuring slots are busy. A time limit under 40 seconds is refused before the test starts.
     category: performance
     severity: info
-    workaround: On POST /v1/do send timeout_seconds 60, or try again later
+    workaround: On POST /v1/do send timeout_seconds 60, or try again in a minute when the slots are busy
   - title: The score can be missing
     text: >-
       When Lighthouse cannot measure every metric it scores, performance_score and grade are null and
