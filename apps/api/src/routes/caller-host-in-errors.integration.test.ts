@@ -69,7 +69,7 @@ describeMaybe("a failed call shows the caller's own domain and no other host", (
     apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
     await db.insert(capabilities).values({
       id: capabilityId, slug, name: "Caller host probe", description: "Seeded by the caller host test.", category: "web-intelligence",
-      priceCents: 5, isFreeTier, isActive: true, visible: true, lifecycleState: "active", avgLatencyMs: 50, x402Enabled: true, x402PriceUsd: 0.05,
+      priceCents: 5, isFreeTier, isActive: true, visible: true, lifecycleState: "active", avgLatencyMs: 50, x402Enabled: true,
       inputSchema: { type: "object", required: ["domain"], properties: { domain: { type: "string" } } }, outputSchema: { type: "object" },
     });
     await db.insert(users).values({ id: userId, email: `caller-host-${userId}@example.test`, apiKeyHash: hashApiKey(apiKey), keyPrefix: getKeyPrefix(apiKey) });
@@ -137,7 +137,7 @@ describeMaybe("a failed call shows the caller's own domain and no other host", (
   it("GET /v1/transactions/:id and A2A tasks/get, read later", async () => {
     await seed();
     await post("/v1/do", call());
-    const [{ id }] = await rows() as [{ id: string }];
+    const id = (await rows())[0]!.id;
     const stored = await (await app.request(`http://localhost/v1/transactions/${id}`, { headers: { Authorization: `Bearer ${apiKey}` } })).json() as any;
     expect(stored.error, JSON.stringify(stored)).toBe(SHOWN);
     expect(stored.details.error).toBe(SHOWN);
