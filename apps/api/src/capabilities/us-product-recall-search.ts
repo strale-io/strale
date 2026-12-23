@@ -84,10 +84,10 @@ function readDate(input: CapabilityInput, field: string): string {
   return text;
 }
 
-async function fetchRecalls(params: Record<string, string>, signal: AbortSignal, maxBytes: number): Promise<CpscRecall[]> {
+async function fetchRecalls(params: Record<string, string>, deadline: AbortSignal, maxBytes: number): Promise<CpscRecall[]> {
   const response = await fetch(`${CPSC_API}?${new URLSearchParams({ format: "json", ...params })}`, {
     headers: { Accept: "application/json", "User-Agent": STRALE_REGISTRY_USER_AGENT },
-    signal,
+    signal: deadline,
   });
   if (!response.ok) throw new UpstreamUnavailableError(SOURCE, `HTTP ${response.status}`, { code: `HTTP ${response.status}` });
   let data: unknown;
@@ -155,18 +155,19 @@ registerCapability("us-product-recall-search", async (input: CapabilityInput) =>
   const dates: Record<string, string> = {};
   if (dateFrom) dates.RecallDateStart = dateFrom;
   if (dateTo) dates.RecallDateEnd = dateTo;
-  const signal = AbortSignal.timeout(TIMEOUT_MS);
+  // One limit for the whole call, however many requests it takes.
+  const deadline = AbortSignal.timeout(TIMEOUT_MS);
   const names = manufacturer ? companyNames(manufacturer).map((name) => ({ name, wanted: spellings(name) })) : [];
 
   let fetched: CpscRecall[];
   if (query) {
-    fetched = (await fetchRecalls({ RecallTitle: likePattern(query), ...dates }, signal, MAX_TITLE_BYTES))
+    fetched = (await fetchRecalls({ RecallTitle: likePattern(query), ...dates }, deadline, MAX_TITLE_BYTES))
       .filter((r) => titleHolds(r.Title ?? "", query));
   } else {
     // The shorter name is the start of the longer one, so its pattern finds both.
     const pattern = likePattern(names[names.length - 1].name);
     // All five or none: a missing field would be an undercount sold as an answer.
-    const lists = await Promise.all(COMPANY_FIELDS.map((field) => fetchRecalls({ [field]: pattern, ...dates }, signal, MAX_COMPANY_BYTES)));
+    const lists = await Promise.all(COMPANY_FIELDS.map((field) => fetchRecalls({ [field]: pattern, ...dates }, deadline, MAX_COMPANY_BYTES)));
     fetched = [...new Map(lists.flat().map((r) => [r.RecallID, r])).values()];
   }
 
@@ -178,7 +179,7 @@ registerCapability("us-product-recall-search", async (input: CapabilityInput) =>
     || (b.recall.RecallDate ?? "").localeCompare(a.recall.RecallDate ?? ""));
 
   if (!matches.length) {
-    const control = await fetchRecalls({ RecallNumber: CONTROL.number }, signal, MAX_COMPANY_BYTES);
+    const control = await fetchRecalls({ RecallNumber: CONTROL.number }, deadline, MAX_COMPANY_BYTES);
     if (!control.some((r) => r.RecallID === CONTROL.id)) {
       throw new UpstreamUnavailableError(SOURCE, "a recall known to exist did not come back, so an empty answer cannot be trusted");
     }
