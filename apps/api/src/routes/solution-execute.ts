@@ -558,7 +558,9 @@ solutionExecuteRoute.post(
     if (refundRequired) {
       await refundWallet(
         db, walletId, sol.priceCents, sol.slug,
-        gated ? `gate tripped: ${gated.capabilitySlug}.${gated.field}` : "all steps failed",
+        gated
+          ? `gate tripped: ${gated.capabilitySlug}.${gated.field}`
+          : allFailed ? "all steps failed" : outcome.error_message ?? "not billable",
         reservationId,
       );
     }

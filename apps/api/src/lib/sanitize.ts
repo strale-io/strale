@@ -74,6 +74,77 @@ const HOSTNAME_ALLOWLIST = [
   "patents.google.com",
 ];
 
+const WHOLE_HOST =
+  /^(?:[\p{L}\p{N}_](?:[\p{L}\p{M}\p{N}_-]{0,61}[\p{L}\p{M}\p{N}_])?\.)+\p{L}(?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?$/u;
+/** Names that only exist inside a network. Never shown, whoever typed them. */
+const INTERNAL_SUFFIX = /\.(?:internal|intranet|local|localhost|localdomain|lan|home|corp|private)$/;
+/** A longest run of characters that can belong to a host name or an email address. */
+const HOST_RUN = /[\p{L}\p{M}\p{N}_.@-]+/gu;
+/** The host of a value that is a bare domain or one URL. Anchored, every part bounded. */
+const VALUE_HOST = /^(?:[a-z][a-z0-9+.-]{0,30}:\/\/|\/\/)?([^\s/?#@:\\]{1,255})(?::\d{0,5})?(?=[/?#]|$)/i;
+
+/** A host in lower case, without its trailing dots. */
+function plainHost(text: string): string {
+  let end = text.length;
+  while (end > 0 && text[end - 1] === ".") end--;
+  return text.slice(0, end).toLowerCase();
+}
+
+/**
+ * Every whole host name in a text, with its position. `db.example.com`,
+ * `example.com.internal` and `user@example.com` are each one run, so none of
+ * them yields `example.com`.
+ */
+function* hostsIn(text: string): Generator<{ host: string; start: number; end: number }> {
+  for (const run of text.matchAll(HOST_RUN)) {
+    const host = plainHost(run[0]);
+    if (host.length > 253 || !WHOLE_HOST.test(host) || INTERNAL_SUFFIX.test(host)) continue;
+    let end = run.index + run[0].length;
+    while (text[end - 1] === ".") end--;
+    yield { host, start: run.index, end };
+  }
+}
+
+/**
+ * The hosts in a message that the caller named themselves.
+ *
+ * A refusal read `No DNS records found for "[service]"`: the domain the caller
+ * had just asked about, hidden from them. A host counts as theirs only when it
+ * is the WHOLE value of a top-level input field, as a domain or as the host of
+ * one URL; one quoted inside a longer text does not count.
+ *
+ * The message is read first and the input only looked up against it. The input
+ * can be megabytes with any number of fields, so it must cost one bounded look
+ * per field and never become part of a pattern: a pattern built from 40,000
+ * fields blocked the event loop for over a second. There is no cap on the
+ * number of fields, because the one that counts can come last.
+ */
+function callerHostsIn(message: string, input: unknown): ReadonlySet<string> {
+  const own = new Set<string>();
+  if (!input || typeof input !== "object" || Array.isArray(input)) return own;
+  const candidates = new Set<string>();
+  let shortest = Infinity;
+  for (const { host } of hostsIn(message)) {
+    candidates.add(host);
+    shortest = Math.min(shortest, host.length);
+  }
+  if (candidates.size === 0) return own;
+
+  for (const field in input) {
+    const value = (input as Record<string, unknown>)[field];
+    if (typeof value !== "string" || value.length < shortest || value.length > 2048) continue;
+    const text = value.trim();
+    if (/\s/.test(text)) continue;
+    const host = plainHost(VALUE_HOST.exec(text)?.[1] ?? "");
+    // dns-lookup and its neighbours drop a leading www. before they answer.
+    for (const name of host.startsWith("www.") ? [host, host.slice(4)] : [host]) {
+      if (candidates.has(name)) own.add(name);
+    }
+    if (own.size === candidates.size) break;
+  }
+  return own;
+}
+
 /**
  * Keys inside an audit body whose value is a failure message.
  *
@@ -152,7 +223,7 @@ export const AUDIT_ERROR_KEY_NAMES: readonly string[] = [...AUDIT_ERROR_KEYS];
  * Extracted so it can run on EVERY path out of `sanitizeFailureReason`. It
  * used to be inline, after two early returns that skipped it entirely.
  */
-function redact(input: string): string {
+function redact(input: string, callerHosts: ReadonlySet<string>): string {
   let msg = input;
 
   // Replace provider names
@@ -169,7 +240,7 @@ function redact(input: string): string {
 
   // Strip raw hostnames (but preserve common words that match the pattern)
   // Only strip if it looks like a real hostname (has dots, not just "error.message")
-  msg = msg.replace(HOSTNAME_PATTERN, (match) => {
+  const maskHostnames = (text: string) => text.replace(HOSTNAME_PATTERN, (match) => {
     // ANCHORED, not a substring test.
     //
     // `includes` let any hostname CONTAINING an allowlist entry through:
@@ -184,8 +255,16 @@ function redact(input: string): string {
     if (HOSTNAME_ALLOWLIST.some((p) => token === p || token.endsWith(`.${p}`))) return match;
     return "[service]";
   });
+  if (callerHosts.size === 0) return maskHostnames(msg);
 
-  return msg;
+  // Mask the text between the caller's own hosts, and leave those as they are.
+  let out = "", from = 0;
+  for (const { host, start, end } of hostsIn(msg)) {
+    if (!callerHosts.has(host)) continue;
+    out += maskHostnames(msg.slice(from, start)) + msg.slice(start, end);
+    from = end;
+  }
+  return out + maskHostnames(msg.slice(from));
 }
 
 /**
@@ -235,8 +314,16 @@ function namePrefix(msg: string): string {
  *
  * Detection still runs on the pre-redaction text, so which branch fires is
  * unchanged — only what survives it.
+ *
+ * ## `callerInput`
+ *
+ * Pass the call's input where the text goes to the caller who sent it, and a
+ * host they named themselves stays readable ({@link callerHostsIn}). Every
+ * surface that serves that caller the same failure must pass it, the receipt
+ * included, or the texts differ. Leave it out on anything someone else can read
+ * (audit bodies, trust pages, aggregates): then every host is masked.
  */
-export function sanitizeFailureReason(raw: string | null): string {
+export function sanitizeFailureReason(raw: string | null, callerInput?: unknown): string {
   if (!raw) return "Unknown error";
 
   // Strip stack traces first: they can contain both hostnames and the network
@@ -250,7 +337,8 @@ export function sanitizeFailureReason(raw: string | null): string {
     msg = `${namePrefix(msg)}External service temporarily unavailable`;
   }
 
-  msg = redact(msg);
+  const callerHosts = callerHostsIn(msg, callerInput);
+  msg = redact(msg, callerHosts);
 
   // Collapse multiple spaces and trim
   msg = msg.replace(/\s+/g, " ").trim();
@@ -276,7 +364,11 @@ export function sanitizeFailureReason(raw: string | null): string {
   if (msg.length > 500) {
     const hardCut = 497;
     const lastSpace = msg.lastIndexOf(" ", hardCut);
-    const cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
+    let cut = lastSpace >= hardCut - 32 ? lastSpace : hardCut;
+    // A caller's own host can be longer than that window: drop it whole.
+    for (const { host, start, end } of callerHosts.size > 0 ? hostsIn(msg) : []) {
+      if (start < cut && cut < end && callerHosts.has(host)) cut = start;
+    }
     msg = sliceStorable(msg, cut).trimEnd() + "...";
   }
 

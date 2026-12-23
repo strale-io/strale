@@ -270,3 +270,100 @@ describe("sanitizeFailureReason — the allowlist is anchored, not a substring",
     expect(sanitizeFailureReason(once)).toBe(once);
   });
 });
+
+/**
+ * `No DNS records found for "[service]"` hid from the caller the domain they
+ * had just asked about (Petter's brief of 2026-12-23). With the call's input,
+ * that one host stays readable. Everything here that is masked must stay so.
+ */
+describe("sanitizeFailureReason — the caller's own host", () => {
+  const refusal = (host: string) => `No DNS records found for "${host}". Domain may not exist.`;
+
+  it.each<[string, Record<string, unknown>, string]>([
+    ["a domain", { domain: "example.com" }, "example.com"],
+    ["any case, port, path or trailing dot of it", { url: "HTTPS://www.Example.com.:8443/a?b=c" }, "example.com"],
+    ["a www. they typed", { domain: "www.example.com" }, "www.example.com"],
+    ["a deep subdomain", { domain: "a.b.shop.example.co.uk" }, "a.b.shop.example.co.uk"],
+    ["a domain sent as the task", { task: "example.com" }, "example.com"],
+    ["the host of a URL with an @ in its path", { url: "https://example.com/@team" }, "example.com"],
+    ["a domain that is not ASCII", { domain: "m\u00fcnchen.example" }, "m\u00fcnchen.example"],
+  ])("keeps %s", (_label, input, host) => {
+    expect(sanitizeFailureReason(refusal(host), input)).toBe(refusal(host));
+    expect(sanitizeFailureReason(refusal(host))).toContain("[service]");
+  });
+
+  it.each<[string, string, unknown]>([
+    ["another host", "vendor-api.example.net", { domain: "example.com" }],
+    ["a subdomain of it", "db.example.com", { domain: "example.com" }],
+    ["its parent", "example.com", { domain: "shop.example.com" }],
+    ["a www. they did not type", "www.example.com", { domain: "example.com" }],
+    ["a longer name that starts with it", "example.com.internal", { domain: "example.com" }],
+    ["a longer label that ends with it", "my-example.com", { domain: "example.com" }],
+    ["a host they only quoted inside a text", "vendor.example.net", { text: "is vendor.example.net up?" }],
+    ["the user name of a URL", "vendor.example.net", { url: "https://vendor.example.net@example.com/" }],
+    ["a longer name with a letter that is not ASCII", "\u00fcexample.com", { domain: "example.com" }],
+    ["a host inside a nested value", "vendor.example.net", { options: { host: "vendor.example.net" } }],
+    ["an internal name, even if they typed it", "postgres.railway.internal", { domain: "postgres.railway.internal" }],
+    ["everything, for an input that is not an object", "example.com", "example.com"],
+  ])("still masks %s", (_label, host, input) => {
+    const out = sanitizeFailureReason(refusal(host), input);
+    expect(out).toContain("[service]");
+    expect(out).not.toContain(host);
+  });
+
+  it("masks the same way as without an input around the caller's host", () => {
+    const raw = "GET https://vendor.example.net/v1?key=abc for example.com via proxy.example.org (ops@example.com) failed";
+    expect(sanitizeFailureReason(raw, { domain: "example.com" })).toBe("GET [service] for example.com via [service] (ops@[service]) failed");
+  });
+
+  it("does not let their host carry a network error past the canned text", () => {
+    expect(sanitizeFailureReason("getaddrinfo ENOTFOUND example.com", { domain: "example.com" })).toBe("Service temporarily unreachable");
+  });
+
+  // Review of PR 1279: the hosts of every field went into one pattern, and
+  // 40,000 of them blocked the event loop for 1.3 seconds on a short message.
+  describe("a large input costs one bounded look per field, and the field that counts can come last", () => {
+    const fields = (value: (i: number) => string, count = 40_000): Record<string, unknown> => ({
+      ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, value(i)])),
+      domain: "example.com",
+    });
+    // `n` makes each attempt's values new, so no pattern cache can hide the cost.
+    it.each<[string, (n: number) => Record<string, unknown>]>([
+      ["40,000 host names", (n) => fields((i) => `h${n}-${i}.example.net`)],
+      ["40,000 host names that begin alike", (n) => fields((i) => `${"a".repeat(50)}${n}-${i}.example.net`)],
+      ["4,000 long runs of dots", (n) => fields((i) => `${".".repeat(2_000)}${n}-${i}`, 4_000)],
+      ["4,000 long runs of dotted labels", (n) => fields((i) => `${"a.".repeat(1_000)}${n}-${i}`, 4_000)],
+      ["4,000 long runs of digits after a colon", (n) => fields((i) => `a:${"1".repeat(2_000)}${n}-${i}`, 4_000)],
+      ["100,000 one-letter values", () => fields(() => "a", 100_000)],
+      ["one value of 8 MB", () => fields(() => "a.".repeat(4_000_000), 1)],
+    ])("%s", (_label, build) => {
+      const filler = "no answer from the name server that was asked ".repeat(40);
+      // The fastest of three, so a busy machine does not fail it.
+      const ms = Math.min(...[1, 2, 3].map((n) => {
+        const input = build(n);
+        const started = performance.now();
+        const out = sanitizeFailureReason(`${refusal("example.com")} vendor.example.org: ${filler}`, input);
+        const took = performance.now() - started;
+        expect(out).toContain(`${refusal("example.com")} [service]: no answer`);
+        return took;
+      }));
+      expect(ms).toBeLessThan(500);
+    }, 60_000);
+
+    it("does not read the input at all when the message names no host", () => {
+      const input = Object.defineProperty({}, "domain", { enumerable: true, get: () => { throw new Error("read"); } });
+      expect(sanitizeFailureReason("Nothing to show here", input)).toBe("Nothing to show here");
+    });
+  });
+
+  it("is idempotent and bounded, wherever the cut falls", () => {
+    const host = `${"long-label.".repeat(8)}example.com`;
+    for (let pad = 380; pad < 505; pad++) {
+      for (const gap of [" ", "("]) {
+        const once = sanitizeFailureReason(`${"x".repeat(pad)}${gap}${host}) and more text after it`.repeat(2), { domain: host });
+        expect(once.length).toBeLessThanOrEqual(500);
+        expect(sanitizeFailureReason(once, { domain: host })).toBe(once);
+      }
+    }
+  });
+});
