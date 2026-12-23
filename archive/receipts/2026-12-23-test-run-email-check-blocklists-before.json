@@ -1,0 +1,561 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9773d1da7fca605306e69bfa240edfdd528d5a2f"
+  },
+  "at": "2026-12-23T12:05:39.038Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/bl-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 42,
+    "numPassedTests": 4,
+    "numFailedTests": 10,
+    "numPendingTests": 28,
+    "numTodoTests": 0,
+    "startTime": 1798026912399,
+    "success": false
+  },
+  "topic": "email-check-blocklists-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 42,
+    "numPassedTests": 4,
+    "numFailedTests": 10,
+    "numPendingTests": 28,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798026912399,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled mx-lookup",
+            "status": "skipped",
+            "title": "mx-lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled dns-lookup (free tier)",
+            "status": "skipped",
+            "title": "dns-lookup (free tier)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-auth-check, on the DMARC lookup",
+            "status": "skipped",
+            "title": "email-auth-check, on the DMARC lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-deliverability-check, on the SPF lookup",
+            "status": "passed",
+            "title": "email-deliverability-check, on the SPF lookup",
+            "duration": 8.73321100000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-deliverability-check, when the resolver answers nothing at all",
+            "status": "passed",
+            "title": "email-deliverability-check, when the resolver answers nothing at all",
+            "duration": 0.6076560000001336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled domain-reputation, on the TXT lookup",
+            "status": "skipped",
+            "title": "domain-reputation, on the TXT lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled domain-reputation, on the A lookup",
+            "status": "skipped",
+            "title": "domain-reputation, on the A lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-pattern-discover, on the MX lookup",
+            "status": "skipped",
+            "title": "email-pattern-discover, on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-reputation-score, on the MX lookup",
+            "status": "skipped",
+            "title": "email-reputation-score, on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ETIMEOUT) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ETIMEOUT) throws, unbilled email-validate (free tier), on the MX lookup",
+            "status": "skipped",
+            "title": "email-validate (free tier), on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled mx-lookup",
+            "status": "skipped",
+            "title": "mx-lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled dns-lookup (free tier)",
+            "status": "skipped",
+            "title": "dns-lookup (free tier)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-auth-check, on the DMARC lookup",
+            "status": "skipped",
+            "title": "email-auth-check, on the DMARC lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-deliverability-check, on the SPF lookup",
+            "status": "passed",
+            "title": "email-deliverability-check, on the SPF lookup",
+            "duration": 0.4582660000000942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-deliverability-check, when the resolver answers nothing at all",
+            "status": "passed",
+            "title": "email-deliverability-check, when the resolver answers nothing at all",
+            "duration": 4.625821000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled domain-reputation, on the TXT lookup",
+            "status": "skipped",
+            "title": "domain-reputation, on the TXT lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled domain-reputation, on the A lookup",
+            "status": "skipped",
+            "title": "domain-reputation, on the A lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-pattern-discover, on the MX lookup",
+            "status": "skipped",
+            "title": "email-pattern-discover, on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-reputation-score, on the MX lookup",
+            "status": "skipped",
+            "title": "email-reputation-score, on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a resolver failure (ESERVFAIL) throws, unbilled"
+            ],
+            "fullName": "a resolver failure (ESERVFAIL) throws, unbilled email-validate (free tier), on the MX lookup",
+            "status": "skipped",
+            "title": "email-validate (free tier), on the MX lookup",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed mx-lookup: NXDOMAIN everywhere",
+            "status": "skipped",
+            "title": "mx-lookup: NXDOMAIN everywhere",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed mx-lookup: A record only, every other type ENODATA",
+            "status": "skipped",
+            "title": "mx-lookup: A record only, every other type ENODATA",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed dns-lookup: A record only, every other type ENODATA",
+            "status": "skipped",
+            "title": "dns-lookup: A record only, every other type ENODATA",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed dns-lookup: NXDOMAIN still refuses as 'No DNS records found'",
+            "status": "skipped",
+            "title": "dns-lookup: NXDOMAIN still refuses as 'No DNS records found'",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed email-auth-check: no records of any kind",
+            "status": "skipped",
+            "title": "email-auth-check: no records of any kind",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed email-deliverability-check: resolves, no mail records, not listed (NXDOMAIN from SpamCop)",
+            "status": "failed",
+            "title": "email-deliverability-check: resolves, no mail records, not listed (NXDOMAIN from SpamCop)",
+            "duration": 25.366625999999997,
+            "failureMessages": [
+              "AssertionError: expected { domain: 'example.com', …(10) } to deeply equal { domain: 'example.com', …(10) }\n    at expectBilledNegative (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:108:25)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:303:5\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed domain-reputation: resolves, no MX and no TXT at all (historical: no SPF/DMARC penalty)",
+            "status": "skipped",
+            "title": "domain-reputation: resolves, no MX and no TXT at all (historical: no SPF/DMARC penalty)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed domain-reputation: TXT without SPF and NXDOMAIN on _dmarc is penalised as before",
+            "status": "skipped",
+            "title": "domain-reputation: TXT without SPF and NXDOMAIN on _dmarc is penalised as before",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed email-pattern-discover: no MX",
+            "status": "skipped",
+            "title": "email-pattern-discover: no MX",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed email-reputation-score: NXDOMAIN keeps the mx_lookup_failed factor",
+            "status": "skipped",
+            "title": "email-reputation-score: NXDOMAIN keeps the mx_lookup_failed factor",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a real negative keeps today's output, and is still billed"
+            ],
+            "fullName": "a real negative keeps today's output, and is still billed email-validate: NXDOMAIN is still undeliverable",
+            "status": "skipped",
+            "title": "email-validate: NXDOMAIN is still undeliverable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: asks SpamCop only; Spamhaus and Barracuda are never queried",
+            "status": "failed",
+            "title": "REGRESSION: asks SpamCop only; Spamhaus and Barracuda are never queried",
+            "duration": 1.5218129999998382,
+            "failureMessages": [
+              "AssertionError: expected [ 'example.com', …(3) ] to deeply equal [ 'example.com', …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:426:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: a ETIMEOUT from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "status": "failed",
+            "title": "REGRESSION: a ETIMEOUT from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "duration": 5.903622999999698,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: DNS blocklists: all 3 sources failed (ETIMEOUT).\n    at requireAnyLeg (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/lib/upstream-result.ts:157:11)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/email-deliverability-check.ts:206:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at deliverability (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:419:39)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:435:22\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: a ESERVFAIL from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "status": "failed",
+            "title": "REGRESSION: a ESERVFAIL from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "duration": 0.8377260000002025,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: DNS blocklists: all 3 sources failed (ESERVFAIL).\n    at requireAnyLeg (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/lib/upstream-result.ts:157:11)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/email-deliverability-check.ts:206:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at deliverability (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:419:39)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:435:22\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: a EREFUSED from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "status": "failed",
+            "title": "REGRESSION: a EREFUSED from SpamCop keeps the mail-record answer, reports unknown and gives no points",
+            "duration": 0.6118859999996857,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: DNS blocklists: all 3 sources failed (EREFUSED).\n    at requireAnyLeg (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/lib/upstream-result.ts:157:11)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/email-deliverability-check.ts:206:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at deliverability (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:419:39)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:435:22\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: a refusal code is unknown, not a listing",
+            "status": "failed",
+            "title": "REGRESSION: a refusal code is unknown, not a listing",
+            "duration": 0.5483639999997649,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: DNS blocklists: all 3 sources failed (127.255.255.254).\n    at requireAnyLeg (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/lib/upstream-result.ts:157:11)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/email-deliverability-check.ts:206:5\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at deliverability (/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:419:39)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:456:12\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' REGRESSION: an address no blocklist returns is unknown, not a listing",
+            "status": "failed",
+            "title": "REGRESSION: an address no blocklist returns is unknown, not a listing",
+            "duration": 10.762866999999915,
+            "failureMessages": [
+              "AssertionError: expected { domain: 'example.com', …(10) } to match object { blacklisted: null, …(3) }\n(16 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:456:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' a defect of our own in the blocklist step is thrown, not sold as an unanswered list",
+            "status": "failed",
+            "title": "a defect of our own in the blocklist step is thrown, not sold as an unanswered list",
+            "duration": 7.161860000000161,
+            "failureMessages": [
+              "Error: expected [Function] to throw error including 'boom' but got 'Upstream unavailable: DNS blocklists:…'\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:466:35\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' an IPv6-only domain is not checked, and earns no blocklist credit",
+            "status": "failed",
+            "title": "an IPv6-only domain is not checked, and earns no blocklist credit",
+            "duration": 0.7380050000001575,
+            "failureMessages": [
+              "AssertionError: expected false to be null\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:474:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed'"
+            ],
+            "fullName": "email-deliverability-check: an unanswered blocklist is unknown, never 'not listed' a real listing is still a listing, names SpamCop and costs the 20 points",
+            "status": "failed",
+            "title": "a real listing is still a listing, names SpamCop and costs the 20 points",
+            "duration": 14.259288000000197,
+            "failureMessages": [
+              "AssertionError: expected { domain: 'example.com', …(10) } to match object { blacklisted: true, …(3) }\n(16 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts:487:36\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-validate-bulk inherits the fix through the shared checkMx"
+            ],
+            "fullName": "email-validate-bulk inherits the fix through the shared checkMx marks a timed-out domain mx_checked:false instead of reporting it has no MX",
+            "status": "skipped",
+            "title": "marks a timed-out domain mx_checked:false instead of reporting it has no MX",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "email-validate-bulk inherits the fix through the shared checkMx"
+            ],
+            "fullName": "email-validate-bulk inherits the fix through the shared checkMx REGRESSION (promise-audit T1 wave 6): no MX lookup completing is an outage, not a billed batch",
+            "status": "skipped",
+            "title": "REGRESSION (promise-audit T1 wave 6): no MX lookup completing is an outage, not a billed batch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026914948,
+        "endTime": 1798026915031.2593,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a14b61d0493d5d7c8/apps/api/src/capabilities/dns-family.upstream-failures.test.ts"
+      }
+    ]
+  }
+}

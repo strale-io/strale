@@ -59,22 +59,11 @@ tracks:
       - T1
       - T2
     owner: session
-    blocker: The CDP support address or form for OUTBOX row cdp-bazaar-curation is
-      Petter's answer to needs-founder ask 6493139521 (2026-10-29); CDP publishes
-      no support email and D3 rules out Discord.
-    next_action: "D2 metadata checked live on 2026-10-29. The v2 challenges carry
-      serviceName, tags, iconUrl and extensions.bazaar, and Coinbase's validator
-      accepts /x402/v2/vat-validate; it rejects the legacy /x402/<slug> paths, which
-      serve x402 v1. The CDP email is drafted as OUTBOX row cdp-bazaar-curation
-      (status draft). Petter sends it from the draft (DEC-20261221-A), never this lane. The x402 docs
-      publish no CDP support email and route help to Discord, which D3 rules out,
-      so the address is asked of Petter on needs-founder. Measured from the send
-      date are featured placement (baseline not featured as far as can be seen, no
-      curated list is public) and Bazaar payers (baseline 2026-10-29 from Coinbase
-      search for strale, four v2 resources with 1 to 3 distinct payers each over 30
-      days; weekly bazaar first-touch payers from attribution-rollup). Success is
-      featured within 45 days of sending. With no answer at 45 days, one follow-up,
-      then drop and record the kill."
+    blocker: Withdrawn 2026-12-22. Coinbase has no form or address to apply through
+      (OUTBOX row cdp-bazaar-curation); reopen only if one appears.
+    next_action: "Nothing to do. Withdrawn 2026-12-22 and parked in
+      docs/plan/BACKLOG.md. The metadata work stays live; the gap between tools on
+      sale and tools listed in the Bazaar is followed there."
     resume_file: docs/research/2026-10-27-distribution-strategy.md
     exit:
       - Featured-tier outcome and payer attribution are reported against D3
