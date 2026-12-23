@@ -1,6 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import dns from "node:dns/promises";
+import dns, { Resolver } from "node:dns/promises";
 import { log } from "../lib/log.js";
 import { dnsOrEmpty, UpstreamUnavailableError } from "../lib/upstream-result.js";
 
@@ -32,17 +32,34 @@ const DKIM_SELECTORS = [
 const DNSBL = "bl.spamcop.net";
 const BLOCKLIST_POINTS = 20;
 
+// The lookup has its own bounds. On the c-ares defaults a silent list holds the
+// call for about 21 seconds (lib/bounded-dns.ts), most of the 30 it has. The
+// waits double and repeat per name server, so the whole lookup has an end too.
+const DNSBL_QUERY = { timeout: 2000, tries: 2 };
+const DNSBL_TOTAL_MS = 6_500;
+
+/** A listing is an answer in 127/8, apart from loopback itself and the 127.255.255.x refusals. */
+const isListing = (answer: string): boolean =>
+  answer.startsWith("127.") && answer !== "127.0.0.1" && !answer.startsWith("127.255.255.");
+
 /**
  * Whether SpamCop lists this IPv4 address. SpamCop documents 127.0.0.2 as the
  * "listed" answer and NXDOMAIN as "not listed". 127.255.255.x is how a list
- * refuses a query, and an address outside 127/8 comes from something other
- * than the list (a resolver that rewrites answers, a lapsed zone). Neither is
- * a listing, so both throw.
+ * refuses a query; 127.0.0.1 and any address outside 127/8 come from something
+ * other than the list (a resolver that blocks or rewrites answers, a lapsed
+ * zone). None of those is a listing, so they throw.
  */
 async function isListed(ip: string): Promise<boolean> {
-  const answers = await dnsOrEmpty(() => dns.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`);
+  const resolver = new Resolver(DNSBL_QUERY);
+  const timer = setTimeout(() => resolver.cancel(), DNSBL_TOTAL_MS);
+  let answers: string[];
+  try {
+    answers = await dnsOrEmpty(() => resolver.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`);
+  } finally {
+    clearTimeout(timer);
+  }
   if (answers.length === 0) return false;
-  if (answers.some((a) => a.startsWith("127.") && !a.startsWith("127.255.255."))) return true;
+  if (answers.some(isListing)) return true;
   throw new UpstreamUnavailableError(`DNSBL ${DNSBL}`, `the list gave no usable answer (${answers[0]}).`, { code: answers[0] });
 }
 
@@ -201,7 +218,7 @@ registerCapability("email-deliverability-check", async (input: CapabilityInput) 
   // read as clean either: `blacklisted` is null, no points are given, and the
   // issue says so. (The domain's own DNS answered by now; if it had not, a
   // lookup above would have thrown and the call would be unbilled.)
-  let blacklisted: boolean | null = false;
+  let blacklisted: boolean | null = null;
   const blacklistResults: Array<{ name: string; listed: boolean | null; error?: string }> = [];
 
   if (hasIpv4) {
@@ -211,19 +228,19 @@ registerCapability("email-deliverability-check", async (input: CapabilityInput) 
     } catch (err) {
       // Anything but an unanswered query is our own defect, not an outage.
       if (!(err instanceof UpstreamUnavailableError)) throw err;
-      blacklisted = null;
-      blacklistResults.push({ name: DNSBL, listed: null, error: err.code ?? "query failed" });
-      issues.push(`Blocklist check incomplete: SpamCop did not answer, so the listing status is unknown and the score leaves out its ${BLOCKLIST_POINTS} points`);
+      // Our own time limit cancels the query; to the reader that is a timeout.
+      const code = err.code === "ECANCELLED" ? "ETIMEOUT" : err.code;
+      blacklistResults.push({ name: DNSBL, listed: null, error: code ?? "query failed" });
+      issues.push(`Blocklist check incomplete: SpamCop gave no usable answer, so the listing status is unknown and the score leaves out its ${BLOCKLIST_POINTS} points`);
       // The call succeeds, so no failure metric sees this. Without the line, a
       // lasting SpamCop refusal would lower every score unnoticed.
-      log.warn({ label: "email-blocklist-unanswered", dnsbl: DNSBL, code: err.code }, "Blocklist did not answer; reported as unknown");
+      log.warn({ label: "email-blocklist-unanswered", dnsbl: DNSBL, code }, "Blocklist gave no usable answer; reported as unknown");
     }
   } else if (ipAddresses.length > 0) {
-    // An IPv6-only domain has an address no list was asked about. Unchecked is
-    // not clean, so it earns no credit. (A domain with no address at all has
-    // nothing to list and keeps its historical credit.)
-    blacklisted = null;
+    // Nothing was asked here or below. Unchecked is not clean: null, no points.
     issues.push("Blocklist check not performed: the domain resolves only to IPv6, and the checked list covers IPv4 only");
+  } else {
+    issues.push(`Blocklist check not performed: the domain has no address to check, so the score leaves out its ${BLOCKLIST_POINTS} points`);
   }
 
   if (blacklisted === false) {

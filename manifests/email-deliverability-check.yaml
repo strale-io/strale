@@ -62,7 +62,7 @@ output_schema:
         - "null"
       description: >-
         Whether SpamCop's public blocklist lists the domain's first IPv4 address. No other list is checked. Null when
-        the address could not be checked.
+        there was no IPv4 address to check, or SpamCop gave no usable answer.
 data_source: DNS protocol (SPF, DKIM, DMARC record verification) + SpamCop blocklist check
 data_source_type: api
 transparency_tag: algorithmic
@@ -102,8 +102,8 @@ limitations:
     text: >-
       Only SpamCop's public blocklist is checked, and only for the first IPv4 address the domain itself resolves to, not
       for its mail servers' addresses. A false result for blacklisted means SpamCop did not list that address at the
-      time; other blocklists may. If SpamCop does not answer, or the domain has only IPv6 addresses, blacklisted is null
-      and the score leaves out its 20 blocklist points.
+      time; other blocklists may. If SpamCop gives no usable answer, or the domain has no IPv4 address, blacklisted is
+      null and the score leaves out its 20 blocklist points.
     category: coverage
     severity: warning
     workaround: >-

@@ -26,11 +26,16 @@ const dns = vi.hoisted(() => ({
   resolveSoa: vi.fn(),
   lookup: vi.fn(),
 }));
-/** dns-lookup asks through its own bounded Resolver; it answers from the same stubs. */
+/**
+ * dns-lookup and the blocklist lookup ask through their own bounded Resolver;
+ * it answers from the same stubs. `resolvers` records how each one was bounded,
+ * and `onCancel` lets a silent stub fail the way a cancelled query does.
+ */
+const net = vi.hoisted(() => ({ resolvers: [] as unknown[], onCancel: () => {} }));
 const dnsModule = vi.hoisted(() => () => {
   class Resolver {
-    constructor() { Object.assign(this, dns); }
-    cancel() {}
+    constructor(options?: unknown) { net.resolvers.push(options); Object.assign(this, dns); }
+    cancel() { net.onCancel(); }
   }
   return { default: { ...dns, Resolver }, ...dns, Resolver };
 });
@@ -418,7 +423,7 @@ describe("email-deliverability-check: an unanswered blocklist is unknown, never 
   }
   const deliverability = async () => (await run("email-deliverability-check", { domain: "example.com" })).output;
   const UNANSWERED =
-    "Blocklist check incomplete: SpamCop did not answer, so the listing status is unknown and the score leaves out its 20 points";
+    "Blocklist check incomplete: SpamCop gave no usable answer, so the listing status is unknown and the score leaves out its 20 points";
 
   it("REGRESSION: asks SpamCop only; Spamhaus and Barracuda are never queried", async () => {
     healthyDomain(reject("ENOTFOUND"));
@@ -451,6 +456,7 @@ describe("email-deliverability-check: an unanswered blocklist is unknown, never 
     // spamcop.net lapsed in January 2021 and its zone answered every query with
     // a parking address; a resolver that rewrites NXDOMAIN does the same.
     ["an address no blocklist returns", "91.195.240.87"],
+    ["loopback, which a blocking resolver returns,", "127.0.0.1"],
   ])("REGRESSION: %s is unknown, not a listing", async (_what, answer) => {
     healthyDomain(() => Promise.resolve([answer]));
     expect(await deliverability()).toMatchObject({
@@ -459,6 +465,42 @@ describe("email-deliverability-check: an unanswered blocklist is unknown, never 
       issues: [UNANSWERED],
       score: 80,
     });
+  });
+
+  it("REGRESSION: a silent list is given up within its own bound, and the rest of the answer stands", async () => {
+    let giveUp: (e: Error) => void = () => {};
+    healthyDomain(() => new Promise((_resolve, rejectQuery) => { giveUp = rejectQuery; }));
+    net.resolvers.length = 0;
+    net.onCancel = () => giveUp(dnsError("ECANCELLED"));
+    vi.useFakeTimers();
+    try {
+      const pending = deliverability();
+      await vi.advanceTimersByTimeAsync(6_500);
+      expect(await pending).toMatchObject({
+        blacklisted: null,
+        blacklists_checked: [{ name: "bl.spamcop.net", listed: null, error: "ETIMEOUT" }],
+        issues: [UNANSWERED],
+        score: 80,
+      });
+      expect(net.resolvers).toEqual([{ timeout: 2000, tries: 2 }]);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      net.onCancel = () => {};
+    }
+  });
+
+  it("REGRESSION: a domain with no address at all is not checked, and earns no blocklist credit", async () => {
+    healthyDomain(reject("ENOTFOUND"));
+    dns.resolve4.mockImplementation(reject("ENODATA"));
+    dns.resolve6.mockImplementation(reject("ENODATA"));
+    const output = await deliverability();
+    expect(output).toMatchObject({ blacklisted: null, blacklists_checked: [], score: 80 });
+    expect(output.issues).toEqual([
+      "Domain has no A/AAAA records (may still receive email via MX)",
+      "Blocklist check not performed: the domain has no address to check, so the score leaves out its 20 points",
+    ]);
+    expect(dns.resolve4.mock.calls.map((c) => c[0])).toEqual(["example.com"]);
   });
 
   it("a defect of our own in the blocklist step is thrown, not sold as an unanswered list", async () => {

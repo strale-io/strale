@@ -19,14 +19,14 @@ fill the expanded panel.
 *What is established (2026-12-23):*
 - The tool asked three blocklists. Spamhaus' free service is for non-commercial use only, and Barracuda's site refused our reader, so its terms are unread. Both lookups are removed.
 - SpamCop (owned by Cisco) says to query its list "manually, or from custom software", asks only for an optional donation, and disclaims all warranties. Nothing we read forbids commercial use or passing an answer on. Nothing grants it either. The quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`, "SpamCop (Cisco)").
-- We make one lookup per paid call and never download the list.
+- We make one lookup per paid call, plus retries and our own scheduled live tests of the tool, and never download the list.
 
 *Options:*
-1. **Accept the reading.** The record then says permitted, on your decision.
+1. **Accept the reading.** Your acceptance is recorded with a date on the vendor-terms row. The row itself stays "unverified", because it can only say "permitted" on published terms or a written permission.
 2. **Drop the blocklist part.** The tool keeps mail server, SPF, DKIM and DMARC checks, and its 20 blocklist points are shared out again.
 3. **Ask SpamCop in writing.** You would send it, as with Access2Markets (DQ-48).
 
-*My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and one lookup per call is light use.
+*My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and our use is light: one lookup per call, plus retries and scheduled tests.
 
 *Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
 
