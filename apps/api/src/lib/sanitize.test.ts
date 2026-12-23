@@ -273,86 +273,120 @@ describe("sanitizeFailureReason — the allowlist is anchored, not a substring",
 
 /**
  * `No DNS records found for "[service]"` hid from the caller the domain they
- * had just asked about (Petter's brief of 2026-12-23). With the call's input,
- * that one host stays readable. Everything here that is masked must stay so.
+ * had just asked about (Petter's brief of 2026-12-23). With the call, that one
+ * host stays readable. Everything here that is masked must stay so.
  */
 describe("sanitizeFailureReason — the caller's own host", () => {
   const refusal = (host: string) => `No DNS records found for "${host}". Domain may not exist.`;
+  const schemaOf = (...fields: string[]) => ({ type: "object", properties: Object.fromEntries(fields.map((f) => [f, { type: "string" }])) });
+  /** A call to a tool that declares exactly the fields it was sent. */
+  const call = (input: object) => ({ input, inputSchema: schemaOf(...Object.keys(input)) });
 
   it.each<[string, Record<string, unknown>, string]>([
     ["a domain", { domain: "example.com" }, "example.com"],
     ["any case, port, path or trailing dot of it", { url: "HTTPS://www.Example.com.:8443/a?b=c" }, "example.com"],
     ["a www. they typed", { domain: "www.example.com" }, "www.example.com"],
     ["a deep subdomain", { domain: "a.b.shop.example.co.uk" }, "a.b.shop.example.co.uk"],
-    ["a domain sent as the task", { task: "example.com" }, "example.com"],
     ["the host of a URL with an @ in its path", { url: "https://example.com/@team" }, "example.com"],
+    ["the domain of an email address", { email: "ops@example.com" }, "example.com"],
+    ["the second of two domains", { domain1: "example.org", domain2: "example.com" }, "example.com"],
     ["a domain that is not ASCII", { domain: "m\u00fcnchen.example" }, "m\u00fcnchen.example"],
   ])("keeps %s", (_label, input, host) => {
-    expect(sanitizeFailureReason(refusal(host), input)).toBe(refusal(host));
+    expect(sanitizeFailureReason(refusal(host), call(input))).toBe(refusal(host));
     expect(sanitizeFailureReason(refusal(host))).toContain("[service]");
   });
 
-  it.each<[string, string, unknown]>([
+  it("knows every field our tools declare for a host, by its name", () => {
+    for (const field of ["url", "domain", "host", "website", "site", "email", "image_url", "pdf_url", "company_domain", "exclude_own_domain"]) {
+      expect(sanitizeFailureReason(refusal("example.com"), call({ [field]: "example.com" })), field).toBe(refusal("example.com"));
+    }
+  });
+
+  it.each<[string, string, object]>([
     ["another host", "vendor-api.example.net", { domain: "example.com" }],
     ["a subdomain of it", "db.example.com", { domain: "example.com" }],
     ["its parent", "example.com", { domain: "shop.example.com" }],
     ["a www. they did not type", "www.example.com", { domain: "example.com" }],
     ["a longer name that starts with it", "example.com.internal", { domain: "example.com" }],
     ["a longer label that ends with it", "my-example.com", { domain: "example.com" }],
-    ["a host they only quoted inside a text", "vendor.example.net", { text: "is vendor.example.net up?" }],
+    ["a host they only quoted inside a text", "vendor.example.net", { url: "is vendor.example.net up?" }],
+    ["a host in a field that does not hold one", "vendor.example.net", { text: "vendor.example.net", task: "vendor.example.net", company_name: "vendor.example.net" }],
     ["the user name of a URL", "vendor.example.net", { url: "https://vendor.example.net@example.com/" }],
+    ["the user name of an email address", "vendor.example.net", { email: "vendor.example.net@example.com" }],
     ["a longer name with a letter that is not ASCII", "\u00fcexample.com", { domain: "example.com" }],
-    ["a host inside a nested value", "vendor.example.net", { options: { host: "vendor.example.net" } }],
-    ["an internal name, even if they typed it", "postgres.railway.internal", { domain: "postgres.railway.internal" }],
-    ["everything, for an input that is not an object", "example.com", "example.com"],
+    ["a host inside a nested value", "vendor.example.net", { url: { host: "vendor.example.net" } }],
   ])("still masks %s", (_label, host, input) => {
-    const out = sanitizeFailureReason(refusal(host), input);
+    const out = sanitizeFailureReason(refusal(host), call(input));
     expect(out).toContain("[service]");
     expect(out).not.toContain(host);
   });
 
-  it("masks the same way as without an input around the caller's host", () => {
+  it.each([
+    "postgres.railway.internal", "containers-us-west-1.railway.rlwy.net", "db.proxy.rlwy.net",
+    "api.default.svc", "redis.default.svc.cluster.local", "redis.default", "redis.default.svc.cluster", "web.pod",
+    "api.service.consul", "host.docker", "wiki.intra", "wiki.intranet", "nas.home.arpa", "printer.lan", "ad.corp", "db.localhost",
+    "process.argv", "process.pid.toString", "response.status", "err.stack", "index.js", "settle.ts", "package.json",
+  ])("still masks %s, which is no public site, even if they typed it", (host) => {
+    const out = sanitizeFailureReason(refusal(host), call({ domain: host }));
+    expect(out).toContain("[service]");
+    expect(out).not.toContain(host);
+  });
+
+  it.each([
+    ["the tool does not declare the field", { input: { domain: "example.org", url: "example.com" }, inputSchema: schemaOf("domain") }],
+    ["the tool declares no fields", { input: { domain: "example.com" }, inputSchema: { type: "object" } }],
+    ["the tool's schema is not known", { input: { domain: "example.com" }, inputSchema: null }],
+    ["the input is not an object", { input: "example.com", inputSchema: schemaOf("domain") }],
+    ["the input is empty", { input: null, inputSchema: schemaOf("domain") }],
+    ["the field is not the input's own", { input: Object.create({ domain: "example.com" }), inputSchema: schemaOf("domain") }],
+  ])("masks the host when %s", (_label, sent) => {
+    expect(sanitizeFailureReason(refusal("example.com"), sent)).toBe(refusal("[service]"));
+  });
+
+  it("masks the same way as without a call around the caller's host", () => {
     const raw = "GET https://vendor.example.net/v1?key=abc for example.com via proxy.example.org (ops@example.com) failed";
-    expect(sanitizeFailureReason(raw, { domain: "example.com" })).toBe("GET [service] for example.com via [service] (ops@[service]) failed");
+    expect(sanitizeFailureReason(raw, call({ domain: "example.com" }))).toBe("GET [service] for example.com via [service] (ops@[service]) failed");
   });
 
   it("does not let their host carry a network error past the canned text", () => {
-    expect(sanitizeFailureReason("getaddrinfo ENOTFOUND example.com", { domain: "example.com" })).toBe("Service temporarily unreachable");
+    expect(sanitizeFailureReason("getaddrinfo ENOTFOUND example.com", call({ domain: "example.com" }))).toBe("Service temporarily unreachable");
   });
 
-  // Review of PR 1279: the hosts of every field went into one pattern, and
-  // 40,000 of them blocked the event loop for 1.3 seconds on a short message.
-  describe("a large input costs one bounded look per field, and the field that counts can come last", () => {
-    const fields = (value: (i: number) => string, count = 40_000): Record<string, unknown> => ({
-      ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`f${i}`, value(i)])),
-      domain: "example.com",
-    });
-    // `n` makes each attempt's values new, so no pattern cache can hide the cost.
-    it.each<[string, (n: number) => Record<string, unknown>]>([
-      ["40,000 host names", (n) => fields((i) => `h${n}-${i}.example.net`)],
-      ["40,000 host names that begin alike", (n) => fields((i) => `${"a".repeat(50)}${n}-${i}.example.net`)],
-      ["4,000 long runs of dots", (n) => fields((i) => `${".".repeat(2_000)}${n}-${i}`, 4_000)],
-      ["4,000 long runs of dotted labels", (n) => fields((i) => `${"a.".repeat(1_000)}${n}-${i}`, 4_000)],
-      ["4,000 long runs of digits after a colon", (n) => fields((i) => `a:${"1".repeat(2_000)}${n}-${i}`, 4_000)],
-      ["100,000 one-letter values", () => fields(() => "a", 100_000)],
-      ["one value of 8 MB", () => fields(() => "a.".repeat(4_000_000), 1)],
-    ])("%s", (_label, build) => {
-      const filler = "no answer from the name server that was asked ".repeat(40);
-      // The fastest of three, so a busy machine does not fail it.
-      const ms = Math.min(...[1, 2, 3].map((n) => {
-        const input = build(n);
-        const started = performance.now();
-        const out = sanitizeFailureReason(`${refusal("example.com")} vendor.example.org: ${filler}`, input);
-        const took = performance.now() - started;
-        expect(out).toContain(`${refusal("example.com")} [service]: no answer`);
-        return took;
-      }));
-      expect(ms).toBeLessThan(500);
-    }, 60_000);
+  // Counted, not timed: the number of looks is the guarantee.
+  describe("looks at a fixed number of fields", () => {
+    const counted = (input: Record<string, unknown>) => {
+      const read = new Set<string>();
+      const listed = { times: 0 };
+      const proxy = new Proxy(input, {
+        get: (target, field) => { read.add(String(field)); return Reflect.get(target, field); },
+        ownKeys: (target) => { listed.times++; return Reflect.ownKeys(target); },
+      });
+      return { proxy, read, listed };
+    };
 
-    it("does not read the input at all when the message names no host", () => {
-      const input = Object.defineProperty({}, "domain", { enumerable: true, get: () => { throw new Error("read"); } });
-      expect(sanitizeFailureReason("Nothing to show here", input)).toBe("Nothing to show here");
+    it("only the declared ones, however many the caller sent, wherever the one that counts stands", () => {
+      const extras = Object.fromEntries(Array.from({ length: 40_000 }, (_, i) => [`url${i}`, `h${i}.example.net`]));
+      const { proxy, read, listed } = counted({ ...extras, domain: "example.com" });
+      expect(sanitizeFailureReason(refusal("example.com"), { input: proxy, inputSchema: schemaOf("domain", "name") })).toBe(refusal("example.com"));
+      expect([...read]).toEqual(["domain"]);
+      expect(listed.times).toBe(0);
+    });
+
+    it("at most sixteen, for a tool that declares more", () => {
+      const names = Array.from({ length: 40 }, (_, i) => `f${i}_url`);
+      const { proxy, read } = counted(Object.fromEntries(names.map((name) => [name, "example.org"])));
+      sanitizeFailureReason(refusal("example.com"), { input: proxy, inputSchema: schemaOf(...names) });
+      expect(read.size).toBe(16);
+    });
+
+    it("none when the message names no host", () => {
+      const { proxy, read } = counted({ domain: "example.com" });
+      expect(sanitizeFailureReason("Nothing to show here", { input: proxy, inputSchema: schemaOf("domain") })).toBe("Nothing to show here");
+      expect(read.size).toBe(0);
+    });
+
+    it("and skips a value too long to be one address", () => {
+      expect(sanitizeFailureReason(refusal("example.com"), call({ url: `https://example.com/${"a".repeat(2048)}` }))).toBe(refusal("[service]"));
     });
   });
 
@@ -360,9 +394,9 @@ describe("sanitizeFailureReason — the caller's own host", () => {
     const host = `${"long-label.".repeat(8)}example.com`;
     for (let pad = 380; pad < 505; pad++) {
       for (const gap of [" ", "("]) {
-        const once = sanitizeFailureReason(`${"x".repeat(pad)}${gap}${host}) and more text after it`.repeat(2), { domain: host });
+        const once = sanitizeFailureReason(`${"x".repeat(pad)}${gap}${host}) and more text after it`.repeat(2), call({ domain: host }));
         expect(once.length).toBeLessThanOrEqual(500);
-        expect(sanitizeFailureReason(once, { domain: host })).toBe(once);
+        expect(sanitizeFailureReason(once, call({ domain: host }))).toBe(once);
       }
     }
   });

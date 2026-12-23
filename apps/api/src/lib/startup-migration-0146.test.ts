@@ -70,10 +70,12 @@ describe("block 0146: polish-company-data is labelled algorithmic", () => {
   it("the executor has no path to a model", () => {
     const src = readFileSync(resolve(repoRoot, "apps/api/src/capabilities/polish-company-data.ts"), "utf8");
     const imports = [...src.matchAll(/^import .* from "([^"]+)";$/gm)].map((m) => m[1]);
-    expect(imports.sort()).toEqual(["../lib/user-agent.js", "../lib/vat-derivation.js", "./index.js"]);
+    expect(imports.sort()).toEqual(["../lib/user-agent.js", "../lib/vat-derivation.js", "./index.js", "./lib/registry-legal-situation.js"]);
     expect(src).not.toMatch(/anthropic|openai|MODELS\.|callClaude|llm/i);
     const vat = readFileSync(resolve(repoRoot, "apps/api/src/lib/vat-derivation.ts"), "utf8");
     expect(vat).not.toMatch(/^import /m);
+    const situation = readFileSync(resolve(repoRoot, "apps/api/src/capabilities/lib/registry-legal-situation.ts"), "utf8");
+    expect(situation).not.toMatch(/^import /m);
     const anthropic = PROVIDERS.find((p) => p.name === "anthropic");
     expect(anthropic).toBeDefined();
     expect([...(anthropic?.capabilities ?? []), ...(anthropic?.fallbackCapabilities ?? [])]).not.toContain(POLISH_COMPANY_DATA_SLUG);

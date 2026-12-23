@@ -1579,6 +1579,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0181_pauseVendorTermsTools",
       "runMigration0183_narrowEmailAuditCopy",
       "runMigration0189_pauseCryptoDataTools",
+      "runMigration0190_freeRegistryScheduledTests",
       "runMigration0193_repricePepCheck",
     ]);
   });

@@ -76,12 +76,37 @@ const HOSTNAME_ALLOWLIST = [
 
 const WHOLE_HOST =
   /^(?:[\p{L}\p{N}_](?:[\p{L}\p{M}\p{N}_-]{0,61}[\p{L}\p{M}\p{N}_])?\.)+\p{L}(?:[\p{L}\p{M}\p{N}-]*[\p{L}\p{M}\p{N}])?$/u;
-/** Names that only exist inside a network. Never shown, whoever typed them. */
-const INTERNAL_SUFFIX = /\.(?:internal|intranet|local|localhost|localdomain|lan|home|corp|private)$/;
+/**
+ * Names that only exist inside a network, and code tokens that only look like a
+ * host. Never shown, whoever typed them. No public site ends in one of these,
+ * except rlwy.net, where our own host exposes its services. Hiding every
+ * property of Node's process object has a price: each domain whose first label
+ * is "process", on any ending, stays masked for its owner too.
+ */
+const NOT_A_PUBLIC_HOST = new RegExp(
+  "\\.(?:" + [
+    "internal|intranet|intra|local|localhost|localdomain|lan|home|corp|private",
+    "home\\.arpa|consul|docker|svc|default|cluster|pod|rlwy\\.net",
+    "js|mjs|cjs|ts|json|message|code|stack|status|headers|body|response|prototype|exports|length",
+  ].join("|") + ")$|^process\\.",
+);
 /** A longest run of characters that can belong to a host name or an email address. */
 const HOST_RUN = /[\p{L}\p{M}\p{N}_.@-]+/gu;
 /** The host of a value that is a bare domain or one URL. Anchored, every part bounded. */
 const VALUE_HOST = /^(?:[a-z][a-z0-9+.-]{0,30}:\/\/|\/\/)?([^\s/?#@:\\]{1,255})(?::\d{0,5})?(?=[/?#]|$)/i;
+
+/** One email address: its domain is the caller's own too. */
+const VALUE_EMAIL = /^[^\s@/?#:\\]{1,64}@([^\s@/?#:\\]{1,255})$/;
+/** An input field that holds a host, by the names our tools declare: url, website, company_domain, domain2. */
+const HOST_FIELD = /(?:^|_)(?:domain|host|hostname|url|uri|website|site|email)\d?$/;
+/** More host fields than any tool declares (nine fields in all is the most today). */
+const MAX_HOST_FIELDS = 16;
+
+/** A call as the caller sent it, with the input schema of the tool they called. */
+export interface CallerCall {
+  input: unknown;
+  inputSchema: unknown;
+}
 
 /** A host in lower case, without its trailing dots. */
 function plainHost(text: string): string {
@@ -98,7 +123,7 @@ function plainHost(text: string): string {
 function* hostsIn(text: string): Generator<{ host: string; start: number; end: number }> {
   for (const run of text.matchAll(HOST_RUN)) {
     const host = plainHost(run[0]);
-    if (host.length > 253 || !WHOLE_HOST.test(host) || INTERNAL_SUFFIX.test(host)) continue;
+    if (host.length > 253 || !WHOLE_HOST.test(host) || NOT_A_PUBLIC_HOST.test(host)) continue;
     let end = run.index + run[0].length;
     while (text[end - 1] === ".") end--;
     yield { host, start: run.index, end };
@@ -110,37 +135,34 @@ function* hostsIn(text: string): Generator<{ host: string; start: number; end: n
  *
  * A refusal read `No DNS records found for "[service]"`: the domain the caller
  * had just asked about, hidden from them. A host counts as theirs only when it
- * is the WHOLE value of a top-level input field, as a domain or as the host of
- * one URL; one quoted inside a longer text does not count.
+ * is the WHOLE value of a field the tool declares for a host: as a domain, as
+ * the host of one URL, or as the domain of one email address. One quoted inside
+ * a longer text does not count, and neither does a field the tool does not
+ * declare: it played no part in the call.
  *
- * The message is read first and the input only looked up against it. The input
- * can be megabytes with any number of fields, so it must cost one bounded look
- * per field and never become part of a pattern: a pattern built from 40,000
- * fields blocked the event loop for over a second. There is no cap on the
- * number of fields, because the one that counts can come last.
+ * The declared fields are looked up in the input, never the other way round.
+ * The input can be megabytes with any number of fields, so it must cost a fixed
+ * number of bounded looks and never become part of a pattern.
  */
-function callerHostsIn(message: string, input: unknown): ReadonlySet<string> {
+function callerHostsIn(message: string, call: CallerCall | undefined): ReadonlySet<string> {
   const own = new Set<string>();
-  if (!input || typeof input !== "object" || Array.isArray(input)) return own;
+  const input = call?.input;
+  const declared = (call?.inputSchema as { properties?: unknown } | null | undefined)?.properties;
+  if (!input || typeof input !== "object" || !declared || typeof declared !== "object") return own;
   const candidates = new Set<string>();
-  let shortest = Infinity;
-  for (const { host } of hostsIn(message)) {
-    candidates.add(host);
-    shortest = Math.min(shortest, host.length);
-  }
+  for (const { host } of hostsIn(message)) candidates.add(host);
   if (candidates.size === 0) return own;
 
-  for (const field in input) {
-    const value = (input as Record<string, unknown>)[field];
-    if (typeof value !== "string" || value.length < shortest || value.length > 2048) continue;
+  for (const field of Object.keys(declared).filter((name) => HOST_FIELD.test(name)).slice(0, MAX_HOST_FIELDS)) {
+    const value = Object.hasOwn(input, field) ? (input as Record<string, unknown>)[field] : undefined;
+    if (typeof value !== "string" || value.length > 2048) continue;
     const text = value.trim();
     if (/\s/.test(text)) continue;
-    const host = plainHost(VALUE_HOST.exec(text)?.[1] ?? "");
+    const host = plainHost((VALUE_HOST.exec(text) ?? VALUE_EMAIL.exec(text))?.[1] ?? "");
     // dns-lookup and its neighbours drop a leading www. before they answer.
     for (const name of host.startsWith("www.") ? [host, host.slice(4)] : [host]) {
       if (candidates.has(name)) own.add(name);
     }
-    if (own.size === candidates.size) break;
   }
   return own;
 }
@@ -315,15 +337,15 @@ function namePrefix(msg: string): string {
  * Detection still runs on the pre-redaction text, so which branch fires is
  * unchanged — only what survives it.
  *
- * ## `callerInput`
+ * ## `call`
  *
- * Pass the call's input where the text goes to the caller who sent it, and a
- * host they named themselves stays readable ({@link callerHostsIn}). Every
+ * Pass the call where the text goes to the caller who sent it, and a host they
+ * named themselves in one of the tool's own fields stays readable ({@link callerHostsIn}). Every
  * surface that serves that caller the same failure must pass it, the receipt
  * included, or the texts differ. Leave it out on anything someone else can read
  * (audit bodies, trust pages, aggregates): then every host is masked.
  */
-export function sanitizeFailureReason(raw: string | null, callerInput?: unknown): string {
+export function sanitizeFailureReason(raw: string | null, call?: CallerCall): string {
   if (!raw) return "Unknown error";
 
   // Strip stack traces first: they can contain both hostnames and the network
@@ -337,7 +359,7 @@ export function sanitizeFailureReason(raw: string | null, callerInput?: unknown)
     msg = `${namePrefix(msg)}External service temporarily unavailable`;
   }
 
-  const callerHosts = callerHostsIn(msg, callerInput);
+  const callerHosts = callerHostsIn(msg, call);
   msg = redact(msg, callerHosts);
 
   // Collapse multiple spaces and trim
