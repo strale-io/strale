@@ -11,12 +11,15 @@ Intent: get composio-strale 0.2.0 ready to release to PyPI, working with the cur
 
 - Composio 0.14 (18 June 2026) removed `composio.tools.custom_tool`. Its documented replacement is local tools: `composio.experimental.tool` builds them and a session carries them (https://docs.composio.dev/docs/extending-sessions/local-tools-and-toolkits, and the SDK source). Only that public API is used. Composio labels it experimental.
 - 0.20 is the lowest version because before it a model's tool call could not be handed to the session, so the agent example in the README would not work.
-- Before 0.32 the option is called `custom_tools`, and `local_tools` is ignored without a warning. The README and docs page say so.
+- Before 0.32 the option is called `custom_tools`, and Composio ignores `local_tools` without saying so. The README says this, and `strale_tools` now warns.
 - There is no upper limit below 1.0. Composio releases about every week, and a limit at 0.37 would soon make pip downgrade it. If Composio removes the feature, `strale_tools` stops with a message that points to the MCP server. CI installs the newest Composio on every change to `packages/`, so a break shows there.
 
 ## What changed
 
-- A timeout, a lost connection, an unreadable answer or an unexplained server error returns the idempotency key and says the call may have run and been charged. Calling again with that key does not charge twice.
+- A timeout, a lost connection, an unreadable answer, a gateway error or an unexplained server error returns the idempotency key and says the call may have run and been charged. Calling again with that key does not charge twice.
+- A call that never left the machine says nothing was charged.
+- A key with a trailing line break is now handled. A key with other characters that cannot be sent is refused when the toolkit is created, and no result quotes the key.
+- The licence file ships in the wheel and the source archive.
 - Reusing the key of a call that already failed says it was not charged and to leave the key out.
 - Every test runs through a real Composio client and session; only the two servers are stood in for.
 - The release workflow runs the tests and the smoke test on the newest Composio, then again on the oldest version `pyproject.toml` claims.
@@ -35,6 +38,7 @@ After the pull request is merged to `main`:
 6. Open that run. When it shows it is waiting, click **Review deployments**, tick `pypi-release`, click **Approve and deploy**. This cannot be undone: a version number on PyPI is used up for good.
 7. Wait until `publish` and `post-publish-smoke` are green, and check https://pypi.org/project/composio-strale/ shows 0.2.0.
 8. Recommended afterwards: on https://pypi.org/manage/project/composio-strale/releases/ yank 0.1.4, 0.1.5 and 0.1.6 (Options, then Yank; it can be undone). Otherwise pip can still fall back to one of them for someone who asks for an older Composio in the same install.
+9. Merge the docs page pull request https://github.com/strale-io/strale/pull/1296 (a draft: mark it ready first). Not before: the page shows `strale_tools`, which 0.1.6 does not have. Until then the page shows the old code, which 0.2.0 does not have, so do this the same day.
 
 ## Check after publishing (a session does this)
 
@@ -54,7 +58,7 @@ print(search.slug, [c["slug"] for c in found["capabilities"]])
 PY
 ```
 
-Expected: `on composio 0.37.0` or newer; `smoke ok: … composio-strale/0.2.0`; `STRALE_SEARCH` and a list containing `sanctions-check`. This was already seen with the unpublished wheel on 0.37.0 and 0.20.0. Record the observed values with `npm run receipt -- --kind check --topic composio-strale-0-2-0-production-smoke --from <file>`, then update `pkg-composio-strale` in `docs/operations/distribution-registry.yaml` and the changelog heading.
+Expected: `on composio 0.37.0` or newer; `smoke ok: … composio-strale/0.2.0`; `STRALE_SEARCH` and a list containing `sanctions-check`. This was already seen with the unpublished wheel on 0.37.0 and 0.20.0. Record the observed values with `npm run receipt -- --kind check --topic composio-strale-0-2-0-production-smoke --from <file>`, then update `pkg-composio-strale` in `docs/operations/distribution-registry.yaml`.
 
 ## Release setup: what is proven
 
@@ -63,7 +67,9 @@ Expected: `on composio 0.37.0` or newer; `smoke ok: … composio-strale/0.2.0`; 
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-versions.json`: the tests against the built 0.2.0 wheel on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-versions.json`: the tests against the built 0.2.0 wheel on every stable Composio from 0.20.0 to 0.37.0.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-review-fixes-fail-before.json`: the same tests against the code as it was before the review fixes; they fail.
+- `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-versions.json`: the first 0.2.0 round, before the review fixes. Its wheel is not the one to release.
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-2-0-old-charging.json`: the same tests with 0.1.6's way of sending the paid call put back; they fail, including "the retry was charged a second time".
 - `archive/receipts/2026-12-23-test-run-composio-strale-0-1-7-fail-before.json` and `…-0-1-7-pass-after.json`: the earlier 0.1.7 round. 0.1.7 was never released.
 - `archive/receipts/2026-12-23-test-run-domain-age-whois-time-budget.json`
