@@ -752,9 +752,9 @@ export const SOLUTIONS: SolutionDef[] = [
     name: "Email Deliverability Audit",
     marketingName: "Email Deliverability Audit",
     description:
-      "Will emails to this domain actually arrive? SPF, DKIM, DMARC, MX records, SSL, and blacklist status — the complete deliverability audit.",
+      "Will emails to this domain actually arrive? SPF, DKIM, DMARC, MX records, SSL, and whether one public blocklist (SpamCop) lists the website's address.",
     longDescription:
-      "Checks every factor that determines inbox placement: SPF record configuration, DKIM signing, DMARC policy, MX record health, SSL certificate status, and blacklist presence. Use when evaluating email infrastructure for lead qualification, vendor assessment, or monitoring your own domain's deliverability.",
+      "Checks SPF record configuration, DKIM signing, DMARC policy, MX records, SSL certificate status, and whether one public blocklist (SpamCop) lists the website's IPv4 address. The mail servers' addresses are not checked against a blocklist. Use when evaluating email infrastructure for lead qualification, vendor assessment, or monitoring your own domain's deliverability.",
     agentDescription:
       "check email config for domain, will emails arrive at this domain, email infrastructure audit, SPF DKIM DMARC check, email deliverability test, can this domain receive email",
     category: "security-risk",
