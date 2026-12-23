@@ -33,6 +33,6 @@ Intent: stop the Slovak, Latvian and French tools from presenting a bankrupt or 
 
 ## Next
 
-- PR 1273 edits `risk-narrative-generate.ts` at the same place. Merge it first; keep both sides of the one conflict (all declarations). A trial merge done that way passed the affected tests.
+- PR 1305 (Denmark, Sweden, Poland, Austria) is merged in. Its one conflict, in `risk-narrative-generate.ts`, keeps both sides.
 - After deploy, check in production that `kyb-essentials-fr` has five steps at 150 cents and that the four US bundle texts changed.
 - `validate-capability`, the readiness check and the smoke test need a database and were not run here.
