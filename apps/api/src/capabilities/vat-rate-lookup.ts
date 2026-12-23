@@ -64,7 +64,12 @@ function sourceNotice(code: string): Record<string, string> {
   const compiled = `Table compiled by Strale, checked ${VAT_RATES_AS_OF}, and simplified to one rate per category; not a live query.`;
   const national = NATIONAL_SOURCES[code];
   if (national) {
-    return { source_url: national.url, attribution: `VAT rates published by ${national.name}. Compiled by Strale.`, source_note: compiled };
+    return {
+      upstream_vendor: national.name,
+      source_url: national.url,
+      attribution: `VAT rates published by ${national.name}. Compiled by Strale.`,
+      source_note: compiled,
+    };
   }
   return {
     source_url: TEDB_URL,

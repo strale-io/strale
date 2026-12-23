@@ -110,8 +110,9 @@ const AVAILABILITY_PROBES = new Set(["api-health-check"]);
 
 describe("upstream failure replay", () => {
   it("covers the recorded catalogue", () => {
-    // 30 since the two Nominatim recordings left with that path (2026-12-22, DQ-49).
-    expect(recordings.length).toBeGreaterThanOrEqual(30);
+    // 28 since the two holiday tools answer from a bundled table (2026-12-23);
+    // the two Nominatim recordings left on 2026-12-22 (DQ-49).
+    expect(recordings.length).toBeGreaterThanOrEqual(28);
   });
 
   for (const recording of recordings) {

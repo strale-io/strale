@@ -174,6 +174,7 @@ describe("licence notices in provenance", () => {
       const p = await provenanceOf("vat-rate-lookup", { country_code: code });
       expect(p.attribution, code).toContain(name);
       expect(p.attribution, code).not.toContain("European Commission");
+      expect(p.upstream_vendor, code).toContain(name);
       expect(p.license, code).toBeUndefined();
     }
   });
