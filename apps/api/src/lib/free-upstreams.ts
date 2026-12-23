@@ -116,7 +116,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "cert-transparency-search": "Cert Spotter (unauthenticated) and crt.sh",
   "company-news": "GDELT",
   "currency-convert": "ECB reference rates via Frankfurter",
-  "email-deliverability-check": "public DNS blocklists",
+  "email-deliverability-check": "SpamCop public DNS blocklist",
   "exchange-rate": "ECB reference rates via Frankfurter",
   "fear-greed-index": "alternative.me",
   "forex-history": "ECB reference rates via Frankfurter",

@@ -1859,7 +1859,7 @@
     {
       "slug": "email-deliverability-check",
       "name": "Email Deliverability Check",
-      "description": "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and blocklist status.",
+      "description": "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop).",
       "category": "validation",
       "price_cents": 5,
       "input_schema": {

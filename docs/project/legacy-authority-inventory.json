@@ -101,6 +101,7 @@
         "docs/operations/distribution-registry.yaml",
         "docs/operations/operator-actions.yaml",
         "docs/operations/orchestrator-carryover-facts.md",
+        "docs/plan/BACKLOG.md",
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",
         "docs/programs/codex-review-backlog.yaml",
         "docs/programs/cto-readiness/PROGRAM.md",
@@ -267,7 +268,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "d794676ddbea4d62a216d408ad923925c63b08271c8631801485c4b4cf1fd501",
+      "sha256": "5bca64a65e354c8bc63e7a666e89ece6083a8d944f85fb517e4ae86ad3167ff0",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -322,13 +323,12 @@
         "docs/operations/vendor-permissions/2026-12-22-geoapify-cobalt-acceptance.md",
         "docs/operations/vendor-permissions/2026-12-22-geoapify.md",
         "docs/operations/weekly-revenue-checks.md",
+        "docs/plan/BACKLOG.md",
         "docs/plan/BASELINE-2026-11-11.md",
         "docs/plan/PLAN.md",
         "docs/programs/GROWTH-READINESS.md",
         "docs/programs/agent-verticals/PROGRAM.md",
-        "docs/programs/agent-verticals/tracks.yaml",
         "docs/programs/agentic-commerce/PROGRAM.md",
-        "docs/programs/agentic-commerce/tracks.yaml",
         "docs/programs/brand-website/PROGRAM.md",
         "docs/programs/brand-website/SWITCHOVER-REFERENCES.md",
         "docs/programs/brand-website/homepage-brief.json",
@@ -387,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "2253f02e248b94dfd6b692da3c791a81c34b603ab1bf3f595532b6dd4dfb5545",
+      "sha256": "fa4f8cf29d9ed8fe40529367a163ef713a5a10542a193185c9b98bd856e9acc2",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -585,6 +585,7 @@
         "docs/operations/orchestrator-carryover-facts.md",
         "docs/operations/run-onboarding.md",
         "docs/operations/weekly-revenue-checks.md",
+        "docs/plan/BACKLOG.md",
         "docs/programs/GROWTH-READINESS.md",
         "docs/programs/agentic-commerce/PROGRAM.md",
         "docs/programs/agentic-commerce/tracks.yaml",
