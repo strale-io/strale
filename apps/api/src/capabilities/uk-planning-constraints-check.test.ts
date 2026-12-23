@@ -1,0 +1,274 @@
+/**
+ * uk-planning-constraints-check against saved real replies (no network).
+ *
+ * The replies were read on 2026-12-23 and trimmed (the fixture's _note says
+ * how): 10 Downing Street (constraints found), a Swindon postcode where the
+ * national dataset holds nothing, a Cardiff postcode, and the flood list, area
+ * index and one outline of that morning.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import saved from "./__fixtures__/uk-planning-constraints-check/replies-2026-12-23.json" with { type: "json" };
+import { getExecutor } from "./index.js";
+import {
+  AREA_DATASETS,
+  COVERAGE_NOTICE,
+  attributionLines,
+  clearCoverageCache,
+} from "./uk-planning-constraints-check.js";
+import { EA_FLOOD_ATTRIBUTION, clearFloodCaches, currentFloods, floodsAt, pointInRings, ringsOf } from "./lib/ea-flood-warnings.js";
+import { formatPostcode } from "./lib/uk-postcode-point.js";
+import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+
+const SLUG = "uk-planning-constraints-check";
+const EMPTY = { entities: [], count: 0 };
+const planningReplies = saved.planning as Record<string, unknown>;
+const ons = saved.ons as Record<string, unknown>;
+
+type Kind = "ons" | "area" | "near" | "council" | "floods" | "areas" | "outline";
+/** What to answer instead of the saved reply: an HTTP status, a timeout, or a body. */
+type Override = number | "timeout" | { body: unknown };
+
+let calls: { kind: Kind; url: URL }[] = [];
+let overrides: Partial<Record<Kind, Override | ((url: URL) => Override | undefined)>> = {};
+
+function route(url: URL): { kind: Kind; body: unknown } {
+  const q = url.searchParams;
+  if (url.hostname === "services1.arcgis.com") {
+    return { kind: "ons", body: ons[/'(.*)'/.exec(q.get("where")!)![1]!] ?? { features: [] } };
+  }
+  if (url.hostname === "www.planning.data.gov.uk") {
+    if (q.has("latitude")) return { kind: "area", body: planningReplies[`area ${q.get("latitude")}`] ?? EMPTY };
+    if (q.has("geometry_entity")) return { kind: "council", body: planningReplies[`council ${q.get("geometry_entity")} ${q.get("dataset")}`] ?? EMPTY };
+    return { kind: "near", body: planningReplies[`near ${q.get("geometry")!.slice(9, 18)} ${q.get("dataset")}`] ?? EMPTY };
+  }
+  if (url.pathname.endsWith("/floods")) return { kind: "floods", body: saved.floods };
+  if (url.pathname.endsWith("/polygon")) return { kind: "outline", body: saved.outline };
+  if (url.pathname.endsWith("/floodAreas")) return { kind: "areas", body: saved.areas };
+  throw new Error(`unexpected request: ${url}`);
+}
+
+beforeEach(() => {
+  calls = [];
+  overrides = {};
+  clearFloodCaches();
+  clearCoverageCache();
+  vi.stubGlobal("fetch", async (input: string) => {
+    const url = new URL(input);
+    const { kind, body } = route(url);
+    calls.push({ kind, url });
+    const o = overrides[kind];
+    const override = typeof o === "function" ? o(url) : o;
+    if (override === "timeout") throw new DOMException("The operation was aborted due to timeout", "TimeoutError");
+    if (typeof override === "number") return new Response("down", { status: override });
+    return Response.json(override ? override.body : body);
+  });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+async function run(input: Record<string, unknown>) {
+  return (await getExecutor(SLUG)!(input)) as { output: any; provenance: any };
+}
+async function failure(input: Record<string, unknown>): Promise<Error> {
+  return run(input).then(
+    () => { throw new Error("expected the call to fail"); },
+    (err: Error) => err,
+  );
+}
+const datasetRow = (output: any, slug: string) => output.datasets_checked.find((d: any) => d.dataset === slug);
+
+describe(SLUG, () => {
+  it("[success] returns the constraints at 10 Downing Street, each with its dataset and entry date", async () => {
+    const { output, provenance } = await run({ postcode: "sw1a2aa" });
+
+    expect(output.location).toMatchObject({ postcode: "SW1A 2AA", country: "England", local_planning_authority: "Westminster", precision: "postcode_centre" });
+    expect(output.constraints_found).toBe(4);
+    expect(output.constraints).toContainEqual(expect.objectContaining({ dataset: "conservation-area", name: "Whitehall", entry_date: "2008-02-21", designation_date: "1987-11-17" }));
+    expect(output.constraints.filter((c: any) => c.dataset === "flood-risk-zone").map((c: any) => c.flood_zone).sort()).toEqual(["2", "3"]);
+    expect(output.constraints.every((c: any) => c.entry_date && c.reference && c.dataset in AREA_DATASETS)).toBe(true);
+    expect(output.nearby.listed_buildings).toMatchObject({ status: "checked", count: 10, count_is_minimum: false });
+    const distances = output.nearby.listed_buildings.items.map((i: any) => i.distance_m);
+    expect(distances).toEqual([...distances].sort((a, b) => a - b));
+    expect(Math.max(...distances)).toBeLessThanOrEqual(100);
+    expect(output.unavailable_parts).toEqual([]);
+    expect(provenance.source).toContain("ONS Postcode Directory");
+  });
+
+  it("[success] carries the licences' credit lines and no link to planning.data.gov.uk", async () => {
+    const { output, provenance } = await run({ postcode: "SW1A 2AA" });
+    expect(EA_FLOOD_ATTRIBUTION).toBe("this uses Environment Agency flood and river level data from the real-time data API (Beta)");
+    expect(output.attribution).toContain(EA_FLOOD_ATTRIBUTION);
+    for (const line of output.attribution) expect(provenance.attribution).toContain(line);
+
+    const lines = attributionLines(new Date("2026-12-23T12:00:00Z"), true);
+    expect(lines).toContain("© Natural England copyright. Contains Ordnance Survey data © Crown copyright and database right 2026.");
+    expect(lines).toContain("© Crown copyright and database right 2026");
+    expect(lines).toContain("Contains Royal Mail data © Royal Mail copyright and database right 2026");
+    expect(lines.find((l) => l.startsWith("© Historic England 2026."))).toContain("was obtained on 2026-12-23. The most publicly available up to date Historic England GIS Data can be obtained from HistoricEngland.org.uk.");
+    expect(attributionLines(new Date(), false).join()).not.toContain("Royal Mail");
+
+    expect(JSON.stringify(output)).not.toMatch(/https?:\/\/[^"]*planning\.data\.gov\.uk/);
+  });
+
+  it("[not-found] says what was checked and that nothing recorded is not proof of no constraint", async () => {
+    const { output } = await run({ postcode: "SN5 7DL" });
+
+    expect(output.constraints_found).toBe(0);
+    expect(output.constraints).toEqual([]);
+    expect(output.coverage_notice).toBe(COVERAGE_NOTICE);
+    expect(output.summary).toContain("No record found is not proof that no constraint applies.");
+    // Swindon: conservation areas are published, the other council datasets are not.
+    expect(datasetRow(output, "conservation-area")).toMatchObject({ status: "checked", matches: 0, council_coverage: "records_published", records_in_council_area: 31 });
+    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ matches: 0, council_coverage: "nothing_published", records_in_council_area: 0 });
+    expect(datasetRow(output, "article-4-direction-area").if_none_found).toContain("says nothing about whether one applies");
+    expect(output.summary).toContain("Nothing is published for Swindon on: article 4 direction area, tree preservation zone, tree under a preservation order");
+    expect(output.datasets_checked).toHaveLength(22);
+    expect(output.datasets_checked.every((d: any) => d.if_none_found.length > 0)).toBe(true);
+  });
+
+  it("[upstream-failure] fails unbilled when the planning source or the postcode directory does not answer", async () => {
+    for (const [kind, override] of [["area", 503], ["area", "timeout"], ["area", { body: { detail: "x" } }], ["ons", 500], ["ons", "timeout"], ["ons", { body: { error: { code: 400 } } }]] as const) {
+      overrides = { [kind]: override };
+      const err = await failure({ postcode: "SW1A 2AA" });
+      expect(err, `${kind} ${JSON.stringify(override)}`).toBeInstanceOf(UpstreamUnavailableError);
+    }
+  });
+
+  it("[upstream-failure] reports the flood part as unavailable, not as none, when the Agency is down", async () => {
+    overrides = { floods: "timeout" };
+    const { output } = await run({ postcode: "SW1A 2AA" });
+    expect(output.flood_warnings).toMatchObject({ status: "unavailable", covering_location: null, nearby: null, active_in_england: null });
+    expect(output.unavailable_parts).toEqual(["flood_warnings"]);
+    expect(output.summary).toContain("does not say whether one is in force");
+    expect(output.constraints_found).toBe(4);
+
+    clearFloodCaches();
+    overrides = { areas: 502 };
+    const second = await run({ postcode: "SW1A 2AA" });
+    expect(second.output.flood_warnings).toMatchObject({ status: "unavailable", covering_location: null, active_in_england: 1 });
+  });
+
+  it("[upstream-failure] reports listed buildings, trees and council coverage as unread, not as zero", async () => {
+    overrides = { near: 504, council: 503 };
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(output.nearby.listed_buildings).toEqual({ status: "unavailable", count: null, count_is_minimum: false, items: null });
+    expect(datasetRow(output, "listed-building")).toMatchObject({ status: "unavailable", matches: null });
+    expect(datasetRow(output, "listed-building").if_none_found).toContain("not a finding of none");
+    expect(datasetRow(output, "article-4-direction-area")).toMatchObject({ council_coverage: "unknown", records_in_council_area: null });
+    expect(output.unavailable_parts).toEqual(["nearby_listed_buildings", "nearby_protected_trees", "council_coverage"]);
+    expect(output.summary).toContain("listed buildings could not be checked");
+    // A failed count is not remembered as an answer.
+    overrides = {};
+    expect(datasetRow((await run({ postcode: "SN5 7DL" })).output, "conservation-area").records_in_council_area).toBe(31);
+  });
+
+  it("[not-in-england] refuses Wales, Northern Ireland and the islands, unbilled", async () => {
+    const wales = await failure({ postcode: "CF10 1EP" });
+    expect(isCapabilityRefusal(wales)).toBe(true);
+    expect(wales.message).toBe("'postcode' must be in England; CF10 1EP is in Wales.");
+    expect(calls.map((c) => c.kind)).toEqual(["ons"]);
+
+    calls = [];
+    for (const postcode of ["BT1 5GS", "JE2 3QA", "IM1 1AA"]) {
+      expect(isCapabilityRefusal(await failure({ postcode }))).toBe(true);
+    }
+    // Northern Ireland postcodes need another licence: none is ever looked up.
+    expect(calls).toEqual([]);
+
+    const scotland = { features: [{ attributes: { PCDS: "EH1 1YZ", LAT: 55.95, LONG: -3.19, CTRY26CD: "S92000003" } }] };
+    overrides = { ons: { body: scotland } };
+    expect((await failure({ postcode: "EH1 1YZ" })).message).toContain("EH1 1YZ is in Scotland");
+  });
+
+  it("[not-in-england] refuses coordinates outside England's boundary, unbilled", async () => {
+    // Cardiff: inside the coarse box, outside the published boundary (saved answer: no records).
+    const cardiff = await failure({ latitude: 51.4758, longitude: -3.1792 });
+    expect(isCapabilityRefusal(cardiff)).toBe(true);
+    expect(cardiff.message).toContain("outside England's boundary");
+
+    calls = [];
+    expect((await failure({ latitude: -0.1277, longitude: 51.5034 })).message).toContain("not swapped");
+    expect(calls).toEqual([]);
+  });
+
+  it("[bad-input] refuses input it cannot use before any request", async () => {
+    const bad = [{}, { postcode: "" }, { postcode: "London" }, { postcode: "SW1A" }, { postcode: 12345 }, { latitude: 51.5 }, { latitude: "north", longitude: 0 }, { latitude: 91, longitude: 0 }, { postcode: "SW1A 2AA", latitude: 51.5, longitude: -0.1 }, { postcode: "ZZ1 1AA" }];
+    for (const input of bad) {
+      expect(isCapabilityRefusal(await failure(input)), JSON.stringify(input)).toBe(true);
+    }
+    expect(calls).toEqual([]);
+  });
+
+  it("holds radius_m to 250 metres and reports the radius used", async () => {
+    expect((await run({ postcode: "SW1A 2AA", radius_m: 5000 })).output.nearby.radius_m).toBe(250);
+  });
+
+  it("[bad-input] refuses a well-formed postcode the directory does not hold", async () => {
+    const err = await failure({ postcode: "SW1A 9ZZ" });
+    expect(isCapabilityRefusal(err)).toBe(true);
+    expect(err.message).toContain("must be a live UK postcode");
+  });
+
+  it("drops ended records, strips markup from names and flags a cut-off count", async () => {
+    const e = { entity: 1, dataset: "conservation-area", reference: "R1", "entry-date": "2024-01-01", "end-date": "", point: "POINT (-1.83 51.558)" };
+    overrides = {
+      area: { body: { count: 3, entities: [{ ...e, dataset: "border" }, { ...e, name: "<b>Old</b> Town", "documentation-url": "https://www.planning.data.gov.uk/entity/1" }, { ...e, name: "Gone", "end-date": "2020-01-01" }] } },
+      near: (url) => url.searchParams.get("dataset") === "listed-building"
+        ? { body: { count: 700, entities: [{ ...e, dataset: "listed-building", point: "POINT (-1.829544 51.558470)" }, { ...e, dataset: "listed-building", point: "POINT (-1.829544 51.568470)" }] } }
+        : undefined,
+    };
+    const { output } = await run({ postcode: "SN5 7DL" });
+    expect(output.constraints).toHaveLength(1);
+    expect(output.constraints[0]).toMatchObject({ name: "Old Town", council_page_url: null });
+    expect(output.nearby.listed_buildings).toMatchObject({ count: 1, count_is_minimum: true });
+    expect(output.nearby.listed_buildings.items[0].distance_m).toBe(0);
+    // No council boundary at the point: coverage cannot be known.
+    expect(datasetRow(output, "conservation-area").council_coverage).toBe("unknown");
+  });
+
+  it("asks ONS with the postcode area's box, which keeps the lookup fast", async () => {
+    await run({ postcode: "SN5 7DL" });
+    const q = calls.find((c) => c.kind === "ons")!.url.searchParams;
+    expect(q.get("where")).toBe("PCD7='SN5 7DL'");
+    expect(q.get("geometry")!.split(",")).toHaveLength(4);
+    expect(formatPostcode(" m11ae ")).toBe("M1 1AE");
+    expect(formatPostcode("SW1A 2AA' OR 1=1")).toBeNull();
+  });
+});
+
+describe("flood warnings at a point", () => {
+  // Inside the saved outline of 061WAF29Chertsey, the one alert in force that morning.
+  const CHERTSEY = [51.4013, -0.5442] as const;
+
+  it("[success] reports the alert whose boundary covers the point", async () => {
+    const section = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
+    expect(section.status).toBe("in_force");
+    expect(section.covering_location).toEqual([expect.objectContaining({ area_id: "061WAF29Chertsey", severity: "flood alert", severity_level: 3, covers_location: true, raised_at: "2026-12-23T08:53:37" })]);
+  });
+
+  it("leaves out a warning no longer in force, and says none only when every outline was read", async () => {
+    // Leominster: its own warning (031WAF116) is at level 4, no longer in force.
+    const section = await floodsAt(52.22, -2.74, currentFloods(1000), 5000);
+    expect(section).toMatchObject({ status: "none_covering_location", covering_location: [], active_in_england: 1 });
+    expect((await floodsAt(51.5034, -0.1277, currentFloods(1000), 5000)).status).toBe("none_covering_location");
+  });
+
+  it("[upstream-failure] is incomplete, not none, when an outline or an area's place is missing", async () => {
+    overrides = { outline: 500 };
+    const unread = await floodsAt(...CHERTSEY, currentFloods(1000), 5000);
+    expect(unread).toMatchObject({ status: "incomplete", covering_location: [] });
+    expect(unread.nearby![0]).toMatchObject({ area_id: "061WAF29Chertsey", covers_location: null });
+
+    clearFloodCaches();
+    overrides = { areas: { body: { items: [{ notation: "OTHER", lat: 51, long: 0 }] } } };
+    expect((await floodsAt(...CHERTSEY, currentFloods(1000), 5000)).status).toBe("incomplete");
+  });
+
+  it("treats a hole in an outline as outside", () => {
+    const sq = (a: number, b: number) => [[a, a], [b, a], [b, b], [a, b], [a, a]];
+    const rings = ringsOf({ features: [{ geometry: { type: "Polygon", coordinates: [sq(0, 10), sq(4, 6)] } }] });
+    expect(pointInRings(2, 2, rings)).toBe(true);
+    expect(pointInRings(5, 5, rings)).toBe(false);
+    expect(pointInRings(11, 5, rings)).toBe(false);
+  });
+});

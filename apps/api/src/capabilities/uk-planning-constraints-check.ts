@@ -1,0 +1,440 @@
+import { registerCapability, type CapabilityInput } from "./index.js";
+import { currentFloods, floodsAt, EA_FLOOD_ATTRIBUTION } from "./lib/ea-flood-warnings.js";
+import { haversineMetres } from "./lib/geo-point.js";
+import { ResultCache } from "./lib/result-cache.js";
+import { countryFromArea, formatPostcode, lookupPostcode, onsPostcodeAttribution } from "./lib/uk-postcode-point.js";
+import { readBoundedInt } from "../lib/capability-input.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
+
+/**
+ * uk-planning-constraints-check: the planning constraints recorded at a point
+ * in England, and the flood warnings in force there now.
+ *
+ * Sources, all read per call under the Open Government Licence (terms read
+ * 2026-12-23, lib/vendor-terms.data.json; DEC-20261023-A preferred lane):
+ *   - planning.data.gov.uk: constraints, council boundary, England boundary
+ *   - Environment Agency flood-monitoring API: warnings (lib/ea-flood-warnings)
+ *   - ONS Postcode Directory: postcode to point (lib/uk-postcode-point)
+ *
+ * The rule this tool is built around: the national planning dataset is
+ * incomplete, because councils publish at different speeds. Its publisher asks
+ * users to "make clear to users that an absence of results does not mean no
+ * constraints exist". So every dataset asked is listed with what a zero means
+ * there, the council-supplied ones say whether the council has published
+ * anything at all, and a part that could not be read is "unavailable", never
+ * an empty list.
+ *
+ * planning.data.gov.uk's terms ask for permission before users are charged to
+ * follow a link to its pages, so the answer names its datasets, references and
+ * entity numbers but carries no link to the site.
+ *
+ * Billing: input errors and places outside England are refusals (not charged).
+ * No answer from the planning source, or from ONS when a postcode was sent,
+ * throws (not charged). Without the nearby or flood part the answer still
+ * stands, and names the part that is missing.
+ */
+
+const SLUG = "uk-planning-constraints-check";
+const PLANNING = "https://www.planning.data.gov.uk/entity.json";
+const PLANNING_LABEL = "planning.data.gov.uk";
+
+const DEFAULT_RADIUS_M = 100;
+const MAX_RADIUS_M = 250;
+const MAX_NEARBY_ITEMS = 25;
+const AREA_LIMIT = 200;
+const NEARBY_LIMIT = 500;
+
+// Worst case for an answer: 6 + 7 + 6 seconds, inside POST /v1/do's 30.
+const POSTCODE_TIMEOUT_MS = 6_000;
+const PLANNING_TIMEOUT_MS = 7_000;
+const COVERAGE_TIMEOUT_MS = 6_000;
+const FLOOD_LIST_TIMEOUT_MS = 7_000;
+const FLOOD_BUDGET_MS = 10_000;
+
+type Publisher = "national" | "councils";
+interface Dataset {
+  label: string;
+  publisher: Publisher;
+}
+
+/** Areas: reported when the published boundary covers the point. */
+export const AREA_DATASETS: Readonly<Record<string, Dataset>> = {
+  "conservation-area": { label: "Conservation area", publisher: "councils" },
+  "article-4-direction-area": { label: "Article 4 direction area", publisher: "councils" },
+  "tree-preservation-zone": { label: "Tree preservation zone", publisher: "councils" },
+  "green-belt": { label: "Green belt", publisher: "national" },
+  "flood-risk-zone": { label: "Flood risk zone", publisher: "national" },
+  "national-park": { label: "National park", publisher: "national" },
+  "area-of-outstanding-natural-beauty": { label: "Area of outstanding natural beauty", publisher: "national" },
+  "heritage-coast": { label: "Heritage coast", publisher: "national" },
+  "world-heritage-site": { label: "World heritage site", publisher: "national" },
+  "world-heritage-site-buffer-zone": { label: "World heritage site buffer zone", publisher: "national" },
+  "scheduled-monument": { label: "Scheduled monument", publisher: "national" },
+  "park-and-garden": { label: "Historic park or garden", publisher: "national" },
+  battlefield: { label: "Historic battlefield", publisher: "national" },
+  "site-of-special-scientific-interest": { label: "Site of special scientific interest", publisher: "national" },
+  "special-area-of-conservation": { label: "Special area of conservation", publisher: "national" },
+  "special-protection-area": { label: "Special protection area", publisher: "national" },
+  ramsar: { label: "Ramsar site", publisher: "national" },
+  "ancient-woodland": { label: "Ancient woodland", publisher: "national" },
+  "national-nature-reserve": { label: "National nature reserve", publisher: "national" },
+  "local-nature-reserve": { label: "Local nature reserve", publisher: "national" },
+};
+
+/** Published as points, so looked for within the radius instead. */
+export const NEARBY_DATASETS: Readonly<Record<string, Dataset>> = {
+  "listed-building": { label: "Listed building", publisher: "national" },
+  tree: { label: "Tree under a preservation order", publisher: "councils" },
+};
+
+const CONTEXT_DATASETS = ["border", "local-planning-authority"] as const;
+const COUNCIL_DATASETS = Object.entries({ ...AREA_DATASETS, ...NEARBY_DATASETS })
+  .filter(([, d]) => d.publisher === "councils")
+  .map(([slug]) => slug);
+
+export const COVERAGE_NOTICE =
+  "No record found is not proof that no constraint applies. This checks the national planning dataset, which is incomplete because councils publish to it at different speeds. Confirm with the local planning authority before relying on it.";
+
+type Entity = Record<string, unknown>;
+interface EntityReply {
+  entities: Entity[];
+  count: number;
+}
+
+/** Council boundary entity to the number of records of each dataset inside it. */
+const coverageCache = new ResultCache<number>({ ttlMs: 24 * 60 * 60 * 1000, maxEntries: 2_000 });
+
+/** Test seam. */
+export function clearCoverageCache(): void {
+  coverageCache.clear();
+}
+
+async function planning(params: [string, string][], timeoutMs: number): Promise<EntityReply> {
+  let body: { entities?: unknown; count?: unknown };
+  try {
+    // unguarded-fetch-ok: fixed planning.data.gov.uk host; every value is a checked number or our own constant
+    const res = await fetch(`${PLANNING}?${new URLSearchParams([...params, ["exclude_field", "geometry"]])}`, {
+      headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT, Accept: "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw httpUnavailable(PLANNING_LABEL, res.status);
+    body = await readJsonWithLimit(res);
+  } catch (err) {
+    throw fetchUnavailable(PLANNING_LABEL, err);
+  }
+  if (!Array.isArray(body?.entities) || typeof body.count !== "number") {
+    throw new UpstreamUnavailableError(PLANNING_LABEL, "the reply was not a list of records.", { code: "unparseable", retryable: false });
+  }
+  return { entities: body.entities as Entity[], count: body.count };
+}
+
+const datasetParams = (slugs: readonly string[]) => slugs.map((d): [string, string] => ["dataset", d]);
+
+const str = (v: unknown): string | null => {
+  if (typeof v !== "string") return null;
+  // Some councils publish names with markup in them.
+  const clean = v.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  return clean === "" ? null : clean.slice(0, 300);
+};
+const httpsUrl = (v: unknown): string | null => {
+  const s = str(v);
+  return s && /^https:\/\/[^\s]+$/.test(s) && !/^https:\/\/([^/]*\.)?planning\.data\.gov\.uk/i.test(s) ? s : null;
+};
+const inForce = (e: Entity, today: string): boolean => {
+  const end = str(e["end-date"]);
+  return end === null || end > today;
+};
+
+function describe(e: Entity, dataset: Dataset) {
+  return {
+    dataset: String(e.dataset),
+    type: dataset.label,
+    name: str(e.name),
+    reference: str(e.reference),
+    entity: typeof e.entity === "number" ? e.entity : null,
+    entry_date: str(e["entry-date"]),
+    start_date: str(e["start-date"]),
+    designation_date: str(e["designation-date"]),
+  };
+}
+
+function constraintOf(e: Entity) {
+  return {
+    ...describe(e, AREA_DATASETS[String(e.dataset)]!),
+    flood_zone: str(e["flood-risk-level"]),
+    flood_zone_basis: str(e["flood-risk-type"]),
+    description: str(e.description),
+    council_page_url: httpsUrl(e["documentation-url"]),
+  };
+}
+
+function pointOf(e: Entity): [number, number] | null {
+  const m = /^POINT \((-?[\d.]+) (-?[\d.]+)\)$/.exec(String(e.point ?? ""));
+  return m ? [Number(m[2]), Number(m[1])] : null;
+}
+
+/** A square of side 2r around the point; the corners are cut to a circle afterwards. */
+function square(lat: number, lon: number, radiusM: number): string {
+  const dLat = radiusM / 111_195;
+  const dLon = dLat / Math.cos((lat * Math.PI) / 180);
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]] as const;
+  return `POLYGON((${corners.map(([x, y]) => `${(lon + x * dLon).toFixed(6)} ${(lat + y * dLat).toFixed(6)}`).join(",")}))`;
+}
+
+type NearbyItem = ReturnType<typeof describe> & { grade: string | null; distance_m: number };
+interface NearbyGroup {
+  status: "checked" | "unavailable";
+  count: number | null;
+  /** True when more records matched than were read, so `count` is a floor. */
+  count_is_minimum: boolean;
+  items: NearbyItem[] | null;
+}
+
+const UNAVAILABLE_GROUP: NearbyGroup = { status: "unavailable", count: null, count_is_minimum: false, items: null };
+
+async function nearbyOf(slug: string, lat: number, lon: number, radiusM: number, today: string): Promise<NearbyGroup> {
+  let reply: EntityReply;
+  try {
+    reply = await planning(
+      [["geometry", square(lat, lon, radiusM)], ["geometry_relation", "intersects"], ["limit", String(NEARBY_LIMIT)], ...datasetParams([slug])],
+      PLANNING_TIMEOUT_MS,
+    );
+  } catch (err) {
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    return UNAVAILABLE_GROUP;
+  }
+  const items = reply.entities
+    .filter((e) => e.dataset === slug && inForce(e, today))
+    .flatMap((e): NearbyItem[] => {
+      const p = pointOf(e);
+      if (!p) return [];
+      const distance = Math.round(haversineMetres(lat, lon, p[0], p[1]));
+      return distance <= radiusM ? [{ ...describe(e, NEARBY_DATASETS[slug]!), grade: str(e["listed-building-grade"]), distance_m: distance }] : [];
+    })
+    .sort((a, b) => a.distance_m - b.distance_m);
+  return {
+    status: "checked",
+    count: items.length,
+    count_is_minimum: reply.count > reply.entities.length,
+    items: items.slice(0, MAX_NEARBY_ITEMS),
+  };
+}
+
+/** Records of one dataset touching the council's area, or null when that could not be read. */
+async function councilRecords(slug: string, lpaEntity: number): Promise<number | null> {
+  const key = `${lpaEntity}:${slug}`;
+  const hit = coverageCache.get(key);
+  if (hit) return hit.value;
+  try {
+    const { count } = await planning(
+      [["geometry_entity", String(lpaEntity)], ["geometry_relation", "intersects"], ["limit", "1"], ...datasetParams([slug])],
+      COVERAGE_TIMEOUT_MS,
+    );
+    coverageCache.set(key, count);
+    return count;
+  } catch (err) {
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    return null;
+  }
+}
+
+function readCoordinate(raw: unknown, field: "latitude" | "longitude", limit: number): number {
+  const n = typeof raw === "number" ? raw : typeof raw === "string" && raw.trim() !== "" ? Number(raw) : NaN;
+  if (!Number.isFinite(n) || Math.abs(n) > limit) {
+    throw inputRefusal(`'${field}' must be a number in decimal degrees.`, field, `Send ${field} in decimal degrees (WGS84), for example ${field === "latitude" ? "51.5034" : "-0.1277"}.`);
+  }
+  return n;
+}
+
+const present = (v: unknown): boolean => v !== undefined && v !== null && v !== "";
+
+function outsideEngland(field: string, where: string) {
+  return inputRefusal(
+    `'${field}' must be in England; ${where}.`,
+    field,
+    "This tool covers England only: the planning dataset and the Environment Agency's warnings stop at the border. For Scotland, Wales or Northern Ireland ask the local planning authority, and SEPA, Natural Resources Wales or DfI Rivers for flooding.",
+  );
+}
+
+interface Place {
+  postcode: string | null;
+  latitude: number;
+  longitude: number;
+  field: "postcode" | "latitude";
+}
+
+async function resolvePlace(input: CapabilityInput): Promise<Place> {
+  const hasPostcode = present(input.postcode);
+  const hasPoint = present(input.latitude) || present(input.longitude);
+  if (hasPostcode === hasPoint) {
+    throw inputRefusal(
+      "'postcode' must be sent, or latitude and longitude, but not both.",
+      "postcode",
+      "Send postcode (for example \"SW1A 2AA\"), or latitude and longitude for an exact spot.",
+    );
+  }
+  if (hasPoint) {
+    const latitude = readCoordinate(input.latitude, "latitude", 90);
+    const longitude = readCoordinate(input.longitude, "longitude", 180);
+    if (latitude < 49.8 || latitude > 55.9 || longitude < -6.5 || longitude > 1.9) {
+      throw outsideEngland("latitude", "the point sent is not. Check that latitude and longitude are not swapped");
+    }
+    return { postcode: null, latitude, longitude, field: "latitude" };
+  }
+  const postcode = typeof input.postcode === "string" ? formatPostcode(input.postcode) : null;
+  if (!postcode) {
+    throw inputRefusal("'postcode' must be a full UK postcode.", "postcode", "Send a full postcode such as \"SW1A 2AA\", or latitude and longitude.");
+  }
+  const elsewhere = countryFromArea(postcode);
+  if (elsewhere) throw outsideEngland("postcode", `${postcode} is in ${elsewhere === "Channel Islands" ? "the Channel Islands" : elsewhere === "Isle of Man" ? "the Isle of Man" : elsewhere}`);
+  const found = await lookupPostcode(postcode, POSTCODE_TIMEOUT_MS);
+  if (found.country !== "England") throw outsideEngland("postcode", `${postcode} is in ${found.country ?? "another country"}`);
+  return { postcode, latitude: found.latitude, longitude: found.longitude, field: "postcode" };
+}
+
+/** The credit lines the sources' licences ask for, as published on 2026-12-23. */
+export function attributionLines(date: Date, withPostcode: boolean): string[] {
+  const year = date.getUTCFullYear();
+  const crown = `© Crown copyright and database right ${year}`;
+  const lines = [
+    `© Historic England ${year}. Contains Ordnance Survey data ${crown}. The Historic England GIS Data contained in this material was obtained on ${date.toISOString().slice(0, 10)}. The most publicly available up to date Historic England GIS Data can be obtained from HistoricEngland.org.uk.`,
+    `© Natural England copyright. Contains Ordnance Survey data ${crown}.`,
+    crown,
+    `Your use of OS OpenData is subject to the terms at http://os.uk/opendata/licence Contains Ordnance Survey data ${crown}`,
+    `Source: Office for National Statistics licensed under the Open Government Licence v.3.0 Contains OS data ${crown}`,
+    EA_FLOOD_ATTRIBUTION,
+    "Planning data from planning.data.gov.uk (Ministry of Housing, Communities and Local Government). Contains public sector information licensed under the Open Government Licence v3.0.",
+  ];
+  return withPostcode ? [...lines, ...onsPostcodeAttribution(year)] : lines;
+}
+
+type CouncilCoverage = "records_published" | "nothing_published" | "unknown";
+
+function meaningOfZero(publisher: Publisher, coverage: CouncilCoverage | null): string {
+  if (publisher === "national") {
+    return "Compiled nationally for England. No match means no published record here; the record can lag behind new or changed designations.";
+  }
+  if (coverage === "nothing_published") {
+    return "Nothing is published for this council's area, so no match says nothing about whether one applies. Ask the council.";
+  }
+  if (coverage === "records_published") {
+    return "Some records touch this council's area (a neighbouring council's can be among them), but that does not show the set is complete. No match is not proof that none applies.";
+  }
+  return "Whether this council has published could not be read, so no match says nothing about whether one applies. Ask the council.";
+}
+
+registerCapability(SLUG, async (input: CapabilityInput) => {
+  const radiusM = readBoundedInt(input.radius_m, "radius_m", { min: 10, max: MAX_RADIUS_M, fallback: DEFAULT_RADIUS_M });
+  const place = await resolvePlace(input);
+  const { latitude, longitude } = place;
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+
+  const floodList = currentFloods(FLOOD_LIST_TIMEOUT_MS);
+  const [areas, listed, trees, floods] = await Promise.all([
+    (async () => {
+      const reply = await planning(
+        [["latitude", String(latitude)], ["longitude", String(longitude)], ["limit", String(AREA_LIMIT)], ...datasetParams([...CONTEXT_DATASETS, ...Object.keys(AREA_DATASETS)])],
+        PLANNING_TIMEOUT_MS,
+      );
+      const current = reply.entities.filter((e) => inForce(e, today));
+      const lpa = current.find((e) => e.dataset === "local-planning-authority");
+      // The boundary is England's own, so a point outside it matches neither.
+      if (place.postcode === null && !lpa && !current.some((e) => e.dataset === "border")) {
+        throw outsideEngland(place.field, "the point sent is outside England's boundary");
+      }
+      const lpaEntity = typeof lpa?.entity === "number" ? lpa.entity : null;
+      const councilCounts = new Map(
+        await Promise.all(COUNCIL_DATASETS.map(async (d) => [d, lpaEntity === null ? null : await councilRecords(d, lpaEntity)] as const)),
+      );
+      return {
+        lpa,
+        councilCounts,
+        truncated: reply.count > reply.entities.length,
+        constraints: current.filter((e) => String(e.dataset) in AREA_DATASETS).map(constraintOf),
+      };
+    })(),
+    nearbyOf("listed-building", latitude, longitude, radiusM, today),
+    nearbyOf("tree", latitude, longitude, radiusM, today),
+    floodsAt(latitude, longitude, floodList, FLOOD_BUDGET_MS),
+  ]);
+
+  const nearby = { "listed-building": listed, tree: trees };
+  const checked = [
+    ...Object.entries(AREA_DATASETS).map(([slug, d]) => ({ slug, d, test: "covers_location" as const, status: "checked" as const, matches: areas.constraints.filter((c) => c.dataset === slug).length as number | null })),
+    ...Object.entries(NEARBY_DATASETS).map(([slug, d]) => {
+      const group = nearby[slug as keyof typeof nearby];
+      return { slug, d, test: "within_radius" as const, status: group.status, matches: group.count };
+    }),
+  ];
+  const datasetsChecked = checked.map(({ slug, d, test, status, matches }) => {
+    const records = d.publisher === "councils" ? areas.councilCounts.get(slug)! : null;
+    const coverage: CouncilCoverage | null =
+      d.publisher === "national" ? null : records === null ? "unknown" : records === 0 ? "nothing_published" : "records_published";
+    return {
+      dataset: slug,
+      type: d.label,
+      test,
+      status,
+      matches,
+      compiled: d.publisher === "national" ? "nationally" : "from_councils",
+      council_coverage: coverage,
+      records_in_council_area: records,
+      if_none_found: status === "unavailable" ? "Not checked: the source did not answer. This is not a finding of none." : meaningOfZero(d.publisher, coverage),
+    };
+  });
+
+  const unavailableParts = [
+    ...(listed.status === "unavailable" ? ["nearby_listed_buildings"] : []),
+    ...(trees.status === "unavailable" ? ["nearby_protected_trees"] : []),
+    ...(floods.status === "unavailable" || floods.status === "incomplete" ? ["flood_warnings"] : []),
+    ...(datasetsChecked.some((d) => d.council_coverage === "unknown") ? ["council_coverage"] : []),
+  ];
+  const unpublished = datasetsChecked.filter((d) => d.council_coverage === "nothing_published").map((d) => d.type.toLowerCase());
+  const council = str(areas.lpa?.name)?.replace(/ LPA$/, "") ?? null;
+  const types = [...new Set(areas.constraints.map((c) => c.type.toLowerCase()))];
+  const count = (g: NearbyGroup) => (g.status === "unavailable" ? "could not be checked" : `${g.count_is_minimum ? "at least " : ""}${g.count}`);
+  const summary = [
+    types.length > 0 ? `Recorded at this location: ${types.join(", ")}.` : "No area constraint is recorded at this location in the national planning dataset.",
+    `Within ${radiusM} m: listed buildings ${count(listed)}, trees under a preservation order ${count(trees)}.`,
+    ...(unpublished.length > 0 ? [`Nothing is published for ${council ?? "this council"} on: ${unpublished.join(", ")}; ask the council about these.`] : []),
+    floods.explanation,
+    COVERAGE_NOTICE,
+  ].join(" ");
+
+  const attribution = attributionLines(now, place.postcode !== null);
+  return {
+    output: {
+      location: {
+        postcode: place.postcode,
+        latitude,
+        longitude,
+        precision: place.postcode ? "postcode_centre" : "coordinates_as_sent",
+        country: "England",
+        local_planning_authority: council,
+        local_planning_authority_code: str(areas.lpa?.reference),
+      },
+      summary,
+      constraints_found: areas.constraints.length,
+      constraints: areas.constraints,
+      constraints_truncated: areas.truncated,
+      nearby: { radius_m: radiusM, listed_buildings: listed, protected_trees: trees },
+      flood_warnings: floods,
+      datasets_checked: datasetsChecked,
+      coverage_notice: COVERAGE_NOTICE,
+      unavailable_parts: unavailableParts,
+      attribution,
+    },
+    provenance: {
+      source: "planning.data.gov.uk, Environment Agency flood-monitoring API" + (place.postcode ? ", ONS Postcode Directory" : ""),
+      fetched_at: now.toISOString(),
+      acquisition_method: "direct_api",
+      attribution: attribution.join("\n"),
+      license: "Open Government Licence v3.0",
+      license_url: "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    },
+  };
+});

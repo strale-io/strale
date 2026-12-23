@@ -1,0 +1,303 @@
+/**
+ * Flood warnings and alerts in force at a point in England, from the
+ * Environment Agency's real-time flood-monitoring API (open data, Open
+ * Government Licence, no registration; terms read 2026-12-23).
+ *
+ * The fast path, measured 2026-12-23: the whole current list answers in about
+ * 0.5 seconds, while the same list filtered by latitude and longitude takes
+ * 3.5 seconds or more. So the list is read whole and matched here, against the
+ * index of flood-area centres (kept 24 hours) and then the outline of each
+ * nearby area (kept 24 hours). The list itself is kept five minutes; the
+ * Agency refreshes it every 15.
+ *
+ * Honesty rule: "none" is said only when the list was read, every area in it
+ * was placed, and every nearby outline was read. Anything less is
+ * "incomplete" or "unavailable", never "none".
+ */
+
+import { ResultCache } from "./result-cache.js";
+import { haversineMetres } from "./geo-point.js";
+import { readJsonWithLimit } from "../../lib/resource-limits.js";
+import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../../lib/upstream-result.js";
+import { STRALE_REGISTRY_USER_AGENT } from "../../lib/user-agent.js";
+
+const ROOT = "https://environment.data.gov.uk/flood-monitoring/id";
+const LABEL = "Environment Agency flood-monitoring API";
+
+/** The credit line the API's documentation asks for, word for word. */
+export const EA_FLOOD_ATTRIBUTION =
+  "this uses Environment Agency flood and river level data from the real-time data API (Beta)";
+
+/**
+ * Warnings whose area is centred further away than this are not examined. Of
+ * the 3,412 warning areas that name the wider alert area they sit in, the
+ * furthest from that alert area's centre was 52 km (index of 2026-12-23).
+ */
+export const FLOOD_SEARCH_KM = 60;
+/** Outlines run to about 0.4 MB, so at most this many, nearest first; the rest count as undetermined. */
+export const MAX_OUTLINES = 40;
+const OUTLINE_CONCURRENCY = 8;
+const MAX_NEARBY_LISTED = 15;
+const MAX_REPLY_BYTES = 12 * 1024 * 1024;
+const MESSAGE_CHARS = 600;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const SEVERITIES: Readonly<Record<number, string>> = {
+  1: "severe flood warning",
+  2: "flood warning",
+  3: "flood alert",
+};
+
+interface ActiveFlood {
+  areaId: string;
+  description: string | null;
+  county: string | null;
+  water: string | null;
+  tidal: boolean | null;
+  level: number | null;
+  message: string | null;
+  raised: string | null;
+  changed: string | null;
+}
+
+export interface FloodList {
+  floods: ActiveFlood[];
+  readAt: string;
+}
+
+/** One ring as a flat [lon, lat, lon, lat, ...] array. */
+type Ring = Float64Array;
+
+const listCache = new ResultCache<FloodList>({ ttlMs: 5 * 60 * 1000, maxEntries: 1 });
+const indexCache = new ResultCache<Map<string, readonly [number, number]>>({ ttlMs: DAY_MS, maxEntries: 1 });
+const outlineCache = new ResultCache<Ring[]>({ ttlMs: DAY_MS, maxEntries: 80 });
+
+/** Test seam. */
+export function clearFloodCaches(): void {
+  listCache.clear();
+  indexCache.clear();
+  outlineCache.clear();
+}
+
+async function getJson<T>(path: string, timeoutMs: number): Promise<T> {
+  try {
+    // unguarded-fetch-ok: fixed Environment Agency host; area ids are encoded
+    const res = await fetch(`${ROOT}/${path}`, {
+      headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT, Accept: "application/json" },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    if (!res.ok) throw httpUnavailable(LABEL, res.status);
+    return await readJsonWithLimit<T>(res, MAX_REPLY_BYTES);
+  } catch (err) {
+    throw fetchUnavailable(LABEL, err);
+  }
+}
+
+const text = (v: unknown): string | null => (typeof v === "string" && v.trim() !== "" ? v.trim() : null);
+
+function itemsOf(body: unknown): Record<string, unknown>[] {
+  const items = (body as { items?: unknown } | null)?.items;
+  if (!Array.isArray(items)) {
+    throw new UpstreamUnavailableError(LABEL, "the reply was not a list.", { code: "unparseable", retryable: false });
+  }
+  return items.filter((i): i is Record<string, unknown> => typeof i === "object" && i !== null);
+}
+
+/** Every warning and alert now in force in England. */
+export async function currentFloods(timeoutMs: number): Promise<FloodList> {
+  const hit = listCache.get("current");
+  if (hit) return hit.value;
+  const items = itemsOf(await getJson("floods", timeoutMs));
+  const list: FloodList = {
+    readAt: new Date().toISOString(),
+    floods: items
+      // Level 4 is "Warning no longer in force". An unknown level is kept.
+      .filter((i) => i.severityLevel !== 4)
+      .map((i) => {
+        const area = (i.floodArea ?? {}) as Record<string, unknown>;
+        return {
+          areaId: text(i.floodAreaID) ?? text(area.notation) ?? "",
+          description: text(i.description),
+          county: text(area.county),
+          water: text(area.riverOrSea),
+          tidal: typeof i.isTidal === "boolean" ? i.isTidal : null,
+          level: typeof i.severityLevel === "number" ? i.severityLevel : null,
+          message: text(i.message)?.replace(/\s+/g, " ").slice(0, MESSAGE_CHARS) ?? null,
+          raised: text(i.timeRaised),
+          changed: text(i.timeSeverityChanged),
+        };
+      }),
+  };
+  listCache.set("current", list);
+  return list;
+}
+
+async function areaCentres(timeoutMs: number): Promise<Map<string, readonly [number, number]>> {
+  const hit = indexCache.get("areas");
+  if (hit) return hit.value;
+  const centres = new Map<string, readonly [number, number]>();
+  for (const i of itemsOf(await getJson("floodAreas?_limit=10000", timeoutMs))) {
+    const id = text(i.notation);
+    if (id && typeof i.lat === "number" && typeof i.long === "number") centres.set(id, [i.lat, i.long]);
+  }
+  if (centres.size === 0) {
+    throw new UpstreamUnavailableError(LABEL, "the flood-area index came back empty.", { code: "empty" });
+  }
+  indexCache.set("areas", centres);
+  return centres;
+}
+
+/** The rings of a GeoJSON Polygon or MultiPolygon collection. */
+export function ringsOf(geojson: unknown): Ring[] {
+  const rings: Ring[] = [];
+  const features = (geojson as { features?: unknown } | null)?.features;
+  for (const f of Array.isArray(features) ? features : []) {
+    const g = (f as { geometry?: { type?: string; coordinates?: unknown } } | null)?.geometry;
+    const polygons = g?.type === "MultiPolygon" ? g.coordinates : g?.type === "Polygon" ? [g.coordinates] : [];
+    for (const polygon of polygons as number[][][][]) {
+      for (const ring of polygon) rings.push(Float64Array.from(ring.flatMap(([lon, lat]) => [lon!, lat!])));
+    }
+  }
+  return rings;
+}
+
+/** Even-odd test over all rings, so a hole counts as outside. */
+export function pointInRings(lat: number, lon: number, rings: Ring[]): boolean {
+  let inside = false;
+  for (const r of rings) {
+    for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) {
+      const xi = r[i]!, yi = r[i + 1]!, xj = r[j]!, yj = r[j + 1]!;
+      if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+    }
+  }
+  return inside;
+}
+
+async function outline(areaId: string, timeoutMs: number): Promise<Ring[]> {
+  const hit = outlineCache.get(areaId);
+  if (hit) return hit.value;
+  const rings = ringsOf(await getJson(`floodAreas/${encodeURIComponent(areaId)}/polygon`, timeoutMs));
+  if (rings.length === 0) throw new UpstreamUnavailableError(LABEL, "a flood-area outline came back empty.", { code: "empty" });
+  outlineCache.set(areaId, rings);
+  return rings;
+}
+
+export interface FloodWarningItem {
+  severity: string | null;
+  severity_level: number | null;
+  area_id: string;
+  area: string | null;
+  county: string | null;
+  river_or_sea: string | null;
+  is_tidal: boolean | null;
+  covers_location: boolean | null;
+  distance_to_area_centre_km: number;
+  raised_at: string | null;
+  severity_changed_at: string | null;
+  message: string | null;
+}
+
+export interface FloodSection {
+  status: "in_force" | "none_covering_location" | "incomplete" | "unavailable";
+  explanation: string;
+  covering_location: FloodWarningItem[] | null;
+  nearby: FloodWarningItem[] | null;
+  active_in_england: number | null;
+  search_radius_km: number;
+  list_read_at: string | null;
+}
+
+function unavailable(explanation: string, list?: FloodList): FloodSection {
+  return {
+    status: "unavailable",
+    explanation,
+    covering_location: null,
+    nearby: null,
+    active_in_england: list?.floods.length ?? null,
+    search_radius_km: FLOOD_SEARCH_KM,
+    list_read_at: list?.readAt ?? null,
+  };
+}
+
+/** The flood section for one point. Never throws for an Agency failure; it says so instead. */
+export async function floodsAt(lat: number, lon: number, pending: Promise<FloodList>, budgetMs: number): Promise<FloodSection> {
+  const deadline = Date.now() + budgetMs;
+  const left = (max: number) => Math.max(1, Math.min(max, deadline - Date.now()));
+
+  let list: FloodList;
+  try {
+    list = await pending;
+  } catch (err) {
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    return unavailable("The Environment Agency's list of current warnings could not be read, so this answer does not say whether one is in force. Check again shortly.");
+  }
+  const base = { active_in_england: list.floods.length, search_radius_km: FLOOD_SEARCH_KM, list_read_at: list.readAt };
+  if (list.floods.length === 0) {
+    return { status: "none_covering_location", explanation: "No flood warning or alert is in force anywhere in England.", covering_location: [], nearby: [], ...base };
+  }
+
+  let centres: Map<string, readonly [number, number]>;
+  try {
+    centres = await areaCentres(left(6_000));
+  } catch (err) {
+    if (!(err instanceof UpstreamUnavailableError)) throw err;
+    return unavailable("Warnings are in force in England, but the Environment Agency's index of flood areas could not be read, so this answer does not say whether one covers this location. Check again shortly.", list);
+  }
+
+  let unplaced = 0;
+  const near: { flood: ActiveFlood; km: number }[] = [];
+  for (const flood of list.floods) {
+    const c = centres.get(flood.areaId);
+    if (!c) {
+      unplaced++;
+      continue;
+    }
+    const km = haversineMetres(lat, lon, c[0], c[1]) / 1000;
+    if (km <= FLOOD_SEARCH_KM) near.push({ flood, km });
+  }
+  near.sort((a, b) => a.km - b.km);
+
+  const covers: (boolean | null)[] = near.map(() => null);
+  const queue = near.slice(0, MAX_OUTLINES).map((_, i) => i);
+  const worker = async () => {
+    for (let i = queue.shift(); i !== undefined; i = queue.shift()) {
+      if (Date.now() >= deadline) return;
+      try {
+        covers[i] = pointInRings(lat, lon, await outline(near[i]!.flood.areaId, left(5_000)));
+      } catch (err) {
+        if (!(err instanceof UpstreamUnavailableError)) throw err;
+        // Left null: this area is reported as not determined.
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: OUTLINE_CONCURRENCY }, worker));
+
+  const items = near.map(({ flood, km }, i): FloodWarningItem => ({
+    severity: flood.level === null ? null : (SEVERITIES[flood.level] ?? null),
+    severity_level: flood.level,
+    area_id: flood.areaId,
+    area: flood.description,
+    county: flood.county,
+    river_or_sea: flood.water,
+    is_tidal: flood.tidal,
+    covers_location: covers[i]!,
+    distance_to_area_centre_km: Math.round(km * 10) / 10,
+    raised_at: flood.raised,
+    severity_changed_at: flood.changed,
+    message: flood.message,
+  }));
+  const covering = items.filter((i) => i.covers_location === true);
+  const undetermined = items.filter((i) => i.covers_location === null).length + unplaced;
+
+  const status = covering.length > 0 ? "in_force" : undetermined > 0 ? "incomplete" : "none_covering_location";
+  const gap = undetermined > 0
+    ? ` For ${undetermined} other active warning(s) or alert(s) nearby the boundary could not be read, so it is not known whether they cover it.`
+    : "";
+  const explanation =
+    status === "in_force"
+      ? `${covering.length} flood warning(s) or alert(s) in force cover this location.${gap}`
+      : status === "incomplete"
+        ? `No active warning was confirmed to cover this location, but the check is incomplete.${gap}`
+        : `No flood warning or alert now in force has a boundary covering this location (${list.floods.length} in force in England; areas centred more than ${FLOOD_SEARCH_KM} km away were not examined).`;
+  return { status, explanation, covering_location: covering, nearby: items.filter((i) => i.covers_location !== true).slice(0, MAX_NEARBY_LISTED), ...base };
+}
