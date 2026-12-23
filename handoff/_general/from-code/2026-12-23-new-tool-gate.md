@@ -13,5 +13,5 @@ Branch `claude/new-tool-gate`, draft PR. Nothing deployed, nothing published.
 **Next.**
 - A new tool that calls the AI model cannot pass until Anthropic's terms are recorded in `vendor-terms.data.json`. There is no record today.
 - No existing terms record has a `deciding_quote`. The first new tool to use a recorded source adds it, after reading the terms again.
-- The six manifests waiting for onboarding from May, and `us-carrier-check`, are already on main, so the check does not cover them.
+- Tools already on main but not yet live, `us-carrier-check` included, are not covered by the check.
 - PR #1241 shortens CLAUDE.md and AGENTS.md and will conflict with the lines added here.
