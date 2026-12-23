@@ -28,6 +28,4 @@ Intent: stop the German company tool from selling closed or insolvent companies 
 
 **Not verified:** no live OpenRegister or Openapi.com answer was requested. Neither provider defines its values one by one, so the German meanings follow the Insolvency Code sections named in the file.
 
-**Next, not fixed:** `lithuanian-company-data` gives `is_active: true` for a bankrupt company, although its `status` shows the bankruptcy.
-
 Receipts: `archive/receipts/2026-12-23-test-run-german-status-fix-before.json` (old code, 157 of 158 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix.json` (all pass). For the narrative: `archive/receipts/2026-12-23-test-run-german-status-fix-narrative-before.json` (63 of 447 fail) and `archive/receipts/2026-12-23-test-run-german-status-fix-narrative.json` (all pass).
