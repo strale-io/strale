@@ -64,6 +64,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "uk-gazette-notice-search": "The Gazette",
   "us-carrier-check": "FMCSA open data (data.transportation.gov)",
   "us-company-data": "SEC EDGAR",
+  "us-medical-device-check": "openFDA",
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
   "sec-filing-events": "SEC EDGAR",
@@ -97,6 +98,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "pubmed-search": "NCBI E-utilities",
   "ted-procurement": "TED",
   "us-product-recall-search": "CPSC",
+  "us-vehicle-recall-search": "NHTSA open data (data.transportation.gov)",
   "usgs-earthquake-search": "USGS",
   // Package registries and code hosting.
   "dependency-audit": "npm, PyPI and OSV",

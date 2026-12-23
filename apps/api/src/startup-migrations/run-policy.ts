@@ -146,4 +146,5 @@ export const BLOCK_RUN_POLICY: Readonly<Record<string, { policy: BlockRunPolicy;
   runMigration0178_relistCobalt: { policy: "every_boot", reason: "reads COBALT_API_KEY at the boot it acts on; relists the row the pause left off exactly once through its own ledger row, so a later quarantine or delisting is never undone" },
   runMigration0179_gazetteKnownAnswerWindow: { policy: "once", reason: "restores one capability's stored search window, guarded on a window that starts after 2018; a re-run changes nothing and must not undo a later edit" },
   runMigration0180_undoStaleDateRewrites: { policy: "once", reason: "undoes logged stale_date rewrites on seven capabilities' suites, guarded on the stored input still being exactly what the rewrite logged; nothing writes such entries any more, so a re-run changes nothing" },
+  runMigration0186_listUsDeviceAndRecallTools: { policy: "every_boot", reason: "waits until the manual onboarding dispatch creates each of its two rows, acts once per tool and writes a ledger row for each; a waiting return is not completion, and once both ledger rows exist every boot is a no-op that never undoes a delisting or quarantine" },
 };

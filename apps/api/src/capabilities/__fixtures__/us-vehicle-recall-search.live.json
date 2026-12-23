@@ -1,0 +1,122 @@
+{
+  "_note": "Recorded from data.transportation.gov (dataset 6axg-epim) on 2026-12-23: five of the 93 recalls whose text holds Ford and Escape.",
+  "escape": [
+    {
+      "report_received_date": "2026-11-24T00:00:00.000",
+      "nhtsa_id": "26V776000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V776000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "High-Pressure Fuel Pump May Leak Fuel",
+      "component": "FUEL SYSTEM, GASOLINE",
+      "mfr_campaign_number": "26S83",
+      "recall_type": "Vehicle",
+      "potentially_affected": "6",
+      "defect_summary": "Ford Motor Company (Ford) is recalling certain 2025-2026 Bronco Sport and Escape vehicles. The high-pressure fuel pump (HPFP) mounting bolt may have been tightened improperly, which can allow the pump to loosen and leak fuel.",
+      "consequence_summary": "A fuel leak in the presence of an ignition source, such as hot engine components, can increase the risk of a fire.",
+      "corrective_action": "Dealers will replace the high-pressure fuel pump (HPFP) and cam cover, free of charge. Owner notification letters were mailed December 9, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S83. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 1, 2026.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No"
+    },
+    {
+      "report_received_date": "2026-11-24T00:00:00.000",
+      "nhtsa_id": "26V782000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V782000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "Carbon Monoxide May Enter Passenger Cabin",
+      "component": "ENGINE AND ENGINE COOLING",
+      "mfr_campaign_number": "26S84",
+      "recall_type": "Vehicle",
+      "potentially_affected": "704152",
+      "defect_summary": "Ford Motor Company (Ford) is recalling certain 2020–2022 Escape and 2021-2024 Bronco Sport vehicles equipped with 1.5L engines. The catalytic converter may develop cracks and allow carbon monoxide to leak inside the vehicle cabin, especially when the vehicle sits idling.",
+      "consequence_summary": "A carbon monoxide leak inside the cabin increases the risk of injury or death from carbon monoxide poisoning.",
+      "corrective_action": "The remedy is currently under development. Interim letters, notifying owners of the safety risk, were mailed December 10, 2026. Additional letters will be sent once the remedy is available, anticipated in August 2027. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S84. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 2, 2026.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No"
+    },
+    {
+      "report_received_date": "2025-12-01T00:00:00.000",
+      "nhtsa_id": "25V829000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=25V829000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "Liftgate Hinge Covers May Detach",
+      "component": "STRUCTURE",
+      "mfr_campaign_number": "25SD6",
+      "recall_type": "Vehicle",
+      "potentially_affected": "108762",
+      "defect_summary": "Ford Motor Company (Ford) is recalling certain 2020-2022 Escape and 2025 Escape vehicles. The liftgate hinge covers may not be properly secured and detach from the vehicle.",
+      "consequence_summary": "A detached liftgate hinge cover can create a distraction or a road hazard, increasing the risk of a crash.",
+      "corrective_action": "Dealers will inspect and reinstall, or replace any missing liftgate hinge covers as necessary, free of charge. Owner notification letters were mailed June 3, 2026. Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 25SD6. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 3, 2025.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No",
+      "completion_rate": "36.84"
+    },
+    {
+      "report_received_date": "2010-05-24T00:00:00.000",
+      "nhtsa_id": "10V222000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=10V222000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "PARK ROD GUIDE RETENSION PIN",
+      "component": "POWER TRAIN",
+      "mfr_campaign_number": "10C12",
+      "recall_type": "Vehicle",
+      "potentially_affected": "19",
+      "defect_summary": "FORD IS RECALLING CERTAIN MODEL YEAR 2010 FUSION, MILAN, AND ESCAPE VEHICLES MANUFACTURED FROM FEBRUARY 27, THROUGH MARCH 26, 2010.  THE PARK ROD GUIDE RETENTION PIN MAY NOT HAVE BEEN PROPERLY INSTALLED WHICH FAILS TO CONFORM TO THE REQUIREMENT OF FEDERAL MOTOR VEHICLE SAFETY STANDARD NO. 114, \"THEFT PROTECTION AND ROLLAWAY PREVENTION\".",
+      "consequence_summary": "A VEHICLE PARKED WITHOUT AN ENGAGED PARK PAWL AND WITHOUT AN APPLIED PARKING BRAKE MAY HAVE UNINTENDED MOVEMENT WHICH MAY CAUSE A CRASH.",
+      "corrective_action": "FORD WILL NOTIFY OWNERS AND DEALERS WILL REPAIR THE VEHICLES FREE OF CHARGE.  THE SAFETY RECALL BEGAN ON MAY 28, 2010.  OWNERS MAY CONTACT FORD MOTOR COMPANY CUSTOMER RELATIONSHIP CENTER AT 1-866-436-7332 AND FOR THE HEARING IMPAIRED CALL 1-800-232-5952 (TDD).  REPRESENTATIVES ARE AVAILABLE MONDAY THROUGH FRIDAY:  8:00AM - 5:00PM.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No"
+    },
+    {
+      "report_received_date": "1991-02-11T00:00:00.000",
+      "nhtsa_id": "91V025000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=91V025000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "FUEL:FUEL TANK ASSEMBLY:TANK",
+      "component": "FUEL SYSTEM, GASOLINE",
+      "mfr_campaign_number": "NR (Not Reported)",
+      "recall_type": "Vehicle",
+      "potentially_affected": "18000",
+      "defect_summary": "THE HOT PLATE WELD WHICH ATTACHES THE VAPOR VENT VALVE CARRIER TO THE TOP OF THE PLASTIC FUEL TANK MAY PARTIALLY FRACTURE, ALLOWING VAPOR OF FUEL TO ESCAPE FROM THE TOP OF THE TANK.",
+      "consequence_summary": "THE ESCAPED VAPOR OR LEAKED FUEL COULD CAUSE A FIRE INTHE PRESENCE OF A SOURCE OF IGNITION.",
+      "corrective_action": "FUEL TANK WILL BE REMOVED AND INSPECTED FOR WELD INTEGRITY. FUEL TANKS WITH INADEQUATE WELDS WILL BE REPLACED.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No"
+    }
+  ],
+  "campaign": [
+    {
+      "report_received_date": "2026-11-24T00:00:00.000",
+      "nhtsa_id": "26V782000",
+      "recall_link": {
+        "url": "https://www.nhtsa.gov/recalls?nhtsaId=26V782000",
+        "description": "Go to Recall"
+      },
+      "manufacturer": "Ford Motor Company",
+      "subject": "Carbon Monoxide May Enter Passenger Cabin",
+      "component": "ENGINE AND ENGINE COOLING",
+      "mfr_campaign_number": "26S84",
+      "recall_type": "Vehicle",
+      "potentially_affected": "704152",
+      "defect_summary": "Ford Motor Company (Ford) is recalling certain 2020–2022 Escape and 2021-2024 Bronco Sport vehicles equipped with 1.5L engines. The catalytic converter may develop cracks and allow carbon monoxide to leak inside the vehicle cabin, especially when the vehicle sits idling.",
+      "consequence_summary": "A carbon monoxide leak inside the cabin increases the risk of injury or death from carbon monoxide poisoning.",
+      "corrective_action": "The remedy is currently under development. Interim letters, notifying owners of the safety risk, were mailed December 10, 2026. Additional letters will be sent once the remedy is available, anticipated in August 2027. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S84. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on December 2, 2026.",
+      "fire_risk_when_parked": "No",
+      "do_not_drive": "No"
+    }
+  ]
+}

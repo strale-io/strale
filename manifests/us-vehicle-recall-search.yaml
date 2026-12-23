@@ -1,0 +1,230 @@
+slug: us-vehicle-recall-search
+name: "US Vehicle Recall Search"
+description: "Find NHTSA safety recalls by make, model and year, or by recall number: defect, risk, remedy and do-not-drive flag. Not a check of one car."
+search_tags:
+  - vehicle recall
+  - car recall check
+  - NHTSA recall
+  - safety recall by make and model
+  - recall campaign number
+  - truck recall
+  - do not drive warning
+category: data-extraction
+cost_class: free_unlimited
+quota_window: none
+price_cents: 5
+avg_latency_ms: 800
+is_free_tier: false
+input_schema:
+  type: object
+  required: []
+  anyOf:
+    - required: [make, model]
+    - required: [campaign_number]
+  properties:
+    make:
+      type: string
+      description: "Brand (e.g. Ford, Chevrolet). Use with model."
+    model:
+      type: string
+      description: "Model name without the trim (e.g. Escape, F-150, CR-V). Hyphens and spaces do not matter. A trim or number the recall text leaves out hides matches: prefer Silverado to Silverado 1500."
+    model_year:
+      type: integer
+      description: "Model year (e.g. 2020). Without it, recalls for every year are returned."
+    campaign_number:
+      type: string
+      description: "NHTSA recall number (e.g. 26V782 or 26V782000). Use on its own."
+    limit:
+      type: integer
+      minimum: 1
+      maximum: 100
+      description: "Most recalls to return. Default: 25. The totals count every match."
+output_schema:
+  type: object
+  example:
+    query:
+      campaign_number: null
+      make: FORD
+      model: ESCAPE
+      model_year: 2020
+    result: found
+    summary: "26 recalls state model year 2020 for FORD ESCAPE. 1 recall more names the model without a clear model year; read the text. 66 recalls for other model years left out."
+    total_matches: 27
+    stated_year_matches: 26
+    unclear_year_matches: 1
+    excluded_other_years: 66
+    returned: 1
+    truncated: false
+    recalls:
+      - campaign_number: 26V782000
+        report_received_date: "2026-11-24"
+        manufacturer: Ford Motor Company
+        recall_type: Vehicle
+        subject: Carbon Monoxide May Enter Passenger Cabin
+        component: ENGINE AND ENGINE COOLING
+        model_year_match: stated
+        defect_summary: "Ford Motor Company (Ford) is recalling certain 2020–2022 Escape and 2021-2024 Bronco Sport vehicles equipped with 1.5L engines. The catalytic converter may develop cracks and allow carbon monoxide to leak inside the vehicle cabin, especially when the vehicle sits idling."
+        consequence_summary: A carbon monoxide leak inside the cabin increases the risk of injury or death from carbon monoxide poisoning.
+        corrective_action: "The remedy is currently under development. Interim letters, notifying owners of the safety risk, were mailed December 10, 2026."
+        do_not_drive: false
+        fire_risk_when_parked: false
+        potentially_affected: 704152
+        completion_rate: null
+        manufacturer_campaign_number: 26S84
+        nhtsa_url: https://www.nhtsa.gov/recalls?nhtsaId=26V782000
+    data_as_of: "2026-12-23T10:46:17.000Z"
+    coverage_note: "A recall covers a group of vehicles, often only some of a model year. This does not show whether one specific car is affected or already repaired. For that, check its VIN with NHTSA (nhtsa.gov/recalls) or a dealer."
+    attribution: "Source: U.S. Department of Transportation, National Highway Traffic Safety Administration (NHTSA), Recalls Data, via data.transportation.gov. Strale is not affiliated with or endorsed by NHTSA."
+  properties:
+    query:
+      type: object
+      description: "What was searched, after cleaning."
+    result:
+      type: string
+      enum: [found, possible_matches_only, not_found]
+      description: "possible_matches_only: recalls name the model but no text states the requested year for it. not_found: no recall text names the model, which is not proof that there are no recalls. A source that does not answer is an error, never not_found."
+    summary:
+      type: string
+    total_matches:
+      type: integer
+      description: "Recalls kept, whether or not all are returned."
+    stated_year_matches:
+      type: [integer, "null"]
+      description: "Recalls whose text states the requested year for this model. Null when no year was given."
+    unclear_year_matches:
+      type: [integer, "null"]
+      description: "Recalls that name the model with no years that can be tied to it."
+    excluded_other_years:
+      type: [integer, "null"]
+      description: "Recalls left out because their text states only other years for this model."
+    returned:
+      type: integer
+    truncated:
+      type: boolean
+      description: "True when the search hit the 1,000 newest candidate recalls and older ones were not read."
+    recalls:
+      type: array
+      description: "Recalls that state the year first, then unclear ones; newest first in each."
+      items:
+        type: object
+        properties:
+          campaign_number: { type: [string, "null"] }
+          report_received_date: { type: [string, "null"] }
+          manufacturer: { type: [string, "null"], description: "The company that filed the recall, which can be a parts maker." }
+          recall_type: { type: [string, "null"], description: "Vehicle, Equipment, Tire or Child Seat." }
+          subject: { type: [string, "null"] }
+          component: { type: [string, "null"] }
+          model_year_match: { type: [string, "null"], enum: [stated, unclear, null] }
+          defect_summary: { type: [string, "null"] }
+          consequence_summary: { type: [string, "null"] }
+          corrective_action: { type: [string, "null"] }
+          do_not_drive: { type: [boolean, "null"], description: "NHTSA's do-not-drive advisory flag." }
+          fire_risk_when_parked: { type: [boolean, "null"] }
+          potentially_affected: { type: [number, "null"], description: "Units the manufacturer reported for the whole recall." }
+          completion_rate: { type: [number, "null"], description: "Share of units repaired, as published; null for most new recalls." }
+          manufacturer_campaign_number: { type: [string, "null"] }
+          nhtsa_url: { type: [string, "null"] }
+    data_as_of:
+      type: [string, "null"]
+      description: "When data.transportation.gov last updated the dataset (ISO 8601)."
+    coverage_note:
+      type: string
+      description: "A recall covers a group of vehicles, not proof about one car. Pass it on with the result."
+    attribution:
+      type: string
+data_source: "NHTSA Recalls Data via data.transportation.gov (dataset 6axg-epim)"
+data_source_type: api
+transparency_tag: algorithmic
+freshness_category: live-fetch
+maintenance_class: free-stable-api
+processes_personal_data: false
+geography: us
+gdpr_art_22_classification: data_lookup
+test_fixtures:
+  known_answer:
+    input:
+      make: Ford
+      model: Escape
+      model_year: 2020
+      limit: 5
+    expected_fields:
+      - field: result
+        operator: equals
+        reliability: guaranteed
+        value: found
+      - field: total_matches
+        operator: type
+        reliability: guaranteed
+        value: number
+      - field: recalls
+        operator: not_null
+        reliability: guaranteed
+      - field: coverage_note
+        operator: not_null
+        reliability: guaranteed
+      - field: attribution
+        operator: not_null
+        reliability: guaranteed
+  health_check_input:
+    campaign_number: 26V782
+output_field_reliability:
+  query: guaranteed
+  result: guaranteed
+  summary: guaranteed
+  total_matches: guaranteed
+  stated_year_matches: common
+  unclear_year_matches: common
+  excluded_other_years: common
+  returned: guaranteed
+  truncated: guaranteed
+  recalls: guaranteed
+  data_as_of: common
+  coverage_note: guaranteed
+  attribution: guaranteed
+limitations:
+  - title: About a model, not one specific car
+    text: >-
+      A recall covers a group of vehicles, often only some of a model year. The result does not show whether one car is
+      affected or already repaired, and no VIN is checked.
+    category: accuracy
+    severity: warning
+    workaround: Check the VIN on nhtsa.gov/recalls or with a dealer.
+  - title: Matched on the recall text, which has no model or year column
+    text: >-
+      The dataset has no make, model or year fields, so the tool reads them from each recall's description. A recall that
+      names a model another way, such as 328i for a 3 Series, is missed. A short name also matches longer ones
+      (Cherokee finds Grand Cherokee), and an ordinary word used as a model name can match by chance.
+    category: accuracy
+    severity: warning
+    workaround: Search each name the maker uses, and read defect_summary.
+  - title: Recalls from before about 2008 are often missed
+    text: >-
+      Until about 2008 most recall texts gave no model year, and many named no model. Nothing found for an older vehicle
+      means only that no recall text names it.
+    category: coverage
+    severity: warning
+  - title: United States recalls only
+    text: >-
+      Covers vehicles, tyres, child seats and vehicle equipment recalled under US safety law. Recalls in other countries
+      are not included.
+    category: coverage
+    severity: info
+    workaround: For consumer products use us-product-recall-search; for drugs, medical devices and food use fda-safety-search.
+  - title: Not compared with NHTSA's own search page
+    text: >-
+      Results have not been checked against the make and model search on NHTSA's website, which can show recalls this text
+      search misses.
+    category: accuracy
+    severity: info
+  - title: Shared request pool
+    text: >-
+      data.transportation.gov is read without an app token, from a shared pool that can be throttled. A throttled or
+      unavailable source fails the call, which is not charged; it is never reported as no recalls.
+    category: availability
+    severity: info
+    workaround: Retry after a short wait.
+
+# Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
+data_access:
+  lane: preferred
+  acquisition_method: direct_api
