@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "29383e07a2ec5b308186cf7778f86741e5f9f0400c5557cea558c1384dc207b2",
+      "sha256": "643972499c2475208dd8386a367842d3220970748b56f2d342b05ecfd1d5a9dc",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -229,7 +229,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "b540a8291265cb9678f6553a6e4a34bd67f65c9f1cb8826fff433eac382308a7",
+      "sha256": "98ebcd144721772f6ae29bdef0324aad410eb5041be3852a199722faa78509a0",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -258,9 +258,11 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "e5d93a87c05111112f6adc84074e1343866e87e6076406f7864f1d71b482b4b8",
+      "sha256": "ead65ca1952a59e15a9aa59f3ef3fbc929dc5c9b1c9eeabf4b5660aa08b267fa",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -350,10 +352,12 @@
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
+        "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
+        "scripts/check-new-tools.mjs",
         "scripts/check-vendor-terms.mjs",
         "scripts/check-vendor-terms.test.mjs",
         "scripts/ci/docs-only-scanner-gate.test.mjs",
@@ -377,7 +381,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "ab323573bc59e3b3ea9e2014952f22f4e214e32004bb411fbdf9ab14c37f16be",
+      "sha256": "128a973d22165787a3cae3aea463d3973b81d1489e3918968bf9d8816205b85e",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -436,8 +440,10 @@
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
+        "scripts/check-new-tools.test.mjs",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
+        "scripts/new-tools-lib.mjs",
         "scripts/research-lib.mjs",
         "scripts/research.test.mjs",
         "scripts/vendors-lib.mjs",

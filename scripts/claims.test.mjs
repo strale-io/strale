@@ -110,6 +110,18 @@ test("FORBIDDEN_CLAIM_FOUND: a regex claim matches a package README", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("FORBIDDEN_CLAIM_FOUND: a manifest name or search term matches", () => {
+  for (const line of ["name: Guaranteed accurate check", "search_tags: [company check, guaranteed accurate]"]) {
+    const dir = makeFixture(
+      [{ id: "x", claim: "guaranteed accurate", status: "forbidden", surfaces: ["homepage"], decided_by: "founder-2026-09-02" }],
+      { "manifests/example-cap.yaml": `slug: example-cap\ndescription: Looks up a company.\n${line}\n` },
+    );
+    const { findings } = checkAllClaims(dir);
+    assert.ok(findings.some((f) => f.code === "FORBIDDEN_CLAIM_FOUND" && f.file === "manifests/example-cap.yaml"), line);
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("FORBIDDEN_CLAIM_FOUND: a manifest description field matches", () => {
   const dir = makeFixture(
     [{ id: "x", claim: "guaranteed accurate", status: "forbidden", surfaces: ["homepage"], decided_by: "founder-2026-09-02" }],
