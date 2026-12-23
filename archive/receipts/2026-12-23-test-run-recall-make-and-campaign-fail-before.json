@@ -1,0 +1,653 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "a0a487462b10f5afbfe57c10498dc35776bc2cf3"
+  },
+  "at": "2026-12-23T17:44:15.323Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/claude-new-tools-us-1/rec-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 45,
+    "numPassedTests": 26,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798045468652,
+    "success": false
+  },
+  "topic": "recall-make-and-campaign-fail-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 45,
+    "numPassedTests": 26,
+    "numFailedTests": 19,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798045468652,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [success] returns recalls that state the year, keeps unclear ones apart, and counts other years",
+            "status": "passed",
+            "title": "[success] returns recalls that state the year, keeps unclear ones apart, and counts other years",
+            "duration": 85.34544199999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [success] looks up one recall by its number",
+            "status": "failed",
+            "title": "[success] looks up one recall by its number",
+            "duration": 8.81162600000016,
+            "failureMessages": [
+              "AssertionError: expected null to be 'starts_with(nhtsa_id,\\'26V782\\')' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:123:49\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search returns every year when no year is given",
+            "status": "passed",
+            "title": "returns every year when no year is given",
+            "duration": 1.12518799999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search says possible_matches_only when no text states the year",
+            "status": "passed",
+            "title": "says possible_matches_only when no text states the year",
+            "duration": 0.8081369999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [not-found] an empty reply is an answer, and is not called proof of no recalls",
+            "status": "failed",
+            "title": "[not-found] an empty reply is an answer, and is not called proof of no recalls",
+            "duration": 16.146741999999904,
+            "failureMessages": [
+              "AssertionError: expected '0 recalls state model year 2015 for F…' to match /^No recall text in the dataset names …/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:145:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [not-found] says so when recalls exist, but only for other years",
+            "status": "passed",
+            "title": "[not-found] says so when recalls exist, but only for other years",
+            "duration": 1.1249190000003182,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [not-found] a make no recall names is reported as that, not as no recalls",
+            "status": "failed",
+            "title": "[not-found] a make no recall names is reported as that, not as no recalls",
+            "duration": 15.408936000000267,
+            "failureMessages": [
+              "AssertionError: expected { query: { …(4) }, …(12) } to match object { result: 'make_not_in_dataset', …(2) }\n(14 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:161:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] a make check that does not answer fails the call",
+            "status": "failed",
+            "title": "[upstream-failure] a make check that does not answer fails the call",
+            "duration": 2.6987460000000283,
+            "failureMessages": [
+              "Error: promise resolved \"{ …(2) }\" instead of rejecting\n    at _Assertion.__VITEST_REJECTS__ (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1747:17)\n    at _Assertion.propertyGetter (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1570:27)\n    at Reflect.get (<anonymous>)\n    at Object.proxyGetter [as get] (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1659:22)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:169:55\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Harley-Davidson Road King, however the make is written",
+            "status": "passed",
+            "title": "finds the same recalls for Harley-Davidson Road King, however the make is written",
+            "duration": 5.761422000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Harley Davidson Road King, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Harley Davidson Road King, however the make is written",
+            "duration": 7.692995999999766,
+            "failureMessages": [
+              "AssertionError: expected 'not_found' to be 'found' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:191:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for HarleyDavidson Road King, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for HarleyDavidson Road King, however the make is written",
+            "duration": 0.8599630000003344,
+            "failureMessages": [
+              "AssertionError: expected 'not_found' to be 'found' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:191:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Rolls-Royce Ghost, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Rolls-Royce Ghost, however the make is written",
+            "duration": 1.0810649999998532,
+            "failureMessages": [
+              "AssertionError: expected [ '23V645000' ] to deeply equal [ '23V645000', '21V554000' ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:192:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Rolls Royce Ghost, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Rolls Royce Ghost, however the make is written",
+            "duration": 0.9601769999999306,
+            "failureMessages": [
+              "AssertionError: expected [ '21V554000' ] to deeply equal [ '23V645000', '21V554000' ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:192:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Alfa Romeo Giulia, however the make is written",
+            "status": "passed",
+            "title": "finds the same recalls for Alfa Romeo Giulia, however the make is written",
+            "duration": 8.703628999999637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Alfa-Romeo Giulia, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Alfa-Romeo Giulia, however the make is written",
+            "duration": 0.6452460000000428,
+            "failureMessages": [
+              "AssertionError: expected 'not_found' to be 'found' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:191:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Land Rover Discovery, however the make is written",
+            "status": "passed",
+            "title": "finds the same recalls for Land Rover Discovery, however the make is written",
+            "duration": 0.5510059999996884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Land-Rover Discovery, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Land-Rover Discovery, however the make is written",
+            "duration": 0.5678280000001905,
+            "failureMessages": [
+              "AssertionError: expected 'not_found' to be 'found' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:191:27\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Mercedes-Benz Sprinter, however the make is written",
+            "status": "failed",
+            "title": "finds the same recalls for Mercedes-Benz Sprinter, however the make is written",
+            "duration": 0.7873669999999038,
+            "failureMessages": [
+              "AssertionError: expected [ '25V725000' ] to deeply equal [ '25V725000', '21V410000' ]\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:192:29\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds the same recalls for Mercedes Benz Sprinter, however the make is written",
+            "status": "passed",
+            "title": "finds the same recalls for Mercedes Benz Sprinter, however the make is written",
+            "duration": 0.4887370000001283,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search does not take a make found inside a longer word",
+            "status": "failed",
+            "title": "does not take a make found inside a longer word",
+            "duration": 4.651466000000255,
+            "failureMessages": [
+              "AssertionError: expected 1 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:198:78\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search returns every part of a recall filed in parts: 99V333",
+            "status": "failed",
+            "title": "returns every part of a recall filed in parts: 99V333",
+            "duration": 1.0888009999998758,
+            "failureMessages": [
+              "AssertionError: expected { query: { …(4) }, …(12) } to match object { result: 'found', …(3) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:212:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search returns every part of a recall filed in parts: 00V002",
+            "status": "failed",
+            "title": "returns every part of a recall filed in parts: 00V002",
+            "duration": 0.7884479999997893,
+            "failureMessages": [
+              "AssertionError: expected { query: { …(4) }, …(12) } to match object { result: 'found', …(3) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:212:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search returns every part of a recall filed in parts: 00E020",
+            "status": "failed",
+            "title": "returns every part of a recall filed in parts: 00E020",
+            "duration": 0.825684999999794,
+            "failureMessages": [
+              "AssertionError: expected { query: { …(4) }, …(12) } to match object { result: 'found', …(3) }\n(13 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:212:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search keeps a nine-character number exact, and names the other parts",
+            "status": "failed",
+            "title": "keeps a nine-character number exact, and names the other parts",
+            "duration": 8.000921999999719,
+            "failureMessages": [
+              "AssertionError: expected 'NHTSA recall 99V333002 is in the data…' to contain '99V333001'\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:221:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search says so when limit cuts the list",
+            "status": "passed",
+            "title": "says so when limit cuts the list",
+            "duration": 0.7530780000001869,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search says so when the search filled its row limit",
+            "status": "passed",
+            "title": "says so when the search filled its row limit",
+            "duration": 57.28072199999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] HTTP 503 fails the call and never reads as no recalls",
+            "status": "passed",
+            "title": "[upstream-failure] HTTP 503 fails the call and never reads as no recalls",
+            "duration": 1.1074929999999767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] a throttled request (429) fails the call and never reads as no recalls",
+            "status": "passed",
+            "title": "[upstream-failure] a throttled request (429) fails the call and never reads as no recalls",
+            "duration": 0.45897199999990335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] a timeout fails the call and never reads as no recalls",
+            "status": "passed",
+            "title": "[upstream-failure] a timeout fails the call and never reads as no recalls",
+            "duration": 0.44228800000018964,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] a reply that is not JSON fails the call and never reads as no recalls",
+            "status": "passed",
+            "title": "[upstream-failure] a reply that is not JSON fails the call and never reads as no recalls",
+            "duration": 0.5998440000003029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search [upstream-failure] a reply that is not a list fails the call and never reads as no recalls",
+            "status": "passed",
+            "title": "[upstream-failure] a reply that is not a list fails the call and never reads as no recalls",
+            "duration": 20.32400400000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search refuses bad input before any request",
+            "status": "passed",
+            "title": "refuses bad input before any request",
+            "duration": 1.6951060000001235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search asks the fixed dataset, newest first, and keeps quotes and wildcards out of the query",
+            "status": "failed",
+            "title": "asks the fixed dataset, newest first, and keeps quotes and wildcards out of the query",
+            "duration": 1.5384399999998095,
+            "failureMessages": [
+              "AssertionError: expected '(upper(manufacturer) like \\'%FO RD%\\'…' to contain 'like \\'%FORD%\\''\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:280:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search finds a model whichever way it is written, but only as a whole word",
+            "status": "failed",
+            "title": "finds a model whichever way it is written, but only as a whole word",
+            "duration": 14.039190999999846,
+            "failureMessages": [
+              "AssertionError: expected '(upper(manufacturer) like \\'%FORD%\\' …' to match /^\\(replace\\(.*upper\\(manufacturer\\).*…/\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:295:44\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search"
+            ],
+            "fullName": "us-vehicle-recall-search normalises recall numbers",
+            "status": "failed",
+            "title": "normalises recall numbers",
+            "duration": 0.442833999999948,
+            "failureMessages": [
+              "AssertionError: expected '26V782000' to be '26V782' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts:301:48\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text an en-dash range",
+            "status": "passed",
+            "title": "an en-dash range",
+            "duration": 0.15495000000009895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text the next vehicle's range is not this one's",
+            "status": "passed",
+            "title": "the next vehicle's range is not this one's",
+            "duration": 0.065230000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text years carry over a list of models",
+            "status": "passed",
+            "title": "years carry over a list of models",
+            "duration": 0.06594399999994494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text a build date is not a model year",
+            "status": "passed",
+            "title": "a build date is not a model year",
+            "duration": 10.040401000000202,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text upper case, 'through'",
+            "status": "passed",
+            "title": "upper case, 'through'",
+            "duration": 0.1525209999999788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text a list of single years",
+            "status": "passed",
+            "title": "a list of single years",
+            "duration": 0.1239410000002863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text a gap in a list",
+            "status": "passed",
+            "title": "a gap in a list",
+            "duration": 0.08992799999987255,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text no years at all",
+            "status": "passed",
+            "title": "no years at all",
+            "duration": 0.06797499999993306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text years after the model",
+            "status": "passed",
+            "title": "years after the model",
+            "duration": 0.1418029999999817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "us-vehicle-recall-search",
+              "model years in the text"
+            ],
+            "fullName": "us-vehicle-recall-search model years in the text a later sentence",
+            "status": "passed",
+            "title": "a later sentence",
+            "duration": 0.07095299999991767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798045471103,
+        "endTime": 1798045471388.1418,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a2d438d9a763a0ff9/apps/api/src/capabilities/us-vehicle-recall-search.test.ts"
+      }
+    ]
+  }
+}

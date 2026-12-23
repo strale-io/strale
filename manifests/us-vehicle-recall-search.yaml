@@ -13,7 +13,7 @@ category: data-extraction
 cost_class: free_unlimited
 quota_window: none
 price_cents: 5
-avg_latency_ms: 1500
+avg_latency_ms: 2500
 is_free_tier: false
 input_schema:
   type: object
