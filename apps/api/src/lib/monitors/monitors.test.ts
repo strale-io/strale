@@ -3,15 +3,22 @@
  * invariants against a real wallet are in monitors.integration.test.ts; these
  * run in every lane and pin the pure decisions and the bind shape.
  */
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Hono } from "hono";
 import { SQL } from "drizzle-orm";
 
 vi.mock("../../db/index.js", () => ({ getDb: () => { throw new Error("no db in unit tests"); } }));
 
-const { changedFields, monitorableTool, monitorableSlugs, runIdempotencyKey, MIN_INTERVAL_SECONDS } = await import("./config.js");
+const { changedFields, monitorableTool, monitorableSlugs, monitorsLaunched, monitorsMode, runIdempotencyKey, MIN_INTERVAL_SECONDS } = await import("./config.js");
 const { dispositionFor, claimNextDueRun, finishRun } = await import("./runner.js");
-const { alertBody } = await import("./alerts.js");
+const { alertBody, deliverDueAlerts } = await import("./alerts.js");
+const { updateMonitor } = await import("./update.js");
+const { capBelowPriceProblem, capProblem, intervalProblem, nameProblem } = await import("./validate.js");
+
+/** The SQL text of a drizzle statement, with "?" for each bound value. */
+function sqlText(q: SQL): string {
+  return q.queryChunks.map((c) => (c instanceof SQL ? sqlText(c) : c && typeof c === "object" && "value" in c ? (c as { value: string[] }).value.join("") : "?")).join("");
+}
 
 function res(httpStatus: number, body: Record<string, unknown>) {
   return { httpStatus, body };
@@ -68,6 +75,33 @@ describe("change detection", () => {
     const b = t.watch({ technologies: [{ name: "Nginx" }, { name: "React" }] });
     expect(changedFields(a, b)).toEqual([]);
   });
+
+  describe("keyword-rank-batch, one result per keyword", () => {
+    const tool = monitorableTool("keyword-rank-batch")!;
+    const row = (keyword: string, position: number | null, url: string | null) =>
+      ({ keyword, found: position !== null, position, url, title: `title ${Math.random()}`, snippet: "x" });
+    const base = tool.watch({ results: [row("shoes", 3, "https://a.test/s"), row("boots", 7, "https://a.test/b"), row("hats", null, null)] });
+
+    it("does not count a new keyword order, title or snippet as a change", () => {
+      const reordered = tool.watch({ results: [row("hats", null, null), row("boots", 7, "https://a.test/b"), row("shoes", 3, "https://a.test/s")] });
+      expect(changedFields(base, reordered)).toEqual([]);
+    });
+    it("sees two keywords trading places, which a list of positions alone would miss", () => {
+      const swapped = tool.watch({ results: [row("boots", 3, "https://a.test/b"), row("shoes", 7, "https://a.test/s"), row("hats", null, null)] });
+      expect(changedFields(base, swapped)).toEqual(["position"]);
+    });
+    it("names found, position and url when a keyword starts to rank", () => {
+      const ranked = tool.watch({ results: [row("shoes", 3, "https://a.test/s"), row("boots", 7, "https://a.test/b"), row("hats", 9, "https://a.test/h")] });
+      expect(changedFields(base, ranked)).toEqual(["found", "position", "url"]);
+    });
+    it("keeps keywords out of the field names, which alerts carry", () => {
+      expect(Object.keys(base).sort()).toEqual(["found", "position", "url"]);
+    });
+    it("runs at most hourly, like keyword-rank-check", () => {
+      expect(tool.minIntervalSeconds).toBe(3600);
+      expect(monitorableSlugs()).toContain("keyword-rank-batch");
+    });
+  });
 });
 
 describe("what can be monitored", () => {
@@ -103,9 +137,7 @@ describe("alerts carry no output", () => {
 describe("bind shape of the scheduler's writes", () => {
   function fakeDb(rowsFor: (text: string) => unknown[]) {
     const executed: SQL[] = [];
-    const text = (q: SQL): string =>
-      q.queryChunks.map((c) => (c instanceof SQL ? text(c) : c && typeof c === "object" && "value" in c ? (c as { value: string[] }).value.join("") : "?")).join("");
-    const tx = { execute: async (q: SQL) => { executed.push(q); return rowsFor(text(q)); } };
+    const tx = { execute: async (q: SQL) => { executed.push(q); return rowsFor(sqlText(q)); } };
     const db = { ...tx, transaction: async (cb: (t: typeof tx) => unknown) => cb(tx) };
     return { db: db as never, executed };
   }
@@ -146,6 +178,86 @@ describe("bind shape of the scheduler's writes", () => {
       }
     }
   });
+
+  it("a settings change binds only strings, numbers and null, and never writes the agreed price", async () => {
+    // drizzle's own builder; its SQL is captured before it would reach Postgres.
+    const { drizzle } = await import("drizzle-orm/postgres-js");
+    const { sql } = await import("drizzle-orm");
+    const sent: Array<{ query: string; params: unknown[] }> = [];
+    const client = {
+      options: { parsers: {}, serializers: {} },
+      unsafe: (query: string, params: unknown[]) => {
+        sent.push({ query, params });
+        return Object.assign(Promise.resolve([]), { values: async () => [] });
+      },
+    };
+    const real = drizzle(client as never);
+    const db = Object.assign(Object.create(real), { transaction: async (cb: (tx: typeof real) => unknown) => cb(real) });
+    await updateMonitor(due.id, sql`true`, { intervalSeconds: 7200, monthlyCapCents: 5, webhookUrl: null, name: "n" }, db as never);
+    expect(sent).toHaveLength(1); // no row came back, so nothing else was written
+    expect(sent[0]!.query).toMatch(/^update "monitors" set/);
+    expect(sent[0]!.query.split("where")[0]).not.toContain("max_price_cents");
+    expect(sent[0]!.params.length).toBeGreaterThan(5);
+    for (const v of sent[0]!.params) expect(v === null || ["string", "number"].includes(typeof v)).toBe(true);
+  });
+});
+
+describe("the launch switch", () => {
+  afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; });
+  const setSwitch = (value: string | undefined) => {
+    if (value === undefined) delete process.env.STRALE_MONITORS_ENABLED;
+    else process.env.STRALE_MONITORS_ENABLED = value;
+  };
+
+  it.each([
+    ["true", "on"], ["internal", "internal"],
+    [undefined, "off"], ["", "off"], ["false", "off"], ["TRUE", "off"], ["Internal", "off"], ["1", "off"],
+  ])("%s means %s, and only \"true\" is launched", (value, mode) => {
+    setSwitch(value);
+    expect(monitorsMode()).toBe(mode);
+    expect(monitorsLaunched()).toBe(mode === "on");
+  });
+
+  /** The statement a claim, and an alert send, puts to the database first. */
+  async function claimStatements(): Promise<string[]> {
+    const texts: string[] = [];
+    const tx = { execute: async (q: SQL) => { texts.push(sqlText(q)); return []; } };
+    const db = { ...tx, transaction: async (cb: (t: typeof tx) => unknown) => cb(tx) } as never;
+    await claimNextDueRun(db);
+    await deliverDueAlerts(db);
+    expect(texts).toHaveLength(2);
+    return texts;
+  }
+
+  it.each(["internal", undefined, "nonsense"])("claims runs and alerts only for internal accounts when it is %s", async (value) => {
+    setSwitch(value);
+    for (const t of await claimStatements()) expect(t).toMatch(/user_id IN \(SELECT id FROM users WHERE/);
+  });
+
+  it("claims for every account once launched", async () => {
+    setSwitch("true");
+    for (const t of await claimStatements()) expect(t).not.toContain("FROM users");
+  });
+});
+
+describe("the settings create and change share", () => {
+  it("holds the interval to the tool's own minimum", () => {
+    const whois = monitorableTool("whois-lookup");
+    expect(intervalProblem(3600, monitorableTool("uptime-check"))).toBeNull();
+    expect(intervalProblem(3600, whois)).toContain("86400");
+    expect(intervalProblem(86_400, whois)).toBeNull();
+    for (const bad of [3599, 31 * 86_400 + 1, 3600.5, "3600", null]) expect(intervalProblem(bad, null)).not.toBeNull();
+  });
+  it("holds the cap between one run's price and the ceiling", () => {
+    expect(capProblem(10_000)).toBeNull();
+    for (const bad of [0, -1, 10_001, 1.5, "5", null]) expect(capProblem(bad)).not.toBeNull();
+    expect(capBelowPriceProblem(4, 5)).toContain("5");
+    expect(capBelowPriceProblem(5, 5)).toBeNull();
+  });
+  it("limits the name", () => {
+    expect(nameProblem("x".repeat(120))).toBeNull();
+    expect(nameProblem("x".repeat(121))).not.toBeNull();
+  });
 });
 
 describe("dark launch", () => {
@@ -154,7 +266,7 @@ describe("dark launch", () => {
     const app = new Hono();
     app.route("/v1", monitorsRoute);
     delete process.env.STRALE_MONITORS_ENABLED;
-    for (const [method, path] of [["GET", "/v1/monitors"], ["POST", "/v1/monitors"], ["GET", "/v1/monitors/x/runs"], ["DELETE", "/v1/monitors/x"]]) {
+    for (const [method, path] of [["GET", "/v1/monitors"], ["POST", "/v1/monitors"], ["GET", "/v1/monitors/x/runs"], ["DELETE", "/v1/monitors/x"], ["PATCH", "/v1/monitors/x"]]) {
       expect((await app.request(path, { method })).status).toBe(404);
     }
   });

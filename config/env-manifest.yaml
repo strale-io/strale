@@ -1093,7 +1093,7 @@
   set_in:
     - none
 - name: STRALE_MONITORS_ENABLED
-  purpose: "Dark-launch switch for paid recurring monitors (DEC-20261220-B layer 2). \"true\" mounts /v1/monitors and starts the paid-monitors scheduler; unset (the default) answers 404 and runs nothing. Each run bills the owner's wallet through POST /v1/do."
+  purpose: "Launch switch for paid recurring monitors (DEC-20261220-B layer 2), read at boot. \"true\" launches: /v1/monitors answers every account, the paid-monitors scheduler runs, and the routes and MCP tools are published. \"internal\" runs the scheduler and answers /v1/monitors for Strale's own accounts only (lib/internal-accounts.ts); everyone else gets 404 and nothing is published. Unset (the default) or any other value answers 404 and runs nothing. Each run bills the owner's wallet through POST /v1/do."
   provider: internal
   holder: petter
   cost_class: none

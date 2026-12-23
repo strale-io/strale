@@ -23,6 +23,9 @@
  * failed, or never started (then `abandoned`, unbilled) — and never re-sends
  * the call, so a missed slot can cost a check but never a second charge.
  *
+ * Until monitors are launched, only internal accounts' monitors are claimed
+ * (scope.ts), whatever started the tick.
+ *
  * No Date reaches a sql`` bind here: times are computed by Postgres (now(),
  * the stored columns) or passed as ISO strings cast to timestamptz
  * (DEC-20260504-A, the PR #43 encoder incident).
@@ -34,6 +37,7 @@ import { log, logError, logWarn } from "../log.js";
 import { changedFields, monitorableTool, runIdempotencyKey, type Snapshot } from "./config.js";
 import { dispatchToolCall, loadActor, readOutcome, type DispatchResult } from "./dispatch.js";
 import { deliverDueAlerts } from "./alerts.js";
+import { monitorOwnerScope } from "./scope.js";
 import type { CallbackFetch } from "../jobs/callbacks.js";
 
 type Db = ReturnType<typeof getDb>;
@@ -89,7 +93,7 @@ export async function claimNextDueRun(db: Db = getDb(), skipUsers: readonly stri
              to_char(next_run_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS slot_iso,
              (extract(epoch FROM next_run_at) * 1000000)::bigint::text AS slot_micros
       FROM monitors
-      WHERE status = 'active' AND next_run_at <= now() ${notSkipped}
+      WHERE status = 'active' AND next_run_at <= now() ${notSkipped} ${monitorOwnerScope(sql`user_id`)}
       ORDER BY next_run_at
       LIMIT 1
       FOR UPDATE SKIP LOCKED

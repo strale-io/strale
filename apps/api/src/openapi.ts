@@ -8,6 +8,8 @@ import {
   AUTO_TOPUP_MIN_THRESHOLD_CENTS,
 } from "./lib/auto-topup.js";
 import { TOPUP_BONUS_TIERS } from "./lib/topup-bonus.js";
+import { monitorsLaunched } from "./lib/monitors/config.js";
+import { monitorPaths, monitorsTag } from "./openapi-monitors.js";
 /**
  * OpenAPI 3.1.0 specification for the Strale API.
  *
@@ -152,6 +154,10 @@ const keyErrors = {
   "429": errorResponse("rate_limited", "Key management is limited to 5 requests per second per account."),
 };
 
+// Paid monitors join the public document only at launch. Read once, at boot,
+// like the scheduler's own read of the switch (jobs/paid-monitors.ts).
+const monitorsPublished = monitorsLaunched();
+
 export const openApiSpec = {
   openapi: "3.1.0",
   info: {
@@ -175,6 +181,7 @@ export const openApiSpec = {
     { name: "trust", description: "Tool sources, limitations and test history" },
     { name: "suggest", description: "AI-powered capability suggestions" },
     { name: "discovery", description: "Agent discovery endpoints" },
+    ...(monitorsPublished ? [monitorsTag] : []),
   ],
   components: {
     securitySchemes: {
@@ -336,6 +343,7 @@ export const openApiSpec = {
   },
   paths: {
     ...additionalPublicPaths,
+    ...(monitorsPublished ? monitorPaths(errorResponse) : {}),
     "/v1/api-keys": {
       post: {
         tags: ["auth"], summary: "Create an additional API key",

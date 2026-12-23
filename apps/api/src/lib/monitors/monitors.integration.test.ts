@@ -16,7 +16,7 @@
  *
  * Runs in the integration-db CI lane (DATABASE_URL_TEST); skipped elsewhere.
  */
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { and, eq, SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -24,7 +24,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../auth.js";
-import { capabilities, monitorRuns, monitors, transactions, users, wallets } from "../../db/schema.js";
+import { apiKeys, capabilities, monitorRuns, monitors, transactions, users, wallets } from "../../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -59,9 +59,18 @@ describeMaybe("paid monitors — real wallet path", () => {
   let app: Awaited<typeof import("../../app.js")>["app"];
   const slug = `mon-probe-${randomUUID().slice(0, 8)}`;
   const failSlug = `mon-fail-${randomUUID().slice(0, 8)}`;
+  const batchSlug = `mon-batch-${randomUUID().slice(0, 8)}`;
+  let batchResults: Array<{ keyword: string; found: boolean; position: number | null; url: string | null }> = [];
   /** What the probe tool reports; tests flip it to make a watched field change. */
   let probeStatus = "up";
   let probeCalls = 0;
+
+  // Launched unless a test says otherwise: the seeded accounts are customers.
+  const setSwitch = (value: string | undefined) => {
+    if (value === undefined) delete process.env.STRALE_MONITORS_ENABLED;
+    else process.env.STRALE_MONITORS_ENABLED = value;
+  };
+  beforeEach(() => setSwitch("true"));
 
   beforeAll(async () => {
     client = postgres(DATABASE_URL_TEST!, { max: 10 });
@@ -77,11 +86,16 @@ describeMaybe("paid monitors — real wallet path", () => {
     registerCapability(failSlug, async () => {
       throw new Error("upstream unavailable");
     });
+    registerCapability(batchSlug, async () => ({
+      output: { results: batchResults },
+      provenance: { source: "monitor-test", fetched_at: new Date().toISOString() },
+    }));
     const config = await import("./config.js");
+    config._registerMonitorableForTests(batchSlug, config.monitorableTool("keyword-rank-batch")!);
     const watch = { minIntervalSeconds: 3600, watch: (o: Record<string, unknown>) => ({ status: o.status ?? null }) };
     config._registerMonitorableForTests(slug, watch);
     config._registerMonitorableForTests(failSlug, watch);
-    for (const s of [slug, failSlug]) {
+    for (const s of [slug, failSlug, batchSlug]) {
       await db.insert(capabilities).values({
         slug: s,
         name: `Monitor probe ${s}`,
@@ -102,15 +116,16 @@ describeMaybe("paid monitors — real wallet path", () => {
   }, 120_000);
 
   afterAll(async () => {
+    setSwitch(undefined);
     await client.end();
   });
 
-  async function seedUser(balance: number) {
+  async function seedUser(balance: number, domain = "example.test") {
     const userId = randomUUID();
     const apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
     await db.insert(users).values({
       id: userId,
-      email: `monitors-${userId}@example.test`,
+      email: `monitors-${userId}@${domain}`,
       apiKeyHash: hashApiKey(apiKey),
       keyPrefix: getKeyPrefix(apiKey),
     });
@@ -434,6 +449,53 @@ describeMaybe("paid monitors — real wallet path", () => {
     expect(run!.transactionId).toBe(txns[0]!.id);
   }, 60_000);
 
+  it("compares a keyword batch per keyword after a round trip through the database", async () => {
+    const { userId } = await seedUser(100);
+    const m = await seedMonitor(userId, { tool: batchSlug });
+    const row = (keyword: string, position: number) => ({ keyword, found: true, position, url: `https://a.test/${keyword}` });
+    const changes: unknown[] = [];
+    for (const results of [
+      [row("zebra", 1), row("b", 2), row("aa", 3)],
+      [row("aa", 3), row("zebra", 1), row("b", 2)], // the same answer in another order
+      [row("aa", 3), row("zebra", 2), row("b", 1)], // two keywords trade places
+    ]) {
+      batchResults = results;
+      await makeDue(m.id);
+      await tick();
+      const runs = (await runsOf(m.id)).sort((a, b) => a.scheduledFor.getTime() - b.scheduledFor.getTime());
+      changes.push(runs.at(-1)!.changedFields);
+    }
+    expect(changes).toEqual([[], [], ["position"]]);
+  }, 60_000);
+
+  describe("internal mode", () => {
+    it.each(["internal", undefined])("runs, bills and alerts only Strale's own accounts when the switch is %s", async (value) => {
+      const own = await seedUser(100, "strale.io");
+      const customer = await seedUser(100);
+      const ownMonitor = await seedMonitor(own.userId);
+      const customerMonitor = await seedMonitor(customer.userId);
+      const hook = `https://hooks.example.test/${randomUUID()}`;
+      await client`UPDATE monitors SET webhook_url = ${hook} WHERE id = ${customerMonitor.id}`;
+      await client`
+        INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, alert_event, alert_state, alert_next_attempt_at)
+        VALUES (${customerMonitor.id}, ${customer.userId}, now() - interval '1 day', ${"monitor:" + customerMonitor.id + ":old"},
+                'completed', 'monitor.changed', 'pending', now() - interval '1 day')`;
+      setSwitch(value);
+      const called: string[] = [];
+      await runner.runMonitorTick({ alertFetch: async (u) => { called.push(u); return new Response(null, { status: 204 }); } });
+
+      expect(await balance(own.userId)).toBe(100 - PRICE);
+      expect(await runsOf(ownMonitor.id)).toHaveLength(1);
+      expect(await balance(customer.userId)).toBe(100);
+      const left = await runsOf(customerMonitor.id);
+      expect(left).toHaveLength(1); // the alert row above, and no run
+      expect(left[0]!.alertState).toBe("pending");
+      expect(called).not.toContain(hook);
+      expect((await monitorRow(customerMonitor.id)).status).toBe("active");
+      await client`UPDATE monitors SET status = 'paused' WHERE id IN (${ownMonitor.id}, ${customerMonitor.id})`;
+    }, 60_000);
+  });
+
   describe("alert delivery", () => {
     async function pendingAlert(monitorId: string, userId: string, ageDays: number) {
       const [r] = await db
@@ -606,54 +668,232 @@ describeMaybe("paid monitors — real wallet path", () => {
 
     it("answers 404 when the launch switch is off", async () => {
       const { apiKey } = await seedUser(100);
-      delete process.env.STRALE_MONITORS_ENABLED;
+      setSwitch(undefined);
       expect((await call(apiKey, "GET", "/v1/monitors")).status).toBe(404);
     });
 
-    it("creates, lists, pauses and deletes a monitor without charging for the check run", async () => {
-      process.env.STRALE_MONITORS_ENABLED = "true";
+    it("in internal mode serves a Strale account and answers a customer 404", async () => {
+      const own = await seedUser(100, "strale.io");
+      const customer = await seedUser(100);
+      const theirs = await seedMonitor(customer.userId, { status: "paused" });
+      setSwitch("internal");
+      const create = { capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100 };
+      expect((await call(own.apiKey, "POST", "/v1/monitors", create)).status).toBe(201);
+      expect((await call(customer.apiKey, "POST", "/v1/monitors", create)).status).toBe(404);
+      expect((await call(customer.apiKey, "GET", `/v1/monitors/${theirs.id}`)).status).toBe(404);
+      expect((await call(customer.apiKey, "PATCH", `/v1/monitors/${theirs.id}`, { monthly_cap_cents: 50 })).status).toBe(404);
+      expect((await monitorRow(theirs.id)).monthlyCapCents).toBe(1000);
+      expect(await db.select().from(monitors).where(eq(monitors.userId, customer.userId))).toHaveLength(1);
+      await client`UPDATE monitors SET status = 'paused' WHERE user_id = ${own.userId}`;
+    }, 60_000);
+
+    it("refuses a monitor on keyword-rank-batch until the catalogue serves it", async () => {
+      const { userId, apiKey } = await seedUser(100);
+      const create = {
+        capability_slug: "keyword-rank-batch", inputs: { domain: "example.com", keywords: ["shoes"] },
+        interval_seconds: 3600, monthly_cap_cents: 100,
+      };
+      // Not in the catalogue at all.
+      expect(await db.select().from(capabilities).where(eq(capabilities.slug, "keyword-rank-batch"))).toHaveLength(0);
+      const absent = await call(apiKey, "POST", "/v1/monitors", create);
+      expect(absent.status).toBe(404);
+      expect(await absent.json()).toMatchObject({ error_code: "not_found", message: "Tool 'keyword-rank-batch' is not available." });
+      // Onboarded, not listed yet.
+      await db.insert(capabilities).values({
+        slug: "keyword-rank-batch", name: "Keyword Rank Batch", description: "Seeded unlisted by the paid monitors test.",
+        category: "data-extraction", inputSchema: { type: "object", properties: {}, required: ["domain", "keywords"] },
+        outputSchema: { type: "object", properties: {} }, priceCents: 20, isActive: true, isFreeTier: false,
+        avgLatencyMs: 50, lifecycleState: "active", visible: false,
+      });
       try {
-        const { userId, apiKey } = await seedUser(100);
-        const created = await call(apiKey, "POST", "/v1/monitors", {
-          capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100,
-        });
-        expect(created.status).toBe(201);
-        const { monitor } = (await created.json()) as { monitor: { id: string; price_cents: number; status: string } };
-        expect(monitor.price_cents).toBe(PRICE);
-        expect(monitor.status).toBe("active");
-        expect(await balance(userId)).toBe(100); // dry run only
-
-        const tooFast = await call(apiKey, "POST", "/v1/monitors", {
-          capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 60, monthly_cap_cents: 100,
-        });
-        expect(tooFast.status).toBe(400);
-        const badInput = await call(apiKey, "POST", "/v1/monitors", {
-          capability_slug: slug, inputs: {}, interval_seconds: 3600, monthly_cap_cents: 100,
-        });
-        expect(badInput.status).toBe(400);
-        const notMonitorable = await call(apiKey, "POST", "/v1/monitors", {
-          capability_slug: "json-repair", inputs: {}, interval_seconds: 3600, monthly_cap_cents: 100,
-        });
-        expect(notMonitorable.status).toBe(400);
-
-        const list = (await (await call(apiKey, "GET", "/v1/monitors")).json()) as { monitors: unknown[] };
-        expect(list.monitors).toHaveLength(1);
-
-        const paused = (await (await call(apiKey, "POST", `/v1/monitors/${monitor.id}/pause`)).json()) as { monitor: { status: string } };
-        expect(paused.monitor.status).toBe("paused");
-
-        const other = await seedUser(100);
-        expect((await call(other.apiKey, "GET", `/v1/monitors/${monitor.id}`)).status).toBe(404);
-
-        expect((await call(apiKey, "DELETE", `/v1/monitors/${monitor.id}`)).status).toBe(200);
-        expect((await call(apiKey, "GET", `/v1/monitors/${monitor.id}`)).status).toBe(404);
-        const row = await monitorRow(monitor.id);
-        expect(row.status).toBe("deleted");
-        expect(row.inputs).toBeNull();
-        expect(await db.select().from(monitorRuns).where(and(eq(monitorRuns.monitorId, monitor.id)))).toHaveLength(0);
+        const unlisted = await call(apiKey, "POST", "/v1/monitors", create);
+        expect(unlisted.status).toBe(400);
+        expect(((await unlisted.json()) as { message: string }).message).toContain("not created");
       } finally {
-        delete process.env.STRALE_MONITORS_ENABLED;
+        await db.delete(capabilities).where(eq(capabilities.slug, "keyword-rank-batch"));
       }
+      expect(await db.select().from(monitors).where(eq(monitors.userId, userId))).toHaveLength(0);
+      expect(await balance(userId)).toBe(100);
+    }, 60_000);
+
+    describe("PATCH", () => {
+      const patch = (apiKey: string, id: string, body: unknown) => call(apiKey, "PATCH", `/v1/monitors/${id}`, body);
+
+      it("changes cap, interval, webhook and name, and nothing else", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { status: "paused" });
+        const res = await patch(apiKey, m.id, { monthly_cap_cents: 50, interval_seconds: 7200, webhook_url: "https://example.com/hook", name: "shop" });
+        expect(res.status).toBe(200);
+        expect(((await res.json()) as { monitor: unknown }).monitor).toMatchObject({
+          monthly_cap_cents: 50, interval_seconds: 7200, webhook_url: "https://example.com/hook", name: "shop",
+          price_cents: PRICE, status: "paused", billed_this_month_cents: 0,
+        });
+        const row = await monitorRow(m.id);
+        expect(row).toMatchObject({ maxPriceCents: PRICE, capabilitySlug: slug, inputs: m.inputs, status: "paused" });
+        expect(row.nextRunAt.getTime()).toBe(m.nextRunAt.getTime()); // it has not run yet
+        expect((await patch(apiKey, m.id, { name: null, webhook_url: null })).status).toBe(200);
+        expect(await monitorRow(m.id)).toMatchObject({ name: null, webhookUrl: null, monthlyCapCents: 50 });
+      }, 60_000);
+
+      it("validates as create does, and refuses every other field", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { status: "paused" });
+        for (const body of [
+          {}, [], { interval_seconds: 60 }, { interval_seconds: "3600" }, { monthly_cap_cents: PRICE - 1 }, { monthly_cap_cents: 10_001 },
+          { name: "x".repeat(121) }, { webhook_url: "http://example.com/plain" }, { webhook_url: "https://127.0.0.1/x" },
+          { price_cents: 99 }, { max_price_cents: 99 }, { status: "active" }, { inputs: {} }, { capability_slug: failSlug },
+          { name: "ok", monthly_cap_cents: 0 },
+        ]) {
+          expect([body, (await patch(apiKey, m.id, body)).status]).toEqual([body, 400]);
+        }
+        const row = await monitorRow(m.id);
+        expect(row).toMatchObject({ name: null, monthlyCapCents: 1000, intervalSeconds: 3600, maxPriceCents: PRICE, status: "paused" });
+      }, 60_000);
+
+      it("never raises the agreed price: a dearer tool still pauses the monitor, uncharged", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId);
+        await db.update(capabilities).set({ priceCents: PRICE * 3 }).where(eq(capabilities.slug, slug));
+        try {
+          const res = await patch(apiKey, m.id, { monthly_cap_cents: 5000, interval_seconds: 3600 });
+          expect(((await res.json()) as { monitor: { price_cents: number } }).monitor.price_cents).toBe(PRICE);
+          await tick();
+        } finally {
+          await db.update(capabilities).set({ priceCents: PRICE }).where(eq(capabilities.slug, slug));
+        }
+        expect(await balance(userId)).toBe(100);
+        expect(await monitorRow(m.id)).toMatchObject({ maxPriceCents: PRICE, status: "paused", pauseReason: "price_changed" });
+      }, 60_000);
+
+      it("accepts a cap below what is already billed, refunds nothing and starts no further run", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId);
+        await tick();
+        await makeDue(m.id);
+        await tick();
+        expect(await balance(userId)).toBe(100 - 2 * PRICE);
+
+        const res = await patch(apiKey, m.id, { monthly_cap_cents: PRICE });
+        expect(res.status).toBe(200);
+        expect(((await res.json()) as { monitor: unknown }).monitor).toMatchObject({
+          monthly_cap_cents: PRICE, billed_this_month_cents: 2 * PRICE, status: "active",
+        });
+        await makeDue(m.id);
+        const callsBefore = probeCalls;
+        await tick();
+        expect(probeCalls).toBe(callsBefore);
+        expect(await balance(userId)).toBe(100 - 2 * PRICE);
+        expect(await monitorRow(m.id)).toMatchObject({ status: "paused", pauseReason: "monthly_cap_reached" });
+        // Raising it again does not resume the monitor by itself.
+        await patch(apiKey, m.id, { monthly_cap_cents: 500 });
+        expect((await monitorRow(m.id)).status).toBe("paused");
+      }, 60_000);
+
+      it("changes the interval beside a run in flight without a second run or charge", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { interval: 86_400 });
+        const claim = await runner.claimNextDueRun();
+        expect(claim.kind).toBe("claimed");
+        expect((await patch(apiKey, m.id, { interval_seconds: 3600 })).status).toBe(200);
+        await tick(); // nothing of this monitor's is due
+        expect(await runsOf(m.id)).toHaveLength(1);
+        if (claim.kind === "claimed") await runner.executeClaimedRun(claim.run);
+
+        const runs = await runsOf(m.id);
+        expect(runs.map((r) => [r.state, r.billedCents])).toEqual([["completed", PRICE]]);
+        expect(await balance(userId)).toBe(100 - PRICE);
+        const row = await monitorRow(m.id);
+        expect(row.nextRunAt.getTime() - row.lastRunAt!.getTime()).toBe(3_600_000);
+
+        // The last run is longer ago than the new interval: due now, once.
+        await client`UPDATE monitors SET interval_seconds = 86400, last_run_at = now() - interval '5 hours', next_run_at = now() + interval '19 hours' WHERE id = ${m.id}`;
+        await patch(apiKey, m.id, { interval_seconds: 7200 });
+        await tick();
+        await tick();
+        expect(await runsOf(m.id)).toHaveLength(2);
+        expect(await balance(userId)).toBe(100 - 2 * PRICE);
+      }, 60_000);
+
+      it("answers 404 for a deleted monitor and writes nothing back to it", async () => {
+        const { updateMonitor } = await import("./update.js");
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { status: "paused" });
+        expect((await call(apiKey, "DELETE", `/v1/monitors/${m.id}`)).status).toBe(200);
+        const before = await monitorRow(m.id);
+        expect((await patch(apiKey, m.id, { webhook_url: "https://example.com/hook", name: "back" })).status).toBe(404);
+        // The delete landing between the route's read and its write.
+        expect(await updateMonitor(m.id, undefined, { webhookUrl: "https://example.com/hook", name: "back" })).toBeNull();
+        expect(await monitorRow(m.id)).toEqual(before);
+        expect(before).toMatchObject({ status: "deleted", webhookUrl: null });
+      }, 60_000);
+
+      it("lets a scoped key change only its own monitors, and no other account's", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { status: "paused" });
+        const scoped = `sk_live_${randomUUID().replace(/-/g, "")}`;
+        const [key] = await db.insert(apiKeys).values({ userId, label: "scoped", apiKeyHash: hashApiKey(scoped), keyPrefix: getKeyPrefix(scoped) }).returning();
+        const other = await seedUser(100);
+        expect((await patch(scoped, m.id, { name: "x" })).status).toBe(404);
+        expect((await patch(other.apiKey, m.id, { name: "x" })).status).toBe(404);
+        expect((await monitorRow(m.id)).name).toBeNull();
+        await client`UPDATE monitors SET api_key_id = ${key!.id} WHERE id = ${m.id}`;
+        expect((await patch(scoped, m.id, { name: "mine" })).status).toBe(200);
+        expect((await patch(apiKey, m.id, { name: "primary" })).status).toBe(200);
+      }, 60_000);
+
+      it("cancels alerts not yet sent when the webhook is cleared", async () => {
+        const { userId, apiKey } = await seedUser(100);
+        const m = await seedMonitor(userId, { status: "paused" });
+        await client`UPDATE monitors SET webhook_url = 'https://example.com/hook' WHERE id = ${m.id}`;
+        await client`
+          INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, alert_event, alert_state, alert_next_attempt_at)
+          VALUES (${m.id}, ${userId}, now(), ${"monitor:" + m.id + ":p"}, 'completed', 'monitor.changed', 'pending', now() + interval '1 day')`;
+        await patch(apiKey, m.id, { webhook_url: "https://example.com/other" });
+        expect((await runsOf(m.id))[0]!.alertState).toBe("pending");
+        await patch(apiKey, m.id, { webhook_url: null });
+        expect((await runsOf(m.id))[0]!.alertState).toBe("cancelled");
+      }, 60_000);
+    });
+
+    it("creates, lists, pauses and deletes a monitor without charging for the check run", async () => {
+      const { userId, apiKey } = await seedUser(100);
+      const created = await call(apiKey, "POST", "/v1/monitors", {
+        capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100,
+      });
+      expect(created.status).toBe(201);
+      const { monitor } = (await created.json()) as { monitor: { id: string; price_cents: number; status: string } };
+      expect(monitor.price_cents).toBe(PRICE);
+      expect(monitor.status).toBe("active");
+      expect(await balance(userId)).toBe(100); // dry run only
+
+      const tooFast = await call(apiKey, "POST", "/v1/monitors", {
+        capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 60, monthly_cap_cents: 100,
+      });
+      expect(tooFast.status).toBe(400);
+      const badInput = await call(apiKey, "POST", "/v1/monitors", {
+        capability_slug: slug, inputs: {}, interval_seconds: 3600, monthly_cap_cents: 100,
+      });
+      expect(badInput.status).toBe(400);
+      const notMonitorable = await call(apiKey, "POST", "/v1/monitors", {
+        capability_slug: "json-repair", inputs: {}, interval_seconds: 3600, monthly_cap_cents: 100,
+      });
+      expect(notMonitorable.status).toBe(400);
+
+      const list = (await (await call(apiKey, "GET", "/v1/monitors")).json()) as { monitors: unknown[] };
+      expect(list.monitors).toHaveLength(1);
+
+      const paused = (await (await call(apiKey, "POST", `/v1/monitors/${monitor.id}/pause`)).json()) as { monitor: { status: string } };
+      expect(paused.monitor.status).toBe("paused");
+
+      const other = await seedUser(100);
+      expect((await call(other.apiKey, "GET", `/v1/monitors/${monitor.id}`)).status).toBe(404);
+
+      expect((await call(apiKey, "DELETE", `/v1/monitors/${monitor.id}`)).status).toBe(200);
+      expect((await call(apiKey, "GET", `/v1/monitors/${monitor.id}`)).status).toBe(404);
+      const row = await monitorRow(monitor.id);
+      expect(row.status).toBe("deleted");
+      expect(row.inputs).toBeNull();
+      expect(await db.select().from(monitorRuns).where(and(eq(monitorRuns.monitorId, monitor.id)))).toHaveLength(0);
     }, 60_000);
   });
 });

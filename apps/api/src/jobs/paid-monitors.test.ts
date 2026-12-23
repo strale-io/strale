@@ -1,0 +1,59 @@
+/**
+ * The paid-monitors heartbeat: a stalled scheduler shows on /health/jobs, and
+ * one that is switched off never does, not even with the success row an
+ * earlier internal week left behind.
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const registered = vi.hoisted(() => ({ jobs: [] as Array<{ name: string; intervalMs: number; leaseMs: number }> }));
+vi.mock("../lib/job-coordinator.js", () => ({ registerJobSync: (def: never) => { registered.jobs.push(def); } }));
+vi.mock("../db/index.js", () => ({ getDb: () => { throw new Error("no db in unit tests"); } }));
+
+const watch = new URL("../../../../scripts/production-watch/watch.mjs", import.meta.url).href;
+const { failingJobs: validInventory } = (await import(watch)) as { failingJobs: (data: { jobs: unknown[] }) => Array<{ id: string; ok: boolean }> };
+
+const NOW = Date.UTC(2026, 11, 23, 12);
+const ID = "paid-monitors";
+
+async function boot(value: string | undefined) {
+  if (value === undefined) delete process.env.STRALE_MONITORS_ENABLED;
+  else process.env.STRALE_MONITORS_ENABLED = value;
+  vi.resetModules();
+  const heartbeats = await import("../lib/job-heartbeats.js");
+  const { startPaidMonitors } = await import("./paid-monitors.js");
+  const started = startPaidMonitors();
+  /** /health/jobs with every other job fresh and this one's last success `age` seconds ago. */
+  const report = (age: number | null) => {
+    const successes = new Map(Object.keys(heartbeats.JOB_INTERVALS).map((id) => [id, NOW - 1000]));
+    if (age === null) successes.delete(ID);
+    else successes.set(ID, NOW - age * 1000);
+    return heartbeats.jobFreshness(successes, NOW, 1e9);
+  };
+  /** The jobs the production watch would report from that inventory. */
+  const alarms = (age: number | null) => validInventory({ jobs: report(age) }).filter((j) => !j.ok).map((j) => j.id);
+  return { started, alarms };
+}
+
+beforeEach(() => { registered.jobs.length = 0; });
+afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; });
+
+describe("paid-monitors heartbeat", () => {
+  it.each([undefined, "false"])("raises nothing and starts nothing while the switch is %s", async (value) => {
+    const { started, alarms } = await boot(value);
+    expect(started).toBe(false);
+    expect(registered.jobs).toEqual([]);
+    expect(alarms(null)).toEqual([]); // never ran
+    expect(alarms(7 * 86_400)).toEqual([]); // last ran in an internal week, then switched off
+  });
+
+  it.each(["internal", "true"])("starts the job and raises a stall when the switch is %s", async (value) => {
+    const { started, alarms } = await boot(value);
+    expect(started).toBe(true);
+    expect(registered.jobs.map((j) => j.name)).toEqual([ID]);
+    // A replica killed mid-tick holds the lease; its successor is not a stall.
+    const { intervalMs, leaseMs } = registered.jobs[0]!;
+    expect(alarms((leaseMs + 2 * intervalMs) / 1000)).toEqual([]);
+    expect(alarms(16 * 60)).toEqual([ID]);
+    expect(alarms(null)).toEqual([ID]);
+  });
+});

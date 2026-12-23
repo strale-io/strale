@@ -386,7 +386,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "f86d6e511120c50901dce23fa64c560d5723f57d2d99ec45d6b3cca895598610",
+      "sha256": "8c81202792365178739c73b47395e0aa8f74be5d8f4ee485d5437cb9c93e7520",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -402,6 +402,7 @@
         "apps/api/src/lib/vendor-monthly-cap.ts",
         "apps/api/src/lib/vendor-terms.data.json",
         "apps/api/src/lib/vendor-terms.ts",
+        "apps/api/src/routes/mcp.ts",
         "apps/api/src/routes/monitors.ts",
         "apps/api/src/startup-migrations/blocks/0121-phase0-catalogue-repairs.ts",
         "apps/api/src/startup-migrations/blocks/0159-correct-pep-check-accuracy-limitation.ts",

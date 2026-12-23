@@ -13,6 +13,7 @@ import { sql } from "drizzle-orm";
 import { getDb } from "../../db/index.js";
 import { safeFetch } from "../safe-fetch.js";
 import { logWarn } from "../log.js";
+import { monitorOwnerScope } from "./scope.js";
 import {
   DELIVERY_TIMEOUT_MS,
   MAX_ATTEMPTS,
@@ -101,7 +102,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
         SELECT r2.id, m.webhook_url, m.capability_slug, m.pause_reason
         FROM monitor_runs r2 JOIN monitors m ON m.id = r2.monitor_id
         WHERE r2.alert_state = 'pending' AND r2.alert_next_attempt_at <= now()
-          AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL
+          AND m.status <> 'deleted' AND m.webhook_url IS NOT NULL ${monitorOwnerScope(sql`m.user_id`)}
         ORDER BY r2.alert_next_attempt_at
         LIMIT 1
         FOR UPDATE OF r2 SKIP LOCKED
