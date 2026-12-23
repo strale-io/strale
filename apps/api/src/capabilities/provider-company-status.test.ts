@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import yaml from "js-yaml";
 
 import { getExecutor } from "./index.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import "./risk-narrative-generate.js";
 import "./german-company-data.js";
 import "./dutch-company-data.js";
 import "./portuguese-company-data.js";
@@ -21,6 +23,9 @@ import { __resetOpenapiTokenCacheForTests, executeOpenapiCapability } from "./li
  * replaced, and the bodies are built from the providers' published schemas.
  */
 
+const { messageCreate } = vi.hoisted(() => ({ messageCreate: vi.fn() }));
+vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: messageCreate }; } }));
+
 type Output = Record<string, unknown>;
 const json = (body: unknown) =>
   new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
@@ -38,6 +43,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  messageCreate.mockReset();
 });
 
 async function run(slug: string, input: Record<string, unknown>): Promise<Output> {
@@ -46,17 +52,17 @@ async function run(slug: string, input: Record<string, unknown>): Promise<Output
 }
 
 async function german(company: Record<string, unknown>): Promise<Output> {
-  const id = "DE-HRB-F1103-267645";
+  const id = "DE-HRB-X0000-1";
   vi.stubGlobal("fetch", vi.fn(async () => json({ id, name: { name: "Beispiel GmbH" }, terminated_at: null, ...company })));
   return run("german-company-data", { company_id: id });
 }
 
-/** CompanyInsolvencySummary; the case number is the documentation's own example. */
+/** CompanyInsolvencySummary, with a made-up case number. */
 const proceeding = (current_status: string, extra: Record<string, unknown> = {}) => ({
   id: "00000000-0000-4000-8000-000000000000",
   current_status,
   court: "Amtsgericht Charlottenburg",
-  case_number: "36d IN 3382/25",
+  case_number: "0 IN 1/00",
   proceeding_kind: "regular_insolvency",
   administration_kind: null,
   opened_at: null,
@@ -235,5 +241,89 @@ describe("Openapi.com status", () => {
     expect(properties.status.enum.sort()).toEqual(["active", "bankrupt", "inactive", "liquidation", "restructuring", "terminated", "unknown"]);
     const output = await german({ status: "active" });
     for (const field of Object.keys(output).filter((f) => /status|is_active|legal_situation/.test(f))) expect(properties, field).toHaveProperty(field);
+  });
+});
+
+describe("the narratives flag it by rule", () => {
+  /** The model is ready to pass everything, so only a rule can raise the flag. */
+  const narrate = async (slug: string, company: Output, context: string): Promise<any> => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");
+    messageCreate.mockResolvedValue({
+      content: [{ type: "text", text: JSON.stringify({ risk_level: "none", risk_score: 0, summary: "No risk indicators found.", flags: [], passed_checks: [slug] }) }],
+      model: "synthetic",
+    });
+    return run("risk-narrative-generate", { check_results: { [slug]: company }, context });
+  };
+
+  /** Each German bundle that ends in a narrative, with the context that step sends. */
+  const BUNDLES = ["kyb-complete-de", "invoice-verify-de"].map((slug) => {
+    const steps = buildAllKybSolutions().find((s) => s.slug === slug)?.steps ?? [];
+    const narrative = steps.find((s) => s.capabilitySlug === "risk-narrative-generate");
+    return [slug, steps.some((s) => s.capabilitySlug === "german-company-data"), narrative?.inputMap] as const;
+  });
+
+  const SITUATIONS: Array<[string, string, () => Promise<Output>, RegExp]> = [
+    ["open insolvency proceedings", "bankrupt", () => german({ status: "active", insolvencies: [proceeding("opened")] }), /^The German company registry lists this company as bankrupt\.$/],
+    ["liquidation", "liquidation", () => german({ status: "liquidation" }), /^The German company registry lists this company as in liquidation\.$/],
+    ["no longer operating", "inactive", () => german({ status: "inactive" }), /^The German company registry lists this company as inactive\.$/],
+    ["a protective shield", "restructuring", () => german({ status: "active", insolvencies: [proceeding("opened", { administration_kind: "protective_shield" })] }), /undergoing restructuring/],
+    ["proceedings that were lifted", "unknown", () => german({ status: "active", insolvencies: [proceeding("lifted")] }),
+      /^The German register lists the registration as active, with an entry \("lifted"\): insolvency proceedings were lifted/],
+    ["a value that is not on the list", "unknown", () => german({ status: "inaktiv" }), /with an entry \("inaktiv"\): a status that is not on the source's published list/],
+  ];
+
+  it.each(BUNDLES.flatMap((bundle) => SITUATIONS.map((s) => [bundle[0], s[0], s[1], bundle, s] as const)))(
+    "%s: a German company with %s (%s) is high risk without asking the model",
+    async (_bundle, _name, status, [, readsGermany, inputMap], [, , lookup, finding]) => {
+      expect(readsGermany).toBe(true);
+      expect(inputMap?.check_results).toBe("$all_results");
+      const company = await lookup();
+      expect(company.status).toBe(status);
+      const output = await narrate("german-company-data", company, inputMap!.context as string);
+      expect(output.risk_level).toBe("high");
+      expect(output.passed_checks).toEqual([]);
+      expect(output.flags).toEqual([expect.objectContaining({ source_check: "german-company-data", severity: "high", finding: expect.stringMatching(finding) })]);
+      expect(messageCreate).not.toHaveBeenCalled();
+    },
+  );
+
+  it("a source that gave no German status is a medium gap, not a pass", async () => {
+    const output = await narrate("german-company-data", await german({ status: null }), "kyb");
+    expect(output).toMatchObject({ risk_level: "medium", passed_checks: [] });
+    expect(output.flags[0].finding).toBe("The German register record does not say whether the company is still registered.");
+    expect(messageCreate).not.toHaveBeenCalled();
+  });
+
+  it("a private person's proceeding is flagged without the source's word", async () => {
+    const output = await narrate("german-company-data", await german({ status: "active", insolvencies: [proceeding("discharge_pending")] }), "kyb");
+    expect(output).toMatchObject({ risk_level: "high", passed_checks: [] });
+    expect(JSON.stringify(output.flags)).not.toContain("discharge");
+  });
+
+  it("a healthy German company raises no flag and goes to the model as before", async () => {
+    expect(await narrate("german-company-data", await german({ status: "active" }), "kyb")).toMatchObject({ risk_level: "none", flags: [] });
+    expect(messageCreate).toHaveBeenCalledOnce();
+  });
+
+  const OPENAPI_TOOLS = ["dutch", "portuguese", "hungarian", "luxembourgish", "maltese", "romanian", "bulgarian", "cypriot", "italian"];
+  it.each(OPENAPI_TOOLS)("%s: every reading but active is flagged by rule", async (country) => {
+    const slug = `${country}-company-data`;
+    const adjective = country[0].toUpperCase() + country.slice(1);
+    for (const wording of [...(country === "italian" ? ITALY : WORLDWIDE).map(([w]) => w), null]) {
+      stubOpenapi(wording);
+      const config = {
+        countryCode: country === "italian" ? "IT" : "NL", identifierRegex: /^X$/, capabilitySlug: slug,
+        openapiProduct: country === "italian" ? "it-advanced" as const : "ww-top" as const,
+      };
+      const { output: company } = await executeOpenapiCapability(config, "X");
+      const output = await narrate(slug, company as Output, "kyb");
+      if (company.status === "active") {
+        expect(output.flags, String(wording)).toEqual([]);
+        continue;
+      }
+      expect(output.passed_checks, String(wording)).toEqual([]);
+      expect(output.flags, String(wording)).toHaveLength(1);
+      expect(output.flags[0].finding).toMatch(new RegExp(`^The ${adjective} `));
+    }
   });
 });

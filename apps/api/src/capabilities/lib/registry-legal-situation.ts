@@ -780,6 +780,17 @@ const REGISTERS: Readonly<Record<string, string>> = {
   "swedish-company-data": "Swedish",
   "polish-company-data": "Polish",
   "austrian-company-data": "Austrian",
+  // Read through a data provider (lib/provider-company-status.ts), with the same output fields.
+  "german-company-data": "German",
+  "dutch-company-data": "Dutch",
+  "portuguese-company-data": "Portuguese",
+  "hungarian-company-data": "Hungarian",
+  "luxembourgish-company-data": "Luxembourgish",
+  "maltese-company-data": "Maltese",
+  "romanian-company-data": "Romanian",
+  "bulgarian-company-data": "Bulgarian",
+  "cypriot-company-data": "Cypriot",
+  "italian-company-data": "Italian",
 };
 
 export interface UnsettledFinding { severity: "high" | "medium"; finding: string; recommendation: string }

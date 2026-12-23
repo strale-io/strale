@@ -129,6 +129,9 @@ Respond ONLY with valid JSON matching this schema:
   "data_sources_consulted": ["list of data sources"]
 }`;
 
+/** What openapiCompanyStatus (lib/provider-company-status.ts) can return for a company that is not plainly active. */
+const OPENAPI_COM_STATUSES = ["inactive", "dissolved", "bankrupt", "liquidation", "restructuring", "unknown"] as const;
+
 /** Only known lifecycle findings bypass synthesis. Raw registry words and
  * unknown/pending values keep the pre-existing narrative behaviour.
  * References below are executor mappings, not a universal status vocabulary.
@@ -157,8 +160,8 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   "danish-company-data": ["ceased", "bankrupt", "liquidation", "restructuring", "unknown"],
   // french-company-data.ts:64
   "french-company-data": ["closed"],
-  // german-company-data.ts:304-308
-  "german-company-data": ["terminated"],
+  // lib/provider-company-status.ts, openRegisterCompanyStatus
+  "german-company-data": ["terminated", "inactive", "bankrupt", "liquidation", "restructuring", "unknown"],
   // swedish-company-data.ts:183-189
   "swedish-company-data": ["deregistered", "bankrupt", "liquidation", "restructuring", "unknown"],
   // uk-company-data.ts:149-160 (values after statusMap, not upstream keys). "removed" is a
@@ -196,26 +199,16 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
   // Bankruptcy, liquidation and unclear legal situations are handled by
   // belgianLegalSituationFinding (lib/belgian-legal-situation.ts), not here.
   "belgian-company-data": ["inactive", "stopped", "deleted"],
-  // These executors delegate to lib/openapi-resolver.ts:304-315, which maps
-  // inactive/dissolved/ceased/terminated upstream values to inactive.
-  // bulgarian-company-data.ts:49
-  "bulgarian-company-data": ["inactive"],
-  // cypriot-company-data.ts:153
-  "cypriot-company-data": ["inactive"],
-  // dutch-company-data.ts:44
-  "dutch-company-data": ["inactive"],
-  // hungarian-company-data.ts:43
-  "hungarian-company-data": ["inactive"],
-  // italian-company-data.ts:70
-  "italian-company-data": ["inactive"],
-  // luxembourgish-company-data.ts:44
-  "luxembourgish-company-data": ["inactive"],
-  // maltese-company-data.ts:43
-  "maltese-company-data": ["inactive"],
-  // portuguese-company-data.ts:52
-  "portuguese-company-data": ["inactive"],
-  // romanian-company-data.ts:45
-  "romanian-company-data": ["inactive"],
+  // These nine read Openapi.com, whose words lib/provider-company-status.ts maps.
+  "bulgarian-company-data": OPENAPI_COM_STATUSES,
+  "cypriot-company-data": OPENAPI_COM_STATUSES,
+  "dutch-company-data": OPENAPI_COM_STATUSES,
+  "hungarian-company-data": OPENAPI_COM_STATUSES,
+  "italian-company-data": OPENAPI_COM_STATUSES,
+  "luxembourgish-company-data": OPENAPI_COM_STATUSES,
+  "maltese-company-data": OPENAPI_COM_STATUSES,
+  "portuguese-company-data": OPENAPI_COM_STATUSES,
+  "romanian-company-data": OPENAPI_COM_STATUSES,
   // australian-company-data.ts:34 delegates to
   // lib/browserless-extract.ts:66's explicit extraction vocabulary.
   "australian-company-data": ["inactive", "dissolved"],
