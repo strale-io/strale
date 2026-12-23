@@ -203,14 +203,14 @@ function checkUncommittedInCodePaths(): void {
 }
 
 // ────────────────────────────────────────────────────────────────
-// Check 4a: A handoff file exists for today (CLAUDE.md step 6)
+// Check 4a: A handoff file exists for today (NOTION_AND_SESSION_CLOSE.md, Quick Session Checklist step 7)
 // ────────────────────────────────────────────────────────────────
 function checkTodaysHandoff(): void {
   if (!existsSync(HANDOFF_DIR)) {
     findings.push({
       level: "yellow",
       section: "Handoff file for today",
-      detail: `Handoff dir ${HANDOFF_DIR} doesn't exist. Per CLAUDE.md Quick Session Checklist step 6, every session ends with a handoff file.`,
+      detail: `Handoff dir ${HANDOFF_DIR} doesn't exist. Per the Quick Session Checklist in docs/governance/protocols/NOTION_AND_SESSION_CLOSE.md, every session ends with a handoff file.`,
     });
     return;
   }
@@ -221,7 +221,7 @@ function checkTodaysHandoff(): void {
   findings.push({
     level: "yellow",
     section: "Handoff file for today",
-    detail: `No handoff file matching ${today}-*.md in ${HANDOFF_DIR}. CLAUDE.md step 6 expects one (even a one-liner starting with 'Intent:'). If intentionally skipped, confirm to yourself before closing.`,
+    detail: `No handoff file matching ${today}-*.md in ${HANDOFF_DIR}. The Quick Session Checklist expects one (even a one-liner starting with 'Intent:'). If intentionally skipped, confirm to yourself before closing.`,
   });
 }
 
