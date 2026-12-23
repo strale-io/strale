@@ -1,0 +1,662 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "48bb4836082adbbbeeee5e62a599026954ace956"
+  },
+  "at": "2026-12-23T18:25:03.605Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/pep-check-price/retry-after.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 49,
+    "numPassedTests": 49,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798050088742,
+    "success": true
+  },
+  "topic": "screening-retry-cost-pass-after",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 49,
+    "numPassedTests": 49,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798050088742,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen sends one lookup per person with the same parameters as before",
+            "status": "passed",
+            "title": "sends one lookup per person with the same parameters as before",
+            "duration": 163.3255839999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 429: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 429: five charged lookups, and only the failed one is repeated",
+            "duration": 24.03131600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 500: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 500: five charged lookups, and only the failed one is repeated",
+            "duration": 10.64065199999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 502: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 502: five charged lookups, and only the failed one is repeated",
+            "duration": 3.2470149999999194,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 503: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 503: five charged lookups, and only the failed one is repeated",
+            "duration": 9.253143999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one 504: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one 504: five charged lookups, and only the failed one is repeated",
+            "duration": 2.14344200000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen five officers, one reset: five charged lookups, and only the failed one is repeated",
+            "status": "passed",
+            "title": "five officers, one reset: five charged lookups, and only the failed one is repeated",
+            "duration": 35.85092500000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen reports the match that only the repeated lookup found, in the registry's order",
+            "status": "passed",
+            "title": "reports the match that only the repeated lookup found, in the registry's order",
+            "duration": 8.962532999999894,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen keeps a match already in hand when another person's lookup is repeated",
+            "status": "passed",
+            "title": "keeps a match already in hand when another person's lookup is repeated",
+            "duration": 11.79719299999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen every person failing once still costs five charged lookups",
+            "status": "passed",
+            "title": "every person failing once still costs five charged lookups",
+            "duration": 12.545149999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (429) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (429) after the repeat fails the sale: no result, and no rerun",
+            "duration": 26.317908999999872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (500) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (500) after the repeat fails the sale: no result, and no rerun",
+            "duration": 18.448593999999957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (502) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (502) after the repeat fails the sale: no result, and no rerun",
+            "duration": 8.484136000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (503) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (503) after the repeat fails the sale: no result, and no rerun",
+            "duration": 2.1669049999995877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (504) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (504) after the repeat fails the sale: no result, and no rerun",
+            "duration": 13.56731899999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen a person who still fails (reset) after the repeat fails the sale: no result, and no rerun",
+            "status": "passed",
+            "title": "a person who still fails (reset) after the repeat fails the sale: no result, and no rerun",
+            "duration": 12.103586000000178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen timeout is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "timeout is not repeated, and fails the sale",
+            "duration": 2.088615000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen 400 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "400 is not repeated, and fails the sale",
+            "duration": 6.099265999999716,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen 403 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "403 is not repeated, and fails the sale",
+            "duration": 1.5878680000000713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen no-list is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "no-list is not repeated, and fails the sale",
+            "duration": 6.1217719999999645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "officer-pep-screen"
+            ],
+            "fullName": "officer-pep-screen buys no repeat for one person once another has failed for good",
+            "status": "passed",
+            "title": "buys no repeat for one person once another has failed for good",
+            "duration": 5.346633999999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company sends both lookups with the same parameters as before",
+            "status": "passed",
+            "title": "sends both lookups with the same parameters as before",
+            "duration": 10.063836000000265,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 429 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 429 once: two charged lookups, and its match is reported",
+            "duration": 10.690799999999854,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 500 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 500 once: two charged lookups, and its match is reported",
+            "duration": 1.6918649999997797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 502 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 502 once: two charged lookups, and its match is reported",
+            "duration": 1.4560139999998682,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 503 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 503 once: two charged lookups, and its match is reported",
+            "duration": 8.832542000000103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side 504 once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side 504 once: two charged lookups, and its match is reported",
+            "duration": 1.510997999999745,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company company side reset once: two charged lookups, and its match is reported",
+            "status": "passed",
+            "title": "company side reset once: two charged lookups, and its match is reported",
+            "duration": 8.918024999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company person side 503 once: two charged lookups, repeated with its birth date",
+            "status": "passed",
+            "title": "person side 503 once: two charged lookups, repeated with its birth date",
+            "duration": 9.310504000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company checkEntity still failing after the repeat fails the sale: no clean result, no rerun",
+            "status": "passed",
+            "title": "checkEntity still failing after the repeat fails the sale: no clean result, no rerun",
+            "duration": 4.555103999999574,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company checkIndividual still failing after the repeat fails the sale: no clean result, no rerun",
+            "status": "passed",
+            "title": "checkIndividual still failing after the repeat fails the sale: no clean result, no rerun",
+            "duration": 15.748604000000341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company timeout is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "timeout is not repeated, and fails the sale",
+            "duration": 4.425032999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company 400 is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "400 is not repeated, and fails the sale",
+            "duration": 17.992882999999892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company no-list is not repeated, and fails the sale",
+            "status": "passed",
+            "title": "no-list is not repeated, and fails the sale",
+            "duration": 10.851195000000189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanctions-check, name that may be a person or a company"
+            ],
+            "fullName": "sanctions-check, name that may be a person or a company a name that is clearly a company: one lookup, repeated once at most",
+            "status": "passed",
+            "title": "a name that is clearly a company: one lookup, repeated once at most",
+            "duration": 17.083922999999686,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two single-lookup tools stay at one charged Dilisense lookup"
+            ],
+            "fullName": "the two single-lookup tools stay at one charged Dilisense lookup pep-check, one 503",
+            "status": "passed",
+            "title": "pep-check, one 503",
+            "duration": 10.904579000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two single-lookup tools stay at one charged Dilisense lookup"
+            ],
+            "fullName": "the two single-lookup tools stay at one charged Dilisense lookup adverse-media-check: one lookup, and a 503 goes to the news search instead of a second one",
+            "status": "passed",
+            "title": "adverse-media-check: one lookup, and a 503 goes to the news search instead of a second one",
+            "duration": 14.194453000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798050091260,
+        "endTime": 1798050091794.1943,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/capabilities/screening-retry-cost.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "wallet (POST /v1/do)"
+            ],
+            "fullName": "wallet (POST /v1/do) officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "duration": 4788.823888,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "wallet (POST /v1/do)"
+            ],
+            "fullName": "wallet (POST /v1/do) sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "duration": 3667.6374800000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "wallet (POST /v1/do)"
+            ],
+            "fullName": "wallet (POST /v1/do) officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 3990.7654239999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "wallet (POST /v1/do)"
+            ],
+            "fullName": "wallet (POST /v1/do) sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 5347.129586999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 (POST /x402/:slug)"
+            ],
+            "fullName": "x402 (POST /x402/:slug) officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "duration": 6907.680262999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 (POST /x402/:slug)"
+            ],
+            "fullName": "x402 (POST /x402/:slug) sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "duration": 5131.209604000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 (POST /x402/:slug)"
+            ],
+            "fullName": "x402 (POST /x402/:slug) officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 4097.255462000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "x402 (POST /x402/:slug)"
+            ],
+            "fullName": "x402 (POST /x402/:slug) sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 4256.271443999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle (POST /v1/solutions/:slug/execute)"
+            ],
+            "fullName": "bundle (POST /v1/solutions/:slug/execute) officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "officer-pep-screen: one 503 is repeated alone, and the sale is complete",
+            "duration": 3847.699348999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle (POST /v1/solutions/:slug/execute)"
+            ],
+            "fullName": "bundle (POST /v1/solutions/:slug/execute) sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "status": "passed",
+            "title": "sanctions-check: one 503 is repeated alone, and the sale is complete",
+            "duration": 4262.793776999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle (POST /v1/solutions/:slug/execute)"
+            ],
+            "fullName": "bundle (POST /v1/solutions/:slug/execute) officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "officer-pep-screen: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 4457.197629000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bundle (POST /v1/solutions/:slug/execute)"
+            ],
+            "fullName": "bundle (POST /v1/solutions/:slug/execute) sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "status": "passed",
+            "title": "sanctions-check: a lookup that fails twice is no sale, no charge, no clean answer, and the rail does not rerun the tool",
+            "duration": 5211.2169060000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798050094306,
+        "endTime": 1798050150274.2168,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a8737fbdf0388f47c/apps/api/src/routes/screening-retry-cost.pglite.test.ts"
+      }
+    ]
+  }
+}
