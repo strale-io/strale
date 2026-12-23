@@ -46,3 +46,5 @@ None. The records describe institutions and name no person; `processes_personal_
 - The FDIC publishes weekly, so a bank that closed days ago can still show as insured. `data_as_of` gives the date.
 - BankFind is labelled a beta and publishes no request limit. The hourly suites are about 120 to 200 small requests a day.
 - A trade name after the sixth is not read.
+
+Test receipts: `archive/receipts/2026-12-23-test-run-us-bank-check.json` and `archive/receipts/2026-12-23-test-run-us-bank-check-wide.json`. The second has one failure, a slow test on a loaded machine, which passes in the first.
