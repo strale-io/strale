@@ -8,6 +8,8 @@
  *
  * The same file is kept in packages/mcp-server/src and
  * packages/{sdk-typescript,cli,ai-sdk-strale}/src, because each package is published on its own.
+ * packages/n8n-nodes-strale/nodes/Strale/chargeSafety.ts and
+ * packages/zapier-strale/lib/charge-safety.js are made from it.
  * packages/mcp-server/tests/charge-safety.test.mjs compares the copies.
  */
 

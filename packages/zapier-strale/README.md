@@ -7,8 +7,15 @@ The app is built locally and has not been published.
 
 ## Usage
 
-Replaying a Zap can repeat completed checks and charges. Review your Strale
-transactions before rerunning; screening uses two separately billed checks.
+Each run is paid. Screening uses two separately billed checks.
+
+When a run ends without a result and a check may have been charged, the error
+gives an **Idempotency Key**. To collect the result, paste it in the action's
+Idempotency Key field, keep the other fields the same and run the step again.
+Checks that were already paid for are not charged again, and a check that
+failed without a charge runs anew. A key works for 90 days, or until the
+account is closed. Empty the field afterwards. Replaying a Zap without the key
+pays for its checks again.
 
 Use a Strale checking step when a supplier, customer or contact is added, or
 when an invoice arrives. Results name their source for a person to review.
@@ -89,15 +96,19 @@ Connect using the API key password field in Zapier. The auth test calls
 and `?src=zapier`. Each call has a maximum price of 100 cents and a 20-second
 requested execution timeout. A shared 25-second action deadline includes
 transaction polling and both screening calls. If the second screening call
-fails, the first may already have been billed. Pending responses are polled through the authenticated transaction endpoint.
+fails, the first has already been billed; the error gives the key. Pending responses are polled through the authenticated transaction endpoint.
 If they remain pending at the deadline, the action halts with the transaction
-ID; review it before rerunning. There is no payment-rail setup.
+ID and the key. Every `POST /v1/do` carries an `Idempotency-Key`: the key of
+the run with the check's name added. Redirects are not followed. There is no payment-rail setup.
 
 Caller-fix errors halt the action and display Strale’s `details.fix` or
 `details.next_step`. Non-retryable caps halt; retryable rate limits delay the
 Zap using the API retry delay or `Retry-After` header.
 Invalid keys expire the connection and ask the user to reconnect. Temporary
 service errors retain their error code and status for Zapier troubleshooting.
+An answer that does not say what happened to a paid check (a gateway error, a
+lost connection, a cut-off body) halts the action, so that Zapier does not
+replay it with a new key.
 API keys have no automatic refresh endpoint.
 
 ## Starter Zaps (text only)
