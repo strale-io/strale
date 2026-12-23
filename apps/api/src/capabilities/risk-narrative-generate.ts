@@ -260,8 +260,6 @@ export const REGISTRY_STATUS_PHRASES = {
 } as const;
 
 function registryFinding(checkName: string, result: any): string {
-  const legalSituation = belgianLegalSituationFinding(checkName, result);
-  if (legalSituation) return legalSituation;
   const country = ({ "cz": "Czech", "au": "Australian", "uk": "United Kingdom", "no-bankruptcy-check": "Norwegian" } as Record<string, string>)[checkName === "no-bankruptcy-check" ? checkName : checkName.split("-")[0]] ??
     checkName.replace(/-company-data$/, "").replace(/^./, c => c.toUpperCase());
   const status = typeof result.status === "string" ? result.status : result.is_deleted ? "deleted" : "showing signs of financial distress";
@@ -308,12 +306,13 @@ function algorithmicAssessment(
           : "Review the error and retry. Manual verification may be needed.",
       });
     } else if (registryNeedsReview(checkName, result)) {
+      const legalSituation = belgianLegalSituationFinding(checkName, result);
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,
-        severity: registryIsTerminal(result) ? "critical" : "high",
-        finding: registryFinding(checkName, result),
-        recommendation: "Review the official registry record before proceeding; this result does not establish an active company.",
+        severity: registryIsTerminal(result) ? "critical" : legalSituation?.severity ?? "high",
+        finding: legalSituation?.finding ?? registryFinding(checkName, result),
+        recommendation: legalSituation?.recommendation ?? "Review the official registry record before proceeding; this result does not establish an active company.",
       });
     } else if (isSanctioned) {
       failed.push(checkName.replace(/-/g, " "));
@@ -396,7 +395,9 @@ function algorithmicAssessment(
     if (flags.some(flag => flag.severity === "critical")) {
       riskLevel = "critical";
       riskScore = Math.max(90, riskScore);
-    } else if (riskScore < 75) { riskLevel = "high"; riskScore = 75; }
+    } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
+      riskLevel = "high"; riskScore = 75;
+    } else if (riskScore < 50) { riskLevel = "medium"; riskScore = 50; }
   }
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";

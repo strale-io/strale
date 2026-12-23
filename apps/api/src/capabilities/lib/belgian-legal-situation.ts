@@ -8,10 +8,11 @@
  * dissolution, liquidation or bankruptcy, which stay active until formally
  * closed, see juridical_situation" (https://cbeapi.be/docs/api.json).
  *
- * Codes: two published copies of the KBO list, which agree with each other:
+ * Codes: two published copies of the KBO list. Every code that is in both has
+ * the same meaning in both; five codes are in one copy only:
  *  - TeleBIB2 list A152 (Assuralia), "coding comes directly from the KBO":
- *    https://www.telebib2.org/nl/docs/code-lists/A152
- *  - Belgian social-security data warehouse, source BCE (adds 111 and 112):
+ *    https://www.telebib2.org/nl/docs/code-lists/A152 (the only source for 002, 090, 999)
+ *  - Belgian social-security data warehouse, source BCE (the only source for 111, 112):
  *    https://dwh.ksz-bcss.fgov.be/nl/variabledetail/kruispuntbank-van-ondernemingen/Variables/rechtstoestand-van-de-entiteit
  * FPS Economy's own PDF answered with a bot check and was not read.
  *
@@ -21,8 +22,9 @@
 export const BELGIAN_LEGAL_SITUATIONS_AS_OF = "2026-12-23";
 
 export type LegalSituationCategory =
-  | "normal" | "bankruptcy" | "liquidation" | "dissolution" | "reorganisation" | "ceased"
-  /** On the list, but it does not say on its own whether the company still trades. */
+  | "normal" | "bankruptcy" | "bankruptcy_closed" | "liquidation" | "dissolution" | "reorganisation" | "ceased"
+  /** On the list, but it does not say on its own whether the company still
+   * trades. The same holds for "bankruptcy_closed". */
   | "other"
   /** No code, or a code that is not on the list. */
   | "unknown";
@@ -59,9 +61,9 @@ const CODES: Readonly<Record<string, readonly [LegalSituationCategory, string]>>
   "048": ["bankruptcy", "opening of bankruptcy, declared excusable"],
   "049": ["bankruptcy", "opening of bankruptcy, declared not excusable"],
   "050": ["bankruptcy", "opening of bankruptcy"],
-  "051": ["bankruptcy", "closure of bankruptcy, declared excusable"],
-  "052": ["bankruptcy", "closure of bankruptcy, declared not excusable"],
-  "053": ["bankruptcy", "closure of bankruptcy"],
+  "051": ["bankruptcy_closed", "closure of bankruptcy, declared excusable"],
+  "052": ["bankruptcy_closed", "closure of bankruptcy, declared not excusable"],
+  "053": ["bankruptcy_closed", "closure of bankruptcy"],
   "090": ["normal", "new articles of association"],
   "091": ["reorganisation", "suspension under a judicial reorganisation"],
   "100": ["normal", "identification of the enterprise"],
@@ -111,20 +113,50 @@ export function belgianLegalSituation(record: Record<string, unknown>) {
   };
 }
 
-/** One neutral sentence for a risk narrative, or null when there is nothing to
+/** On the list as "other", but weaker than a merger or a revoked suspension:
+ * one shareholder, or a payment suspension that has ended. */
+const MILD_CODES: readonly string[] = ["020", "043"];
+
+export interface BelgianRegisterFinding { severity: "high" | "medium"; finding: string; recommendation: string }
+
+/** A neutral finding for a risk narrative, or null when there is nothing to
  * report. Results without the legal-situation fields (older or hand-written
  * input) give null, so they keep the ordinary status rules. */
-export function belgianLegalSituationFinding(checkName: string, result: any): string | null {
+export function belgianLegalSituationFinding(checkName: string, result: any): BelgianRegisterFinding | null {
   if (checkName !== "belgian-company-data" || typeof result?.legal_situation_category !== "string") return null;
   const category = result.legal_situation_category as string;
   if (category === "normal") return null;
   const label = text(result.legal_situation_description) ?? text(result.legal_situation);
   const code = text(result.legal_situation_code);
   const shown = label ? `"${label}"${code ? ` (code ${code})` : ""}` : code ? `code ${code}` : null;
-  if (Object.hasOwn(STATUS, category)) return `The Belgian register shows the legal situation ${shown ?? `"${category}"`} for this company.`;
-  // A closed registration (stopped, deleted) is left to the ordinary status rules.
-  if (result.status !== "unknown") return null;
+  const registration = text(result.registration_status);
+  const lists = registration
+    ? `The Belgian register lists the registration as ${registration}`
+    : "The Belgian register record gives no registration status";
+  const review = "Review the official registry record before proceeding";
+
+  if (registration && registration.toLowerCase() !== "active") {
+    // Closed with nothing to add: the ordinary status rules report it.
+    return shown ? { severity: "high", finding: `${lists}, with the legal situation ${shown}.`, recommendation: `${review}.` } : null;
+  }
+  if (Object.hasOwn(STATUS, category)) {
+    return {
+      severity: "high",
+      finding: `The Belgian register shows the legal situation ${shown ?? `"${category}"`} for this company.`,
+      recommendation: `${review}.`,
+    };
+  }
+  const recommendation = `${review}, to confirm that the company still trades.`;
+  // A gap in the provider's answer is not a finding about the company: medium.
   return shown
-    ? `The Belgian register shows the legal situation ${shown} for this company, which does not confirm that it is active.`
-    : "The Belgian register record gave no legal situation for this company, so it is not confirmed as active.";
+    ? {
+        severity: code !== null && MILD_CODES.includes(code) ? "medium" : "high",
+        finding: `${lists}, with the legal situation ${shown}, which does not settle whether the company still trades.`,
+        recommendation,
+      }
+    : {
+        severity: "medium",
+        finding: `${lists}, but the record gave no legal situation, so it does not settle whether the company still trades.`,
+        recommendation,
+      };
 }

@@ -36,6 +36,9 @@ input_schema:
     - required: [task]
 output_schema:
   type: object
+  # Illustrative since 2026-12-23: the fields before registration_status, and business_type to jurisdiction, come from a
+  # captured answer. registration_status, the legal_situation fields and data_as_of are written from the provider's
+  # documentation; no live answer with them has been seen yet.
   example:
     company_name: ANHEUSER-BUSCH INBEV
     registration_number: 0417.497.106
@@ -92,7 +95,7 @@ output_schema:
       description: English wording for the code. Null when the code is missing or not recognised.
     legal_situation_category:
       type: string
-      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
+      enum: [normal, bankruptcy, bankruptcy_closed, liquidation, dissolution, reorganisation, ceased, other, unknown]
     business_type:
       type: string
     address:
@@ -210,7 +213,7 @@ limitations:
     text: >-
       In the KBO/BCE register a company in liquidation or bankruptcy keeps an active registration until it is formally
       closed. The status here therefore follows the legal situation. When the legal situation is missing, not recognised
-      or inconclusive (for example a merger or split), status is "unknown". Check the official register before relying on it.
+      or inconclusive (for example a merger, a split or a closed bankruptcy), status is "unknown". Check the official register before relying on it.
     category: coverage
     severity: warning
   - title: Personal data restrictions on direct marketing

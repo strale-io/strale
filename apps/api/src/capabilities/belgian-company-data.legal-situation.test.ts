@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
 import "./belgian-company-data.js";
 import "./risk-narrative-generate.js";
+import { belgianLegalSituation } from "./lib/belgian-legal-situation.js";
 
 const { messageCreate } = vi.hoisted(() => ({ messageCreate: vi.fn(async () => { throw new Error("no network in tests"); }) }));
 vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: messageCreate }; } }));
@@ -31,10 +32,12 @@ async function lookup(over: Record<string, unknown>, input: Record<string, unkno
   return (await getDirectExecutor("belgian-company-data")!(input)).output as Record<string, unknown>;
 }
 
-async function narrate(company: Record<string, unknown>, context = "kyb") {
+const flag = (output: Record<string, unknown>) => (output.flags as Array<{ severity: string; finding: string; recommendation: string }>)[0]!;
+
+async function narrate(company: Record<string, unknown>, context = "kyb", others: Record<string, unknown> = {}) {
   vi.stubEnv("ANTHROPIC_API_KEY", "test");
   return await getDirectExecutor("risk-narrative-generate")!({
-    context, check_results: { "belgian-company-data": company, "vat-validate": { valid: true } },
+    context, check_results: { "belgian-company-data": company, "vat-validate": { valid: true }, ...others },
   });
 }
 
@@ -81,6 +84,32 @@ describe("belgian-company-data status follows the legal situation", () => {
   });
 });
 
+// Every code, written out, so that none can drift to "normal" unnoticed.
+const CATEGORY_BY_CODE: Record<string, string[]> = {
+  normal: ["000", "001", "002", "090", "100"],
+  bankruptcy: ["048", "049", "050"],
+  bankruptcy_closed: ["051", "052", "053"],
+  liquidation: ["010", "012", "013", "112"],
+  dissolution: ["014"],
+  reorganisation: ["030", "031", "040", "041", "091"],
+  ceased: ["006", "011", "015", "016", "018", "019", "111"],
+  other: ["003", "017", "020", "021", "022", "023", "024", "025", "026", "042", "043", "999"],
+};
+const STATUS_BY_CATEGORY: Record<string, string> = {
+  normal: "active", bankruptcy: "bankrupt", bankruptcy_closed: "unknown", liquidation: "liquidation",
+  dissolution: "dissolved", reorganisation: "restructuring", ceased: "inactive", other: "unknown", unknown: "unknown",
+};
+
+it("pins the category and status of every code from 000 to 999", () => {
+  const expected = new Map(Object.entries(CATEGORY_BY_CODE).flatMap(([category, codes]) => codes.map((code) => [code, category] as const)));
+  for (let n = 0; n <= 999; n++) {
+    const code = String(n).padStart(3, "0");
+    const category = expected.get(code) ?? "unknown";
+    expect(belgianLegalSituation({ status: "active", juridical_situation_code: code }), code)
+      .toMatchObject({ legal_situation_category: category, status: STATUS_BY_CATEGORY[category] });
+  }
+});
+
 describe("the KYB and invoice narratives see the legal situation", () => {
   it.each(["kyb", "invoice_fraud"])("a bankrupt company is flagged in %s without asking a model", async (context) => {
     const company = await lookup({ juridical_situation: "Ouverture de faillite", juridical_situation_code: "050" });
@@ -96,20 +125,56 @@ describe("the KYB and invoice narratives see the legal situation", () => {
 
   it("a liquidating company is flagged", async () => {
     const { output } = await narrate(await lookup({ juridical_situation: "Vereffening", juridical_situation_code: "012" }));
-    expect((output.flags as Array<{ finding: string }>)[0]?.finding).toContain("The Belgian register shows the legal situation");
+    expect(flag(output).finding).toContain("The Belgian register shows the legal situation");
   });
 
-  it("an unlisted code is reported as not confirmed active", async () => {
-    const { output } = await narrate(await lookup({ juridical_situation: "Situation inédite", juridical_situation_code: "777" }));
-    expect(output.risk_level).not.toBe("none");
-    expect((output.flags as Array<{ finding: string }>)[0]?.finding)
-      .toBe('The Belgian register shows the legal situation "Situation inédite" (code 777) for this company, which does not confirm that it is active.');
+  // An active registration whose legal situation settles nothing: say both facts.
+  it.each([
+    ["an unlisted code", { juridical_situation: "Situation inédite", juridical_situation_code: "777" }, '"Situation inédite" (code 777)', "high"],
+    ["an unlisted code without a label", { juridical_situation_code: "777" }, "code 777", "high"],
+    ["a label without a code", { juridical_situation: "Faillissement", juridical_situation_code: null }, '"Faillissement"', "high"],
+    ["a merger", { juridical_situation_code: "021" }, '"merger by absorption" (code 021)', "high"],
+    ["a revoked suspension", { juridical_situation_code: "042" }, '"revocation of the suspension of payments" (code 042)', "high"],
+    ["a closed bankruptcy", { juridical_situation_code: "053" }, '"closure of bankruptcy" (code 053)', "high"],
+    ["all shares held by one person", { juridical_situation_code: "020" }, '"all shares held by one person" (code 020)', "medium"],
+    ["the end of a suspension", { juridical_situation_code: "043" }, '"end of the suspension of payments" (code 043)', "medium"],
+  ])("%s is reported without contradicting the active registration", async (_name, over, shown, severity) => {
+    const { output } = await narrate(await lookup(over));
+    expect(output.risk_level).toBe(severity);
+    expect(flag(output)).toMatchObject({
+      severity,
+      finding: `The Belgian register lists the registration as active, with the legal situation ${shown}, which does not settle whether the company still trades.`,
+    });
+    expect(flag(output).recommendation).not.toContain("does not establish an active company");
+    expect(messageCreate).not.toHaveBeenCalled();
   });
 
-  it("a missing legal situation is reported as not confirmed active", async () => {
-    const { output } = await narrate(await lookup({}));
-    expect((output.flags as Array<{ finding: string }>)[0]?.finding).toContain("gave no legal situation");
+  it.each([{}, { juridical_situation: null, juridical_situation_code: null }])("a missing legal situation is medium, not high (%j)", async (over) => {
+    const { output } = await narrate(await lookup(over));
+    expect(output).toMatchObject({ risk_level: "medium", risk_score: 50 });
+    expect(output.passed_checks).not.toContain("belgian company data");
+    expect(flag(output)).toMatchObject({
+      severity: "medium",
+      finding: "The Belgian register lists the registration as active, but the record gave no legal situation, so it does not settle whether the company still trades.",
+    });
   });
+
+  it("a medium register finding does not lower a sanctions match", async () => {
+    const { output } = await narrate(await lookup({}), "kyb", { "sanctions-check": { is_sanctioned: true } });
+    expect(output.risk_level).toBe("critical");
+  });
+
+  it("a medium register finding does not lower a failed validation", async () => {
+    const { output } = await narrate(await lookup({}), "kyb", { "iban-validate": { valid: false } });
+    expect(output.risk_level).toBe("high");
+  });
+
+  it.each([["stopped", "053", "closure of bankruptcy"], ["deleted", "050", "opening of bankruptcy"], ["stopped", "021", "merger by absorption"]])(
+    "a %s registration with code %s keeps both facts", async (status, code, label) => {
+      const { output } = await narrate(await lookup({ status, juridical_situation_code: code }));
+      expect(["high", "critical"]).toContain(flag(output).severity);
+      expect(flag(output).finding).toBe(`The Belgian register lists the registration as ${status}, with the legal situation "${label}" (code ${code}).`);
+    });
 
   it("a healthy company raises no flag and goes to the model as before", async () => {
     const { output } = await narrate(await lookup({ juridical_situation: "Situation normale", juridical_situation_code: "000" }));

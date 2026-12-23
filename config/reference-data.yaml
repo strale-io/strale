@@ -967,7 +967,7 @@ datasets:
       - risk-narrative-generate
     active: true
     holds: KBO/BCE legal-situation codes and what each means for the company status
-    source: TeleBIB2 list A152 (Assuralia, taken from the KBO) and the Belgian social-security data warehouse (source BCE); both agree. FPS Economy's own PDF answered with a bot check and was not read
+    source: TeleBIB2 list A152 (Assuralia, taken from the KBO) and the Belgian social-security data warehouse (source BCE). They agree on every code that is in both; 002, 090 and 999 are only in the first, 111 and 112 only in the second. FPS Economy's own PDF answered with a bot check and was not read
     recheck_against: FPS Economy KBO Open Data code list (JuridicalSituation), or the two copies above
     trigger: Annually
     as_of: 2026-12-23
