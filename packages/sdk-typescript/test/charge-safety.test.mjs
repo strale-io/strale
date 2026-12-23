@@ -164,6 +164,49 @@ test('an accepted call whose look-up fails still gives the key and the transacti
   }
 });
 
+test('a slow call is polled to its result and paid for once', async (t) => {
+  const { calls, client } = await api(t, (req, res) =>
+    (req.method === 'POST'
+      ? json(res, 202, { result: { transaction_id: 't-9', status: 'executing' } })
+      : json(res, 200, { id: 't-9', status: calls.length < 4 ? 'executing' : 'completed', capability_slug: 'document-ocr', output: { text: 'paid' } })));
+  assert.deepEqual((await client.do(CALL)).output, { text: 'paid' });
+  assert.equal(calls.filter((c) => c.method === 'POST').length, 1);
+});
+
+test('a retry that meets another error keeps the key', async (t) => {
+  const { client } = await api(t, (_q, res) => json(res, 429, { error_code: 'rate_limited', message: 'Slow down.', details: { fix: 'Wait.' } }));
+  for (const call of [client.do({ ...CALL, idempotency_key: 'k-1' }), client.doBatch({ ...BATCH, idempotency_key: 'k-1' })]) {
+    const err = await caught(call);
+    assert.equal(err.errorCode, 'rate_limited');
+    assert.equal(err.fix, 'Wait.');
+    assert.equal(err.details.idempotency_key, 'k-1');
+    assert.match(err.message, /^Slow down\. The earlier call may still have been charged\. .* idempotency_key: k-1$/);
+  }
+  assert.equal((await caught(client.do(CALL))).message, 'Slow down.');
+});
+
+test('a retry while the call runs, or with other inputs, points back to the same key', async (t) => {
+  let code = 'request_in_progress';
+  const { client } = await api(t, (_q, res) => json(res, 409, { error_code: code, message: 'Use a new key.', details: { fix: 'Send a new key.' } }));
+  const running = await caught(client.do({ ...CALL, idempotency_key: 'k-1' }));
+  assert.match(running.message, /^The earlier call is still running\. Call again .* idempotency_key: k-1$/);
+  code = 'idempotency_key_reused';
+  const reused = await caught(client.do({ ...CALL, idempotency_key: 'k-1' }));
+  assert.equal(reused.errorCode, 'idempotency_key_reused');
+  assert.equal(reused.fix, undefined);
+  assert.match(reused.message, /may already have been charged\. Call again with the original inputs/);
+});
+
+test('inputs that JSON cannot carry are refused before anything is sent', async (t) => {
+  const { calls, client } = await api(t, (_q, res) => json(res, 200, { result: RESULT }));
+  const inputs = {};
+  inputs.self = inputs;
+  const err = await caught(client.do({ ...CALL, inputs }));
+  assert.ok(err instanceof InvalidRequestError, err.message);
+  assert.match(err.message, /Nothing was sent, so nothing was charged/);
+  assert.equal(calls.length, 0);
+});
+
 test('an API key with a trailing line break is trimmed', async (t) => {
   const { calls, client } = await api(t, (_q, res) => json(res, 200, { balance_cents: 1, currency: 'EUR' }), { apiKey: ` ${KEY}\r\n` });
   await client.balance();

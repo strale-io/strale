@@ -21,6 +21,7 @@ import type {
 import { createError, ExecutionFailedError, InvalidRequestError, StraleError, TimeoutExceededError } from "./errors.js";
 import {
   cleanApiKey,
+  errorOnRetry,
   FAILED_BEFORE,
   idempotencyKeyFor,
   isFailedReplay,
@@ -366,7 +367,13 @@ export class Strale {
 
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
-      init.body = JSON.stringify(body);
+      try {
+        init.body = JSON.stringify(body);
+      } catch {
+        throw new InvalidRequestError(
+          "The inputs hold a value that JSON cannot carry. Nothing was sent, so nothing was charged.",
+        );
+      }
     }
 
     // For a call that can cost money, an answer that does not say what happened
@@ -435,6 +442,16 @@ export class Strale {
     // Check for error responses
     if (!response.ok) {
       const errorBody = data as ApiErrorResponse;
+      const retry = charge?.repeated && !charge.dryRun && errorBody?.error_code ? errorOnRetry(errorBody.error_code) : null;
+      if (retry) {
+        // A retry met another error: the key of the earlier call must not get lost.
+        const { fix, ...details } = errorBody.details ?? {};
+        throw createError({
+          error_code: errorBody.error_code,
+          message: `${retry.replaces ? "" : `${errorBody.message} `}${retry.note} idempotency_key: ${charge!.key}`,
+          details: { ...details, ...(retry.replaces ? {} : { fix }), idempotency_key: charge!.key },
+        }, response.status);
+      }
       if (errorBody?.error_code) {
         throw createError(errorBody, response.status);
       }
