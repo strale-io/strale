@@ -58,12 +58,27 @@ output_schema:
       type: boolean
     a_records:
       type: array
+      description: IPv4 addresses. Every record list is empty only when DNS answered that the domain has no record of that type; if any type goes unanswered the call fails and is not charged.
+    aaaa_records:
+      type: array
+      description: IPv6 addresses, empty when the domain has none.
     has_dmarc:
       type: boolean
+    dmarc_record:
+      type: string
+      description: The DMARC policy. Only present when has_dmarc is true.
     mx_records:
       type: array
+      description: Mail servers, lowest priority number first, empty when the domain has none.
     ns_records:
       type: array
+      description: Name servers, empty when the name has none of its own.
+    txt_records:
+      type: array
+      description: TXT records, empty when the domain has none.
+    cname_records:
+      type: array
+      description: The name this one is an alias of, empty when it is not an alias.
 data_source: DNS protocol (authoritative nameservers)
 data_source_type: api
 transparency_tag: algorithmic
@@ -90,7 +105,16 @@ output_field_reliability:
   has_dmarc: guaranteed
   mx_records: guaranteed
   ns_records: guaranteed
+  aaaa_records: guaranteed
+  txt_records: guaranteed
+  cname_records: guaranteed
+  dmarc_record: rare
 limitations:
+  - title: A domain with only mail or name servers counts as a normal result
+    text: A domain that has mail (MX) or name-server (NS) records but no address returns its records with empty address lists. That counts as a normal result; it is charged where the call is paid. A domain that does not exist, or that has only TXT or CNAME records or none at all, is refused and not charged. If DNS does not answer for one of the types, the call fails and is not charged, so a missing answer is never shown as an empty list.
+    category: coverage
+    severity: info
+    workaround: Read a_records and aaaa_records to see whether the domain points to a server
   - title: DNS changes can take up to 48 hours to appear
     text: Results reflect current DNS propagation — recent changes may take up to 48 hours to appear
     category: freshness

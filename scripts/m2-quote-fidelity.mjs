@@ -551,6 +551,12 @@ export function gatherSourcesForRecord(record, context) {
   // (d) CLAUDE.md, AGENTS.md.
   addStatic("CLAUDE.md", readRepoFile(root, "CLAUDE.md"));
   addStatic("AGENTS.md", readRepoFile(root, "AGENTS.md"));
+  // Their long text as records quoted it, before DEC-20261221-D shortened them.
+  for (const name of ["CLAUDE.md", "AGENTS.md"]) {
+    const path = `archive/sessions/2026-12-21-entrypoints-before-contract-cut/${name}`;
+    const text = readRepoFile(root, path);
+    if (text != null) addStatic(path, text);
+  }
 
   // (e) every other record.
   for (const other of allRecords) {

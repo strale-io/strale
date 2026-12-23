@@ -39,7 +39,10 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
   });
 
   it("delists exactly the catalogue's delisted bundles, with its reasons", () => {
-    expect(DELISTED_BUNDLES_0171).toEqual(DELISTED_SOLUTIONS);
+    // The catalogue also lists bundles a later block withheld (0189), each naming its block.
+    const by0171 = Object.fromEntries(Object.entries(DELISTED_SOLUTIONS).filter(([, reason]) => reason.includes("(block 0171)")));
+    expect(DELISTED_BUNDLES_0171).toEqual(by0171);
+    expect(Object.keys(DELISTED_BUNDLES_0171)).toHaveLength(5);
   });
 
   it("writes the values the catalogue now declares (final state matches)", () => {
