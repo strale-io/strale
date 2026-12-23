@@ -1,0 +1,2386 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7935dae59c9452e4c1f6fcd51fc06a41e8348e12"
+  },
+  "at": "2026-12-23T13:10:23.627Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 39,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 185,
+    "numPassedTests": 163,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798031254763,
+    "success": false
+  },
+  "topic": "dns-partial-records-review-before-fix",
+  "raw": {
+    "numTotalTestSuites": 39,
+    "numPassedTestSuites": 26,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 185,
+    "numPassedTests": 163,
+    "numFailedTests": 22,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798031254763,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again returns the full result when the second try answers, and repeats only what failed",
+            "status": "passed",
+            "title": "returns the full result when the second try answers, and repeats only what failed",
+            "duration": 17.90534700000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again asks at most twice, and never bills a partial result",
+            "status": "passed",
+            "title": "asks at most twice, and never bills a partial result",
+            "duration": 2.0151190000001407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "status": "passed",
+            "title": "bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "duration": 14.602489000000105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again does not ask again when the call has too little time left",
+            "status": "passed",
+            "title": "does not ask again when the call has too little time left",
+            "duration": 1.2570370000000821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when the resolver answered another record type",
+            "status": "passed",
+            "title": "the domain's, when the resolver answered another record type",
+            "duration": 8.409246999999823,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered (\"ENOTFOUND\")",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered (\"ENOTFOUND\")",
+            "duration": 1.472833000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered (\"ENODATA\")",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered (\"ENODATA\")",
+            "duration": 1.032329000000118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the control query is answered ([\"ns.example.net\"])",
+            "status": "passed",
+            "title": "the domain's, when nothing about it answers but the control query is answered ([\"ns.example.net\"])",
+            "duration": 9.154347000000143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was asks a control name nobody has asked before, so a cache cannot answer it",
+            "status": "passed",
+            "title": "asks a control name nobody has asked before, so a cache cannot answer it",
+            "duration": 1.7584110000000237,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the control query fails too",
+            "status": "passed",
+            "title": "ours and still counted, when the control query fails too",
+            "duration": 0.9193629999999757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the control query gets SERVFAIL",
+            "status": "passed",
+            "title": "ours and still counted, when the control query gets SERVFAIL",
+            "duration": 8.860390000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the resolver refuses us",
+            "status": "passed",
+            "title": "ours and still counted, when the resolver refuses us",
+            "duration": 0.6633950000000368,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when only the cached name servers of .com answer",
+            "status": "passed",
+            "title": "ours and still counted, when only the cached name servers of .com answer",
+            "duration": 0.5770139999999628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when only a cached record of the domain answers",
+            "status": "passed",
+            "title": "ours and still counted, when only a cached record of the domain answers",
+            "duration": 0.6040499999999156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a name the resolver says does not exist is settled at once, whatever else timed out",
+            "status": "passed",
+            "title": "a name the resolver says does not exist is settled at once, whatever else timed out",
+            "duration": 0.5368389999998726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a domain that exists with no record of any kind is refused, unbilled, as before",
+            "status": "passed",
+            "title": "a domain that exists with no record of any kind is refused, unbilled, as before",
+            "duration": 5.112720999999738,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a name whose only record is its _dmarc policy has none of its own, and is refused",
+            "status": "passed",
+            "title": "a name whose only record is its _dmarc policy has none of its own, and is refused",
+            "duration": 4.565090000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only MX: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only MX: a normal result, with an empty list for every other type",
+            "duration": 0.6066940000000614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only NS: a normal result, with an empty list for every other type",
+            "status": "passed",
+            "title": "only NS: a normal result, with an empty list for every other type",
+            "duration": 0.4270010000000184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only TXT: refused and unbilled, as before",
+            "status": "failed",
+            "title": "only TXT: refused and unbilled, as before",
+            "duration": 26.655443000000105,
+            "failureMessages": [
+              "AssertionError: expected { output: { …(9) }, …(1) } to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at failure (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:71:18)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:217:17\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address only CNAME: refused and unbilled, as before",
+            "status": "failed",
+            "title": "only CNAME: refused and unbilled, as before",
+            "duration": 1.1775250000000597,
+            "failureMessages": [
+              "AssertionError: expected { output: { …(9) }, …(1) } to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at failure (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:71:18)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:217:17\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address TXT and CNAME: refused and unbilled, as before",
+            "status": "failed",
+            "title": "TXT and CNAME: refused and unbilled, as before",
+            "duration": 0.7586810000002515,
+            "failureMessages": [
+              "AssertionError: expected { output: { …(9) }, …(1) } to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at failure (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:71:18)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:217:17\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address an alias of a dead name: refused and unbilled, as before",
+            "status": "failed",
+            "title": "an alias of a dead name: refused and unbilled, as before",
+            "duration": 0.6418419999999969,
+            "failureMessages": [
+              "AssertionError: expected { output: { …(9) }, …(1) } to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at failure (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:71:18)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:217:17\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the A query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the A query unanswered: fails, never an empty list",
+            "duration": 0.5267530000000988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the AAAA query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the AAAA query unanswered: fails, never an empty list",
+            "duration": 0.3943540000000212,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the NS query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the NS query unanswered: fails, never an empty list",
+            "duration": 4.459161000000222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the TXT query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the TXT query unanswered: fails, never an empty list",
+            "duration": 0.4899169999998776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the CNAME query unanswered: fails, never an empty list",
+            "status": "passed",
+            "title": "mail servers found but the CNAME query unanswered: fails, never an empty list",
+            "duration": 0.33816399999977875,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a domain that has records but no address"
+            ],
+            "fullName": "a domain that has records but no address mail servers found but the _dmarc query unanswered: fails, never has_dmarc: false",
+            "status": "passed",
+            "title": "mail servers found but the _dmarc query unanswered: fails, never has_dmarc: false",
+            "duration": 0.36340500000005704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798031368965,
+        "endTime": 1798031369088.3635,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/capabilities/dns-lookup.timeouts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "duration": 1.6072999999998956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "duration": 4.495405000000119,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "duration": 0.27450900000008005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "duration": 0.29267800000002353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "duration": 0.8853169999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed",
+            "status": "failed",
+            "title": "when every other step failed",
+            "duration": 17.02218700000003,
+            "failureMessages": [
+              "AssertionError: expected { success: true, …(9) } to match object { success: false, …(4) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:89:21\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped",
+            "status": "failed",
+            "title": "when the others failed or were skipped",
+            "duration": 4.302868000000217,
+            "failureMessages": [
+              "AssertionError: expected { success: true, …(9) } to match object { success: false, …(4) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:89:21\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step",
+            "status": "failed",
+            "title": "when there was no other step",
+            "duration": 1.0420140000001084,
+            "failureMessages": [
+              "AssertionError: expected { success: true, …(9) } to match object { success: false, …(4) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:89:21\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "duration": 0.6085370000000694,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "duration": 0.2633939999998347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "duration": 0.13931300000012925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "duration": 0.17518199999994977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "duration": 0.11555100000009588,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "duration": 0.09911299999998846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "duration": 0.05276300000014089,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "duration": 0.04430099999990489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "duration": 0.06106199999999262,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "duration": 0.038314000000127635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "duration": 0.03410600000006525,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "duration": 0.057160999999950945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "duration": 0.06387799999993149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "duration": 0.10700600000018312,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "duration": 0.061498000000028696,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.0433259999999791,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "duration": 0.08447100000012142,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "duration": 0.053765999999995984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "duration": 0.04443799999990006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "duration": 0.20170799999982592,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "duration": 0.0720690000000559,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "duration": 0.05710799999997107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "duration": 0.06033600000000661,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "duration": 0.06897600000002058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "duration": 0.30933200000004035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "duration": 0.09243599999990693,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "duration": 0.07716100000016013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "duration": 1.2001610000002074,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "duration": 0.44769799999994575,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "duration": 0.40475900000001275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "duration": 0.2747830000000704,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "duration": 0.08386500000005981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "duration": 0.06449799999995776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "duration": 0.11381499999993139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.23861399999987043,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.10040200000003097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.09650200000010045,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "duration": 0.0784569999998439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "duration": 0.08014400000001842,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "duration": 0.07384000000001834,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "duration": 2.1239649999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "duration": 0.14018899999996393,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "duration": 0.17441699999994853,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "duration": 0.08914899999990666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "duration": 0.22372199999995246,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "duration": 0.11369899999999689,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "duration": 0.10882599999990816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "duration": 0.7803900000001249,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "duration": 0.11632699999995566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "duration": 0.1113470000000234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "duration": 0.1170119999999315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "duration": 1.5260950000001685,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798031370269,
+        "endTime": 1798031370312.5261,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps Reviews.io in the ToS refusal message (the bug case)",
+            "status": "passed",
+            "title": "keeps Reviews.io in the ToS refusal message (the bug case)",
+            "duration": 18.791181999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps the blocked site's own name so the caller knows what was refused",
+            "status": "passed",
+            "title": "keeps the blocked site's own name so the caller knows what was refused",
+            "duration": 0.5900260000000799,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names is case-insensitive about allowlisted names",
+            "status": "passed",
+            "title": "is case-insensitive about allowlisted names",
+            "duration": 0.14545300000008865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an internal infrastructure hostname",
+            "status": "passed",
+            "title": "strips an internal infrastructure hostname",
+            "duration": 0.16737699999998767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an arbitrary third-party hostname that is not allowlisted",
+            "status": "passed",
+            "title": "strips an arbitrary third-party hostname that is not allowlisted",
+            "duration": 0.174961000000053,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips full URLs",
+            "status": "passed",
+            "title": "strips full URLs",
+            "duration": 0.17236100000002352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should still keeps the pre-existing code-ish exemptions",
+            "status": "passed",
+            "title": "still keeps the pre-existing code-ish exemptions",
+            "duration": 5.845530999999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should handles null and empty input",
+            "status": "passed",
+            "title": "handles null and empty input",
+            "duration": 0.4552400000000034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a URL through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a URL through the network-error branch",
+            "duration": 0.7117640000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a bare hostname through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a bare hostname through the network-error branch",
+            "duration": 0.2517639999999801,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak through the `fetch failed` branch either",
+            "status": "passed",
+            "title": "does not leak through the `fetch failed` branch either",
+            "duration": 0.17971000000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a provider name through a canned branch",
+            "status": "passed",
+            "title": "does not leak a provider name through a canned branch",
+            "duration": 0.09836800000005042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps an allowlisted vendor name in the prefix",
+            "status": "passed",
+            "title": "still keeps an allowlisted vendor name in the prefix",
+            "duration": 0.08469900000000052,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps the capability name, which is the point of the prefix",
+            "status": "passed",
+            "title": "still keeps the capability name, which is the point of the prefix",
+            "duration": 0.061548000000016145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not change which branch fires",
+            "status": "passed",
+            "title": "does not change which branch fires",
+            "duration": 0.09585800000002109,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "duration": 0.07768699999996898,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "duration": 0.1048999999999296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "duration": 0.10917399999993904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "duration": 0.05080800000007457,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "duration": 0.08817799999997078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "duration": 0.05821200000002591,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "duration": 0.03998500000000149,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "duration": 0.04642499999999927,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "duration": 0.052479000000062115,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "duration": 0.05049400000007154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "duration": 0.04246299999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "duration": 0.04352700000004006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "duration": 0.05164999999999509,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "duration": 0.0725800000000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "duration": 0.039609000000041306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent bounds every output at 500 characters, on every path",
+            "status": "passed",
+            "title": "bounds every output at 500 characters, on every path",
+            "duration": 0.4995760000000473,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary is idempotent when truncation would have split an allowlisted token",
+            "status": "passed",
+            "title": "is idempotent when truncation would have split an allowlisted token",
+            "duration": 8.233800000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary leaves no partial allowlisted token at the cut",
+            "status": "passed",
+            "title": "leaves no partial allowlisted token at the cut",
+            "duration": 0.19873199999994995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary still bounds the output at 500 characters",
+            "status": "passed",
+            "title": "still bounds the output at 500 characters",
+            "duration": 0.23269900000002508,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary takes a hard cut when there is no space in the window",
+            "status": "passed",
+            "title": "takes a hard cut when there is no space in the window",
+            "duration": 0.10125400000003992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary backs up only a little, not arbitrarily far",
+            "status": "passed",
+            "title": "backs up only a little, not arbitrarily far",
+            "duration": 0.12592900000004192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "status": "passed",
+            "title": "redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "duration": 0.0927480000000287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring still keeps an exact allowlisted name",
+            "status": "passed",
+            "title": "still keeps an exact allowlisted name",
+            "duration": 0.05362800000000334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring keeps a subdomain of an allowlisted name, which is still authored copy",
+            "status": "passed",
+            "title": "keeps a subdomain of an allowlisted name, which is still authored copy",
+            "duration": 0.04883700000004865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring is idempotent for a long token that contains an allowlisted name",
+            "status": "passed",
+            "title": "is idempotent for a long token that contains an allowlisted name",
+            "duration": 0.07949900000005528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain",
+            "status": "passed",
+            "title": "keeps a domain",
+            "duration": 0.5706629999999677,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps any case, port, path or trailing dot of it",
+            "status": "passed",
+            "title": "keeps any case, port, path or trailing dot of it",
+            "duration": 0.38169600000003356,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a www. they typed",
+            "status": "passed",
+            "title": "keeps a www. they typed",
+            "duration": 0.10156199999994442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a deep subdomain",
+            "status": "passed",
+            "title": "keeps a deep subdomain",
+            "duration": 0.16089199999998982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain sent as the task",
+            "status": "passed",
+            "title": "keeps a domain sent as the task",
+            "duration": 0.07033899999998994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the host of a URL with an @ in its path",
+            "status": "failed",
+            "title": "keeps the host of a URL with an @ in its path",
+            "duration": 34.24291900000003,
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:291:57\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain that is not ASCII",
+            "status": "failed",
+            "title": "keeps a domain that is not ASCII",
+            "duration": 1.0053419999999278,
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"mü[service]…' to be 'No DNS records found for \"münchen.exa…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:291:57\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks another host",
+            "status": "passed",
+            "title": "still masks another host",
+            "duration": 0.20741199999997662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a subdomain of it",
+            "status": "passed",
+            "title": "still masks a subdomain of it",
+            "duration": 0.08506499999998596,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks its parent",
+            "status": "passed",
+            "title": "still masks its parent",
+            "duration": 0.15658299999995506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a www. they did not type",
+            "status": "passed",
+            "title": "still masks a www. they did not type",
+            "duration": 0.07351499999992939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name that starts with it",
+            "status": "passed",
+            "title": "still masks a longer name that starts with it",
+            "duration": 0.06432999999992717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer label that ends with it",
+            "status": "passed",
+            "title": "still masks a longer label that ends with it",
+            "duration": 0.06490699999994831,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host they only quoted inside a text",
+            "status": "passed",
+            "title": "still masks a host they only quoted inside a text",
+            "duration": 0.05571399999996629,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks the user name of a URL",
+            "status": "passed",
+            "title": "still masks the user name of a URL",
+            "duration": 0.054704000000015185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name with a letter that is not ASCII",
+            "status": "failed",
+            "title": "still masks a longer name with a letter that is not ASCII",
+            "duration": 0.6743640000000823,
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"üexample.co…' to contain '[service]'\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:310:17\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host inside a nested value",
+            "status": "passed",
+            "title": "still masks a host inside a nested value",
+            "duration": 0.12188300000002528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks an internal name, even if they typed it",
+            "status": "passed",
+            "title": "still masks an internal name, even if they typed it",
+            "duration": 0.09111600000005637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks everything, for an input that is not an object",
+            "status": "passed",
+            "title": "still masks everything, for an input that is not an object",
+            "duration": 0.06091700000001765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the same way as without an input around the caller's host",
+            "status": "passed",
+            "title": "masks the same way as without an input around the caller's host",
+            "duration": 0.16289899999992485,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host does not let their host carry a network error past the canned text",
+            "status": "passed",
+            "title": "does not let their host carry a network error past the canned text",
+            "duration": 0.08155799999997271,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 40,000 host names",
+            "status": "failed",
+            "title": "40,000 host names",
+            "duration": 3370.151458,
+            "failureMessages": [
+              "AssertionError: expected 842.3766609999998 to be less than 500\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:350:18\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 40,000 host names that begin alike",
+            "status": "failed",
+            "title": "40,000 host names that begin alike",
+            "duration": 3755.9976149999998,
+            "failureMessages": [
+              "AssertionError: expected 741.5995579999999 to be less than 500\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:350:18\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 4,000 long runs of dots",
+            "status": "failed",
+            "title": "4,000 long runs of dots",
+            "duration": 67929.526957,
+            "failureMessages": [
+              "AssertionError: expected 20647.343900000007 to be less than 500\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:350:18\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 4,000 long runs of dotted labels",
+            "status": "passed",
+            "title": "4,000 long runs of dotted labels",
+            "duration": 605.5564100000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 4,000 long runs of digits after a colon",
+            "status": "passed",
+            "title": "4,000 long runs of digits after a colon",
+            "duration": 495.1000930000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last 100,000 one-letter values",
+            "status": "passed",
+            "title": "100,000 one-letter values",
+            "duration": 1407.4265739999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last one value of 8 MB",
+            "status": "passed",
+            "title": "one value of 8 MB",
+            "duration": 0.5275209999963408,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "a large input costs one bounded look per field, and the field that counts can come last"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host a large input costs one bounded look per field, and the field that counts can come last does not read the input at all when the message names no host",
+            "status": "failed",
+            "title": "does not read the input at all when the message names no host",
+            "duration": 2.276103999989573,
+            "failureMessages": [
+              "Error: read\n    at Object.get [as domain] (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:354:96)\n    at Function.values (<anonymous>)\n    at callerHostPattern (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.ts:97:30)\n    at sanitizeFailureReason (/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.ts:300:23)\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:355:14\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host is idempotent and bounded, wherever the cut falls",
+            "status": "passed",
+            "title": "is idempotent and bounded, wherever the cut falls",
+            "duration": 27.12183200000436,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798031289281,
+        "endTime": 1798031366969.1218,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers wallet: returns the records and debits the price",
+            "status": "passed",
+            "title": "wallet: returns the records and debits the price",
+            "duration": 693.2481509999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "status": "passed",
+            "title": "wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "duration": 200.76678199999878,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only mail servers"
+            ],
+            "fullName": "what a dns-lookup call costs only mail servers x402: returns the records and settles once, at the price",
+            "status": "passed",
+            "title": "x402: returns the records and settles once, at the price",
+            "duration": 1564.6857629999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers wallet: returns the records and debits the price",
+            "status": "passed",
+            "title": "wallet: returns the records and debits the price",
+            "duration": 249.17116299999907,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "status": "passed",
+            "title": "wallet, as the free-tier tool it is: returns the records and debits nothing",
+            "duration": 143.79581699999835,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "only name servers"
+            ],
+            "fullName": "what a dns-lookup call costs only name servers x402: returns the records and settles once, at the price",
+            "status": "passed",
+            "title": "x402: returns the records and settles once, at the price",
+            "duration": 165.5211350000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs the domain does not exist wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 188.16823400000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs the domain does not exist x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 130.17937699999675,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain exists with no record of any kind"
+            ],
+            "fullName": "what a dns-lookup call costs the domain exists with no record of any kind wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 148.29632100000163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "the domain exists with no record of any kind"
+            ],
+            "fullName": "what a dns-lookup call costs the domain exists with no record of any kind x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 74.47321399999782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has only TXT records"
+            ],
+            "fullName": "what a dns-lookup call costs it has only TXT records wallet: refuses and debits nothing",
+            "status": "failed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 182.96098300000085,
+            "failureMessages": [
+              "AssertionError: {\"result\":{\"transaction_id\":\"054deda8-bc21-43cf-a9d5-25411b4a22e3\",\"status\":\"completed\",\"capability_used\":\"dns-lookup\",\"price_cents\":3,\"latency_ms\":28,\"wallet_balance_cents\":97,\"output\":{\"domain\":\"mail-only.example.com\",\"a_records\":[],\"aaaa_records\":[],\"mx_records\":[],\"ns_records\":[],\"txt_records\":[\"v=spf1 -all\"],\"cname_records\":[],\"has_spf\":true,\"has_dmarc\":false},\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.232Z\"}},\"meta\":{\"audit\":{\"transaction_id\":\"054deda8-bc21-43cf-a9d5-25411b4a22e3\",\"timestamp\":\"2026-12-23T13:07:56.204Z\",\"completed_at\":\"2026-12-23T13:07:56.232Z\",\"capability\":\"dns-lookup\",\"data_source\":\"DNS Lookup\",\"data_source_url\":null,\"data_classification\":\"unknown\",\"transparency_marker\":\"ai_generated\",\"ai_description\":\"LLM (Claude API) used for data extraction and normalization\",\"data_jurisdiction\":\"unknown\",\"processing_location\":\"unknown\",\"execution_mode\":\"sync\",\"latency_ms\":28,\"input_hash\":\"sha256:55b1b8f04a944aa48062d4e2102519341db6bbd56ae13a73ba6639adad2a399e\",\"request_context\":{\"referer\":null,\"origin\":null,\"userAgent\":null,\"ipHash\":null,\"acceptLanguage\":null,\"fingerprintHash\":null,\"mcpClient\":null},\"schema_validated\":true,\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.232Z\"},\"compliance\":{\"ai_involvement\":\"LLM (Claude API) used for data extraction and normalization\",\"personal_data_processed\":false,\"personal_data_categories\":[],\"human_oversight\":\"autonomous\",\"human_oversight_description\":\"Automated execution. No person reviewed this call before the result was returned.\",\"data_retention_days\":1095,\"deletion_endpoint\":\"DELETE /v1/transactions/054deda8-bc21-43cf-a9d5-25411b4a22e3\",\"access_endpoint\":\"GET /v1/transactions/054deda8-bc21-43cf-a9d5-25411b4a22e3\",\"shareable_url\":\"https://strale.io/audit/054deda8-bc21-43cf-a9d5-25411b4a22e3?token=939cb6f731ad48f2686e0119288c5316&expires_at=1805807276\",\"shareable_url_expires_at\":1805807276,\"regulations_addressed\":{\"eu_ai_act\":{\"article_12\":\"This call is logged with its start and completion time, data source, latency and input hash\",\"article_13\":\"The transparency_marker field records whether this call used AI or ran algorithmically\",\"article_50\":\"AI involvement in this output is labelled in the transparency_marker field\"},\"gdpr\":{\"article_30\":\"Records this call's data source, data classification and processing jurisdiction\",\"article_15\":\"For calls made with an API key, the account holder can read this record via GET /v1/transactions/054deda8-bc21-43cf-a9d5-25411b4a22e3\",\"article_17\":\"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/054deda8-bc21-43cf-a9d5-25411b4a22e3\"},\"notes\":\"No personal data detected. No DPIA required.\"}}}}}: expected 200 to be 500 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:197:48\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has only TXT records"
+            ],
+            "fullName": "what a dns-lookup call costs it has only TXT records x402: refuses and settles nothing",
+            "status": "failed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 134.2561199999982,
+            "failureMessages": [
+              "AssertionError: expected 200 not to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:208:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it is an alias with no records behind it"
+            ],
+            "fullName": "what a dns-lookup call costs it is an alias with no records behind it wallet: refuses and debits nothing",
+            "status": "failed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 128.91184000000067,
+            "failureMessages": [
+              "AssertionError: {\"result\":{\"transaction_id\":\"15536b0e-896f-435d-8633-72dcd3b74d0a\",\"status\":\"completed\",\"capability_used\":\"dns-lookup\",\"price_cents\":3,\"latency_ms\":25,\"wallet_balance_cents\":97,\"output\":{\"domain\":\"mail-only.example.com\",\"a_records\":[],\"aaaa_records\":[],\"mx_records\":[],\"ns_records\":[],\"txt_records\":[],\"cname_records\":[\"alias.example.net\"],\"has_spf\":false,\"has_dmarc\":false},\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.544Z\"}},\"meta\":{\"audit\":{\"transaction_id\":\"15536b0e-896f-435d-8633-72dcd3b74d0a\",\"timestamp\":\"2026-12-23T13:07:56.519Z\",\"completed_at\":\"2026-12-23T13:07:56.545Z\",\"capability\":\"dns-lookup\",\"data_source\":\"DNS Lookup\",\"data_source_url\":null,\"data_classification\":\"unknown\",\"transparency_marker\":\"ai_generated\",\"ai_description\":\"LLM (Claude API) used for data extraction and normalization\",\"data_jurisdiction\":\"unknown\",\"processing_location\":\"unknown\",\"execution_mode\":\"sync\",\"latency_ms\":25,\"input_hash\":\"sha256:55b1b8f04a944aa48062d4e2102519341db6bbd56ae13a73ba6639adad2a399e\",\"request_context\":{\"referer\":null,\"origin\":null,\"userAgent\":null,\"ipHash\":null,\"acceptLanguage\":null,\"fingerprintHash\":null,\"mcpClient\":null},\"schema_validated\":true,\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.544Z\"},\"compliance\":{\"ai_involvement\":\"LLM (Claude API) used for data extraction and normalization\",\"personal_data_processed\":false,\"personal_data_categories\":[],\"human_oversight\":\"autonomous\",\"human_oversight_description\":\"Automated execution. No person reviewed this call before the result was returned.\",\"data_retention_days\":1095,\"deletion_endpoint\":\"DELETE /v1/transactions/15536b0e-896f-435d-8633-72dcd3b74d0a\",\"access_endpoint\":\"GET /v1/transactions/15536b0e-896f-435d-8633-72dcd3b74d0a\",\"shareable_url\":\"https://strale.io/audit/15536b0e-896f-435d-8633-72dcd3b74d0a?token=690e0cdfdd5b44bf240f69cb49df4cb8&expires_at=1805807276\",\"shareable_url_expires_at\":1805807276,\"regulations_addressed\":{\"eu_ai_act\":{\"article_12\":\"This call is logged with its start and completion time, data source, latency and input hash\",\"article_13\":\"The transparency_marker field records whether this call used AI or ran algorithmically\",\"article_50\":\"AI involvement in this output is labelled in the transparency_marker field\"},\"gdpr\":{\"article_30\":\"Records this call's data source, data classification and processing jurisdiction\",\"article_15\":\"For calls made with an API key, the account holder can read this record via GET /v1/transactions/15536b0e-896f-435d-8633-72dcd3b74d0a\",\"article_17\":\"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/15536b0e-896f-435d-8633-72dcd3b74d0a\"},\"notes\":\"No personal data detected. No DPIA required.\"}}}}}: expected 200 to be 500 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:197:48\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it is an alias with no records behind it"
+            ],
+            "fullName": "what a dns-lookup call costs it is an alias with no records behind it x402: refuses and settles nothing",
+            "status": "failed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 152.06147000000055,
+            "failureMessages": [
+              "AssertionError: expected 200 not to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:208:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it is an alias of a name that does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs it is an alias of a name that does not exist wallet: refuses and debits nothing",
+            "status": "failed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 141.13535499999853,
+            "failureMessages": [
+              "AssertionError: {\"result\":{\"transaction_id\":\"809db775-aa73-435e-8ad1-53cb8c072c25\",\"status\":\"completed\",\"capability_used\":\"dns-lookup\",\"price_cents\":3,\"latency_ms\":13,\"wallet_balance_cents\":97,\"output\":{\"domain\":\"mail-only.example.com\",\"a_records\":[],\"aaaa_records\":[],\"mx_records\":[],\"ns_records\":[],\"txt_records\":[],\"cname_records\":[\"gone.example.net\"],\"has_spf\":false,\"has_dmarc\":false},\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.822Z\"}},\"meta\":{\"audit\":{\"transaction_id\":\"809db775-aa73-435e-8ad1-53cb8c072c25\",\"timestamp\":\"2026-12-23T13:07:56.809Z\",\"completed_at\":\"2026-12-23T13:07:56.822Z\",\"capability\":\"dns-lookup\",\"data_source\":\"DNS Lookup\",\"data_source_url\":null,\"data_classification\":\"unknown\",\"transparency_marker\":\"ai_generated\",\"ai_description\":\"LLM (Claude API) used for data extraction and normalization\",\"data_jurisdiction\":\"unknown\",\"processing_location\":\"unknown\",\"execution_mode\":\"sync\",\"latency_ms\":13,\"input_hash\":\"sha256:55b1b8f04a944aa48062d4e2102519341db6bbd56ae13a73ba6639adad2a399e\",\"request_context\":{\"referer\":null,\"origin\":null,\"userAgent\":null,\"ipHash\":null,\"acceptLanguage\":null,\"fingerprintHash\":null,\"mcpClient\":null},\"schema_validated\":true,\"provenance\":{\"source\":\"dns\",\"fetched_at\":\"2026-12-23T13:07:56.822Z\"},\"compliance\":{\"ai_involvement\":\"LLM (Claude API) used for data extraction and normalization\",\"personal_data_processed\":false,\"personal_data_categories\":[],\"human_oversight\":\"autonomous\",\"human_oversight_description\":\"Automated execution. No person reviewed this call before the result was returned.\",\"data_retention_days\":1095,\"deletion_endpoint\":\"DELETE /v1/transactions/809db775-aa73-435e-8ad1-53cb8c072c25\",\"access_endpoint\":\"GET /v1/transactions/809db775-aa73-435e-8ad1-53cb8c072c25\",\"shareable_url\":\"https://strale.io/audit/809db775-aa73-435e-8ad1-53cb8c072c25?token=a21478550a576dc2c5923c7b42985a98&expires_at=1805807276\",\"shareable_url_expires_at\":1805807276,\"regulations_addressed\":{\"eu_ai_act\":{\"article_12\":\"This call is logged with its start and completion time, data source, latency and input hash\",\"article_13\":\"The transparency_marker field records whether this call used AI or ran algorithmically\",\"article_50\":\"AI involvement in this output is labelled in the transparency_marker field\"},\"gdpr\":{\"article_30\":\"Records this call's data source, data classification and processing jurisdiction\",\"article_15\":\"For calls made with an API key, the account holder can read this record via GET /v1/transactions/809db775-aa73-435e-8ad1-53cb8c072c25\",\"article_17\":\"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/809db775-aa73-435e-8ad1-53cb8c072c25\"},\"notes\":\"No personal data detected. No DPIA required.\"}}}}}: expected 200 to be 500 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:197:48\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it is an alias of a name that does not exist"
+            ],
+            "fullName": "what a dns-lookup call costs it is an alias of a name that does not exist x402: refuses and settles nothing",
+            "status": "failed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 126.81800099999964,
+            "failureMessages": [
+              "AssertionError: expected 200 not to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:208:30\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has mail servers but the address query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has mail servers but the address query timed out wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1260.8583350000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has mail servers but the address query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has mail servers but the address query timed out x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1277.5712490000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has name servers but the mail query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has name servers but the mail query timed out wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1223.5213140000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "it has name servers but the mail query timed out"
+            ],
+            "fullName": "what a dns-lookup call costs it has name servers but the mail query timed out x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1313.2322450000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "nothing answered at all"
+            ],
+            "fullName": "what a dns-lookup call costs nothing answered at all wallet: refuses and debits nothing",
+            "status": "passed",
+            "title": "wallet: refuses and debits nothing",
+            "duration": 1243.1320550000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs",
+              "nothing answered at all"
+            ],
+            "fullName": "what a dns-lookup call costs nothing answered at all x402: refuses and settles nothing",
+            "status": "passed",
+            "title": "x402: refuses and settles nothing",
+            "duration": 1337.978070000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a dns-lookup call costs"
+            ],
+            "fullName": "what a dns-lookup call costs the transaction lookup shows the refusal the caller was given, with their own domain in it",
+            "status": "passed",
+            "title": "the transaction lookup shows the refusal the caller was given, with their own domain in it",
+            "duration": 144.00875499999893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle whose only result is a domain lookup"
+            ],
+            "fullName": "a bundle whose only result is a domain lookup wallet: a domain with only mail servers returns the lookup and is refunded",
+            "status": "failed",
+            "title": "wallet: a domain with only mail servers returns the lookup and is refunded",
+            "duration": 1608.158736999998,
+            "failureMessages": [
+              "AssertionError: expected 45 to be +0 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:303:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle whose only result is a domain lookup"
+            ],
+            "fullName": "a bundle whose only result is a domain lookup x402: a domain with only mail servers settles nothing and says why",
+            "status": "failed",
+            "title": "x402: a domain with only mail servers settles nothing and says why",
+            "duration": 1297.6407199999994,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 502 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts:315:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle whose only result is a domain lookup"
+            ],
+            "fullName": "a bundle whose only result is a domain lookup both rails still charge when the lookup found an address and the other checks failed",
+            "status": "passed",
+            "title": "both rails still charge when the lookup found an address and the other checks failed",
+            "duration": 378.3996069999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798031272625,
+        "endTime": 1798031288739.3997,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/dns-lookup.billing.integration.test.ts"
+      }
+    ]
+  }
+}

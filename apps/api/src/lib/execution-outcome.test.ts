@@ -71,6 +71,39 @@ describe("the two rails bill a gated solution identically", () => {
   });
 });
 
+describe("a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)", () => {
+  const records = (over: object) => ({ domain: "example.com", a_records: [], aaaa_records: [], mx_records: [], ns_records: [], txt_records: [], cname_records: [], ...over });
+  const mailOnly = outcomeFromOutput("dns-lookup", records({ mx_records: [{ priority: 10, exchange: "mx.example.net" }] }));
+  const skipped = outcomeFromOutput("x", { skipped: true, reason: "no input" });
+
+  it("but the lookup itself is, as a single call", () => {
+    expect(mailOnly).toMatchObject({ success: true, billable: true });
+  });
+
+  it.each([
+    ["every other step failed", [mailOnly, failStep, failStep, failStep]],
+    ["the others failed or were skipped", [skipped, failStep, mailOnly]],
+    ["there was no other step", [mailOnly]],
+  ])("when %s", (_label, steps) => {
+    const outcome = aggregateSolutionOutcome(steps);
+    expect(outcome).toMatchObject({ success: false, billable: false, failure_class: "output_unusable", steps_succeeded: 1, counts_against_capability: false });
+    expect(outcome.error_message).toContain("no A or AAAA address");
+  });
+
+  it("is charged as before when another step answered", () => {
+    expect(aggregateSolutionOutcome([mailOnly, okStep, failStep])).toMatchObject({ billable: true, steps_succeeded: 2 });
+  });
+
+  it.each([["a_records", "192.0.2.1"], ["aaaa_records", "2001:db8::1"]])("is charged as before when the lookup found %s", (field, address) => {
+    const lookup = outcomeFromOutput("dns-lookup", records({ [field]: [address] }));
+    expect(aggregateSolutionOutcome([lookup, failStep])).toMatchObject({ billable: true, steps_succeeded: 1 });
+  });
+
+  it("applies to dns-lookup only: empty lists from another tool keep their price", () => {
+    expect(aggregateSolutionOutcome([outcomeFromOutput("x", records({})), failStep]).billable).toBe(true);
+  });
+});
+
 describe("an {error, status} shaped output is not billable", () => {
   // The second defect: isSuccessfulStepOutput matched EXACTLY {error: string},
   // so an executor resolving with an error plus transport metadata converted a

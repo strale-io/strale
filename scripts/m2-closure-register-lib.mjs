@@ -220,7 +220,9 @@ export function publicIdentities(root, baseRef = "origin/main") {
  */
 export function gitNativeClaims(root) {
   const ids = new Set();
-  for (const file of ["CLAUDE.md", "AGENTS.md"]) {
+  // The protocol headings moved to docs/governance/protocols/ (DEC-20261221-D).
+  const protocolFiles = (gitQuiet(root, ["ls-files", "--", "docs/governance/protocols/*.md"]) ?? "").split(/\r?\n/).filter(Boolean);
+  for (const file of ["CLAUDE.md", "AGENTS.md", ...protocolFiles]) {
     const text = gitQuiet(root, ["show", `:${file}`]) ?? "";
     for (const line of text.split(/\r?\n/)) {
       if (!/^#{1,6}\s/.test(line)) continue;

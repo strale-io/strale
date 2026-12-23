@@ -28,11 +28,11 @@ truth currently lives (Notion, pre-cutover), and
 | --- | --- | --- |
 | [`audits/`](audits/) | historical | Dated audit reports and traffic/registry investigations. |
 | [`company/`](company/) | authoritative today | The operating charter, budget, measurement rules, lessons log, daily-run spec, decision queue, claims register, and CEO morning briefs (`company/briefs/`) — live per DEC-20260815-A / DEC-20260822-A. |
-| [`decisions/`](decisions/) | candidate (M2) | Repo-native decision records (`records/DEC-*.md`) and the historical-ID collision registry. Notion's Decisions DB remains authoritative until M4. |
+| [`decisions/`](decisions/) | `ACTIVE.md` authoritative; the rest candidate (M2) | `ACTIVE.md` is the summary list of active decisions (DEC-20261221-D). `records/DEC-*.md` and the historical-ID collision registry stay candidates; Notion's Decisions DB remains authoritative for full decision text until M4. |
 | [`design/`](design/) | evidence | `execution-receipt/` — the closed (all phases ACCEPTED, 2026-08-24) design and rollout record for the `strale.execution.v1` receipt system. Dated design notes for work not yet built (`2026-10-29-x402-batch-payment.md`). Not to be confused with the repo-root `design/` directory (T13 design tokens, currently authoritative for on-token color/type values). |
 | [`diligence/`](diligence/) | evidence | Source-diligence research for the Payee Assurance product line (registry and scraping-migration options considered). |
 | [`dpia/`](dpia/) | authoritative today | Data Protection Impact Assessments for capabilities that trigger GDPR Art. 35(3) (AI synthesis, large-scale special-category processing). Referenced by manifest `gdpr_art_22_classification`. |
-| [`governance/`](governance/) | candidate (M1) navigation skeleton; `protocols/` live | `governance/README.md` is an inert M1 skeleton. `governance/protocols/` holds the review-finding template and the distribution-PR pre-flight checklist — both are live, referenced directly from `CLAUDE.md`. |
+| [`governance/`](governance/) | authoritative today | `protocols/` holds the full text of the mandatory rules (DEC-20261221-D). `AGENTS.md` says which to read before which task. |
 | [`ide-rules/`](ide-rules/) | authoritative today | Cursor/Windsurf/Claude Code trust-sensitive-data rules, shipped to users and linked directly from the root `README.md`. |
 | [`incidents/`](incidents/) | historical | Post-mortem records of production incidents, frozen at time of writing. |
 | [`lanes/`](lanes/) | evidence | Briefs for work lanes run outside the cloud orchestrator (`lanes/pc/`: tasks for a session on Petter's PC), each answered on its own draft PR. |
@@ -40,7 +40,7 @@ truth currently lives (Notion, pre-cutover), and
 | [`plan/`](plan/) | evidence | Dated project baselines (`BASELINE-YYYY-MM-DD.md`): the outcome, milestones and every open item classed with its done-evidence and owner, written on a founder order. Moves into the wow-core plan template (`plan/PLAN.md`) when that lands. |
 | [`programs/`](programs/) | authoritative today | The multi-batch work register (`README.md` + one `PROGRAM.md`/`tracks.yaml` pair per program). Execution record, never project truth — see its own README. |
 | [`project/`](project/) | candidate (M1 skeleton + M2 candidate mix) | The repo-native product/state/roadmap/decisions candidate set, plus this track's `STRUCTURE.md` deviation record. `authority_active: false` throughout; Notion remains authoritative until M4. |
-| [`release/`](release/) | authoritative today | The npm-publishing procedure, referenced from `CLAUDE.md`'s Distribution PR Integrity Protocol. |
+| [`release/`](release/) | authoritative today | The npm-publishing procedure, referenced from `AGENTS.md`. |
 | [`remediation/`](remediation/) | evidence | The legacy remediation program's per-package YAML ledger and status docs. Closure is tracked by CTO-readiness track T4, not restarted here. |
 | [`research/`](research/) | evidence | The T12 research contract: one current answer per topic with front matter, superseded history, and a generated `README.md` index. "Evidence, never authority" by its own contract — a finding that changes direction produces a decision record, not a rewrite here. |
 | [`security/`](security/) | authoritative today | Live credential-architecture and provenance runbooks, companion to `incidents/`. |

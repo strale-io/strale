@@ -426,7 +426,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(errorMessage),
+        detail: sanitizeFailureReason(errorMessage, input),
         ...(refusalDetails(err) ?? sourceBlockDetails(err)),
       },
     };
@@ -524,7 +524,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
   const txIds = holds.map((h) => h.transactionId).filter((id): id is string => id !== null);
   const rows = txIds.length === 0 ? [] : await db.select({
     id: transactions.id, status: transactions.status, output: transactions.output, provenance: transactions.provenance,
-    latencyMs: transactions.latencyMs, error: transactions.error,
+    latencyMs: transactions.latencyMs, error: transactions.error, input: transactions.input,
   }).from(transactions).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
   const txById = new Map(rows.map((r) => [r.id, r]));
 
@@ -556,7 +556,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(row.error ?? "unknown error"),
+        detail: sanitizeFailureReason(row.error ?? "unknown error", row.input),
       },
     };
   });
