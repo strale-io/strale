@@ -1,6 +1,7 @@
-import { stem } from "porter2";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { createCooldown } from "./lib/upstream-cooldown.js";
+import { ResultCache } from "./lib/result-cache.js";
+import { createCooldown, rateLimited } from "./lib/upstream-cooldown.js";
+import { currentCallerKey } from "../lib/caller-scope.js";
 import { InputShapeError, readBoundedInt } from "../lib/capability-input.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { discardBody } from "../lib/safe-fetch.js";
@@ -9,7 +10,14 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 
 /**
  * uk-tender-search — notices open now on Contracts Finder, by keyword or CPV
- * code, through its keyless search API. One request per call, no stored copy.
+ * code, through its keyless search API. At most one request per call, and no
+ * stored copy beyond a few minutes in memory.
+ *
+ * One rule decides every match: the caller's words must be found here, in the
+ * notice's title, description, reference or buyer. Contracts Finder only
+ * narrows the list. It has word rules of its own (cleaner gives cleaning, LED
+ * gives lead), so a notice it returns without the words is counted in left_out
+ * and named in the summary, never returned as a match.
  *
  * Coverage: Contracts Finder only. Find a Tender, where notices under the
  * Procurement Act 2023 are published, has no search in its API, only a feed by
@@ -56,6 +64,21 @@ const cooldown = createCooldown(LABEL);
 /** Tests only: forget a rate-limit pause. */
 export const resetCooldownForTests = cooldown.reset;
 
+/** The same question within this time is answered from memory, with the time it was read. */
+const CACHE_MS = 5 * 60_000;
+/** One reply is at most every open notice, about 2.5 MB on 2026-12-23, so this keeps the cache under about 30 MB. */
+const CACHE_ENTRIES = 12;
+
+/**
+ * Contracts Finder does not publish its limit, and one refusal stops every
+ * caller for five minutes. So requests start this far apart, a call waits for
+ * one turn at most, and one caller cannot use up the turns of the others.
+ */
+const GAP_MS = 3_000;
+const MAX_WAIT_MS = 3_000;
+const CALLER_WINDOW_MS = 60_000;
+const CALLER_MAX = 8;
+
 // ─── Input ───────────────────────────────────────────────────────────────────
 
 const NOTICE_TYPES = {
@@ -85,7 +108,7 @@ export const REGIONS = [
 ] as const;
 
 /** Words too common to search for. Contracts Finder skips them too. The answer lists each one it left out. */
-const STOP_WORDS = new Set("a an and are as at be but by for from if in into is no not of on or that the their then there these they this to was will with".split(" "));
+const STOP_WORDS: ReadonlySet<string> = new Set("a an and are as at be but by for from if in into is no not of on or that the their then there these they this to was will with".split(" "));
 
 /**
  * Information technology. Contracts Finder drops "IT" as the pronoun, so
@@ -96,9 +119,11 @@ const IT = "IT";
 
 /** One thing to look for: a word, or parts that must stand side by side (R&D, e-learning, a whole phrase). */
 export interface Term {
-  /** As typed, in lower case except IT. */
+  /** As typed, in lower case except IT and short words typed in capitals. */
   text: string;
   parts: string[];
+  /** Typed in capitals and short, such as LED: the same letters in lower case can be another word. */
+  capitals: boolean;
 }
 
 export interface TenderQuery {
@@ -157,10 +182,13 @@ function tidy(text: string): string {
     .replace(/(\p{L})['’]s(?![\p{L}\p{N}])/gu, "$1");
 }
 
+const rawWords = (text: string): string[] => tidy(text).match(/[\p{L}\p{N}]+/gu) ?? [];
+
 /** Letters and digits only. IT in capitals (or I.T. in any case) stays apart from the word "it". */
-export function wordsIn(text: string): string[] {
-  return (tidy(text).match(/[\p{L}\p{N}]+/gu) ?? []).map((w) => (w === IT ? IT : w.toLowerCase()));
-}
+const lower = (w: string) => (w === IT ? IT : w.toLowerCase());
+export const wordsIn = (text: string): string[] => rawWords(text).map(lower);
+
+const isAcronym = (w: string) => /^[A-Z]{2,5}s?$/.test(w);
 
 /**
  * The caller's words. Parts written together (R&D, e-learning, 24/7) stay
@@ -168,14 +196,15 @@ export function wordsIn(text: string): string[] {
  * gave 473 of 635 notices. A slash between longer words separates them.
  */
 export function readTerms(text: string): Term[] {
-  const chunks = tidy(text)
+  const chunks = tidy(flatten(text))
     .replace(/(?<![\p{L}\p{N}])(\p{L})\s*&\s*(\p{L})(?![\p{L}\p{N}])/gu, "$1&$2")
-    .match(/[\p{L}\p{N}]+(?:[&.+_'’/\u2010-\u2013-][\p{L}\p{N}]+)*/gu);
+    .match(/[\p{L}\p{N}]+(?:[&.+_'’/-][\p{L}\p{N}]+)*/gu);
   return (chunks ?? [])
     .flatMap((chunk) => (chunk.split("/").every((side) => side.length > 1) ? chunk.split("/") : [chunk]))
     .map((chunk) => {
       const parts = wordsIn(chunk).map((w) => (w === "it" ? IT : w));
-      return { text: parts.length === 1 ? parts[0] : chunk.toLowerCase(), parts };
+      const capitals = parts.length === 1 && isAcronym(chunk);
+      return { text: capitals ? chunk : parts.length === 1 ? parts[0] : chunk.toLowerCase(), parts, capitals };
     });
 }
 
@@ -186,6 +215,9 @@ export function readQuery(input: CapabilityInput): TenderQuery {
   if (keywords && withoutContacts(keywords) !== keywords) {
     throw new InputShapeError("'keywords' must be about the work or the buyer, not an email address or phone number.");
   }
+  if (keywords && /(?<![\p{L}\p{N}])\p{L}(?:\+\+|#)/u.test(flatten(keywords))) {
+    throw new InputShapeError("'keywords' must be without names such as C++ or C#: Contracts Finder drops the signs and would search for the letter C.");
+  }
   const typed = keywords ? readTerms(keywords) : [];
   const isCommon = (t: Term) => t.parts.length === 1 && STOP_WORDS.has(t.parts[0]);
   if (keywords && typed.every(isCommon)) {
@@ -194,9 +226,13 @@ export function readQuery(input: CapabilityInput): TenderQuery {
   // A phrase keeps its common words: they are part of it.
   const asPhrase = match === "exact_phrase" && typed.length > 0;
   const terms = asPhrase
-    ? [{ text: typed.map((t) => t.text).join(" "), parts: typed.flatMap((t) => t.parts) }]
-    : [...new Map(typed.filter((t) => !isCommon(t)).map((t) => [t.text, t])).values()];
+    ? [{ text: typed.map((t) => (t.parts[0] === IT ? IT : t.text.toLowerCase())).join(" "), parts: typed.flatMap((t) => t.parts), capitals: false }]
+    : [...new Map(typed.filter((t) => !isCommon(t)).map((t) => [t.text.toLowerCase(), t])).values()];
   const ignoredWords = asPhrase ? [] : [...new Set(typed.filter(isCommon).map((t) => t.text))];
+  const letter = terms.find((t) => t.parts.length === 1 && /^\p{L}$/u.test(t.parts[0]));
+  if (letter) {
+    throw new InputShapeError(`'keywords' must be without a single letter on its own ("${letter.text}"). Add it to a phrase and set match to exact_phrase, or leave it out.`);
+  }
   if (terms.flatMap((t) => t.parts).length > 12) throw new InputShapeError("'keywords' must be at most 12 words.");
 
   const cpvRaw = typeof input.cpv_code === "number" ? String(input.cpv_code).padStart(8, "0") : readText(input.cpv_code, "cpv_code");
@@ -243,91 +279,126 @@ export function readQuery(input: CapabilityInput): TenderQuery {
 const canSend = (word: string) => word !== IT && word.length > 1 && !STOP_WORDS.has(word);
 
 /**
- * What to ask the source for; a null keyword asks for every open notice.
+ * What to ask the source for. A null keyword asks for every open notice.
  *
- * `decided` is true when the source has answered the whole question about the
- * plain words: one word, any of several, or a phrase. Its list then stands,
- * whatever the stemmer here thinks. It is false when the source only narrows
- * the list and the match is made here, because it:
- *   - answers "school cleaning" with every notice that has either word;
- *   - drops IT, and on its own "IT" returns everything;
- *   - finds single letters all over: "r d" gave 473 of 635 notices.
- *
- * A phrase it takes word for word, common words included: 48 phrases gave the
- * notices that hold them as written, on 2026-12-23.
+ * The answer only narrows the list. Contracts Finder gives "school cleaning"
+ * every notice with either word, drops IT, finds single letters all over ("r d"
+ * gave 473 of 635 notices) and joins words by rules of its own. A quoted phrase
+ * it takes word for word, common words included.
  */
-export function askSource(q: Pick<TenderQuery, "terms" | "match">): { keyword: string | null; decided: boolean } {
+export function askSource(q: Pick<TenderQuery, "terms" | "match">): { keyword: string | null; words: string[]; phrase: boolean } {
   const parts = q.terms.flatMap((t) => t.parts);
-  const send = [...new Set(parts.filter(canSend))];
-  const loose = send.join(" ") || null;
-  if (q.match === "exact_phrase") {
-    const plain = send.length > 0 && parts.every((w) => canSend(w) || (w.length > 1 && STOP_WORDS.has(w)));
-    return { keyword: plain && parts.length > 1 ? `"${parts.join(" ")}"` : loose, decided: plain };
+  const words = [...new Set(parts.filter(canSend))];
+  if (q.match === "exact_phrase" && parts.length > 1 && words.length > 0 && parts.every((w) => w.length > 1 && w !== IT)) {
+    return { keyword: `"${parts.join(" ")}"`, words, phrase: true };
   }
-  if (q.match === "any_word") {
-    // A notice that has only the word that cannot be sent would be missing from the list.
-    const complete = q.terms.every((t) => t.parts.some(canSend));
-    return { keyword: complete ? loose : null, decided: complete && q.terms.every((t) => t.parts.length === 1) };
-  }
-  return { keyword: loose, decided: send.length === 1 && q.terms.some((t) => t.parts.length === 1 && t.parts[0] === send[0]) };
+  // With any_word, a notice that has only a word that cannot be sent would be missing from the list.
+  const complete = q.match !== "any_word" || q.terms.every((t) => t.parts.some(canSend));
+  return complete && words.length > 0 ? { keyword: words.join(" "), words, phrase: false } : { keyword: null, words: [], phrase: false };
 }
 
-/** The same word, or the same stem by the standard English (Porter2) rules. */
-export function sameWord(a: string, b: string): boolean {
-  return a === b || (a !== IT && b !== IT && stem(a) === stem(b));
+/** Words that look like a form of another word and mean something else: news/new, UPS/up, HR/hrs. */
+const NOT_A_FORM = new Set("news goods customs united evening ups hrs mrs".split(" "));
+const IRREGULAR: Record<string, string> = { children: "child", women: "woman", men: "man" };
+
+/** What a word can be the plural of. */
+function singulars(w: string): string[] {
+  if (IRREGULAR[w]) return [IRREGULAR[w]];
+  const out: string[] = [];
+  // Three letters only as in EVs and GPs; "bus" and "gas" are no plurals.
+  if (w.length > 3 ? /[^s]s$/.test(w) : /^[a-z][^aeious]s$/.test(w)) out.push(w.slice(0, -1));
+  if (/..(?:s|x|z|ch|sh)es$/.test(w)) out.push(w.slice(0, -2));
+  if (/.[^aeiou]ies$/.test(w)) out.push(`${w.slice(0, -3)}y`);
+  return out;
 }
+
+/** What a word in -ing or -ed can come from: cleaning/clean, caring/care (not car), planned/plan, supplied/supply. */
+function verbs(w: string): string[] {
+  if (/.[^aeiou]ied$/.test(w)) return [`${w.slice(0, -3)}y`];
+  const root = w.match(/^(.{3,})(?:ing|ed)$/)?.[1];
+  if (!root || !/[aeiouy]/.test(root)) return [];
+  // One short vowel and one consonant: "car" would have doubled its r, so this is "care".
+  if (/^[^aeiouy]*[aeiouy][^aeiouywx]$/.test(root)) return [`${root}e`];
+  if (/^.{2,}([bdfglmnprtz])\1$/.test(root)) return [root, root.slice(0, -1)];
+  return [root, `${root}e`];
+}
+
+function bases(w: string): string[] {
+  if (NOT_A_FORM.has(w)) return [w];
+  const names = [w, ...singulars(w)].filter((n) => !STOP_WORDS.has(n));
+  return [...names, ...names.filter((n) => !NOT_A_FORM.has(n)).flatMap(verbs)];
+}
+
+/**
+ * The same word, or two forms of it: plurals, -ing and -ed. Nothing else, on
+ * purpose. A stemmer joined office with officer and electric with electricity;
+ * against 635 saved notices it added ten times as many notices the source did
+ * not have, for few it did. What is missed (cleaner/cleaning) the answer says.
+ */
+export function sameWord(a: string, b: string): boolean {
+  if (a === b) return true;
+  if (a === IT || b === IT || a[0] !== b[0]) return false;
+  const forms = bases(a);
+  return bases(b).some((w) => forms.includes(w));
+}
+
+/** The same word, or its singular or plural. */
+const sameNoun = (a: string, b: string) => a === b || singulars(a).includes(b) || singulars(b).includes(a);
 
 const FIELDS = ["reference", "title", "buyer", "description"] as const;
 type Field = (typeof FIELDS)[number];
+type Texts = Record<Field, string>;
 
 export interface MatchedWord {
   word: string;
+  /** Found as the caller typed it, or in the singular or plural; not only in -ing or -ed or, for LED, as "led". */
+  as_typed: boolean;
   found_as: string[];
   found_in: Field[];
 }
 
-/** Where a term stands in the notice, and in which forms; null when nowhere. Parts side by side are taken as written, as the source does. */
-function findTerm(texts: Record<Field, string[]>, term: Term): MatchedWord | null {
+type Words = Record<Field, { raw: string[]; low: string[] }>;
+
+const splitFields = (texts: Texts) =>
+  Object.fromEntries(FIELDS.map((f) => { const raw = rawWords(texts[f]); return [f, { raw, low: raw.map(lower) }]; })) as Words;
+
+/** Where a term stands in the notice, and in which forms; null when nowhere. Parts side by side are taken as written. */
+function findTerm(notice: Words, term: Pick<Term, "text" | "parts" | "capitals">): MatchedWord | null {
   const forms = new Set<string>();
   const where: Field[] = [];
-  const same = term.parts.length === 1 ? sameWord : (a: string, b: string) => a === b;
+  let asTyped = false;
+  const alone = term.parts.length === 1;
   for (const field of FIELDS) {
     // "IT-379-1798" is a tender number, not information technology.
-    if (field === "reference" && term.parts.length === 1 && term.parts[0] === IT) continue;
-    const words = texts[field];
+    if (field === "reference" && alone && term.parts[0] === IT) continue;
+    const { raw, low } = notice[field];
     let hit = false;
-    for (let at = 0; at + term.parts.length <= words.length; at++) {
-      if (!term.parts.every((part, i) => same(words[at + i], part))) continue;
+    for (let at = 0; at + term.parts.length <= low.length; at++) {
+      if (!term.parts.every((part, i) => (alone ? sameWord(low[at + i], part) : low[at + i] === part))) continue;
       hit = true;
-      forms.add(words.slice(at, at + term.parts.length).join(" "));
+      const end = at + term.parts.length;
+      forms.add((term.capitals ? raw : low).slice(at, end).join(" "));
+      if (!alone || (sameNoun(low[at], term.parts[0]) && (!term.capitals || isAcronym(raw[at])))) asTyped = true;
     }
     if (hit) where.push(field);
   }
-  return where.length > 0 ? { word: term.text, found_as: [...forms].slice(0, 5), found_in: where } : null;
+  return where.length > 0 ? { word: term.text, as_typed: asTyped, found_as: [...forms].slice(0, 5), found_in: where } : null;
 }
 
-const splitFields = (texts: Record<Field, string>) =>
-  Object.fromEntries(FIELDS.map((f) => [f, wordsIn(texts[f])])) as Record<Field, string[]>;
-
-/**
- * The words found in a notice, or null when it does not match. An empty list
- * means that only Contracts Finder's own word matching found it.
- *
- * Contracts Finder also searches the emails and phone numbers in a notice. A
- * match that rests on those alone is dropped, whoever made it.
- */
-export function matchNotice(item: Record<string, unknown>, q: Pick<TenderQuery, "terms" | "match">, decided: boolean): MatchedWord[] | null {
-  const clean = splitFields(searchableText(item));
-  const hits = q.terms.map((t) => findTerm(clean, t));
-  const found = hits.filter((h) => h !== null);
+/** The words found in a notice, or why it is no match. */
+export function matchNotice(
+  texts: Texts,
+  q: Pick<TenderQuery, "terms" | "match">,
+  ask: ReturnType<typeof askSource>,
+): MatchedWord[] | "only_some_words" | "not_confirmed" | "not_asked" {
+  const notice = splitFields(texts);
+  const found = q.terms.map((t) => findTerm(notice, t)).filter((h) => h !== null);
   if (q.match === "any_word" ? found.length > 0 : found.length === q.terms.length) return found;
-  if (!decided) return null;
-
-  const missing = q.terms.filter((_, i) => hits[i] === null);
-  // With one plain word sent beside IT or R&D, the source decided about that word only.
-  if (q.match === "all_words" && !missing.every((t) => t.parts.length === 1 && canSend(t.parts[0]))) return null;
-  const raw = splitFields(rawText(item));
-  return missing.some((t) => findTerm(raw, t) !== null) ? null : found;
+  if (found.length > 0) return "only_some_words";
+  if (ask.phrase) return "not_confirmed";
+  // Sent "learning" for e-learning, or nothing for IT: the source then rightly returned more than was asked for.
+  if (!ask.keyword || ask.words.some((w) => findTerm(notice, { text: w, parts: [w], capitals: false }))) return "not_asked";
+  return "not_confirmed";
 }
 
 // ─── Notices ─────────────────────────────────────────────────────────────────
@@ -353,38 +424,70 @@ export function plainText(raw: unknown): string {
 /** Longer than any field read on 2026-12-23 (3,300 characters), and short enough for the patterns below. */
 const MAX_TEXT = 20_000;
 
-/** Repeats are bounded, so a long run of letters cannot make this slow. "[at]" counts as "@"; "Care @ Home" is no address. */
-const EMAIL = /[\w.+'-]{1,64}\s?(?:@|%40|[[(]\s?at\s?[\])])\s?(?:[\w-]{1,63}\.){1,8}[a-z]{2,24}(?![\w-])/gi;
-const REMOVED = "[contact removed]";
-
-/** Blank an email address or phone number a buyer typed into a field that is returned. */
-export function withoutContacts(text: string): string {
+/**
+ * One way of writing for what looks the same: full-width letters and digits,
+ * every kind of dash and space, and no invisible characters inside a word.
+ */
+export function flatten(text: string): string {
   return text
     .slice(0, MAX_TEXT)
-    .replace(EMAIL, REMOVED)
-    .replace(/(?<![\w+])\+(?!44)\d[\d\s()-]{7,16}\d(?!\w)/g, REMOVED)
-    .replace(/(?<![\w/.-])0\d{2,4}\.\d{3,4}\.\d{3,4}(?![\w/-])/g, REMOVED)
-    .replace(/(?<![\w/.-])(?:(?:\+|00)44[\s-]?(?:\(0\))?|\(?0)\s?\d[\d\s()-]{6,12}\d(?![\w/-])/g, (hit) => {
-      // A UK number has nine or ten digits after the 0 or +44; dates and references mostly do not.
-      const digits = hit.replace(/^(?:\+|00)44/, "").replace(/\D/g, "").replace(/^0/, "").length;
-      return digits === 9 || digits === 10 ? REMOVED : hit;
-    })
-    // A mobile number without its 0.
-    .replace(/(?<![\w/.-])7\d{3}\s?\d{3}\s?\d{3}(?![\w/-])/g, REMOVED);
+    .normalize("NFKC")
+    .replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+    .replace(/[\p{Pd}\u2212]/gu, "-")
+    .slice(0, MAX_TEXT);
+}
+
+// Repeats are bounded, so a long run of letters cannot make these slow.
+const NAME = "[\\p{L}\\p{N}_.+'-]{1,64}";
+const DOT = "(?:\\.|\\s?[\\[({]\\s?dot\\s?[\\])}]\\s?|\\sdot\\s)";
+const DOMAIN = `(?:[\\p{L}\\p{N}_-]{1,63}${DOT}){1,8}`;
+const END = "(?![\\p{L}\\p{N}_-])";
+/** "[at]" counts as "@"; "Care @ Home" is no address. */
+const EMAIL = new RegExp(`${NAME}\\s?(?:@|%40|[\\[({]\\s?at\\s?[\\])}])\\s?${DOMAIN}\\p{L}{2,24}${END}`, "giu");
+/** "name at council.gov.uk"; only with a common ending, and not "at www.…", which is a website. */
+const EMAIL_IN_WORDS = new RegExp(`${NAME}\\sat\\s(?!www\\.)${DOMAIN}(?:uk|com|org|net|eu|co|gov|info|io|ie|scot|wales|cymru|london)${END}`, "giu");
+const REMOVED = "[contact removed]";
+
+/** Not inside a longer number or a date: "2019/0123" and "24.0123" stay. */
+const START = "(?<![\\p{L}\\p{N}_+])(?<!\\d[/.-])";
+const PHONES: RegExp[] = [
+  // Another country's number.
+  new RegExp("(?<![\\p{L}\\p{N}_+])\\+(?!44)\\d[\\d\\s().-]{7,16}\\d(?!\\w)", "gu"),
+  new RegExp(`${START}(?:(?:\\+|00)?44[\\s-]?(?:\\(0\\))?|\\(?0)\\s?\\d[\\d\\s()-]{6,12}\\d(?!\\w)`, "gu"),
+  // 07700/900123 and 020.7946.0958. Three digits first, so a date is not taken for one.
+  new RegExp(`${START}0\\d{2,4}[./]\\d{3,4}[\\s./-]?\\d{3,4}(?!\\w)`, "gu"),
+  // Written against a letter: T02079460958, then any mobile number.
+  /(?<![\p{L}\p{N}])(?:t|m|p|f|ph|tel|mob|fax|phone|call|mobile|telephone)(?:44|0)\d{9,10}(?!\d)/giu,
+  /(?<!\d)(?:(?:00)?44|0)7\d{9}(?!\d)/gu,
+];
+/** A mobile number without its 0. */
+const MOBILE_WITHOUT_0 = new RegExp(`${START}7\\d{3}[\\s-]?\\d{3}[\\s-]?\\d{3}(?!\\w)`, "gu");
+
+/** A UK number has nine or ten digits after the 0 or 44; dates and references mostly do not. */
+function blankPhone(hit: string): string {
+  if (/^\+(?!44)/.test(hit)) return REMOVED;
+  const digits = hit.replace(/\D/g, "").replace(/^(?:00)?44/, "").replace(/^0/, "").length;
+  return digits === 9 || digits === 10 ? REMOVED : hit;
+}
+
+/** Blank an email address or phone number a buyer typed into a field that is returned. Other text comes back as it was. */
+export function withoutContacts(text: string): string {
+  const flat = flatten(text);
+  let out = flat;
+  // Twice, for two numbers written as "020 7946 0958/020 7946 0959".
+  for (let pass = 0; pass < 2; pass++) {
+    out = out.replace(EMAIL, REMOVED).replace(EMAIL_IN_WORDS, REMOVED);
+    for (const pattern of PHONES) out = out.replace(pattern, blankPhone);
+    out = out.replace(MOBILE_WITHOUT_0, REMOVED);
+  }
+  return out === flat ? text.slice(0, MAX_TEXT) : out;
 }
 
 /** A buyer's reference, unless it holds a contact detail. */
 function referenceOf(item: Record<string, unknown>): string | null {
   const reference = plainText(item.noticeIdentifier);
-  return reference && !reference.includes("@") && withoutContacts(reference) === reference ? reference : null;
+  return reference && !flatten(reference).includes("@") && withoutContacts(reference) === reference ? reference : null;
 }
-
-const rawText = (item: Record<string, unknown>): Record<Field, string> => ({
-  reference: plainText(item.noticeIdentifier).slice(0, MAX_TEXT),
-  title: plainText(item.title).slice(0, MAX_TEXT),
-  buyer: plainText(item.organisationName).slice(0, MAX_TEXT),
-  description: plainText(item.description).slice(0, MAX_TEXT),
-});
 
 /**
  * The text a search is matched against. The reference, title and buyer are
@@ -392,14 +495,14 @@ const rawText = (item: Record<string, unknown>): Record<Field, string> => ({
  * cleaned harder: any run of nine or more digits goes, dates included, because
  * it is better to miss one than to match a person's number.
  */
-export function searchableText(item: Record<string, unknown>): Record<Field, string> {
-  const raw = rawText(item);
+export function searchableText(item: Record<string, unknown>): Texts {
   return {
     reference: referenceOf(item) ?? "",
-    title: withoutContacts(raw.title).replaceAll(REMOVED, " "),
-    buyer: withoutContacts(raw.buyer).replaceAll(REMOVED, " "),
-    description: raw.description
+    title: flatten(withoutContacts(plainText(item.title)).replaceAll(REMOVED, " ")),
+    buyer: flatten(withoutContacts(plainText(item.organisationName)).replaceAll(REMOVED, " ")),
+    description: flatten(plainText(item.description))
       .replace(EMAIL, " ")
+      .replace(EMAIL_IN_WORDS, " ")
       .replace(/[^\s<>"]{1,200}(?:@|%40)[^\s<>"]{1,200}/g, " ")
       .replace(/\+?\(?\d[\d\s().\/-]{6,}\d/g, (run) => (run.replace(/\D/g, "").length >= 9 ? " " : run)),
   };
@@ -433,9 +536,9 @@ function str(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v.trim() : null;
 }
 
-/** 0 is how the source writes "not stated". */
+/** 0 is how the source writes "not stated", and buyers type 0.01 or 1 to fill the field: 17 of 496 open tenders on 2026-12-23. */
 function amount(v: unknown): number | null {
-  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
+  return typeof v === "number" && Number.isFinite(v) && v > 1 ? v : null;
 }
 
 /**
@@ -483,24 +586,33 @@ function noticeTypeOf(raw: unknown): NoticeType | null {
   return (Object.keys(NOTICE_TYPES) as NoticeType[]).find((k) => NOTICE_TYPES[k] === raw) ?? null;
 }
 
-function toNotice(item: Item, type: NoticeType, cpvCode: string | null, matched: MatchedWord[]): Notice {
+/** What is kept of a notice: the fields to return and the text to search, contact details already taken out of both. */
+interface ReadNotice {
+  texts: Texts;
+  fields: Omit<Notice, "matched_words" | "cpv_match">;
+}
+
+/** Whether a notice is filed under the code asked for or one below it. "90910000" stands for everything under 9091; two digits is the widest level. */
+function cpvMatch(codes: string[], cpvCode: string | null): Notice["cpv_match"] {
+  if (!cpvCode) return null;
+  const prefix = cpvCode.replace(/0+$/, "").padEnd(2, "0");
+  return codes.some((c) => c.startsWith(prefix)) ? "code_or_narrower" : "broader";
+}
+
+function toFields(item: Item, type: NoticeType): ReadNotice["fields"] {
   const cpvCodes = (str(item.cpvCodes) ?? "").split(/\s+/).filter((c) => /^\d{8}$/.test(c));
-  // "90910000" stands for everything under 9091; two digits is the widest level.
-  const prefix = cpvCode ? cpvCode.replace(/0+$/, "").padEnd(2, "0") : null;
-  const text = rawText(item);
+  const text = [item.title, item.description].map((t) => plainText(t).slice(0, MAX_TEXT)).join(" ");
   const regions = regionNames(item);
   const low = amount(item.valueLow);
   const high = amount(item.valueHigh);
-  const currency = low === null && high === null ? null : otherCurrency(`${text.title} ${text.description}`);
+  const currency = low === null && high === null ? null : otherCurrency(text);
   return {
     notice_id: str(item.id)!,
     reference: referenceOf(item),
     title: withoutContacts(plainText(item.title)),
     buyer: withoutContacts(plainText(item.organisationName)) || null,
     notice_type: type,
-    matched_words: matched,
     cpv_codes: cpvCodes,
-    cpv_match: prefix ? (cpvCodes.some((c) => c.startsWith(prefix)) ? "code_or_narrower" : "broader") : null,
     value_low_gbp: currency ? null : low,
     value_high_gbp: currency ? null : high,
     value_other_currency: currency ? { currency, low, high } : null,
@@ -522,9 +634,56 @@ function unexpected(what: string): UpstreamUnavailableError {
   });
 }
 
-async function searchNotices(q: TenderQuery, keyword: string | null): Promise<Item[]> {
-  cooldown.assertOpen();
-  const body = {
+interface Reply {
+  notices: ReadNotice[];
+}
+const cache = new ResultCache<Reply>({ ttlMs: CACHE_MS, maxEntries: CACHE_ENTRIES, now: () => Date.now() });
+const underWay = new Map<string, Promise<Reply>>();
+let nextTurn = 0;
+const callerTimes = new Map<string, number[]>();
+
+/** Tests only: forget kept replies and the turns taken. */
+export function resetRequestsForTests(): void {
+  cache.clear();
+  underWay.clear();
+  callerTimes.clear();
+  nextTurn = 0;
+}
+
+function busy(detail: string, waitMs: number): UpstreamUnavailableError {
+  return rateLimited(LABEL, `${detail} This call was not sent.`, {
+    code: "rate_budget_spent",
+    waitSeconds: Math.max(1, Math.ceil(waitMs / 1000)),
+    ownBudget: true,
+  });
+}
+
+/** Wait for a turn to ask the source, or refuse, unbilled, when the wait is too long. */
+async function takeTurn(): Promise<void> {
+  const now = Date.now();
+  const wait = Math.max(0, nextTurn - now);
+  if (wait > MAX_WAIT_MS) throw busy("other searches are waiting for it, and it must not be asked too often.", wait - MAX_WAIT_MS);
+
+  const caller = currentCallerKey();
+  if (caller) {
+    for (const [key, times] of callerTimes) {
+      const recent = times.filter((t) => t > now - CALLER_WINDOW_MS);
+      if (recent.length > 0) callerTimes.set(key, recent);
+      else callerTimes.delete(key);
+    }
+    const times = callerTimes.get(caller) ?? [];
+    if (times.length >= CALLER_MAX) {
+      throw busy(`you have made ${CALLER_MAX} new searches in a minute, the most one caller can.`, times[0] + CALLER_WINDOW_MS - now);
+    }
+    callerTimes.set(caller, [...times, now]);
+  }
+  nextTurn = now + wait + GAP_MS;
+  if (wait > 0) await new Promise((done) => setTimeout(done, wait));
+}
+
+/** The open notices for a question, from memory when the same was asked minutes ago, and when they were read. */
+async function searchNotices(q: TenderQuery, keyword: string | null): Promise<Reply & { readAt: number }> {
+  const body = JSON.stringify({
     searchCriteria: {
       statuses: ["Open"],
       // Every type, so the answer can say when only another type matches.
@@ -533,7 +692,24 @@ async function searchNotices(q: TenderQuery, keyword: string | null): Promise<It
       ...(q.cpvCode ? { cpvCodes: [q.cpvCode] } : {}),
     },
     size: MAX_HITS,
-  };
+  });
+  const kept = cache.get(body);
+  if (kept) return { ...kept.value, readAt: kept.cachedAt };
+
+  let request = underWay.get(body);
+  if (!request) {
+    request = requestNotices(q, body).finally(() => underWay.delete(body));
+    underWay.set(body, request);
+  }
+  const reply = await request;
+  return { ...reply, readAt: cache.get(body)?.cachedAt ?? Date.now() };
+}
+
+async function requestNotices(q: TenderQuery, body: string): Promise<Reply> {
+  cooldown.assertOpen();
+  await takeTurn();
+  // The source can have refused another call while this one waited.
+  cooldown.assertOpen();
 
   let reply: { hitCount?: unknown; noticeList?: unknown };
   try {
@@ -545,7 +721,7 @@ async function searchNotices(q: TenderQuery, keyword: string | null): Promise<It
         Accept: "application/json",
         "User-Agent": STRALE_REGISTRY_USER_AGENT,
       },
-      body: JSON.stringify(body),
+      body,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     if (res.status === 403 || res.status === 429) {
@@ -585,7 +761,14 @@ async function searchNotices(q: TenderQuery, keyword: string | null): Promise<It
     throw unexpected("no notice with a known status and type");
   }
   if (items.length > 0 && !items.some((i) => str(i.description))) throw unexpected("no notice with a description");
-  return items;
+
+  const notices = items.flatMap((item): ReadNotice[] => {
+    const type = noticeTypeOf(item.noticeType);
+    return item.noticeStatus === "Open" && type ? [{ texts: searchableText(item), fields: toFields(item, type) }] : [];
+  });
+  cache.set(body, { notices });
+  setTimeout(() => cache.sweep(), CACHE_MS + 1_000).unref();
+  return { notices };
 }
 
 // ─── Capability ──────────────────────────────────────────────────────────────
@@ -607,53 +790,72 @@ function describeSearch(q: TenderQuery): string {
   return parts.join(", ");
 }
 
+const WORD_FORMS =
+  "Words are matched by rule: as typed, plurals, and forms in -ing and -ed. Other forms are not found, so try them too, such as cleaning as well as cleaner";
+
+type LeftOut = Record<
+  "value_not_stated" | "region_not_stated" | "deadline_not_stated" | "deadline_passed" | "only_some_words" | "not_confirmed",
+  number
+>;
+
+/** Whether a notice passes the filters: yes, no, or the reason it cannot be told. */
+function passesFilters(n: ReadNotice["fields"], q: TenderQuery, now: number): boolean | keyof LeftOut {
+  if (q.publishedFrom && (!n.published_date || n.published_date < q.publishedFrom)) return false;
+  // The source can still say Open after the closing time.
+  if (n.deadline && Date.parse(n.deadline) < now) return "deadline_passed";
+
+  // A notice that leaves a filtered field empty may still fit, so it is counted, not lost.
+  if (q.region && n.regions_total === 0) return "region_not_stated";
+  if (q.region && !n.regions.includes(q.region) && !n.regions.includes(ANY_REGION)) return false;
+
+  if (q.minValue !== null || q.maxValue !== null) {
+    const low = n.value_low_gbp ?? n.value_high_gbp;
+    const high = n.value_high_gbp ?? n.value_low_gbp;
+    if (low === null || high === null) return "value_not_stated";
+    if ((q.minValue !== null && high < q.minValue) || (q.maxValue !== null && low > q.maxValue)) return false;
+  }
+  if (q.deadlineFrom || q.deadlineTo) {
+    const day = ukDay(n.deadline);
+    if (!day) return "deadline_not_stated";
+    if ((q.deadlineFrom && day < q.deadlineFrom) || (q.deadlineTo && day > q.deadlineTo)) return false;
+  }
+  return true;
+}
+
 registerCapability("uk-tender-search", async (input: CapabilityInput) => {
   const q = readQuery(input);
   const ask = askSource(q);
-  const items = await searchNotices(q, ask.keyword);
+  const read = await searchNotices(q, ask.keyword);
 
   const now = Date.now();
-  const leftOut = { value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0, deadline_passed: 0 };
+  const leftOut: LeftOut = {
+    value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0, deadline_passed: 0, only_some_words: 0, not_confirmed: 0,
+  };
   const byType: Record<NoticeType, number> = { tender: 0, early_engagement: 0, future_opportunity: 0 };
   const matches: Notice[] = [];
-  let unexplained = 0;
-  for (const item of items) {
-    const type = noticeTypeOf(item.noticeType);
-    if (item.noticeStatus !== "Open" || !type) continue;
-    const matched = q.terms.length > 0 ? matchNotice(item, q, ask.decided) : [];
-    if (!matched) continue;
-    if (q.terms.length > 0 && matched.length === 0) unexplained++;
-    const wanted = q.noticeType === "any" || type === q.noticeType;
-    const n = toNotice(item, type, q.cpvCode, matched);
-    if (q.publishedFrom && (!n.published_date || n.published_date < q.publishedFrom)) continue;
-    // The source can still say Open after the closing time.
-    if (n.deadline && Date.parse(n.deadline) < now) { if (wanted) leftOut.deadline_passed++; continue; }
-
-    // A notice that leaves a filtered field empty may still fit, so it is counted, not lost.
-    if (q.region && n.regions.length === 0) { if (wanted) leftOut.region_not_stated++; continue; }
-    if (q.region && !n.regions.includes(q.region) && !n.regions.includes(ANY_REGION)) continue;
-
-    if (q.minValue !== null || q.maxValue !== null) {
-      const low = n.value_low_gbp ?? n.value_high_gbp;
-      const high = n.value_high_gbp ?? n.value_low_gbp;
-      if (low === null || high === null) { if (wanted) leftOut.value_not_stated++; continue; }
-      if ((q.minValue !== null && high < q.minValue) || (q.maxValue !== null && low > q.maxValue)) continue;
+  for (const { texts, fields } of read.notices) {
+    const wanted = q.noticeType === "any" || fields.notice_type === q.noticeType;
+    const passes = passesFilters(fields, q, now);
+    if (passes === false) continue;
+    const matched = q.terms.length > 0 ? matchNotice(texts, q, ask) : [];
+    if (typeof matched === "string") {
+      if (wanted && passes === true && matched !== "not_asked") leftOut[matched]++;
+      continue;
     }
-    if (q.deadlineFrom || q.deadlineTo) {
-      const day = ukDay(n.deadline);
-      if (!day) { if (wanted) leftOut.deadline_not_stated++; continue; }
-      if ((q.deadlineFrom && day < q.deadlineFrom) || (q.deadlineTo && day > q.deadlineTo)) continue;
+    if (passes !== true) {
+      if (wanted) leftOut[passes]++;
+      continue;
     }
-    byType[type]++;
-    if (wanted) matches.push(n);
+    byType[fields.notice_type]++;
+    if (wanted) matches.push({ ...fields, matched_words: matched, cpv_match: cpvMatch(fields.cpv_codes, q.cpvCode) });
   }
-  // The source drops a word it finds too common and then returns everything. Its list is no answer then.
-  if (unexplained >= 20 && unexplained > items.length / 2) throw unexpected("notices that do not fit the words sent");
 
-  // The code asked for before wider ones, then newest first.
+  const asTyped = (m: Notice) => m.matched_words.length === 0 || m.matched_words[q.match === "any_word" ? "some" : "every"]((w) => w.as_typed);
+  // The code asked for before wider ones, the words as typed before other forms, then newest first.
   matches.sort(
     (a, b) =>
       Number(a.cpv_match === "broader") - Number(b.cpv_match === "broader") ||
+      Number(asTyped(b)) - Number(asTyped(a)) ||
       (b.published_date ?? "").localeCompare(a.published_date ?? ""),
   );
   const notices = matches.slice(0, q.limit);
@@ -663,14 +865,28 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
     .map((t) => `${byType[t]} ${TYPE_NAMES[t][byType[t] === 1 ? 0 : 1]}`);
   const [one, many] = TYPE_NAMES[q.noticeType];
   const skipped = leftOut.value_not_stated + leftOut.region_not_stated + leftOut.deadline_not_stated;
+  const otherForms = matches.filter((m) => !asTyped(m)).length;
+  // Joined parts and IT are matched only as written.
+  const words = q.match !== "exact_phrase" && q.terms.some((t) => t.parts.length === 1 && t.parts[0] !== IT);
 
   const summary = [
     n === 0
       ? `No ${one} on Contracts Finder for ${describeSearch(q)}.`
       : `${n} ${n === 1 ? one : many} on Contracts Finder for ${describeSearch(q)}.`,
+    otherForms > 0
+      ? `${otherForms === n ? (n === 1 ? "It has" : "All have") : `${otherForms} of them ${otherForms === 1 ? "has" : "have"}`} a word only in another form or in small letters, which can mean something else: see found_as.`
+      : null,
     others.length > 0 ? `The same search also matches ${others.join(" and ")}; set notice_type to see them.` : null,
     skipped > 0 ? `${skipped} more left out because the notice does not state the value in pounds, region or deadline you filter on.` : null,
     leftOut.deadline_passed > 0 ? `${leftOut.deadline_passed} more left out because the deadline has passed.` : null,
+    leftOut.only_some_words > 0
+      ? `${leftOut.only_some_words} more ${leftOut.only_some_words === 1 ? "holds" : "hold"} only some of the words and ${leftOut.only_some_words === 1 ? "is" : "are"} left out; set match to any_word to see them.`
+      : null,
+    leftOut.not_confirmed > 0
+      ? `${leftOut.not_confirmed} more ${leftOut.not_confirmed === 1 ? "was" : "were"} returned by Contracts Finder's own word rules, but ${q.match === "exact_phrase" ? "the phrase was" : "your words were"} not found in ${leftOut.not_confirmed === 1 ? "it, so it is" : "them, so they are"} left out.`
+      : null,
+    words && (n === 0 || otherForms > 0 || leftOut.not_confirmed > 0) ? `${WORD_FORMS}.` : null,
+    n === 0 && q.match === "exact_phrase" && q.terms.length > 0 ? "A phrase is matched exactly as written; all_words also finds the words apart and in other forms." : null,
     q.terms.some((t) => t.parts.includes(IT)) ? "IT is read as information technology and matched only where a notice writes it in capitals." : null,
     q.ignoredWords.length > 0 ? `Common words not searched for: ${q.ignoredWords.join(", ")}.` : null,
     notices.length < n ? `The list holds the first ${notices.length}; raise limit for more.` : null,
@@ -702,6 +918,6 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
       coverage_note: COVERAGE_NOTE,
       attribution: ATTRIBUTION,
     },
-    provenance: { source: "contractsfinder.service.gov.uk", fetched_at: new Date().toISOString() },
+    provenance: { source: "contractsfinder.service.gov.uk", fetched_at: new Date(read.readAt).toISOString() },
   };
 });

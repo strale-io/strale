@@ -25,11 +25,11 @@ input_schema:
     keywords:
       type: string
       maxLength: 200
-      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Word forms match: supply finds supplies. Joined parts such as R&D stay together. IT is read as information technology. No email addresses or phone numbers."
+      description: "Words to look for in the title, description, buyer and reference (e.g. school cleaning, or RM3764). Plurals and forms in -ing and -ed also match; other forms do not, so search cleaning as well as cleaner. Joined parts such as R&D stay together. IT is read as information technology. No email addresses, phone numbers or single letters."
     match:
       type: string
       enum: [all_words, any_word, exact_phrase]
-      description: "How keywords must match. exact_phrase takes the words exactly as written, side by side. Default: all_words."
+      description: "How keywords must match. any_word also takes several forms of one word (cleaner cleaning). exact_phrase takes the words exactly as written, side by side. Default: all_words."
     cpv_code:
       type: string
       description: "8-digit CPV code (e.g. 90910000, cleaning services). Narrower and wider codes also match; cpv_match says which."
@@ -44,7 +44,7 @@ input_schema:
     min_value_gbp:
       type: number
       minimum: 0
-      description: "Lowest contract value in pounds. Notices that state no value are left out and counted in left_out."
+      description: "Lowest contract value in pounds. Notices that state no value, or £1 or less, are left out and counted in left_out."
     max_value_gbp:
       type: number
       minimum: 0
@@ -92,6 +92,8 @@ output_schema:
       region_not_stated: 0
       deadline_not_stated: 0
       deadline_passed: 0
+      only_some_words: 0
+      not_confirmed: 0
     notices:
       - notice_id: 4c8a6f7a-ea75-4463-b05a-a56c140a7582
         reference: RM3764.iii.
@@ -100,6 +102,7 @@ output_schema:
         notice_type: tender
         matched_words:
           - word: cyber security
+            as_typed: true
             found_as: [cyber security]
             found_in: [title, description]
         cpv_codes: ["72500000", "72600000", "72800000"]
@@ -129,7 +132,7 @@ output_schema:
       type: string
     total_matches:
       type: integer
-      description: "Notices of the type asked for that match, whether or not all are returned."
+      description: "Notices of the type asked for that match, whether or not all are returned. With keywords, each has the words in its title, description, buyer or reference."
     matches_by_type:
       type: object
       description: "The same search counted for every notice type, whatever notice_type was asked for."
@@ -144,15 +147,17 @@ output_schema:
       description: "True when matching notices are missing from the list."
     left_out:
       type: object
-      description: "Notices left out. The first three do not state the value in pounds, region or deadline you filter on, and may still fit. deadline_passed counts notices still marked open after closing."
+      description: "Notices of the type asked for that were left out. The first three do not state the value in pounds, region or deadline you filter on, and may still fit. deadline_passed: still marked open after closing. only_some_words: hold some of the keywords, not all. not_confirmed: returned by Contracts Finder's own word rules, but the keywords were not found in them."
       properties:
         value_not_stated: { type: integer }
         region_not_stated: { type: integer }
         deadline_not_stated: { type: integer }
         deadline_passed: { type: integer }
+        only_some_words: { type: integer }
+        not_confirmed: { type: integer }
     notices:
       type: array
-      description: "Newest first. With a CPV code, notices with that code or a narrower one come before wider ones."
+      description: "Notices with every keyword as typed come first, then other word forms; newest first within each. With a CPV code, notices with that code or a narrower one come before wider ones."
       items:
         type: object
         properties:
@@ -163,16 +168,17 @@ output_schema:
           notice_type: { type: string, enum: [tender, early_engagement, future_opportunity] }
           matched_words:
             type: array
-            description: "The keywords found, with the forms found and where. Check it: a word form can be another word (office finds officer). A keyword missing here was not found in the notice: Contracts Finder matched it by its own rules or, with any_word, another keyword matched."
+            description: "The keywords found, with the forms found and where. Empty when only a CPV code was asked for. as_typed is false when the word was found only in -ing or -ed, or only in small letters for a short word typed in capitals (LED finds led); check those, as they can mean something else."
             items:
               type: object
               properties:
                 word: { type: string }
+                as_typed: { type: boolean }
                 found_as: { type: array, items: { type: string } }
                 found_in: { type: array, items: { type: string, enum: [reference, title, buyer, description] } }
           cpv_codes: { type: array, items: { type: string } }
           cpv_match: { type: [string, "null"], enum: [code_or_narrower, broader, null], description: "How the notice matches cpv_code: that code or one under it, or only a wider code. Null without cpv_code." }
-          value_low_gbp: { type: [number, "null"], description: "Null when the notice states no value, or states it in another currency." }
+          value_low_gbp: { type: [number, "null"], description: "Null when the notice states no value, a value of £1 or less, or a value in another currency." }
           value_high_gbp: { type: [number, "null"] }
           value_other_currency: { type: [object, "null"], description: "The value when the notice text says it is in euros or US dollars: currency (EUR or USD), low and high." }
           published_date: { type: [string, "null"] }
@@ -270,20 +276,31 @@ limitations:
     category: coverage
     severity: info
     workaround: Search for the reference or title on Contracts Finder.
-  - title: Word forms are matched by rule, not by meaning
+  - title: Few word forms are matched
     text: >-
-      For one word, and for any_word, Contracts Finder's own rules decide. They can join different words: on 2026-12-23
-      "taxes" gave notices about taxis. For all_words with several words, a standard English stemmer decides. It joins office
-      with officer and manager with managed, and misses some pairs, such as cleaning and cleaner, bus and buses, or gas and
-      gases.
+      A keyword matches as typed, in the singular or plural, and in -ing and -ed: clean finds cleaning and cleaned. Other
+      forms are not found: cleaner does not find cleaning, nor electric electrical. The answer says so when it finds nothing
+      or uses another form. A form can also mean something else, such as parking for parks.
     category: accuracy
     severity: warning
-    workaround: Read matched_words on each notice. Search the other form as well.
-  - title: Matches on contact details are left out
+    workaround: Search the other forms too, or list them with match set to any_word. Read matched_words on each notice.
+  - title: Counts can be lower than on Contracts Finder
     text: >-
-      Contracts Finder also searches the emails and phone numbers in a notice. A notice that matches only there is left out,
-      so a count can be lower than on Contracts Finder.
+      Contracts Finder has word rules of its own and also searches emails and phone numbers. A notice is returned here only
+      when the keywords are found in its title, description, buyer or reference. The others are counted in left_out.
     category: coverage
+    severity: info
+  - title: Values of £1 or less are read as not stated
+    text: >-
+      Buyers type 0, 0.01 or 1 to fill the value field: 17 of 496 open tenders on 2026-12-23 had 0.01 to 1. They are
+      shown as null, and left out and counted when you filter by value.
+    category: accuracy
+    severity: info
+  - title: An answer can be five minutes old
+    text: >-
+      The same question asked again within five minutes is answered from memory, so that Contracts Finder is not asked more
+      than needed. The answer's provenance gives the time it was read.
+    category: freshness
     severity: info
   - title: IT is matched only in capitals
     text: >-
@@ -315,11 +332,12 @@ limitations:
     workaround: Set published_from.
   - title: The source limits how often it can be asked
     text: >-
-      When Contracts Finder is asked too often it refuses requests for five minutes. Calls in that time fail and are not
-      charged; they are never reported as no tenders.
+      When Contracts Finder is asked too often it refuses requests for five minutes. To avoid that, searches start three
+      seconds apart and one caller can make eight new ones a minute. Calls refused for either reason are not charged, and
+      are never reported as no tenders.
     category: availability
     severity: info
-    workaround: Retry after five minutes.
+    workaround: Retry after the time given in the error.
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
