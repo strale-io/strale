@@ -244,6 +244,56 @@ all, in a release after launch.
 Built on 2026-12-23: the internal-only mode, the heartbeat, `PATCH`, the
 OpenAPI descriptions and the MCP tools, all described above.
 
+### The one-week trial
+
+Approved by Petter on 2026-12-23: one week, Strale's own account only,
+watching strale.io, at most EUR 5 of that account's balance, nothing
+published. Code: `lib/monitors/trial.ts`, `routes/internal-monitors-trial.ts`
+and the workflow `monitors-trial.yml`. Steps for the run, the setting and the
+clean-up: `handoff/_general/from-code/2026-12-23-monitors-trial.md`.
+
+- **Start, status, stop** are the only three things the workflow can ask for,
+  behind the onboarding run's secret and GitHub approval. What they do is
+  fixed on the server. The answer and the public Actions log hold counts, tool
+  names and the trial's own cents; the account id goes to the server log only.
+- **The hard limit** is the lifetime cap of 500 cents on the one API key all
+  trial monitors run on. It is checked under the wallet lock on every call and
+  does not reset, unlike the monitors' own monthly caps when the week crosses
+  1 January. There is one key ever: after its end the trial cannot be started
+  again.
+- **Seven days** count from the first run, not from the setup, so waiting for
+  the Railway setting costs nothing. A trial that never ran ends 14 days after
+  setup. API keys have no expiry, so the scheduler ends it: before each tick
+  claims anything it revokes the key and deletes the monitors. If that fails,
+  the tick fails and runs nothing.
+- **Monitors** (the most a week can bill, 169 hourly and 8 daily slots):
+
+  | Tool | Interval | Price | Week |
+  |---|---|---|---|
+  | uptime-check | hourly | 2c | 338c |
+  | ssl-check | daily | 3c | 24c |
+  | header-security-check | daily | 5c | 40c |
+  | tech-stack-detect | daily | 3c | 24c |
+  | whois-lookup | daily | 5c | 40c |
+  | url-health-check, on an address that turns on and off | hourly | 3c | 12c (its cap) |
+  | Total | | | 478c |
+
+  The on/off address answers 200 or 503 by how many of its monitor's runs have
+  finished, so each run sees the other state whatever minute it lands on. Four
+  runs reach the 12-cent cap and the fifth pauses it: change detection, both
+  alerts and the cap are proven within about five hours. If those hours cross
+  1 January (UTC) the cap resets once and it bills up to 12c more, still under
+  the 500.
+- **Reading it**: a `monitor-run` line per run, a `monitors-trial-webhook` line
+  per alert received with a valid signature, and a `monitors-trial-summary`
+  line at start, each UTC day, after a restart and at the end. The summary
+  compares slots due with runs recorded and what the runs say they cost with
+  what the wallet ledger says the key was charged; `reconciles` is true only
+  when all of it agrees.
+- **Customer figures** leave the trial out through the internal-account rule.
+  The public `last_customer_call_at` of a tool left out only the test runner;
+  it now leaves out all of Strale's accounts.
+
 ## Open questions for Petter
 
 Only spend, legal, pricing and public claims:

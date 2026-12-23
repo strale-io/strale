@@ -5,7 +5,7 @@ import { z } from "zod";
 import { readFileSync, realpathSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import * as yaml from "js-yaml";
-import { ADMIN_SECRET_MIN_LENGTH } from "../lib/admin-auth.js";
+import { onboardingRunAuth } from "../lib/onboarding-run-auth.js";
 import { getDeactivatedCapabilities } from "../capabilities/auto-register.js";
 import {
   runOnboarding,
@@ -16,8 +16,8 @@ import {
   describeAuthority,
 } from "../lib/production-authority.js";
 import { log } from "../lib/log.js";
-import { Hono, type MiddlewareHandler } from "hono";
-import { randomUUID, timingSafeEqual } from "node:crypto";
+import { Hono } from "hono";
+import { randomUUID } from "node:crypto";
 import { and, eq, isNull } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, transactions } from "../db/schema.js";
@@ -181,44 +181,7 @@ export function createOnboardingRunRoute(
   >();
   let activeId: string | undefined;
 
-  const runAuth: MiddlewareHandler<AppEnv> = async (c, next) => {
-    const secret = deps.secret
-      ? deps.secret()
-      : process.env.ONBOARDING_RUN_SECRET;
-    if (!secret || secret.length < ADMIN_SECRET_MIN_LENGTH) {
-      return c.json(
-        {
-          error: {
-            code: "not_configured",
-            message:
-              "Set ONBOARDING_RUN_SECRET to at least 32 characters in Railway.",
-          },
-        },
-        503
-      );
-    }
-    if (secret === ADMIN_SECRET) {
-      return c.json({ error: { code: "misconfigured", message: "ONBOARDING_RUN_SECRET must differ from ADMIN_SECRET." } }, 503);
-    }
-    const expected = Buffer.from(`Bearer ${secret}`, "utf-8");
-    const provided = Buffer.from(c.req.header("Authorization") ?? "", "utf-8");
-    if (
-      expected.length !== provided.length ||
-      !timingSafeEqual(expected, provided)
-    ) {
-      return c.json(
-        {
-          error: {
-            code: "unauthorized",
-            message:
-              "The onboarding secret does not match. Check the GitHub environment secret.",
-          },
-        },
-        401
-      );
-    }
-    return next();
-  };
+  const runAuth = onboardingRunAuth(deps.secret);
   route.post("/run", runAuth, bodyLimit({ maxSize: 4096 }), async (c) => {
     let body: unknown;
     try {
