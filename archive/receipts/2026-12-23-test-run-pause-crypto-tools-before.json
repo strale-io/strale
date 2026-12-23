@@ -1,0 +1,358 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "892314c0afa9b87eddf994baf0ff36e52a1a47f0"
+  },
+  "at": "2026-12-23T13:09:33.004Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/zz-pause-crypto/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 21,
+    "numPassedTests": 5,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798030133973,
+    "success": false
+  },
+  "topic": "pause-crypto-tools-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 6,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 21,
+    "numPassedTests": 5,
+    "numFailedTests": 16,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798030133973,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) protocol-tvl-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "failed",
+            "title": "protocol-tvl-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 27.2315779999999,
+            "failureMessages": [
+              "AssertionError: protocol-tvl-lookup must be in DEACTIVATED: expected undefined to be defined\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:32:54\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) protocol-fees-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "failed",
+            "title": "protocol-fees-lookup is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 1.0805230000000847,
+            "failureMessages": [
+              "AssertionError: protocol-fees-lookup must be in DEACTIVATED: expected undefined to be defined\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:32:54\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) stablecoin-flow-check is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "status": "failed",
+            "title": "stablecoin-flow-check is in DEACTIVATED with the approval and the rule, so auto-register skips it",
+            "duration": 0.4940329999999449,
+            "failureMessages": [
+              "AssertionError: stablecoin-flow-check must be in DEACTIVATED: expected undefined to be defined\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:32:54\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) protocol-tvl-lookup's manifest says it is unavailable",
+            "status": "failed",
+            "title": "protocol-tvl-lookup's manifest says it is unavailable",
+            "duration": 13.988886999999977,
+            "failureMessages": [
+              "AssertionError: expected '# Auto-generated from database on 202…' to match /^description: \"Currently unavailable…/m\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:40:28\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) protocol-fees-lookup's manifest says it is unavailable",
+            "status": "failed",
+            "title": "protocol-fees-lookup's manifest says it is unavailable",
+            "duration": 0.9468000000001666,
+            "failureMessages": [
+              "AssertionError: expected '# Auto-generated from database on 202…' to match /^description: \"Currently unavailable…/m\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:40:28\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) stablecoin-flow-check's manifest says it is unavailable",
+            "status": "failed",
+            "title": "stablecoin-flow-check's manifest says it is unavailable",
+            "duration": 0.8598820000001979,
+            "failureMessages": [
+              "AssertionError: expected '# Auto-generated from database on 202…' to match /^description: \"Currently unavailable…/m\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:40:28\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the three crypto-data tools are paused (Petter, 2026-12-23)"
+            ],
+            "fullName": "the three crypto-data tools are paused (Petter, 2026-12-23) the source's API hosts are prohibited upstreams with a terms record",
+            "status": "failed",
+            "title": "the source's API hosts are prohibited upstreams with a terms record",
+            "duration": 7.2049990000000435,
+            "failureMessages": [
+              "AssertionError: api.llama.fi: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:45:57\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no bundle sells a paused tool"
+            ],
+            "fullName": "no bundle sells a paused tool web3-protocol-health, which rests on all three, is the only bundle using them and is off sale",
+            "status": "failed",
+            "title": "web3-protocol-health, which rests on all three, is the only bundle using them and is off sale",
+            "duration": 6.489360999999917,
+            "failureMessages": [
+              "AssertionError: expected [ 'web3-protocol-health', …(1) ] to deeply equal [ 'web3-protocol-health' ]\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:57:38\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no bundle sells a paused tool"
+            ],
+            "fullName": "no bundle sells a paused tool no bundle suggests a paused tool as a next step",
+            "status": "failed",
+            "title": "no bundle suggests a paused tool as a next step",
+            "duration": 1.4928350000000137,
+            "failureMessages": [
+              "AssertionError: expected [ 'web3-pre-trade' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:62:103\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no bundle sells a paused tool"
+            ],
+            "fullName": "no bundle sells a paused tool web3-pre-trade no longer takes a protocol or claims a protocol check, and costs no more than its steps",
+            "status": "failed",
+            "title": "web3-pre-trade no longer takes a protocol or claims a protocol check, and costs no more than its steps",
+            "duration": 1.2458820000001651,
+            "failureMessages": [
+              "AssertionError: expected [ 'crypto-price', …(5) ] to deeply equal [ 'crypto-price', …(4) ]\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:67:52\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live path calls the source"
+            ],
+            "fullName": "no live path calls the source its provider entry stays on record but is not probed",
+            "status": "failed",
+            "title": "its provider entry stays on record but is not probed",
+            "duration": 13.030933999999888,
+            "failureMessages": [
+              "AssertionError: expected [ 'npm', 'pypi', 'nta-houjin', …(31) ] to not include 'defillama'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:85:57\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live path calls the source"
+            ],
+            "fullName": "no live path calls the source the web3-assurance check protocol-risk refuses without a request",
+            "status": "failed",
+            "title": "the web3-assurance check protocol-risk refuses without a request",
+            "duration": 2141.396871,
+            "failureMessages": [
+              "AssertionError: expected \"fetch\" to not be called at all, but actually been called 2 times\n\nReceived:\n\n  1st fetch call:\n\n    Array [\n      \"https://api.llama.fi/protocols\",\n      Object {\n        \"headers\": Object {\n          \"User-Agent\": \"Strale/1.0\",\n        },\n        \"signal\": AbortSignal {\n          Symbol(kEvents): Map {},\n          Symbol(events.maxEventTargetListeners): 0,\n          Symbol(events.maxEventTargetListenersWarned): false,\n          Symbol(kHandlers): Map {},\n          Symbol(kAborted): false,\n          Symbol(kReason): undefined,\n          Symbol(kComposite): false,\n          Symbol(kTimeout): true,\n        },\n      },\n    ]\n\n  2nd fetch call:\n\n    Array [\n      \"https://api.llama.fi/hacks\",\n      Object {\n        \"headers\": Object {\n          \"User-Agent\": \"Strale/1.0\",\n        },\n        \"signal\": AbortSignal {\n          Symbol(kEvents): Map {},\n          Symbol(events.maxEventTargetListeners): 0,\n          Symbol(events.maxEventTargetListenersWarned): false,\n          Symbol(kHandlers): Map {},\n          Symbol(kAborted): false,\n          Symbol(kReason): undefined,\n          Symbol(kComposite): false,\n          Symbol(kTimeout): true,\n        },\n      },\n    ]\n\n\nNumber of calls: 2\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:100:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live path calls the source"
+            ],
+            "fullName": "no live path calls the source the web3-assurance check cross-protocol-exposure refuses without a request",
+            "status": "failed",
+            "title": "the web3-assurance check cross-protocol-exposure refuses without a request",
+            "duration": 0.998594000000594,
+            "failureMessages": [
+              "AssertionError: expected \"fetch\" to not be called at all, but actually been called 2 times\n\nReceived:\n\n  1st fetch call:\n\n    Array [\n      \"https://api.llama.fi/protocols\",\n      Object {\n        \"headers\": Object {\n          \"User-Agent\": \"Strale/1.0\",\n        },\n        \"signal\": AbortSignal {\n          Symbol(kEvents): Map {},\n          Symbol(events.maxEventTargetListeners): 0,\n          Symbol(events.maxEventTargetListenersWarned): false,\n          Symbol(kHandlers): Map {},\n          Symbol(kAborted): false,\n          Symbol(kReason): undefined,\n          Symbol(kComposite): false,\n          Symbol(kTimeout): true,\n        },\n      },\n    ]\n\n  2nd fetch call:\n\n    Array [\n      \"https://api.llama.fi/hacks\",\n      Object {\n        \"headers\": Object {\n          \"User-Agent\": \"Strale/1.0\",\n        },\n        \"signal\": AbortSignal {\n          Symbol(kEvents): Map {},\n          Symbol(events.maxEventTargetListeners): 0,\n          Symbol(events.maxEventTargetListenersWarned): false,\n          Symbol(kHandlers): Map {},\n          Symbol(kAborted): false,\n          Symbol(kReason): undefined,\n          Symbol(kComposite): false,\n          Symbol(kTimeout): true,\n        },\n      },\n    ]\n\n\nNumber of calls: 2\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:100:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live path calls the source"
+            ],
+            "fullName": "no live path calls the source the web3-assurance check bridge-legitimacy refuses without a request",
+            "status": "failed",
+            "title": "the web3-assurance check bridge-legitimacy refuses without a request",
+            "duration": 0.6218189999999595,
+            "failureMessages": [
+              "AssertionError: expected \"fetch\" to not be called at all, but actually been called 1 times\n\nReceived:\n\n  1st fetch call:\n\n    Array [\n      \"https://bridges.llama.fi/bridges\",\n      Object {\n        \"headers\": Object {\n          \"User-Agent\": \"Strale/1.0\",\n        },\n        \"signal\": AbortSignal {\n          Symbol(kEvents): Map {},\n          Symbol(events.maxEventTargetListeners): 0,\n          Symbol(events.maxEventTargetListenersWarned): false,\n          Symbol(kHandlers): Map {},\n          Symbol(kAborted): false,\n          Symbol(kReason): undefined,\n          Symbol(kComposite): false,\n          Symbol(kTimeout): true,\n        },\n      },\n    ]\n\n\nNumber of calls: 1\n\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1467:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:100:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no live path calls the source"
+            ],
+            "fullName": "no live path calls the source GET /v1/web3-assurance/trust-index answers 503 and calls nothing, also with ?force=true",
+            "status": "failed",
+            "title": "GET /v1/web3-assurance/trust-index answers 503 and calls nothing, also with ?force=true",
+            "duration": 996.4057600000006,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 503 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts:112:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798030136964,
+        "endTime": 1798030140178.4058,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/crypto-data-tools-paused.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps is registered to run at startup, on every boot",
+            "status": "failed",
+            "title": "is registered to run at startup, on every boot",
+            "duration": 17.947489000000132,
+            "failureMessages": [
+              "AssertionError: expected [ …(121) ] to include [AsyncFunction runMigration0189_pauseCrypto…]\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/startup-migration-0189.test.ts:41:20\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps covers exactly the three approved slugs, each with its own reasons",
+            "status": "passed",
+            "title": "covers exactly the three approved slugs, each with its own reasons",
+            "duration": 1.3419109999995271,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "status": "passed",
+            "title": "writes each capability reason only once the boot sync has cleared all three flags, and only over no reason or a vendor: marker",
+            "duration": 1.6740700000000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "status": "passed",
+            "title": "switches off, on both rails, the solutions that still have the step while the capability stays off",
+            "duration": 8.828724999999395,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "status": "passed",
+            "title": "cannot undo a relisting: it never sets a capability flag, and every step needs all three flags false",
+            "duration": 0.5959880000000339,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "block 0189: records the reasons and withholds every solution with one of the steps"
+            ],
+            "fullName": "block 0189: records the reasons and withholds every solution with one of the steps is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "status": "passed",
+            "title": "is a no-op on a second run and binds only strings (no Date or Buffer)",
+            "duration": 0.44356100000004517,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798030141081,
+        "endTime": 1798030141112.4436,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a4461401c6c993cdc/apps/api/src/lib/startup-migration-0189.test.ts"
+      }
+    ]
+  }
+}
