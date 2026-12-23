@@ -14,6 +14,9 @@ Membership end/deletion dates describe appointments, not birth dates.
   specific to legal form, without a complete field schema. The captured header
   events establish registration/deletion; individual field-removal markers do
   not establish entity deletion. The former active example is also deregistered.
+  `pl-orlen.json` was read again on 2026-12-23 to add section 6 of the extract
+  (`odpis.dane.dzial6`: dissolution, liquidation, bankruptcy, restructuring and
+  mergers), which now also decides the status.
 - ARES: ROS/VR `AKTIVNI` does not exclude liquidation. Current VR
   `typOrganu: LIKVIDATOR` with current membership establishes liquidation.
   Captures keep only source status, organ type and appointment end/deletion

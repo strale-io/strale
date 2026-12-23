@@ -34,7 +34,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "croatian-company-data": "Sudski registar open data (free registration)",
   "cz-company-data": "ARES",
   "cz-unreliable-vat-payer": "Czech tax administration (ADIS)",
-  "entity-resolve": "GLEIF and VAT registers",
+  "entity-resolve": "GLEIF",
   "eori-validate": "European Commission EORI service",
   "estonian-company-data": "e-Business Register open data",
   "finnish-company-data": "PRH open data",
