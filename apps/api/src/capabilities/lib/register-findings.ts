@@ -21,7 +21,7 @@ const text = (value: unknown): string | null => (typeof value === "string" && va
  * whether the company is active. That is a gap, not a pass and not a finding
  * that the company does not exist.
  */
-export function legalStatusNotChecked(result: any): RegisterFinding | null {
+export function legalStatusNotChecked(checkName: string, result: any): RegisterFinding | null {
   const reason = result?.status === "unknown" ? text(result.status_reason) : null;
   if (!reason) return null;
   const endDate = text(result.reporting_end_notice_date);
@@ -33,11 +33,11 @@ export function legalStatusNotChecked(result: any): RegisterFinding | null {
       recommendation: "Confirm with the company's state register that it still exists, and find out why it ended its SEC reporting.",
     };
   }
-  return {
-    severity: "low",
-    finding: `Legal status not checked: ${reason}`,
-    recommendation: "Confirm the company's legal status in the official company register before relying on it.",
-  };
+  const recommendation = "Confirm the company's legal status in the official company register before relying on it.";
+  // The register does show an entry, one that could be a proceeding.
+  if (text(result.legal_situation)) return { severity: "high", finding: `Legal status not settled: ${reason}`, recommendation };
+  // SEC data never gives a legal status; a register that normally does and did not this time weighs more.
+  return { severity: checkName === "us-company-data" ? "low" : "medium", finding: `Legal status not checked: ${reason}`, recommendation };
 }
 
 interface Notice {

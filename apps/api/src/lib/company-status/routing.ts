@@ -206,7 +206,7 @@ export const EXCLUDED_COUNTRIES: Readonly<Record<string, string>> = {
   GR: "the status field in the underlying executor does not report deleted / deregistered / liquidating entities (deriveStatus tests the Greek word for active before the one for inactive, so an inactive company is reported active); fix tracked separately",
   SI: "the Slovenian open dataset carries no status column",
   SK: "restructuring reaches the Slovak executor only as register text, and its status words are not mapped here yet",
-  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; it sets \"active\" for any match",
+  US: "the US executor reads SEC EDGAR, which is a filer index and has no company status; its status is always \"unknown\"",
 };
 
 export const SUPPORTED_COUNTRIES: readonly string[] = COUNTRY_ROUTES.map((r) => r.iso);

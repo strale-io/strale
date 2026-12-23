@@ -333,7 +333,7 @@ function algorithmicAssessment(
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
-    const legalStatusGap = legalStatusNotChecked(result);
+    const legalStatusGap = legalStatusNotChecked(checkName, result);
     const frenchFinding = frenchInsolvencyFinding(checkName, result);
 
     if (isError) {
@@ -347,7 +347,8 @@ function algorithmicAssessment(
           : "Review the error and retry. Manual verification may be needed.",
       });
     } else if (legalStatusGap) {
-      notChecked.push(checkName);
+      if (legalStatusGap.severity === "high") failed.push(checkName.replace(/-/g, " "));
+      else notChecked.push(checkName);
       flags.push({ source_check: checkName, ...legalStatusGap });
     } else if (registryNeedsReview(checkName, result) || frenchFinding) {
       const legalSituation = belgianLegalSituationFinding(checkName, result) ?? frenchFinding;

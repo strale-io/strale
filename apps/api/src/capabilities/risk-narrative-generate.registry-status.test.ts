@@ -43,9 +43,9 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued",
       "Active - intent to dissolve filed", "Active - dissolution pending (non-compliance)", "Active - discontinuance pending",
       "Active - Intent To Dissolve Filed"], // letter case does not matter
-    "latvian-company-data": ["Likvidēts", "Slēgts"],
+    "latvian-company-data": ["Likvidēts", "Slēgts", "bankrupt", "restructuring", "unknown"],
     "croatian-company-data": ["inactive"],
-    "slovak-company-data": ["inactive"],
+    "slovak-company-data": ["inactive", "bankrupt", "liquidation", "restructuring", "dissolved", "unknown"],
     "austrian-company-data": ["dissolved"],
     "spanish-company-data": ["inactive"],
     "belgian-company-data": ["inactive", "stopped", "deleted"],

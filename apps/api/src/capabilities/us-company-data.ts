@@ -172,8 +172,8 @@ const STATUS_REASON =
 
 /** Annual and quarterly company reports. Amendments are left out: a company can amend an old report after it stops reporting. */
 const PERIODIC_REPORT = /^(?:10-K(?:T|SB|405)?|10-Q(?:T|SB)?|20-F|40-F)$/;
-/** Form 15 and 15F: the company tells the SEC that it is ending a registration or its duty to report. */
-const REPORTING_END_NOTICE = /^15F?-(?:12B|12G|15D)(?:\/A)?$/;
+/** Form 15 and 15F: the company tells the SEC that it is ending a registration or its duty to report. Amendments are left out: a later one would move the date. */
+const REPORTING_END_NOTICE = /^15F?-(?:12B|12G|15D)$/;
 
 interface DatedForm { form: string; date: string }
 

@@ -69,14 +69,6 @@ export const LIMITATIONS: LimitationDef[] = [
     workaround: "Check the report_date field and query PRH's financial statement database for the most recent filing" },
 
   // ── us-company-data ──
-  { capabilitySlug: "us-company-data", category: "coverage", severity: "warning",
-    title: "SEC coverage varies by state — some states have limited registry data",
-    limitationText: "Coverage varies by state — Delaware, California, New York most complete. Some states have limited electronic registry access",
-    workaround: "For states with limited coverage, supplement with the state's Secretary of State website directly" },
-  { capabilitySlug: "us-company-data", category: "freshness", severity: "info",
-    title: "Secretary of State filings may lag 1-5 business days behind actual filing",
-    limitationText: "Secretary of State filings may lag 1-5 business days behind actual filing date",
-    workaround: "For time-critical checks, compare the filing_date in the response against SEC EDGAR for publicly traded companies" },
   { capabilitySlug: "us-company-data", category: "coverage", severity: "info",
     title: "Private company financial data is not included — public filings only",
     limitationText: "Does not include privately held financial data — only publicly filed information",
