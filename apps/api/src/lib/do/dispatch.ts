@@ -9,7 +9,8 @@ import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
 import { refusalDetails } from "../capability-refusal.js";
 import { callerKeyForRequest, runAsCaller } from "../caller-scope.js";
 import { clientIpOrNull } from "../client-ip.js";
-import { recordFailure, recordSuccess } from "../circuit-breaker.js";
+import { recordServedAnswer } from "../answer-health.js";
+import { recordFailure } from "../circuit-breaker.js";
 import { pgErrorCode } from "../db-error.js";
 import { apiError, type ApiError } from "../errors.js";
 import { triggerOnFailure } from "../event-triggers.js";
@@ -20,7 +21,6 @@ import { logError, logWarn } from "../log.js";
 import { checkMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
-import { recordPiggybackResult } from "../piggyback-monitor.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -521,19 +521,13 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       }
 
       // Record circuit breaker + quality (fire-and-forget)
-      fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+      recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
       recordQuality({
         transactionId: txnRecord.id,
         responseTimeMs: latencyMs,
         output: capResult.output,
         outputSchema,
       });
-      if (capResult.output) {
-        fireAndForget(
-          () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-          { label: "piggyback-record", context: { slug: capability.slug } },
-        );
-      }
       // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
       // by column default; jobs/integrity-hash-retry.ts will fill it in.
 
@@ -713,19 +707,13 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
     await settleReceiptFor(txnRecord.id);
 
     // Record circuit breaker + quality (fire-and-forget)
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
     recordQuality({
       transactionId: txnRecord.id,
       responseTimeMs: latencyMs,
       output: capResult.output,
       outputSchema,
     });
-    if (capResult.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
     // by column default; jobs/integrity-hash-retry.ts will fill it in.
     // Activation hook: detect first successful call
@@ -1136,20 +1124,13 @@ export async function executeSync({ c, db, user, capability, executor, execution
 
   // ── Record circuit breaker + quality + piggyback (fire-and-forget) ───
   if (result.ok) {
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: result.output, outputSchema, latencyMs: result.latencyMs });
     recordQuality({
       transactionId: result.transactionId,
       responseTimeMs: result.latencyMs,
       output: result.output,
       outputSchema,
     });
-    // Piggyback monitoring: validate output and record as test data point
-    if (result.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, result.output, outputSchema, result.latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // Check transaction milestones (fire-and-forget)
     fireAndForget(
       async () => {
@@ -1710,20 +1691,13 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
 
     // Record success for circuit breaker + quality + piggyback
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
     recordQuality({
       transactionId,
       responseTimeMs: latencyMs,
       output: capResult.output,
       outputSchema,
     });
-    // Piggyback monitoring
-    if (capResult.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // F-0-009 Stage 2: row already has compliance_hash_state = 'pending'
     // by column default; retry worker fills it in.
 

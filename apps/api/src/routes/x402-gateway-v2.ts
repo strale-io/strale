@@ -6,6 +6,7 @@ import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402R
 import { persistCallCost } from "../lib/persist-call-cost.js";
 import { setCostDeadline } from "../lib/call-cost.js";
 import { x402CallBudgetMs } from "../lib/do/timeout.js";
+import { openBreaker, recordFailedCall, recordServedAnswer } from "../lib/answer-health.js";
 /**
  * x402 Scalable Gateway — DB-driven capability exposure via USDC payments.
  *
@@ -1686,6 +1687,24 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
   let releaseClaim = true;
   let executionStarted = false;
 
+  // An open breaker refuses the call before the payment is verified, as POST
+  // /v1/do does before it touches the wallet. Two requests still get through:
+  // one without a payment gets its 402 quote (a discovery crawler drops a
+  // resource that answers anything else), and one whose payment already has a
+  // stored call goes on to the replay path below, so a buyer can still collect
+  // an answer they paid for.
+  const sentPayment = isFree ? null : extractPaymentHeader(c.req.raw.headers);
+  if (isFree || (sentPayment && isX402Configured())) {
+    const open = await openBreaker(cap.slug);
+    if (open && !(sentPayment && await findCachedX402Response(hashPaymentHeader(sentPayment)))) {
+      return c.json(apiError(
+        "capability_unavailable",
+        `${open.reason ?? `Capability '${cap.slug}' is temporarily suspended.`} No payment was taken.`,
+        { circuit_state: open.state, next_retry_at: open.next_retry_at ?? null },
+      ), 503);
+    }
+  }
+
   // Payment check FIRST — before any input validation. CDP's Bazaar crawler
   // sends an empty request to discover endpoints and requires HTTP 402 back.
   // Returning 400 (missing required fields) on empty bodies prevents indexing:
@@ -1971,6 +1990,10 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     } catch (recordErr) {
       logError("x402-failure-record-failed", recordErr, { slug: cap.slug });
     }
+    // Same breaker signal as the wallet rail, where a call that ran out of its
+    // own time budget does not count either.
+    const budgetMs = x402CallBudgetMs(cap.slug);
+    if (budgetMs === null || latencyMs < budgetMs) recordFailedCall(cap.slug, err);
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema
@@ -2041,6 +2064,10 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       outputSchema: cap.outputSchema,
     },
   });
+
+  // Paid for, recorded and about to be sent: the same answer check and breaker
+  // signal the wallet rail records. Not awaited, and it cannot throw here.
+  recordServedAnswer({ slug: cap.slug, output: result.output, outputSchema: cap.outputSchema, latencyMs });
 
   return c.json({
     ...result.output,

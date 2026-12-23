@@ -35,15 +35,14 @@ import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js"
 import { sortKeysDeep } from "../canonical/jcs.js";
 import { refusalDetails } from "../capability-refusal.js";
 import { sourceBlockDetails } from "../site-access.js";
-import { checkCircuitBreaker, recordFailure, recordSuccess } from "../circuit-breaker.js";
+import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
+import { checkCircuitBreaker } from "../circuit-breaker.js";
 import { EUR_USD_RATE } from "../currency.js";
 import { apiError, type ApiError } from "../errors.js";
-import { assertBillableOutput, shouldCountAgainstCapability } from "../execution-outcome.js";
-import { fireAndForget } from "../fire-and-forget.js";
+import { assertBillableOutput } from "../execution-outcome.js";
 import { validateDispatchInput } from "../input-validation.js";
 import { logError } from "../log.js";
 import { inputForFingerprint, inputForPersistence } from "../never-persist-inputs.js";
-import { recordPiggybackResult } from "../piggyback-monitor.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -416,8 +415,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
 
     await settleItemReceipt(transactionId);
-    if (!timedOut && shouldCountAgainstCapability(err)) {
-      fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
+    if (!timedOut && recordFailedCall(capability.slug, err)) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
     return {
@@ -435,14 +433,8 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
   // Charged and committed. Everything below is bookkeeping and runs outside
   // the try, so a fault here can never report a charged item as free.
   await settleItemReceipt(transactionId);
-  fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+  recordServedAnswer({ slug: capability.slug, output: completed.output, outputSchema: ctx.outputSchema, latencyMs: completed.latencyMs });
   recordQuality({ transactionId, responseTimeMs: completed.latencyMs, output: completed.output, outputSchema: ctx.outputSchema });
-  if (completed.output) {
-    fireAndForget(
-      () => recordPiggybackResult(capability.slug, completed.output, ctx.outputSchema, completed.latencyMs),
-      { label: "piggyback-record", context: { slug: capability.slug } },
-    );
-  }
   return {
     index, status: "completed", transaction_id: transactionId, price_cents: capability.priceCents,
     latency_ms: completed.latencyMs, output: completed.output, provenance: completed.provenance,
