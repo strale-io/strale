@@ -193,7 +193,7 @@ export const FIELD_CATEGORIES: Record<string, FieldAuthorityEntry> = {
   },
   search_tags: {
     category: "db",
-    reason: "Operator-tuned search tags; not authored in manifest today.",
+    reason: "Operator-tuned search tags. The manifest seeds them on create and never overwrites them.",
   },
   onboarding_manifest: {
     category: "db",

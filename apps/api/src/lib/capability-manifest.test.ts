@@ -73,6 +73,15 @@ describe("normalizeManifestToRow (Cluster 2 Phase 3 C2)", () => {
     expect(row.personalDataCategories).toEqual([]);
   });
 
+  it("seeds search terms on create and never touches them on a backfill", () => {
+    const manifest = fullManifest({ search_tags: ["company check", "vat lookup"] });
+    expect(normalizeManifestToRow(manifest).searchTags).toEqual(["company check", "vat lookup"]);
+    expect(normalizeManifestToRow(fullManifest()).searchTags).toEqual([]);
+    for (const bypassAuthority of [false, true]) {
+      expect(normalizeManifestToRow(manifest, { partial: true, existingRow: null, bypassAuthority })).not.toHaveProperty("searchTags");
+    }
+  });
+
   it("stamps lifecycleState='validating', visible=false, isActive=true on create", () => {
     const row = normalizeManifestToRow(fullManifest());
     expect(row.lifecycleState).toBe("validating");
