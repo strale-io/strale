@@ -40,9 +40,9 @@ export function recordServedAnswer(call: {
 /**
  * A call that failed. Pass the thrown value, not only its message, and the call:
  * a refusal, bad caller input, or inputs outside the tool's declared schema
- * (`shouldCountAgainstCapability`) never count against the tool. Returns whether it counted. The single-call
- * wallet paths in dispatch.ts use the same two functions directly, because they
- * also start a verification test run.
+ * (`shouldCountAgainstCapability`) never count against the tool. Returns whether
+ * it counted. The single-call wallet paths in dispatch.ts use the same two
+ * functions directly, because they also start a verification test run.
  */
 export function recordFailedCall(slug: string, error: unknown, call: AttributedCall): boolean {
   if (!shouldCountAgainstCapability(error, call)) return false;
@@ -53,9 +53,8 @@ export function recordFailedCall(slug: string, error: unknown, call: AttributedC
 
 /**
  * The open breaker that should refuse this call, or null to go ahead. It only
- * reads, so it is safe before the payment is verified. If the
- * breaker cannot be read the call goes ahead: a health-table fault is not a
- * reason to refuse a buyer.
+ * reads, so it is safe before the payment is verified. If the breaker cannot be
+ * read the call goes ahead: a health-table fault is not a reason to refuse a buyer.
  */
 export async function openBreaker(slug: string): Promise<CircuitBreakerCheck | null> {
   try {
