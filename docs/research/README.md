@@ -11,7 +11,7 @@
 >
 > Contract: [research.schema.json](research.schema.json). Checker: `scripts/check-research.mjs`.
 
-Total files: 66 (64 topics with a current answer, 1 historical).
+Total files: 67 (65 topics with a current answer, 1 historical).
 
 ## Current, by topic
 
@@ -30,6 +30,7 @@ Total files: 66 (64 topics with a current answer, 1 historical).
 | agentic-commerce-standards | [2026-12-21-agentic-commerce-standards.md](2026-12-21-agentic-commerce-standards.md) | What do the emerging agent-shopping standards require of merchants and agents, and which of those requirements could a Strale tool check, supply or translate? | 2026-12-21 | 0 |
 | agentic-commerce-synthesis | [2026-12-21-agentic-commerce-synthesis.md](2026-12-21-agentic-commerce-synthesis.md) | Across the six agentic-commerce lane reports, which shopping-related tools should Strale build first, how do they score on one scorecard, and how do the lanes' contradictions resolve against primary sources? | 2026-12-21 | 0 |
 | agentic-commerce-trust | [2026-12-21-agentic-commerce-trust.md](2026-12-21-agentic-commerce-trust.md) | Which trust and verification jobs are emerging between shoppers, shopping agents, merchants and payment networks, and which could Strale serve as a per-call tool without becoming a regulated payment or identity provider? | 2026-12-21 | 0 |
+| api-expansion-backlog | [2026-12-23-api-expansion-backlog.md](2026-12-23-api-expansion-backlog.md) | Of 69 official data sources proposed for new Strale tools, which may we lawfully resell per call, under which conditions, and in what order should we build them? | 2026-12-23 | 0 |
 | at-compass-manz-vendor-diligence | [2026-05-06-compass-manz-at-vendor-diligence.md](2026-05-06-compass-manz-at-vendor-diligence.md) | Which Austrian BMJ-licensed Verrechnungsstelle should Strale re-engage for Firmenbuch data access: Compass HF Data, Manz, or a third candidate? | 2026-05-06 | 0 |
 | at-registry-build-path-verify | [2026-05-07-at-registry-build-path-verify.md](2026-05-07-at-registry-build-path-verify.md) | Does the chosen AT registry data path (Compass HF Data primary plus Openapi cheap-tier) still hold up under a fresh technical-viability probe? | 2026-05-07 | 0 |
 | be-kbo-open-data-ingest-spec | [2026-04-29-be-kbo-open-data-ingest-spec.md](2026-04-29-be-kbo-open-data-ingest-spec.md) | What is the design and registration spec for first-party ingest of the Belgian FPS Economy KBO Open Data feed? | 2026-04-29 | 0 |
