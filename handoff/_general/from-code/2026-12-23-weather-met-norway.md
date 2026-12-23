@@ -9,9 +9,19 @@ Intent: move weather-lookup, a paid tool, off Open-Meteo's non-commercial free A
 **After deploy.** Check `/health` for the commit, then:
 1. Call weather-lookup once with coordinates and once by place name; compare with yr.no's forecast for the same place.
 2. Read the `met-norway` health probe's status and narrow its accepted statuses to the one observed.
-3. Read the capability row: description, data source and six limitations no longer name Open-Meteo.
-4. Watch place-not-found refusals for a week. The 0.9 confidence threshold comes from Geoapify's documentation, not from traffic.
+3. Read the capability row: description, data source and seven limitations no longer name Open-Meteo.
+4. Watch place-not-found refusals for a week. Also watch refusals that open "No confident match". Neither confidence threshold (0.9 for a different spelling, 0.5 for the same name) has been tried on traffic; if well-known single names are refused, lower `MIN_NAME_CONFIDENCE`.
 5. Record a new replay fixture with `scripts/record-upstream.ts` and raise `MIN_RECORDED` and the count in `upstream-failure-replay.test.ts` back to 30.
+
+**After the review of 5f15d425.**
+- The answer has a new field, `matched_place` (name, region, country; null when coordinates are given).
+- A plain name still gives the best match. It is refused, uncharged, when Geoapify's confidence is below 0.5 and no region was named.
+- When the first answer is only the country or state ("Perth, Australia" giving Australia), the town is looked up.
+- Both place refusals now open with wordings the circuit breaker reads as refusals. Before, three ambiguous names in a row could have paused the tool for everyone.
+- The time-zone data held in memory is limited to 64 tiles, about 5 MB after 20,000 scattered points.
+- Failure messages no longer name MET Norway or Geoapify (`apps/api/src/lib/sanitize.ts`, one line).
+
+Receipt: `archive/receipts/2026-12-23-test-run-weather-place-certainty.json`. It leaves out `manifest-text-sync.test.ts`: one of its tests passes alone here but ran past its 10-second limit in the full batch on a busy machine. It takes as long with the earlier manifest.
 
 **Follow-up outside this change.** address-geocode and address-validate do not set Geoapify's `bias`, so by its default a vague address leans towards our server's country. Privacy page wording for the new vendors is listed in the pull request.
 
