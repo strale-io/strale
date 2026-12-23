@@ -10,7 +10,7 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 - **Source line.** `charity-lookup-uk` names findthatcharity.uk, which is what the code reads.
 - **Vendor-terms register.** 13 rows with quotes, read 2026-12-23. Four compared sources that are not used are on the prohibited-host list. DQ-51 is open for findthatcharity.uk.
 - **Alchemy.** The six tools that read blockchain data through Alchemy have a vendor-terms row, `unverified`, quoting its Terms of Service 3.0 (effective 2026-11-12). DQ-53 asks for written confirmation. `requireAddress` moved to `capabilities/lib/evm-address.ts`, because `contract-verify-check` only checks an address and does not call Alchemy.
-- **Outbox.** Three rows brought up to date; one draft row added (Dilisense paperwork).
+- **Outbox.** Three rows brought up to date. The Dilisense and Alchemy questions have their rows from another session (`dilisense-resale-confirmation`, sent; `alchemy-use-confirmation`, draft).
 - **DPIA wording.** The two Dilisense assessments (`docs/dpia/sanctions-and-pep-check.md`, `docs/dpia/adverse-media-check.md`) say that no signed reseller agreement or DPA is on file and that both are being requested.
 
 ## Updating the holiday table
