@@ -220,7 +220,8 @@ export function deriveSourceObservation(
  * caller-visible error" - hold on every rail that has ever produced a failure
  * in production. `sanitizeFailureReason` is idempotent over the real corpus
  * (541 distinct production messages, zero non-idempotent), so applying it to
- * an already-sanitised message is a no-op.
+ * an already-sanitised message is a no-op. The row's input goes with it, as on
+ * the response paths, so a caller's own domain reads the same in both.
  *
  * ## Three paths where it still does not hold, and why they are not fixed here
  *
@@ -243,9 +244,9 @@ export function deriveSourceObservation(
  * they are recorded as residual risk rather than papered over with a broader
  * claim here.
  */
-function toReceiptError(row: TxnRow): { code: string; message: string } | null {
+export function toReceiptError(row: Pick<TxnRow, "status" | "error" | "input">): { code: string; message: string } | null {
   if (row.status !== "failed") return null;
-  return { code: "execution_failed", message: sanitizeFailureReason(row.error) };
+  return { code: "execution_failed", message: sanitizeFailureReason(row.error, row.input) };
 }
 
 /**
