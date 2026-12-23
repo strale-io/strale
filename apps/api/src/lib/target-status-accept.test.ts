@@ -109,6 +109,7 @@ const EXPECTED_CALLS: Record<string, number> = {
   "page-exists.ts": 1,
   // Files a page still loading after its 20 seconds as the target's failure. Its
   // only plain request is web-provider's first look, which accepts */*.
+  // The page itself is loaded by the browser: see "page-speed-test asks through" below.
   "page-speed-test.ts": 0,
   "port-check.ts": 0,
   "robots-txt-parse.ts": 1,
@@ -256,6 +257,28 @@ describe("a tool that files a site's status as the target's sends an Accept the 
     expect(acceptsAnything("text/html, */*;q=0.0")).toBe(false);
     expect(acceptsAnything("text/*")).toBe(false);
     expect(acceptsAnything("text/html, */*;q=5")).toBe(false);
+  });
+
+  // page-speed-test makes no safeFetch call of its own, so the check per call
+  // below has nothing to read. What it does send is checked here instead: the
+  // first look is web-provider's, whose calls are read below, and the browser
+  // sends its own Accept as long as nothing overrides the page's headers
+  // (lib/lighthouse/worker.test.ts reads that Accept off a real Chrome).
+  it("page-speed-test asks through web-provider's first look and a browser with its own headers", () => {
+    const source = (file: string) => scanned.find(f => f.file === file)!.src;
+    const tool = source("page-speed-test.ts");
+    const firstLook = importedAs(tool, "./lib/web-provider.js", "assertPlainPreflightAllowed");
+    expect(nodes(tool, ts.isCallExpression).filter(firstLook.isCall)).toHaveLength(1);
+    expect(firstLook.indirectUses(tool)).toEqual([]);
+    expect(files.map(f => f.file)).toContain("lib/web-provider.ts");
+    for (const file of ["page-speed-test.ts", "lib/lighthouse/engine.ts", "lib/lighthouse/worker.ts"]) {
+      const src = source(file);
+      const words = [...nodes(src, ts.isIdentifier), ...nodes(src, ts.isStringLiteralLike)].map(n => n.text);
+      expect(words.filter(w => /^(?:fetch|safeFetch|accept|extraHeaders|fulfillRequest|continueRequest)$|setExtraHTTPHeaders/i.test(w)), `${file}: another request, or a changed header`).toEqual([]);
+      // A request the browser holds goes on as the browser made it.
+      const continues = nodes(src, ts.isCallExpression).filter(c => ts.isPropertyAccessExpression(c.expression) && c.expression.name.text === "continue");
+      expect(continues.flatMap(c => [...c.arguments]), `${file}: a continued request is rewritten`).toEqual([]);
+    }
   });
 
   for (const { file, src, fetches, indirect } of files) {
