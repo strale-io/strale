@@ -56,7 +56,6 @@ describe("business-day-check answers", () => {
   it.each([
     ["US", "2026-05-08", "Truman Day, one state: only federal holidays count without a region"],
     ["US", "2026-04-03", "Good Friday, a minority of states"],
-    ["US", "2026-12-24", "Christmas Eve, federal offices closed by executive order"],
     ["FR", "2026-12-28", "after a day off in Alsace-Moselle that fell on a Saturday"],
     ["SE", "2026-05-15", "squeeze day"],
     ["SE", "2026-12-23", "banks close at 14"],
@@ -73,11 +72,10 @@ describe("business-day-check answers", () => {
     ["CA", "2026-05-18", "Victoria Day"],
     ["CA", "2026-10-12", "Thanksgiving Day"],
     ["BR", "2026-02-17", "Carnival"],
-    ["BR", "2026-06-04", "Corpus Christi"],
+    ["BR", "2027-05-27", "Corpus Christi"],
     ["DK", "2026-06-05", "Constitution Day"],
-    ["DK", "2026-05-15", "Day after Ascension Day"],
     ["US", "2026-10-12", "Columbus Day"],
-    ["PL", "2026-12-24", "Christmas Eve"],
+    ["PL", "2027-12-24", "Christmas Eve"],
   ])("%s %s is not a business day: %s, in the whole country", async (cc, date, name) => {
     expect(await run(cc, date)).toMatchObject({ is_business_day: false, reason: `public_holiday: ${name}` });
   });
@@ -85,7 +83,7 @@ describe("business-day-check answers", () => {
   it("walks over a long holiday and across a year's end", async () => {
     expect(await run("HK", "2026-04-02")).toMatchObject({ is_business_day: true, next_business_day: "2026-04-08" });
     expect(await run("CN", "2026-12-31")).toMatchObject({ is_business_day: true, next_business_day: "2027-01-04" });
-    expect(await run("DK", "2026-05-13")).toMatchObject({ is_business_day: true, next_business_day: "2026-05-18" });
+    expect(await run("DK", "2026-04-01")).toMatchObject({ is_business_day: true, next_business_day: "2026-04-07" });
   });
 });
 
@@ -141,7 +139,7 @@ describe("regions", () => {
   it.each([
     ["DE", "BW", "2026-06-04", false], ["DE", "BY", "2026-06-04", false], ["DE", "HE", "2026-06-04", false], ["DE", "BE", "2026-06-04", true],
     ["DE", "BE", "2027-03-08", false], ["DE", "HE", "2027-03-08", true],
-    ["GB", "SCT", "2026-08-03", false], ["GB", "ENG", "2026-08-03", true],
+    ["GB", "SCT", "2026-05-04", false], ["GB", "ENG", "2026-08-03", true],
     ["FR", "57", "2029-12-26", false], ["AU", "WA", "2026-03-02", false], ["AU", "NSW", "2026-03-02", true],
     ["ES", "CT", "2026-04-02", true], ["ES", "AN", "2026-04-02", false],
   ])("%s-%s %s: business day %s", async (cc, region, date, expected) => {
@@ -285,6 +283,16 @@ describe("days off for some only: decided with a source, or refused", () => {
     ["IS", "2026-12-24", "on the European Medicines Agency's list, but a day off only from 1 pm"], ["IS", "2027-12-31", "on the European Medicines Agency's list"],
     ["CY", "2026-12-24", "on the European Medicines Agency's list, but only an optional day off"], ["CY", "2027-12-24", "on the European Medicines Agency's list"],
     ["IE", "2026-04-03", "on the European Medicines Agency's list, but not on the Official Journal's"], ["IE", "2027-03-26", "days that are not public holidays"],
+    // Public offices closed and banks open, or the other way round.
+    ["US", "2021-06-18", "Juneteenth falls on the Saturday"], ["US", "2021-12-24", "Christmas Day falls"], ["US", "2021-12-31", "New Year's Day falls"], ["US", "2023-11-10", "Veterans Day falls"],
+    ["US", "2026-07-03", "Independence Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open"],
+    ["US", "2027-06-18", "Reserve Banks are open"], ["US", "2027-12-24", "Reserve Banks are open"], ["US", "2027-12-31", "Reserve Banks are open"], ["US", "2028-11-10", "Reserve Banks are open"],
+    ["US", "2024-12-24", "by executive order"], ["US", "2025-01-09", "by executive order"], ["US", "2025-12-24", "by executive order"], ["US", "2025-12-26", "by executive order"], ["US", "2026-12-24", "by executive order"],
+    ["JP", "2026-12-29", "national government offices are closed"], ["JP", "2027-12-30", "national government offices are closed"],
+    ["DK", "2026-05-15", "central bank's list of bank closing days, but not on"], ["DK", "2027-12-31", "central bank's list of bank closing days, but not on"],
+    ["BR", "2026-04-20", "federal government offices by order of the ministry, on which banks are open"], ["BR", "2026-10-28", "Public Servant's Day"],
+    ["PL", "2026-08-14", "civil service"], ["RO", "2027-05-31", "public employees by government decision"],
+    ["DE", "2026-12-24", "banks are closed"], ["ES", "2026-12-31", "national government offices are closed"],
   ])("%s %s is refused, and says why: %s", async (cc, date, why) => {
     await expectRefusal(cc, date, new RegExp(`^'date' must be a day whose answer is settled for ${cc}: ${date} \\(.*${why}.*a day off for some and a working day for others`));
   });
@@ -295,6 +303,12 @@ describe("days off for some only: decided with a source, or refused", () => {
     ["AU", "WA", "2027-09-27", "not announced yet"], ["AU", "WA", "2027-08-02", "may become the King's Birthday"], ["AU", "WA", "2027-08-09", "may become the King's Birthday"],
     ["AU", "NSW", "2026-11-03", "in one district only, for part of the day"], ["AU", "NSW", "2027-05-12", "in one district only"],
     ["AU", "QLD", "2026-07-06", "a show holiday"], ["AU", "QLD", "2026-08-12", "the Brisbane area only"],
+    ["NZ", "CAN", "2026-09-28", "South Canterbury only \\(region 'South Canterbury'\\)"], ["NZ", "CAN", "2027-09-27", "South Canterbury only"],
+    ["NZ", "CAN", "2026-11-13", "which South Canterbury keeps in September instead"], ["NZ", "CAN", "2027-11-12", "which South Canterbury keeps in September instead"],
+    ["NZ", "CAN", "2026-11-02", "also kept in the Kaikōura district"], ["NZ", "CAN", "2027-11-01", "also kept in the Kaikōura district"],
+    ["NZ", "WTC", "2026-02-02", "also kept in the Buller district"], ["NZ", "WTC", "2027-02-01", "also kept in the Buller district"],
+    ["GB", "SCT", "2026-08-03", "in Scotland and not in England"], ["GB", "SCT", "2026-04-06", "in England and not in Scotland"],
+    ["DE", "BE", "2027-12-31", "banks are closed"], ["ES", "MD", "2026-12-24", "national government offices are closed"],
     ["NZ", "OTA", "2026-03-23", "employment agreement or on custom"], ["NZ", "WTC", "2027-11-29", "varies in the rest of the region"],
     ["FR", "57", "2027-03-26", "only in municipalities with a Protestant or shared church"],
   ])("%s-%s %s is refused, and says why: %s", async (cc, region, date, why) => {
@@ -305,6 +319,12 @@ describe("days off for some only: decided with a source, or refused", () => {
     await expectRefusal("NL", "2026-05-04", /: 2026-05-05 \(.*The next or previous business day of 2026-05-04 depends on it/);
     await expectRefusal("NL", "2026-05-06", /: 2026-05-05 \(.*The next or previous business day of 2026-05-06 depends on it/);
     await expect(run("NL", "2026-05-07")).resolves.toMatchObject({ previous_business_day: "2026-05-06" });
+    await expectRefusal("US", "2026-07-02", /: 2026-07-03 \(.*The next or previous business day of 2026-07-02 depends on it/);
+    await expectRefusal("US", "2026-07-06", /: 2026-07-03 \(.*The next or previous business day of 2026-07-06 depends on it/);
+    // A holiday on a Sunday is kept on the Monday by offices and Reserve Banks alike.
+    await expect(run("US", "2027-07-05")).resolves.toMatchObject({ is_business_day: false, next_business_day: "2027-07-06", previous_business_day: "2027-07-02" });
+    await expect(run("NZ", "2026-09-28", "South Canterbury")).resolves.toMatchObject({ is_business_day: false });
+    await expect(run("NZ", "2026-11-13", "South Canterbury")).resolves.toMatchObject({ is_business_day: true });
   });
 
   it("has a source for every decision, and a day in the table for each", () => {

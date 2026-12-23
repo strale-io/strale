@@ -20,6 +20,10 @@
  *   and afternoons off of public employees: a private employer need not give
  *   them (Law 7/2008, article 44; gov.mo, lists for 2024 to 2027).
  * - United Arab Emirates, days given to federal staff only.
+ * - Days on which national public offices close and banks open, or the other
+ *   way round, in the US, Japan, Brazil, Poland, Romania, Spain, Germany,
+ *   Denmark and Scotland. The dates and reasons are in verified-calendars.json,
+ *   which goes before the rows below.
  *
  * A bank holiday that is not also a public holiday is one of these days too:
  * banks close and most businesses may not, or only some banks do. Each country
@@ -58,7 +62,7 @@ export const DAY_DECISIONS: readonly DayDecision[] = [
   { country: "HK", kind: "Optional", off: true, source: "General holidays under the General Holidays Ordinance: gov.hk, lists for 2024 to 2027" },
   { country: "ID", kind: "Authorities", off: true, since: "2026-01-01", source: "Joint leave days: Bank Indonesia's settlement and clearing systems are closed on them (bi.go.id, press releases of March and December 2026)" },
   { country: "IN", kind: "Optional", off: false, since: "2026-01-01", source: "Department of Personnel and Training, holiday memoranda for 2026 and 2027: restricted holidays, offices stay open and each employee may choose two" },
-  { country: "JP", kind: "Bank", off: true, source: "Order for Enforcement of the Banking Act, article 5: bank holidays are the national holidays, 31 December to 3 January and Saturdays (laws.e-gov.go.jp); government offices keep the same days" },
+  { country: "JP", kind: "Bank", off: true, source: "Order for Enforcement of the Banking Act, article 5: bank holidays are the national holidays, 31 December to 3 January and Saturdays (laws.e-gov.go.jp). Government offices also close on 29 and 30 December, which verified-calendars.json refuses" },
   { country: "SE", kind: "Optional", off: false, source: RIKSBANK },
   { country: "SE", kind: "half_day", off: false, source: RIKSBANK },
   { country: "US", kind: "Authorities", names: ["Birthday of Martin Luther King, Jr."], off: true, source: FEDERAL_US },

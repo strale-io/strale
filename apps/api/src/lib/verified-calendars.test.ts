@@ -3,6 +3,7 @@
  * every year on it, so an entry cannot be added without its official dates, nor
  * a table updated past them.
  */
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import data from "./verified-calendars.json" with { type: "json" };
 import { businessCalendar, holidayCoverage, publicHolidays } from "./public-holidays.js";
@@ -41,7 +42,105 @@ function differences(c: VerifiedCalendar): string[] {
   return wrong;
 }
 
+/** What each entry holds: its closed and unsettled days counted, and a hash of every date by the list it is on. */
+const fingerprint = (c: VerifiedCalendar) => {
+  const lists = [datesOf(c.closed), datesOf(c.open_weekend), datesOf(c.regional), Object.keys(c.unsettled ?? {})].map((l) => [...l].sort());
+  const hash = createHash("sha256").update(lists.map((l) => l.join(",")).join("|")).digest("hex").slice(0, 12);
+  return `${lists[0].length} closed, ${lists[3].length} unsettled, ${hash}`;
+};
+// Change a line only with the source of the added, moved or removed day at hand: the comparison with
+// the table skips unsettled days, so nothing else notices when one is dropped.
+const HELD: Readonly<Record<string, string>> = {
+  "AT 2026-2027": "19 closed, 6 unsettled, f9d3105ad6ec",
+  "AU-NSW 2026-2027": "18 closed, 33 unsettled, 2ea3255fffe8",
+  "AU-QLD 2026-2027": "17 closed, 91 unsettled, e43eecc0b1dc",
+  "AU-SA 2026-2027": "18 closed, 4 unsettled, ae419a998d41",
+  "AU-WA 2026-2027": "18 closed, 5 unsettled, d9f19790e61d",
+  "BE 2026-2027": "15 closed, 5 unsettled, 467bacb3d376",
+  "BR 2022-2030": "93 closed, 16 unsettled, 7df9c75eb6c4",
+  "CA 2026-2027": "18 closed, 4 unsettled, ae831bab7de6",
+  "CN 2026-2027": "37 closed, 0 unsettled, 0562d2b71a45",
+  "CY 2026-2027": "22 closed, 4 unsettled, 3588a1f0701e",
+  "CZ 2026-2027": "20 closed, 0 unsettled, cef01933b07b",
+  "DE 2026-2027": "12 closed, 4 unsettled, e82b4df1496a",
+  "DE-BE 2026-2027": "13 closed, 4 unsettled, ab88c9cbdef9",
+  "DE-BW 2026-2027": "17 closed, 4 unsettled, 17a6a79e1f0d",
+  "DE-BY 2026-2027": "17 closed, 4 unsettled, 17a6a79e1f0d",
+  "DE-HE 2026-2027": "14 closed, 4 unsettled, 703376890094",
+  "DK 2026-2027": "16 closed, 4 unsettled, 25402020a7b7",
+  "EE 2026-2027": "16 closed, 0 unsettled, 72849f0eb412",
+  "ES 2026-2027": "14 closed, 23 unsettled, a420d2aef6b9",
+  "ES-AN 2026-2027": "20 closed, 4 unsettled, b4a2c158713b",
+  "ES-AR 2026-2027": "21 closed, 4 unsettled, 0ce8251b94dc",
+  "ES-AS 2026-2027": "21 closed, 4 unsettled, b861c9aefc54",
+  "ES-CB 2026-2027": "21 closed, 4 unsettled, e735c88c2463",
+  "ES-CL 2026-2027": "21 closed, 4 unsettled, 0ce8251b94dc",
+  "ES-CM 2026-2027": "21 closed, 4 unsettled, 485eeaddd87f",
+  "ES-CT 2026-2027": "18 closed, 7 unsettled, 5cf3fc60671a",
+  "ES-EX 2026-2026": "11 closed, 2 unsettled, 2d9e587d9830",
+  "ES-GA 2026-2026": "10 closed, 2 unsettled, cd67c4c9043c",
+  "ES-IB 2026-2027": "20 closed, 4 unsettled, e38a5714fded",
+  "ES-MC 2026-2027": "21 closed, 4 unsettled, 56143c4e73eb",
+  "ES-MD 2026-2026": "10 closed, 2 unsettled, 17429781b494",
+  "ES-PV 2026-2026": "10 closed, 2 unsettled, 04d140ef9ad2",
+  "ES-RI 2026-2027": "21 closed, 4 unsettled, 515a0fdfcb79",
+  "ES-VC 2026-2026": "11 closed, 2 unsettled, 7a9cc6cfd296",
+  "FI 2026-2027": "17 closed, 0 unsettled, 671928bf962e",
+  "FR 2021-2030": "87 closed, 10 unsettled, 6518dfc96c88",
+  "FR-57/6AE 2021-2030": "94 closed, 10 unsettled, 0cad0fa170d9",
+  "GB 2021-2029": "57 closed, 0 unsettled, 19436a580b75",
+  "GB-ENG 2021-2029": "75 closed, 0 unsettled, 62c91221cb16",
+  "GB-NIR 2021-2029": "93 closed, 0 unsettled, e82e8a839a9e",
+  "GB-SCT 2021-2029": "57 closed, 46 unsettled, 5c265adfe3b1",
+  "GB-WLS 2021-2029": "75 closed, 0 unsettled, 62c91221cb16",
+  "GR 2026-2026": "10 closed, 2 unsettled, 45f36f9fb0db",
+  "HK 2024-2027": "57 closed, 0 unsettled, a2f383d4c6d8",
+  "HR 2026-2027": "17 closed, 0 unsettled, a7ea7e3eec07",
+  "IE 2026-2027": "17 closed, 12 unsettled, 4a63dd6b539b",
+  "IS 2026-2027": "20 closed, 4 unsettled, 03479b934429",
+  "IT 2026-2027": "14 closed, 2 unsettled, 38623deb557f",
+  "JP 2021-2027": "117 closed, 12 unsettled, 704a0874d201",
+  "LT 2026-2027": "19 closed, 0 unsettled, 66b8c45d955c",
+  "LU 2026-2027": "13 closed, 6 unsettled, 28eb34777d82",
+  "LV 2026-2027": "20 closed, 5 unsettled, ce3b053fcee7",
+  "MO 2024-2027": "30 closed, 58 unsettled, d3c9c10213a4",
+  "MT 2026-2027": "22 closed, 0 unsettled, dbbc0859142a",
+  "MX 2026-2027": "12 closed, 6 unsettled, e44cc170ded7",
+  "NL 2026-2027": "11 closed, 4 unsettled, d1d432d44177",
+  "NO 2026-2027": "14 closed, 2 unsettled, b4494f96cba4",
+  "NZ 2026-2027": "22 closed, 0 unsettled, 7626393c854f",
+  "NZ-AUK 2026-2027": "24 closed, 0 unsettled, cb006225a9c6",
+  "NZ-CAN 2026-2027": "22 closed, 6 unsettled, 4e1ff42d53bd",
+  "NZ-CIT 2026-2027": "24 closed, 0 unsettled, b4fc5f60edae",
+  "NZ-HKB 2026-2027": "24 closed, 0 unsettled, 571edd1c0857",
+  "NZ-MBH 2026-2027": "24 closed, 0 unsettled, 46a021d1c413",
+  "NZ-NSN 2026-2027": "24 closed, 0 unsettled, c3e5155a12d0",
+  "NZ-OTA 2026-2027": "22 closed, 2 unsettled, 693951b915b5",
+  "NZ-STL 2026-2027": "24 closed, 0 unsettled, 7fb1edcb0295",
+  "NZ-South Canterbury 2026-2027": "24 closed, 0 unsettled, 3b81c44317e0",
+  "NZ-TKI 2026-2027": "24 closed, 0 unsettled, f0a06ec206cc",
+  "NZ-WGN 2026-2027": "24 closed, 0 unsettled, 73d161e1dc95",
+  "NZ-WTC 2026-2027": "22 closed, 4 unsettled, 86e7a0fdf697",
+  "PL 2026-2027": "16 closed, 2 unsettled, 353260ede72a",
+  "PT 2026-2027": "17 closed, 7 unsettled, f9d89e273ab7",
+  "RO 2026-2027": "20 closed, 4 unsettled, 88cc42630455",
+  "SE 2025-2028": "39 closed, 0 unsettled, fb9f6e49117e",
+  "SG 2026-2027": "18 closed, 0 unsettled, 04a1d1e8da12",
+  "SI 2026-2027": "12 closed, 1 unsettled, f52c479fed7b",
+  "SK 2027-2027": "8 closed, 0 unsettled, 2a521392ea5b",
+  "US 2021-2030": "101 closed, 15 unsettled, b284cb73181b",
+  "ZA 2026-2027": "21 closed, 0 unsettled, 816351627ef9",
+};
+
 describe("checked calendars", () => {
+  it("holds the days it was checked with: none added, moved or removed", () => {
+    expect(Object.fromEntries(VERIFIED_CALENDARS.map((c) => [label(c), fingerprint(c)]))).toEqual(HELD);
+    const qld = verifiedCalendar("AU", 2026, "QLD")!;
+    const { "2026-01-30": dropped, ...rest } = qld.unsettled!;
+    expect(dropped).toBeDefined();
+    expect(fingerprint({ ...qld, unsettled: rest })).not.toBe(HELD[label(qld)]);
+  });
+
   it.each(VERIFIED_CALENDARS.map((c) => [label(c), c] as const))("%s: the table gives the official answer on every day", (_name, c) => {
     expect(differences(c)).toEqual([]);
   });
@@ -110,6 +209,11 @@ describe("checked calendars", () => {
       "CA 2027-12-27", "CA 2027-12-28", // Christmas on a weekend: the substitute days are not announced
       "SI 2026-04-27", // left out of one of the two lists for 2026
       "ES-CT 2027-03-29", // Easter Monday, not kept in the Aran valley in 2027
+      // A holiday on a Saturday: federal offices close on the Friday, the Federal Reserve Banks do not
+      "US 2021-06-18", "US 2021-12-24", "US 2021-12-31", "US 2023-11-10", "US 2026-07-03", "US 2027-06-18", "US 2027-12-24", "US 2027-12-31", "US 2028-11-10",
+      // 2 January, a bank holiday in Scotland only; the table has 3 January 2022, one in England too, under the same name
+      "GB-SCT 2021-01-04", "GB-SCT 2022-01-04", "GB-SCT 2023-01-03", "GB-SCT 2024-01-02", "GB-SCT 2025-01-02", "GB-SCT 2026-01-02",
+      "GB-SCT 2027-01-04", "GB-SCT 2028-01-04", "GB-SCT 2029-01-02",
     ];
     const names = (c: VerifiedCalendar, date: string) =>
       businessCalendar(c.country, [Number(date.slice(0, 4))])!.days
@@ -173,9 +277,9 @@ describe("what the tools say about the list", () => {
     expect(officialCheck("PL", 2026).note).not.toMatch(/regions|Listed here|missing here/);
   });
 
-  // The Friday after Ascension is a Danish bank closing day the library lacks; Ash Wednesday an optional day Brazil's banks open on.
+  // The Friday after Ascension is a day off for Danish banks only, so it is left open; Ash Wednesday an optional day Brazil's banks open on.
   it("names every weekday on which a returned list and its official one differ", () => {
-    expect(officialCheck("DK", 2026).note).toContain("Closed on the official list and missing here: 2026-05-15.");
+    expect(officialCheck("DK", 2026).unsettled_dates).toEqual(["2026-05-15", "2026-12-31"]);
     expect(officialCheck("BR", 2026).note).toMatch(/Listed here and not on the official list: 2026-02-18,/);
     for (const c of VERIFIED_CALENDARS.filter((v) => !v.regions)) {
       for (let year = c.from; year <= c.to; year++) {

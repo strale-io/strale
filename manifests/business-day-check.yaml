@@ -86,7 +86,9 @@ limitations:
       countries, bank closing days in Brazil, Denmark, Japan and Sweden, federal holidays in Canada and the United States, and in Macao
       the days every employer must give. A day that only banks, offices or some employers keep, and on which sources differ, is refused and not
       charged: for example Good Friday in Austria and Belgium, Carnival in Portugal, Good Friday and 5 May in the Netherlands
-      and Christmas Eve in Norway. So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
+      and Christmas Eve in Norway. So are days on which national public offices close and banks open, or the other way round:
+      in the United States the Fridays before a Saturday holiday, and in Scotland the bank holidays England does not have.
+      So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
       except the ones China makes working days.
     category: accuracy
     severity: warning

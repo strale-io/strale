@@ -257,7 +257,7 @@
    "from": 2022,
    "to": 2030,
    "basis": "bank closing days",
-   "source": "Resolução CMN 4.880/2020, article 6, and the national holiday laws; compared with the bank holiday list of the banks' association ANBIMA",
+   "source": "Resolução CMN 4.880/2020, article 6, and the national holiday laws; compared with the bank holiday list of the banks' association ANBIMA; for the days off of federal offices, the yearly orders of the ministry (Portarias ME 14.817/2021 and 11.090/2022, MGI 8.617/2023, 9.783/2024 and 11.460/2025, as amended) and article 236 of Law 8.112/1990",
    "url": "https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=RESOLU%C3%87%C3%83O%20CMN&p2=4880",
    "closed": {
     "2022": "02-28 03-01 04-15 04-21 06-16 09-07 10-12 11-02 11-15",
@@ -270,7 +270,26 @@
     "2029": "01-01 02-12 02-13 03-30 05-01 05-31 09-07 10-12 11-02 11-15 11-20 12-25",
     "2030": "01-01 03-04 03-05 04-19 05-01 06-20 11-15 11-20 12-25"
    },
-   "note": "The dates follow from the rule, not from a published list. State and municipal holidays are not included."
+   "unsettled": {
+    "2022-04-22": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2022-06-17": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2022-10-28": "Public Servant's Day, a day off in federal government offices, on which banks are open",
+    "2022-11-14": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2023-06-09": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2023-10-13": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2024-05-31": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2024-10-28": "Public Servant's Day, a day off in federal government offices, on which banks are open",
+    "2025-05-02": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2025-06-20": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2025-10-27": "Public Servant's Day, a day off in federal government offices, on which banks are open",
+    "2026-04-20": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2026-06-05": "a day off in federal government offices by order of the ministry, on which banks are open",
+    "2026-10-28": "Public Servant's Day, a day off in federal government offices, on which banks are open",
+    "2027-10-28": "Public Servant's Day, a day off in federal government offices, on which banks are open",
+    "2030-10-28": "Public Servant's Day, a day off in federal government offices, on which banks are open"
+   },
+   "settled": ["Carnival", "Good Friday", "Tiradentes' Day", "Corpus Christi", "Independence Day", "Our Lady of Aparecida", "All Souls' Day", "Republic Proclamation Day", "Worker's Day", "Christmas Day", "Universal Fraternization Day", "National Day of Zumbi and Black Awareness"],
+   "note": "The dates follow from the rule, not from a published list. State and municipal holidays are not included. Whole days off that only federal government offices keep are refused; those of 2027 and later are not set yet, except Public Servant's Day. On half days, such as Ash Wednesday, banks open."
   },
   {
    "country": "CA",
@@ -362,7 +381,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026): the nine nationwide holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026): the nine nationwide holidays; Deutsche Bundesbank, leaflet on payments and holidays (December 2024), for 24 and 31 December",
    "url": "https://www.ema.europa.eu/system/files/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
    "urls": {
     "2026": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-year-2026_en.pdf"
@@ -375,6 +394,13 @@
     "2026": "01-06 06-04",
     "2027": "01-06 03-08 05-27 11-01"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2026-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition"
+   },
+   "settled": ["New Year's Day", "Good Friday", "Easter Monday", "Labor Day", "Ascension Day", "Pentecost Monday", "Christmas Day"],
    "note": "Days that only some states keep are asked for by region."
   },
   {
@@ -383,12 +409,19 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Land Berlin, public holidays 2026 and 2027 (berlin.de)",
+   "source": "Land Berlin, public holidays 2026 and 2027 (berlin.de); Deutsche Bundesbank, leaflet on payments and holidays (December 2024), for 24 and 31 December",
    "url": "https://www.berlin.de/en/tourism/travel-information/1887651-2862820-public-holidays-school-holidays.en.html",
    "closed": {
     "2026": "01-01 04-03 04-06 05-01 05-14 05-25 12-25",
     "2027": "01-01 03-08 03-26 03-29 05-06 05-17"
-   }
+   },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2026-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition"
+   },
+   "settled": ["New Year's Day", "Good Friday", "Easter Monday", "Labor Day", "Ascension Day", "Pentecost Monday", "Christmas Day", "Women's Day"]
   },
   {
    "country": "DE",
@@ -396,12 +429,19 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Ministry of the Interior of Baden-Württemberg, statutory holidays",
+   "source": "Ministry of the Interior of Baden-Württemberg, statutory holidays; Deutsche Bundesbank, leaflet on payments and holidays (December 2024), for 24 and 31 December",
    "url": "https://im.baden-wuerttemberg.de/de/service/feiertage",
    "closed": {
     "2026": "01-01 01-06 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
     "2027": "01-01 01-06 03-26 03-29 05-06 05-17 05-27 11-01"
-   }
+   },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2026-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Good Friday", "Easter Monday", "Labor Day", "Ascension Day", "Pentecost Monday", "Corpus Christi", "Christmas Day", "All Saints' Day"]
   },
   {
    "country": "DE",
@@ -409,12 +449,19 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Bavarian State Ministry of the Interior, statutory holidays",
+   "source": "Bavarian State Ministry of the Interior, statutory holidays; Deutsche Bundesbank, leaflet on payments and holidays (December 2024), for 24 and 31 December",
    "url": "https://www.stmi.bayern.de/staat-und-verfassung/feiertage/",
    "closed": {
     "2026": "01-01 01-06 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
     "2027": "01-01 01-06 03-26 03-29 05-06 05-17 05-27 11-01"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2026-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Good Friday", "Easter Monday", "Labor Day", "Ascension Day", "Pentecost Monday", "Corpus Christi", "Christmas Day", "All Saints' Day"],
    "note": "15 August (in municipalities with a Catholic majority) and 8 August (Augsburg) fall on weekends in both years."
   },
   {
@@ -423,12 +470,19 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Ministry of the Interior of Hesse, statutory holidays 2026 and 2027",
+   "source": "Ministry of the Interior of Hesse, statutory holidays 2026 and 2027; Deutsche Bundesbank, leaflet on payments and holidays (December 2024), for 24 and 31 December",
    "url": "https://innen.hessen.de/buerger-staat/feiertage",
    "closed": {
     "2026": "01-01 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
     "2027": "01-01 03-26 03-29 05-06 05-17 05-27"
-   }
+   },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2026-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-24": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition",
+    "2027-12-31": "not a public holiday, but a day on which banks are closed by the Bundesbank's definition"
+   },
+   "settled": ["New Year's Day", "Good Friday", "Easter Monday", "Labor Day", "Ascension Day", "Pentecost Monday", "Corpus Christi", "Christmas Day"]
   },
   {
    "country": "DK",
@@ -436,12 +490,19 @@
    "from": 2026,
    "to": 2027,
    "basis": "bank closing days",
-   "source": "Danmarks Nationalbank, Banklukkedage 2026 and 2027",
+   "source": "Danmarks Nationalbank, Banklukkedage 2026 and 2027; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026), for the days that only banks keep",
    "url": "https://www.nationalbanken.dk/da/vores-arbejde/stabile-priser-pengepolitik-og-dansk-oekonomi/banklukkedage",
    "closed": {
-    "2026": "01-01 04-02 04-03 04-06 05-14 05-15 05-25 06-05 12-24 12-25 12-31",
-    "2027": "01-01 03-25 03-26 03-29 05-06 05-07 05-17 12-24 12-31"
-   }
+    "2026": "01-01 04-02 04-03 04-06 05-14 05-25 06-05 12-24 12-25",
+    "2027": "01-01 03-25 03-26 03-29 05-06 05-17 12-24"
+   },
+   "unsettled": {
+    "2026-05-15": "on the central bank's list of bank closing days, but not on the European Medicines Agency's list of public holidays",
+    "2026-12-31": "on the central bank's list of bank closing days, but not on the European Medicines Agency's list of public holidays",
+    "2027-05-07": "on the central bank's list of bank closing days, but not on the European Medicines Agency's list of public holidays",
+    "2027-12-31": "on the central bank's list of bank closing days, but not on the European Medicines Agency's list of public holidays"
+   },
+   "settled": ["New Year's Day", "Maundy Thursday", "Good Friday", "Easter Monday", "Ascension Day", "Pentecost Monday", "Constitution Day", "Christmas Eve", "Christmas Day"]
   },
   {
    "country": "EE",
@@ -465,7 +526,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -487,6 +548,8 @@
     "2026-09-18": "a holiday in part of the country only, one of the Canary Islands among others",
     "2026-09-24": "a holiday in part of the country only, one of the Canary Islands among others",
     "2026-10-05": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
     "2027-02-02": "a holiday in part of the country only, one of the Canary Islands among others",
     "2027-03-10": "a holiday in one region that the bundled table does not have",
     "2027-06-17": "kept in the Aran valley instead of another day",
@@ -497,7 +560,9 @@
     "2027-09-24": "a holiday in part of the country only, one of the Canary Islands among others",
     "2027-10-04": "a holiday in part of the country only, one of the Canary Islands among others",
     "2027-10-07": "a holiday in one region that the bundled table does not have",
-    "2027-10-11": "a holiday in one region that the bundled table does not have"
+    "2027-10-11": "a holiday in one region that the bundled table does not have",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
    },
    "settled": ["New Year's Day", "Epiphany", "Good Friday", "Labor Day", "National Day", "Immaculate Conception", "Christmas Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
@@ -508,7 +573,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -517,6 +582,13 @@
     "2026": "01-01 01-06 04-02 04-03 05-01 10-12 11-02 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-01 03-25 03-26 08-16 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Labor Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "Monday following Andalusia Day", "Monday following Assumption Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -525,7 +597,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -534,6 +606,13 @@
     "2026": "01-01 01-06 04-02 04-03 04-23 05-01 10-12 11-02 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 04-23 08-16 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Saint George's Day", "Labor Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "Monday following Assumption Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -542,7 +621,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -551,6 +630,13 @@
     "2026": "01-01 01-06 04-02 04-03 05-01 09-08 10-12 11-02 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 08-16 09-08 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Labor Day", "Asturias Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "Monday following Assumption Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -559,7 +645,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -568,6 +654,13 @@
     "2026": "01-01 01-06 04-02 04-03 05-01 07-28 09-15 10-12 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 07-28 09-15 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Labor Day", "Cantabria Institutions Day", "Our Lady of Bien Aparecida", "National Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -576,7 +669,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -585,6 +678,13 @@
     "2026": "01-01 01-06 04-02 04-03 04-23 05-01 10-12 11-02 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 04-23 08-16 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Castile and León Day", "Labor Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "Monday following Assumption Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -593,7 +693,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -602,6 +702,13 @@
     "2026": "01-01 01-06 04-02 04-03 04-06 05-01 06-04 10-12 11-02 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 05-27 05-31 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Easter Monday", "Labor Day", "Corpus Christi", "National Day", "Monday following All Saints' Day", "Immaculate Conception", "Christmas Day", "Castilla-La Mancha Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -610,7 +717,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -621,8 +728,12 @@
    },
    "unsettled": {
     "2026-06-17": "kept in the Aran valley instead of another day",
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
     "2027-03-29": "not kept in the Aran valley",
-    "2027-06-17": "kept in the Aran valley instead of another day"
+    "2027-06-17": "kept in the Aran valley instead of another day",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
    },
    "settled": ["New Year's Day", "Epiphany", "Good Friday", "Easter Monday", "Labor Day", "Saint John the Baptist", "National Day of Catalonia", "National Day", "Immaculate Conception", "Christmas Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
@@ -633,11 +744,16 @@
    "from": 2026,
    "to": 2026,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
    "closed": {
     "2026": "01-01 01-06 04-02 04-03 05-01 09-08 10-12 11-02 12-07 12-08 12-25"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Labor Day", "Extremadura Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -646,11 +762,16 @@
    "from": 2026,
    "to": 2026,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
    "closed": {
     "2026": "01-01 01-06 03-19 04-02 04-03 05-01 06-24 10-12 12-08 12-25"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Saint Joseph's Day", "Maundy Thursday", "Good Friday", "Labor Day", "Saint John the Baptist", "National Day", "Immaculate Conception", "Christmas Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -659,7 +780,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -668,6 +789,13 @@
     "2026": "01-01 01-06 03-02 04-02 04-03 04-06 05-01 10-12 12-08 12-25",
     "2027": "01-01 01-06 03-01 03-25 03-26 03-29 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Monday following Day of the Balearic Islands", "Maundy Thursday", "Good Friday", "Easter Monday", "Labor Day", "National Day", "Immaculate Conception", "Christmas Day", "Day of the Balearic Islands", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -676,7 +804,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -685,6 +813,13 @@
     "2026": "01-01 01-06 03-19 04-02 04-03 05-01 06-09 10-12 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-19 03-25 03-26 06-09 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Saint Joseph's Day", "Maundy Thursday", "Good Friday", "Labor Day", "Murcia Day", "National Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -693,11 +828,16 @@
    "from": 2026,
    "to": 2026,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
    "closed": {
     "2026": "01-01 01-06 04-02 04-03 05-01 10-12 11-02 12-07 12-08 12-25"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Labor Day", "National Day", "Monday following All Saints' Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -706,11 +846,16 @@
    "from": 2026,
    "to": 2026,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
    "closed": {
     "2026": "01-01 01-06 03-19 04-02 04-03 04-06 05-01 10-12 12-08 12-25"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Saint Joseph's Day", "Maundy Thursday", "Good Friday", "Easter Monday", "Labor Day", "National Day", "Immaculate Conception", "Christmas Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -719,7 +864,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
    "urls": {
     "2026": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667"
@@ -728,6 +873,13 @@
     "2026": "01-01 01-06 04-02 04-03 04-06 05-01 06-09 10-12 12-07 12-08 12-25",
     "2027": "01-01 01-06 03-25 03-26 03-29 06-09 10-12 11-01 12-06 12-08"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed",
+    "2027-12-24": "not a public holiday, but national government offices are closed",
+    "2027-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Maundy Thursday", "Good Friday", "Easter Monday", "Labor Day", "La Rioja Day", "National Day", "Monday following Constitution Day", "Immaculate Conception", "Christmas Day", "All Saints' Day", "Constitution Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -736,11 +888,16 @@
    "from": 2026,
    "to": 2026,
    "basis": "public holidays",
-   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667); for 24 and 31 December, the resolution on working hours in the national administration (BOE-A-2026-8287, 9.8)",
    "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
    "closed": {
     "2026": "01-01 01-06 03-19 04-03 04-06 05-01 06-24 10-09 10-12 12-08 12-25"
    },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but national government offices are closed",
+    "2026-12-31": "not a public holiday, but national government offices are closed"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Saint Joseph's Day", "Good Friday", "Easter Monday", "Labor Day", "Saint John the Baptist", "Valencian Community Day", "National Day", "Immaculate Conception", "Christmas Day"],
    "note": "Each municipality has up to two local holidays a year, which are not included."
   },
   {
@@ -917,20 +1074,69 @@
    "from": 2021,
    "to": 2029,
    "basis": "bank holidays",
-   "source": "gov.uk, UK bank holidays",
+   "source": "gov.uk, UK bank holidays; Scottish Government, Scottish bank holiday dates (gov.scot/publications/bank-holidays), for the days banks keep",
    "url": "https://www.gov.uk/bank-holidays.json",
    "closed": {
-    "2021": "01-01 01-04 04-02 05-03 05-31 08-02 11-30 12-27 12-28",
-    "2022": "01-03 01-04 04-15 05-02 06-02 06-03 08-01 09-19 11-30 12-26 12-27",
-    "2023": "01-02 01-03 04-07 05-01 05-08 05-29 08-07 11-30 12-25 12-26",
-    "2024": "01-01 01-02 03-29 05-06 05-27 08-05 12-02 12-25 12-26",
-    "2025": "01-01 01-02 04-18 05-05 05-26 08-04 12-01 12-25 12-26",
-    "2026": "01-01 01-02 04-03 05-04 05-25 06-15 08-03 11-30 12-25 12-28",
-    "2027": "01-01 01-04 03-26 05-03 05-31 08-02 11-30 12-27 12-28",
-    "2028": "01-03 01-04 04-14 05-01 05-29 08-07 11-30 12-25 12-26",
-    "2029": "01-01 01-02 03-30 05-07 05-28 08-06 11-30 12-25 12-26"
+    "2021": "01-01 04-02 05-03 05-31 12-27 12-28",
+    "2022": "01-03 04-15 05-02 06-02 06-03 09-19 12-26 12-27",
+    "2023": "01-02 04-07 05-01 05-08 05-29 12-25 12-26",
+    "2024": "01-01 03-29 05-06 05-27 12-25 12-26",
+    "2025": "01-01 04-18 05-05 05-26 12-25 12-26",
+    "2026": "01-01 04-03 05-04 05-25 12-25 12-28",
+    "2027": "01-01 03-26 05-03 05-31 12-27 12-28",
+    "2028": "01-03 04-14 05-01 05-29 12-25 12-26",
+    "2029": "01-01 03-30 05-07 05-28 12-25 12-26"
    },
-   "note": "An employer need not give paid leave on a bank holiday (gov.uk). Local holidays of Scottish towns were not checked."
+   "unsettled": {
+    "2021-01-04": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2021-04-05": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2021-08-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2021-08-30": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2021-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2022-01-04": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2022-04-18": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2022-08-01": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2022-08-29": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2022-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2023-01-03": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2023-04-10": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2023-08-07": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2023-08-28": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2023-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2024-01-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2024-04-01": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2024-08-05": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2024-08-26": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2024-12-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2025-01-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2025-04-21": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2025-08-04": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2025-08-25": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2025-12-01": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2026-01-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2026-04-06": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2026-06-15": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2026-08-03": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2026-08-31": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2026-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2027-01-04": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2027-03-29": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2027-08-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2027-08-30": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2027-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2028-01-04": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2028-04-17": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2028-08-07": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2028-08-28": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2028-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2029-01-02": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2029-04-02": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2029-08-06": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days",
+    "2029-08-27": "a bank holiday in England and not in Scotland: banks in Scotland tend to keep the English days",
+    "2029-11-30": "a bank holiday in Scotland and not in England: banks in Scotland tend to keep the English days"
+   },
+   "settled": ["New Year's Day", "Good Friday", "May Day", "Spring Bank Holiday", "Christmas Day", "Boxing Day", "Platinum Jubilee of Elizabeth II", "State Funeral of Queen Elizabeth II", "New Year Holiday", "Coronation of Charles III"],
+   "note": "An employer need not give paid leave on a bank holiday (gov.uk). Local holidays of Scottish towns were not checked. Scottish banks tend to close on the same days as those in England and Wales (gov.scot), so the days on which the two lists differ are refused."
   },
   {
    "country": "GB",
@@ -1100,7 +1306,23 @@
     "2025": "01-01 01-02 01-03 01-13 02-11 02-24 03-20 04-29 05-05 05-06 07-21 08-11 09-15 09-23 10-13 11-03 11-24 12-31",
     "2026": "01-01 01-02 01-12 02-11 02-23 03-20 04-29 05-04 05-05 05-06 07-20 08-11 09-21 09-22 09-23 10-12 11-03 11-23 12-31",
     "2027": "01-01 01-11 02-11 02-23 03-22 04-29 05-03 05-04 05-05 07-19 08-11 09-20 09-23 10-11 11-03 11-23 12-31"
-   }
+   },
+   "unsettled": {
+    "2021-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2021-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2022-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2022-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2023-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2024-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2025-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2025-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2026-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2026-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2027-12-29": "national government offices are closed (Act No. 91 of 1988) and banks are open",
+    "2027-12-30": "national government offices are closed (Act No. 91 of 1988) and banks are open"
+   },
+   "settled": ["Bank Holiday", "New Year's Day", "Coming of Age Day", "Foundation Day", "Emperor's Birthday", "Showa Day", "Constitution Day", "Greenery Day", "Children's Day", "Marine Day", "Sports Day", "Substitute Holiday", "Respect for the Aged Day", "Autumnal Equinox Day", "Culture Day", "Labor Thanksgiving Day", "Vernal Equinox Day", "Mountain Day", "National Holiday"],
+   "note": "National government offices are also closed on 29 and 30 December, when banks are open. Those two days are refused."
   },
   {
    "country": "LT",
@@ -1373,10 +1595,19 @@
    "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
    "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
    "closed": {
-    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 11-13 12-25 12-28",
-    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 11-12 12-27 12-28"
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
    },
-   "note": "Anniversary days follow local custom, and the source advises checking the date with the local council."
+   "unsettled": {
+    "2026-09-28": "the anniversary day of South Canterbury only (region 'South Canterbury')",
+    "2026-11-02": "the Marlborough anniversary day, which is also kept in the Kaikōura district of this region",
+    "2026-11-13": "the Canterbury anniversary day, which South Canterbury keeps in September instead (region 'South Canterbury')",
+    "2027-09-27": "the anniversary day of South Canterbury only (region 'South Canterbury')",
+    "2027-11-01": "the Marlborough anniversary day, which is also kept in the Kaikōura district of this region",
+    "2027-11-12": "the Canterbury anniversary day, which South Canterbury keeps in September instead (region 'South Canterbury')"
+   },
+   "settled": ["New Year's Day", "Day after New Year's Day", "Waitangi Day", "Good Friday", "Easter Monday", "Anzac Day", "King's Birthday", "Matariki", "Labour Day", "Christmas Day", "Boxing Day"],
+   "note": "Anniversary days follow local custom, and the source advises checking the date with the local council. The dates on which its districts differ are refused; region 'South Canterbury' answers for South Canterbury."
   },
   {
    "country": "NZ",
@@ -1522,7 +1753,9 @@
     "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
    },
    "unsettled": {
+    "2026-02-02": "the Nelson anniversary day, which is also kept in the Buller district of this region",
     "2026-11-30": "the official day of the Westland anniversary, kept in Greymouth; the day varies in the rest of the region",
+    "2027-02-01": "the Nelson anniversary day, which is also kept in the Buller district of this region",
     "2027-11-29": "the official day of the Westland anniversary, kept in Greymouth; the day varies in the rest of the region"
    },
    "settled": ["New Year's Day", "Day after New Year's Day", "Waitangi Day", "Good Friday", "Easter Monday", "Anzac Day", "King's Birthday", "Matariki", "Labour Day", "Christmas Day", "Boxing Day"],
@@ -1534,7 +1767,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026); Order No. 2 of the Prime Minister of 5 January 2026 (Monitor Polski 2026, item 36), for the days off of the civil service",
    "url": "https://www.ema.europa.eu/system/files/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
    "urls": {
     "2026": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-year-2026_en.pdf"
@@ -1543,7 +1776,12 @@
     "2026": "01-01 01-06 04-06 05-01 06-04 11-11 12-24 12-25",
     "2027": "01-01 01-06 03-29 05-03 05-27 11-01 11-11 12-24"
    },
-   "note": "The Official Journal's row for this country was not used: it leaves out national holidays that the other list and national law have."
+   "unsettled": {
+    "2026-08-14": "a day off for the civil service by order of the Prime Minister, not a public holiday",
+    "2026-12-28": "a day off for the civil service by order of the Prime Minister, not a public holiday"
+   },
+   "settled": ["New Year's Day", "Epiphany", "Easter Monday", "National Day", "Corpus Christi", "National Independence Day", "Christmas Eve", "Christmas Day", "National Day of the Third of May", "All Saints' Day"],
+   "note": "The Official Journal's row for this country was not used: it leaves out national holidays that the other list and national law have. The civil service gets another day off when a holiday falls on a Saturday. The two of 2026 are refused; those of 2027, for 1 May and 25 December, are not set yet."
   },
   {
    "country": "PT",
@@ -1577,7 +1815,7 @@
    "from": 2026,
    "to": 2027,
    "basis": "public holidays",
-   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026); government decision of 18 December 2026, for the days off of public employees in 2027",
    "url": "https://www.ema.europa.eu/system/files/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
    "urls": {
     "2026": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-year-2026_en.pdf"
@@ -1587,7 +1825,10 @@
     "2027": "01-01 01-06 01-07 04-30 05-03 06-01 06-21 11-30 12-01"
    },
    "unsettled": {
-    "2026-04-07": "the official lists differ on it"
+    "2026-04-07": "the official lists differ on it",
+    "2027-01-08": "a day off for public employees by government decision, not a public holiday",
+    "2027-05-31": "a day off for public employees by government decision, not a public holiday",
+    "2027-11-29": "a day off for public employees by government decision, not a public holiday"
    },
    "settled": ["New Year's Day", "Epiphany", "Saint John the Baptist", "Good Friday", "Easter", "Labor Day", "Pentecost", "Children's Day", "Saint Andrew's Day", "National Day", "Christmas Day"]
   },
@@ -1659,24 +1900,39 @@
    "from": 2021,
    "to": 2030,
    "basis": "federal holidays",
-   "source": "U.S. Office of Personnel Management, federal holidays 2021 to 2030 (5 U.S.C. 6103)",
+   "source": "U.S. Office of Personnel Management, federal holidays 2021 to 2030 (5 U.S.C. 6103); Federal Reserve Board, holidays observed (K.8, federalreserve.gov/aboutthefed/k8.htm) and notice of 17 June 2021, for the days on which the Reserve Banks are open",
    "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
    "closed": {
-    "2021": "01-01 01-18 02-15 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24 12-31",
+    "2021": "01-01 01-18 02-15 05-31 07-05 09-06 10-11 11-11 11-25",
     "2022": "01-17 02-21 05-30 06-20 07-04 09-05 10-10 11-11 11-24 12-26",
-    "2023": "01-02 01-16 02-20 05-29 06-19 07-04 09-04 10-09 11-10 11-23 12-25",
+    "2023": "01-02 01-16 02-20 05-29 06-19 07-04 09-04 10-09 11-23 12-25",
     "2024": "01-01 01-15 02-19 05-27 06-19 07-04 09-02 10-14 11-11 11-28 12-25",
     "2025": "01-01 01-20 02-17 05-26 06-19 07-04 09-01 10-13 11-11 11-27 12-25",
-    "2026": "01-01 01-19 02-16 05-25 06-19 07-03 09-07 10-12 11-11 11-26 12-25",
-    "2027": "01-01 01-18 02-15 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24 12-31",
-    "2028": "01-17 02-21 05-29 06-19 07-04 09-04 10-09 11-10 11-23 12-25",
+    "2026": "01-01 01-19 02-16 05-25 06-19 09-07 10-12 11-11 11-26 12-25",
+    "2027": "01-01 01-18 02-15 05-31 07-05 09-06 10-11 11-11 11-25",
+    "2028": "01-17 02-21 05-29 06-19 07-04 09-04 10-09 11-23 12-25",
     "2029": "01-01 01-15 02-19 05-28 06-19 07-04 09-03 10-08 11-12 11-22 12-25",
     "2030": "01-01 01-21 02-18 05-27 06-19 07-04 09-02 10-14 11-11 11-28 12-25"
    },
    "unsettled": {
-    "2021-01-20": "a federal holiday in the Washington area only"
+    "2021-01-20": "a federal holiday in the Washington area only",
+    "2021-06-18": "Juneteenth falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2021-12-24": "Christmas Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2021-12-31": "New Year's Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2023-11-10": "Veterans Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2024-12-24": "federal offices closed by executive order, on a day that is not a federal holiday and on which the Federal Reserve Banks are open",
+    "2025-01-09": "federal offices closed by executive order, on a day that is not a federal holiday and on which the Federal Reserve Banks are open",
+    "2025-12-24": "federal offices closed by executive order, on a day that is not a federal holiday and on which the Federal Reserve Banks are open",
+    "2025-12-26": "federal offices closed by executive order, on a day that is not a federal holiday and on which the Federal Reserve Banks are open",
+    "2026-07-03": "Independence Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2026-12-24": "federal offices closed by executive order, on a day that is not a federal holiday and on which the Federal Reserve Banks are open",
+    "2027-06-18": "Juneteenth falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2027-12-24": "Christmas Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2027-12-31": "New Year's Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open",
+    "2028-11-10": "Veterans Day falls on the Saturday after it: federal offices are closed on this Friday and the Federal Reserve Banks are open"
    },
-   "settled": ["New Year's Day", "Birthday of Martin Luther King, Jr.", "Martin Luther King Jr. Day", "Washington's Birthday", "Memorial Day", "Juneteenth National Independence Day", "Independence Day", "Labor Day", "Columbus Day", "Veterans Day", "Thanksgiving Day", "Christmas Day"]
+   "settled": ["New Year's Day", "Birthday of Martin Luther King, Jr.", "Martin Luther King Jr. Day", "Washington's Birthday", "Memorial Day", "Juneteenth National Independence Day", "Independence Day", "Labor Day", "Columbus Day", "Veterans Day", "Thanksgiving Day", "Christmas Day"],
+   "note": "When a holiday falls on a Saturday, federal offices close on the Friday and the Federal Reserve Banks stay open. Those Fridays are refused, and so are days on which an executive order closed federal offices."
   },
   {
    "country": "ZA",
