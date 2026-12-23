@@ -26,7 +26,7 @@ registerCapability("company-tech-stack", async (input: CapabilityInput) => {
   if (!domain) throw inputRefusal("'domain' is required.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
   // The page is fetched from the host as typed, with its `www.` and port.
-  const cleanDomain = requireHost(toTypedHost(domain));
+  const cleanDomain = requireHost(toTypedHost(domain), "domain", domain);
   const fullUrl = `https://${cleanDomain}`;
 
   // Fetch HTML + headers in parallel with DNS

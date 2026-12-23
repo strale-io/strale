@@ -47,7 +47,7 @@ registerCapability("backlink-check", async (input: CapabilityInput) => {
   // The ASCII (punycode) form, so "Google.COM:443", "google.com." and
   // "google.com" are one domain to the own-host filter (PR #1017 review).
   // Empty when the name is not a valid domain.
-  const domain = domainToASCII(requireHost(toBareHost(raw)));
+  const domain = domainToASCII(requireHost(toBareHost(raw), "domain", raw));
   if (!domain) throw new Error("'domain' must be a valid domain name, such as example.com.");
 
   const serperKey = process.env.SERPER_API_KEY;

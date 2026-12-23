@@ -81,7 +81,7 @@ registerCapability("whois-lookup", async (input: CapabilityInput) => {
     throw new Error("'domain' is required. Provide a domain name (e.g. example.com).");
   }
 
-  const cleaned = requireHost(toBareHost(domain));
+  const cleaned = requireHost(toBareHost(domain), "domain", domain);
   const tld = cleaned.split(".").pop() ?? "";
   const server = TLD_SERVERS[tld];
   if (!server) {

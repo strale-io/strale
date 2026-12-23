@@ -68,7 +68,7 @@ registerCapability("email-deliverability-check", async (input: CapabilityInput) 
   const raw = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!raw) throw inputRefusal("'domain' is required. Provide a domain to check email deliverability.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
-  const domain = requireHost(toBareHost(raw));
+  const domain = requireHost(toBareHost(raw), "domain", raw);
 
   let score = 0;
   const issues: string[] = [];

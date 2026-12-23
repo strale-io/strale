@@ -10,7 +10,7 @@ registerCapability("mx-lookup", async (input: CapabilityInput) => {
   const domain = ((input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw new Error("'domain' (domain name) is required.");
 
-  const cleaned = requireHost(toBareHost(domain));
+  const cleaned = requireHost(toBareHost(domain), "domain", domain);
 
   interface DnsResults {
     mx: { exchange: string; priority: number }[];

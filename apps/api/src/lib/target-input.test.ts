@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readsLongValuesWithin } from "../test-support/long-values.js";
-import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, requireHost, splitPort, toBareHost, toFetchUrl, toTypedHost } from "./target-input.js";
+import { MAX_HOSTNAME_CHARS, MAX_URL_CHARS, requireHost, socketHost, splitPort, toBareHost, toFetchUrl, toTypedHost } from "./target-input.js";
 
 describe("toFetchUrl", () => {
   it.each([
@@ -44,6 +44,9 @@ describe("toBareHost", () => {
     ["https://https://example.com", ""],
     ["www.", ""],
     ["https://www.:443/", ""],
+    ["exa mple.com", ""],
+    ["https://exa%20mple.com/", ""],
+    ["https://us%40er:p%20w@example.com/a%20b?c=d e", "example.com"], // only the host counts
   ])("%s -> %s", (raw, want) => expect(toBareHost(raw)).toBe(want));
 });
 
@@ -101,6 +104,19 @@ it.each([
   ["2001:db8::1", "2001:db8::1", ""],
   ["example.com", "example.com", ""],
 ])("splitPort %j", (typed, host, port) => expect(splitPort(typed)).toEqual({ host, port }));
+
+it.each([
+  ["[2001:db8::1]", "2001:db8::1"],
+  ["2001:db8::1", "2001:db8::1"],
+  ["example.com", "example.com"],
+  ["[]", "[]"], // never the empty string: a socket reads that as localhost
+  ["[example.com]", "[example.com]"],
+])("socketHost %j", (host, want) => expect(socketHost(host)).toBe(want));
+
+it("requireHost says that a value is too long, not that it holds no host", () => {
+  expect(() => requireHost("", "url", `https://example.com/${"x".repeat(MAX_URL_CHARS)}`)).toThrow(`'url' is too long: it can have at most ${MAX_URL_CHARS} characters.`);
+  expect(() => requireHost("", "url", ` ${"x".repeat(MAX_URL_CHARS)} `)).toThrow("a host is required");
+});
 
 it("requireHost returns the host, or refuses naming the field and what to send", () => {
   expect(requireHost("example.com")).toBe("example.com");

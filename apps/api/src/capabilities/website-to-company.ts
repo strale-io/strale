@@ -135,7 +135,7 @@ registerCapability("website-to-company", async (input: CapabilityInput) => {
     throw new Error("'url' is required. Provide a website URL or domain name.");
   }
 
-  const domain = requireHost(toBareHost(rawUrl), "url");
+  const domain = requireHost(toBareHost(rawUrl), "url", rawUrl);
   const fullUrl = toFetchUrl(rawUrl);
   // The page and the domain must be of one site: refuse a value the URL parser
   // would fetch from another host than the one looked up.

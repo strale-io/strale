@@ -11,6 +11,7 @@
  * address they meant.
  */
 
+import { isIPv6 } from "node:net";
 import { inputRefusal } from "./capability-refusal.js";
 
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
@@ -67,7 +68,9 @@ function hostPart(raw: string): string {
   // With the wrong number of slashes, `https:///path` has lost its host, and
   // `https:///example.com` has not: only a full name or an address counts.
   if (web && !web.endsWith("://") && !/[.[]/.test(v)) return "";
-  return SCHEME_ONLY.test(v) ? "" : v;
+  // A URL parser decodes `%` and refuses a space, so either would leave one
+  // tool asking about two hosts, or about a name that cannot exist.
+  return SCHEME_ONLY.test(v) || /[\s%]/.test(v) ? "" : v;
 }
 
 /**
@@ -83,11 +86,20 @@ export function splitPort(host: string): { host: string; port: string } {
 }
 
 /**
+ * `[2001:db8::1]` as a socket takes it: without the brackets a URL puts around
+ * it. Anything else stays as it is: `[]` cut to nothing would mean localhost.
+ */
+export function socketHost(host: string): string {
+  const inner = host.slice(1, -1);
+  return host === `[${inner}]` && isIPv6(inner) ? inner : host;
+}
+
+/**
  * A bare lowercase hostname from a domain or URL as typed: scheme, credentials,
  * path, query, fragment, port, trailing dots and a leading `www.` removed.
  * Returns the empty string when the value cannot hold one hostname: empty, a
- * scheme or `www.` alone, longer than a URL or a hostname may be, or spread
- * over several lines.
+ * scheme or `www.` alone, longer than a URL or a hostname may be, spread over
+ * several lines, or with a space or a `%` in the host.
  * Otherwise it does not validate.
  */
 export function toBareHost(raw: string): string {
@@ -107,8 +119,11 @@ export function toTypedHost(raw: string): string {
   return toBareHost(raw) && hostPart(raw);
 }
 
-/** The host one of the two readers returned; a refusal, unbilled, when the value held none. */
-export function requireHost(host: string, field = "domain"): string {
+/** The host one of the two readers returned from `raw`; a refusal, unbilled, when it held none. */
+export function requireHost(host: string, field = "domain", raw = ""): string {
   if (host) return host;
-  throw inputRefusal(`'${field}' must be one domain name or URL: a host is required.`, field, `Send '${field}' as a DNS hostname such as example.com.`);
+  const problem = raw.trim().length > MAX_URL_CHARS
+    ? `'${field}' is too long: it can have at most ${MAX_URL_CHARS} characters.`
+    : `'${field}' must be one domain name or URL: a host is required.`;
+  throw inputRefusal(problem, field, `Send '${field}' as a DNS hostname such as example.com.`);
 }

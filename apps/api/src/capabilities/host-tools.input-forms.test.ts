@@ -128,7 +128,9 @@ describe.each(SLUGS)("%s reads the same host as before", (slug) => {
 describe.each(SLUGS)("%s and a value that holds no host", (slug) => {
   it.each([
     ["a hostname over the limit", `${"a".repeat(300)}.com`],
-    ["a URL over the limit", `https://example.com/${"a".repeat(9_000)}`],
+    ["a space in the name", "exa mple.com"],
+    ["a sentence", "check the domain example.com please"],
+    ["a percent sign in the name", "https://ex%61mple.com/"],
     ["a value spread over lines", "example.com\nexample.org"],
     ["a scheme alone", "https://"],
     ["a scheme alone without its slashes", "https:"],
@@ -142,6 +144,13 @@ describe.each(SLUGS)("%s and a value that holds no host", (slug) => {
     expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' must be one domain name or URL: a host is required.`);
     expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
   });
+});
+
+it.each(SLUGS)("%s says that an over-long URL is too long, unbilled", async (slug) => {
+  const refusal = await call(slug, `https://example.com/${"a".repeat(9_000)}`);
+  expect(asked).toEqual([]);
+  expect(refusal!.message).toBe(`'${TOOLS[slug]!.field}' is too long: it can have at most 8192 characters.`);
+  expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
 });
 
 describe.each(SLUGS)("%s reads the host a URL parser would fetch", (slug) => {
@@ -186,10 +195,31 @@ describe("a port in the value", () => {
     expect(asked).toEqual(["page https://www.example.com:8443", "dns example.com www.example.com"]);
   });
 
-  // Never the certificate of port 443 as the answer for another port.
-  it("ssl-check does not check port 443 instead", async () => {
-    await call("ssl-check", "example.com:8443");
-    expect(asked).toEqual(["tls example.com:8443 443"]);
+  it.each<[string, Record<string, unknown>?, number?]>([
+    ["https://example.com:443/"],
+    ["example.com:443"],
+    ["https://www.example.com:0443/a"],
+    ["example.com:"],
+    ["example.com:8443", { port: 8443 }, 8443],
+  ])("ssl-check takes the port it checks in %j", async (value, more = {}, port = 443) => {
+    await call("ssl-check", value, more);
+    expect(asked).toEqual([`tls example.com ${port}`]);
+  });
+
+  // Never the certificate of one port as the answer for another.
+  it.each<[string, Record<string, unknown>?, number?]>([
+    ["example.com:8443"],
+    ["http://example.com:80/"],
+    ["example.com:0"],
+    ["example.com:443", { port: 8443 }, 8443],
+  ])("ssl-check refuses another port in %j, unbilled, and names the tool that checks it", async (value, more = {}, port = 443) => {
+    const refusal = await call("ssl-check", value, more);
+    expect(asked).toEqual([]);
+    expect(refusal).toMatchObject({
+      message: `'domain' must name no port other than ${port}, the port this tool checks.`,
+      details: { field: "domain", fix: expect.stringContaining("ssl-certificate-chain") },
+    });
+    expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller", counts_against_capability: false });
   });
 
   it.each(["example.com:8443", "https://example.com:8443", "HTTPS://example.com:8443", "example.com:8443?x=1", "user:pass@example.com:8443/a"])(
@@ -206,13 +236,15 @@ describe("a port in the value", () => {
   });
 
   it("ssl-certificate-chain refuses two different ports, and one that cannot exist, unbilled", async () => {
-    for (const [value, port, message] of [
-      ["example.com:8443", 443, "'port' must be the same as the port in 'host'."],
-      ["example.com:99999", undefined, "'port' must be an integer from 1 to 65535."],
+    for (const [value, port, message, field] of [
+      ["example.com:8443", 443, "'port' must be the same as the port in 'host'.", "port"],
+      ["example.com:99999", undefined, "The port in 'host' must be from 1 to 65535.", "host"],
+      ["example.com:0", undefined, "The port in 'host' must be from 1 to 65535.", "host"],
+      ["example.com", 99999, "'port' must be an integer from 1 to 65535.", "port"],
     ] as const) {
       const refusal = await call("ssl-certificate-chain", value, { port });
       expect(asked).toEqual([]);
-      expect(refusal!.message).toBe(message);
+      expect(refusal).toMatchObject({ message, details: { field } });
       expect(outcomeFromError(refusal)).toMatchObject({ billable: false, fault: "caller" });
     }
   });
@@ -226,6 +258,23 @@ describe("a port in the value", () => {
 it.each(["ssl-check", "ssl-certificate-chain", "domain-reputation"])("%s keeps an IPv6 address whole", async (slug) => {
   await call(slug, "2606:4700:4700::1111");
   expect(asked[0]).toContain(" 2606:4700:4700::1111");
+});
+
+describe.each(["ssl-check", "ssl-certificate-chain"])("%s and an IPv6 address in brackets", (slug) => {
+  it.each(["[2606:4700:4700::1111]", "https://[2606:4700:4700::1111]/", "https://[2606:4700:4700::1111]:443/"])("connects to the address in %j", async (value) => {
+    await call(slug, value);
+    expect(asked).toEqual(["tls 2606:4700:4700::1111 443"]);
+  });
+
+  it.each(["[::1]", "https://[::1]:443/", "[127.0.0.1]", "[example.com]"])("does not connect to %j", async (value) => {
+    expect(await call(slug, value)).toBeInstanceOf(Error);
+    expect(asked).toEqual([]);
+  });
+
+  it("never turns empty brackets into an empty host, which a socket reads as localhost", async () => {
+    await call(slug, "[]");
+    expect(asked).toEqual(["tls [] 443"]);
+  });
 });
 
 describe("website-to-company never pairs the page of one site with the domain of another", () => {

@@ -17,7 +17,7 @@ registerCapability("trustpilot-score", async (input: CapabilityInput) => {
     );
   }
 
-  const domain = requireHost(toBareHost(raw));
+  const domain = requireHost(toBareHost(raw), "domain", raw);
   const trustpilotUrl = `https://www.trustpilot.com/review/${domain}`;
 
   const html = await fetchRenderedHtml(trustpilotUrl);

@@ -19,7 +19,7 @@ registerCapability("domain-reputation", async (input: CapabilityInput) => {
   let domain = ((input.domain as string) ?? (input.url as string) ?? (input.task as string) ?? "").trim();
   if (!domain) throw new Error("'domain' (domain name) is required.");
 
-  domain = requireHost(toBareHost(domain));
+  domain = requireHost(toBareHost(domain), "domain", domain);
   await validateHost(domain);
 
   const checks: Record<string, unknown> = {};
