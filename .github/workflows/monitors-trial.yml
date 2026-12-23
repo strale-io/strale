@@ -1,0 +1,33 @@
+# The one-week trial of paid monitors on Strale's own account (approved by
+# Petter on 2026-12-23). Temporary: delete with apps/api/src/lib/monitors/trial.ts.
+# Steps: handoff/_general/from-code/2026-12-23-monitors-trial.md.
+# Everything this prints is public: counts and tool names only.
+name: Monitors trial
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Start the trial, read its counts, or stop it for good
+        required: true
+        type: choice
+        options: [status, start, stop]
+        default: status
+permissions:
+  contents: read
+concurrency:
+  group: monitors-trial
+  cancel-in-progress: false
+jobs:
+  trial:
+    if: github.ref == 'refs/heads/main'
+    environment: production-onboarding
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Run the chosen action
+        env:
+          ONBOARDING_RUN_SECRET: ${{ secrets.ONBOARDING_RUN_SECRET }}
+          STRALE_API_URL: ${{ vars.STRALE_API_URL || 'https://api.strale.io' }}
+          INPUT_ACTION: ${{ inputs.action }}
+        run: node .github/scripts/monitors-trial.mjs

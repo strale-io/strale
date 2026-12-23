@@ -115,7 +115,7 @@ describeMaybe("GET /v1/capabilities/:slug — cost_class + last_customer_call_at
     const id = randomUUID();
     await db.insert(users).values({
       id,
-      email: `customer-${randomUUID().slice(0, 8)}@example.com`,
+      email: `customer-${randomUUID().slice(0, 8)}@example.test`, // @example.com counts as internal
       apiKeyHash: `test-key-${randomUUID()}`,
       keyPrefix: `cust_${randomUUID().slice(0, 8)}`,
     });
@@ -280,7 +280,7 @@ describeMaybe("GET /v1/capabilities (LIST) — cost_class + last_customer_call_a
     const id = randomUUID();
     await db.insert(users).values({
       id,
-      email: `customer-${randomUUID().slice(0, 8)}@example.com`,
+      email: `customer-${randomUUID().slice(0, 8)}@example.test`, // @example.com counts as internal
       apiKeyHash: `test-key-${randomUUID()}`,
       keyPrefix: `cust_${randomUUID().slice(0, 8)}`,
     });
