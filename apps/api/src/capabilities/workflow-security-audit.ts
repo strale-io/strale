@@ -356,11 +356,19 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
   };
   const usesMemo = new Map<string, UsesAnalysis>();
   const runMemo = new Map<string, RunAnalysis>();
+  const secretUseMemo = new Map<string, SecretUse>();
+  const seenValues = new WeakSet<object>();
+  /** One finding for each place that hands on every secret; a shared map counts once. */
+  const checkWholeContext = (value: unknown, location: string, subject: string): void => {
+    if (passesAllSecrets(value, secretUseMemo, seenValues)) findings.push(wholeContextFinding(location, subject));
+  };
   let stepsAudited = 0;
   let stepCapHit = false;
 
   // Check top-level permissions
   if (firstVisit(seenPermissions, parsed.permissions)) checkPermissions(parsed.permissions, "workflow", findings);
+
+  checkWholeContext(parsed.env, "env", "The workflow env");
 
   // Check each job
   const jobs = (parsed.jobs ?? {}) as Record<string, Record<string, unknown>>;
@@ -374,6 +382,16 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
 
     // Runner
     checkRunner(job["runs-on"], jobName, findings);
+
+    // A job may call a reusable workflow instead of running steps.
+    if (job.uses) {
+      checkActionRef(job.uses, `jobs.${jobName}.uses`, jobName, findings, usesMemo, {
+        inheritsSecrets: job.secrets === "inherit",
+      });
+    }
+    for (const field of ["env", "with", "secrets"] as const) {
+      checkWholeContext(job[field], `jobs.${jobName}.${field}`, `Job "${jobName}" ${field}`);
+    }
 
     // Steps. After the step cap, later jobs still get the two checks above.
     const steps = (job.steps ?? []) as Array<Record<string, unknown>>;
@@ -399,9 +417,11 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
         checkSecretUsage(step.run, location, stepId, findings, runMemo);
       }
 
+      checkWholeContext([step.run, step.env, step.with], location, `Step "${stepId}"`);
+
       // Check environment variable secret exposure
       if (step.env && typeof step.env === "object" && firstVisit(seenEnv, step.env)) {
-        checkEnvSecrets(step.env as Record<string, unknown>, location, stepId, findings);
+        checkEnvSecrets(step.env as Record<string, unknown>, location, stepId, findings, secretUseMemo);
       }
     }
   }
@@ -525,12 +545,21 @@ const TRUSTED_PUBLISHERS = new Set([
 /** What a `uses` string says about itself, independent of the step using it. */
 type UsesAnalysis =
   | { kind: "local" }
+  | { kind: "docker"; uses: string; severity: "critical" | "high" }
   | { kind: "unrecognised"; uses: string }
   | { kind: "action"; uses: string; owner: string; repo: string; ref: string; isSha: boolean; refClass: "branch" | "version" | "other" };
 
 function analyseUses(uses: string): UsesAnalysis {
-  // Skip Docker and local path references
-  if (uses.startsWith("docker://") || uses.startsWith("./") || uses.startsWith("../")) return { kind: "local" };
+  // Local paths run code from the same commit, so there is nothing to pin.
+  if (uses.startsWith("./") || uses.startsWith("../")) return { kind: "local" };
+  if (uses.startsWith("docker://")) {
+    const image = uses.slice("docker://".length);
+    if (/@sha256:[a-f0-9]{64}$/i.test(image)) return { kind: "local" };
+    // The tag follows the last ':' of the last path part; before it may be a port.
+    const name = image.slice(image.lastIndexOf("/") + 1);
+    const tag = name.includes(":") ? name.slice(name.indexOf(":") + 1) : "";
+    return { kind: "docker", uses: clip(uses), severity: tag === "" || tag === "latest" ? "critical" : "high" };
+  }
 
   const match = uses.match(/^([^/]+)\/([^@]+)@(.+)$/);
   if (!match) return { kind: "unrecognised", uses: clip(uses) };
@@ -553,13 +582,16 @@ function checkActionRef(
   stepName: string,
   findings: Findings,
   memo: Map<string, UsesAnalysis>,
+  /** Set for a job-level `uses`, which calls a reusable workflow. */
+  reusable?: { inheritsSecrets: boolean },
 ): void {
+  const noun = reusable ? "Reusable workflow in job" : "Action";
   if (typeof uses !== "string") {
     findings.push({
       severity: "medium",
       category: "action_pinning",
       location,
-      description: `Step "${stepName}" has a 'uses' value that is not a string.`,
+      description: `${reusable ? "Job" : "Step"} "${stepName}" has a 'uses' value that is not a string.`,
       recommendation: "Use owner/repo@sha format for third-party actions.",
     });
     return;
@@ -570,6 +602,17 @@ function checkActionRef(
     memo.set(uses, a);
   }
   if (a.kind === "local") return;
+
+  if (a.kind === "docker") {
+    findings.push({
+      severity: a.severity,
+      category: "action_pinning",
+      location,
+      description: `${noun} "${stepName}" runs a container image that is not pinned to a digest (${a.uses}). The tag can be moved to a different image.`,
+      recommendation: "Pin the image by digest: docker://image@sha256:<digest>",
+    });
+    return;
+  }
 
   if (a.kind === "unrecognised") {
     findings.push({
@@ -586,11 +629,12 @@ function checkActionRef(
 
   // Check SHA pinning
   if (!isSha) {
+    const inherits = reusable?.inheritsSecrets === true;
     findings.push({
-      severity: refClass === "version" ? "high" : "critical",
+      severity: refClass === "version" && !inherits ? "high" : "critical",
       category: "action_pinning",
       location,
-      description: `Action "${stepName}" uses mutable ref "${ref}" (${a.uses}). ${refClass === "branch" ? "Branch references can be force-pushed by the action maintainer." : "Version tags can be moved to point to different commits."}`,
+      description: `${noun} "${stepName}" uses mutable ref "${ref}" (${a.uses}). ${refClass === "branch" ? "Branch references can be force-pushed by the action maintainer." : "Version tags can be moved to point to different commits."}${inherits ? " 'secrets: inherit' hands it every secret of the caller." : ""}`,
       recommendation: `Pin to a full commit SHA: ${owner}/${repo}@<commit-sha> # ${ref}`,
     });
   }
@@ -601,7 +645,7 @@ function checkActionRef(
       severity: isSha ? "info" : "medium",
       category: "trusted_publishers",
       location,
-      description: `Action from third-party publisher "${owner}" (${a.uses}).`,
+      description: `${reusable ? "Reusable workflow" : "Action"} from third-party publisher "${owner}" (${a.uses}).`,
       recommendation: `Verify ${owner} is a trusted publisher. Consider forking critical actions into your org.`,
     });
   }
@@ -656,11 +700,12 @@ function checkRunner(
   jobName: string,
   findings: Findings,
 ): void {
-  if (!runsOn) return;
-  const runner = typeof runsOn === "string" ? runsOn : Array.isArray(runsOn) ? runsOn[0] : null;
-  if (typeof runner !== "string") return;
-
-  if (runner === "self-hosted") {
+  // A label, a list of labels, or `{ group, labels }` with either of those.
+  const labels =
+    runsOn && typeof runsOn === "object" && !Array.isArray(runsOn) ? (runsOn as { labels?: unknown }).labels : runsOn;
+  const list = Array.isArray(labels) ? labels : [labels];
+  // GitHub matches runner labels without regard to case.
+  if (list.some((label) => typeof label === "string" && asciiLower(label) === "self-hosted")) {
     findings.push({
       severity: "medium",
       category: "runner_security",
@@ -680,9 +725,80 @@ interface RunAnalysis {
   exfil: boolean;
 }
 
-const SECRET_REF_RE = /\$\{\{\s*secrets\.[A-Z_]+\s*\}\}/g;
-/** The same shape, case-insensitive the way the old `new RegExp(..., "i")` was. */
-const SECRET_REF_ANY_CASE_RE = /\$\{\{\s*secrets\.[a-z_]+\s*\}\}/g;
+/**
+ * What matters inside `${{ }}`: a string literal (skipped, since it may hold `}}`
+ * or the word "secrets"), the closing braces, or the `secrets` context. Contexts
+ * and secret names are case-insensitive. Group 1 is a `.name` or `.*`; group 2 is
+ * set for an index, `['name']`, `["name"]` or a computed one.
+ */
+const EXPR_TOKEN_RE =
+  /'[^']*'|\}\}|(?<![\w.-])secrets(?![\w-])(?:\s*\.\s*(\*|[a-z_][\w-]*)|\s*(\[)(?:\s*(?:'[^']*'|"[^"]*")\s*\])?)?/gi;
+
+interface SecretExpression {
+  start: number;
+  end: number;
+  /** `toJSON(secrets)`, `secrets.*`: every secret at once. */
+  wholeContext: boolean;
+}
+
+/** The `${{ }}` expressions in `text` that read the secrets context, in one linear pass. */
+function secretExpressions(text: string): SecretExpression[] {
+  const found: SecretExpression[] = [];
+  let from = 0;
+  for (;;) {
+    const start = text.indexOf("${{", from);
+    if (start < 0) return found;
+    EXPR_TOKEN_RE.lastIndex = start + 3;
+    let referenced = false;
+    let wholeContext = false;
+    let end = -1;
+    for (let m = EXPR_TOKEN_RE.exec(text); m; m = EXPR_TOKEN_RE.exec(text)) {
+      if (m[0] === "}}") {
+        end = EXPR_TOKEN_RE.lastIndex;
+        break;
+      }
+      if (m[0].startsWith("'")) continue;
+      referenced = true;
+      wholeContext ||= m[1] === "*" || (!m[1] && !m[2]);
+    }
+    // Never closed: GitHub rejects the workflow.
+    if (end < 0) return found;
+    if (referenced) found.push({ start, end, wholeContext });
+    from = end;
+  }
+}
+
+/** What a string reads of the secrets context. */
+type SecretUse = "none" | "some" | "all";
+
+/** Memoised: an aliased string reaches many env and `with` maps and is scanned once. */
+function secretUse(text: string, memo: Map<string, SecretUse>): SecretUse {
+  let use = memo.get(text);
+  if (!use) {
+    const found = secretExpressions(text);
+    use = found.some((e) => e.wholeContext) ? "all" : found.length > 0 ? "some" : "none";
+    memo.set(text, use);
+  }
+  return use;
+}
+
+/** Whether any string in `value` (a string, list or map) passes the whole secrets context. */
+function passesAllSecrets(value: unknown, memo: Map<string, SecretUse>, seen: WeakSet<object>): boolean {
+  if (typeof value === "string") return secretUse(value, memo) === "all";
+  if (!value || typeof value !== "object" || seen.has(value)) return false;
+  seen.add(value);
+  return Object.values(value).some((v) => passesAllSecrets(v, memo, seen));
+}
+
+function wholeContextFinding(location: string, subject: string): Finding {
+  return {
+    severity: "high",
+    category: "secret_exposure",
+    location,
+    description: `${subject} passes the whole secrets context (toJSON(secrets) or secrets.*), exposing every secret at once.`,
+    recommendation: "Pass only the individual secrets that are needed.",
+  };
+}
 const asciiLower = (s: string) => s.replace(/[A-Z]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 32));
 const isLineTerminator = (c: string) => c === "\n" || c === "\r" || c === "\u2028" || c === "\u2029";
 
@@ -696,7 +812,8 @@ const isLineTerminator = (c: string) => c === "\n" || c === "\r" || c === "\u202
  * non-ASCII character could never have matched these ASCII patterns anyway.
  */
 function analyseRun(run: string): RunAnalysis {
-  const refs = run.match(SECRET_REF_RE) ?? [];
+  const expressions = secretExpressions(run);
+  const refs = expressions.map((e) => run.slice(e.start, e.end));
   const echoed = new Set<string>();
   if (refs.length > 0) {
     const lower = asciiLower(run);
@@ -708,13 +825,12 @@ function analyseRun(run: string): RunAnalysis {
       lastTerm[q] = isLineTerminator(lower[q - 1]!) ? q - 1 : lastTerm[q - 1]!;
       lastEcho[q] = q >= 4 && lower.startsWith("echo", q - 4) ? q - 4 : lastEcho[q - 1]!;
     }
-    for (const m of lower.matchAll(SECRET_REF_ANY_CASE_RE)) {
-      const q = m.index!;
-      if (lastEcho[q]! >= 0 && lastEcho[q]! > lastTerm[q]!) echoed.add(m[0]);
+    for (const { start: q, end } of expressions) {
+      if (lastEcho[q]! >= 0 && lastEcho[q]! > lastTerm[q]!) echoed.add(lower.slice(q, end));
     }
   }
   const exfil =
-    refs.length > 0 && (run.includes("curl") || run.includes("wget")) && /https?:\/\/(?!github\.com|api\.github\.com)/.test(run);
+    refs.length > 0 && (run.includes("curl") || run.includes("wget")) && /https?:\/\/(?!(?:api\.)?github\.com(?![\w.@-]))/.test(run);
   const echoedRefs: string[] = [];
   let echoedCount = 0;
   for (const ref of refs) {
@@ -770,9 +886,14 @@ function checkEnvSecrets(
   location: string,
   stepName: string,
   findings: Findings,
+  memo: Map<string, SecretUse>,
 ): void {
   for (const [key, value] of Object.entries(env)) {
-    if (typeof value === "string" && value.includes("secrets.") && key.toUpperCase() !== key) {
+    if (
+      typeof value === "string" &&
+      key.toUpperCase() !== key &&
+      (value.includes("secrets.") || secretUse(value, memo) !== "none")
+    ) {
       findings.push({
         severity: "low",
         category: "secret_exposure",

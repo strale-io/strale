@@ -128,6 +128,15 @@ limitations:
       role, at the first place it appears, so its findings are not repeated for every job that reuses it.
     category: coverage
     severity: info
+  - title: Some risky patterns are not detected
+    text: >-
+      A secret printed indirectly (through a variable, printf or a script action) is not reported as echoed.
+      A runner chosen by an expression, by a custom label or by a runner group alone is not recognised as
+      self-hosted. Images under container and services are not checked, and called workflows and local
+      actions are not opened.
+    category: coverage
+    severity: info
+    workaround: Review these parts of the workflow by hand
   - title: GitHub Actions only
     text: Only supports GitHub Actions workflow YAML. Does not audit GitLab CI, CircleCI, or other CI systems.
     category: coverage

@@ -1,7 +1,7 @@
 {
   "representative": {
     "risk_level": "critical",
-    "findings_count": 17,
+    "findings_count": 18,
     "findings": [
       {
         "severity": "critical",
@@ -58,6 +58,13 @@
         "location": "jobs.build.steps[3]",
         "description": "Action from third-party publisher \"trusted-but-unknown\" (trusted-but-unknown/thing@0123456789abcdef0123456789abcdef01234567).",
         "recommendation": "Verify trusted-but-unknown is a trusted publisher. Consider forking critical actions into your org."
+      },
+      {
+        "severity": "high",
+        "category": "action_pinning",
+        "location": "jobs.build.steps[4]",
+        "description": "Action \"step 5\" runs a container image that is not pinned to a digest (docker://alpine:3). The tag can be moved to a different image.",
+        "recommendation": "Pin the image by digest: docker://image@sha256:<digest>"
       },
       {
         "severity": "medium",
@@ -125,7 +132,7 @@
     ],
     "summary": {
       "critical": 6,
-      "high": 5,
+      "high": 6,
       "medium": 3,
       "low": 1,
       "info": 2
