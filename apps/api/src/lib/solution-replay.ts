@@ -40,6 +40,12 @@ export function bundleAnswer(
   };
 }
 
+/** A stored "slug: text" line of a failed step, with the text as it may be shown. */
+export function redactedStepError(line: string): string {
+  const textStart = line.indexOf(": ") + 2;
+  return textStart < 2 ? sanitizeFailureReason(line) : line.slice(0, textStart) + sanitizeFailureReason(line.slice(textStart));
+}
+
 interface StoredAudit {
   /** Missing on runs from before it was stored, and on runs that broke off without results. */
   answer?: BundleAnswer;

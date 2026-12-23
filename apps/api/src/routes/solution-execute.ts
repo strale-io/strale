@@ -40,7 +40,7 @@ import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
 import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
-import { anyStepRetryable } from "../lib/solution-step-failure.js";
+import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   aggregateSolutionOutcome,
   assessOutput,
@@ -601,8 +601,8 @@ solutionExecuteRoute.post(
       slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
     );
 
-    // Stored with the run, and the response below reads it too: a repeated key
-    // must say what this answer says, and the results alone do not tell it.
+    // Stored with the run: a repeated key must say what the response below
+    // says, and the results alone do not tell it.
     const answer = bundleAnswer(
       allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed"),
       outcome.error_message,
@@ -737,7 +737,7 @@ solutionExecuteRoute.post(
         // were skipped, and the caller should still be told.
         ...(execResult.errors.length || (refundRequired && !gated) ? { details: {
           // A gated run says the same under `gated` below.
-          ...(refundRequired && !gated ? { charged: false, reason: answer.refund_reason } : {}),
+          ...(refundRequired && !gated ? { charged: false, reason: outcome.error_message } : {}),
           retryable: bundleRetryable,
           next_step: !refundRequired
             ? "Inspect the failed steps before retrying; a rerun charges the solution price again."
@@ -750,7 +750,7 @@ solutionExecuteRoute.post(
                   : execResult.errors.length === 0
                     ? "This run was refunded; a retry with the same input gets the same answer. Check which inputs you gave: a step without its input is skipped."
                     : "This run was refunded; a retry with the same input will not change the failed steps. Follow each step's advice under 'errors' first.",
-          errors: answer.errors,
+          errors: stepFailureEntries(execResult.failures),
         } } : {}),
         step_count: totalSteps,
         latency_ms: latencyMs,
