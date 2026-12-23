@@ -1807,6 +1807,7 @@ describe("startup-migrations — PHASE_C1_THROTTLED_UPSTREAM_RECLASSIFY (invaria
       "wallet-balance-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "wallet-transactions-lookup": "Etherscan → Alchemy, 2026-09-11 (vendor-terms audit batch 2)",
       "contract-verify-check": "Etherscan → Sourcify, 2026-09-11 (vendor-terms audit batch 2)",
+      "brazilian-company-data": "ReceitaWS → OpenCNPJ, 2026-12-23 (states no fixed limit for single lookups)",
     };
     // Slugs that moved to an upstream with its own published limit, so the
     // manifest carries that new citation instead of the block's. Same reason

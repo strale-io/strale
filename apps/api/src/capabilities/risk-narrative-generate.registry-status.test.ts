@@ -105,7 +105,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     ["greek-company-data", "gr-distress", { gemi_number: "000237954001" }, "liquidation"],
     ["singapore-company-data", "sg-dead", { uen: "201201936C" }, "Deregistered"],
     ["irish-company-data", "ie-dead", { cro_number: "279457" }, "Dissolved"],
-    ["brazilian-company-data", "br-dead", { cnpj: "11222333000181" }, "BAIXADA"],
+    ["brazilian-company-data", "br-dead", { cnpj: "92772821003007" }, "BAIXADA"],
     ["au-company-data", "au-dead", { abn: "38111203993" }, "Cancelled"],
     ["canadian-company-data", "ca-dissolved", { corporation_number: "12875063" }, "Dissolved"],
     ["canadian-company-data", "ca-amalgamated", { corporation_number: "346420" }, "Inactive - Amalgamated"],

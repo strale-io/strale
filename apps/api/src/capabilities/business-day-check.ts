@@ -148,7 +148,7 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'date' must be between ${first} and ${last} for ${countryCode}, the dates its calendar covers.`,
       "date",
-      `Send 'date' as a YYYY-MM-DD date from ${first} to ${last}.`,
+      "Send 'date' as a YYYY-MM-DD date inside the range the message names.",
     );
   }
   const years = [...new Set([searchStart, date, searchEnd].map((d) => d.getUTCFullYear()))];

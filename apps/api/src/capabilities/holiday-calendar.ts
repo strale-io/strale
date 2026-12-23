@@ -17,7 +17,7 @@ export function getHolidays(countryCode: string, year: number): PublicHoliday[] 
   throw inputRefusal(
     `'year' must be between ${coverage.from} and ${coverage.to} for ${countryCode}.`,
     "year",
-    `Send 'year' as a year from ${coverage.from} to ${coverage.to}.`,
+    "Send 'year' as a 4-digit year inside the range the message names.",
   );
 }
 
