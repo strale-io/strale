@@ -36,7 +36,11 @@ const broken={
   'a gateway 502 with a numeric error_code':(_q,res)=>json(res,502,{error_code:502,message:'Bad gateway'}),
   'a gateway 504 page':(_q,res)=>{res.writeHead(504,{'content-type':'text/html'});res.end('<html>504</html>');},
   'an internal_error':(_q,res)=>json(res,500,{error_code:'internal_error',message:'Something went wrong'}),
+  'a 502 that holds a transaction':(_q,res)=>json(res,502,{transaction_id:'t-1',status:'completed'}),
   'a connection that drops before the answer':(q)=>q.socket.destroy(),
+  ...Object.fromEntries(['http://127.0.0.1:1/','http:foo','mailto:a','http://[::1'].map(location=>[
+    `a redirect to ${location}`,(_q,res)=>{res.writeHead(307,{location});res.end();},
+  ])),
 };
 const read=r=>JSON.parse(r.content[0].text);
 const execute=opts=>executeCapability('vat-validate',{vat_number:'SE1'},opts,caps);
@@ -115,10 +119,20 @@ test('a slow tool is paid for once and its result collected with the returned ke
   assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.');
   const running=read(await run({...args,idempotency_key:accepted.idempotency_key}));
   assert.equal(running.error_code,'request_in_progress');
-  assert.match(running.error,/^The earlier call is still running\. Call strale_execute again/);
+  assert.match(running.error,/^The call with this idempotency_key is still running\. Call strale_execute again/);
   const finished=read(await run({...args,idempotency_key:running.idempotency_key}));
   assert.deepEqual(finished.output,{text:'paid'});
   assert.deepEqual([...charged.keys()],[accepted.idempotency_key]);
+});
+
+test('a new call that is already running gives the key',async t=>{
+  const {calls,opts}=await api(t,(_q,res)=>json(res,409,{error_code:'request_in_progress',message:'Retry with the same Idempotency-Key.'}));
+  for(const run of [()=>execute(opts),()=>batch(opts)]){
+    calls.length=0;
+    const body=read(await run());
+    assert.equal(body.idempotency_key,calls[0].headers['idempotency-key']);
+    assert.match(body.error,/^The call with this idempotency_key is still running\. Call strale_\w+ again/);
+  }
 });
 
 test('a retry that meets another error keeps the key',async t=>{

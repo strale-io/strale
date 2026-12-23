@@ -24,6 +24,7 @@ import {
   errorOnRetry,
   FAILED_BEFORE,
   idempotencyKeyFor,
+  isAlreadyRunning,
   isFailedReplay,
   isTimeout,
   lostAnswer,
@@ -250,6 +251,9 @@ export class Strale {
       let detail: TransactionDetail;
       try {
         detail = await this.transaction(initial.transaction_id);
+        if (typeof detail?.status !== "string") {
+          throw new StraleError("execution_failed", "The transaction look-up came back without a status.", 0);
+        }
       } catch (err) {
         // The call was accepted and only the look-up failed.
         const failed = err as StraleError;
@@ -365,6 +369,9 @@ export class Strale {
       signal: AbortSignal.timeout(timeoutMs),
     };
 
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    if (charge) init.redirect = "manual";
+
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
       try {
@@ -442,7 +449,8 @@ export class Strale {
     // Check for error responses
     if (!response.ok) {
       const errorBody = data as ApiErrorResponse;
-      const retry = charge?.repeated && !charge.dryRun && errorBody?.error_code ? errorOnRetry(errorBody.error_code) : null;
+      const keepsKey = charge && !charge.dryRun && (charge.repeated || isAlreadyRunning(errorBody?.error_code));
+      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code) : null;
       if (retry) {
         // A retry met another error: the key of the earlier call must not get lost.
         const { fix, ...details } = errorBody.details ?? {};

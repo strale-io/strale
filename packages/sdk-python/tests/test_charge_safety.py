@@ -8,6 +8,7 @@ import time
 import traceback
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from unittest.mock import Mock
 
 import pytest
 
@@ -56,12 +57,14 @@ def api():
         server.server_close()
 
 
-def sends(status, value, length=None):
+def sends(status, value, length=None, location=None):
     raw = value.encode() if isinstance(value, str) else json.dumps(value).encode()
 
     def answer(handler):
         handler.send_response(status)
         handler.send_header("Content-Length", str(length or len(raw)))
+        if location:
+            handler.send_header("Location", location)
         handler.end_headers()
         handler.wfile.write(raw)
 
@@ -80,7 +83,11 @@ BROKEN = {
     "a gateway 502 with a numeric error_code": (502, sends(502, {"error_code": 502, "message": "Bad gateway"})),
     "a gateway 504 page": (504, sends(504, "<html>504</html>")),
     "an internal_error": (500, sends(500, {"error_code": "internal_error", "message": "Something went wrong"})),
+    "a 502 that holds a result": (502, sends(502, {"result": RESULT})),
     "a dropped connection": (0, hangs_up),
+    "a redirect to a closed port": (307, sends(307, "", location="http://127.0.0.1:1/")),
+    "a redirect to no address": (0, sends(307, "", location="http:foo")),
+    "a redirect to a bad host name": (0, sends(307, "", location="http://xn--/")),
 }
 
 
@@ -150,6 +157,35 @@ def test_a_call_that_never_left_says_nothing_was_charged():
             client.balance()
 
 
+@pytest.mark.parametrize("base_url", ["", "nowhere", "ftp://x", "http://[::1", "http://xn--"])
+def test_an_address_that_cannot_be_used_is_not_called_charged(base_url):
+    try:
+        client = Strale(api_key=KEY, base_url=base_url)
+    except Exception:
+        return  # refused earlier still
+    with client, pytest.raises(StraleError, match="Nothing was sent, so nothing was charged"):
+        client.do(CALL)
+
+
+def test_a_mistake_before_sending_is_raised_not_called_charged(api, monkeypatch):
+    client, calls = api(sends(200, {"result": RESULT}))
+    monkeypatch.setattr(client._client, "build_request", Mock(side_effect=TypeError("a bug")))
+    with pytest.raises(TypeError, match="a bug"):
+        client.do(CALL)
+    assert calls == []
+
+
+@pytest.mark.parametrize("details", [None, "soon", {"fix": "Retry with the same Idempotency-Key."}])
+def test_a_new_call_that_is_already_running_gives_the_key(api, details):
+    client, calls = api(sends(409, {"error_code": "request_in_progress", "message": "Running.", "details": details}))
+    with pytest.raises(StraleError) as caught:
+        client.do(CALL)
+    key = calls[0]["headers"]["Idempotency-Key"]
+    assert caught.value.details["idempotency_key"] == key
+    assert str(caught.value).startswith("The call with this idempotency_key is still running. Call again")
+    assert str(caught.value).endswith(f"idempotency_key: {key}")
+
+
 def test_a_dry_run_never_warns_of_a_charge(api):
     client, _ = api(sends(502, {}))
     with pytest.raises(StraleError) as caught:
@@ -178,7 +214,7 @@ def test_a_blank_or_damaged_idempotency_key_is_refused_before_anything_is_sent(a
 
 @pytest.mark.parametrize("lookup", [sends(502, {}), sends(200, {
     "id": "t-9", "status": "executing", "capability_slug": "x", "price_cents": 2, "latency_ms": None, "created_at": "",
-})])
+}), sends(200, []), sends(200, {}), sends(307, "", location="http://xn--/")])
 def test_an_accepted_call_whose_lookup_fails_still_gives_the_key(api, lookup):
     accepted = sends(202, {"result": {"transaction_id": "t-9", "status": "executing"}})
     client, calls = api(lambda h: (accepted if h.command == "POST" else lookup)(h), max_poll_wait=0.3)
@@ -217,7 +253,7 @@ def test_a_retry_that_meets_another_error_keeps_the_key(api):
 @pytest.mark.parametrize(
     "code, text",
     [
-        ("request_in_progress", "The earlier call is still running. Call again"),
+        ("request_in_progress", "The call with this idempotency_key is still running. Call again"),
         ("idempotency_key_reused", "Call again with the original inputs and this idempotency_key"),
     ],
 )

@@ -1,0 +1,1995 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "973643736d010d6cc01b6675a942c7b9e2c0ad8b"
+  },
+  "at": "2026-12-23T15:25:10.925Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/a2-h-before-s.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 25,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 169,
+    "numPassedTests": 145,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "success": false,
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  },
+  "topic": "hosts-shown-before",
+  "raw": {
+    "numTotalTestSuites": 25,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 9,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 169,
+    "numPassedTests": 145,
+    "numFailedTests": 24,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically is not billable even when steps behind the gate succeeded",
+            "status": "passed",
+            "title": "is not billable even when steps behind the gate succeeded",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically gives one answer, so no rail can reach a different one",
+            "status": "passed",
+            "title": "gives one answer, so no rail can reach a different one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically still bills a partially-successful run with no gate",
+            "status": "passed",
+            "title": "still bills a partially-successful run with no gate",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the two rails bill a gated solution identically"
+            ],
+            "fullName": "the two rails bill a gated solution identically bills nothing when no step produced usable output",
+            "status": "passed",
+            "title": "bills nothing when no step produced usable output",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) but the lookup itself is, as a single call",
+            "status": "passed",
+            "title": "but the lookup itself is, as a single call",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when every other step failed, and says only what is known",
+            "status": "failed",
+            "title": "when every other step failed, and says only what is known",
+            "failureMessages": [
+              "AssertionError: expected 'the domain has no A or AAAA address, …' to be 'the domain has no A or AAAA address, …' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:91:35\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when the others failed or were skipped, and says only what is known",
+            "status": "failed",
+            "title": "when the others failed or were skipped, and says only what is known",
+            "failureMessages": [
+              "AssertionError: expected 'the domain has no A or AAAA address, …' to be 'the domain has no A or AAAA address, …' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:91:35\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) when there was no other step, and says only what is known",
+            "status": "failed",
+            "title": "when there was no other step, and says only what is known",
+            "failureMessages": [
+              "AssertionError: expected 'the domain has no A or AAAA address, …' to be 'the domain has no A or AAAA address' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/execution-outcome.test.ts:91:35\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when another step answered",
+            "status": "passed",
+            "title": "is charged as before when another step answered",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found a_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found a_records",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) is charged as before when the lookup found aaaa_records",
+            "status": "passed",
+            "title": "is charged as before when the lookup found aaaa_records",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)"
+            ],
+            "fullName": "a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B) applies to dns-lookup only: empty lists from another tool keep their price",
+            "status": "passed",
+            "title": "applies to dns-lookup only: empty lists from another tool keep their price",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats error + status as the failure it is",
+            "status": "passed",
+            "title": "treats error + status as the failure it is",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric statusCode",
+            "status": "passed",
+            "title": "also covers error + numeric statusCode",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric code",
+            "status": "passed",
+            "title": "also covers error + numeric code",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable also covers error + numeric http_status",
+            "status": "passed",
+            "title": "also covers error + numeric http_status",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric statusCode is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric statusCode is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric code is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric code is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable but a non-numeric http_status is a verdict, and stays billable",
+            "status": "passed",
+            "title": "but a non-numeric http_status is a verdict, and stays billable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT unbill an uptime check reporting a site down",
+            "status": "passed",
+            "title": "does NOT unbill an uptime check reporting a site down",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable does NOT swallow a soft verdict that carries an error string",
+            "status": "passed",
+            "title": "does NOT swallow a soft verdict that carries an error string",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "status": "passed",
+            "title": "treats skipped and unavailable as unbillable, and skipped as unretryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (null)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (null)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (a string)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (a string)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (42)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (42)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an {error, status} shaped output is not billable"
+            ],
+            "fullName": "an {error, status} shaped output is not billable refuses to bill a structurally invalid output (undefined)",
+            "status": "passed",
+            "title": "refuses to bill a structurally invalid output (undefined)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports a contract violation on a slug that declares one",
+            "status": "passed",
+            "title": "reports a contract violation on a slug that declares one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge passes a contract-satisfying output",
+            "status": "passed",
+            "title": "passes a contract-satisfying output",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not treat a `common` field's absence as a violation",
+            "status": "passed",
+            "title": "does not treat a `common` field's absence as a violation",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge reports null — never false — when no contract is declared",
+            "status": "passed",
+            "title": "reports null — never false — when no contract is declared",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "contract validation informs quality without blocking the charge"
+            ],
+            "fullName": "contract validation informs quality without blocking the charge does not block billing on a contract violation",
+            "status": "passed",
+            "title": "does not block billing on a contract violation",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault refused: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "refused: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault budget: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "budget: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a refusal is not a capability fault"
+            ],
+            "fullName": "a refusal is not a capability fault unclassified: unbillable, not retryable, not counted",
+            "status": "passed",
+            "title": "unclassified: unbillable, not retryable, not counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Request timed out after 15000ms as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Request timed out after 15000ms as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats The operation was aborted as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats The operation was aborted as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats fetch failed: ECONNRESET as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats connect ECONNREFUSED 10.0.0.1:443 as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats getaddrinfo ENOTFOUND registry.example as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats socket hang up as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats socket hang up as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "status": "passed",
+            "title": "treats Upstream returned 503 Service Unavailable as retryable provider unavailability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Dilisense API error: HTTP 429) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Serper returned 429 Too Many Requests) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate limit exceeded, slow down) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "status": "passed",
+            "title": "treats an upstream rate limit (Upstream rate-limited the request) as retryable and unbilled (Google round-2 report 04)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame an exhausted quota is still not retryable",
+            "status": "passed",
+            "title": "an exhausted quota is still not retryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame treats a definitive rejection as non-retryable",
+            "status": "passed",
+            "title": "treats a definitive rejection as non-retryable",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "error classification drives retry and blame"
+            ],
+            "fullName": "error classification drives retry and blame never bills a thrown error, whatever its class",
+            "status": "passed",
+            "title": "never bills a thrown error, whatever its class",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gate outcome"
+            ],
+            "fullName": "gate outcome does not blame the gate capability for answering",
+            "status": "passed",
+            "title": "does not blame the gate capability for answering",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) does not blame the capability for a string no rule claims",
+            "status": "passed",
+            "title": "does not blame the capability for a string no rule claims",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) moves no money — the reclassification is not billable either way",
+            "status": "passed",
+            "title": "moves no money — the reclassification is not billable either way",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4)"
+            ],
+            "fullName": "an unrecognised failure is recorded as unattributed, not as a defect (F1 step 4) a positively identified crash still counts against the capability",
+            "status": "passed",
+            "title": "a positively identified crash still counts against the capability",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) the target site's block is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "the target site's block is a non-billable, caller-fault refusal",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a blocked call never moves money, whichever side blocked it (failed-calls review)"
+            ],
+            "fullName": "a blocked call never moves money, whichever side blocked it (failed-calls review) our own ToS blocklist is a non-billable, caller-fault refusal",
+            "status": "passed",
+            "title": "our own ToS blocklist is a non-billable, caller-fault refusal",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "own Anthropic account state is health-neutral"
+            ],
+            "fullName": "own Anthropic account state is health-neutral does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "status": "passed",
+            "title": "does not count against the capability: 401 {\"type\":\"error\",\"error\":{\"type\":\"authentication_error\",\"message\":\"invalid x-api-key\"}}",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "status": "passed",
+            "title": "a non-Anthropic rejected API key (HTTP 401) still counts as a provider fault",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted an Anthropic 529 overload is retryable and counted",
+            "status": "passed",
+            "title": "an Anthropic 529 overload is retryable and counted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "provider-side failures that stay counted"
+            ],
+            "fullName": "provider-side failures that stay counted the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "status": "passed",
+            "title": "the taxonomy and outcomeFromError agree that own-account errors do not count",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/lib/execution-outcome.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps Reviews.io in the ToS refusal message (the bug case)",
+            "status": "passed",
+            "title": "keeps Reviews.io in the ToS refusal message (the bug case)",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names keeps the blocked site's own name so the caller knows what was refused",
+            "status": "passed",
+            "title": "keeps the blocked site's own name so the caller knows what was refused",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — allowlisted vendor names"
+            ],
+            "fullName": "sanitizeFailureReason — allowlisted vendor names is case-insensitive about allowlisted names",
+            "status": "passed",
+            "title": "is case-insensitive about allowlisted names",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an internal infrastructure hostname",
+            "status": "passed",
+            "title": "strips an internal infrastructure hostname",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips an arbitrary third-party hostname that is not allowlisted",
+            "status": "passed",
+            "title": "strips an arbitrary third-party hostname that is not allowlisted",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should strips full URLs",
+            "status": "passed",
+            "title": "strips full URLs",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should still keeps the pre-existing code-ish exemptions",
+            "status": "passed",
+            "title": "still keeps the pre-existing code-ish exemptions",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — still strips what it should"
+            ],
+            "fullName": "sanitizeFailureReason — still strips what it should handles null and empty input",
+            "status": "passed",
+            "title": "handles null and empty input",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a URL through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a URL through the network-error branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a bare hostname through the network-error branch",
+            "status": "passed",
+            "title": "does not leak a bare hostname through the network-error branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak through the `fetch failed` branch either",
+            "status": "passed",
+            "title": "does not leak through the `fetch failed` branch either",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not leak a provider name through a canned branch",
+            "status": "passed",
+            "title": "does not leak a provider name through a canned branch",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps an allowlisted vendor name in the prefix",
+            "status": "passed",
+            "title": "still keeps an allowlisted vendor name in the prefix",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix still keeps the capability name, which is the point of the prefix",
+            "status": "passed",
+            "title": "still keeps the capability name, which is the point of the prefix",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the canned branches redact their prefix"
+            ],
+            "fullName": "sanitizeFailureReason — the canned branches redact their prefix does not change which branch fires",
+            "status": "passed",
+            "title": "does not change which branch fires",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/x — getaddrinfo ENOTFOUND upstream\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx — ETIMEDOUT\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"fetch failed\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"connect ECONNREFUSED chromium.railway.internal:8080\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Browserless returned 429\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"upstream issue while reading api.some-vendor.example\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"GET https://internal.example.com/secret?token=abc failed\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Reviews.io is a supported source\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"cannot read error.message\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"Header Security Check — getaddrinfo ENOTFOUND\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"plain message with nothing to strip\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"  collapses   whitespace  \"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "status": "passed",
+            "title": "sanitize(sanitize(x)) === sanitize(x) for \"\"",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — idempotent"
+            ],
+            "fullName": "sanitizeFailureReason — idempotent bounds every output at 500 characters, on every path",
+            "status": "passed",
+            "title": "bounds every output at 500 characters, on every path",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary is idempotent when truncation would have split an allowlisted token",
+            "status": "passed",
+            "title": "is idempotent when truncation would have split an allowlisted token",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary leaves no partial allowlisted token at the cut",
+            "status": "passed",
+            "title": "leaves no partial allowlisted token at the cut",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary still bounds the output at 500 characters",
+            "status": "passed",
+            "title": "still bounds the output at 500 characters",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary takes a hard cut when there is no space in the window",
+            "status": "passed",
+            "title": "takes a hard cut when there is no space in the window",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — truncation cuts on a word boundary"
+            ],
+            "fullName": "sanitizeFailureReason — truncation cuts on a word boundary backs up only a little, not arbitrarily far",
+            "status": "passed",
+            "title": "backs up only a little, not arbitrarily far",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "status": "passed",
+            "title": "redacts an internal hostname that merely CONTAINS an allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring still keeps an exact allowlisted name",
+            "status": "passed",
+            "title": "still keeps an exact allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring keeps a subdomain of an allowlisted name, which is still authored copy",
+            "status": "passed",
+            "title": "keeps a subdomain of an allowlisted name, which is still authored copy",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the allowlist is anchored, not a substring"
+            ],
+            "fullName": "sanitizeFailureReason — the allowlist is anchored, not a substring is idempotent for a long token that contains an allowlisted name",
+            "status": "passed",
+            "title": "is idempotent for a long token that contains an allowlisted name",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain",
+            "status": "failed",
+            "title": "keeps a domain",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps any case, port, path or trailing dot of it",
+            "status": "failed",
+            "title": "keeps any case, port, path or trailing dot of it",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a www. they typed",
+            "status": "failed",
+            "title": "keeps a www. they typed",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"www.example…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a deep subdomain",
+            "status": "failed",
+            "title": "keeps a deep subdomain",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"a.[service]…' to be 'No DNS records found for \"a.b.shop.ex…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the host of a URL with an @ in its path",
+            "status": "failed",
+            "title": "keeps the host of a URL with an @ in its path",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the domain of an email address",
+            "status": "failed",
+            "title": "keeps the domain of an email address",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps the second of two domains",
+            "status": "failed",
+            "title": "keeps the second of two domains",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host keeps a domain that is not ASCII",
+            "status": "failed",
+            "title": "keeps a domain that is not ASCII",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"mü[service]…' to be 'No DNS records found for \"münchen.exa…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:295:63\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host knows every field our tools declare for a host, by its name",
+            "status": "failed",
+            "title": "knows every field our tools declare for a host, by its name",
+            "failureMessages": [
+              "AssertionError: url: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:301:102\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks another host",
+            "status": "passed",
+            "title": "still masks another host",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a subdomain of it",
+            "status": "passed",
+            "title": "still masks a subdomain of it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks its parent",
+            "status": "passed",
+            "title": "still masks its parent",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a www. they did not type",
+            "status": "passed",
+            "title": "still masks a www. they did not type",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name that starts with it",
+            "status": "passed",
+            "title": "still masks a longer name that starts with it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer label that ends with it",
+            "status": "passed",
+            "title": "still masks a longer label that ends with it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host they only quoted inside a text",
+            "status": "passed",
+            "title": "still masks a host they only quoted inside a text",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host in a field that does not hold one",
+            "status": "passed",
+            "title": "still masks a host in a field that does not hold one",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks the user name of a URL",
+            "status": "passed",
+            "title": "still masks the user name of a URL",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks the user name of an email address",
+            "status": "passed",
+            "title": "still masks the user name of an email address",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a longer name with a letter that is not ASCII",
+            "status": "passed",
+            "title": "still masks a longer name with a letter that is not ASCII",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks a host inside a nested value",
+            "status": "passed",
+            "title": "still masks a host inside a nested value",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks postgres.railway.internal, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks postgres.railway.internal, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks containers-us-west-1.railway.rlwy.net, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks containers-us-west-1.railway.rlwy.net, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks db.proxy.rlwy.net, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks db.proxy.rlwy.net, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks api.default.svc, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks api.default.svc, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default.svc.cluster.local, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default.svc.cluster.local, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks redis.default.svc.cluster, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks redis.default.svc.cluster, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks web.pod, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks web.pod, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks api.service.consul, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks api.service.consul, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks host.docker, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks host.docker, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks wiki.intra, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks wiki.intra, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks wiki.intranet, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks wiki.intranet, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks nas.home.arpa, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks nas.home.arpa, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks printer.lan, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks printer.lan, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks ad.corp, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks ad.corp, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks db.localhost, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks db.localhost, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks process.argv, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks process.argv, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks process.pid.toString, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks process.pid.toString, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks response.status, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks response.status, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks err.stack, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks err.stack, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks index.js, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks index.js, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks settle.ts, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks settle.ts, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host still masks package.json, which is no public site, even if they typed it",
+            "status": "passed",
+            "title": "still masks package.json, which is no public site, even if they typed it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool does not declare the field",
+            "status": "passed",
+            "title": "masks the host when the tool does not declare the field",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool declares no fields",
+            "status": "passed",
+            "title": "masks the host when the tool declares no fields",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the tool's schema is not known",
+            "status": "passed",
+            "title": "masks the host when the tool's schema is not known",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the input is not an object",
+            "status": "failed",
+            "title": "masks the host when the input is not an object",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"example.com…' to be 'No DNS records found for \"[service]\".…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:343:65\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the input is empty",
+            "status": "passed",
+            "title": "masks the host when the input is empty",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the host when the field is not the input's own",
+            "status": "passed",
+            "title": "masks the host when the field is not the input's own",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host masks the same way as without a call around the caller's host",
+            "status": "failed",
+            "title": "masks the same way as without a call around the caller's host",
+            "failureMessages": [
+              "AssertionError: expected 'GET [service] for [service] via [serv…' to be 'GET [service] for example.com via [se…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:348:73\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host does not let their host carry a network error past the canned text",
+            "status": "passed",
+            "title": "does not let their host carry a network error past the canned text",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields only the declared ones, however many the caller sent, wherever the one that counts stands",
+            "status": "failed",
+            "title": "only the declared ones, however many the caller sent, wherever the one that counts stands",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"[service]\".…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:370:120\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields at most sixteen, for a tool that declares more",
+            "status": "failed",
+            "title": "at most sixteen, for a tool that declares more",
+            "failureMessages": [
+              "AssertionError: expected +0 to be 16 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/sanitize.test.ts:379:25\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields none when the message names no host",
+            "status": "passed",
+            "title": "none when the message names no host",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host",
+              "looks at a fixed number of fields"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host looks at a fixed number of fields and skips a value too long to be one address",
+            "status": "passed",
+            "title": "and skips a value too long to be one address",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sanitizeFailureReason — the caller's own host"
+            ],
+            "fullName": "sanitizeFailureReason — the caller's own host is idempotent and bounded, wherever the cut falls",
+            "status": "passed",
+            "title": "is idempotent and bounded, wherever the cut falls",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/lib/sanitize.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do, from the wallet",
+            "status": "failed",
+            "title": "POST /v1/do, from the wallet",
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"The capability failed to execute. You were not charged.\",\"details\":{\"retryable\":false,\"fix\":\"Correct the input per the tool's input_schema at GET /v1/capabilities/:slug and resend.\",\"transaction_id\":\"4ab1dde3-dbda-4575-9e02-5c812dcf777d\",\"error\":\"example.com was not found by vendor.example.net\",\"wallet_balance_cents\":100}}: expected 'example.com was not found by vendor.e…' to be 'example.com was not found by [service]' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:102:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do on a free tool, without an API key",
+            "status": "failed",
+            "title": "POST /v1/do on a free tool, without an API key",
+            "failureMessages": [
+              "AssertionError: expected 'example.com was not found by vendor.e…' to be 'example.com was not found by [service]' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:109:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do on a free tool, with an API key",
+            "status": "failed",
+            "title": "POST /v1/do on a free tool, with an API key",
+            "failureMessages": [
+              "AssertionError: {\"error_code\":\"execution_failed\",\"message\":\"The capability failed to execute. You were not charged.\",\"details\":{\"retryable\":false,\"fix\":\"Correct the input per the tool's input_schema at GET /v1/capabilities/:slug and resend.\",\"transaction_id\":\"6982e670-3850-4eaa-833b-e4031908a519\",\"error\":\"example.com was not found by vendor.example.net\",\"wallet_balance_cents\":100}}: expected 'example.com was not found by vendor.e…' to be 'example.com was not found by [service]' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:115:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /v1/do/batch, and its replay",
+            "status": "failed",
+            "title": "POST /v1/do/batch, and its replay",
+            "failureMessages": [
+              "AssertionError: {\"batch_id\":\"566c1514-199e-4b00-978d-8c36478a116b\",\"status\":\"failed\",\"capability_used\":\"caller-host-c68abb39\",\"item_count\":1,\"succeeded\":0,\"failed\":1,\"not_run\":0,\"unit_price_cents\":5,\"quoted_total_cents\":5,\"charged_cents\":0,\"released_cents\":5,\"wallet_balance_cents\":100,\"results\":[{\"index\":0,\"status\":\"failed\",\"transaction_id\":\"26211f2c-e314-42f2-8f3d-800a367b1394\",\"price_cents\":0,\"latency_ms\":10,\"output\":null,\"provenance\":null,\"error\":{\"error_code\":\"execution_failed\",\"message\":\"The item failed to execute. You were not charged for it.\",\"retryable\":false,\"detail\":\"example.com was not found by vendor.example.net\"}}],\"meta\":{}}: expected 'example.com was not found by vendor.e…' to be 'example.com was not found by [service]' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:123:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host POST /x402/:slug",
+            "status": "failed",
+            "title": "POST /x402/:slug",
+            "failureMessages": [
+              "AssertionError: expected '{\"error\":\"example.com was not found b…' to contain 'example.com was not found by [service]'\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:132:34\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host GET /v1/transactions/:id and A2A tasks/get, read later",
+            "status": "failed",
+            "title": "GET /v1/transactions/:id and A2A tasks/get, read later",
+            "failureMessages": [
+              "AssertionError: {\"id\":\"cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"type\":\"capability\",\"status\":\"failed\",\"capability_slug\":\"caller-host-c68abb39\",\"solution_slug\":null,\"input\":{\"url\":\"https://vendor.example.net\",\"domain\":\"example.com\"},\"output\":null,\"error\":\"example.com was not found by vendor.example.net\",\"details\":{\"retryable\":false,\"fix\":\"Correct the input per the tool's input_schema at GET /v1/capabilities/:slug and resend.\",\"error\":\"example.com was not found by vendor.example.net\"},\"price_cents\":5,\"latency_ms\":11,\"provenance\":{\"failed\":true,\"source\":\"unknown\",\"fetched_at\":\"2026-12-23T15:25:03.278Z\",\"error_category\":\"execution_error\",\"processing_jurisdictions\":[]},\"audit_trail\":{\"status\":\"failed\",\"failed_at\":\"2026-12-23T15:25:03.278Z\",\"capability\":\"caller-host-c68abb39\",\"compliance\":{\"shareable_url\":\"https://strale.io/audit/cd53edfb-a8c2-48e5-a5b1-b8190840dab6?token=84ae1185824a66cde5f90fe99741c243&expires_at=1805815503\",\"ai_involvement\":\"LLM (Claude API) used for data extraction and normalization\",\"access_endpoint\":\"GET /v1/transactions/cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"human_oversight\":\"autonomous\",\"deletion_endpoint\":\"DELETE /v1/transactions/cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"data_retention_days\":1095,\"regulations_addressed\":{\"gdpr\":{\"article_15\":\"For calls made with an API key, the account holder can read this record via GET /v1/transactions/cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"article_17\":\"For calls made with an API key, the account holder can delete this record via DELETE /v1/transactions/cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"article_30\":\"Records this failed call's data source, data classification and processing jurisdiction\"},\"notes\":\"No personal data classified for this capability.\",\"eu_ai_act\":{\"article_12\":\"This failed call is logged with its start and failure time, data source, latency, input hash and error\",\"article_13\":\"The transparency_marker field records whether this call used AI or ran algorithmically\"}},\"personal_data_processed\":false,\"personal_data_categories\":[],\"shareable_url_expires_at\":1805815503,\"human_oversight_description\":\"Automated execution failed before output was produced. No customer-facing data generated.\"},\"input_hash\":\"sha256:cede16b29e2683b5233c3a94b631c5945bfee65fd74ad8cebd671dda0776efc6\",\"latency_ms\":12,\"started_at\":\"2026-12-23T15:25:03.266Z\",\"data_source\":\"Caller host probe\",\"error_message\":\"[service] was not found by [service]\",\"ai_description\":\"LLM (Claude API) used for data extraction and normalization\",\"execution_mode\":\"sync\",\"transaction_id\":\"cd53edfb-a8c2-48e5-a5b1-b8190840dab6\",\"request_context\":null,\"schema_validated\":false,\"data_jurisdiction\":\"unknown\",\"data_classification\":\"unknown\",\"processing_location\":\"unknown\",\"transparency_marker\":\"ai_generated\"},\"transparency_marker\":\"ai_generated\",\"data_jurisdiction\":\"\",\"is_free_tier\":false,\"created_at\":\"2026-12-23T15:25:03.266Z\",\"completed_at\":\"2026-12-23T15:25:03.281Z\"}: expected 'example.com was not found by vendor.e…' to be 'example.com was not found by [service]' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/routes/caller-host-in-errors.integration.test.ts:142:50\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host but the stored audit body masks both, for a wallet call and an x402 call",
+            "status": "passed",
+            "title": "but the stored audit body masks both, for a wallet call and an x402 call",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a failed call shows the caller's own domain and no other host"
+            ],
+            "fullName": "a failed call shows the caller's own domain and no other host and so does the short x402 audit body a bundle gets",
+            "status": "passed",
+            "title": "and so does the short x402 audit body a bundle gets",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/routes/caller-host-in-errors.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the raw message a /v1/do row stores",
+            "status": "passed",
+            "title": "binds the served text from the raw message a /v1/do row stores",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError binds the served text from the already served message an x402 row stores",
+            "status": "failed",
+            "title": "binds the served text from the already served message an x402 row stores",
+            "failureMessages": [
+              "AssertionError: expected { code: 'execution_failed', …(1) } to deeply equal { code: 'execution_failed', …(1) }\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/receipt/settle.caller-error.test.ts:19:80\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError still masks a host the caller did not send",
+            "status": "passed",
+            "title": "still masks a host the caller did not send",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toReceiptError"
+            ],
+            "fullName": "toReceiptError masks every host for a bundle, which has no tool schema, as its response does",
+            "status": "failed",
+            "title": "masks every host for a bundle, which has no tool schema, as its response does",
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"example.com…' to be 'No DNS records found for \"[service]\".…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ab13d11088577c837/apps/api/src/lib/receipt/settle.caller-error.test.ts:27:103\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ab13d11088577c837/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "status": "failed",
+        "message": "",
+        "name": "apps/api/src/lib/receipt/settle.caller-error.test.ts"
+      }
+    ],
+    "note": "Timing fields left out on purpose; everything else is as the reporter wrote it."
+  }
+}

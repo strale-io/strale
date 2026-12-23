@@ -219,7 +219,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
     [input.domain, input.task, input.url, input.host]
       .find((v): v is string => typeof v === "string" && v.trim() !== "") ?? "",
   );
-  if (!domain) throw inputRefusal("'domain' is required.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
+  if (!domain) throw inputRefusal("'domain' is required: a hostname such as example.com.", "domain", "Send 'domain' as a DNS hostname such as example.com.");
 
   const tld = domain.split(".").pop() ?? "";
   const server = TLD_SERVERS[tld];

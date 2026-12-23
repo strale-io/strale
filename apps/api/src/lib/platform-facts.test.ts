@@ -101,6 +101,8 @@ describe("platform-facts vendor helpers (Phase B substrate)", () => {
     us_ein: ["us-ein-match"],
     ubo_supplement_global: ["gleif-l2-ubo-lookup", "gleif-l2-children-lookup"],
     fr_litigation: ["fr-bodacc-lookup"],
+    weather_forecast: ["weather-lookup"],
+    place_lookup: ["address-geocode"],
   };
 
   function listCapabilitySlugs(): string[] {

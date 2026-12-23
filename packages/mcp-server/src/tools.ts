@@ -20,6 +20,7 @@ import {
   FAILED_BEFORE,
   idempotencyKeyFor,
   errorOnRetry,
+  isAlreadyRunning,
   isFailedReplay,
   lostAnswer,
   mayHaveBeenCharged,
@@ -170,6 +171,8 @@ export const TOPUP_PAGE_URL = "https://strale.io/topup";
 
 /** GET /v1/suggest/typeahead returns at most this many results and has no offset. */
 const TYPEAHEAD_PAGE = 10;
+/** The typeahead endpoint reads this much of a query (MAX_KEYWORD_QUERY_CHARS in the API). */
+const SEARCH_QUERY_CHARS = 200;
 
 /** POST /v1/do/batch takes at most this many inputs (apps/api/src/lib/do/batch.ts). */
 export const BATCH_MAX_ITEMS = 100;
@@ -269,6 +272,8 @@ export async function stralePost<T>(
     method: "POST",
     headers,
     body: JSON.stringify(body),
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    redirect: "manual",
   });
 
   const data = (await resp.json().catch(() => ({}))) as T;
@@ -473,7 +478,8 @@ async function postCharged(
     if (!saysWhatHappened(answer.status, answer.data)) return unclear(strangeAnswer(answer.status));
     if (!chargeable) return answer;
     const code = answer.data.error_code;
-    const retry = call.idempotencyKey != null && typeof code === "string" ? errorOnRetry(code, again) : null;
+    const keepsKey = call.idempotencyKey != null || isAlreadyRunning(code);
+    const retry = keepsKey && typeof code === "string" ? errorOnRetry(code, again) : null;
     if (retry?.replaces) {
       return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
     }
@@ -1231,6 +1237,9 @@ export function registerStraleTools(
     },
     async ({ query, category, offset }) => {
       const skip = offset ?? 0;
+      // The typeahead endpoint trims a query and reads its first 200 characters; both
+      // paths do. Half an emoji, left by the cut or sent that way, cannot be put in a URL.
+      const searchText = (query ?? "").trim().slice(0, SEARCH_QUERY_CHARS).replace(/\p{Surrogate}/gu, "");
 
       // ─── Try the /v1/suggest/typeahead endpoint first ────────────────
       // It has smarter ranking, solution deduplication, and geography awareness.
@@ -1242,7 +1251,7 @@ export function registerStraleTools(
       let head: Array<Record<string, unknown>> = [];
       if (!category) {
         try {
-          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(query)}&limit=${TYPEAHEAD_PAGE}`;
+          const url = `${opts.baseUrl}/v1/suggest/typeahead?q=${encodeURIComponent(searchText)}&limit=${TYPEAHEAD_PAGE}`;
           const resp = await fetch(url, {
             headers: { Accept: "application/json" },
             signal: AbortSignal.timeout(5000),
@@ -1346,7 +1355,7 @@ export function registerStraleTools(
       // ─── Fallback: local keyword matching ──────────────────────────
       // Used when: category filter is set (typeahead doesn't support it),
       // or when the typeahead endpoint is unreachable.
-      const q = (query ?? "").toLowerCase();
+      const q = searchText.toLowerCase();
       const catFilter = category ? category.toLowerCase() : null;
 
       function localMatchScore(text: string): number {
