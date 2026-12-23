@@ -10,7 +10,7 @@ An empty list never reads as "no constraints apply": the answer names every data
 
 1. The founder settles the personal-data classification (below).
 2. Merge the PR.
-3. Dispatch `onboard-capability.yml` for the slug. This creates the row hidden, with x402 closed.
+3. Dispatch `onboard-capability.yml` for the slug; the founder approves the run in GitHub. This creates the row hidden, with x402 closed.
 4. The test harness runs it, because `cost_class` is `free_unlimited`. After a green week the promotion job (`apps/api/src/lib/capability-promotion.ts`) lists it and opens x402. It needs at least 40 test results over 5 days at 95% or better. The job lists at most three tools a run.
 5. Check the served catalogue and one paid call.
 
