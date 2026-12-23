@@ -763,7 +763,7 @@ datasets:
     symbol: FRI_SAT_WEEKEND
     tools:
       - business-day-check
-    active: true
+    active: false
     holds: Countries with a Fri-Sat (or Fri) weekend
     source: national government and central-bank sources named next to each country in the code
     recheck_against: National labour law / government gazettes
