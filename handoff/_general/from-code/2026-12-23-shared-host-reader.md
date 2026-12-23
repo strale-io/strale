@@ -1,4 +1,4 @@
-Intent: the ten tools that cut a host out of a domain or URL with a pattern of their own use the shared reader. Branch `claude/shared-host-reader`, on top of `claude/bound-host-input` (PR 1293), which gives the reader its limits.
+Intent: the ten tools that cut a host out of a domain or URL with a pattern of their own use the shared reader. Branch `claude/shared-host-reader`, after PR 1293, which gave the reader its limits.
 
 ## What changed
 
@@ -13,9 +13,9 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-test-run-shared-host-reader-before.json`: the new tests on the code of PR 1293.
+- `archive/receipts/2026-12-23-test-run-shared-host-reader-before.json`: the six changed or nearby test files on the code of `main`.
 - `archive/receipts/2026-12-23-test-run-shared-host-reader.json`: the same tests on this branch. The "reads the same host as before" cases pass on both.
 
 ## Next
 
-Merge PR 1293 first. Then independent review and merge. No migration, no price change, nothing to do in production beyond the normal deploy.
+Independent review and merge. No migration, no price change, nothing to do in production beyond the normal deploy.
