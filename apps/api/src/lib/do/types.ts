@@ -4,6 +4,8 @@
 export type CapabilityInfo = {
   id: string;
   slug: string;
+  /** Read only to attribute a failure: see AttributedCall in execution-outcome.ts. */
+  inputSchema: unknown;
   name: string;
   priceCents: number;
   lifecycleState: string;

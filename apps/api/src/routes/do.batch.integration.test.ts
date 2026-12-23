@@ -59,6 +59,7 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     const { registerCapability } = await import("../capabilities/index.js");
     slug = `batch-int-${randomUUID().slice(0, 8)}`;
     registerCapability(slug, async (input: Record<string, unknown>) => {
+      if (input.probe === 7) throw new TypeError("Cannot read properties of undefined (reading 'rows')");
       if (input.probe === "fail") throw new Error("upstream said no");
       if (input.probe === "slow") await slowGate;
       if (input.probe === "files") {
@@ -222,6 +223,16 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
       .where(and(eq(transactions.userId, userId), eq(transactions.status, "failed")));
     expect(failedRows).toHaveLength(2);
     expect(failedRows.every((t) => t.priceCents === PRICE)).toBe(true);
+  }, 60_000);
+
+  it("an item whose inputs do not match the tool's schema does not count against the tool", async () => {
+    const { apiKey } = await seed(1000);
+    const failures = async () => (await db.select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, slug)))[0]?.totalFailures ?? 0;
+    const before = await failures();
+    const res = await batch(apiKey, { inputs: [{ probe: "a" }, { probe: 7 }], max_total_price_cents: 50 });
+    expect((await res.json()).results.map((r: any) => r.status)).toEqual(["completed", "failed"]);
+    await new Promise((r) => setTimeout(r, 500)); // the recorder is not awaited
+    expect(await failures()).toBe(before);
   }, 60_000);
 
   it("fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)", async () => {

@@ -24,6 +24,10 @@ const state = vi.hoisted(() => ({
   breakerFault: false,
   /** The tool's own time budget for a paid call, or null for none. */
   budgetMs: null as number | null,
+  /** The time a call of this tool gets when it has no budget of its own. */
+  defaultSeconds: 30,
+  /** Executors registered by the capability files a test imports. */
+  registered: new Map<string, (input: Record<string, unknown>) => Promise<unknown>>(),
   recorded: { success: 0, failure: 0, answer: 0 },
 }));
 
@@ -36,7 +40,10 @@ vi.mock("../lib/x402-gateway.js", async (importOriginal) => ({
   extractPayerAddress: () => null,
   extractChainAuthorization: () => null,
 }));
-vi.mock("../capabilities/index.js", () => ({ getExecutor: () => state.executor }));
+vi.mock("../capabilities/index.js", () => ({
+  getExecutor: () => state.executor,
+  registerCapability: (name: string, fn: (input: Record<string, unknown>) => Promise<unknown>) => { state.registered.set(name, fn); },
+}));
 vi.mock("../capabilities/guarded-executor.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../capabilities/guarded-executor.js")>()),
   assertGuardedAllow: vi.fn(async () => undefined),
@@ -45,6 +52,7 @@ vi.mock("../lib/receipt/settle.js", () => ({ settleExecutionReceipt: vi.fn(async
 vi.mock("../lib/do/timeout.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/do/timeout.js")>()),
   x402CallBudgetMs: () => state.budgetMs,
+  defaultTimeoutSeconds: () => state.defaultSeconds,
 }));
 vi.mock("../lib/log.js", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../lib/log.js")>()),
@@ -65,9 +73,9 @@ vi.mock("../lib/circuit-breaker.js", async (importOriginal) => {
   const real = await importOriginal<typeof import("../lib/circuit-breaker.js")>();
   return {
     ...real,
-    checkCircuitBreaker: async (slug: string) => {
+    peekCircuitBreaker: async (slug: string) => {
       if (state.breakerFault) throw new Error("health table unavailable");
-      return real.checkCircuitBreaker(slug);
+      return real.peekCircuitBreaker(slug);
     },
     recordSuccess: faulty("success", real.recordSuccess),
     recordFailure: faulty("failure", real.recordFailure),
@@ -81,6 +89,7 @@ vi.mock("../lib/piggyback-monitor.js", async (importOriginal) => {
 const { realSchemaDb } = await import("../test-helpers/real-schema-pglite.js");
 const schema = await import("../db/schema.js");
 const { inputRefusal } = await import("../lib/capability-refusal.js");
+await import("../capabilities/tax-id-validate.js");
 const { x402GatewayV2, __resetX402CacheForTests } = await import("./x402-gateway-v2.js");
 
 let pg: PGlite;
@@ -111,7 +120,7 @@ afterAll(async () => { await pg.close(); });
 beforeEach(async () => {
   vi.clearAllMocks();
   __resetX402CacheForTests();
-  Object.assign(state, { events: [], recorderFault: null, breakerFault: false, budgetMs: null, recorded: { success: 0, failure: 0, answer: 0 } });
+  Object.assign(state, { events: [], recorderFault: null, breakerFault: false, budgetMs: null, defaultSeconds: 30, recorded: { success: 0, failure: 0, answer: 0 } });
   bound.length = 0;
   slug = `answer-health-${++n}`;
   await pg.query(
@@ -153,6 +162,7 @@ const calls = () => rows("SELECT t.* FROM transactions t JOIN capabilities c ON 
 async function settled() {
   for (let i = 0; i < 25; i++) { await new Promise((r) => setTimeout(r, 1)); await pg.query("SELECT 1"); }
 }
+const facts = () => rows("SELECT success, failure_class, fault, counts_against_capability AS counts FROM capability_invocations WHERE capability_slug = $1");
 async function openTheBreaker(nextRetry = "now() + interval '20 minutes'") {
   await pg.query(
     `INSERT INTO source_health (capability_slug, state, consecutive_failures, total_failures, opened_at, next_retry_at)
@@ -216,10 +226,12 @@ describe("POST /x402/:slug records what the answer says about the tool", () => {
   });
 
   it.each([
-    ["past its own time budget does not count, as on the wallet rail", 5, 0],
-    ["inside its own time budget counts", 60_000, 1],
-  ])("a call that failed %s", async (_name, budgetMs, failures) => {
-    state.budgetMs = budgetMs;
+    ["past its own time budget does not count, as on the wallet rail", 5, 30, 0],
+    ["inside its own time budget counts, whatever the default is", 60_000, 0.005, 1],
+    ["past the default time does not count when it has no budget of its own", null, 0.005, 0],
+    ["inside the default time counts when it has no budget of its own", null, 30, 1],
+  ])("a call that failed %s", async (_name, budgetMs, defaultSeconds, failures) => {
+    Object.assign(state, { budgetMs, defaultSeconds });
     state.executor.mockImplementation(async () => {
       await new Promise((r) => setTimeout(r, 20));
       throw new Error("registry returned HTTP 503");
@@ -250,6 +262,74 @@ describe("POST /x402/:slug records what the answer says about the tool", () => {
     expect((await call()).status).toBe(402);
     await settled();
     expect(state.recorded).toEqual({ success: 0, failure: 0, answer: 0 });
+  });
+});
+
+describe("inputs that do not match the tool's schema say nothing about the tool", () => {
+  /** A real tool, no stub: pure pattern matching, so nothing leaves the process. */
+  async function useTaxIdValidate() {
+    state.executor.mockImplementation(state.registered.get("tax-id-validate")!);
+    await pg.query("UPDATE capabilities SET input_schema = $2, output_schema = $3, output_field_reliability = $4 WHERE slug = $1", [slug,
+      JSON.stringify({ type: "object", required: ["tax_id"], properties: { tax_id: { type: "string" }, country_code: { type: "string" } } }),
+      JSON.stringify({ type: "object", properties: { valid: { type: "boolean" } }, required: ["valid"] }),
+      JSON.stringify({ valid: "guaranteed" })]);
+    __resetX402CacheForTests();
+  }
+
+  it("the call runs and fails unpaid, no failure is counted, and the next buyer is served", async () => {
+    await useTaxIdValidate();
+    for (const p of ["a", "b", "c"]) {
+      expect((await call({ payment: `${slug}-${p}`, body: { tax_id: 123 } })).status).toBe(400);
+      await settled();
+    }
+    expect(state.executor).toHaveBeenCalledTimes(3); // attribution only: not refused
+    expect(state.recorded).toEqual({ success: 0, failure: 0, answer: 0 });
+    expect(await health()).toEqual([]);
+    expect(await facts()).toEqual(Array(3).fill({ success: false, failure_class: "caller_input_invalid", fault: "caller", counts: false }));
+    expect(state.settle).not.toHaveBeenCalled();
+
+    const res = await call({ body: { tax_id: "SE556703748501" } });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toMatchObject({ valid: true });
+  });
+
+  it("an unusable answer to such a call does not count either", async () => {
+    answers({ error: "could not read the value" });
+    expect((await call({ body: { value: 123 } })).status).toBe(400);
+    await settled();
+    expect(await health()).toEqual([]);
+    expect(await facts()).toMatchObject([{ success: false, counts: false }]);
+  });
+});
+
+describe("a broken tool is still caught, and never on one call alone", () => {
+  const broken = () => fails(new TypeError("Cannot read properties of undefined (reading 'rows')"));
+
+  it("one failure is counted and leaves the breaker closed; the second in a row opens it", async () => {
+    broken();
+    await call({ payment: `${slug}-a` });
+    await settled();
+    expect(await health()).toMatchObject([{ state: "closed", consecutive_failures: 1, next_retry_at: null }]);
+    expect(await facts()).toMatchObject([{ counts: true }]);
+    await call({ payment: `${slug}-b` });
+    await settled();
+    expect(await health()).toMatchObject([{ state: "open", consecutive_failures: 2, backoff_minutes: 30 }]);
+    expect((await call({ payment: `${slug}-c` })).status).toBe(503);
+    expect(state.executor).toHaveBeenCalledTimes(2);
+    expect(bound.filter((p) => p instanceof Date || Buffer.isBuffer(p))).toEqual([]);
+  });
+
+  it("a served call in between starts the count again", async () => {
+    broken();
+    await call({ payment: `${slug}-a` });
+    await settled();
+    answers({ answer: "done" });
+    await call({ payment: `${slug}-b` });
+    await settled();
+    broken();
+    await call({ payment: `${slug}-c` });
+    await settled();
+    expect(await health()).toMatchObject([{ state: "closed", consecutive_failures: 1, total_failures: 2 }]);
   });
 });
 
@@ -285,7 +365,10 @@ describe("an open breaker refuses an x402 call before the payment is verified", 
     expect(await res.json()).toMatchObject({
       error_code: "capability_unavailable",
       message: `Capability '${slug}' is temporarily suspended due to repeated failures. No payment was taken.`,
-      details: { circuit_state: "open", next_retry_at: expect.stringMatching(/^\d{4}-.*Z$/), retryable: true },
+      details: {
+        circuit_state: "open", next_retry_at: expect.stringMatching(/^\d{4}-.*Z$/), retryable: true,
+        next_step: expect.stringMatching(/^Retry after \d{4}-.*Z with a freshly signed payment\.$/),
+      },
     });
     expect(state.events).toEqual([]);
     expect(await calls()).toEqual([]);
@@ -298,7 +381,9 @@ describe("an open breaker refuses an x402 call before the payment is verified", 
     expect(state.recorded).toEqual({ success: 1, failure: 0, answer: 1 });
     await pg.query("DELETE FROM source_health WHERE capability_slug = $1", [slug]);
     await openTheBreaker();
-    expect((await call({ payment: null })).status).toBe(503);
+    const refused = await call({ payment: null });
+    expect(refused.status).toBe(503);
+    expect((await refused.json()).details.next_step).not.toContain("payment");
     expect(state.executor).toHaveBeenCalledTimes(1);
   });
 
@@ -324,6 +409,25 @@ describe("an open breaker refuses an x402 call before the payment is verified", 
     expect((await call()).status).toBe(200);
     await settled();
     expect(await health()).toMatchObject([{ state: "closed", consecutive_failures: 0 }]);
+  });
+
+  it("a payment that does not verify leaves the breaker as it was", async () => {
+    await openTheBreaker("now() - interval '1 minute'");
+    const before = await health();
+    state.verify.mockResolvedValue({ valid: false, error: "invalid signature" });
+    expect((await call()).status).toBe(402);
+    await settled();
+    expect(await health()).toEqual(before);
+    expect(state.executor).not.toHaveBeenCalled();
+  });
+
+  it("once the retry time has passed, one failure reopens it for longer", async () => {
+    await openTheBreaker("now() - interval '1 minute'");
+    fails(new Error("registry returned HTTP 503"));
+    expect((await call()).status).toBe(400);
+    await settled();
+    expect(await health()).toMatchObject([{ state: "open", backoff_minutes: 10 }]);
+    expect((await call({ payment: `${slug}-next` })).status).toBe(503);
   });
 
   it("an unreadable breaker does not block the sale, and is logged", async () => {

@@ -136,7 +136,7 @@ export async function executeWithRetry(
       userId: actor.kind === "account" ? actor.userId : null,
       servedFree: actor.kind === "anonymous" ? actor.servedFree : false,
       latencyMs: Date.now() - startedAt,
-      outcome: outcomeFromOutput(capability.slug, result?.output),
+      outcome: outcomeFromOutput(capability.slug, result?.output, { inputSchema: capability.inputSchema, inputs: input }),
     });
     return result;
   } catch (err) {
@@ -146,7 +146,7 @@ export async function executeWithRetry(
       userId: actor.kind === "account" ? actor.userId : null,
       servedFree: actor.kind === "anonymous" ? actor.servedFree : false,
       latencyMs: Date.now() - startedAt,
-      outcome: outcomeFromError(err),
+      outcome: outcomeFromError(err, { inputSchema: capability.inputSchema, inputs: input }),
     });
     throw err;
   }
@@ -598,7 +598,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       // WP4 remediation: a refusal is the guarded executor working, not a broken
       // capability. Recording it here delisted capabilities for correctly
       // refusing bad input — the quality floor is armed in production.
-      if (releaseClaim && executionStarted && shouldCountAgainstCapability(err)) {
+      if (releaseClaim && executionStarted && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
         fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
         fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
       }
@@ -780,7 +780,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
     // WP4 remediation: a refusal is the guarded executor working, not a broken
     // capability. Recording it here delisted capabilities for correctly
     // refusing bad input — the quality floor is armed in production.
-    if (shouldCountAgainstCapability(err)) {
+    if (shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
       fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
       fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
     }
@@ -1089,7 +1089,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           // Classified HERE, where the thrown value is still in scope. The caller
           // that records the breaker failure sees only the message string, and a
           // refusal is indistinguishable from a real fault once flattened to text.
-          countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err),
+          countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput }),
           refusal: refusalDetails(err),
         };
       }
@@ -1787,7 +1787,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // WP4 remediation: a refusal is the guarded executor working, not a broken
     // capability. Recording it here delisted capabilities for correctly
     // refusing bad input — the quality floor is armed in production.
-    if (shouldCountAgainstCapability(err)) {
+    if (shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
       fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
       fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
     }

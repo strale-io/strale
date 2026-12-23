@@ -415,7 +415,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
 
     await settleItemReceipt(transactionId);
-    if (!timedOut && recordFailedCall(capability.slug, err)) {
+    if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
     return {

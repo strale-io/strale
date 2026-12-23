@@ -5,7 +5,7 @@ import { validateDispatchInput } from "../lib/input-validation.js";
 import { claimX402Payment, beginX402Execution, releaseX402Claim, findCachedX402Response, x402PaymentBoundElsewhere } from "../lib/x402-payment-claims.js";
 import { persistCallCost } from "../lib/persist-call-cost.js";
 import { setCostDeadline } from "../lib/call-cost.js";
-import { x402CallBudgetMs } from "../lib/do/timeout.js";
+import { defaultTimeoutSeconds, x402CallBudgetMs } from "../lib/do/timeout.js";
 import { openBreaker, recordFailedCall, recordServedAnswer } from "../lib/answer-health.js";
 /**
  * x402 Scalable Gateway — DB-driven capability exposure via USDC payments.
@@ -1700,7 +1700,12 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       return c.json(apiError(
         "capability_unavailable",
         `${open.reason ?? `Capability '${cap.slug}' is temporarily suspended.`} No payment was taken.`,
-        { circuit_state: open.state, next_retry_at: open.next_retry_at ?? null },
+        {
+          circuit_state: open.state,
+          next_retry_at: open.next_retry_at ?? null,
+          // The signed payment sent now may have expired by then.
+          ...(sentPayment ? { next_step: `Retry ${open.next_retry_at ? `after ${open.next_retry_at}` : "later"} with a freshly signed payment.` } : {}),
+        },
       ), 503);
     }
   }
@@ -1915,7 +1920,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
       // x402 callers have no account -- payment IS the auth, so never free.
       userId: null,
       latencyMs: Date.now() - startMs,
-      outcome: outcomeFromOutput(cap.slug, result.output),
+      outcome: outcomeFromOutput(cap.slug, result.output, { inputSchema: cap.inputSchema, inputs }),
     });
     factRecorded = true;
     // WP4 remediation: the capability rail was missed in the first pass while
@@ -1950,7 +1955,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
         rail: "x402_gateway",
         userId: null,
           latencyMs,
-        outcome: outcomeFromError(err),
+        outcome: outcomeFromError(err, { inputSchema: cap.inputSchema, inputs }),
       });
     }
     try {
@@ -1990,10 +1995,11 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     } catch (recordErr) {
       logError("x402-failure-record-failed", recordErr, { slug: cap.slug });
     }
-    // Same breaker signal as the wallet rail, where a call that ran out of its
-    // own time budget does not count either.
-    const budgetMs = x402CallBudgetMs(cap.slug);
-    if (budgetMs === null || latencyMs < budgetMs) recordFailedCall(cap.slug, err);
+    // Same breaker signal as the wallet rail, where a call that ran out of
+    // time does not count either. The limit is the tool's own x402 budget if it
+    // has one, else the time a wallet call gets by default.
+    const limitMs = x402CallBudgetMs(cap.slug) ?? defaultTimeoutSeconds(cap.slug) * 1000;
+    if (latencyMs < limitMs) recordFailedCall(cap.slug, err, { inputSchema: cap.inputSchema, inputs });
     // Attach input_schema/example even on an executor-thrown error — an
     // agent that got a validation-shaped message from inside the executor
     // (e.g. "Provide 'url' or 'domain'") should still learn the schema

@@ -10,8 +10,8 @@
  * Every write here is fire-and-forget: it starts after the caller's current
  * step, and a failure is logged and never reaches the buyer or the payment.
  */
-import { checkCircuitBreaker, recordFailure, recordSuccess, type CircuitBreakerCheck } from "./circuit-breaker.js";
-import { shouldCountAgainstCapability } from "./execution-outcome.js";
+import { peekCircuitBreaker, recordFailure, recordSuccess, type CircuitBreakerCheck } from "./circuit-breaker.js";
+import { shouldCountAgainstCapability, type AttributedCall } from "./execution-outcome.js";
 import { fireAndForget } from "./fire-and-forget.js";
 import { logError } from "./log.js";
 import { recordPiggybackResult } from "./piggyback-monitor.js";
@@ -38,27 +38,28 @@ export function recordServedAnswer(call: {
 }
 
 /**
- * A call that failed. Pass the thrown value, not only its message: a refusal or
- * bad caller input is recognised by type first (`shouldCountAgainstCapability`)
- * and never counts against the tool. Returns whether it counted. The single-call
+ * A call that failed. Pass the thrown value, not only its message, and the call:
+ * a refusal, bad caller input, or inputs outside the tool's declared schema
+ * (`shouldCountAgainstCapability`) never count against the tool. Returns whether it counted. The single-call
  * wallet paths in dispatch.ts use the same two functions directly, because they
  * also start a verification test run.
  */
-export function recordFailedCall(slug: string, error: unknown): boolean {
-  if (!shouldCountAgainstCapability(error)) return false;
+export function recordFailedCall(slug: string, error: unknown, call: AttributedCall): boolean {
+  if (!shouldCountAgainstCapability(error, call)) return false;
   const message = error instanceof Error ? error.message : String(error);
   fireAndForget(() => recordFailure(slug, message), { label: "circuit-breaker-record-failure", context: { slug } });
   return true;
 }
 
 /**
- * The open breaker that should refuse this call, or null to go ahead. If the
+ * The open breaker that should refuse this call, or null to go ahead. It only
+ * reads, so it is safe before the payment is verified. If the
  * breaker cannot be read the call goes ahead: a health-table fault is not a
  * reason to refuse a buyer.
  */
 export async function openBreaker(slug: string): Promise<CircuitBreakerCheck | null> {
   try {
-    const check = await checkCircuitBreaker(slug);
+    const check = await peekCircuitBreaker(slug);
     return check.allowed ? null : check;
   } catch (err) {
     logError("circuit-breaker-check-failed", err, { slug });
