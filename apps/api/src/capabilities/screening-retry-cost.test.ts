@@ -216,10 +216,10 @@ describe("sanctions-check, name that may be a person or a company", () => {
 
   it("a name that is clearly a company: one lookup, repeated once at most", async () => {
     vendor({ checkEntity: [503] });
-    expect((await sell("sanctions-check", { name: "Volvo Cars AB" })).output!.schema).toBe("Company");
+    expect((await sell("sanctions-check", { name: "Volvo Cars Limited" })).output!.schema).toBe("Company");
     expect(charged()).toBe(1);
     vendor({ checkEntity: [503, 503, 503] });
-    expect((await sell("sanctions-check", { name: "Volvo Cars AB" })).output).toBeUndefined();
+    expect((await sell("sanctions-check", { name: "Volvo Cars Limited" })).output).toBeUndefined();
     expect(sent).toHaveLength(2);
   });
 });

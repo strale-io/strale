@@ -23,7 +23,7 @@ input_schema:
         - person
         - company
         - both
-      description: "Screen the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is screened as a company and any other name is screened both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always screened both ways."
+      description: "Screen the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is screened as a company and any other name is screened both ways. A form that can also be a surname or initials, such as AB, SA or N.V., does not decide this, and a name written all in capitals is always screened both ways."
     birth_date:
       type: string
       format: date

@@ -63,7 +63,7 @@ describe("adverse-media-check provenance names the answering vendor", () => {
     );
     vi.stubGlobal("fetch", fetchMock);
     const result = await getExecutor("adverse-media-check")!({ name: "Example Holding AB" });
-    expect(fetchMock).toHaveBeenCalledTimes(3); // Dilisense, its one repeat, then Serper
+    expect(fetchMock).toHaveBeenCalledTimes(5); // two Dilisense searches, one repeat of each, then Serper
     expect(result.provenance).toMatchObject({
       source: "google-serper",
       acquisition_method: "vendor_api",

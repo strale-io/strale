@@ -26,7 +26,7 @@ input_schema:
         - person
         - company
         - both
-      description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is searched as a company and any other name is searched both ways. A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words, and a name written all in capitals is always searched both ways."
+      description: "Search the name as a person or a company only, or both (optional). Without it, a name that ends in a written legal form such as Ltd, Inc or GmbH is searched as a company and any other name is searched both ways. A form that can also be a surname or initials, such as AB, SA or N.V., does not decide this, and a name written all in capitals is always searched both ways."
 output_schema:
   type: object
   example:
@@ -254,7 +254,9 @@ limitations:
     text: >-
       If Dilisense is unavailable, Serper.dev supplies Google search results classified by keywords,
       with materially lower coverage and category accuracy. These responses identify serper in
-      `source` and include `fallback_reason`.
+      `source` and include `fallback_reason`. When a name is searched both as a person and as a company
+      and only one of the two searches fails, the fallback is used only if the other found nothing;
+      otherwise the call fails.
     category: coverage
     severity: info
     workaround: Review fallback articles individually and supplement them with other sources for audit decisions.

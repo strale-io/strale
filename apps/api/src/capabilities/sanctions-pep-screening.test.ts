@@ -64,7 +64,6 @@ describe("screenAs: which endpoints a name goes to", () => {
   });
 
   it("screens a name ending in a written legal form as a company", () => {
-    expect(screenAs("Volvo Cars AB", undefined)).toEqual(["company"]);
     expect(screenAs("Acme Holdings Ltd.", undefined)).toEqual(["company"]);
     expect(screenAs("Gazprom Neft PJSC", undefined)).toEqual(["company"]);
     expect(screenAs("Novo Nordisk A/S", undefined)).toEqual(["company"]);
@@ -73,8 +72,22 @@ describe("screenAs: which endpoints a name goes to", () => {
     // A form that is never a name counts after a single word.
     expect(screenAs("Acme Ltd", undefined)).toEqual(["company"]);
     expect(screenAs("Acme Inc.", undefined)).toEqual(["company"]);
-    expect(screenAs("Hiroshi Holdings ASA", undefined)).toEqual(["company"]);
-    expect(screenAs("Smith Brothers Co.", undefined)).toEqual(["company"]);
+    expect(screenAs("Acme Holdings SARL", undefined)).toEqual(["company"]);
+    expect(screenAs("Acme Holdings S.p.A.", undefined)).toEqual(["company"]);
+  });
+
+  // 2026-12-23: with two words before it, such an ending used to decide "company",
+  // so these people were never screened as people.
+  it.each([
+    "Suresh Kumar K.K.", "Suresh Kumar KK", "Suresh Kumar K.K", "Venkata Rao N.V.", "Venkata Subba Rao NV", "Subramanian Iyer S.A.",
+    "Krishna Murthy B.V.", "Hiroshi Ken ASA", "Mei Ling SIA", "Kim Min SE", "Paulo de SA", "Nguyen Van AS", "Jean Paul SAS",
+    "Anna Maria Co.", "Jean Dupont EIRL", "Lee Min AG", "Volvo Cars AB", "Hiroshi Holdings ASA", "Smith Brothers Co.", "Agrofert Holding a.s.",
+    "Tallinna Vesi OÜ", "Philips Holding N.V.",
+  ])("%s: an ending that can be a surname or initials never decides company", (name) => {
+    expect(hasLegalForm(name)).toBe(false);
+    expect(screenAs(name, undefined)).toEqual(["person", "company"]);
+    expect(screenAs(name, "company")).toEqual(["company"]);
+    expect(screenAs(name, "person")).toEqual(["person"]);
   });
 
   it("screens a name without a legal form, or set in capitals, both ways", () => {
@@ -155,7 +168,7 @@ describe("sanctions-check", () => {
 
   it("reports no birth-date filter when only company records were screened", async () => {
     stubDilisense({ checkEntity: [] });
-    const { output } = await run({ name: "Volvo Cars AB", birth_date: "1960-05-04" });
+    const { output } = await run({ name: "Volvo Cars Limited", birth_date: "1960-05-04" });
     expect(output.birth_date_filter).toBeNull();
   });
 
@@ -175,9 +188,17 @@ describe("sanctions-check", () => {
 
   it("queries only the company endpoint for a name with a legal form", async () => {
     stubDilisense({ checkEntity: [] });
-    const { output } = await run({ name: "Volvo Cars AB" });
+    const { output } = await run({ name: "Volvo Cars Limited" });
     expect(calls.map((c) => c.split("?")[0])).toEqual(["checkEntity"]);
     expect(output.schema).toBe("Company");
+  });
+
+  it("finds a listed person whose name ends like a legal form", async () => {
+    for (const name of ["Suresh Kumar K.K.", "Venkata Rao N.V.", "Mei Ling SIA"]) {
+      stubDilisense({ checkIndividual: [record(name, "un_sc")] });
+      const { output } = await run({ name });
+      expect(output, name).toMatchObject({ is_sanctioned: true, match_count: 1, screened_as: ["person", "company"] });
+    }
   });
 
   it("sends a person's name with a lower-case particle to the person endpoint", async () => {

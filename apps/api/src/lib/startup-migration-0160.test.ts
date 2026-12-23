@@ -36,11 +36,25 @@ async function syncPayload(slug: string) {
   return textPayload(await source.load());
 }
 
+/**
+ * On 2026-12-23 the routing of sanctions-check changed and its manifest text
+ * for entity_type with it. The frozen block carries the earlier sentence;
+ * everything else must still be exactly what it wrote.
+ */
+function asPublished(slug: string, inputSchema: unknown): unknown {
+  if (slug !== "sanctions-check") return inputSchema;
+  const now = "A form that can also be a surname or initials, such as AB, SA or N.V., does not decide this,";
+  const then = "A short form that can also be a surname, such as AB, SA or ASA, counts only after at least two other words,";
+  const text = JSON.stringify(inputSchema);
+  expect(text.split(now)).toHaveLength(2);
+  return JSON.parse(text.replace(now, then));
+}
+
 describe("block 0160: publish the sanctions-check and pep-check schemas of #1140", () => {
   for (const p of PUBLICATIONS_0160) {
     it(`${p.slug}: publishes exactly the schemas the manifest text sync would write`, async () => {
       const payload = await syncPayload(p.slug);
-      expect(p.inputSchema).toEqual(payload.patch.inputSchema);
+      expect(p.inputSchema).toEqual(asPublished(p.slug, payload.patch.inputSchema));
       expect(p.outputSchema).toEqual(payload.patch.outputSchema);
       expect(p.outputFieldReliability).toEqual(payload.patch.outputFieldReliability);
       // Both carry an example, so replacing the whole schema keeps no stored one.

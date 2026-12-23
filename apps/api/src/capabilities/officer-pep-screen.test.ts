@@ -121,6 +121,28 @@ describe("selectOfficers: who on the list is screened", () => {
     expect(screen.map((o) => o.name)).toEqual(["Nguyen Van SA", "Lee Min AS"]);
   });
 
+  it.each(["Suresh Kumar K.K.", "Suresh Kumar KK", "Venkata Rao N.V.", "Hiroshi Ken ASA", "Mei Ling SIA", "Kim Min SE", "Paulo de SA", "Krishna Murthy B.V.", "Jean Dupont EIRL", "Anna Maria Co."])(
+    "%s is screened, not left out as an organisation",
+    (name) => {
+      const { screen, skipped } = selectOfficers([`${name} (Director)`]);
+      expect(screen.map((o) => o.name)).toEqual([name]);
+      expect(skipped).toEqual([]);
+    },
+  );
+
+  it("takes people before possible companies of the same rank, and lists whoever did not fit", () => {
+    const { screen, skipped } = selectOfficers([
+      ...Array.from({ length: 5 }, (_, i) => `Holding Number${i} B.V. (Director)`),
+      "Jan Jansen (Director)",
+      "Piet Pietersen (Secretary)",
+    ]);
+    expect(screen.map((o) => o.name)).toEqual(["Jan Jansen", ...Array.from({ length: 4 }, (_, i) => `Holding Number${i} B.V.`)]);
+    expect(skipped).toEqual([
+      { name: "Holding Number4 B.V.", role: "Director", reason: "over_limit" },
+      { name: "Piet Pietersen", role: "Secretary", reason: "over_limit" },
+    ]);
+  });
+
   it("puts managing directors first in the Nordic, Baltic, Central European and Greek role names", () => {
     for (const role of ["Direktør", "Verkställande direktör", "juhatuse liige", "jednatel", "Prezes zarządu", "toimitusjohtaja", "Amministratore unico", "Bestuurder", "Μέλος Δ.Σ."]) {
       const list = [...Array.from({ length: 5 }, (_, i) => `Auditor Person${i} (Revisor)`), `Real Boss (${role})`];
@@ -208,6 +230,28 @@ describe("officer-pep-screen executor", () => {
     expect(out.all_people_screened).toBe(false);
     expect(out.unscreened_count).toBe(1);
     expect(out.skipped).toEqual([{ name: "", role: null, reason: "unreadable" }]);
+  });
+
+  it("reports the PEP whose name ends in initials that are also a legal form", async () => {
+    stubDilisense(["Venkata Rao N.V."]);
+    const out = (await run({ officers: ["Venkata Rao N.V. (Director)", "Ola Nordmann (Director)"] })).output as Record<string, any>;
+    expect(out).toMatchObject({ any_pep: true, pep_officers: ["Venkata Rao N.V."], screened_count: 2, skipped: [], all_people_screened: true });
+  });
+
+  it("shows an organisation it left out, and still says everyone was screened", async () => {
+    stubDilisense();
+    const out = (await run({ officers: ["Ola Nordmann", "Acme Holdings Ltd (corporate-director)"] })).output as Record<string, any>;
+    expect(out.skipped).toEqual([{ name: "Acme Holdings Ltd", role: "corporate-director", reason: "organisation" }]);
+    expect(out).toMatchObject({ skipped_count: 1, all_people_screened: true, unscreened_count: 0 });
+  });
+
+  it("never claims everyone was screened when possible companies fill the places", async () => {
+    stubDilisense();
+    const holdings = Array.from({ length: 5 }, (_, i) => `Holding Number${i} B.V. (Director)`);
+    const out = (await run({ officers: [...holdings, "Piet Pietersen (Secretary)"] })).output as Record<string, any>;
+    expect(screened).toHaveLength(MAX_SCREENED);
+    expect(out).toMatchObject({ any_pep: false, all_people_screened: false, unscreened_count: 1 });
+    expect(out.skipped).toEqual([{ name: "Piet Pietersen", role: "Secretary", reason: "over_limit" }]);
   });
 
   it("says a screen with people left out is not complete, even with no match", async () => {
