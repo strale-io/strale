@@ -25,7 +25,7 @@ input_schema:
     keywords:
       type: string
       maxLength: 200
-      description: "Words to look for in the title, description and buyer (e.g. school cleaning). Word forms match: cleaning finds cleaner."
+      description: "Words to look for in the title, description and buyer (e.g. school cleaning). Word forms match: cleaning finds cleaner. IT is read as information technology. No email addresses or phone numbers."
     match:
       type: string
       enum: [all_words, any_word, exact_phrase]
@@ -68,6 +68,7 @@ output_schema:
   example:
     query:
       keywords: cyber security
+      ignored_words: []
       match: exact_phrase
       cpv_code: null
       notice_type: tender
@@ -86,6 +87,7 @@ output_schema:
       value_not_stated: 0
       region_not_stated: 0
       deadline_not_stated: 0
+      deadline_passed: 0
     notices:
       - notice_id: 4c8a6f7a-ea75-4463-b05a-a56c140a7582
         reference: RM3764.iii.
@@ -96,6 +98,7 @@ output_schema:
         cpv_match: null
         value_low_gbp: 800000000
         value_high_gbp: null
+        value_other_currency: null
         published_date: "2022-12-20"
         deadline: "2029-02-11T23:59:00Z"
         contract_start: "2029-02-12"
@@ -109,7 +112,7 @@ output_schema:
   properties:
     query:
       type: object
-      description: "What was searched, after cleaning."
+      description: "What was searched, after cleaning. ignored_words lists the common words left out, such as of and the."
     result:
       type: string
       enum: [found, not_found]
@@ -126,11 +129,12 @@ output_schema:
       description: "True when matching notices are missing from the list."
     left_out:
       type: object
-      description: "Notices left out because they do not state the value, region or deadline you filter on. They may still fit."
+      description: "Notices left out. The first three do not state the value in pounds, region or deadline you filter on, and may still fit. deadline_passed counts notices still marked open after closing."
       properties:
         value_not_stated: { type: integer }
         region_not_stated: { type: integer }
         deadline_not_stated: { type: integer }
+        deadline_passed: { type: integer }
     notices:
       type: array
       description: "Newest first. With a CPV code, notices with that code or a narrower one come before wider ones."
@@ -144,10 +148,11 @@ output_schema:
           notice_type: { type: string, enum: [tender, early_engagement, future_opportunity] }
           cpv_codes: { type: array, items: { type: string } }
           cpv_match: { type: [string, "null"], enum: [code_or_narrower, broader, null], description: "How the notice matches cpv_code: that code or one under it, or only a wider code. Null without cpv_code." }
-          value_low_gbp: { type: [number, "null"], description: "Null when the notice states no value." }
+          value_low_gbp: { type: [number, "null"], description: "Null when the notice states no value, or states it in another currency." }
           value_high_gbp: { type: [number, "null"] }
+          value_other_currency: { type: [object, "null"], description: "The value when the notice text says it is in euros or US dollars: currency (EUR or USD), low and high." }
           published_date: { type: [string, "null"] }
-          deadline: { type: [string, "null"], description: "Closing time as published (ISO 8601)." }
+          deadline: { type: [string, "null"], description: "Closing time as published (ISO 8601). Null when the notice states none." }
           contract_start: { type: [string, "null"] }
           contract_end: { type: [string, "null"] }
           regions: { type: array, items: { type: string }, description: "Where the work is, UK regions first, at most 15." }
@@ -164,6 +169,10 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
+# PROPOSED, NOT DECIDED. The owner classifies this before onboarding. No contact
+# detail or description is returned and none can be searched for, but a person's
+# name written in a description can be matched: the answer then shows which
+# notices mention it.
 processes_personal_data: false
 geography: uk
 gdpr_art_22_classification: data_lookup
@@ -231,6 +240,19 @@ limitations:
     category: coverage
     severity: info
     workaround: Search for the reference or title on Contracts Finder.
+  - title: IT is matched only in capitals
+    text: >-
+      The word IT, typed in any case, is read as information technology and matched where a notice writes IT or I.T. in
+      capitals. A notice that writes it in lower case, or says only ICT or digital, is not found by it.
+    category: accuracy
+    severity: info
+    workaround: Search also for ICT or digital, or use a CPV code such as 72000000 (IT services).
+  - title: The currency is read from the text
+    text: >-
+      Contracts Finder has no currency field. A value is given in pounds unless the title or description says it is in
+      euros or US dollars.
+    category: accuracy
+    severity: info
   - title: A wider CPV code can match
     text: >-
       A search for one CPV code also returns notices filed under a wider code, which may be about something else. They

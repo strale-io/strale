@@ -19,7 +19,9 @@ import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
  * What is left out on purpose (terms read 2026-12-23, lib/vendor-terms.data.json):
  *   - people: the description is never returned, because buyers write contact
  *     names, phone numbers and emails into it. Neither are postcodes or
- *     suppliers. An email or phone number in a title is blanked.
+ *     suppliers. An email or phone number in a title is blanked, and none can
+ *     be searched for. A person's name in a description can still be matched:
+ *     the answer then shows which notices mention it, not the text.
  *   - links: the terms ask for permission before users are charged to follow a
  *     link to a Contracts Finder page. The answer carries the references.
  *
@@ -80,11 +82,20 @@ export const REGIONS = [
   "Northern Ireland",
 ] as const;
 
-/** Words too common to search for. Contracts Finder skips them too: "supply of vehicles" did not match every notice with "of". */
-const STOP_WORDS = new Set("a an and are as at be by for from in into is it no not of on or that the their then there these they this to was will with".split(" "));
+/** Words too common to search for. Contracts Finder skips them too. The answer lists each one it left out. */
+const STOP_WORDS = new Set("a an and are as at be but by for from if in into is no not of on or that the their then there these they this to was will with".split(" "));
+
+/**
+ * Information technology. Contracts Finder drops "IT" as the pronoun, so
+ * "IT systems" gave every notice about systems. A caller's "it", in any case,
+ * is read as this, never sent, and matched here against IT in capitals.
+ */
+const IT = "IT";
 
 export interface TenderQuery {
+  /** Lower case, except IT. */
   words: string[];
+  ignoredWords: string[];
   match: Match;
   cpvCode: string | null;
   noticeType: NoticeType | "any";
@@ -130,22 +141,33 @@ function readPounds(value: unknown, field: string): number | null {
   return n;
 }
 
-/** Letters and digits only, so nothing the caller writes reaches the source as search syntax. */
+/**
+ * Letters and digits only, so nothing the caller writes reaches the source as
+ * search syntax. IT in capitals (or I.T.) stays apart from the word "it".
+ */
 export function searchWords(text: string): string[] {
-  return text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const found = text
+    .replace(/(?<![\p{L}\p{N}.])I\.T(?![\p{L}\p{N}])/gu, IT)
+    .replace(/(\p{L})['’]s(?![\p{L}\p{N}])/gu, "$1")
+    .match(/[\p{L}\p{N}]+/gu);
+  return (found ?? []).map((w) => (w === IT ? IT : w.toLowerCase()));
 }
 
 export function readQuery(input: CapabilityInput): TenderQuery {
   const keywords = readText(input.keywords, "keywords");
   const match = readChoice(input.match, "match", MATCHES, "all_words");
   if (keywords && keywords.length > 200) throw new InputShapeError("'keywords' must be at most 200 characters.");
-  const typed = keywords ? searchWords(keywords) : [];
+  if (keywords && withoutContacts(keywords) !== keywords) {
+    throw new InputShapeError("'keywords' must be about the work or the buyer, not an email address or phone number.");
+  }
+  const typed = keywords ? searchWords(keywords).map((w) => (w === "it" ? IT : w)) : [];
   const telling = typed.filter((w) => !STOP_WORDS.has(w));
   if (keywords && telling.length === 0) {
     throw new InputShapeError("'keywords' must be more than common words such as 'the' or 'for'.");
   }
-  // A phrase keeps its common words; the source needs them in place.
+  // A phrase keeps its common words: it is checked here word for word.
   const words = match === "exact_phrase" ? typed : [...new Set(telling)];
+  const ignoredWords = match === "exact_phrase" ? [] : [...new Set(typed.filter((w) => STOP_WORDS.has(w)))];
   if (words.length > 12) throw new InputShapeError("'keywords' must be at most 12 words.");
 
   const cpvRaw = typeof input.cpv_code === "number" ? String(input.cpv_code).padStart(8, "0") : readText(input.cpv_code, "cpv_code");
@@ -172,6 +194,7 @@ export function readQuery(input: CapabilityInput): TenderQuery {
 
   return {
     words,
+    ignoredWords,
     match,
     cpvCode: cpv,
     noticeType: readChoice(input.notice_type, "notice_type", ["tender", "early_engagement", "future_opportunity", "any"] as const, "tender"),
@@ -187,26 +210,49 @@ export function readQuery(input: CapabilityInput): TenderQuery {
 
 // ─── Word matching ───────────────────────────────────────────────────────────
 
-/** "cleaning", "cleaner" and "cleaned" → "clean"; "services" → "servic". Close to the source's own stemming. */
+/** "cleaning", "cleaner" and "cleaned" → "clean"; "services" → "servic"; "GPs" → "gp". Close to the source's own stemming. */
 export function stem(word: string): string {
+  if (word === IT) return IT;
   let w = word;
   if (/ies$/.test(w) && w.length > 4) w = `${w.slice(0, -3)}y`;
-  else if (/[^su]s$/.test(w) && w.length > 3) w = w.slice(0, -1);
+  else if ((/[^su]s$/.test(w) && w.length > 3) || /^[^aeiou][^aeiousy]s$/.test(w)) w = w.slice(0, -1);
   else if (/(ss|x|ch|sh)es$/.test(w)) w = w.slice(0, -2);
-  const cut = w.replace(/(ing|er|ed)$/, "");
-  if (cut !== w && cut.length >= 4) w = cut.replace(/([bdgkmnprt])\1$/, "$1");
+  // Twice at most: "engineering" → "engineer" → "engine".
+  for (let i = 0; i < 2; i++) {
+    const cut = w.replace(/(ing|er|ed)$/, "");
+    if (cut === w || cut.length < 4) break;
+    w = cut.replace(/([bdgkmnprt])\1$/, "$1");
+  }
   if (w.length > 4) w = w.replace(/e$/, "");
   return w.replace(/y$/, "i");
 }
 
+/** The words as the caller asked for them: all, any, or one after another. */
+export function matchesWords(fields: readonly string[], words: readonly string[], match: Match): boolean {
+  const have = fields.map((text) => searchWords(text).map(stem));
+  const want = words.map(stem);
+  if (match === "exact_phrase") {
+    return have.some((field) => field.some((_, at) => want.every((w, i) => field[at + i] === w)));
+  }
+  const set = new Set(have.flat());
+  return match === "any_word" ? want.some((w) => set.has(w)) : want.every((w) => set.has(w));
+}
+
 /**
- * Contracts Finder answers "school cleaning" with every notice that has either
- * word, so "all words" is decided here, over the fields it searches: title,
- * description and buyer.
+ * What to ask the source for; null asks for every open notice. The source
+ * only narrows the list. Which notices match is decided here, because it:
+ *   - answers "school cleaning" with every notice that has either word;
+ *   - drops IT, and on its own "IT" returns everything;
+ *   - finds a phrase with a common word in it unreliably ("supply of
+ *     vehicles" gave none on 2026-12-23, and one notice says it);
+ *   - searches the email addresses in descriptions.
  */
-export function hasAllWords(text: string, words: readonly string[]): boolean {
-  const stems = new Set(searchWords(text).map(stem));
-  return words.every((w) => stems.has(stem(w)));
+function sourceKeyword(q: TenderQuery): string | null {
+  const sendable = [...new Set(q.words.filter((w) => w !== IT && !STOP_WORDS.has(w)))];
+  // With any_word, a notice that says only IT would be missing from a search for the rest.
+  if (sendable.length === 0 || (q.match === "any_word" && q.words.includes(IT))) return null;
+  const plainPhrase = q.match === "exact_phrase" && q.words.every((w) => w !== IT && !STOP_WORDS.has(w));
+  return plainPhrase ? `"${q.words.join(" ")}"` : sendable.join(" ");
 }
 
 // ─── Notices ─────────────────────────────────────────────────────────────────
@@ -229,15 +275,30 @@ export function plainText(raw: unknown): string {
   return typeof raw === "string" ? decodeOnce(decodeOnce(raw)).replace(/\s+/g, " ").trim() : "";
 }
 
-/** Blank an email address or UK phone number a buyer typed into a title. */
+/** Blank an email address or phone number a buyer typed into a field that is returned. */
 export function withoutContacts(text: string): string {
   return text
     .replace(/[\w.+'-]+@[\w-]+(?:\.[\w-]+)+/g, "[contact removed]")
+    .replace(/(?<![\w+])\+(?!44)\d[\d\s()-]{7,16}\d(?!\w)/g, "[contact removed]")
+    .replace(/(?<![\w/.-])0\d{2,4}\.\d{3,4}\.\d{3,4}(?![\w/-])/g, "[contact removed]")
     .replace(/(?<![\w/.-])(?:\+44[\s-]?(?:\(0\))?|\(?0)\s?\d[\d\s()-]{6,12}\d(?![\w/-])/g, (hit) => {
       // A UK number has nine or ten digits after the 0 or +44; dates and references mostly do not.
       const digits = hit.replace(/^\+44/, "").replace(/\D/g, "").replace(/^0/, "").length;
       return digits === 9 || digits === 10 ? "[contact removed]" : hit;
     });
+}
+
+/**
+ * The text a search is matched against: title, description and buyer, as the
+ * source does, but without emails and phone numbers. Any run of nine or more
+ * digits goes, dates included: better to miss one than to match a person's number.
+ */
+export function searchableText(item: Record<string, unknown>): string[] {
+  return [item.title, item.description, item.organisationName].map((field) =>
+    plainText(field)
+      .replace(/[\w.+'-]+\s?@\s?[\w-]+(?:\.[\w-]+)+|[^\s<>"]+(?:@|%40)[^\s<>"]+/g, " ")
+      .replace(/\+?\(?\d[\d\s().\/-]{6,}\d/g, (run) => (run.replace(/\D/g, "").length >= 9 ? " " : run)),
+  );
 }
 
 export interface Notice {
@@ -250,6 +311,7 @@ export interface Notice {
   cpv_match: "code_or_narrower" | "broader" | null;
   value_low_gbp: number | null;
   value_high_gbp: number | null;
+  value_other_currency: { currency: "EUR" | "USD"; low: number | null; high: number | null } | null;
   published_date: string | null;
   deadline: string | null;
   contract_start: string | null;
@@ -271,14 +333,33 @@ function amount(v: unknown): number | null {
   return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
 }
 
+/**
+ * The source has no currency field, so a buyer who works in another currency
+ * says so in the text: "The currency of this project is Euro (€)". An amount
+ * in euros or dollars with no pound sign anywhere is read the same way.
+ */
+export function otherCurrency(text: string): "EUR" | "USD" | null {
+  const stated = text.match(/\bcurrency\b[^.;]{0,40}?(?:(\beuros?\b|\bEUR\b|€)|(\bUS dollars?\b|\bUSD\b|US\$))/i);
+  if (stated) return stated[1] ? "EUR" : "USD";
+  if (/£|\bGBP\b|\bpounds?\b|\bsterling\b/i.test(text)) return null;
+  if (/€\s?\d|\bEUR\s?\d|\d\s?(?:€|EUR\b|euros?\b)/i.test(text)) return "EUR";
+  return /US\$\s?\d|\bUSD\s?\d|\d\s?(?:USD|US dollars?)\b/i.test(text) ? "USD" : null;
+}
+
+/** The source writes 0001-01-01T00:00:00Z for "not stated". */
+function statedTime(v: unknown): string | null {
+  const text = str(v);
+  if (!text) return null;
+  const at = new Date(text);
+  return Number.isNaN(at.getTime()) || at.getUTCFullYear() < 1900 ? null : text;
+}
+
 const ukDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/London", year: "numeric", month: "2-digit", day: "2-digit" });
 
 /** The calendar day in the UK, YYYY-MM-DD. */
 function ukDay(v: unknown): string | null {
-  const text = str(v);
-  if (!text) return null;
-  const at = new Date(text);
-  return Number.isNaN(at.getTime()) ? null : ukDate.format(at);
+  const text = statedTime(v);
+  return text ? ukDate.format(new Date(text)) : null;
 }
 
 const ANY_REGION = "Any region";
@@ -302,18 +383,22 @@ function toNotice(item: Item, type: NoticeType, cpvCode: string | null): Notice 
   const prefix = cpvCode ? cpvCode.replace(/0+$/, "").padEnd(2, "0") : null;
   const reference = plainText(item.noticeIdentifier);
   const regions = regionNames(item);
+  const low = amount(item.valueLow);
+  const high = amount(item.valueHigh);
+  const currency = low === null && high === null ? null : otherCurrency([item.title, item.description].map(plainText).join(" "));
   return {
     notice_id: str(item.id)!,
-    reference: reference && !reference.includes("@") ? reference : null,
+    reference: reference && !reference.includes("@") && withoutContacts(reference) === reference ? reference : null,
     title: withoutContacts(plainText(item.title)),
     buyer: withoutContacts(plainText(item.organisationName)) || null,
     notice_type: type,
     cpv_codes: cpvCodes,
     cpv_match: prefix ? (cpvCodes.some((c) => c.startsWith(prefix)) ? "code_or_narrower" : "broader") : null,
-    value_low_gbp: amount(item.valueLow),
-    value_high_gbp: amount(item.valueHigh),
+    value_low_gbp: currency ? null : low,
+    value_high_gbp: currency ? null : high,
+    value_other_currency: currency ? { currency, low, high } : null,
     published_date: ukDay(item.publishedDate),
-    deadline: str(item.deadlineDate),
+    deadline: statedTime(item.deadlineDate),
     contract_start: ukDay(item.start),
     contract_end: ukDay(item.end),
     regions: regions.slice(0, MAX_REGIONS_SHOWN),
@@ -332,12 +417,12 @@ function unexpected(what: string): UpstreamUnavailableError {
 
 async function searchNotices(q: TenderQuery): Promise<Item[]> {
   cooldown.assertOpen();
-  const keyword = q.match === "exact_phrase" ? `"${q.words.join(" ")}"` : q.words.join(" ");
+  const keyword = sourceKeyword(q);
   const body = {
     searchCriteria: {
       statuses: ["Open"],
       types: q.noticeType === "any" ? Object.values(NOTICE_TYPES) : [NOTICE_TYPES[q.noticeType]],
-      ...(q.words.length > 0 ? { keyword } : {}),
+      ...(keyword ? { keyword } : {}),
       ...(q.cpvCode ? { cpvCodes: [q.cpvCode] } : {}),
     },
     size: MAX_HITS,
@@ -373,6 +458,14 @@ async function searchNotices(q: TenderQuery): Promise<Item[]> {
   const { hitCount, noticeList } = reply;
   if (typeof hitCount !== "number" || !Array.isArray(noticeList)) throw unexpected("no notice list");
   if (noticeList.length !== Math.min(hitCount, MAX_HITS)) throw unexpected("fewer notices than it counted");
+  // The matching is done here, so a list the source cut would give a partial answer.
+  if (noticeList.length >= MAX_HITS) {
+    throw new InputShapeError(
+      q.words.length > 0
+        ? "'keywords' must be narrower: Contracts Finder has too many notices to check for this search. Add a more specific word, a cpv_code, or one notice_type."
+        : "'cpv_code' must be narrower: Contracts Finder has too many notices to check for it. Add keywords or one notice_type.",
+    );
+  }
   return noticeList.map((entry: { item?: Item } | null) => {
     const item = entry?.item;
     if (!item || !str(item.id) || !str(item.title) || !str(item.noticeType) || !str(item.noticeStatus)) {
@@ -398,17 +491,17 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
   const q = readQuery(input);
   const items = await searchNotices(q);
 
-  const leftOut = { value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0 };
+  const now = Date.now();
+  const leftOut = { value_not_stated: 0, region_not_stated: 0, deadline_not_stated: 0, deadline_passed: 0 };
   const matches: Notice[] = [];
   for (const item of items) {
     const type = noticeTypeOf(item.noticeType);
     if (item.noticeStatus !== "Open" || !type || (q.noticeType !== "any" && type !== q.noticeType)) continue;
-    if (q.match === "all_words" && q.words.length > 1) {
-      const text = [item.title, item.description, item.organisationName].map(plainText).join(" ");
-      if (!hasAllWords(text, q.words)) continue;
-    }
+    if (q.words.length > 0 && !matchesWords(searchableText(item), q.words, q.match)) continue;
     const n = toNotice(item, type, q.cpvCode);
     if (q.publishedFrom && (!n.published_date || n.published_date < q.publishedFrom)) continue;
+    // The source can still say Open after the closing time.
+    if (n.deadline && Date.parse(n.deadline) < now) { leftOut.deadline_passed++; continue; }
 
     // A notice that leaves a filtered field empty may still fit, so it is counted, not lost.
     if (q.region && n.regions.length === 0) { leftOut.region_not_stated++; continue; }
@@ -435,23 +528,25 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
       (b.published_date ?? "").localeCompare(a.published_date ?? ""),
   );
   const notices = matches.slice(0, q.limit);
-  const capped = items.length >= MAX_HITS;
   const n = matches.length;
   const skipped = leftOut.value_not_stated + leftOut.region_not_stated + leftOut.deadline_not_stated;
 
   const summary = [
     n === 0
       ? `No open notice on Contracts Finder for ${describeSearch(q)}.`
-      : `${capped ? "At least " : ""}${n} open ${n === 1 ? "notice" : "notices"} on Contracts Finder for ${describeSearch(q)}.`,
-    skipped > 0 ? `${skipped} more left out because the notice does not state the value, region or deadline you filter on.` : null,
+      : `${n} open ${n === 1 ? "notice" : "notices"} on Contracts Finder for ${describeSearch(q)}.`,
+    skipped > 0 ? `${skipped} more left out because the notice does not state the value in pounds, region or deadline you filter on.` : null,
+    leftOut.deadline_passed > 0 ? `${leftOut.deadline_passed} more left out because the deadline has passed.` : null,
+    q.words.includes(IT) ? "IT is read as information technology and matched only where a notice writes it in capitals." : null,
+    q.ignoredWords.length > 0 ? `Common words not searched for: ${q.ignoredWords.join(", ")}.` : null,
     notices.length < n ? `The list holds the first ${notices.length}; raise limit for more.` : null,
-    capped ? `The search reached the source's limit of ${MAX_HITS}, so some notices are absent; use narrower words.` : null,
   ].filter(Boolean).join(" ");
 
   return {
     output: {
       query: {
         keywords: q.words.length > 0 ? q.words.join(" ") : null,
+        ignored_words: q.ignoredWords,
         match: q.words.length > 0 ? q.match : null,
         cpv_code: q.cpvCode,
         notice_type: q.noticeType,
@@ -466,7 +561,7 @@ registerCapability("uk-tender-search", async (input: CapabilityInput) => {
       summary,
       total_matches: n,
       returned: notices.length,
-      truncated: notices.length < n || capped,
+      truncated: notices.length < n,
       left_out: leftOut,
       notices,
       coverage_note: COVERAGE_NOTE,
