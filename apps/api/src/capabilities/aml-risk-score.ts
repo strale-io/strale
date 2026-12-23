@@ -88,13 +88,36 @@ export const EU_HIGH_RISK: ReadonlySet<string> = new Set([
   "RU", // Russian Federation
 ]);
 
-// Tax haven / secrecy jurisdictions (common in shell company structures).
-// Strale's own selection, not taken from a published list; it carries no
-// source or as-of date. A sourced replacement (for example the EU list of
-// non-cooperative jurisdictions for tax purposes) is open follow-up work.
-const SECRECY_JURISDICTIONS = new Set([
+// EU list of non-cooperative jurisdictions for tax purposes: Annex I to the
+// Council conclusions of October 2026 (OJ C, C/2026/5413, 16.10.2026), read in
+// full on 2026-12-23 at
+// https://publications.europa.eu/resource/celex/52026XG05413 (the Publications
+// Office copy; EUR-Lex returned no body). The Council revises it every February
+// and October: update the set and move this date.
+export const EU_TAX_LIST_AS_OF = "2026-10-16";
+export const EU_TAX_NON_COOPERATIVE: ReadonlySet<string> = new Set([
+  "AS", // American Samoa
+  "AI", // Anguilla
+  "GU", // Guam
+  "PW", // Palau
+  "RU", // Russian Federation
+  "TC", // Turks and Caicos Islands
+  "VI", // US Virgin Islands
+  "VU", // Vanuatu
+]);
+
+// Offshore financial centres common in shell company structures. Strale's own
+// selection, not taken from a published list, and unverified as of 2026-12-23:
+// none of these is on Annex I above, so the factor's description says whose
+// list it is and calls none of them a tax haven as a fact.
+export const OFFSHORE_CENTRES_OWN_LIST: ReadonlySet<string> = new Set([
   "KY", "VG", "BM", "JE", "GG", "IM", "LI", "MC", "PA", "BZ",
-  "SC", "MH", "WS", "VU", "TC",
+  "SC", "MH", "WS",
+]);
+
+const SECRECY_JURISDICTIONS: ReadonlySet<string> = new Set([
+  ...EU_TAX_NON_COOPERATIVE,
+  ...OFFSHORE_CENTRES_OWN_LIST,
 ]);
 
 registerCapability("aml-risk-score", async (input: CapabilityInput) => {
@@ -149,7 +172,9 @@ registerCapability("aml-risk-score", async (input: CapabilityInput) => {
 
   // 5. Secrecy jurisdiction (+10)
   if (SECRECY_JURISDICTIONS.has(countryCode)) {
-    riskFactors.push({ factor: "secrecy_jurisdiction", points: 10, description: `${countryCode} is a known secrecy/tax haven jurisdiction` });
+    riskFactors.push({ factor: "secrecy_jurisdiction", points: 10, description: EU_TAX_NON_COOPERATIVE.has(countryCode)
+      ? `${countryCode} is on the EU list of non-cooperative jurisdictions for tax purposes (Annex I, ${EU_TAX_LIST_AS_OF})`
+      : `${countryCode} is on Strale's own list of offshore financial centres (it is not on the EU list of non-cooperative tax jurisdictions)` });
     totalPoints += 10;
   }
 

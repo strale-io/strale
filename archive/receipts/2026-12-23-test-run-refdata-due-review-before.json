@@ -1,0 +1,2000 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "05eb8691e276fdd03a8d8f355ae9e43bdd23f227"
+  },
+  "at": "2026-12-23T10:07:48.130Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/newsrc/r2before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 158,
+    "numPassedTests": 143,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798020371817,
+    "success": false
+  },
+  "topic": "refdata-due-review-before",
+  "raw": {
+    "numTotalTestSuites": 8,
+    "numPassedTestSuites": 3,
+    "numFailedTestSuites": 5,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 158,
+    "numPassedTests": 143,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798020371817,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN0012 is small-arms cartridges 1.4S, UN0005 carries the bursting charge",
+            "status": "passed",
+            "title": "UN0012 is small-arms cartridges 1.4S, UN0005 carries the bursting charge",
+            "duration": 4.369444000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN1050 is anhydrous hydrogen chloride, 2.3 with subsidiary 8",
+            "status": "passed",
+            "title": "UN1050 is anhydrous hydrogen chloride, 2.3 with subsidiary 8",
+            "duration": 0.6177249999999503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN1448 barium permanganate (5.1, 6.1) and UN1490 potassium permanganate",
+            "status": "passed",
+            "title": "UN1448 barium permanganate (5.1, 6.1) and UN1490 potassium permanganate",
+            "duration": 0.4160340000000815,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN2790 is 10-80% acetic acid with no subsidiary risk; >80% is UN2789",
+            "status": "passed",
+            "title": "UN2790 is 10-80% acetic acid with no subsidiary risk; >80% is UN2789",
+            "duration": 0.4869029999999839,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN3101 has subsidiary 1, UN1613 has none, UN1845 has no packing group",
+            "status": "passed",
+            "title": "UN3101 has subsidiary 1, UN1613 has none, UN1845 has no packing group",
+            "duration": 0.7661899999999378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN3499 scope is 0.3 Wh; UN3268 and UN2590 use current names",
+            "status": "passed",
+            "title": "UN3499 scope is 0.3 Wh; UN3268 and UN2590 use current names",
+            "duration": 0.39959299999998166,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify corrected entries"
+            ],
+            "fullName": "dangerous-goods-classify corrected entries UN1987 (Alcohols n.o.s., no exception for PG I) is not limited quantity",
+            "status": "passed",
+            "title": "UN1987 (Alcohols n.o.s., no exception for PG I) is not limited quantity",
+            "duration": 0.5449419999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 names the day of the check",
+            "status": "passed",
+            "title": "names the day of the check",
+            "duration": 0.29905700000006163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN0004",
+            "status": "passed",
+            "title": "UN0004",
+            "duration": 1.1112819999999601,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN0012",
+            "status": "passed",
+            "title": "UN0012",
+            "duration": 0.3031670000000304,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN0337",
+            "status": "passed",
+            "title": "UN0337",
+            "duration": 0.2296400000000176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1005",
+            "status": "passed",
+            "title": "UN1005",
+            "duration": 0.15921800000000985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1011",
+            "status": "passed",
+            "title": "UN1011",
+            "duration": 0.23988300000007712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1017",
+            "status": "passed",
+            "title": "UN1017",
+            "duration": 0.14132899999992787,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1072",
+            "status": "passed",
+            "title": "UN1072",
+            "duration": 0.11026200000003428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1075",
+            "status": "passed",
+            "title": "UN1075",
+            "duration": 0.095737999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1077",
+            "status": "passed",
+            "title": "UN1077",
+            "duration": 0.16148299999997562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1120",
+            "status": "passed",
+            "title": "UN1120",
+            "duration": 0.2090499999999338,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1133",
+            "status": "passed",
+            "title": "UN1133",
+            "duration": 0.2114080000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1139",
+            "status": "passed",
+            "title": "UN1139",
+            "duration": 2.603206,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1170",
+            "status": "passed",
+            "title": "UN1170",
+            "duration": 0.44437700000003133,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1208",
+            "status": "passed",
+            "title": "UN1208",
+            "duration": 0.15196700000001329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1210",
+            "status": "passed",
+            "title": "UN1210",
+            "duration": 0.09686999999996715,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1263",
+            "status": "passed",
+            "title": "UN1263",
+            "duration": 0.08155599999997776,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1267",
+            "status": "passed",
+            "title": "UN1267",
+            "duration": 0.08398399999998674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1268",
+            "status": "passed",
+            "title": "UN1268",
+            "duration": 0.23418600000002243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1274",
+            "status": "passed",
+            "title": "UN1274",
+            "duration": 0.12092999999993026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1300",
+            "status": "passed",
+            "title": "UN1300",
+            "duration": 0.31729700000005323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1307",
+            "status": "passed",
+            "title": "UN1307",
+            "duration": 0.17597699999998895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1863",
+            "status": "passed",
+            "title": "UN1863",
+            "duration": 0.26136700000006385,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1866",
+            "status": "passed",
+            "title": "UN1866",
+            "duration": 0.12326999999993404,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1987",
+            "status": "passed",
+            "title": "UN1987",
+            "duration": 0.09754999999995562,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1993",
+            "status": "passed",
+            "title": "UN1993",
+            "duration": 0.1428960000000643,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1999",
+            "status": "passed",
+            "title": "UN1999",
+            "duration": 0.1058179999999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1325",
+            "status": "passed",
+            "title": "UN1325",
+            "duration": 0.08688599999993585,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1381",
+            "status": "passed",
+            "title": "UN1381",
+            "duration": 0.0903809999999794,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1402",
+            "status": "passed",
+            "title": "UN1402",
+            "duration": 0.08877299999994648,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3101",
+            "status": "passed",
+            "title": "UN3101",
+            "duration": 0.27557999999999083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3107",
+            "status": "passed",
+            "title": "UN3107",
+            "duration": 0.1736789999999928,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3109",
+            "status": "passed",
+            "title": "UN3109",
+            "duration": 0.26046099999996386,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1544",
+            "status": "passed",
+            "title": "UN1544",
+            "duration": 0.12833999999998014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1583",
+            "status": "passed",
+            "title": "UN1583",
+            "duration": 0.10212899999999081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1613",
+            "status": "passed",
+            "title": "UN1613",
+            "duration": 0.26573800000005576,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1654",
+            "status": "passed",
+            "title": "UN1654",
+            "duration": 0.7338909999999714,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1851",
+            "status": "passed",
+            "title": "UN1851",
+            "duration": 0.1530199999999695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2206",
+            "status": "passed",
+            "title": "UN2206",
+            "duration": 0.18803000000002612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2588",
+            "status": "passed",
+            "title": "UN2588",
+            "duration": 0.11273599999992712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2810",
+            "status": "passed",
+            "title": "UN2810",
+            "duration": 0.253037000000063,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2811",
+            "status": "passed",
+            "title": "UN2811",
+            "duration": 0.10726099999999406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3373",
+            "status": "passed",
+            "title": "UN3373",
+            "duration": 0.10864000000003671,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2908",
+            "status": "passed",
+            "title": "UN2908",
+            "duration": 0.0920970000000807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2910",
+            "status": "passed",
+            "title": "UN2910",
+            "duration": 0.12559300000009443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2911",
+            "status": "passed",
+            "title": "UN2911",
+            "duration": 0.11818900000002941,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1789",
+            "status": "passed",
+            "title": "UN1789",
+            "duration": 0.09640799999999672,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1824",
+            "status": "passed",
+            "title": "UN1824",
+            "duration": 0.14069799999992938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2031",
+            "status": "passed",
+            "title": "UN2031",
+            "duration": 0.1097220000000334,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2794",
+            "status": "passed",
+            "title": "UN2794",
+            "duration": 0.08643700000004628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2795",
+            "status": "passed",
+            "title": "UN2795",
+            "duration": 0.0813029999999344,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1760",
+            "status": "passed",
+            "title": "UN1760",
+            "duration": 0.08599100000003546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1759",
+            "status": "passed",
+            "title": "UN1759",
+            "duration": 0.08103599999992639,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1950",
+            "status": "passed",
+            "title": "UN1950",
+            "duration": 0.10831200000006902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1951",
+            "status": "passed",
+            "title": "UN1951",
+            "duration": 0.08406300000001465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2315",
+            "status": "passed",
+            "title": "UN2315",
+            "duration": 0.09335999999996147,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3334",
+            "status": "passed",
+            "title": "UN3334",
+            "duration": 0.08694200000002184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3335",
+            "status": "passed",
+            "title": "UN3335",
+            "duration": 0.13644599999997808,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3363",
+            "status": "passed",
+            "title": "UN3363",
+            "duration": 0.10330399999998008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3496",
+            "status": "passed",
+            "title": "UN3496",
+            "duration": 0.09136399999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3536",
+            "status": "passed",
+            "title": "UN3536",
+            "duration": 0.09614299999998366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN0081 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN0081 describes the rule as the source does",
+            "duration": 0.35806300000001556,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3101 describes the rule as the source does",
+            "status": "failed",
+            "title": "UN3101 describes the rule as the source does",
+            "duration": 9.949677999999949,
+            "failureMessages": [
+              "AssertionError: expected 'Temperature controlled. Explosive ris…' to match /UN3111/\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:153:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3107 describes the rule as the source does",
+            "status": "failed",
+            "title": "UN3107 describes the rule as the source does",
+            "duration": 0.7250420000000304,
+            "failureMessages": [
+              "AssertionError: expected 'Flammable. May be temperature control…' to match /UN3117/\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:153:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN1300 describes the rule as the source does",
+            "status": "failed",
+            "title": "UN1300 describes the rule as the source does",
+            "duration": 0.7118540000000166,
+            "failureMessages": [
+              "AssertionError: expected 'Flash point >23°C typically (PG III).…' to match /low \\(15-20%\\) aromatic, is a listed …/\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:153:32\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN0337 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN0337 describes the rule as the source does",
+            "duration": 0.3097020000000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2071 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN2071 describes the rule as the source does",
+            "duration": 0.2555810000000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN2807 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN2807 describes the rule as the source does",
+            "duration": 0.14400299999999788,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3480 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN3480 describes the rule as the source does",
+            "duration": 0.1662220000000616,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3090 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN3090 describes the rule as the source does",
+            "duration": 0.13538199999993594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 UN3171 describes the rule as the source does",
+            "status": "passed",
+            "title": "UN3171 describes the rule as the source does",
+            "duration": 0.1502419999999347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify values corrected 2026-12-23"
+            ],
+            "fullName": "dangerous-goods-classify values corrected 2026-12-23 a limited-quantity 'true' never covers a packing group that has none",
+            "status": "passed",
+            "title": "a limited-quantity 'true' never covers a packing group that has none",
+            "duration": 2.545496000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words every word and phrase of a reworded text still finds an entry, unless it was false",
+            "status": "failed",
+            "title": "every word and phrase of a reworded text still finds an entry, unless it was false",
+            "duration": 47.01851600000009,
+            "failureMessages": [
+              "AssertionError: expected [ 'or slurry', 'consumer', …(56) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:241:77\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'forklift' finds UN3171",
+            "status": "failed",
+            "title": "'forklift' finds UN3171",
+            "duration": 1.3321679999999105,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3171'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'wheelchair' finds UN3171",
+            "status": "failed",
+            "title": "'wheelchair' finds UN3171",
+            "duration": 0.5650820000000749,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3171'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'electric vehicle' finds UN3171",
+            "status": "failed",
+            "title": "'electric vehicle' finds UN3171",
+            "duration": 0.42392199999994773,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3171'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'electric vehicles' finds UN3171",
+            "status": "failed",
+            "title": "'electric vehicles' finds UN3171",
+            "duration": 0.49622899999997117,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3171'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'consumer fireworks' finds UN0336",
+            "status": "failed",
+            "title": "'consumer fireworks' finds UN0336",
+            "duration": 0.48588599999993676,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN0336'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'consumer fireworks' finds UN0337",
+            "status": "failed",
+            "title": "'consumer fireworks' finds UN0337",
+            "duration": 0.32777099999998427,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN0337'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'hybrid vehicle batteries' finds UN3496",
+            "status": "failed",
+            "title": "'hybrid vehicle batteries' finds UN3496",
+            "duration": 0.38580799999999726,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3496'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'nitric acid (>70%)' finds UN2031",
+            "status": "failed",
+            "title": "'nitric acid (>70%)' finds UN2031",
+            "duration": 0.24816699999996672,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN2031'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dangerous-goods-classify keeps its search words"
+            ],
+            "fullName": "dangerous-goods-classify keeps its search words 'dangerous goods in machinery' finds UN3363",
+            "status": "failed",
+            "title": "'dangerous goods in machinery' finds UN3363",
+            "duration": 0.26951499999995576,
+            "failureMessages": [
+              "AssertionError: expected [] to include 'UN3363'\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts:252:56\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020372520,
+        "endTime": 1798020372609.2695,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/dangerous-goods-classify.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) names the day of the check",
+            "status": "passed",
+            "title": "names the day of the check",
+            "duration": 1.5116680000000997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) EE contact details",
+            "status": "passed",
+            "title": "EE contact details",
+            "duration": 1.3380610000000388,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) HU contact details",
+            "status": "passed",
+            "title": "HU contact details",
+            "duration": 0.2676770000000488,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) IS contact details",
+            "status": "passed",
+            "title": "IS contact details",
+            "duration": 0.19061500000009346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) IT contact details",
+            "status": "passed",
+            "title": "IT contact details",
+            "duration": 0.1420219999999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) CZ contact details",
+            "status": "passed",
+            "title": "CZ contact details",
+            "duration": 0.162241999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) CY contact details",
+            "status": "passed",
+            "title": "CY contact details",
+            "duration": 0.12740499999995336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) the Dutch PO box postcode is not given for the street address",
+            "status": "passed",
+            "title": "the Dutch PO box postcode is not given for the street address",
+            "duration": 0.28611799999998766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) AT has its current complaint page",
+            "status": "passed",
+            "title": "AT has its current complaint page",
+            "duration": 0.40066300000000865,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) BG has its current complaint page",
+            "status": "passed",
+            "title": "BG has its current complaint page",
+            "duration": 0.12227800000005118,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) CY has its current complaint page",
+            "status": "passed",
+            "title": "CY has its current complaint page",
+            "duration": 0.13179700000000594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) CZ has its current complaint page",
+            "status": "passed",
+            "title": "CZ has its current complaint page",
+            "duration": 0.05901200000005247,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) EE has its current complaint page",
+            "status": "passed",
+            "title": "EE has its current complaint page",
+            "duration": 0.10160699999994449,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) ES has its current complaint page",
+            "status": "passed",
+            "title": "ES has its current complaint page",
+            "duration": 0.08878500000002987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) FI has its current complaint page",
+            "status": "failed",
+            "title": "FI has its current complaint page",
+            "duration": 8.001107000000047,
+            "failureMessages": [
+              "AssertionError: expected 'https://www.tietosuoja.fi/en/about-us…' to contain 'report-of-fault'\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/reference-lookups.test.ts:43:93\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) FR has its current complaint page",
+            "status": "passed",
+            "title": "FR has its current complaint page",
+            "duration": 0.153163999999947,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) GR has its current complaint page",
+            "status": "passed",
+            "title": "GR has its current complaint page",
+            "duration": 0.060960000000022774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) HR has its current complaint page",
+            "status": "passed",
+            "title": "HR has its current complaint page",
+            "duration": 0.0940530000000308,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) HU has its current complaint page",
+            "status": "passed",
+            "title": "HU has its current complaint page",
+            "duration": 0.05551100000002407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) IS has its current complaint page",
+            "status": "passed",
+            "title": "IS has its current complaint page",
+            "duration": 0.056392000000073494,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) LI has its current complaint page",
+            "status": "passed",
+            "title": "LI has its current complaint page",
+            "duration": 0.043520000000057735,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) LT has its current complaint page",
+            "status": "passed",
+            "title": "LT has its current complaint page",
+            "duration": 0.08450900000002548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) LV has its current complaint page",
+            "status": "passed",
+            "title": "LV has its current complaint page",
+            "duration": 0.048373999999967054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) MT has its current complaint page",
+            "status": "passed",
+            "title": "MT has its current complaint page",
+            "duration": 0.04392599999994218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) NL has its current complaint page",
+            "status": "passed",
+            "title": "NL has its current complaint page",
+            "duration": 0.03624700000000303,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) NO has its current complaint page",
+            "status": "passed",
+            "title": "NO has its current complaint page",
+            "duration": 0.0349749999999176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) PL has its current complaint page",
+            "status": "passed",
+            "title": "PL has its current complaint page",
+            "duration": 0.06899599999997008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) PT has its current complaint page",
+            "status": "passed",
+            "title": "PT has its current complaint page",
+            "duration": 0.07075099999997292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) RO has its current complaint page",
+            "status": "passed",
+            "title": "RO has its current complaint page",
+            "duration": 0.07406300000002375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) SE has its current complaint page",
+            "status": "passed",
+            "title": "SE has its current complaint page",
+            "duration": 0.04234400000007099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) SI has its current complaint page",
+            "status": "failed",
+            "title": "SI has its current complaint page",
+            "duration": 0.6749300000000176,
+            "failureMessages": [
+              "AssertionError: expected 'https://www.ip-rs.si/en/data-protecti…' to contain 'how-to-file'\n    at /home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/reference-lookups.test.ts:43:93\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) SK has its current complaint page",
+            "status": "passed",
+            "title": "SK has its current complaint page",
+            "duration": 0.07830500000000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "data-protection-authority-lookup (EDPB members page and authorities' own sites)"
+            ],
+            "fullName": "data-protection-authority-lookup (EDPB members page and authorities' own sites) covers the 30 EU/EEA countries; only Germany has no single complaint page",
+            "status": "passed",
+            "title": "covers the 30 EU/EEA countries; only Germany has no single complaint page",
+            "duration": 0.6271659999999883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) names the day of the check",
+            "status": "passed",
+            "title": "names the day of the check",
+            "duration": 0.09608000000002903,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) CPT: the seller pays freight, but does not bear all costs to destination",
+            "status": "passed",
+            "title": "CPT: the seller pays freight, but does not bear all costs to destination",
+            "duration": 0.4393119999999726,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) CIP: the seller pays freight, but does not bear all costs to destination",
+            "status": "passed",
+            "title": "CIP: the seller pays freight, but does not bear all costs to destination",
+            "duration": 0.15284199999996417,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) CFR: the seller pays freight, but does not bear all costs to destination",
+            "status": "passed",
+            "title": "CFR: the seller pays freight, but does not bear all costs to destination",
+            "duration": 0.15070600000001377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) CIF: the seller pays freight, but does not bear all costs to destination",
+            "status": "passed",
+            "title": "CIF: the seller pays freight, but does not bear all costs to destination",
+            "duration": 0.07915200000002187,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) FCA covers the on-board bill of lading option added in 2020",
+            "status": "passed",
+            "title": "FCA covers the on-board bill of lading option added in 2020",
+            "duration": 0.10327199999994718,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) FAS: the seller clears export, not only assists",
+            "status": "passed",
+            "title": "FAS: the seller clears export, not only assists",
+            "duration": 0.13463899999999285,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) FCA allows own transport",
+            "status": "passed",
+            "title": "FCA allows own transport",
+            "duration": 0.08777899999995498,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) DAP allows own transport",
+            "status": "passed",
+            "title": "DAP allows own transport",
+            "duration": 0.04626600000005965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) DPU allows own transport",
+            "status": "passed",
+            "title": "DPU allows own transport",
+            "duration": 0.04489200000000437,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "incoterms-explain (ICC public summary of Incoterms 2020)"
+            ],
+            "fullName": "incoterms-explain (ICC public summary of Incoterms 2020) DDP allows own transport",
+            "status": "passed",
+            "title": "DDP allows own transport",
+            "duration": 0.04896999999994023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) names the day of the check",
+            "status": "passed",
+            "title": "names the day of the check",
+            "duration": 0.07724799999994048,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-2.0-only: SaaS use is not distribution, and the two verdicts agree",
+            "status": "passed",
+            "title": "GPL-2.0-only: SaaS use is not distribution, and the two verdicts agree",
+            "duration": 0.6187059999999747,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-2.0-or-later: SaaS use is not distribution, and the two verdicts agree",
+            "status": "passed",
+            "title": "GPL-2.0-or-later: SaaS use is not distribution, and the two verdicts agree",
+            "duration": 0.11242200000003777,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-3.0-only: SaaS use is not distribution, and the two verdicts agree",
+            "status": "passed",
+            "title": "GPL-3.0-only: SaaS use is not distribution, and the two verdicts agree",
+            "duration": 0.1358620000000883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-3.0-or-later: SaaS use is not distribution, and the two verdicts agree",
+            "status": "passed",
+            "title": "GPL-3.0-or-later: SaaS use is not distribution, and the two verdicts agree",
+            "duration": 0.07766300000002957,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) AGPL still conflicts with SaaS, and the reason names the condition (a modified version)",
+            "status": "passed",
+            "title": "AGPL still conflicts with SaaS, and the reason names the condition (a modified version)",
+            "duration": 0.20303100000000995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'bsl' is ambiguous and is not guessed; the two SPDX ids resolve",
+            "status": "passed",
+            "title": "'bsl' is ambiguous and is not guessed; the two SPDX ids resolve",
+            "duration": 0.3185399999999845,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'public domain' is not a licence id",
+            "status": "passed",
+            "title": "'public domain' is not a licence id",
+            "duration": 0.21466800000007424,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) LGPL-2.1, the deprecated SPDX id, is known",
+            "status": "passed",
+            "title": "LGPL-2.1, the deprecated SPDX id, is known",
+            "duration": 0.10104999999998654,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'bsd' without a version says BSD-2-Clause was assumed",
+            "status": "passed",
+            "title": "'bsd' without a version says BSD-2-Clause was assumed",
+            "duration": 0.21792900000002646,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'lgpl' without a version says LGPL-3.0-only was assumed",
+            "status": "passed",
+            "title": "'lgpl' without a version says LGPL-3.0-only was assumed",
+            "duration": 0.062408000000004904,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'agpl' without a version says AGPL-3.0-only was assumed",
+            "status": "passed",
+            "title": "'agpl' without a version says AGPL-3.0-only was assumed",
+            "duration": 0.04676699999993161,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'Apache' without a version says Apache-2.0 was assumed",
+            "status": "passed",
+            "title": "'Apache' without a version says Apache-2.0 was assumed",
+            "duration": 0.04705899999999019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) 'mpl' without a version says MPL-2.0 was assumed",
+            "status": "passed",
+            "title": "'mpl' without a version says MPL-2.0 was assumed",
+            "duration": 0.05070299999999861,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) exact ids carry no such warning",
+            "status": "passed",
+            "title": "exact ids carry no such warning",
+            "duration": 0.09560399999998026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-2.0-only with GPL-3.0-or-later has no pair rule",
+            "status": "passed",
+            "title": "GPL-2.0-only with GPL-3.0-or-later has no pair rule",
+            "duration": 0.06660900000008496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-2.0-only with LGPL-3.0-only has no pair rule",
+            "status": "passed",
+            "title": "GPL-2.0-only with LGPL-3.0-only has no pair rule",
+            "duration": 0.043335999999953856,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) GPL-2.0-only with AGPL-3.0-only has no pair rule",
+            "status": "passed",
+            "title": "GPL-2.0-only with AGPL-3.0-only has no pair rule",
+            "duration": 0.046735000000012406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) CDDL-1.0 with GPL-2.0-only has no pair rule",
+            "status": "passed",
+            "title": "CDDL-1.0 with GPL-2.0-only has no pair rule",
+            "duration": 0.09421100000008664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) EPL-2.0 with GPL-3.0-only has no pair rule",
+            "status": "passed",
+            "title": "EPL-2.0 with GPL-3.0-only has no pair rule",
+            "duration": 0.07022000000006301,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) SSPL-1.0 with GPL-3.0-only has no pair rule",
+            "status": "passed",
+            "title": "SSPL-1.0 with GPL-3.0-only has no pair rule",
+            "duration": 0.8802210000000059,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) BUSL-1.1 with AGPL-3.0-only has no pair rule",
+            "status": "passed",
+            "title": "BUSL-1.1 with AGPL-3.0-only has no pair rule",
+            "duration": 0.1603650000000698,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) CDDL-1.0 contains a patent grant",
+            "status": "passed",
+            "title": "CDDL-1.0 contains a patent grant",
+            "duration": 0.10349500000006628,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) SSPL-1.0 contains a patent grant",
+            "status": "passed",
+            "title": "SSPL-1.0 contains a patent grant",
+            "duration": 0.04631399999993846,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "license-compatibility-check (SPDX License List 4103e93)"
+            ],
+            "fullName": "license-compatibility-check (SPDX License List 4103e93) Elastic-2.0 contains a patent grant",
+            "status": "passed",
+            "title": "Elastic-2.0 contains a patent grant",
+            "duration": 0.03785899999991216,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020372557,
+        "endTime": 1798020372579.0464,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a367ffab95ee92278/apps/api/src/capabilities/reference-lookups.test.ts"
+      }
+    ]
+  }
+}

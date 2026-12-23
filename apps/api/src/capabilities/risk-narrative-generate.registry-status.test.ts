@@ -32,20 +32,23 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     "swedish-company-data": ["deregistered"],
     "uk-company-data": ["dissolved", "in_liquidation", "receivership", "closed", "voluntary_arrangement", "insolvency", "administration", "removed"],
     "estonian-company-data": ["in_liquidation", "deleted", "in_bankruptcy"],
-    "lithuanian-company-data": ["Išregistruotas"],
-    "irish-company-data": ["Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis", "Struck Off", "Liquidation", "Liquidation(Receivership)", "Liquidation stayed", "Liquidation (UK)", "Strike Off Listed", "Ceased", "Ceased IRL", "Administration", "Administration (UK)", "Examinership", "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion", "De-Registered ICAV", "De-Registered Investment Company", "InActive",
+    "lithuanian-company-data": ["Išregistruotas", "Likviduotas", "Bankrutavęs", "Bankrutuojantis", "Likviduojamas dėl bankroto",
+      "Likviduojamas", "Inicijuojamas likvidavimas", "Restruktūrizuojamas", "Nepersiregistravęs"],
+    "irish-company-data": ["Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis", "Struck Off", "Liquidation", "Liquidation(Receivership)", "Liquidation stayed", "Liquidation (UK)", "Strike Off Listed", "Ceased", "Ceased IRL", "Administration", "Administration (UK)", "Examinership", "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion", "De-Registered ICAV", "De-Registered Investment Company", "InActive", "Conv. to IndProvSoc",
       "Normal (Form E8 (Notice of Appointment of Receiver) Per S436 CA 2014 has been filed with the CRO in respect of part or all of the property of the company, which property may or may not be beneficially owned by the company. Please refer to the relevant E8 form(s) for further information)"],
     "brazilian-company-data": ["BAIXADA", "INAPTA", "SUSPENSA", "NULA"],
     "au-company-data": ["Cancelled"],
     "singapore-company-data": ["Deregistered"],
     "swiss-company-data": ["CANCELLED", "BEING_CANCELLED"],
-    "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued"],
+    "canadian-company-data": ["Dissolved", "Inactive - Amalgamated", "Inactive - Discontinued",
+      "Active - intent to dissolve filed", "Active - dissolution pending (non-compliance)", "Active - discontinuance pending",
+      "Active - Intent To Dissolve Filed"], // letter case does not matter
     "latvian-company-data": ["Likvidēts", "Slēgts"],
     "croatian-company-data": ["inactive"],
     "slovak-company-data": ["inactive"],
     "austrian-company-data": ["dissolved"],
     "spanish-company-data": ["inactive"],
-    "belgian-company-data": ["inactive"],
+    "belgian-company-data": ["inactive", "stopped", "deleted"],
     "bulgarian-company-data": ["inactive"],
     "cypriot-company-data": ["inactive"],
     "dutch-company-data": ["inactive"],
@@ -67,7 +70,7 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
         });
         expect(messageCreate).not.toHaveBeenCalled();
         expect(output.passed_checks).toEqual([]);
-        const terminal = ["deleted", "deregistered", "dissolved", "ceased", "closed", "terminated", "Išregistruotas", "Likvidēts", "Slēgts", "Cancelled", "BAIXADA", "NULA", "Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis", "Struck Off", "Struck Off - Early Dissolution", "Dissolved - Members Voluntary Winding Up", "Dissolved - Creditors Voluntary Winding Up", "Dissolved - Compulsory Winding Up (Insolvency)", "Ceased", "Deregistered", "CANCELLED", "Terminated", "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion", "De-Registered ICAV", "De-Registered Investment Company"].includes(status);
+        const terminal = ["stopped", "Likviduotas", "deleted", "deregistered", "dissolved", "ceased", "closed", "terminated", "Išregistruotas", "Likvidēts", "Slēgts", "Cancelled", "BAIXADA", "NULA", "Dissolved", "Dissolved-20 years", "Dissolved PostMerger", "Dissolved by Divis", "Struck Off", "Struck Off - Early Dissolution", "Dissolved - Members Voluntary Winding Up", "Dissolved - Creditors Voluntary Winding Up", "Dissolved - Compulsory Winding Up (Insolvency)", "Ceased", "Deregistered", "CANCELLED", "Terminated", "Deleted CB Merger", "Deleted per SE merge", "Deleted as per SE Tr", "Deleted CB Conversion", "De-Registered ICAV", "De-Registered Investment Company"].includes(status);
         expect(output.risk_level).toBe(terminal ? "critical" : "high");
         expect(output.risk_score).toBeGreaterThanOrEqual(terminal ? 90 : 75);
         expect(output.flags).toEqual([expect.objectContaining({ source_check: slug, severity: terminal ? "critical" : "high" })]);
@@ -198,6 +201,13 @@ describe("registry lifecycle consumers in KYB and invoice narratives", () => {
     const { output } = await getDirectExecutor("risk-narrative-generate")!({ check_results: { [slug]: { status } }, context: "kyb" });
     expect(output.flags).toEqual([]);
     expect(output.risk_level).toBe("none");
+  });
+  it("a pending end of registration in Canada is reviewed at high, not reported as ended", async () => {
+    vi.stubEnv("ANTHROPIC_API_KEY", "");
+    const { output } = await getDirectExecutor("risk-narrative-generate")!({
+      check_results: { "canadian-company-data": { status: "Active - Dissolution Pending (Non-compliance)" } }, context: "kyb",
+    });
+    expect(output.flags).toEqual([expect.objectContaining({ severity: "high", finding: expect.stringContaining("dissolution pending for non-compliance") })]);
   });
   it("a model safety decline falls back to the algorithmic assessment, recorded as llm_refusal", async () => {
     vi.stubEnv("ANTHROPIC_API_KEY", "synthetic-no-network-key");

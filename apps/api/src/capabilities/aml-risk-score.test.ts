@@ -2,10 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   EU_HIGH_RISK,
   EU_HIGH_RISK_AS_OF,
+  EU_TAX_LIST_AS_OF,
+  EU_TAX_NON_COOPERATIVE,
   FATF_BLACK_LIST,
   FATF_COUNTERMEASURES,
   FATF_GREY_LIST,
   FATF_LISTS_AS_OF,
+  OFFSHORE_CENTRES_OWN_LIST,
 } from "./aml-risk-score.js";
 import { getExecutor } from "./index.js";
 
@@ -16,7 +19,7 @@ import { getExecutor } from "./index.js";
 async function score(country_code: string) {
   const fn = getExecutor("aml-risk-score")!;
   const res = (await fn({ entity_name: "Example Holdings", entity_type: "company", country_code })) as {
-    output: { jurisdiction_risk: string; risk_factors: { factor: string }[]; risk_level: string; recommendation: string };
+    output: { jurisdiction_risk: string; risk_factors: { factor: string; points: number; description: string }[]; risk_level: string; recommendation: string };
   };
   return res.output;
 }
@@ -102,7 +105,8 @@ describe("aml-risk-score EU high-risk list (consolidated 2026-01-29)", () => {
 
 describe("aml-risk-score due-diligence floor for listed countries", () => {
   it("an EU-listed country with no other factor gets EDD, not 'SDD sufficient'", async () => {
-    for (const cc of ["RU", "DZ", "NA"]) {
+    // RU left this list on 2026-12-23: it is also on the EU tax list, a second factor.
+    for (const cc of ["DZ", "NA", "TT"]) {
       const out = await score(cc);
       expect(out.risk_level, cc).toBe("low");
       expect(out.recommendation, cc).toMatch(/^Enhanced Due Diligence \(EDD\) required/);
@@ -150,5 +154,42 @@ describe("aml-risk-score due-diligence floor for listed countries", () => {
     const out = await score("SE");
     expect(out.risk_level).toBe("low");
     expect(out.recommendation).toBe("Standard Due Diligence (SDD) sufficient. Review per normal schedule.");
+  });
+});
+
+describe("aml-risk-score secrecy jurisdictions (EU Annex I, OJ C/2026/5413 of 16 October 2026)", () => {
+  const secrecy = async (cc: string) => (await score(cc)).risk_factors.find((f) => f.factor === "secrecy_jurisdiction");
+
+  it("carries the publication date and the eight listed jurisdictions", () => {
+    expect(EU_TAX_LIST_AS_OF).toBe("2026-10-16");
+    expect([...EU_TAX_NON_COOPERATIVE].sort()).toEqual(["AI", "AS", "GU", "PW", "RU", "TC", "VI", "VU"]);
+  });
+
+  it("every Annex I jurisdiction scores the factor and names the EU list", async () => {
+    for (const cc of EU_TAX_NON_COOPERATIVE) {
+      expect(await secrecy(cc), cc).toMatchObject({ points: 10, description: expect.stringContaining("EU list of non-cooperative") });
+      expect((await secrecy(cc))!.description, cc).toContain("2026-10-16");
+    }
+  });
+
+  it("a centre that is only on Strale's own list keeps its points and is not called a known tax haven", async () => {
+    for (const cc of OFFSHORE_CENTRES_OWN_LIST) {
+      expect(EU_TAX_NON_COOPERATIVE.has(cc), cc).toBe(false);
+      const f = await secrecy(cc);
+      expect(f, cc).toMatchObject({ points: 10 });
+      expect(f!.description, cc).toContain("Strale's own list");
+      expect(f!.description, cc).not.toContain("known secrecy/tax haven");
+    }
+  });
+
+  it("Russia is on both EU lists: medium, and still enhanced due diligence", async () => {
+    const out = await score("RU");
+    expect(out.risk_factors.map((f) => f.factor)).toEqual(expect.arrayContaining(["eu_high_risk", "secrecy_jurisdiction"]));
+    expect(out.risk_level).toBe("medium");
+    expect(out.recommendation).toMatch(/^Enhanced Due Diligence \(EDD\) required/);
+  });
+
+  it("other countries do not score it", async () => {
+    for (const cc of ["SE", "DE", "US", "SG"]) expect(await secrecy(cc), cc).toBeUndefined();
   });
 });
