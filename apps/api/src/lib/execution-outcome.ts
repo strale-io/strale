@@ -183,6 +183,17 @@ const NOT_BILLABLE_ALONE_IN_A_BUNDLE: Record<string, { flag: string; when: (outp
 const BUNDLE_FLAGS = Object.values(NOT_BILLABLE_ALONE_IN_A_BUNDLE).map((rule) => rule.flag);
 
 /**
+ * Tools that only restate the other steps' results (`$all_results`). They
+ * answer even when every check failed, so inside a bundle their answer never
+ * counts towards the charge. Sold on its own, such a tool is billed as usual.
+ * execution-outcome.test.ts fails if a bundle maps `$all_results` into a tool
+ * that is missing here.
+ */
+export const SUMMARY_TOOLS: ReadonlySet<string> = new Set(["risk-narrative-generate"]);
+const SUMMARY_FLAG = "summary_of_other_steps";
+const isSummary = (o: ExecutionOutcome) => o.output_assessment?.quality_flags.includes(SUMMARY_FLAG) ?? false;
+
+/**
  * Assess a capability's output value.
  *
  * Pure and total: it never throws and never reaches the network or the
@@ -237,6 +248,7 @@ export function assessOutput(
 
   const bundleRule = NOT_BILLABLE_ALONE_IN_A_BUNDLE[slug];
   if (semantically_usable && bundleRule?.when(obj)) quality_flags.push(bundleRule.flag);
+  if (semantically_usable && SUMMARY_TOOLS.has(slug)) quality_flags.push(SUMMARY_FLAG);
 
   const contract = CAPABILITY_OUTPUT_CONTRACTS[slug];
   let contract_valid: boolean | null = null;
@@ -622,7 +634,7 @@ export interface SolutionOutcome extends ExecutionOutcome {
  * sold for. Otherwise at least one usable step is billable — a bundle is priced
  * as a bundle, and partial delivery is disclosed in the audit trail rather than
  * priced by the step. The exception is a run whose every usable step is one of
- * `NOT_BILLABLE_ALONE_IN_A_BUNDLE`.
+ * `NOT_BILLABLE_ALONE_IN_A_BUNDLE` or `SUMMARY_TOOLS`.
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
@@ -667,7 +679,8 @@ export function aggregateSolutionOutcome(
     return { ...outcomeFromGate(gate), steps_total, steps_succeeded };
   }
 
-  if (steps_succeeded === 0) {
+  const answers = stepOutcomes.filter((o) => o.success && !isSummary(o));
+  if (answers.length === 0) {
     const anyRetryable = stepOutcomes.some((o) => o.retryable);
     return {
       success: false,
@@ -677,15 +690,17 @@ export function aggregateSolutionOutcome(
       fault: "provider",
       output_assessment: null,
       counts_against_capability: false,
-      error_message: "no step produced usable output",
+      error_message: steps_succeeded === 0
+        ? "no step produced usable output"
+        : "no check returned a result, so there was nothing to summarise",
       steps_total,
       steps_succeeded,
     };
   }
 
   const carriesTheCharge = (o: ExecutionOutcome) =>
-    o.success && !o.output_assessment?.quality_flags.some((f) => BUNDLE_FLAGS.includes(f));
-  if (!stepOutcomes.some(carriesTheCharge)) {
+    !o.output_assessment?.quality_flags.some((f) => BUNDLE_FLAGS.includes(f));
+  if (!answers.some(carriesTheCharge)) {
     return {
       success: false,
       failure_class: "output_unusable",

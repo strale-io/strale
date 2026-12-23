@@ -1,5 +1,5 @@
-"""composio-strale — available Strale capabilities as Composio custom tools."""
+"""composio-strale — available Strale capabilities as Composio local tools."""
 
-from .toolkit import register_strale_tools, StraleToolkit
+from .toolkit import StraleToolkit, strale_tools
 
-__all__ = ["register_strale_tools", "StraleToolkit"]
+__all__ = ["StraleToolkit", "strale_tools"]
