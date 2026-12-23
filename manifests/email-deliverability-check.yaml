@@ -115,4 +115,4 @@ data_access:
   acquisition_method: vendor_api
   upstream_vendor: spamcop
   checks: pending
-  checks_note: "Pending: queries the SpamCop DNS blocklist only. SpamCop's published pages invite DNS lookups from custom software free of charge and state no commercial limit, but do not address reselling results (lib/vendor-terms.data.json; DQ-51)."
+  checks_note: "Pending: queries the SpamCop DNS blocklist only. SpamCop's published pages invite DNS lookups from custom software free of charge and state no commercial limit, but do not address reselling results (lib/vendor-terms.data.json; DQ-52)."

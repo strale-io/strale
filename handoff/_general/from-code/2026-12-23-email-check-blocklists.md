@@ -6,14 +6,14 @@ Intent: make `email-deliverability-check` query only a blocklist whose terms do 
 - Only an answer in 127.0.0.0/8 (127.255.255.x excepted) counts as a listing.
 - An IPv6-only domain returns `blacklisted: null` instead of false. A domain with no address keeps false and its historical credit.
 - Description, output schema and a new limitation name SpamCop as the one list checked. They reach production through the boot-time manifest text sync; no startup block.
-- `vendor-terms.data.json` has rows for SpamCop (`unverified`), Spamhaus (`prohibited`) and Barracuda (`unverified`, unused). DQ-51 asks Petter about SpamCop.
+- `vendor-terms.data.json` has rows for SpamCop (`unverified`), Spamhaus (`prohibited`) and Barracuda (`unverified`, unused). DQ-52 asks Petter about SpamCop.
 
 ## Evidence
 - `archive/receipts/2026-12-23-test-run-email-check-blocklists-before.json`
 - `archive/receipts/2026-12-23-test-run-email-check-blocklists-after.json`
 
 ## Open
-- DQ-51: SpamCop's pages never say whether a lookup answer may be passed on in a paid tool.
+- DQ-52: SpamCop's pages never say whether a lookup answer may be passed on in a paid tool.
 - The `email-audit` bundle copy says "the complete deliverability audit" and "every factor". Bundle copy does not sync at boot, so narrowing it needs a startup block.
 - The tool's older limitation talks about SMTP checks; the tool does none.
 - The blocklist check uses the domain's own first IPv4 address, not its mail servers' addresses.

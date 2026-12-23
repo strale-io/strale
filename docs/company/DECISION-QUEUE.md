@@ -14,7 +14,7 @@ fill the expanded panel.
 
 ## OPEN
 
-**DQ-51** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
+**DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
 
 *What is established (2026-12-23):*
 - The tool asked three blocklists. Spamhaus' free service is for non-commercial use only, and Barracuda's site refused our reader, so its terms are unread. Both lookups are removed.

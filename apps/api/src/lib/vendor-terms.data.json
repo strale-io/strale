@@ -658,7 +658,7 @@
       "Downloading the whole list is a separate paid service at $1000 a year per server, and a private mirror's operator may do what they like with the file '(except share it with others)' (340). Strale downloads nothing; it makes one DNS query per call.",
       "Not settled: no page says whether the answer to a lookup may be passed on in a paid API. Nothing read forbids it, but silence is not permission, so resale stays unverified and the manifest's data_access checks stay pending."
     ],
-    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-51 (open); DEC-20261023-A, allowed with checks, checks pending"
+    "decision_ref": "docs/company/DECISION-QUEUE.md DQ-52 (open); DEC-20261023-A, allowed with checks, checks pending"
   },
   {
     "vendor": "Spamhaus (free public DNSBL mirrors)",
