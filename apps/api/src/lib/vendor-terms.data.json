@@ -283,9 +283,9 @@
       "serp-related-questions"
     ],
     "resale": "permitted",
-    "terms_url": "https://serper.dev/terms",
+    "terms_url": "https://github.com/strale-io/strale/blob/main/docs/operations/vendor-permissions/2026-10-27-serper.md",
     "accessed": "2026-10-28",
-    "how_read": "Written reply from support@serper.dev on 2026-10-27 19:40 CET to Petter's email of 2026-10-26 asking whether per-call resale is permitted; read from the inbox by the 2026-10-28 morning run (docs/company/OUTBOX.yaml serper-resale-terms). The published terms (\"Updated on May 29, 2024\", read 2026-10-26) are silent on resale.",
+    "how_read": "Written reply from support@serper.dev on 2026-10-27 19:40 CET to Petter's email of 2026-10-26 asking whether per-call resale is permitted; read from the inbox by the 2026-10-28 morning run (docs/company/OUTBOX.yaml serper-resale-terms). The deciding quote is from that reply, archived at terms_url. The published terms (https://serper.dev/terms, \"Updated on May 29, 2024\", read 2026-10-26) are silent on resale.",
     "deciding_quote": "Using Serper as an upstream source within a value-added commercial service is permitted under our standard terms. This includes returning processed results through your own per-call API.",
     "findings": [
       "Serper, in writing: \"Using Serper as an upstream source within a value-added commercial service is permitted under our standard terms. This includes returning processed results through your own per-call API.\"",

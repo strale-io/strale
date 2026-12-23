@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // OpenAlex — free, keyless, and already the source behind paper-details and
 // academic-paper-search, so this adds no new upstream dependency.
@@ -88,6 +89,26 @@ async function openalex(path: string, timeoutMs = 6_000): Promise<Response> {
   return res;
 }
 
+/**
+ * One citation list, or null when OpenAlex did not give one. A reply without a
+ * `results` array is a failed list, not an empty one.
+ */
+async function fetchWorkList(path: string): Promise<{ works: Record<string, unknown>[]; total: number | null } | null> {
+  try {
+    const res = await openalex(path);
+    if (!res.ok) return null;
+    const body = await readJsonWithLimit<WorkList | null>(res);
+    if (!body || !Array.isArray(body.results)) return null;
+    return {
+      works: body.results.flatMap((w) => { const n = normalizeWork(w); return n ? [n] : []; }),
+      total: typeof body.meta?.count === "number" ? body.meta.count : null,
+    };
+  } catch {
+    // degraded-ok: null sets citations_unavailable or references_unavailable, and the call throws, unbilled, when no requested list arrived.
+    return null;
+  }
+}
+
 registerCapability("citation-graph", async (input: CapabilityInput) => {
   const raw = typeof input.paper_id === "string" ? input.paper_id.trim() : "";
   if (raw.length === 0) {
@@ -123,42 +144,30 @@ registerCapability("citation-graph", async (input: CapabilityInput) => {
   // one failing degrades that edge rather than the whole call.
   const refIds = referencedWorks.slice(0, limit).map((u) => shortId(u)).filter((v): v is string => v !== null);
 
-  const [citeRes, refRes] = await Promise.all([
+  const [citing, referenced] = await Promise.all([
     wantCitations
-      ? openalex(`/works?filter=cites:${id}&per-page=${limit}&sort=cited_by_count:desc`).catch(() => null)
-      : Promise.resolve(null),
+      ? fetchWorkList(`/works?filter=cites:${id}&per-page=${limit}&sort=cited_by_count:desc`)
+      : null,
     wantReferences && refIds.length > 0
-      ? openalex(`/works?filter=openalex_id:${refIds.join("|")}&per-page=${refIds.length}`).catch(() => null)
-      : Promise.resolve(null),
+      ? fetchWorkList(`/works?filter=openalex_id:${refIds.join("|")}&per-page=${refIds.length}`)
+      : null,
   ]);
 
-  let citations: Record<string, unknown>[] = [];
-  let citingTotal: number | null = null;
   let citationsUnavailable = wantCitations;
-  if (citeRes?.ok) {
-    const body = await readJsonWithLimit<WorkList>(citeRes);
-    citations = (body.results ?? []).flatMap((w) => { const n = normalizeWork(w); return n ? [n] : []; });
-    citingTotal = typeof body.meta?.count === "number" ? body.meta.count : null;
-    citationsUnavailable = false;
-  }
+  if (citing) citationsUnavailable = false;
 
-  let references: Record<string, unknown>[] = [];
-  let referencesUnavailable = wantReferences && refIds.length > 0;
-  if (refRes?.ok) {
-    const body = await readJsonWithLimit<WorkList>(refRes);
-    references = (body.results ?? []).flatMap((w) => { const n = normalizeWork(w); return n ? [n] : []; });
-    referencesUnavailable = false;
-  } else if (wantReferences && refIds.length === 0) {
-    referencesUnavailable = false; // The work genuinely lists no references.
-  }
+  // A paper that lists references has some, so none coming back (no id we can
+  // look up, or no work for the ids) means we could not get them.
+  const hasReferences = wantReferences && referencedWorks.length > 0;
+  const referencesUnavailable = hasReferences && !referenced?.works.length;
 
   // Looking up one work is free at OpenAlex, but the edge queries are not, so a
   // spent daily budget fails every edge while the lookup still works. A paper
   // without a single edge is not the answer the caller pays for.
-  const attempted = [wantCitations, wantReferences && refIds.length > 0].filter(Boolean).length;
-  const failed = [citationsUnavailable, referencesUnavailable].filter(Boolean).length;
-  if (attempted > 0 && failed === attempted) {
-    throw new Error("OpenAlex did not answer the citation and reference queries. Retry later.");
+  const attempted = [wantCitations && "citations", hasReferences && "references"].filter(Boolean);
+  const failed = [citationsUnavailable, referencesUnavailable].filter(Boolean);
+  if (attempted.length > 0 && failed.length === attempted.length) {
+    throw new UpstreamUnavailableError("OpenAlex", `it gave no list of ${attempted.join(" or ")} for this paper; retry later.`);
   }
 
   return {
@@ -169,11 +178,11 @@ registerCapability("citation-graph", async (input: CapabilityInput) => {
       // what the cites: filter counts. They can differ by a small margin as
       // OpenAlex reindexes, so both are reported rather than reconciled.
       citation_count: typeof work.cited_by_count === "number" ? work.cited_by_count : null,
-      citing_works_total: citingTotal,
+      citing_works_total: citing?.total ?? null,
       reference_count: referencedWorks.length,
       open_access_pdf: work.best_oa_location?.pdf_url ?? null,
-      citations,
-      references,
+      citations: citing?.works ?? [],
+      references: referenced?.works ?? [],
       citations_unavailable: citationsUnavailable,
       references_unavailable: referencesUnavailable,
     },

@@ -41,11 +41,12 @@ input_schema:
     encoding: { type: string, enum: [ hex, base64 ], default: hex }
     items:
       type: array
+      minItems: 1
       maxItems: 1000
       description: "At most 64 KB (65536 UTF-8 JSON bytes, including brackets and escaping). Send IDs or indexes instead of full objects."
       items: { type: [string, number, boolean, "null"] }
       examples: [["item-a", "item-b", "item-c"]]
-    k: { type: integer, minimum: 0, maximum: 1000 }
+    k: { type: integer, minimum: 1, maximum: 1000 }
   oneOf:
     - type: object
       additionalProperties: false
@@ -108,6 +109,7 @@ input_schema:
           const: shuffle
         items: &a2
           type: array
+          minItems: 1
           maxItems: 1000
           description: "At most 64 KB (65536 UTF-8 JSON bytes, including brackets and escaping). Scalars only; send IDs or indexes instead of full objects."
           items: { type: [string, number, boolean, "null"] }
@@ -124,7 +126,7 @@ input_schema:
         items: *a2
         k:
           type: integer
-          minimum: 0
+          minimum: 1
           maximum: 1000
 output_schema:
   type: object
@@ -149,7 +151,7 @@ output_schema:
         unique: { type: boolean }
         length: { type: integer }
         encoding: { type: string }
-        items_count: { type: integer, minimum: 0, maximum: 1000 }
+        items_count: { type: integer, minimum: 1, maximum: 1000 }
         k: { type: integer }
 test_fixtures:
   health_check_input: { operation: uuid, count: 2 }
@@ -181,11 +183,11 @@ limitations:
   - title: Per-call limits
     text: "Integers and UUIDs: 1–1000 values. Integer bounds must be safe integers;
       inclusive range smaller than 2^48. Unique count cannot exceed range size.
-      Bytes: 1–1024. Shuffle and pick: at most 1000 scalar input items (string, number, boolean or null),
+      Bytes: 1–1024. Shuffle and pick: 1–1000 scalar input items (string, number, boolean or null),
       with at most 64 KB (65536 UTF-8 JSON bytes) for the serialized items array.
       Nested arrays and objects are refused; send IDs or indexes instead of full
-      objects. Parameters echo items_count instead of items. k from 0 to
-      items.length. Sampling is without replacement by position; duplicate input
+      objects. Parameters echo items_count instead of items. k from 1 to
+      items.length. An empty list is refused and not charged. Sampling is without replacement by position; duplicate input
       values may remain."
     category: coverage
     severity: info

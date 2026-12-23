@@ -1,6 +1,6 @@
 slug: entity-resolve
 name: Entity Resolve
-description: Resolve a company LEI, ISIN, BIC or registry number to a canonical GLEIF entity, with its available identifiers and legal address.
+description: Currently unavailable. Resolve a company LEI, ISIN, BIC or registry number to its GLEIF entity, with identifiers and legal address.
 search_tags:
   - ISIN to LEI
   - BIC to LEI
@@ -18,7 +18,11 @@ transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 gdpr_art_22_classification: data_lookup
-processes_personal_data: false
+# A sole trader's record carries their name and address.
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - address
 geography: global
 avg_latency_ms: 800
 data_access:
@@ -48,8 +52,9 @@ output_schema:
   type: object
   required: [resolved, as_of]
   properties:
-    resolved: { type: boolean }
-    reason: { type: string }
+    resolved:
+      type: boolean
+      description: Always true. A call that finds no single company fails with the reason and is not charged.
     match_method:
       type: string
       enum: [lei_direct, isin_mapping, bic_mapping, registry_id]
@@ -72,7 +77,7 @@ output_schema:
         headquarters_country: { type: [string, 'null'] }
         legal_address:
           type: [object, 'null']
-          description: GLEIF company legal address, preserved as published; not a person's address.
+          description: GLEIF legal address, preserved as published. For a sole trader it can be a person's address.
           properties:
             language: { type: [string, 'null'] }
             addressLines: { type: array, items: { type: string } }
@@ -107,7 +112,6 @@ test_fixtures:
   health_check_input: { identifier: HWUPKR0MPOU8FGXBT394, type: lei }
 output_field_reliability:
   resolved: guaranteed
-  reason: rare
   match_method: common
   bic_matched: rare
   confidence: common
@@ -139,8 +143,12 @@ output_field_reliability:
   identifiers.registry_number: common
   as_of: guaranteed
 limitations:
+  - title: Sole traders appear under their own name
+    text: GLEIF lists some sole traders, so a result can contain a person's name and address. No person is looked up or profiled.
+    category: coverage
+    severity: info
   - title: LEI coverage only
-    text: Only entities with GLEIF LEI records can resolve. A clean absence or nonunique match returns resolved false; identifiers are those published by GLEIF.
+    text: Only entities with GLEIF LEI records can resolve. If none or several match, the call fails with the reason and is not charged; identifiers are those published by GLEIF.
     category: coverage
     severity: info
   - title: VAT numbers are not accepted
@@ -148,7 +156,7 @@ limitations:
     category: coverage
     severity: info
   - title: Registry authority and number
-    text: Registry inputs need a country, an identifiable GLEIF registration authority and number formatting matching GLEIF. Multiple candidates are not automatically selected.
+    text: Registry inputs need a country, an identifiable GLEIF registration authority and number formatting matching GLEIF. Several candidates are never narrowed to one automatically.
     category: coverage
     severity: info
   - title: BIC and ISIN mappings can be incomplete

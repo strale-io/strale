@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { readJsonWithLimit } from "../lib/resource-limits.js";
 import { readBoundedInt } from "../lib/capability-input.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // openFDA enforcement (recall) reports — free, keyless. Covers the three
 // product domains the FDA regulates; CPSC consumer goods are a different
@@ -52,13 +53,18 @@ export function formatFdaDate(v?: string): string | null {
   return `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6, 8)}`;
 }
 
+/** The term as openFDA receives it: its own quotes and backslashes would end the phrase. */
+function searchTerm(term: string): string {
+  return term.replace(/["\\]/g, " ").trim();
+}
+
 /**
  * Build the `search` expression. openFDA's operators (`+AND+`, `+OR+`) must
  * stay literal, so the term is percent-encoded per clause and the clauses are
  * joined by hand — URLSearchParams would encode the operators too.
  */
 export function buildSearch(term: string, classification: string | null): string {
-  const quoted = `"${term.replace(/["\\]/g, " ").trim()}"`;
+  const quoted = `"${searchTerm(term)}"`;
   const clauses = ["product_description", "reason_for_recall", "recalling_firm"]
     .map((f) => encodeURIComponent(`${f}:${quoted}`))
     .join("+OR+");
@@ -69,8 +75,8 @@ export function buildSearch(term: string, classification: string | null): string
 
 registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   const term = typeof input.query === "string" ? input.query.trim() : "";
-  if (term.length < 2) {
-    throw new Error("'query' must be at least 2 characters — a product name, ingredient, firm or recall reason.");
+  if (searchTerm(term).length < 2) {
+    throw new Error("'query' must be at least 2 characters besides quotes — a product name, ingredient, firm or recall reason.");
   }
 
   const domain = input.domain === undefined || input.domain === null || input.domain === ""
@@ -128,8 +134,12 @@ registerCapability("fda-safety-search", async (input: CapabilityInput) => {
   }
   if (!res.ok) throw new Error(`openFDA returned HTTP ${res.status}.`);
 
-  const data = await readJsonWithLimit<FdaResponse>(res);
-  const recalls = (data.results ?? []).map((r) => ({
+  // An error object or a body without the list must never read as "0 recalls".
+  const unreadable = (cause?: unknown) =>
+    new UpstreamUnavailableError("openFDA enforcement reports", "the reply held no list of recalls; retry shortly.", { code: "unparseable", cause });
+  const data = await readJsonWithLimit<FdaResponse | null>(res).catch((cause: unknown) => { throw unreadable(cause); });
+  if (!data || data.error || !Array.isArray(data.results)) throw unreadable();
+  const recalls = data.results.map((r) => ({
     recall_number: r.recall_number ?? null,
     status: r.status ?? null,
     classification: r.classification ?? null,

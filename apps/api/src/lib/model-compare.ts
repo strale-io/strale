@@ -179,7 +179,7 @@ export async function runOnce(item: PlanItem, model: string): Promise<Run> {
       const sentinel = checkGuaranteedFieldsPresent(output, manifest.output_field_reliability);
       if (!sentinel.passed) failed.push(sentinel.failureReason ?? "guaranteed_field_missing");
       for (const check of expectedFieldsToChecks(known?.expected_fields ?? [])) {
-        if (!isCheckEnforced(check, manifest.output_field_reliability)) continue;
+        if (!isCheckEnforced(check, manifest.output_field_reliability, "known_answer")) continue;
         const r = runKnownAnswerCheck(check, output);
         if (!r.passed) failed.push(r.reason);
       }

@@ -19,6 +19,14 @@ function mockFetch(primary = list([record])) {
       : response(primary)));
 }
 afterEach(() => { vi.unstubAllGlobals(); });
+// Thrown, so not charged; the reason survives, and it is no mark against the tool's health.
+async function expectUnresolved(input: Record<string, unknown>, reason: string) {
+  const error = await resolveEntity(input).catch(error => error);
+  expect(error).toBeInstanceOf(EntityResolveError);
+  expect(error).toMatchObject({ error_code: "invalid_request", details: { reason } });
+  expect(error.message).toContain(`(${reason})`);
+  expect(isCapabilityRefusal(error.message)).toBe(true);
+}
 
 describe("identifier detection before upstream access", () => {
   it.each([lei, "549300MLUDYVRQOOXS22"])("accepts LEI checksum %s", value => expect(validLei(value)).toBe(true));
@@ -104,12 +112,12 @@ describe("resolution", () => {
   });
   it.each(["DEUTDEFF", "DEUTDEFFXXX"])("does not repeat an empty XXX lookup for %s", async identifier => {
     mockFetch(list([]));
-    expect((await resolveEntity({ identifier })).output).toMatchObject({ resolved: false, reason: "no_gleif_match" });
+    await expectUnresolved({ identifier }, "no_gleif_match");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it("does not fall back from an ambiguous branch BIC", async () => {
     mockFetch(list([record], 2));
-    expect((await resolveEntity({ identifier: "DEUTDEFF500" })).output).toMatchObject({ resolved: false, reason: "multiple_entities_matched" });
+    await expectUnresolved({ identifier: "DEUTDEFF500" }, "multiple_entities_matched");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it("bounds BIC output while retaining the full integer count", async () => {
@@ -131,19 +139,47 @@ describe("resolution", () => {
   });
   it("rejects a registry authority from another country", async () => {
     mockFetch();
-    expect((await resolveEntity({ identifier: "00048839", type: "registry", country: "SE" })).output).toMatchObject({ resolved: false, reason: "registry_country_mismatch" });
+    await expectUnresolved({ identifier: "00048839", type: "registry", country: "SE" }, "registry_country_mismatch");
   });
-  it("returns unresolved for clean empty results", async () => {
+  it.each([undefined, { id: "RA999999" }])("refuses a registry number whose registry GLEIF does not name: %j", async registeredAt => {
+    mockFetch(list([{ ...record, attributes: { ...record.attributes, entity: { ...record.attributes.entity, registeredAt } } }] as never));
+    await expectUnresolved({ identifier: "00048839", type: "registry", country: "GB" }, "registration_authority_unavailable");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it.each([{ registeredAs: "99999999" }, { registeredAt: { id: "RA000001" } }])("[upstream-failure] fails when the registry lookup answers with another company: %j", async change => {
+    mockFetch();
+    const other = { ...record, attributes: { ...record.attributes, entity: { ...record.attributes.entity, ...change } } };
+    vi.mocked(fetch).mockImplementation(async url => String(url).includes("/registration-authorities/")
+      ? response({ data: { attributes: { jurisdictions: [{ countryCode: "GB" }] } } })
+      : response(list([String(url).includes("registeredAt") ? other : record])));
+    await expect(resolveEntity({ identifier: "00048839", type: "registry", country: "GB" })).rejects.toMatchObject({
+      error_code: "execution_failed", message: "GLEIF returned inconsistent registry identifiers. Retry later.",
+    });
+  });
+  it.each([
+    ["another LEI", { ...record, attributes: { ...record.attributes, lei: "549300MLUDYVRQOOXS22" } }],
+    ["no LEI", { ...record, attributes: { ...record.attributes, lei: undefined } }],
+    ["no legal name", { ...record, attributes: { ...record.attributes, entity: { ...record.attributes.entity, legalName: undefined } } }],
+    ["no entity", { id: lei, attributes: {} }],
+  ])("[upstream-failure] fails when a direct LEI record carries %s", async (_label, data) => {
+    vi.stubGlobal("fetch", vi.fn(async () => response({ data })));
+    await expect(resolveEntity({ identifier: lei })).rejects.toMatchObject({
+      error_code: "execution_failed", message: "GLEIF returned incomplete entity data. Retry later.",
+    });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+  it("refuses clean empty results", async () => {
     mockFetch(list([]));
-    expect((await resolveEntity({ identifier: "US0378331005" })).output).toMatchObject({ resolved: false, reason: "no_gleif_match" });
+    await expectUnresolved({ identifier: "US0378331005" }, "no_gleif_match");
   });
-  it("[not-found] returns unresolved for a direct 404", async () => {
+  it("[not-found] refuses a direct 404, uncharged", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => response({}, 404)));
-    expect((await resolveEntity({ identifier: lei })).output).toMatchObject({ resolved: false, reason: "no_gleif_match" });
+    await expectUnresolved({ identifier: lei }, "no_gleif_match");
+    await expect(resolveEntity({ identifier: lei })).rejects.toThrow(/^'identifier' must be an identifier GLEIF lists for a company/);
   });
   it("does not choose the first of multiple matches, including truncated pages", async () => {
     mockFetch(list([record], 3));
-    expect((await resolveEntity({ identifier: "US0378331005" })).output).toMatchObject({ resolved: false, reason: "multiple_entities_matched" });
+    await expectUnresolved({ identifier: "US0378331005" }, "multiple_entities_matched");
     expect(fetch).toHaveBeenCalledTimes(1);
   });
   it.each([response("<html>private stack</html>", 503), response({ errors: [{ detail: "private" }] }), new Response("bad JSON")])("[upstream-failure] sanitizes upstream HTTP/JSON failures", async res => {

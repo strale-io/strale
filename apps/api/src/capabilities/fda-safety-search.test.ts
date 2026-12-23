@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { formatFdaDate, buildSearch } from "./fda-safety-search.js";
 
 const exec = getDirectExecutor("fda-safety-search")!;
@@ -32,7 +33,9 @@ describe("fda-safety-search", () => {
   it("refuses an unknown domain and an unknown classification before any call", async () => {
     await expect(exec({ query: "aspirin", domain: "vehicle" })).rejects.toThrow(/'domain' must be one of/);
     await expect(exec({ query: "aspirin", classification: "IV" })).rejects.toThrow(/'classification' must be one of/);
-    await expect(exec({ query: "a" })).rejects.toThrow(/'query' must be at least 2 characters/);
+    for (const query of ["a", '""', '"\\"', '"a"', ' " " ']) {
+      await expect(exec({ query })).rejects.toThrow(/^'query' must be at least 2 characters/);
+    }
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
@@ -91,5 +94,16 @@ describe("fda-safety-search", () => {
   ])("[upstream-failure] fails instead of reporting no recalls on HTTP %s", async (status, body, message) => {
     fetchMock.mockImplementation(async () => new Response(body, { status }));
     await expect(exec({ query: "aspirin" })).rejects.toThrow(message);
+  });
+
+  // "0 recalls" after an error would be the worst answer this tool can give.
+  it.each([
+    ["an empty object", "{}"], ["an error object", JSON.stringify({ error: { code: "SERVER_ERROR" } })],
+    ["an error beside an empty list", JSON.stringify({ error: { code: "SERVER_ERROR" }, results: [] })],
+    ["results that are not a list", JSON.stringify({ meta: { results: { total: 0 } }, results: null })],
+    ["a page instead of JSON", "<html></html>"], ["null", "null"],
+  ])("[upstream-failure] fails instead of reporting no recalls on HTTP 200 with %s", async (_label, body) => {
+    fetchMock.mockImplementation(async () => new Response(body, { status: 200 }));
+    await expect(exec({ query: "aspirin" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
   });
 });

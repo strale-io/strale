@@ -89,6 +89,7 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
+# Author names are not returned, but a title or venue can name a person.
 processes_personal_data: true
 personal_data_categories:
   - name
@@ -152,8 +153,8 @@ output_field_reliability:
 limitations:
   - title: Author names are not returned
     text: >-
-      Works are identified by title, year, venue, DOI and OpenAlex id. Use paper-details when you
-      need the authors of one work.
+      Works are identified by title, year, venue, DOI and OpenAlex id. A title can still name a
+      person. Use paper-details when you need the authors of one work.
     category: coverage
     severity: info
     workaround: Use paper-details for the authors of a work.
@@ -184,10 +185,10 @@ limitations:
     severity: info
   - title: Edge lists degrade independently of the counts
     text: >-
-      If one of the citations and references queries fails, the corresponding array is empty and the matching
-      citations_unavailable / references_unavailable flag is true. An empty array with the flag
-      false means the work genuinely has no edges of that kind. If every requested query fails,
-      the call fails and is not charged.
+      If OpenAlex gives only one of the two lists, the other array is empty and its
+      citations_unavailable or references_unavailable flag is true. An empty array with the flag
+      false means the work genuinely has no edges of that kind. If no requested list arrives, the
+      call fails and is not charged.
     category: availability
     severity: info
 

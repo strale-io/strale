@@ -24,6 +24,7 @@ input_schema:
   properties:
     query:
       type: string
+      minLength: 2
       description: Product name, ingredient, firm or recall reason
     domain:
       type: string
@@ -153,8 +154,9 @@ limitations:
     severity: info
   - title: An empty result is returned as a result
     text: >-
-      openFDA signals no matches with HTTP 404. That is translated into total_results 0 with an
-      empty list rather than an error, so a no-match query is not billed as a failure.
+      When openFDA answers that no recall matches, the result is total_results 0 with an empty
+      list, and the call is charged. If openFDA fails or sends a reply without a list of recalls,
+      the call fails and is not charged; it never shows as 0 recalls.
     category: accuracy
     severity: info
 

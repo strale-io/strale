@@ -37,7 +37,7 @@ function reliabilityOf(manifest: ContractManifest): Record<string, string> | und
 export function knownAnswerCheckCount(manifest: ContractManifest): number {
   const reliability = reliabilityOf(manifest);
   return expectedFieldsToChecks(manifest.test_fixtures?.known_answer?.expected_fields ?? [])
-    .filter((check) => isCheckEnforced(check, reliability)).length;
+    .filter((check) => isCheckEnforced(check, reliability, "known_answer")).length;
 }
 
 /** Every reason the output fails the slug's known_answer contract; empty when it passes. */
@@ -45,7 +45,7 @@ export function judgeKnownAnswer(manifest: ContractManifest, output: unknown): s
   const checks = expectedFieldsToChecks(manifest.test_fixtures?.known_answer?.expected_fields ?? []);
   const reliability = reliabilityOf(manifest);
   const failures = checks
-    .filter((check) => isCheckEnforced(check, reliability))
+    .filter((check) => isCheckEnforced(check, reliability, "known_answer"))
     .map((check) => runKnownAnswerCheck(check, output as Record<string, unknown>))
     .filter((r) => !r.passed)
     .map((r) => r.reason);

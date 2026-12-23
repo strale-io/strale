@@ -91,7 +91,7 @@ it("uses Fisher–Yates index bounds", async () => {
   expect(randomInt).toHaveBeenNthCalledWith(1, 3);
   expect(randomInt).toHaveBeenNthCalledWith(2, 2);
 });
-it.each([0, 1, 10, 1000])("picks %s input positions without replacement", async k => {
+it.each([1, 10, 1000])("picks %s input positions without replacement", async k => {
   const items = Array.from({ length: 1000 }, (_, id) => id);
   const { output } = await execute({ operation: "pick", items, k });
   const values = output.values as number[];
@@ -100,9 +100,7 @@ it.each([0, 1, 10, 1000])("picks %s input positions without replacement", async 
   for (const item of values) expect(items).toContainEqual(item);
   expect(items).toEqual(Array.from({ length: 1000 }, (_, i) => i));
 });
-it("allows empty shuffle and pick and duplicates at distinct positions", async () => {
-  expect((await execute({ operation: "shuffle", items: [] })).output.values).toEqual([]);
-  expect((await execute({ operation: "pick", items: [], k: 0 })).output.values).toEqual([]);
+it("treats duplicates as distinct positions", async () => {
   expect((await execute({ operation: "pick", items: [1, 1], k: 2 })).output.values).toEqual([1, 1]);
 });
 describe("input refusals before entropy is requested", () => {
@@ -122,6 +120,9 @@ describe("input refusals before entropy is requested", () => {
     { operation: "integers", min: 0, max: Number.MAX_SAFE_INTEGER + 1 },
     { operation: "integers", min: 0, max: 1, unique: "true" }, { operation: "integers", max: 1 },
     { operation: "shuffle", items: "abc" }, { operation: "shuffle", items: Array(1001).fill(1) },
+    // Nothing to shuffle or pick: refused, so an empty answer is never charged.
+    { operation: "shuffle", items: [] }, { operation: "pick", items: [], k: 1 },
+    { operation: "pick", items: [], k: 0 }, { operation: "pick", items: [1], k: 0 },
     { operation: "pick", items: [1], k: 2 }, { operation: "pick", items: [1], k: -1 },
     { operation: "pick", items: [1], k: 0.5 }, { operation: "pick", items: [1] },
     { operation: "pick", items: Array(1001).fill(1), k: 1 },
@@ -170,6 +171,8 @@ it("manifest schemas accept every operation and describe actual outputs", async 
   }
   expect(validInput({ operation: "uuid", min: 1 })).toBe(false);
   expect(validInput({ operation: "shuffle", items: [{}] })).toBe(false);
+  expect(validInput({ operation: "shuffle", items: [] })).toBe(false);
+  expect(validInput({ operation: "pick", items: [1], k: 0 })).toBe(false);
   expect(validInput({ operation: "pick", items: [[1]], k: 1 })).toBe(false);
   expect(validOutput({ operation: "shuffle", values: [], parameters: { operation: "shuffle", items: [] } })).toBe(false);
   const fixture = m.test_fixtures.known_answer;
@@ -204,7 +207,9 @@ it.each(["shuffle", "pick"] as const)("bounds %s UTF-8 JSON bytes and echoes onl
 
 it.each([
   [{ operation: "integers", min: 0 }, "max", "Provide 'max' as an integer."],
-  [{ operation: "pick", items: [] }, "k", "Provide 'k' as an integer."],
+  [{ operation: "pick", items: [1] }, "k", "Provide 'k' as an integer."],
+  [{ operation: "pick", items: [1], k: 0 }, "k", "Send 'k' as a JSON integer from 1 to 1000, at most items.length."],
+  [{ operation: "shuffle", items: [] }, "items", "Send 'items' as an array of 1 to 1000 scalars (string, number, boolean or null); send IDs or indexes instead of full objects."],
   [{ operation: "shuffle" }, "items", "Provide 'items' as an array of scalars."],
   [{ operation: "uuid", count: "2" }, "count", "Send 'count' as a JSON number from 1 to 1000."],
   [{ operation: "uuid", count: 1.5 }, "count", "Send 'count' as a JSON number from 1 to 1000."],

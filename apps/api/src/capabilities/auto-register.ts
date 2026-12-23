@@ -453,6 +453,12 @@ const DEACTIVATED = new Map<string, string>([
   ["uk-transport-access",  "UK property vertical parked — never validated, out of v1 wedge scope"],
   ["council-tax-lookup",   "UK property vertical parked — never validated, out of v1 wedge scope"],
   ["stamp-duty-calculate", "UK property vertical parked — never validated, out of v1 wedge scope"],
+  // Not a terms problem: GLEIF permits resale. Held so that the promotion job
+  // cannot list it, which needs is_active = true.
+  [
+    "entity-resolve",
+    "held 2026-12-23, before it was ever listed: GLEIF records can carry the names and addresses of sole traders, and its personal-data classification waits for Petter's answer (DEC-20261223-A). Its stored known answer must also be the one in the manifest, which checks the company by value. To lift: remove this entry and the \"Currently unavailable.\" opening of its description, set is_active back in the database (the sync here only ever deactivates), and run a backfill",
+  ],
 ]);
 
 export function getDeactivatedCapabilities(): ReadonlyMap<string, string> {

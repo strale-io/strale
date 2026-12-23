@@ -43,6 +43,17 @@ function unique(doc: Document | null): GleifRecord | undefined {
   return rows[0];
 }
 
+/** Why no single company could be named. Thrown, so the caller is not charged. */
+const UNRESOLVED = {
+  no_gleif_match: "must be an identifier GLEIF lists for a company; it lists none for this one",
+  multiple_entities_matched: "must be an identifier of one company; GLEIF lists several for this one, so send the LEI",
+  registry_country_mismatch: "must be a registry number in the country sent; GLEIF lists it under another country's registry",
+  registration_authority_unavailable: "must be a registry number whose registry GLEIF names; it names none for this one, so send the LEI",
+};
+function unresolved(reason: keyof typeof UNRESOLVED): EntityResolveError {
+  return new EntityResolveError("invalid_request", `'identifier' ${UNRESOLVED[reason]} (${reason}).`, { reason });
+}
+
 export async function resolveEntity(input: CapabilityInput) {
   const { identifier, type, country } = parseIdentifier(input);
   const match_method = { lei: "lei_direct", isin: "isin_mapping", bic: "bic_mapping", registry: "registry_id" }[type];
@@ -52,7 +63,6 @@ export async function resolveEntity(input: CapabilityInput) {
     source: "GLEIF",
     fetched_at: fetchedAt, acquisition_method: "direct_api", data_access_lane: "preferred", upstream_vendor: "gleif",
   } });
-  const unresolved = (reason: string) => result({ resolved: false, reason, as_of: fetchedAt });
   try {
     let doc: Document | null;
     let record: GleifRecord | undefined;
@@ -66,10 +76,10 @@ export async function resolveEntity(input: CapabilityInput) {
       if (record) {
         const entity = record.attributes.entity;
         const authority = entity.registeredAt?.id;
-        if (!authority || authority === "RA999999") return unresolved("registration_authority_unavailable");
+        if (!authority || authority === "RA999999") throw unresolved("registration_authority_unavailable");
         const authorityDoc = await request(`/registration-authorities/${encodeURIComponent(authority)}`);
         const jurisdictions = (authorityDoc?.data as { attributes?: { jurisdictions?: { countryCode: string }[] } })?.attributes?.jurisdictions;
-        if (!jurisdictions?.some(j => j.countryCode === country)) return unresolved("registry_country_mismatch");
+        if (!jurisdictions?.some(j => j.countryCode === country)) throw unresolved("registry_country_mismatch");
         doc = await search({ "entity.registeredAs": identifier, "entity.registeredAt": authority });
         record = unique(doc);
         if (record && (record.attributes.entity.registeredAs?.toUpperCase() !== identifier || record.attributes.entity.registeredAt?.id !== authority)) {
@@ -86,7 +96,7 @@ export async function resolveEntity(input: CapabilityInput) {
       }
       record = unique(doc);
     }
-    if (!record) return unresolved((doc?.meta?.pagination?.total ?? records(doc).length) > 1 ? "multiple_entities_matched" : "no_gleif_match");
+    if (!record) throw unresolved((doc?.meta?.pagination?.total ?? records(doc).length) > 1 ? "multiple_entities_matched" : "no_gleif_match");
     const a = record.attributes;
     const e = a?.entity;
     if (!a?.lei || !e?.legalName?.name || (type === "lei" && a.lei !== identifier)) {

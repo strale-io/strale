@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { getDirectExecutor } from "./index.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { resolveWorkPath, shortId, normalizeWork } from "./citation-graph.js";
 
 const exec = getDirectExecutor("citation-graph")!;
@@ -88,7 +89,7 @@ describe("citation-graph", () => {
 
   it("honours direction=references and issues no citations query", async () => {
     fetchMock.mockImplementation(async (url: string) =>
-      url.includes("filter=openalex_id:") ? ok({ results: [] }) : ok(WORK));
+      url.includes("filter=openalex_id:") ? ok({ results: [{ id: "https://openalex.org/W1557405337" }] }) : ok(WORK));
     const { output } = await exec({ paper_id: "W2159974629", direction: "references" });
     expect(fetchMock.mock.calls.every((c) => !String(c[0]).includes("filter=cites:"))).toBe(true);
     expect(output.citations).toEqual([]);
@@ -127,11 +128,42 @@ describe("citation-graph", () => {
   // The free lookup still works when the day's budget is spent, so without
   // this the caller would pay for a paper with no edges at all.
   it.each([
-    ["both", 429], ["citations", 429], ["references", 500],
-  ])("[upstream-failure] fails when every requested edge fails (direction %s, HTTP %s)", async (direction, status) => {
+    ["both", 429, "citations or references"], ["citations", 429, "citations"], ["references", 500, "references"],
+  ])("[upstream-failure] fails when every requested edge fails (direction %s, HTTP %s)", async (direction, status, lists) => {
     fetchMock.mockImplementation(async (url: string) =>
       url.includes("filter=") ? new Response("{}", { status }) : ok(WORK));
-    await expect(exec({ paper_id: "W2159974629", direction })).rejects.toThrow(/OpenAlex did not answer/);
+    await expect(exec({ paper_id: "W2159974629", direction })).rejects.toThrow(
+      `Upstream unavailable: OpenAlex: it gave no list of ${lists} for this paper; retry later.`);
+  });
+
+  // A reply that is not a list is a failed list, never an empty one.
+  it.each([
+    ["no results array", "{}"], ["an error object", JSON.stringify({ error: "budget", message: "spent" })],
+    ["results that are not a list", JSON.stringify({ results: null })], ["a page instead of JSON", "<html></html>"], ["null", "null"],
+  ])("[upstream-failure] treats HTTP 200 with %s as a failed list", async (_label, body) => {
+    fetchMock.mockImplementation(async (url: string) => {
+      if (url.includes("filter=cites:")) return new Response(body, { status: 200 });
+      return url.includes("filter=") ? ok({ results: [{ id: "https://openalex.org/W1557405337" }] }) : ok(WORK);
+    });
+    const { output } = await exec({ paper_id: "W2159974629" });
+    expect(output).toMatchObject({ citations: [], citations_unavailable: true, citing_works_total: null, references_unavailable: false });
+    await expect(exec({ paper_id: "W2159974629", direction: "citations" })).rejects.toBeInstanceOf(UpstreamUnavailableError);
+  });
+
+  it("flags references as unavailable when the paper lists some but none has a usable id", async () => {
+    fetchMock.mockImplementation(async (url: string) => url.includes("filter=cites:")
+      ? ok({ meta: { count: 1 }, results: [{ id: "https://openalex.org/W3037447387" }] })
+      : ok({ ...WORK, referenced_works: ["https://openalex.org/A1", "nonsense"] }));
+    const { output } = await exec({ paper_id: "W2159974629" });
+    expect(output).toMatchObject({ references: [], references_unavailable: true, reference_count: 2, citations_unavailable: false });
+    await expect(exec({ paper_id: "W2159974629", direction: "references" })).rejects.toThrow(/no list of references/);
+  });
+
+  it("flags references as unavailable when OpenAlex returns no work for the listed ids", async () => {
+    fetchMock.mockImplementation(async (url: string) => url.includes("filter=cites:")
+      ? ok({ meta: { count: 0 }, results: [] }) : url.includes("filter=") ? ok({ results: [] }) : ok(WORK));
+    const { output } = await exec({ paper_id: "W2159974629" });
+    expect(output).toMatchObject({ references: [], references_unavailable: true, reference_count: 2, citations: [], citations_unavailable: false });
   });
 
   it("answers for a work that lists no references", async () => {

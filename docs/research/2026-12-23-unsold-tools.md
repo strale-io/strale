@@ -29,23 +29,27 @@ sources:
 # Finished tools that are not on sale
 
 On 2026-12-23 the repository held 362 tool manifests and the public catalogue 291 tools.
-This file goes through the difference. Six tools can go on sale, two should be retired as
+This file goes through the difference. Six tools have clear terms: four of them can
+go on sale, and two wait for an answer about personal data. Two others should be retired as
 duplicates, four are held back by their source's terms, and the rest need a decision.
 
 ## Ready to launch
 
+`google-news-search` and `entity-resolve` are **waiting for the founder's yes** on a
+personal-data classification (see below). The other four are ready.
+
 The change that adds this file fixes what kept these six back. Each has terms read at the
-source today (`vendor-terms.data.json`), tests for a good answer, no match and a source
-failure, a known answer checked by value, search words, and a line in
-`docs/release/pending-tool-releases.yaml`.
+source today, or for Serper an archived written reply (`vendor-terms.data.json`), tests for a
+good answer, no match and a source failure, a known answer checked by value, search words, and
+a line in `docs/release/pending-tool-releases.yaml`.
 
 | Tool | Price | Our cost per answer | Why it was not on sale | What was fixed | How it goes on sale |
 |---|---|---|---|---|---|
 | `fda-safety-search` | €0.05 | none | Onboarded on 2026-09-06 but never listed: no terms record, and it is tested too rarely to list itself (see below) | Terms record; known answer is now one 2023 recall, matched by number and date; failure tests | Backfill, then a **listing block** |
 | `citation-graph` | €0.03 | none (free daily budget) | Same as above | Terms record; author names removed; daily limit corrected; an answer with every citation list missing now fails instead of being charged | Backfill, then a **listing block** |
-| `google-news-search` | €0.10 | under €0.01 | In the database since August but never listed: a paid source is not tested on a schedule, so it cannot list itself. It had no test file of its own | Own tests; cost recorded; known answer stricter | Backfill, then a **listing block** |
-| `eurostat-data` | €0.03 | none | Onboarded on 2026-10-30, but its stored test inputs had gone stale | Terms re-read; known answer pinned to a closed period | Backfill, then **automatic** after a green week |
-| `entity-resolve` | €0.15 | none | Onboarded on 2026-10-30, same stale inputs | VAT route removed, so GLEIF is the only source; known answer by value | Backfill, then **automatic** after a green week |
+| `google-news-search` | €0.10 | under €0.01 | In the database since August but never listed: a paid source is not tested on a schedule, so it cannot list itself. It had no test file of its own | Own tests; cost recorded; known answer stricter; image links dropped; an empty search fails uncharged | The founder's yes, a backfill, then a **listing block** |
+| `eurostat-data` | €0.03 | none | Onboarded on 2026-10-30, but its stored test inputs had gone stale, which #1157 repaired | Terms re-read; known answer pinned to a closed period | **Automatic**, perhaps around 25–28 December and without this change; a backfill brings the stricter known answer |
+| `entity-resolve` | €0.15 | none | Onboarded on 2026-10-30, same stale inputs | VAT route removed, so GLEIF is the only source; known answer by value and enforced; an identifier that names no single company fails uncharged | **Held.** The founder's yes, then the hold is lifted and a backfill run |
 | `secure-random` | €0.02 | none (computed here) | Never onboarded | Known answer with only one correct result; tagged tests | Onboarding, then **automatic** after a green week |
 
 None of the six repeats a tool on sale. The nearest neighbours: `us-product-recall-search`
@@ -58,10 +62,35 @@ follow citations; `company-news` covers companies only; `nordic-statistics` and
 
 The automatic listing job (`capability-promotion.ts`) wants at least 40 test results over five
 days within one week. A tool in cost class `free_quota` is tested at most once a day per
-suite, which gives about 35. **So no `free_quota` tool can ever list itself**, however healthy
-it is. A paid tool is never tested on a schedule at all. Both kinds need a listing block in the
-startup migrations; only `free_unlimited` tools get there alone. The job also acts only when
-`CAPABILITY_PROMOTION_ENFORCE` is on in production, which was not checked here.
+suite. With the usual five suites that gives about 35 results, so such a tool is unlikely to
+list itself however healthy it is; one with more suites could. A paid tool is never tested on
+a schedule at all. Plan a listing block in the startup migrations for both kinds. The job also
+acts only when `CAPABILITY_PROMOTION_ENFORCE` is on in production, which was not checked here.
+
+**Two of the six already have production rows and are `free_unlimited`: `eurostat-data` and
+`entity-resolve`.** Since #1157 their stored suites can turn green, so the job may list them by
+itself around 25–28 December, whether or not this change is merged.
+
+- `eurostat-data` may list itself. Nothing stands in the way.
+- `entity-resolve` must not, so it is now in the `DEACTIVATED` list in `auto-register.ts`. Every
+  start sets its `is_active` to false, and the listing job only considers active tools. The
+  hold therefore works from the deploy that carries it.
+
+### Waiting for the founder: personal data
+
+Two of the six said they handle no personal data, which was wrong. Both now declare it, as a
+plain lookup (`data_lookup`). That is a proposal, not an approved classification.
+
+| Tool | What can appear | Declared |
+|---|---|---|
+| `google-news-search` | People named in headlines and snippets | name |
+| `entity-resolve` | Name and address of sole traders in the GLEIF register | name, address |
+
+The same gap exists in tools already on sale, which this change leaves alone. Certain:
+`company-news` (headlines) and `lei-lookup` (the same GLEIF records). Likely, from their
+descriptions and not checked output by output: `google-search`, `serp-analyze`,
+`brand-mention-search`, `gleif-l2-ubo-lookup`, `gleif-l2-children-lookup`, `vat-validate`,
+`food-safety-rating-uk`, `npm-package-info`, `pypi-package-info`.
 
 Listing blocks needed, in this order: `fda-safety-search`, `citation-graph`,
 `google-news-search`. Each comes after a successful backfill run, because a changed known answer
@@ -76,6 +105,9 @@ reaches the database only through one.
 - **`fda-safety-search`**: 1,000 calls a day without a key.
 - **`entity-resolve`** no longer accepts VAT numbers. It refuses them before any lookup and
   says which identifiers to send instead.
+- **Charging:** an empty news search, an identifier that names no single company, and an empty
+  list to shuffle or pick from all fail without a charge. "No matching recall" is a real answer
+  and is charged; a failed or unreadable FDA reply is an error, never "0 recalls".
 
 ## Retire: a tool on sale already does the job
 
