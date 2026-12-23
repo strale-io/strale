@@ -7,8 +7,8 @@
  *  - Composer returns evidence map even when individual evaluators fail
  *  - Verdict computation produces a valid verdict given the evidence
  *
- * Network calls are made against real free APIs (DefiLlama, Sourcify,
- * ScamSniffer GitHub, EAS GraphQL); test is allowed to fail offline.
+ * Network calls are made against real free APIs (Sourcify, ScamSniffer GitHub,
+ * EAS GraphQL); test is allowed to fail offline.
  */
 
 import { describe, it, expect } from "vitest";
@@ -139,18 +139,17 @@ describe("web3-assurance composer", () => {
     expect(spofLink?.why).toMatch(/KelpDAO|single-point-of-failure/i);
   }, 30000);
 
-  it("surfaces cross-protocol exposure for a known protocol with oracle dependencies", async () => {
+  it("keeps cross-protocol exposure as an explicit gap, not a finding, while its source is unavailable", async () => {
     const composed = await compose({
       target: "aave",
       target_type: "protocol",
       chain: "ethereum",
     });
-    const exposure = composed.evidence["cross-protocol-exposure"];
-    expect(exposure).toBeDefined();
-    if (exposure?.found === true) {
-      expect(Array.isArray(exposure?.oracle_dependencies)).toBe(true);
-      expect(["critical", "high", "medium", "low", "unknown"]).toContain(exposure?.exposure_risk_level);
-    }
+    // The source's terms do not cover this use, so the check refuses (lib/defillama-client.ts).
+    expect(composed.evidence["cross-protocol-exposure"]).toBeNull();
+    const result = composed.results.find((r) => r.evaluator === "cross-protocol-exposure");
+    expect(result?.ok).toBe(false);
+    expect(result?.error).toMatch(/terms do not cover this use/);
   }, 30000);
 
   it("reverse-call mode runs only critical evaluators and skips opportunistic ones", async () => {

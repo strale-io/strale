@@ -1,8 +1,8 @@
 /**
  * Web3 Assurance — DefiLlama protocol risk evaluator.
  *
- * Free, no API key, no rate limit. The single most useful free source in
- * crypto: 7,000+ protocols, 500+ chains, $140B+ TVL tracked, exploits DB.
+ * Refuses since 2026-12-23: the source's terms do not cover this use
+ * (../lib/defillama-client.ts).
  *
  * For a contract / protocol / token target, this evaluator finds the protocol
  * (by contract address or slug match) and surfaces:
@@ -14,10 +14,7 @@
 
 import { registerEvaluator } from "./index.js";
 import type { Evaluator, EvaluatorContext } from "../types.js";
-
-const PROTOCOLS_API = "https://api.llama.fi/protocols";
-const HACKS_API = "https://api.llama.fi/hacks";
-const TIMEOUT_MS = 8000;
+import { defillamaFetch } from "../lib/defillama-client.js";
 
 interface DefiLlamaProtocol {
   id: string;
@@ -58,10 +55,7 @@ async function fetchProtocols(): Promise<DefiLlamaProtocol[]> {
   if (protocolCache && Date.now() - protocolCache.ts < CACHE_TTL_MS) {
     return protocolCache.protocols;
   }
-  const response = await fetch(PROTOCOLS_API, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await defillamaFetch("protocols");
   if (!response.ok) throw new Error(`DefiLlama protocols HTTP ${response.status}`);
   const data = (await response.json()) as DefiLlamaProtocol[];
   protocolCache = { protocols: data, ts: Date.now() };
@@ -72,10 +66,7 @@ async function fetchHacks(): Promise<DefiLlamaHack[]> {
   if (hackCache && Date.now() - hackCache.ts < CACHE_TTL_MS) {
     return hackCache.hacks;
   }
-  const response = await fetch(HACKS_API, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await defillamaFetch("hacks");
   if (!response.ok) throw new Error(`DefiLlama hacks HTTP ${response.status}`);
   const data = (await response.json()) as DefiLlamaHack[];
   hackCache = { hacks: data, ts: Date.now() };

@@ -5,14 +5,14 @@
  * deposit / withdrawal balance, exploit history, and security model
  * classification (where DefiLlama exposes it).
  *
- * Free, no API key. Complements protocol-risk for the bridge target type.
+ * Complements protocol-risk for the bridge target type. Refuses since
+ * 2026-12-23: the source's terms do not cover this use
+ * (../lib/defillama-client.ts).
  */
 
 import { registerEvaluator } from "./index.js";
 import type { Evaluator } from "../types.js";
-
-const TIMEOUT_MS = 8000;
-const BRIDGES_API = "https://bridges.llama.fi/bridges";
+import { defillamaFetch } from "../lib/defillama-client.js";
 
 interface DefiLlamaBridge {
   id: number | string;
@@ -31,10 +31,7 @@ const CACHE_TTL_MS = 60 * 60 * 1000;
 
 async function fetchBridges(): Promise<DefiLlamaBridge[]> {
   if (cache && Date.now() - cache.ts < CACHE_TTL_MS) return cache.bridges;
-  const response = await fetch(BRIDGES_API, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await defillamaFetch("bridges");
   if (!response.ok) throw new Error(`DefiLlama bridges HTTP ${response.status}`);
   const json = (await response.json()) as { bridges?: DefiLlamaBridge[] };
   const bridges = json.bridges ?? [];

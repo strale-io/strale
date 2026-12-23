@@ -586,6 +586,10 @@ vendors:
         date: 2026-09-10
         decision: unknown
         reason: Initial population from apps/api/src/lib/dependency-manifest.ts PROVIDERS, not retired, non-empty capabilities.
+      - state: held
+        date: 2026-12-23
+        decision: unknown
+        reason: "Its three capabilities, protocol-tvl-lookup, protocol-fees-lookup and stablecoin-flow-check, are in apps/api/src/capabilities/auto-register.ts DEACTIVATED since 2026-12-23: the source's terms license the service, public API included, for personal, non-commercial purposes and do not cover this use. Petter approved the pause on 2026-12-23 ('Pause the three crypto-data tools? - yes, see if we can find replacements'), recorded in docs/strategy/2026-12-23-founder-approvals.md. The health probe is off (PROVIDERS held) and web3-assurance refuses its calls."
     reevaluation_triggers: []
     verification:
       terms:
@@ -595,7 +599,11 @@ vendors:
       licensing:
         status: unknown
       redistribution:
-        status: unknown
+        status: verified
+        verified_at: 2026-12-23
+        verified_by: "read against the live terms page"
+        evidence: docs/strategy/2026-12-23-founder-approvals.md
+        outcome: prohibited
     authorization:
       status: unknown
   - id: etherscan

@@ -32,7 +32,7 @@ export const JOB_GROUPS: JobGroup[] = [
   { id: "sites", label: "Domains, websites and security", card: "DNS, WHOIS and SSL checks, uptime, SEO and security headers.", line: "DNS, WHOIS, SSL and mail-server checks, uptime and redirects, tech stack, SEO and page speed, and security checks for headers, secrets, packages and known vulnerabilities.", examples: ["dns-lookup", "ssl-check", "seo-audit", "tech-stack-detect"] },
   { id: "code", label: "Code and developer tools", card: "Generate config, tests and SQL; explain errors and regexes.", line: "Generate config, docs, tests and SQL, explain errors and regular expressions, convert code, look up packages and repositories, and count and trim prompts.", examples: ["json-to-typescript", "sql-generate", "regex-explain"] },
   { id: "data", label: "Clean and convert data", line: "CSV, JSON and XML conversion, repair and validation, de-duplication and data-quality checks, parsing names, addresses, dates and phone numbers, PII redaction and unit conversion.", examples: ["csv-to-json", "json-repair", "deduplicate"] },
-  { id: "crypto", label: "Crypto and wallets", line: "Wallet address checks, balances, age and transactions, ENS names, gas prices, protocol data and VASP licence checks.", examples: ["wallet-balance-lookup", "ens-resolve", "eth-address-validate"] },
+  { id: "crypto", label: "Crypto and wallets", line: "Wallet address checks, balances, age and transactions, ENS names, gas prices and VASP licence checks.", examples: ["wallet-balance-lookup", "ens-resolve", "eth-address-validate"] },
   { id: "reference", label: "Reference and market data", line: "Exchange rates, public holidays, tax rates, trade codes and shipping.", examples: ["exchange-rate", "public-holiday-lookup", "hs-code-lookup"] },
 ];
 
