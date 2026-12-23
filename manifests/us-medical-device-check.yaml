@@ -34,7 +34,7 @@ input_schema:
   properties:
     company_name:
       type: string
-      description: "Company name or part of one (e.g. Dexcom). Matches the 510(k) applicant, and the registered establishment or its owner. Endings such as Inc. or GmbH are ignored."
+      description: "Company name or part of one (e.g. Dexcom). Matches the 510(k) applicant, and the registered establishment or its owner. Endings such as Inc., A/S or GmbH & Co. KG are ignored, and '&' and 'and' are both searched."
     device_name:
       type: string
       description: "Device or trade name, or the FDA's generic device type (e.g. Stelo, surgical mask). Matched as a phrase, not by similarity."
@@ -59,7 +59,9 @@ output_schema:
       k_number: null
       product_code: null
     result: found
-    summary: 4 510(k) or De Novo decisions and 10 device listing records match.
+    summary: >-
+      4 510(k) or De Novo decisions and 10 device listing records match. Company name searched: "Dexcom". Recalls were
+      not checked; fda-safety-search with domain "device" covers them.
     not_fda_approval: >-
       FDA registration and device listing are not FDA approval, clearance or authorisation: a company registers itself and
       lists its own devices. A 510(k) clearance means the FDA found the device substantially equivalent to one already
@@ -109,13 +111,14 @@ output_schema:
   properties:
     query:
       type: object
-      description: "What was searched, after cleaning. company_searched is the company name without its legal form. Accented letters are searched in both plain spellings (Dräger as Drager and Draeger)."
+      description: "What was asked and searched. company is the name as given; company_searched is the name without its legal form, which is what was looked up. Accented letters are searched in both plain spellings (Dräger as Drager and Draeger), and so are '&' and 'and', and initials (B. Braun and B.Braun)."
     result:
       type: string
       enum: [found, not_found]
-      description: "found if either dataset has a match. A source that does not answer is an error, never not_found."
+      description: "found if either dataset has a match. not_found means no record has the words searched, not that the company has no cleared or registered devices. A source that does not answer is an error, never not_found."
     summary:
       type: string
+      description: "The counts in words, the company name that was searched, what an empty list does not mean, and that recalls were not checked."
     not_fda_approval:
       type: string
       description: "What registration, listing and 510(k) clearance do and do not mean. Pass it on with the result."
@@ -247,12 +250,13 @@ limitations:
     workaround: Use fda-safety-search with domain set to device for recalls.
   - title: Names are matched as phrases
     text: >-
-      A company name matches the words as the FDA has them, so a former name, a subsidiary with another name or a
+      A company name matches the words as the FDA has them. Common legal endings, '&' or 'and', accents and initials are
+      evened out, but a former name, a subsidiary with another name or a
       misspelling is not found, and an unrelated company sharing the words is. A 510(k) stays under the name of the
       applicant at the time, even after the device was sold on.
     category: accuracy
     severity: warning
-    workaround: Search the 510(k) number or product code where you have it.
+    workaround: Try a shorter form of the name, or search the 510(k) number or product code where you have it.
   - title: A listing cites the submission the registrant chose
     text: >-
       A listing record names at most one 510(k) or PMA number, often an earlier one for the same device. A search by

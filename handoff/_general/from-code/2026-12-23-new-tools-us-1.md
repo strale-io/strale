@@ -11,7 +11,9 @@ Intent: build us-medical-device-check on free FDA data, list it after its first 
 
 - Each medical device call uses two of the 1,000 openFDA requests a day that `fda-safety-search` also uses. Used up, both tools fail uncharged until the next day. A free key would raise the limit; asking for one is a separate step.
 - openFDA answers an accented letter with HTTP 400. The tool searches both plain spellings, because FDA records use either: 109 registrations for "Draeger" and 0 for "Drager", but 109 for "Molnlycke" and 0 for "Moelnlycke". A name in another script is refused as the caller's input, uncharged, before any request.
-- `docs/release/pending-tool-releases.yaml` came to main with #1298. The open new-tool gate PR (#1278) has the same file with `tools: []`; when it merges, keep main's entries.
+- **Company names.** The first version could charge for a wrong "nothing found": "Radiometer A/S", "B. Braun SE" and "Fresenius Medical Care AG & Co. KGaA" all gave 0. It now takes the legal ending off the name as the caller wrote it (the list was read from openFDA's own registrant and applicant names), and searches "&" and "and", accents and initials ("B. Braun", "B.Braun") in every spelling. Every answer names the phrase searched, and an empty list says it does not mean the company has no devices.
+- **`fda-safety-search`, which is on sale, has the same fault.** Checked live on device recalls, 2026-12-23: "Radiometer A/S" 0 and "Radiometer" 51; "Fresenius Medical Care AG & Co. KGaA" 0 and "Fresenius Medical Care" 183; "Smith and Nephew" 4 and "Smith & Nephew" 315; "Karl Storz SE & Co. KG" 4 and "Karl Storz" 90. "Dräger" and a curly apostrophe fail with HTTP 400, uncharged. Not changed here; it needs its own fix, and the helpers in `us-medical-device-check.ts` can be shared.
+- The new-tool gate (#1278) is on main and `npm run new-tools:check` passes for this tool.
 - #1298 also recorded openFDA's terms for `fda-safety-search`. The device check is now a second tool on that one record.
 
 ## How the device check gets listed
@@ -20,7 +22,7 @@ Intent: build us-medical-device-check on free FDA data, list it after its first 
 
 - promotion is armed: `CAPABILITY_PROMOTION_ENFORCE` is `true`, the switch that also holds the promotion job back;
 - the first green week of DEC-20260812-A is met. The block runs the promotion job's own evidence query and `evaluatePromotion()`: results on at least 5 days, at least 95% passing (overall, known_answer and the last 24 hours), a closed circuit breaker, `marketplace_eligible`, no earlier takedown. One number differs: at least 20 results, not 40, which is its four daily suites over five days;
-- onboarding finished: the hidden row onboarding leaves, at €0.10, with the latest result of all five suites a recent pass;
+- onboarding finished: the hidden row onboarding leaves (`validating`, or `probation` once validated), at €0.10, with the latest result of all five suites a recent pass;
 - its source-terms record is `permitted`;
 - everything `checkReadiness` asks for is there, a registered executor included.
 
@@ -36,7 +38,7 @@ Onboarding is started by hand and only after Petter's yes on the personal-data c
 
 ## Known limits
 
-- Two admin endpoints can make a tool visible without the source-terms check: publish (`POST /capabilities/:slug/publish`) and the general capability update (`PATCH /v1/admin/capability-schema`, which takes `visible` and `lifecycle_state`). Both need the admin key. `create-capability` cannot: a new row always starts hidden.
+- The source-terms check is in the promotion job and in block 0191 only. These can make a tool visible without it: the publish endpoint (`POST /capabilities/:slug/publish`), the general capability update (`PATCH /v1/admin/capability-schema`, which takes `visible` and `lifecycle_state`), and the operator script `apps/api/scripts/lifecycle-transition.ts --slug <slug> --to active`. The endpoints need the admin key and the script needs database access. Older listing blocks also write visibility directly. `create-capability` cannot: a new row always starts hidden.
 - A tool that uses two sources and has a record for only one reads as permitted. The register names tools, not which sources each one needs.
 
 ## The recall tool: stopped
@@ -58,7 +60,9 @@ Checked 2026-12-23 with about 260 slow reads of api.nhtsa.gov from a cloud addre
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-test-run-us-medical-device-check-merged-0193.json`: the current state, with main (block 0193 and #1298) merged; 7 files, all passing.
+- `archive/receipts/2026-12-23-test-run-us-medical-device-check-company-names.json`: the current state, with main (#1278) merged; 7 files, all passing.
+- `archive/receipts/2026-12-23-test-run-us-medical-device-check-company-names-fail-before.json`: the new name and probation tests on the code reviewed at eb7a19b5; 30 fail.
+- `archive/receipts/2026-12-23-test-run-us-medical-device-check-merged-0193.json`: the round before, 7 files, all passing.
 
 Receipts before the split also count tests of the recall tool, which are no longer here.
 

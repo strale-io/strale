@@ -318,6 +318,23 @@ describe("block 0191: list us-medical-device-check", { timeout: 30_000 }, () => 
     expect(await capRow(db)).toMatchObject(LISTED);
   });
 
+  // Fails before 2026-12-23's fix: 'probation' was recorded as settled, so the tool could never be listed.
+  it("waits while the row is on probation without a green week, and lists it from there once the week is met", async () => {
+    const db = await realSchemaDb();
+    await onboard(db, SLUG, 2);
+    await cap("lifecycle_state = 'probation'")(db);
+    const { tx } = recordingExecutor(db);
+    expect(await run(tx)).toMatchObject({ rows_affected: 0, outcome: expect.stringMatching(/^waiting: onboarded, but no green week/) });
+    expect(await capRow(db)).toMatchObject({ visible: false, lifecycle_state: "probation" });
+    expect(await ledger(db)).toHaveLength(0);
+    expect(await events(db)).toHaveLength(0);
+
+    await testDays(db, 6);
+    expect((await run(tx)).rows_affected).toBe(1);
+    expect(await capRow(db)).toMatchObject(LISTED);
+    expect(await ledger(db)).toEqual([{ rows_affected: 1 }]);
+  });
+
   it.each<[string, { capabilities: string[]; resale: "prohibited" | "unverified" | "permitted" }[]]>([
     ["no record names it", [{ capabilities: ["fda-safety-search"], resale: "permitted" }]],
     ["its record is unverified", [{ capabilities: [SLUG], resale: "unverified" }]],

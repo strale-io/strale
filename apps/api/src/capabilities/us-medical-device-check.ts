@@ -72,51 +72,140 @@ function present(v: unknown): boolean {
 }
 
 /** Letters that do not come apart into a plain letter and an accent. */
-const PLAIN: Record<string, string> = { ß: "ss", ẞ: "SS", æ: "ae", Æ: "AE", œ: "oe", Œ: "OE", ø: "o", Ø: "O", ł: "l", Ł: "L", đ: "d", Đ: "D", ð: "d", Ð: "D", þ: "th", Þ: "Th", ı: "i" };
+const PLAIN: Record<string, string> = { ß: "ss", ẞ: "SS", æ: "ae", Æ: "AE", œ: "oe", Œ: "OE", ø: "o", Ø: "O", ł: "l", Ł: "L", đ: "d", Đ: "D", ð: "d", Ð: "D", þ: "th", Þ: "Th", ı: "i", ħ: "h", Ħ: "H", ŧ: "t", Ŧ: "T", ŋ: "n", Ŋ: "N" };
 /** The German and Nordic way of writing the same letters without accents. */
 const EXPANDED: Record<string, string> = { ä: "ae", Ä: "Ae", ö: "oe", Ö: "Oe", ü: "ue", Ü: "Ue", ø: "oe", Ø: "Oe", å: "aa", Å: "Aa" };
 
 const swap = (text: string, table: Record<string, string>) => [...text].map((c) => table[c] ?? c).join("");
-const fold = (text: string) => swap(text, PLAIN).normalize("NFKD").replace(/\p{M}/gu, "");
+// U+2044 is the bar in "½" once it has come apart into "1⁄2".
+const fold = (text: string) => swap(text, PLAIN).normalize("NFKD").replace(/\p{M}/gu, "").replace(/\u2044/g, " ");
+
+const unique = (values: string[]) => [...new Set(values)];
+
+/** "and" and "&" are different phrases to openFDA: "Smith & Nephew" has 797 clearances and "Smith and Nephew" 25. */
+function joinedBoth(text: string): string[] {
+  const parts = text.split(/\s*&\s*|\s+and\s+/i);
+  return parts.length === 1 ? [text] : [parts.join(" & "), parts.join(" and ")];
+}
 
 /**
- * The spellings to search for. openFDA answers any accented letter with HTTP
- * 400, and its records use both plain forms: Dräger is mostly "Draeger",
- * Mölnlycke is "Molnlycke". Searching for one would hide the other.
+ * Initials as the FDA's records write them. openFDA reads "B.Braun" as one word
+ * and "B. Braun" as two, so neither finds the other (158 and 50 clearances);
+ * the same goes for "C.R. Bard" (670), "C. R. Bard" (36) and "CR Bard".
+ */
+function initialsBoth(text: string): string[] {
+  const words = text
+    .replace(/(?<![\p{L}\p{N}'])(\p{L})\.(?=\p{L})/gu, "$1. ")
+    .replace(/^\p{Lu}{2,3}(?= )/u, (w) => [...w].join(" "))
+    .split(" ");
+  const styles: string[][] = [[], [], [], []];
+  for (let i = 0; i < words.length; i++) {
+    const run: string[] = [];
+    while (i < words.length && /^\p{L}\.?$/u.test(words[i])) run.push(words[i++].replace(".", ""));
+    const next = i < words.length ? words[i] : "";
+    const glue = run.length > 0 && /^(?!and$)[\p{L}\p{N}]/iu.test(next);
+    styles[0].push(...run, next);
+    styles[1].push(...(run.length > 1 ? [`${run.join(".")}.`] : run), next);
+    styles[2].push(...(glue ? [`${run.join(".")}.${next}`] : run.length > 1 ? [`${run.join(".")}.`, next] : [...run, next]));
+    styles[3].push(run.join(""), next);
+  }
+  return styles.map((s) => s.filter(Boolean).join(" "));
+}
+
+/**
+ * The spellings to search for, joined with OR. openFDA answers any accented
+ * letter with HTTP 400, and its records use both plain forms: Dräger is mostly
+ * "Draeger", Mölnlycke is "Molnlycke". Searching for one would hide the other,
+ * and the same is true of "&" and "and" and of initials.
  */
 export function spellings(value: string): string[] {
-  return [...new Set([fold(value), fold(swap(value, EXPANDED))])];
+  return unique([fold(value), fold(swap(value, EXPANDED))].flatMap(joinedBoth).flatMap(initialsBoth));
 }
+
+/** Curly and other apostrophes as the plain one: openFDA refuses them with HTTP 400. */
+const straight = (raw: unknown) =>
+  (typeof raw === "string" ? raw : "").normalize("NFC").replace(/[\u2018\u2019\u02BC\u2032`\u00B4]/g, "'").replace(/\s+/g, " ").trim();
 
 /** Letters, digits and spaces: openFDA's own index drops the rest, and quotes would end the phrase. */
 function cleanPhrase(raw: unknown, field: string): string {
-  const text = (typeof raw === "string" ? raw : "").normalize("NFC");
+  const text = straight(raw);
+  if (text.length > 120) throw new Error(`'${field}' must be at most 120 characters.`);
   const cleaned = text.replace(/[^\p{L}\p{N}&'.\- ]/gu, " ").replace(/\s+/g, " ").trim();
   if (cleaned.replace(/[^\p{L}\p{N}]/gu, "").length < 2) {
     throw new Error(`'${field}' must have at least 2 letters or digits.`);
   }
-  if (/[^ -~]/.test(fold(cleaned))) {
-    throw new Error(`'${field}' must be in Latin letters: the FDA's search does not take other scripts. Use the name the FDA would have on file.`);
+  const refused = unique([...cleaned].filter((c) => /[^ -~]/.test(fold(c))));
+  if (refused.length > 0) {
+    throw new Error(
+      `'${field}' must be written in plain Latin letters and digits, the way the FDA would have it on file: ` +
+        `its search does not take ${refused.slice(0, 5).join(" ")}.`,
+    );
   }
-  if (cleaned.length > 120) throw new Error(`'${field}' must be at most 120 characters.`);
   return cleaned;
 }
 
-const LEGAL_FORM = /[\s,]+(?:incorporated|inc|corporation|corp|company|co|limited|ltd|llc|l\.l\.c|lp|llp|plc|gmbh|ag|kg|sa|s\.a|sas|srl|s\.r\.l|spa|s\.p\.a|bv|b\.v|nv|n\.v|ab|a\/s|as|aps|oy|pty|kk|k\.k)\.?$/i;
+/**
+ * Legal forms at the end of a name, as openFDA's registrants and applicants
+ * write them (read from its own name counts, 2026-12-23), each with or without
+ * its full stops. Forms joined together ("AG & Co. KGaA") come off one by one.
+ */
+const LEGAL_FORMS = [
+  "incorporated", "inc", "corporation", "corp", "company", "co", "cie",
+  String.raw`(?:\(?(?:private|public|proprietary|pvt|pte|pty)\b[.) ]*)?(?:limited|ltd)`, "pvt", "pte", "pty",
+  String.raw`l\.?l\.?c`, String.raw`l\.?l?\.?p`, String.raw`p\.?l\.?c`, String.raw`p\.c`, "pbc", "ulc",
+  String.raw`(?:gesellschaft )?m\.?b\.?h`, "gmbh", "gesmbh", String.raw`ges\. ?m\. ?b\. ?h`,
+  "ag", "kg", "kgaa", "ohg", "ug", String.raw`e\.k`, "se",
+  String.raw`s\.? ?a`, "s/a", String.raw`s\.?a\.?s\.?u?`, String.raw`s\.?a\.?r\.?l`, "eurl",
+  String.raw`s\.?c\.?[as]`, String.raw`s\.?n\.?c`, String.raw`s\.?p\.?a`, String.raw`s\.?r\.?l\.?s?`, String.raw`s\.?l\.?u?`,
+  String.raw`s\.? ?(?:a\.?(?: ?p\.? ?i\.?| ?b\.?)?|de ?r\.? ?l\.?) ?de ?c\.? ?v`,
+  String.raw`s\.?a\.?c`, "og", "uc", "ltda", "(?:unipessoal,? )?lda",
+  String.raw`b\.? ?v`, String.raw`n\.? ?v`, "bvba",
+  "ab", String.raw`a[/. ]?s`, "aps", "asa", "oyj?",
+  String.raw`k\.? ?k`, "kabushiki kaisha", String.raw`sdn\.? ?bhd`, "bhd",
+  String.raw`d\.?o\.?o`, String.raw`sp\.? ?z\.? ?o\.? ?o`, "kft", "zrt", String.raw`s\.? ?r\.? ?o`, "jsc", "eood", "ood", "o[uü]", "uab", "sia",
+  "[sş]t[iı]", "(?:limited|anonim) [sş][iıİ]rket[iıİ]",
+];
+const LEGAL_FORM = new RegExp(String.raw`[\s,.(&+]+(?:${LEGAL_FORMS.join("|")})[\s.,)]*$`, "i");
+/** What is left hanging once a form is gone: "Beispiel GmbH &", "Becton Dickinson and". */
+const DANGLING = /(?:[\s,.(&+-]|\s(?:and|und|et))+$/i;
+
+/** On their own these words are in hundreds of names, so the legal form stays with them. */
+const GENERIC = new Set(
+  ("the and medical med medicals health healthcare care device devices surgical dental bio biomedical pharma laboratory laboratories lab labs " +
+    "products product group holding holdings international global america american usa us systems system technology technologies " +
+    "instrument instruments diagnostics life general national solutions scientific industries").split(" "),
+);
+const wordsOf = (text: string) => text.split(/[^\p{L}\p{N}']+/u).filter(Boolean);
+
+/** Whether what is left still names a company: not one letter, one everyday word or another legal form. */
+function stillAName(rest: string): boolean {
+  const words = wordsOf(rest);
+  if (words.join("").length < 2) return false;
+  return words.length > 1 || !(GENERIC.has(words[0].toLowerCase()) || LEGAL_FORM.test(` ${rest}`));
+}
 
 /**
  * "Dexcom, Inc." → "Dexcom". The search is for a phrase, so a legal form the
- * FDA wrote differently ("Inc" against "Incorporated") would hide a match.
+ * FDA wrote differently ("Radiometer A/S", on file as "Radiometer Medical
+ * ApS") would hide every match. Runs on the name as the caller wrote it, before
+ * punctuation is dropped, or "A/S" would be two loose letters.
  */
 export function companyPhrase(company: string): string {
   let out = company;
-  // Several rounds: "Beispiel GmbH & Co. KG" ends in three forms and an "&".
-  for (let i = 0; i < 4; i++) {
-    const next = out.replace(LEGAL_FORM, "").replace(/\s+(?:&|and)$/i, "").trim();
-    if (next === out || next.replace(/[^\p{L}\p{N}]/gu, "").length < 2) break;
+  for (let i = 0; i < 8; i++) {
+    const next = out.replace(LEGAL_FORM, "").replace(DANGLING, "").trim();
+    if (next === out || !stillAName(next)) break;
     out = next;
   }
   return out;
+}
+
+/** One telling word of a longer name, to suggest after an empty search: "Karl Storz" → "Storz". */
+export function shorterName(phrase: string): string | null {
+  const words = wordsOf(phrase);
+  if (words.length < 2) return null;
+  const telling = words.filter((w) => w.length > 2 && stillAName(w));
+  return telling.find((w) => w.length > 4) ?? telling[0] ?? null;
 }
 
 export function normalizeKNumber(raw: unknown): string {
@@ -133,8 +222,9 @@ export function normalizeKNumber(raw: unknown): string {
 export function readQuery(input: CapabilityInput): DeviceQuery {
   const q: DeviceQuery = { company: null, company_searched: null, device_name: null, k_number: null, product_code: null };
   if (present(input.company_name)) {
-    q.company = cleanPhrase(input.company_name, "company_name");
-    q.company_searched = companyPhrase(q.company);
+    cleanPhrase(input.company_name, "company_name"); // refuses what cannot be searched
+    q.company = straight(input.company_name);
+    q.company_searched = cleanPhrase(companyPhrase(q.company), "company_name");
   }
   if (present(input.device_name)) q.device_name = cleanPhrase(input.device_name, "device_name");
   if (present(input.k_number)) q.k_number = normalizeKNumber(input.k_number);
@@ -324,12 +414,24 @@ registerCapability("us-medical-device-check", async (input: CapabilityInput) => 
     `${count(clearances.total, "510(k) or De Novo decision", "510(k) or De Novo decisions")} and ` +
       `${count(listings.total, "device listing record", "device listing records")} match.`,
   ];
+  if (q.company_searched) {
+    parts.push(`Company name searched: "${q.company_searched}".`);
+    if (clearances.total === 0 || listings.total === 0) {
+      const shorter = shorterName(q.company_searched);
+      parts.push(
+        "An empty list means no record has these words, not that the company has no cleared or registered devices: " +
+          "the FDA may have it under a shorter, older or differently written name" +
+          (shorter ? `, so also try a shorter form, such as "${shorter}".` : "."),
+      );
+    }
+  }
   if (clearances.total === 0) {
     parts.push("No match among 510(k) and De Novo decisions does not mean the device is unlawful: many low-risk devices are exempt, and high-risk ones go through premarket approval, which is not searched here.");
   }
   if (listings.total === 0 && q.k_number) {
     parts.push("Registrants cite one submission per listing, often an earlier one, so a cleared device can have no listing under this number; try the company or device name.");
   }
+  parts.push('Recalls were not checked; fda-safety-search with domain "device" covers them.');
 
   return {
     output: {

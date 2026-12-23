@@ -18,6 +18,8 @@ import {
   mapListing,
   normalizeKNumber,
   readQuery,
+  shorterName,
+  spellings,
 } from "./us-medical-device-check.js";
 import { outcomeFromError } from "../lib/execution-outcome.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
@@ -185,11 +187,112 @@ describe("us-medical-device-check", () => {
     serve(NONE, NONE);
     for (const input of [{ company_name: name }, { device_name: name }]) {
       const err = await run(input).then(() => null, (e: unknown) => e);
-      expect(String(err)).toMatch(/must be in Latin letters/);
+      expect(String(err)).toMatch(/must be written in plain Latin letters and digits.*does not take \S/);
       expect(err).not.toBeInstanceOf(UpstreamUnavailableError);
       expect(outcomeFromError(err)).toMatchObject({ fault: "caller" });
     }
     expect(calls).toHaveLength(0);
+  });
+
+  // Counts are 510(k) decisions / registrations on openFDA, 2026-12-23: name as given, then as searched now.
+  it.each([
+    ["Radiometer A/S", "Radiometer"], //                              0/0 → 89/67
+    ["B. Braun SE", "B. Braun"], //                                   0/0 → 208/765
+    ["Fresenius Medical Care AG & Co. KGaA", "Fresenius Medical Care"], // 0/0 → 113/232
+    ["Karl Storz SE & Co. KG", "Karl Storz"], //                      36 → 462
+    ["Coloplast A/S", "Coloplast"], //                                71 → 147
+    ["Novo Nordisk A/S", "Novo Nordisk"], //                          1 → 19
+    // Endings as registrants write them in openFDA.
+    ["BIOHIT OYJ", "BIOHIT"],
+    ["Palodex Group Oy", "Palodex Group"],
+    ["MEDISTIM ASA", "MEDISTIM"],
+    ["Agilent Technologies Denmark ApS", "Agilent Technologies Denmark"],
+    ["Elekta AB", "Elekta"],
+    ["Agfa N.V.", "Agfa"],
+    ["ESAOTE S.P.A.", "ESAOTE"],
+    ["VYGON S A", "VYGON"],
+    ["ALN S.A.R.L.", "ALN"],
+    ["MEDOS INTERNATIONAL SARL", "MEDOS INTERNATIONAL"],
+    ["Beckman Coulter Mishima K.K.", "Beckman Coulter Mishima"],
+    ["B. BRAUN MEDICAL INDUSTRIES SDN. BHD.", "B. BRAUN MEDICAL INDUSTRIES"],
+    ["Falcon Surgical Co. (Pvt.) Ltd.", "Falcon Surgical"],
+    ["RESMED PTY LTD.", "RESMED"],
+    ["GENOSS Co., Ltd.", "GENOSS"],
+    ["Medtronic Mexico S. de R.L. de CV", "Medtronic Mexico"],
+    ["ICAT S.A. de C.V.", "ICAT"],
+    ["AESCULAP CHIFA SP. Z O.O.", "AESCULAP CHIFA"],
+    ["Merck & Co., Inc.", "Merck"],
+    ["Mölnlycke Health Care AB", "Mölnlycke Health Care"],
+    ["Beispiel İlaç Anonim Şirketi", "Beispiel İlaç"],
+  ])("searches %s as %s", (given, searched) => {
+    const q = readQuery({ company_name: given });
+    expect(q.company).toBe(given);
+    expect(q.company_searched).toBe(searched);
+  });
+
+  it.each([
+    ["SE Medical Inc", "SE Medical"],
+    ["AS Medizintechnik GmbH", "AS Medizintechnik"],
+    ["Texas Instruments", "Texas Instruments"],
+    ["Costco", "Costco"],
+    ["Medisa", "Medisa"],
+    ["SE", "SE"],
+    ["AB Co", "AB Co"],
+    ["The Company", "The Company"],
+    ["Medical Co., Ltd.", "Medical Co"],
+  ])("does not strip %s down to a form, one letter or one everyday word (%s)", (given, searched) => {
+    expect(readQuery({ company_name: given }).company_searched).toBe(searched);
+  });
+
+  it("searches '&' and 'and', and initials with and without spaces, because each finds other records", () => {
+    // Checked live 2026-12-23: Smith & Nephew 797, Smith and Nephew 25; B. Braun 50, B.Braun 158; C.R. Bard 670, C. R. Bard 36.
+    for (const name of ["Smith and Nephew", "Smith & Nephew", "Smith&Nephew"]) {
+      expect(clearanceSearch(readQuery({ company_name: name }))).toBe('(applicant:"Smith & Nephew" OR applicant:"Smith and Nephew")');
+    }
+    expect(spellings("Johnson and Johnson")).toEqual(["Johnson & Johnson", "Johnson and Johnson"]);
+    for (const name of ["B. Braun", "B.Braun", "B Braun"]) expect(spellings(name)).toEqual(["B Braun", "B.Braun"]);
+    for (const name of ["C.R. Bard, Inc.", "C. R. Bard", "CR Bard"]) {
+      expect(spellings(companyPhrase(name))).toEqual(["C R Bard", "C.R. Bard", "C.R.Bard", "CR Bard"]);
+    }
+    expect(spellings("Dexcom")).toEqual(["Dexcom"]);
+    expect(listingSearch(readQuery({ device_name: "Catheter & guidewire" }))).toContain('proprietary_name:"Catheter and guidewire"');
+  });
+
+  it("sends a curly apostrophe as a straight one, which openFDA takes, and reads ½ and Ħ", async () => {
+    for (const mark of ["\u2019", "\u2018", "\u02BC", "`"]) {
+      expect(clearanceSearch(readQuery({ company_name: `O${mark}Brien` }))).toBe(`(applicant:"O'Brien")`);
+    }
+    expect(clearanceSearch(readQuery({ device_name: "½ inch" }))).toContain('device_name:"1 2 inch"');
+    expect(clearanceSearch(readQuery({ company_name: "Ħealth One" }))).toBe('(applicant:"Health One")');
+  });
+
+  it("names the phrase it searched, and never lets an empty list read as a company without devices", async () => {
+    serve(NONE, NONE);
+    const { output } = await run({ company_name: "Radiometer Medical Aktieselskab" });
+    expect(output.result).toBe("not_found");
+    expect(output.summary).toContain('Company name searched: "Radiometer Medical Aktieselskab".');
+    expect(output.summary).toMatch(/not that the company has no cleared or registered devices/);
+    expect(output.summary).toContain('try a shorter form, such as "Radiometer"');
+
+    // One list empty is enough for the warning.
+    serve({ body: live.clearances }, NONE);
+    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).toMatch(/Company name searched: "Dexcom"\. An empty list means/);
+    serve({ body: live.clearances }, { body: live.listings });
+    expect((await run({ company_name: "Dexcom, Inc." })).output.summary).not.toMatch(/An empty list means/);
+
+    expect(shorterName("Karl Storz")).toBe("Storz");
+    expect(shorterName("B. Braun Melsungen")).toBe("Braun");
+    expect(shorterName("The Company")).toBeNull();
+    expect(shorterName("Radiometer")).toBeNull();
+  });
+
+  it("says on every answer that recalls were not checked, and which tool does", async () => {
+    for (const legs of [[NONE, NONE], [{ body: live.clearances }, { body: live.listings }]] as [Reply, Reply][]) {
+      serve(...legs);
+      expect((await run({ device_name: "Stelo" })).output.summary).toContain(
+        'Recalls were not checked; fda-safety-search with domain "device" covers them.',
+      );
+    }
   });
 
   it("drops the legal form from a company name, and keeps names that are only that", () => {

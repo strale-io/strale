@@ -31,7 +31,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *   - promotion is armed: CAPABILITY_PROMOTION_ENFORCE is "true", the same
  *     switch that holds the job back;
  *   - onboarding finished: the exact dark shape it leaves (active, not visible,
- *     lifecycle 'validating', no deactivation_reason) at the manifest price, and
+ *     lifecycle 'validating', no deactivation_reason) at the manifest price, or
+ *     the same row at 'probation', where validate-capability.ts puts a validated
+ *     tool and from where the promotion job lists too; and
  *     all five generated suites present and active, each with its most recent
  *     result a pass, no older than three days (edge_case: seven);
  *   - its source terms are permitted, by the same rule the promotion job uses
@@ -39,7 +41,7 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  *   - what checkReadiness (lib/capability-readiness.ts) asks: a registered
  *     executor (a DEACTIVATED slug has none), latency, transparency tag, both
  *     schemas, reliability for every output field, an active limitation.
- * Anything less is waiting: nothing is written and the next boot looks again.
+ * Anything less, 'probation' without a green week included, is waiting: nothing is written and the next boot looks again.
  *
  * The ledger row is written in the same statement as the listing, or when the
  * row has left the onboarding shape by another route (listed, suspended or
@@ -120,7 +122,7 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
          WHERE c.slug = ${SLUG}
            AND c.is_active = true
            AND c.visible = false
-           AND c.lifecycle_state = 'validating'
+           AND c.lifecycle_state IN ('validating', 'probation')
            AND c.deactivation_reason IS NULL
            AND c.price_cents = ${String(LISTING_PRICE_CENTS_0191)}::int
            AND c.avg_latency_ms IS NOT NULL
@@ -185,7 +187,7 @@ export async function runMigration0191_listUsMedicalDeviceCheck(
       SELECT (is_active = false
               OR visible = true
               OR deactivation_reason IS NOT NULL
-              OR lifecycle_state NOT IN ('draft', 'validating', 'hook_failed')) AS settled
+              OR lifecycle_state NOT IN ('draft', 'validating', 'probation', 'hook_failed')) AS settled
         FROM capabilities WHERE slug = ${SLUG}
     `),
   );
