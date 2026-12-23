@@ -22,6 +22,7 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 
 - `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1-before.json` and `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1.json`: the tests added after the first review, on the version that was reviewed and on the corrected one. `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1-mutations.json`: deliberate faults in the new code, all caught.
 - `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2-before.json`, `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2.json` and `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2-mutations.json`: the same for the second review (ports, brackets, spaces and `%`, the refusal texts).
+- `archive/receipts/2026-12-23-test-run-shared-host-reader-ipv6-before.json` and `archive/receipts/2026-12-23-test-run-shared-host-reader-ipv6.json`: the reader judges an IPv6 address with the URL parser instead of `node:net`, which `upstream-replay-contract.test.ts` does not allow in a file its recorded tools import. The first receipt is the version before that change.
 
 ## Next
 

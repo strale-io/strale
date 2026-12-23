@@ -111,7 +111,23 @@ it.each([
   ["example.com", "example.com"],
   ["[]", "[]"], // never the empty string: a socket reads that as localhost
   ["[example.com]", "[example.com]"],
+  ["[::ffff:192.0.2.1]", "::ffff:192.0.2.1"],
+  ["[::FFFF:C000:201]", "::FFFF:C000:201"], // as typed, not as a URL parser rewrites it
+  ["[::ffff:192.0.2.256]", "[::ffff:192.0.2.256]"],
+  ["[::ffff:192.0.2]", "[::ffff:192.0.2]"],
+  ["[192.0.2.1]", "[192.0.2.1]"],
+  ["[1::2::3]", "[1::2::3]"],
+  ["[::1]/x[]", "[::1]/x[]"], // a URL parser reads an address and a path here
+  ["[::1\n]", "[::1\n]"], // and drops the line break here
+  ["[fe80::1%eth0]", "[fe80::1%eth0]"], // a zone never gets here: no host is read from a value with a %
 ])("socketHost %j", (host, want) => expect(socketHost(host)).toBe(want));
+
+it("reads no host from an address with a zone", () => {
+  for (const raw of ["[fe80::1%eth0]", "https://[fe80::1%25eth0]:443/", "fe80::1%eth0"]) {
+    expect(toBareHost(raw), raw).toBe("");
+    expect(toTypedHost(raw), raw).toBe("");
+  }
+});
 
 it("requireHost says that a value is too long, not that it holds no host", () => {
   expect(() => requireHost("", "url", `https://example.com/${"x".repeat(MAX_URL_CHARS)}`)).toThrow(`'url' is too long: it can have at most ${MAX_URL_CHARS} characters.`);

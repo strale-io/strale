@@ -11,7 +11,6 @@
  * address they meant.
  */
 
-import { isIPv6 } from "node:net";
 import { inputRefusal } from "./capability-refusal.js";
 
 const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:\/\//i;
@@ -86,12 +85,20 @@ export function splitPort(host: string): { host: string; port: string } {
 }
 
 /**
+ * An IPv6 address without brackets, as the URL parser judges it, so that this
+ * shared file needs no network module. The first test keeps out what the parser
+ * would read as more than an address (`::1]/x`) or drop (a tab, a line break).
+ * A zone (`fe80::1%eth0`) is not one: no host read here can hold a `%`.
+ */
+const isIpv6 = (v: string) => /^[\da-f:.]+$/i.test(v) && URL.canParse(`http://[${v}]/`);
+
+/**
  * `[2001:db8::1]` as a socket takes it: without the brackets a URL puts around
  * it. Anything else stays as it is: `[]` cut to nothing would mean localhost.
  */
 export function socketHost(host: string): string {
   const inner = host.slice(1, -1);
-  return host === `[${inner}]` && isIPv6(inner) ? inner : host;
+  return host === `[${inner}]` && isIpv6(inner) ? inner : host;
 }
 
 /**
