@@ -3,14 +3,22 @@ name: Citation Graph
 description: >-
   Traverse the citation graph around a paper: works that cite it, works it references, and totals.
   Accepts a DOI, arXiv id, PubMed id or OpenAlex work id.
+search_tags:
+  - citation graph
+  - papers citing a DOI
+  - paper references list
+  - cited by lookup
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
-quota_cap: 36000
+# OpenAlex gives keyless callers $0.10 a day for each network address. One call
+# here is one free lookup plus at most two list requests ($0.0001 each), so
+# about 500 calls. academic-paper-search spends the same budget.
+quota_cap: 400
 known_rate_limit:
-  value: 10
-  unit: per_second
-  source_url: https://docs.openalex.org/how-to-use-the-api/rate-limits-and-authentication
+  value: 500
+  unit: per_day
+  source_url: https://help.openalex.org/api/authentication/
 price_cents: 3
 avg_latency_ms: 890
 is_free_tier: false
@@ -40,8 +48,6 @@ output_schema:
       citation_count: 1989
       doi: 10.1038/nature12373
       type: article
-      authors:
-        - Georg Kucsko
       url: https://openalex.org/W2159974629
     citation_count: 1989
     citing_works_total: 1990
@@ -109,9 +115,18 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: array
-      - field: paper
-        operator: not_null
+      - field: paper.title
+        operator: equals
         reliability: guaranteed
+        value: Nanometre-scale thermometry in a living cell
+      - field: paper.year
+        operator: equals
+        reliability: guaranteed
+        value: 2013
+      - field: paper.doi
+        operator: equals
+        reliability: guaranteed
+        value: 10.1038/nature12373
       - field: citations_unavailable
         operator: type
         reliability: guaranteed
@@ -135,6 +150,13 @@ output_field_reliability:
   citing_works_total: common
   open_access_pdf: rare
 limitations:
+  - title: Author names are not returned
+    text: >-
+      Works are identified by title, year, venue, DOI and OpenAlex id. Use paper-details when you
+      need the authors of one work.
+    category: coverage
+    severity: info
+    workaround: Use paper-details for the authors of a work.
   - title: Citation counts depend on index coverage
     text: >-
       OpenAlex includes preprints and repositories, so its citation counts can differ from other
@@ -162,9 +184,10 @@ limitations:
     severity: info
   - title: Edge lists degrade independently of the counts
     text: >-
-      If a citations or references query fails, the corresponding array is empty and the matching
+      If one of the citations and references queries fails, the corresponding array is empty and the matching
       citations_unavailable / references_unavailable flag is true. An empty array with the flag
-      false means the work genuinely has no edges of that kind.
+      false means the work genuinely has no edges of that kind. If every requested query fails,
+      the call fails and is not charged.
     category: availability
     severity: info
 
@@ -172,3 +195,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: OpenAlex

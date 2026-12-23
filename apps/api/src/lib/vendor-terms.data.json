@@ -87,8 +87,9 @@
     ],
     "resale": "permitted",
     "terms_url": "https://ec.europa.eu/eurostat/help/copyright-notice",
-    "accessed": "2026-10-26",
-    "how_read": "Official copyright notice fetched via web open, including General principles and Exceptions; candidate list checked on the EU enlargement page.",
+    "accessed": "2026-12-23",
+    "how_read": "Official copyright notice fetched via web open, including General principles and Exceptions; candidate list checked on the EU enlargement page. The notice was read again on 2026-12-23; the reuse sentence is quoted below.",
+    "deciding_quote": "Reuse of statistical data, metadata, publications, and other dissemination tools published on this website for commercial or non-commercial purposes is authorised provided the source is acknowledged.",
     "findings": [
       "Commission Decision 2011/833/EU authorises commercial reuse with source acknowledgement, subject to individual notices and these exceptions; this record covers only the restricted eurostat-data executor.",
       "(a) Data identified as belonging to sources other than Eurostat and third-party copyrighted material are excluded: refuse non-Eurostat source declarations and unrecognised rights notices in returned JSON-stat source/extension/annotations. SOURCE_INSTITUTIONS and other explicit source anchors are checked; DISSEMINATION_SOURCE_DATASET annotations identify lineage, not ownership. Separately linked ESMS documents and catalogue notices are not inspected; missing declarations are reported as an output limitation. No third-party documents are returned.",
@@ -97,6 +98,52 @@
       "Logos and trademarks are excluded; the executor returns statistical codes, labels and observations only, with no logos or publications. Modifications must be declared with a non-responsibility disclaimer: every output includes the dataset DOI (10.2908/CODE), access date, acknowledges Eurostat and the Commission Decision and states Strale flattened the data and Eurostat is not responsible for the rendering."
     ],
     "decision_ref": "DEC-20261023-A; orchestrator approval 2026-10-26 scoped to commercial-permitted Eurostat data",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "openFDA (U.S. Food and Drug Administration)",
+    "hosts": [
+      "api.fda.gov"
+    ],
+    "capabilities": [
+      "fda-safety-search"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://open.fda.gov/terms/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the whole Terms of Service page at open.fda.gov/terms/, including the GMDN notice at its end.",
+    "deciding_quote": "You can copy, modify, distribute, and perform the work, even for commercial purposes, all without asking permission.",
+    "findings": [
+      "The data is dedicated to the public domain under CC0 1.0 \"unless otherwise noted\"; works that are not carry a warning in their documentation. No such warning was seen on the drug, device and food enforcement reports.",
+      "Credit is asked for, not required: \"Data provided by the U.S. Food and Drug Administration (https://open.fda.gov)\". fda-safety-search names openFDA and the FDA as the source.",
+      "\"If FDA reasonably believes that you have attempted to exceed or circumvent these limits, your ability to use openFDA may be temporarily or permanently restricted.\" Without a key: 240 requests a minute and 1,000 a day per IP address. Stop on 429; never spread calls over addresses or keys.",
+      "GMDN terms on the site belong to The GMDN Agency and need its licence for commercial services built on them. fda-safety-search returns no GMDN terms and no contact person."
+    ],
+    "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
+    "basis": "published_terms"
+  },
+  {
+    "vendor": "OpenAlex (OurResearch)",
+    "hosts": [
+      "api.openalex.org"
+    ],
+    "capabilities": [
+      "academic-paper-search",
+      "citation-graph",
+      "paper-details"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://help.openalex.org/access/pricing/",
+    "accessed": "2026-12-23",
+    "how_read": "Read the pricing and reuse page on help.openalex.org, and the Terms of Service PDF it refers to (openalex.org/OpenAlex_termsofservice.pdf, revised October 2, 2026).",
+    "deciding_quote": "You may store it, index it, display it to your own users, build products on it and redistribute it, commercially or not, with no written consent from us: the CC0 dedication is that permission.",
+    "findings": [
+      "The Terms of Service bar redistribution of the database without written consent. OpenAlex's own page says how the two fit together: 'Our Terms of Service govern the service itself (access to the website and API, API keys and usage budgets, and the paid plans), not your reuse of that CC0 data.'",
+      "Attribution is welcome, not required: 'Data from OpenAlex (openalex.org), CC0' is plenty.",
+      "Without a key the budget is $0.10 a day for each network address: looking up one work is free, a list request costs $0.0001 and a search $0.001. The three tools share it. A free account with a key gets $1 a day.",
+      "The data names authors. CC0 does not settle data protection; whether a tool returns names is a separate question in its manifest."
+    ],
+    "decision_ref": "DEC-20261023-A; docs/research/2026-12-23-unsold-tools.md",
     "basis": "published_terms"
   },
   {
@@ -208,8 +255,9 @@
     ],
     "resale": "permitted",
     "terms_url": "https://www.gleif.org/en/meta/lei-data-terms-of-use",
-    "accessed": "2026-10-26",
-    "how_read": "Read the actual GLEIF terms page through the web tool on 2026-10-26.",
+    "accessed": "2026-12-23",
+    "how_read": "Read the GLEIF terms page on 2026-10-26 and again on 2026-12-23.",
+    "deciding_quote": "The data available through the Access Service are provided under the CC0 licence, see CC0 1.0 Universal (CC0 1.0).",
     "findings": [
       "Section II permits individual lookups through the Access Service, free of charge; data are licensed CC0 1.0.",
       "Commercial reuse is permitted. No circumvention or claims of GLEIF endorsement; availability and accuracy are not guaranteed."
@@ -238,11 +286,13 @@
     "terms_url": "https://serper.dev/terms",
     "accessed": "2026-10-28",
     "how_read": "Written reply from support@serper.dev on 2026-10-27 19:40 CET to Petter's email of 2026-10-26 asking whether per-call resale is permitted; read from the inbox by the 2026-10-28 morning run (docs/company/OUTBOX.yaml serper-resale-terms). The published terms (\"Updated on May 29, 2024\", read 2026-10-26) are silent on resale.",
+    "deciding_quote": "Using Serper as an upstream source within a value-added commercial service is permitted under our standard terms. This includes returning processed results through your own per-call API.",
     "findings": [
       "Serper, in writing: \"Using Serper as an upstream source within a value-added commercial service is permitted under our standard terms. This includes returning processed results through your own per-call API.\"",
       "Condition: reselling API access without added value is not permitted — every executor must return processed results in Strale's own schema, one search per request (keyword-rank-batch: up to 12 per paid call, Petter 2026-12-23, DQ-39), never Serper's response passed through as-is.",
       "No separate reseller or partner agreement; standard prepaid tiers apply.",
-      "The permission does not grant third-party rights; Serper points to Google's terms (the search-data case DEC-20261023-A already allows for in the vendor lane)."
+      "The permission does not grant third-party rights; Serper points to Google's terms (the search-data case DEC-20261023-A already allows for in the vendor lane).",
+      "The published terms were read again on 2026-12-23 and are still silent on resale, so the written reply remains the basis."
     ],
     "decision_ref": "docs/company/DECISION-QUEUE.md DQ-39 (accepted by Petter 2026-10-28)",
     "basis": "written_permission",

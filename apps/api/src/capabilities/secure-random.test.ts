@@ -16,7 +16,7 @@ import "./secure-random.js";
 const execute = getExecutor("secure-random")!;
 beforeEach(() => vi.clearAllMocks());
 
-it("returns UUIDv4 values, resolved parameters and provenance", async () => {
+it("[success] returns UUIDv4 values, resolved parameters and provenance", async () => {
   const { output, provenance } = await execute({ operation: "uuid", count: 1000 });
   expect(output.operation).toBe("uuid");
   expect(output.parameters).toEqual({ operation: "uuid", count: 1000 });
@@ -40,6 +40,11 @@ it("defaults bytes to hex", async () => {
   const { output } = await execute({ operation: "bytes", length: 3 });
   expect(output.parameters).toEqual({ operation: "bytes", length: 3, encoding: "hex" });
   expect(output.values).toMatch(/^[a-f0-9]{6}$/);
+});
+it("[success] returns the only value an equal minimum and maximum allow", async () => {
+  expect((await execute({ operation: "integers", min: 7, max: 7, count: 3 })).output).toEqual({
+    operation: "integers", values: [7, 7, 7], parameters: { operation: "integers", min: 7, max: 7, count: 3, unique: false },
+  });
 });
 it.each([[-500, 499], [0, 0], [Number.MAX_SAFE_INTEGER - 9, Number.MAX_SAFE_INTEGER], [Number.MIN_SAFE_INTEGER, Number.MIN_SAFE_INTEGER + 9]])("fills inclusive range %s to %s without repeats", async (min, max) => {
   const count = max - min + 1;
@@ -120,7 +125,7 @@ describe("input refusals before entropy is requested", () => {
     { operation: "pick", items: [1], k: 2 }, { operation: "pick", items: [1], k: -1 },
     { operation: "pick", items: [1], k: 0.5 }, { operation: "pick", items: [1] },
     { operation: "pick", items: Array(1001).fill(1), k: 1 },
-  ])("rejects invalid input %# with actionable structured details", async input => {
+  ])("[bad-input] rejects invalid input %# with actionable structured details", async input => {
     let error: unknown;
     try { await execute(input as never); } catch (caught) { error = caught; }
     expect(error).toBeInstanceOf(CapabilityRefusalError);

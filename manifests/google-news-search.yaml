@@ -1,8 +1,15 @@
 slug: google-news-search
 name: Google News Search
 description: "Search Google News results by query, country, language and time range. Returns headlines, sources, snippets and relative publication times."
+search_tags:
+  - Google News API
+  - news search
+  - latest news headlines
+  - news by country
 category: web-scraping
 cost_class: paid_prepaid
+# One Serper search a call, $0.001 on our plan; rounded up to a whole cent.
+external_cost_cents: 1
 quota_window: none
 price_cents: 10
 is_free_tier: false
@@ -83,6 +90,8 @@ test_fixtures:
     expected_fields:
       - { field: query, operator: equals, reliability: guaranteed, value: artificial intelligence }
       - { field: result_count, operator: not_null, reliability: guaranteed }
+      - { field: results.0.position, operator: equals, reliability: guaranteed, value: 1 }
+      - { field: results.0.title, operator: not_null, reliability: guaranteed }
       - { field: results, operator: not_null, reliability: guaranteed }
       - { field: results, operator: type, reliability: guaranteed, value: array }
   health_check_input:

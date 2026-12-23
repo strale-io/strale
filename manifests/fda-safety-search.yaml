@@ -1,6 +1,11 @@
 slug: fda-safety-search
 name: FDA Safety Search
 description: "Search FDA recall reports for drugs, medical devices and food, with classification, recall reason, firm, distribution and dates."
+search_tags:
+  - FDA recall search
+  - drug recall lookup
+  - medical device recall
+  - food recall
 category: data-extraction
 cost_class: free_quota
 quota_window: daily
@@ -75,22 +80,31 @@ geography: us
 test_fixtures:
   known_answer:
     input:
-      query: aspirin
+      # The package code appears in a single FDA notice, from 2023.
+      query: 72189-213-30
       domain: drug
       limit: 3
     expected_fields:
       - field: query
         operator: equals
         reliability: guaranteed
-        value: aspirin
+        value: 72189-213-30
       - field: domain
         operator: equals
         reliability: guaranteed
         value: drug
       - field: total_results
-        operator: type
+        operator: equals
         reliability: guaranteed
-        value: number
+        value: 1
+      - field: recalls.0.recall_number
+        operator: equals
+        reliability: guaranteed
+        value: D-0508-2023
+      - field: recalls.0.recall_initiation_date
+        operator: equals
+        reliability: guaranteed
+        value: "2023-03-22"
       - field: recalls
         operator: type
         reliability: guaranteed
@@ -148,3 +162,4 @@ limitations:
 data_access:
   lane: preferred
   acquisition_method: direct_api
+  upstream_vendor: openFDA (U.S. Food and Drug Administration)

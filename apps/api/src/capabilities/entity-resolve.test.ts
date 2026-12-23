@@ -1,14 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { getDirectExecutor } from "./index.js";
 import { EntityResolveError, parseIdentifier, validLei, validIsin, validBic, validVat } from "./lib/entity-identifier.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { resolveEntity } from "./entity-resolve.js";
 import "./lei-lookup.js";
 
-vi.mock("./index.js", async importOriginal => {
-  const original = await importOriginal<typeof import("./index.js")>();
-  return { ...original, getDirectExecutor: vi.fn(original.getDirectExecutor) };
-});
 const lei = "HWUPKR0MPOU8FGXBT394";
 const record = { id: lei, attributes: { lei, entity: {
   legalName: { name: "Example Company" }, legalAddress: { country: "GB", addressLines: ["1 Example Road"] },
@@ -23,7 +18,7 @@ function mockFetch(primary = list([record])) {
       ? response({ data: { attributes: { jurisdictions: [{ countryCode: "GB" }] } } })
       : response(primary)));
 }
-afterEach(() => { vi.unstubAllGlobals(); vi.mocked(getDirectExecutor).mockReset(); });
+afterEach(() => { vi.unstubAllGlobals(); });
 
 describe("identifier detection before upstream access", () => {
   it.each([lei, "549300MLUDYVRQOOXS22"])("accepts LEI checksum %s", value => expect(validLei(value)).toBe(true));
@@ -34,28 +29,31 @@ describe("identifier detection before upstream access", () => {
   it.each(["DE1TDEFF", "DEUTD1FF", "DEUTDEFFXX"])("rejects BIC shape %s", value => expect(validBic(value)).toBe(false));
   it.each(["SE556703748501", "DE123456789", "FRAB123456789", "EL123456789", "NL123456789B01", "IE1234567AB"])("accepts national VAT shape %s", value => expect(validVat(value)).toBe(true));
   it.each(["SE556703748502", "DE123", "ZZ123456789", "GB123456789", "NL123456789C01"])("rejects unsupported/invalid VAT shape %s", value => expect(validVat(value)).toBe(false));
-  it.each([[lei, "lei"], ["US0378331005", "isin"], ["DEUTDEFF", "bic"], ["DE123456789", "vat"]])("detects %s", (identifier, type) => expect(parseIdentifier({ identifier }).type).toBe(type));
+  it.each([[lei, "lei"], ["US0378331005", "isin"], ["DEUTDEFF", "bic"]])("detects %s", (identifier, type) => expect(parseIdentifier({ identifier }).type).toBe(type));
   it.each([["hwup kr0m pou8 fgxb t394", lei, "lei"], ["us-037833-1005", "US0378331005", "isin"],
-    ["deut-deff xxx", "DEUTDEFFXXX", "bic"], ["se 556703-748501", "SE556703748501", "vat"]])("normalizes %s before detection", (identifier, normalized, type) => {
+    ["deut-deff xxx", "DEUTDEFFXXX", "bic"]])("normalizes %s before detection", (identifier, normalized, type) => {
     expect(parseIdentifier({ identifier })).toMatchObject({ identifier: normalized, type });
     expect(parseIdentifier({ identifier, type })).toMatchObject({ identifier: normalized, type });
   });
-  it.each([undefined, "vat"])("refuses DE/ES VAT without fetching (hint %s)", async type => {
+  it.each(["DE811128135", "ESA20072302", "XI123456789", "se 556703-748501"])("refuses VAT number %s before any lookup, with or without the vat type", async identifier => {
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
-    for (const identifier of ["DE811128135", "ESA20072302"]) {
-      const error = await resolveEntity({ identifier, ...(type ? { type } : {}) }).catch(error => error);
-      expect(error).toMatchObject({ error_code: "invalid_request", message: expect.stringMatching(/^'identifier' must be.*registry number.*country/) });
+    for (const [input, start] of [[{ identifier }, "'identifier' must be"], [{ identifier, type: "vat" }, "'type' must be"]] as const) {
+      const error = await resolveEntity(input).catch(error => error);
+      expect(error).toMatchObject({ error_code: "invalid_request" });
+      expect(error.message.startsWith(start)).toBe(true);
+      expect(error.message).toMatch(/VAT numbers are not accepted; send the LEI, or the company registry number/);
       expect(isCapabilityRefusal(error.message)).toBe(true);
     }
     expect(fetch).not.toHaveBeenCalled();
-    expect(getDirectExecutor).not.toHaveBeenCalled();
   });
-  it("lists the actual ambiguous candidates in the flattened message", async () => {
+  it("asks for the type when a VAT-shaped identifier also passes the ISIN check digit", async () => {
     const fetch = vi.fn(); vi.stubGlobal("fetch", fetch);
     const error = await resolveEntity({ identifier: "SK1000031676" }).catch(error => error);
-    expect(error).toMatchObject({ error_code: "invalid_request", details: { candidates: ["isin", "vat"] } });
-    expect(error.message).toContain("Candidates: isin, vat");
+    expect(error).toMatchObject({ error_code: "invalid_request", details: { candidates: ["isin"] } });
+    expect(error.message).toMatch(/^'type' must be supplied.*isin/);
+    expect(isCapabilityRefusal(error.message)).toBe(true);
     expect(fetch).not.toHaveBeenCalled();
+    expect(parseIdentifier({ identifier: "SK1000031676", type: "isin" }).type).toBe("isin");
   });
   it("keeps detected identifiers when optional country is supplied", () => {
     expect(parseIdentifier({ identifier: lei, country: "US" }).type).toBe("lei");
@@ -77,7 +75,7 @@ describe("identifier detection before upstream access", () => {
   });
 });
 describe("resolution", () => {
-  it("resolves direct LEI with canonical fields and a count, without returning ISIN lists", async () => {
+  it("[success] resolves direct LEI with canonical fields and a count, without returning ISIN lists", async () => {
     mockFetch(); vi.mocked(fetch).mockImplementationOnce(async () => response({ data: record }));
     const result = await resolveEntity({ identifier: lei });
     expect(result.output).toMatchObject({ resolved: true, match_method: "lei_direct", confidence: "exact",
@@ -135,54 +133,32 @@ describe("resolution", () => {
     mockFetch();
     expect((await resolveEntity({ identifier: "00048839", type: "registry", country: "SE" })).output).toMatchObject({ resolved: false, reason: "registry_country_mismatch" });
   });
-  function vat(output: Record<string, unknown> = {}) {
-    vi.mocked(getDirectExecutor).mockReturnValue(vi.fn(async () => ({ output: { valid: true, company_name: "Example Company", country_code: "GB", ...output }, provenance: { source: "VIES", fetched_at: "2026-10-26T00:00:00Z" } })));
-  }
-  it("reuses VAT validator and marks even a matching name probable", async () => {
-    mockFetch(); vat();
-    const result = await resolveEntity({ identifier: "XI123456789" });
-    expect(result.output).toMatchObject({ resolved: true, match_method: "name_country", confidence: "probable", identifiers: { vat: "XI123456789" } });
-    expect(getDirectExecutor).toHaveBeenCalledWith("vat-validate");
-    expect(getDirectExecutor("vat-validate")).toHaveBeenCalledWith({ vat_number: "XI123456789" });
-    expect(result.provenance).toHaveProperty("vat_validation");
-  });
-  it.each([[{ valid: false }, "vat_not_valid"], [{ company_name: "---" }, "vat_legal_name_unavailable"], [{ company_name: "Example" }, "no_name_country_match"]])("does not invent a VAT match: %j", async (output, reason) => {
-    mockFetch(); vat(output);
-    expect((await resolveEntity({ identifier: "XI123456789" })).output).toMatchObject({ resolved: false, reason });
-  });
-  it("rejects stale VAT confirmation", async () => {
-    mockFetch(); vat({ stale: true });
-    await expect(resolveEntity({ identifier: "XI123456789" })).rejects.toMatchObject({ error_code: "execution_failed" });
-    expect(fetch).not.toHaveBeenCalled();
-  });
   it("returns unresolved for clean empty results", async () => {
     mockFetch(list([]));
     expect((await resolveEntity({ identifier: "US0378331005" })).output).toMatchObject({ resolved: false, reason: "no_gleif_match" });
   });
-  it("returns unresolved for a direct 404", async () => {
+  it("[not-found] returns unresolved for a direct 404", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => response({}, 404)));
-    expect((await resolveEntity({ identifier: lei })).output.resolved).toBe(false);
+    expect((await resolveEntity({ identifier: lei })).output).toMatchObject({ resolved: false, reason: "no_gleif_match" });
   });
   it("does not choose the first of multiple matches, including truncated pages", async () => {
     mockFetch(list([record], 3));
     expect((await resolveEntity({ identifier: "US0378331005" })).output).toMatchObject({ resolved: false, reason: "multiple_entities_matched" });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
-  it.each([response("<html>private stack</html>", 503), response({ errors: [{ detail: "private" }] }), new Response("bad JSON")])("sanitizes upstream HTTP/JSON failures", async res => {
+  it.each([response("<html>private stack</html>", 503), response({ errors: [{ detail: "private" }] }), new Response("bad JSON")])("[upstream-failure] sanitizes upstream HTTP/JSON failures", async res => {
     vi.stubGlobal("fetch", vi.fn(async () => res));
     await expect(resolveEntity({ identifier: lei })).rejects.toMatchObject({ error_code: "execution_failed", message: expect.not.stringMatching(/private|stack|JSON/) });
   });
-  it("names GLEIF rate limiting and asks the caller to retry", async () => {
+  it("[upstream-failure] names GLEIF rate limiting and asks the caller to retry", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => response({}, 429)));
     await expect(resolveEntity({ identifier: lei })).rejects.toMatchObject({
       error_code: "execution_failed", message: "GLEIF rate-limited the request. Retry later.", details: { upstream_status: 429 },
     });
     expect(fetch).toHaveBeenCalledTimes(1);
   });
-  it("sanitizes network and validator failures", async () => {
+  it("[upstream-failure] sanitizes network failures", async () => {
     vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("private network detail")));
     await expect(resolveEntity({ identifier: lei })).rejects.toBeInstanceOf(EntityResolveError);
-    vi.mocked(getDirectExecutor).mockReturnValue(vi.fn().mockRejectedValue(new Error("private VIES detail")));
-    await expect(resolveEntity({ identifier: "XI123456789" })).rejects.toMatchObject({ error_code: "execution_failed", message: "VIES VAT validation failed. Retry later." });
   });
 });

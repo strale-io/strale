@@ -66,7 +66,7 @@ registerCapability("google-news-search", async (input: CapabilityInput) => {
 
   const serperKey = process.env.SERPER_API_KEY;
   if (!serperKey) {
-    throw new Error("SERPER_API_KEY is required. Sign up at https://serper.dev.");
+    throw new Error("SERPER_API_KEY is not set, so Google News cannot be searched.");
   }
 
   const body: Record<string, unknown> = { q: query, num: numResults };

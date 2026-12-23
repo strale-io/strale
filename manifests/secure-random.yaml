@@ -3,6 +3,11 @@ name: Random Draw
 description: "Draw random integers, UUIDs or bytes, shuffle arrays, or sample
   items. Do not use as passwords, keys or session tokens; generate secrets
   locally."
+search_tags:
+  - random number generator
+  - generate UUID
+  - shuffle a list
+  - pick random items
 category: developer-tools
 # Lowest paid band: bounded local computation, no vendor or marginal API cost.
 price_cents: 2
@@ -149,11 +154,14 @@ output_schema:
 test_fixtures:
   health_check_input: { operation: uuid, count: 2 }
   known_answer:
-    input: { operation: uuid, count: 2 }
+    # min equals max, so the only right answer is known in advance.
+    input: { operation: integers, count: 3, min: 7, max: 7 }
     expected_fields:
       - { field: values, operator: type, value: array, reliability: guaranteed }
-      - { field: operation, operator: equals, value: uuid, reliability: guaranteed }
-      - { field: parameters, operator: type, value: object, reliability: guaranteed }
+      - { field: values.0, operator: equals, value: 7, reliability: guaranteed }
+      - { field: values.2, operator: equals, value: 7, reliability: guaranteed }
+      - { field: operation, operator: equals, value: integers, reliability: guaranteed }
+      - { field: parameters.count, operator: equals, value: 3, reliability: guaranteed }
 output_field_reliability:
   values: guaranteed
   operation: guaranteed

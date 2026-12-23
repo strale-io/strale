@@ -45,7 +45,7 @@ describe("fda-safety-search", () => {
     expect(String(fetchMock.mock.calls[1][0])).toContain("Class%20III");
   });
 
-  it("projects a recall record with normalized dates", async () => {
+  it("[success] projects a recall record with normalized dates", async () => {
     fetchMock.mockResolvedValue(ok({
       meta: { results: { total: 81 } },
       results: [{
@@ -74,12 +74,22 @@ describe("fda-safety-search", () => {
 
   // openFDA signals an empty result set with HTTP 404. Treating that as a
   // failure would bill a fault and trip the breaker on a valid query.
-  it("returns a no-match 404 as an empty result, not an error", async () => {
+  it("[not-found] returns a no-match 404 as an empty result, not an error", async () => {
     fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: { code: "NOT_FOUND", message: "No matches found!" } }), { status: 404 }));
     const { output } = await exec({ query: "zzzznonexistent", domain: "food" });
     expect(output.total_results).toBe(0);
     expect(output.returned).toBe(0);
     expect(output.recalls).toEqual([]);
     expect(output.domain).toBe("food");
+  });
+
+  it.each([
+    [500, "{}", /openFDA returned HTTP 500/],
+    [429, "{}", /openFDA is rate-limiting requests/],
+    // A 404 without openFDA's own no-match code is a missing endpoint, not "no recalls".
+    [404, "<html>Not Found</html>", /openFDA returned 404 for the drug enforcement endpoint/],
+  ])("[upstream-failure] fails instead of reporting no recalls on HTTP %s", async (status, body, message) => {
+    fetchMock.mockImplementation(async () => new Response(body, { status }));
+    await expect(exec({ query: "aspirin" })).rejects.toThrow(message);
   });
 });

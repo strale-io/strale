@@ -42,11 +42,12 @@ describe("citation-graph", () => {
     expect(shortId(undefined)).toBeNull();
   });
 
-  it("strips the doi.org prefix and flattens authorships", () => {
+  it("strips the doi.org prefix and leaves author names out", () => {
     const n = normalizeWork(WORK)!;
     expect(n.doi).toBe("10.1038/nature12373");
     expect(n.venue).toBe("Nature");
-    expect(n.authors).toEqual(["Georg Kucsko"]);
+    expect(n).not.toHaveProperty("authors");
+    expect(JSON.stringify(n)).not.toContain("Kucsko");
     expect(normalizeWork(null)).toBeNull();
   });
 
@@ -57,7 +58,7 @@ describe("citation-graph", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("returns both edges and reports the two citation totals separately", async () => {
+  it("[success] returns both edges and reports the two citation totals separately", async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.includes("filter=cites:")) {
         return ok({ meta: { count: 1990 }, results: [{ id: "https://openalex.org/W3037447387", title: "Quantum sensing", cited_by_count: 4067 }] });
@@ -77,6 +78,12 @@ describe("citation-graph", () => {
     expect((output.references as unknown[]).length).toBe(1);
     expect(output.citations_unavailable).toBe(false);
     expect(output.references_unavailable).toBe(false);
+    expect(output.paper).toEqual({
+      openalex_id: "W2159974629", title: "Nanometre-scale thermometry in a living cell", year: 2013,
+      venue: "Nature", citation_count: 1989, doi: "10.1038/nature12373", type: "article",
+      url: "https://openalex.org/W2159974629",
+    });
+    expect(output.citations).toMatchObject([{ openalex_id: "W3037447387", title: "Quantum sensing", citation_count: 4067 }]);
   });
 
   it("honours direction=references and issues no citations query", async () => {
@@ -87,17 +94,49 @@ describe("citation-graph", () => {
     expect(output.citations).toEqual([]);
   });
 
+  it("[not-found] refuses an identifier OpenAlex has no record for", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
+    await expect(exec({ paper_id: "10.1038/nope" })).rejects.toThrow(/'paper_id' must be a work OpenAlex has a record for/);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[500, /OpenAlex.*500/], [429, /OpenAlex.*rate/]])("[upstream-failure] fails without an answer when the lookup returns HTTP %s", async (status, message) => {
+    fetchMock.mockImplementation(async () => new Response("{}", { status: status as number }));
+    await expect(exec({ paper_id: "10.1038/nature12373" })).rejects.toThrow(message as RegExp);
+  });
+
   // A failed edge query must be distinguishable from a work that genuinely
   // has no edges, or a caller reads "0 citations" from an outage.
-  it("flags an edge as unavailable when its query fails", async () => {
+  it.each([
+    ["cites:", true, false],
+    ["openalex_id:", false, true],
+  ])("flags an edge as unavailable when only its query (%s) fails", async (failing, citationsGone, referencesGone) => {
     fetchMock.mockImplementation(async (url: string) => {
-      if (url.includes("filter=")) return new Response("{}", { status: 500 });
+      if (url.includes(`filter=${failing}`)) return new Response("{}", { status: 500 });
+      if (url.includes("filter=")) return ok({ meta: { count: 1 }, results: [{ id: "https://openalex.org/W3037447387" }] });
       return ok(WORK);
     });
     const { output } = await exec({ paper_id: "W2159974629" });
-    expect(output.citations).toEqual([]);
-    expect(output.citations_unavailable).toBe(true);
-    expect(output.references_unavailable).toBe(true);
+    expect(output.citations_unavailable).toBe(citationsGone);
+    expect(output.references_unavailable).toBe(referencesGone);
+    expect((output.citations as unknown[]).length).toBe(citationsGone ? 0 : 1);
+    expect((output.references as unknown[]).length).toBe(referencesGone ? 0 : 1);
     expect(output.citation_count).toBe(1989);
+  });
+
+  // The free lookup still works when the day's budget is spent, so without
+  // this the caller would pay for a paper with no edges at all.
+  it.each([
+    ["both", 429], ["citations", 429], ["references", 500],
+  ])("[upstream-failure] fails when every requested edge fails (direction %s, HTTP %s)", async (direction, status) => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.includes("filter=") ? new Response("{}", { status }) : ok(WORK));
+    await expect(exec({ paper_id: "W2159974629", direction })).rejects.toThrow(/OpenAlex did not answer/);
+  });
+
+  it("answers for a work that lists no references", async () => {
+    fetchMock.mockImplementation(async () => ok({ ...WORK, referenced_works: [] }));
+    const { output } = await exec({ paper_id: "W2159974629", direction: "references" });
+    expect(output).toMatchObject({ references: [], references_unavailable: false, reference_count: 0 });
   });
 });

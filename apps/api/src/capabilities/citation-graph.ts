@@ -14,7 +14,6 @@ const API = "https://api.openalex.org";
 const CONTACT = "support@strale.io";
 const USER_AGENT = `Strale/1.0 (${CONTACT})`;
 
-interface Authorship { author?: { display_name?: string } }
 interface Work {
   id?: string;
   doi?: string;
@@ -24,7 +23,6 @@ interface Work {
   cited_by_count?: number;
   referenced_works?: string[];
   type?: string;
-  authorships?: Authorship[];
   primary_location?: { source?: { display_name?: string } } | null;
   best_oa_location?: { pdf_url?: string } | null;
   ids?: { pmid?: string; doi?: string };
@@ -59,7 +57,11 @@ export function shortId(url?: string): string | null {
   return tail && OPENALEX_ID_RE.test(tail) ? tail.toUpperCase() : null;
 }
 
-/** Shared projection for the focal work and for every edge. */
+/**
+ * Shared projection for the focal work and for every edge. Author names are
+ * left out on purpose: they are personal data and no edge needs them.
+ * paper-details returns the authors of one work.
+ */
 export function normalizeWork(w: Work | null | undefined): Record<string, unknown> | null {
   if (!w || !w.id) return null;
   return {
@@ -70,9 +72,6 @@ export function normalizeWork(w: Work | null | undefined): Record<string, unknow
     citation_count: typeof w.cited_by_count === "number" ? w.cited_by_count : null,
     doi: w.doi ? w.doi.replace(/^https?:\/\/doi\.org\//, "") : null,
     type: w.type ?? null,
-    authors: (w.authorships ?? [])
-      .map((a) => a.author?.display_name)
-      .filter((n): n is string => typeof n === "string"),
     url: w.id,
   };
 }
@@ -151,6 +150,15 @@ registerCapability("citation-graph", async (input: CapabilityInput) => {
     referencesUnavailable = false;
   } else if (wantReferences && refIds.length === 0) {
     referencesUnavailable = false; // The work genuinely lists no references.
+  }
+
+  // Looking up one work is free at OpenAlex, but the edge queries are not, so a
+  // spent daily budget fails every edge while the lookup still works. A paper
+  // without a single edge is not the answer the caller pays for.
+  const attempted = [wantCitations, wantReferences && refIds.length > 0].filter(Boolean).length;
+  const failed = [citationsUnavailable, referencesUnavailable].filter(Boolean).length;
+  if (attempted > 0 && failed === attempted) {
+    throw new Error("OpenAlex did not answer the citation and reference queries. Retry later.");
   }
 
   return {
