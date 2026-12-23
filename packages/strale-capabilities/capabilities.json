@@ -3289,7 +3289,7 @@
       "name": "PEP Check",
       "description": "Screen a person for potential politically exposed person matches, returning positions, countries and record sources where available.",
       "category": "compliance",
-      "price_cents": 5,
+      "price_cents": 20,
       "input_schema": {
         "type": "object",
         "required": [

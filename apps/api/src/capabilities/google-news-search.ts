@@ -1,10 +1,12 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
 import {
   resolveSerperLinks,
   startSerperBudget,
   usableResultUrl,
 } from "../lib/serper-links.js";
+import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { resolveCountryOrThrow } from "./lib/iso-3166.js";
 import { resolveLanguageOrThrow } from "./lib/language-tag.js";
 
@@ -66,7 +68,7 @@ registerCapability("google-news-search", async (input: CapabilityInput) => {
 
   const serperKey = process.env.SERPER_API_KEY;
   if (!serperKey) {
-    throw new Error("SERPER_API_KEY is required. Sign up at https://serper.dev.");
+    throw new Error("SERPER_API_KEY is not set, so Google News cannot be searched.");
   }
 
   const body: Record<string, unknown> = { q: query, num: numResults };
@@ -86,14 +88,27 @@ registerCapability("google-news-search", async (input: CapabilityInput) => {
     throw new Error(`Serper API error: HTTP ${res.status} ${errText.slice(0, 200)}`);
   }
 
-  const data = (await res.json()) as Record<string, unknown>;
+  // An error object or a body without the list says nothing about the news, so
+  // it must not read as "no articles".
+  const unreadable = (cause?: unknown) =>
+    new UpstreamUnavailableError("Serper news search", "the reply held no list of articles; retry shortly.", { code: "unparseable", cause });
+  const data = (await res.json().catch((cause: unknown) => { throw unreadable(cause); })) as Record<string, unknown> | null;
+  if (!data || data.error || !Array.isArray(data.news)) throw unreadable();
+  const news = data.news as Array<Record<string, unknown>>;
+  // Nothing usable was found, so nothing is charged.
+  if (news.length === 0) {
+    throw inputRefusal(
+      `'query' must be a search Google News has articles for; it has none for '${query.slice(0, 100)}'${timeRange ? ` in the last ${timeRange}` : ""}.`,
+      "query",
+      "Send 'query' as broader search words, or send a longer 'time_range' (hour, day, week, month or year; omit it for all time).",
+    );
+  }
 
   // Google wraps result links past the top three in an opaque
   // `google.com/goto` redirect (2026-10-30), on `/news` as well as `/search`
   // -- verified live on 2026-10-31. Resolve them before answering.
   const resolution = await resolveSerperLinks(data, serperKey, undefined, budget.resolveDeadline);
 
-  const news = (data.news as Array<Record<string, unknown>>) ?? [];
   const results = news.slice(0, numResults).map((r, i) => ({
     position: i + 1,
     title: (r.title as string) ?? null,
@@ -106,7 +121,6 @@ registerCapability("google-news-search", async (input: CapabilityInput) => {
     // verbatim; no fabricated ISO timestamps.
     published: (r.date as string) ?? null,
     snippet: (r.snippet as string) ?? null,
-    image_url: (r.imageUrl as string) ?? null,
   }));
 
   return {

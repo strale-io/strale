@@ -1,6 +1,6 @@
 import { resolveCountryAlpha2 } from "./iso-3166.js";
 
-export type IdentifierType = "lei" | "bic" | "isin" | "vat" | "registry";
+export type IdentifierType = "lei" | "bic" | "isin" | "registry";
 
 export class EntityResolveError extends Error {
   constructor(public error_code: "invalid_request" | "execution_failed", message: string,
@@ -32,7 +32,8 @@ export function validIsin(value: string): boolean {
 export function validBic(value: string): boolean {
   return /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(value);
 }
-// National VAT shapes only: VIES, through vat-validate, establishes validity.
+// National VAT shapes only, not validity. entity-resolve uses them to refuse a
+// VAT number by name; invoice-counterparty-check uses them to route one.
 const VAT_SHAPES: Record<string, RegExp> = {
   AT: /^U\d{8}$/, BE: /^[01]\d{9}$/, BG: /^\d{9,10}$/, HR: /^\d{11}$/,
   CY: /^\d{8}[A-Z]$/, CZ: /^\d{8,10}$/, DE: /^\d{9}$/, DK: /^\d{8}$/,
@@ -47,7 +48,8 @@ const VAT_SHAPES: Record<string, RegExp> = {
 export function validVat(value: string): boolean {
   return VAT_SHAPES[value.slice(0, 2)]?.test(value.slice(2)) ?? false;
 }
-const checks = { lei: validLei, isin: validIsin, bic: validBic, vat: validVat,
+const VAT_REFUSAL = "VAT numbers are not accepted; send the LEI, or the company registry number with country and type registry.";
+const checks = { lei: validLei, isin: validIsin, bic: validBic,
   registry: (s: string) => /^[A-Z0-9](?:[A-Z0-9 ./()-]{0,98}[A-Z0-9])?$/.test(s) };
 
 export function parseIdentifier(input: Record<string, unknown>): { identifier: string; type: IdentifierType; country?: string } {
@@ -65,7 +67,8 @@ export function parseIdentifier(input: Record<string, unknown>): { identifier: s
   }
   if (input.type !== undefined) {
     if (typeof input.type !== "string" || !Object.hasOwn(checks, input.type)) {
-      throw new EntityResolveError("invalid_request", "'type' must be lei, bic, isin, vat or registry.");
+      throw new EntityResolveError("invalid_request", input.type === "vat"
+        ? `'type' must be lei, bic, isin or registry. ${VAT_REFUSAL}` : "'type' must be lei, bic, isin or registry.");
     }
     const type = input.type as IdentifierType;
     if (type === "registry" && !country) throw new EntityResolveError("invalid_request", "'country' must be supplied as ISO2 for a registry identifier.");
@@ -75,6 +78,12 @@ export function parseIdentifier(input: Record<string, unknown>): { identifier: s
   }
   const candidates = (Object.keys(checks) as IdentifierType[]).filter(type =>
     type !== "registry" && checks[type](identifier));
+  // Some VAT numbers also pass the ISIN check digit, so the caller has to say which it is.
+  if (validVat(identifier)) {
+    throw new EntityResolveError("invalid_request", candidates.length
+      ? `'type' must be supplied: the identifier has the shape of a VAT number and of: ${candidates.join(", ")}. ${VAT_REFUSAL}`
+      : `'identifier' must be an LEI, ISIN, BIC or registry number. ${VAT_REFUSAL}`, { candidates });
+  }
   if (!candidates.length && country && checks.registry(rawIdentifier)) candidates.push("registry");
   if (candidates.length !== 1) {
     throw new EntityResolveError("invalid_request", candidates.length > 1

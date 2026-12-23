@@ -1,19 +1,29 @@
 slug: entity-resolve
 name: Entity Resolve
-description: Resolve a company LEI, ISIN, BIC, VAT or registry number to a canonical GLEIF entity, with its available identifiers and legal address.
+description: Currently unavailable. Resolve a company LEI, ISIN, BIC or registry number to its GLEIF entity, with identifiers and legal address.
+search_tags:
+  - ISIN to LEI
+  - BIC to LEI
+  - company identifier lookup
+  - resolve company registry number
 category: company-data
 price_cents: 15
 external_cost_cents: 0
 cost_class: free_unlimited
 quota_window: none
 is_free_tier: false
-data_source: GLEIF public API; VIES via vat-validate for EU VAT inputs
+data_source: GLEIF public API
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
 gdpr_art_22_classification: data_lookup
-processes_personal_data: false
+# Proposed; awaiting the founder (DEC-20261223-A).
+# A sole trader's record carries their name and address.
+processes_personal_data: true
+personal_data_categories:
+  - name
+  - address
 geography: global
 avg_latency_ms: 800
 data_access:
@@ -33,7 +43,7 @@ input_schema:
       description: Company identifier; LEI and ISIN check digits are checked before fetching.
     type:
       type: string
-      enum: [lei, bic, isin, vat, registry]
+      enum: [lei, bic, isin, registry]
       description: Identifier type. Supply a hint when the identifier cannot be detected unambiguously.
     country:
       type: string
@@ -43,15 +53,16 @@ output_schema:
   type: object
   required: [resolved, as_of]
   properties:
-    resolved: { type: boolean }
-    reason: { type: string }
+    resolved:
+      type: boolean
+      description: Always true. A call that finds no single company fails with the reason and is not charged.
     match_method:
       type: string
-      enum: [lei_direct, isin_mapping, bic_mapping, registry_id, name_country]
+      enum: [lei_direct, isin_mapping, bic_mapping, registry_id]
     bic_matched: { type: string }
     confidence:
       type: string
-      enum: [exact, probable]
+      enum: [exact]
     entity:
       type: object
       required: [legal_name, lei, lei_status, jurisdiction, legal_form, registration_authority_id, registry_number, entity_status, headquarters_country, legal_address]
@@ -67,7 +78,7 @@ output_schema:
         headquarters_country: { type: [string, 'null'] }
         legal_address:
           type: [object, 'null']
-          description: GLEIF company legal address, preserved as published; not a person's address.
+          description: GLEIF legal address, preserved as published. For a sole trader it can be a person's address.
           properties:
             language: { type: [string, 'null'] }
             addressLines: { type: array, items: { type: string } }
@@ -86,7 +97,6 @@ output_schema:
         bic: { type: array, maxItems: 25, items: { type: string } }
         bic_count: { type: integer, minimum: 0 }
         isin_count: { type: integer, minimum: 0 }
-        vat: { type: string }
         registry_number: { type: [string, 'null'] }
     as_of:
       type: string
@@ -97,11 +107,12 @@ test_fixtures:
     input: { identifier: HWUPKR0MPOU8FGXBT394, type: lei }
     expected_fields:
       - { field: resolved, operator: equals, value: true, reliability: guaranteed }
+      - { field: entity.legal_name, operator: equals, value: Apple Inc., reliability: common }
+      - { field: entity.lei, operator: equals, value: HWUPKR0MPOU8FGXBT394, reliability: common }
       - { field: as_of, operator: not_null, reliability: guaranteed }
   health_check_input: { identifier: HWUPKR0MPOU8FGXBT394, type: lei }
 output_field_reliability:
   resolved: guaranteed
-  reason: rare
   match_method: common
   bic_matched: rare
   confidence: common
@@ -130,29 +141,28 @@ output_field_reliability:
   identifiers.bic: common
   identifiers.bic_count: common
   identifiers.isin_count: common
-  identifiers.vat: rare
   identifiers.registry_number: common
   as_of: guaranteed
 limitations:
-  - title: LEI coverage only
-    text: Only entities with GLEIF LEI records can resolve. A clean absence or nonunique match returns resolved false; identifiers are those published by GLEIF.
+  - title: Sole traders appear under their own name
+    text: GLEIF lists some sole traders, so a result can contain a person's name and address. No person is looked up or profiled.
     category: coverage
     severity: info
-  - title: VAT matches are probable
-    text: EU and XI VAT inputs use VIES, but DE and ES inputs are refused because trader names are unavailable there; use a registry number with country and type registry instead. Other VAT inputs resolve only on a unique legal-name and country match, marked probable, and stale validation is rejected.
+  - title: LEI coverage only
+    text: Only entities with GLEIF LEI records can resolve. If none or several match, the call fails with the reason and is not charged; identifiers are those published by GLEIF.
+    category: coverage
+    severity: info
+  - title: VAT numbers are not accepted
+    text: A VAT number is refused before any lookup and is not charged. Use the LEI, or the company registry number with country and type registry.
     category: coverage
     severity: info
   - title: Registry authority and number
-    text: Registry inputs need a country, an identifiable GLEIF registration authority and number formatting matching GLEIF. Multiple candidates are not automatically selected.
+    text: Registry inputs need a country, an identifiable GLEIF registration authority and number formatting matching GLEIF. Several candidates are never narrowed to one automatically.
     category: coverage
     severity: info
   - title: BIC and ISIN mappings can be incomplete
     text: GLEIF BIC and ISIN mappings can be incomplete. Source data does not imply endorsement by GLEIF.
     category: coverage
-    severity: info
-  - title: VIES availability and latency
-    text: VAT inputs depend on VIES availability and take about 1–3 seconds because they call VIES first. LEI, ISIN, BIC and registry inputs do not depend on VIES.
-    category: freshness
     severity: info
   - title: BIC mapping and output limits
     text: An unmatched 11-character BIC is retried once with its first eight characters plus XXX, which identifies the main office rather than the branch; `bic_matched` records the matched code. At most 25 entries appear in `identifiers.bic`, while `bic_count` gives the full source count.

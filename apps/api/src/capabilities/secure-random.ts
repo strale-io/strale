@@ -11,7 +11,7 @@ import { registerCapability } from "./index.js";
 
 const count = z.number().int().min(1).max(1000).default(1);
 // Scalars remove nesting entirely; send IDs/indexes to represent full objects.
-const items = z.array(z.union([z.string(), z.number().finite(), z.boolean(), z.null()])).max(1000);
+const items = z.array(z.union([z.string(), z.number().finite(), z.boolean(), z.null()])).min(1).max(1000);
 const MAX_ITEMS_BYTES = 64 * 1024;
 const schema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("integers"), count,
@@ -21,7 +21,7 @@ const schema = z.discriminatedUnion("operation", [
   z.object({ operation: z.literal("bytes"), length: z.number().int().min(1).max(1024),
     encoding: z.enum(["hex", "base64"]).default("hex") }).strict(),
   z.object({ operation: z.literal("shuffle"), items }).strict(),
-  z.object({ operation: z.literal("pick"), items, k: z.number().int().min(0).max(1000) }).strict(),
+  z.object({ operation: z.literal("pick"), items, k: z.number().int().min(1).max(1000) }).strict(),
 ]);
 
 /** Matches the future inputRefusal(message, field, fix) helper's call shape. */
@@ -44,11 +44,11 @@ function fieldInstruction(field: string): string {
     case "count": return "Send 'count' as a JSON number from 1 to 1000.";
     case "min": case "max": return `Send '${field}' as a safe JSON integer from -9007199254740991 to 9007199254740991.`;
     case "length": return "Send 'length' as a JSON integer from 1 to 1024.";
-    case "k": return "Send 'k' as a JSON integer from 0 to 1000, at most items.length.";
+    case "k": return "Send 'k' as a JSON integer from 1 to 1000, at most items.length.";
     case "unique": return "Send 'unique' as a JSON boolean: true or false.";
     case "encoding": return "Send 'encoding' as 'hex' or 'base64'.";
     case "operation": return "Send 'operation' as 'integers', 'uuid', 'bytes', 'shuffle' or 'pick'.";
-    case "items": return "Send 'items' as an array of at most 1000 scalars (string, number, boolean or null); send IDs or indexes instead of full objects.";
+    case "items": return "Send 'items' as an array of 1 to 1000 scalars (string, number, boolean or null); send IDs or indexes instead of full objects.";
     case "input": return "Send a JSON object with an 'operation' and its accepted fields.";
     default: return "Send each item as a JSON scalar (string, number, boolean or null); send IDs or indexes instead of full objects.";
   }

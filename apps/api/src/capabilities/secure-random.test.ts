@@ -16,7 +16,7 @@ import "./secure-random.js";
 const execute = getExecutor("secure-random")!;
 beforeEach(() => vi.clearAllMocks());
 
-it("returns UUIDv4 values, resolved parameters and provenance", async () => {
+it("[success] returns UUIDv4 values, resolved parameters and provenance", async () => {
   const { output, provenance } = await execute({ operation: "uuid", count: 1000 });
   expect(output.operation).toBe("uuid");
   expect(output.parameters).toEqual({ operation: "uuid", count: 1000 });
@@ -41,6 +41,11 @@ it("defaults bytes to hex", async () => {
   expect(output.parameters).toEqual({ operation: "bytes", length: 3, encoding: "hex" });
   expect(output.values).toMatch(/^[a-f0-9]{6}$/);
 });
+it("[success] returns the only value an equal minimum and maximum allow", async () => {
+  expect((await execute({ operation: "integers", min: 7, max: 7, count: 3 })).output).toEqual({
+    operation: "integers", values: [7, 7, 7], parameters: { operation: "integers", min: 7, max: 7, count: 3, unique: false },
+  });
+});
 it.each([[-500, 499], [0, 0], [Number.MAX_SAFE_INTEGER - 9, Number.MAX_SAFE_INTEGER], [Number.MIN_SAFE_INTEGER, Number.MIN_SAFE_INTEGER + 9]])("fills inclusive range %s to %s without repeats", async (min, max) => {
   const count = max - min + 1;
   const { output } = await execute({ operation: "integers", min, max, count, unique: true });
@@ -60,12 +65,10 @@ it("respects integer bounds and loose chi-square uniformity", async () => {
   for (let batch = 0; batch < 50; batch++) {
     const { output } = await execute({ operation: "integers", min: -5, max: 4, count: 1000 });
     expect(output.values).toHaveLength(1000);
-    for (const value of output.values as number[]) {
-      expect(Number.isInteger(value)).toBe(true);
-      expect(value).toBeGreaterThanOrEqual(-5);
-      expect(value).toBeLessThanOrEqual(4);
-      buckets[value + 5]++;
-    }
+    const values = output.values as number[];
+    // One assertion per batch: 150,000 separate ones made this test time out.
+    expect(values.filter(v => !Number.isInteger(v) || v < -5 || v > 4)).toEqual([]);
+    for (const value of values) buckets[value + 5]++;
   }
   // df=9, threshold far above ordinary sampling variation (tail < 1e-16).
   expect(buckets.reduce((sum, n) => sum + (n - 5000) ** 2 / 5000, 0)).toBeLessThan(100);
@@ -86,7 +89,7 @@ it("uses Fisher–Yates index bounds", async () => {
   expect(randomInt).toHaveBeenNthCalledWith(1, 3);
   expect(randomInt).toHaveBeenNthCalledWith(2, 2);
 });
-it.each([0, 1, 10, 1000])("picks %s input positions without replacement", async k => {
+it.each([1, 10, 1000])("picks %s input positions without replacement", async k => {
   const items = Array.from({ length: 1000 }, (_, id) => id);
   const { output } = await execute({ operation: "pick", items, k });
   const values = output.values as number[];
@@ -95,9 +98,7 @@ it.each([0, 1, 10, 1000])("picks %s input positions without replacement", async 
   for (const item of values) expect(items).toContainEqual(item);
   expect(items).toEqual(Array.from({ length: 1000 }, (_, i) => i));
 });
-it("allows empty shuffle and pick and duplicates at distinct positions", async () => {
-  expect((await execute({ operation: "shuffle", items: [] })).output.values).toEqual([]);
-  expect((await execute({ operation: "pick", items: [], k: 0 })).output.values).toEqual([]);
+it("treats duplicates as distinct positions", async () => {
   expect((await execute({ operation: "pick", items: [1, 1], k: 2 })).output.values).toEqual([1, 1]);
 });
 describe("input refusals before entropy is requested", () => {
@@ -117,10 +118,13 @@ describe("input refusals before entropy is requested", () => {
     { operation: "integers", min: 0, max: Number.MAX_SAFE_INTEGER + 1 },
     { operation: "integers", min: 0, max: 1, unique: "true" }, { operation: "integers", max: 1 },
     { operation: "shuffle", items: "abc" }, { operation: "shuffle", items: Array(1001).fill(1) },
+    // Nothing to shuffle or pick: refused, so an empty answer is never charged.
+    { operation: "shuffle", items: [] }, { operation: "pick", items: [], k: 1 },
+    { operation: "pick", items: [], k: 0 }, { operation: "pick", items: [1], k: 0 },
     { operation: "pick", items: [1], k: 2 }, { operation: "pick", items: [1], k: -1 },
     { operation: "pick", items: [1], k: 0.5 }, { operation: "pick", items: [1] },
     { operation: "pick", items: Array(1001).fill(1), k: 1 },
-  ])("rejects invalid input %# with actionable structured details", async input => {
+  ])("[bad-input] rejects invalid input %# with actionable structured details", async input => {
     let error: unknown;
     try { await execute(input as never); } catch (caught) { error = caught; }
     expect(error).toBeInstanceOf(CapabilityRefusalError);
@@ -165,6 +169,8 @@ it("manifest schemas accept every operation and describe actual outputs", async 
   }
   expect(validInput({ operation: "uuid", min: 1 })).toBe(false);
   expect(validInput({ operation: "shuffle", items: [{}] })).toBe(false);
+  expect(validInput({ operation: "shuffle", items: [] })).toBe(false);
+  expect(validInput({ operation: "pick", items: [1], k: 0 })).toBe(false);
   expect(validInput({ operation: "pick", items: [[1]], k: 1 })).toBe(false);
   expect(validOutput({ operation: "shuffle", values: [], parameters: { operation: "shuffle", items: [] } })).toBe(false);
   const fixture = m.test_fixtures.known_answer;
@@ -199,7 +205,9 @@ it.each(["shuffle", "pick"] as const)("bounds %s UTF-8 JSON bytes and echoes onl
 
 it.each([
   [{ operation: "integers", min: 0 }, "max", "Provide 'max' as an integer."],
-  [{ operation: "pick", items: [] }, "k", "Provide 'k' as an integer."],
+  [{ operation: "pick", items: [1] }, "k", "Provide 'k' as an integer."],
+  [{ operation: "pick", items: [1], k: 0 }, "k", "Send 'k' as a JSON integer from 1 to 1000, at most items.length."],
+  [{ operation: "shuffle", items: [] }, "items", "Send 'items' as an array of 1 to 1000 scalars (string, number, boolean or null); send IDs or indexes instead of full objects."],
   [{ operation: "shuffle" }, "items", "Provide 'items' as an array of scalars."],
   [{ operation: "uuid", count: "2" }, "count", "Send 'count' as a JSON number from 1 to 1000."],
   [{ operation: "uuid", count: 1.5 }, "count", "Send 'count' as a JSON number from 1 to 1000."],
