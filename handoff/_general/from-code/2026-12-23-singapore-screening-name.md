@@ -14,7 +14,7 @@ KYB Essentials, KYB Complete and Invoice Verify for Singapore pass `$steps[0].co
 When the register finds nothing, is busy, times out, answers for another UEN or has no name on the record, the executor still passes the UEN itself on as the name, so the checks look up a number. That is what `main` does too. The executor pull request (branch `claude/unconfirmed-screening-name`) skips those checks and says why. Two tests here pin today's behaviour and change with it.
 
 ## Merge order
-Merge only after the adverse-media routing fix (branch `claude/adverse-media-routing`). `adverse-media-check` does not know LIMITED, PRIVATE and LLP as company words, so "JURONG PORT LIMITED" goes to the person endpoint where the typed "Jurong Port Ltd" went to the company endpoint. A test of the endpoint with the real tool can only pass with that fix, so it belongs there.
+Merge only after the adverse-media routing fix (#1322). `adverse-media-check` does not know LIMITED, PRIVATE and LLP as company words, so "JURONG PORT LIMITED" goes to the person endpoint where the typed "Jurong Port Ltd" went to the company endpoint. A test of the endpoint with the real tool can only pass with that fix, so it belongs there.
 
 ## Evidence
 - Before: `archive/receipts/2026-12-23-test-run-singapore-screening-name-review-1-before.json`, the two test files with the register tool of `main`: 42 pass, 38 fail.
