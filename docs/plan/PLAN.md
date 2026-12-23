@@ -28,7 +28,7 @@ Rules: only the master session edits this file, in a state PR. No revenue figure
 |---|---|---|---|---|---|---|
 | P-001 | launch-blocker | M1 | fleet | Failed companies shown as active: Denmark, Sweden, Poland, Austria (#1273), then Germany (#1275), then the US and Lithuania (#1281). Belgium is live. France, Latvia and Slovakia get a stated limitation | all merged, one live lookup per country | in-progress #1273 |
 | P-002 | launch-blocker | M1 | fleet | Source terms, part 1: pause four tools and bring them back on permitted sources (#1276); weather and email check move to permitted sources | four tools off sale in production, then back with a new source; weather and email check (#1282) live | in-progress #1280 |
-| P-003 | launch-blocker | M1 | founder | Source terms, part 2: answer on the three crypto-data tools, and the written agreement with the compliance-data supplier (was B-23) | the founder's answer is recorded; the supplier's reply is on file | open |
+| P-003 | launch-blocker | M1 | fleet | Source terms, part 2: take the three crypto-data tools off sale (founder's yes 23 December) and look for permitted sources; written agreement with the compliance-data supplier (was B-23) | the tools answer 404 in production; a recommendation per tool; the supplier's reply is on file | open |
 | P-004 | soon-after | M2 | fleet | Source terms, part 3: run the page-speed test on our own Lighthouse | live on our own measurement; the three bundles that use it still pass | open |
 | P-005 | launch-blocker | M1 | founder | Put the 10-keyword ranking tool and the US carrier check on sale: one onboarding run, started from written steps | both answer a live call and are in the catalogue | open |
 | P-006 | soon-after | M1 | fleet | Paid monitors: one-week trial on our own account | result and recommendation given to the founder | in-progress #1277 |
@@ -58,13 +58,11 @@ Rules: only the master session edits this file, in a state PR. No revenue figure
 
 Ordered by what matters most. Codes come last.
 
-1. Decide on the source for the three crypto-data tools. One word. The question is with the founder. (P-003)
-2. Start one onboarding run and set one Railway value for the monitor trial, from written steps; about 10 minutes. The steps come when the changes are merged. After that, one onboarding run for each batch of new tools, a few minutes each. (P-005, P-006, P-010, P-011)
-3. Send the drafted email to the compliance-data supplier; 2 minutes. Recommended: yes, it confirms the written terms for the screening data. (P-003)
-4. Approve the composio-strale release. One word, once it is ready. (P-008)
-5. Decide on launching paid monitors, after the trial week. (P-021)
-6. Approve the Privacy and Terms wording, and choose what happens to a balance when an account closes. Drafts come first. (P-022)
-7. Submit the Claude connector and the Zapier app; about an hour together. Recommended: the connector first. (P-024)
-8. Say yes or no to the shorter instruction files. One word. (P-027)
+1. Send the drafted email to the compliance-data supplier; 2 minutes. Agreed 23 December. (P-003)
+2. Start one onboarding run, start the monitor trial and set one Railway value, and start the composio-strale release, from one set of written steps; about 15 minutes. Agreed 23 December; the steps come when the changes are merged. After that, one onboarding run for each batch of new tools, a few minutes each. (P-005, P-006, P-008, P-010, P-011)
+3. Decide on launching paid monitors, after the trial week. (P-021)
+4. Approve the Privacy and Terms wording, and choose what happens to a balance when an account closes. Drafts come first. (P-022)
+5. Submit the Claude connector and the Zapier app; about an hour together. Recommended: the connector first. (P-024)
+6. Say yes or no to the shorter instruction files. One word. (P-027)
 
 Smaller questions that can wait are listed in BACKLOG.md.
