@@ -230,11 +230,23 @@ export function resolveInputRef(
 /** A value that comes from the caller or another step, not one fixed in the definition. */
 const isReference = (ref: string) => INPUT_REF.test(ref) || STEP_REF.test(ref) || ref === ALL_RESULTS_REF;
 
+/** Input fields that name something to check. */
+export const SUBJECT_INPUTS: ReadonlySet<string> = new Set([
+  "abn", "address", "bic", "birth_date", "brand_username", "business_id", "city", "company", "company_name",
+  "company_number", "competitor_url", "contact_email", "contact_name", "contract_address", "cvr_number",
+  "description", "diff", "domain", "email", "enterprise_number", "entity_name", "entity_website", "gemi_number",
+  "huisnummer", "iban", "invoice_data", "keyword", "krs_number", "lockfile", "name", "oib", "org_number",
+  "phone_number", "postcode", "project_domain", "protocol", "protocol_domain", "protocol_name", "protocol_url",
+  "repo", "resume_text", "sender_domain", "sender_email", "sender_url", "siren", "spec", "token_id", "url",
+  "vat_number", "wallet_address", "website", "workflow_yaml",
+]);
+
 /**
  * Input fields that say how to check, not what to check. An answer that rests on
- * these alone tells the caller nothing about what they sent. A bundle input that
- * is not named here counts as something to check. solution-step-basis.test.ts
- * fails until a new input of a seeded bundle is sorted one way or the other.
+ * these alone tells the caller nothing about what they sent. An input on neither
+ * list counts as something to check. solution-step-basis.test.ts fails until a
+ * new input of a seeded bundle is sorted; one of a bundle that exists only in
+ * the database is logged when it runs (`warnUnsortedInputs`).
  */
 export const SETTING_INPUTS: ReadonlySet<string> = new Set([
   "chain_id", "context", "country_code", "deployment_country", "ecosystem",
@@ -253,6 +265,25 @@ const isSubjectInput = (path: string | undefined) => path !== undefined && !SETT
  */
 export const takesSubject = (inputMaps: Array<Record<string, string>>) =>
   inputMaps.some((inputMap) => Object.values(inputMap).some((ref) => isSubjectInput(INPUT_REF.exec(ref)?.[1])));
+
+const warnedInputs = new Set<string>();
+
+/** Log each input of a bundle that is on neither list, once per bundle and name. */
+export function warnUnsortedInputs(solutionId: string, inputMaps: Array<Record<string, string>>): void {
+  for (const ref of inputMaps.flatMap((inputMap) => Object.values(inputMap))) {
+    const path = INPUT_REF.exec(ref)?.[1];
+    if (path === undefined) continue;
+    const name = topField(path);
+    const key = `${solutionId}:${name}`;
+    if (SUBJECT_INPUTS.has(name) || SETTING_INPUTS.has(name) || warnedInputs.has(key)) continue;
+    warnedInputs.add(key);
+    logWarn(
+      "solution-executor-unsorted-input",
+      "a bundle input is on neither SUBJECT_INPUTS nor SETTING_INPUTS, so an answer about it is charged",
+      { solution_id: solutionId, field: name },
+    );
+  }
+}
 
 /** What a step's answer rests on, given its definition and the values it got, in a bundle that takes a subject. */
 export function stepBasis(
@@ -275,6 +306,10 @@ export function stepBasis(
   return aboutSubject ? "subject" : "general";
 }
 
+/** Every mapped value is missing. There must be one: a step that maps nothing runs as it is. */
+const hasNoValue = (stepInput: Record<string, unknown>) =>
+  Object.keys(stepInput).length > 0 && Object.values(stepInput).every(isAbsentStepInput);
+
 /**
  * Why a step must not run, or null when it can.
  *
@@ -286,11 +321,28 @@ export function stepBasis(
  * Complete must skip on both rather than fail the bundle.
  */
 export function missingInputReason(inputMap: Record<string, string>, stepInput: Record<string, unknown>): string | null {
+  const nothing = "All required inputs were not provided";
+  if (hasNoValue(stepInput)) return nothing;
   const referenced = Object.entries(inputMap).filter(([, ref]) => isReference(ref));
   const missing = referenced.filter(([field]) => isAbsentStepInput(stepInput[field]));
-  if (referenced.length > 0 && missing.length === referenced.length) return "All required inputs were not provided";
   const fromSteps = missing.filter(([, ref]) => STEP_REF.test(ref)).map(([field]) => `'${field}'`);
-  return fromSteps.length > 0 ? `An earlier step returned no value for ${fromSteps.join(", ")}` : null;
+  if (fromSteps.length > 0) return `An earlier step returned no value for ${fromSteps.join(", ")}`;
+  return referenced.length > 0 && missing.length === referenced.length ? nothing : null;
+}
+
+/**
+ * The earlier steps (by index) that gave no value for an input of a step that
+ * has other values. Run without it, the tool would answer from its own defaults or
+ * fail, so skipping the step must not hide the gap. A step with no value at all
+ * (the VAT check when neither the register nor the caller gives a number, the
+ * officer screen when nobody is listed) is skipped without being reported.
+ */
+export function stepsWithoutValue(inputMap: Record<string, string>, stepInput: Record<string, unknown>): number[] {
+  if (hasNoValue(stepInput)) return [];
+  return Object.entries(inputMap).flatMap(([field, ref]) => {
+    const fromStep = STEP_REF.exec(ref);
+    return fromStep && isAbsentStepInput(stepInput[field]) ? [Number(fromStep[1])] : [];
+  });
 }
 
 export interface StepTiming {
@@ -504,7 +556,11 @@ export async function executeSolution(
   const stepTimings: StepTiming[] = [];
   const basisOfSteps: Array<StepBasis | undefined> = new Array(steps.length).fill(undefined);
   const basis: Record<string, StepBasis> = {};
-  const hasSubject = takesSubject(steps.map((step) => step.inputMap as Record<string, string>));
+  const inputMaps = steps.map((step) => step.inputMap as Record<string, string>);
+  const hasSubject = takesSubject(inputMaps);
+  warnUnsortedInputs(solutionId, inputMaps);
+  /** By step index: why a step was skipped, and the earlier steps that gave it no value. */
+  const starved: Array<{ reason: string; by: number[] } | undefined> = new Array(steps.length).fill(undefined);
 
   // Group steps for execution ordering:
   // - Steps with parallelGroup != null share a group and run concurrently
@@ -669,6 +725,7 @@ export async function executeSolution(
         const missingInput = missingInputReason(inputMap, stepInput);
         if (missingInput) {
           stepResults[step.capabilitySlug] = { skipped: true, reason: missingInput };
+          starved[stepIndex.get(step)!] = { reason: missingInput, by: stepsWithoutValue(inputMap, stepInput) };
           // F-B-016: index by step position, not append order.
           completedSteps[stepIndex.get(step)!] = {};
           stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
@@ -819,6 +876,18 @@ export async function executeSolution(
       }
     }
   }
+
+  // A step that had values of its own and was skipped because an earlier one
+  // answered without the rest is a gap in what was bought, so it is listed and
+  // the run reads as partial. Not when that earlier step failed, which is listed already, or was
+  // itself skipped, whose own reason applies. Read here and not at the skip:
+  // the steps of one parallel group have not all answered by then.
+  starved.forEach((gap, index) => {
+    if (!gap?.by.some((n) => isSuccessfulStepOutput(stepResults[steps[n]?.capabilitySlug ?? ""]))) return;
+    const { capabilitySlug } = steps[index]!;
+    stepErrors.push(`${capabilitySlug}: ${gap.reason}`);
+    stepFailures.push(stepFailure(capabilitySlug, gap.reason, { final: true }));
+  });
 
   const latencyMs = Date.now() - startMs;
 

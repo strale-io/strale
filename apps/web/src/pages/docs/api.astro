@@ -155,13 +155,13 @@ const toc = [
       <table class="table">
         <thead><tr><th scope="col"><code>result.status</code></th><th scope="col">Meaning</th><th scope="col">Charge</th></tr></thead>
         <tbody>
-          <tr><th scope="row"><code>completed</code></th><td>Every step returned a result.</td><td>Charged in full.</td></tr>
-          <tr><th scope="row"><code>partial</code></th><td>Some steps returned results and some failed. <code>result.errors</code> lists the failures.</td><td>Charged in full.</td></tr>
+          <tr><th scope="row"><code>completed</code></th><td>Every step that ran returned a result.</td><td>Charged in full.</td></tr>
+          <tr><th scope="row"><code>partial</code></th><td>Some steps returned results. Others failed, or were not run because an earlier step left out part of what they need. <code>result.errors</code> lists both.</td><td>Charged in full.</td></tr>
           <tr><th scope="row"><code>failed</code></th><td>Every step failed.</td><td>Refunded.</td></tr>
         </tbody>
       </table>
     </div>
-    <p class="t-body">Results are in <code>result.steps</code>, keyed by tool. If a step finds that the check cannot continue, <code>result.gated</code> says which step stopped it and why, and the call is not charged.</p>
+    <p class="t-body">Results are in <code>result.steps</code>, keyed by tool. If a step finds that the check cannot continue, <code>result.gated</code> says which step stopped it and why, and the call is not charged. A bundled check is also not charged when no check returned a result about what you sent, whatever its status.</p>
   </section>
 
   <section id="next" aria-labelledby="next-title">

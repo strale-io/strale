@@ -2,11 +2,12 @@
  * Which bundle steps answer about what the caller sent, read from the step
  * definitions of every seeded bundle. Pure: no database, no network.
  */
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import type { StepBasis } from "./execution-outcome.js";
-import { missingInputReason, resolveInputRef, SETTING_INPUTS, stepBasis, takesSubject } from "./solution-executor.js";
+import * as log from "./log.js";
+import { missingInputReason, resolveInputRef, SETTING_INPUTS, stepBasis, stepsWithoutValue, SUBJECT_INPUTS, takesSubject, warnUnsortedInputs } from "./solution-executor.js";
 
 const BUNDLES = [...SOLUTIONS, ...buildAllKybSolutions()];
 type Done = Array<Record<string, unknown> | null>;
@@ -88,18 +89,35 @@ describe("missingInputReason", () => {
   });
 });
 
-describe("the seeded bundles", () => {
-  /** Every bundle input that names something to check. A new input goes here or in SETTING_INPUTS. */
-  const TO_CHECK = `abn address bic birth_date brand_username business_id city company company_name company_number competitor_url
-    contact_email contact_name contract_address cvr_number description domain email enterprise_number entity_name entity_website gemi_number
-    huisnummer iban invoice_data keyword krs_number name oib org_number phone_number postcode project_domain protocol protocol_domain
-    protocol_name protocol_url resume_text sender_domain sender_email sender_url siren token_id url vat_number wallet_address website`.split(/\s+/);
+describe("stepsWithoutValue", () => {
+  const MAP = { officers: "$steps[2].officers", name: "$steps[0].company_name", country_code: "$input.country_code", kind: "fixed" };
 
+  it.each<[string, Record<string, unknown>, number[]]>([
+    ["names the steps that gave nothing", { country_code: "SE", officers: [], name: null }, [2, 0]],
+    ["is empty for a step with no value at all", { officers: [], name: null, country_code: undefined, kind: undefined }, []],
+    ["is empty when only the caller left something out", { officers: ["x"], name: "Example AS" }, []],
+  ])("%s", (_label, stepInput, expected) => {
+    expect(stepsWithoutValue(MAP, stepInput)).toEqual(expected);
+  });
+});
+
+describe("warnUnsortedInputs", () => {
+  it("logs an input on neither list once for each bundle and name", () => {
+    const warn = vi.spyOn(log, "logWarn").mockImplementation(() => {});
+    const maps: Array<Record<string, string>> = [{ a: "$input.something_new", b: "$input.domain", c: "$input.use_case", d: "$steps[0].other", e: "fixed" }, { a: "$input.something_new.part" }];
+    for (const id of ["one", "one", "two"]) warnUnsortedInputs(id, maps);
+    expect(warn.mock.calls.map(([label, , details]) => [label, details])).toEqual(["one", "two"].map((id) =>
+      ["solution-executor-unsorted-input", { solution_id: id, field: "something_new" }]));
+    warn.mockRestore();
+  });
+});
+
+describe("the seeded bundles", () => {
   it("use no input that is not sorted into something to check or a setting", () => {
     const used = BUNDLES.flatMap((b) => b.steps).flatMap((s) => Object.values(s.inputMap))
       .flatMap((ref) => /^\$input\.([^.[]+)/.exec(ref)?.[1] ?? []);
-    expect([...new Set(used)].filter((name) => !TO_CHECK.includes(name) && !SETTING_INPUTS.has(name))).toEqual([]);
-    expect(TO_CHECK.filter((name) => SETTING_INPUTS.has(name))).toEqual([]);
+    expect([...new Set(used)].filter((name) => !SUBJECT_INPUTS.has(name) && !SETTING_INPUTS.has(name))).toEqual([]);
+    expect([...SUBJECT_INPUTS].filter((name) => SETTING_INPUTS.has(name))).toEqual([]);
   });
 
   it("have these steps whose answer is general even when the caller sent everything", () => {

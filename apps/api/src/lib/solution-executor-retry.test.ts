@@ -17,6 +17,7 @@ vi.mock("../capabilities/guarded-executor.js", async (importOriginal) => ({
   assertGuardedAllow: vi.fn().mockResolvedValue(undefined),
 }));
 vi.mock("./invocation-facts.js", () => ({ recordPaidInvocation: vi.fn().mockResolvedValue(undefined) }));
+import * as log from "./log.js";
 import { executeSolution, isSuccessfulStepOutput } from "./solution-executor.js";
 import { anyStepRetryable } from "./solution-step-failure.js";
 import { targetUnavailable } from "./upstream-result.js";
@@ -179,4 +180,13 @@ describe("an empty list counts as no input", () => {
     expect(state.executor).toHaveBeenCalledTimes(1);
     expect(result?.steps["test-llm"]).toEqual({ answer: "done" });
   });
+});
+
+it("a run logs a bundle input nobody has sorted, once for each bundle", async () => {
+  const warn = vi.spyOn(log, "logWarn").mockImplementation(() => {});
+  state.executor.mockReset().mockResolvedValue({ output: { answer: "done" }, provenance: { source: "test" } });
+  for (const id of ["unsorted-one", "unsorted-one", "unsorted-two"]) await executeSolution(id, { text: "hello" }, { userId: null });
+  const logged = warn.mock.calls.filter(([label]) => label === "solution-executor-unsorted-input").map(([, , details]) => details);
+  expect(logged).toEqual([{ solution_id: "unsorted-one", field: "text" }, { solution_id: "unsorted-two", field: "text" }]);
+  warn.mockRestore();
 });

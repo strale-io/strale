@@ -14,6 +14,7 @@ import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
 import { SOLUTIONS } from "../db/solution-catalogue.js";
 import {
   capabilities, solutions, solutionSteps, transactions, users, walletReservations, wallets, walletTransactions, x402SettlementIntents,
@@ -77,6 +78,21 @@ const CASES: Case[] = [
   },
 ];
 
+/** repo-health-check as it is on sale: it exists only in the database, so its public definition is copied here. */
+const REPO_HEALTH: (typeof SOLUTIONS)[number] = {
+  ...SOLUTIONS.find((s) => s.slug === "dependency-risk-check")!, slug: "repo-health-check", name: "Repo Health Check", priceCents: 22, componentSumCents: 17,
+  inputSchema: { type: "object", required: ["repo"], properties: { repo: { type: "string" }, use_case: { type: "string" } } },
+  steps: [
+    { capabilitySlug: "github-repo-analyze", stepOrder: 1, canParallel: true, parallelGroup: 1, inputMap: { repo: "$input.repo" } },
+    { capabilitySlug: "dependency-audit", stepOrder: 2, canParallel: true, parallelGroup: 1, inputMap: { package_json: "$steps[0].package_json" } },
+    { capabilitySlug: "license-compatibility-check", stepOrder: 3, canParallel: true, parallelGroup: 1, inputMap: { licenses: "$steps[0].license", use_case: "$input.use_case" } },
+    { capabilitySlug: "secret-scan", stepOrder: 4, canParallel: true, parallelGroup: 1, inputMap: { content: "$steps[0].readme" } },
+  ],
+};
+const PRODUCTS = [...SOLUTIONS, ...buildAllKybSolutions(), REPO_HEALTH];
+const productOf = (slug: string) => PRODUCTS.find((s) => s.slug === slug)!;
+const GERMANY = "kyb-complete-de";
+
 const DATABASE_URL_TEST = useTestDatabase();
 const describeMaybe = DATABASE_URL_TEST ? describe : describe.skip;
 
@@ -93,7 +109,8 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
     client = postgres(DATABASE_URL_TEST!, { max: 4 });
     db = drizzle(client);
     const { registerCapability } = await import("../capabilities/index.js");
-    const slugs = CASES.flatMap(({ slug }) => SOLUTIONS.find((s) => s.slug === slug)!.steps.map((step) => step.capabilitySlug));
+    const slugs = [...CASES.map(({ slug }) => slug), "repo-health-check", "dependency-risk-check", GERMANY]
+      .flatMap((slug) => productOf(slug).steps.map((step) => step.capabilitySlug));
     for (const slug of new Set([...slugs, SUMMARY])) {
       registerCapability(slug, async (input) => {
         (calls[slug] ??= []).push({ ...input });
@@ -105,8 +122,8 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
   }, 120_000);
   afterAll(async () => { await client.end(); });
 
-  async function seed({ slug }: Case, given: typeof answers, withSummary = false) {
-    const product = SOLUTIONS.find((s) => s.slug === slug)!;
+  async function seed({ slug }: { slug: string }, given: typeof answers, withSummary = false) {
+    const product = productOf(slug);
     const last = product.steps.at(-1)!;
     const steps = [...product.steps, ...(withSummary
       ? [{ ...last, capabilitySlug: SUMMARY, stepOrder: last.stepOrder + 1, canParallel: false, parallelGroup: null, inputMap: { check_results: "$all_results" } }] : [])];
@@ -226,4 +243,77 @@ describeMaybe("a bundle is not charged for an answer about nothing the caller se
     expect(result.steps["exchange-rate"]).toEqual({ skipped: true, reason: "All required inputs were not provided" });
     expect(result.price_cents).toBe(price);
   }, 60_000);
+
+  describe("a step that an earlier one gave no value for", () => {
+    const LICENCE = "license-compatibility-check";
+    const REPO = { license: "MIT", stars: 1 };
+    const none = (...fields: string[]) => `An earlier step returned no value for ${fields.map((f) => `'${f}'`).join(", ")}`;
+    const HELD = { "dependency-audit": { vulnerable: 0 }, [LICENCE]: { compatible: true }, "secret-scan": { secrets_found: 0 } };
+
+    it.each<[string, Record<string, unknown>, typeof answers, Record<string, string>]>([
+      ["repo-health-check", { repo: "https://github.com/example/example", use_case: "commercial" }, { "github-repo-analyze": REPO, ...HELD },
+        { [LICENCE]: none("licenses") }],
+      ["dependency-risk-check", { name: "example", use_case: "commercial" }, { "package-security-audit": { risk_score: 85, license: null }, ...HELD },
+        { [LICENCE]: none("licenses") }],
+    ])("%s is partial, says why, and costs what it did", async (slug, inputs, given, skipped) => {
+      const price = await seed({ slug }, given);
+      const errors = Object.entries(skipped).map(([name, reason]) => `${name}: ${reason}`);
+      const { result, meta } = await byWallet(inputs);
+      expect(result).toMatchObject({ status: "partial", errors, price_cents: price, details: { retryable: false } });
+      expect(result.details.errors).toEqual(Object.entries(skipped).map(([name, error]) => expect.objectContaining({ capability_slug: name, retryable: false, error })));
+      for (const [name, reason] of Object.entries(skipped)) {
+        expect(calls[name]).toBeUndefined();
+        expect(result.steps[name]).toEqual({ skipped: true, reason });
+      }
+      expect(await balance()).toBe(START - price);
+      expect(meta.audit).toMatchObject({ stepsSucceeded: 1, stepsFailed: 0, refunded: false });
+
+      const { status, body } = await byX402(inputs);
+      expect(status, JSON.stringify(body)).toBe(200);
+      expect(body.errors).toEqual(errors);
+      expect(settleSpy).toHaveBeenCalledTimes(1);
+    }, 60_000);
+
+    it("the run is completed when the earlier step gave the value", async () => {
+      const price = await seed({ slug: "dependency-risk-check" }, { "package-security-audit": { license: { spdx_list: ["MIT"] } }, ...HELD });
+      const { result } = await byWallet({ name: "example", use_case: "commercial" });
+      expect(calls[LICENCE]).toEqual([{ licenses: ["MIT"], use_case: "commercial" }]);
+      expect(result).toMatchObject({ status: "completed", price_cents: price });
+      expect(result.errors).toBeUndefined();
+    }, 60_000);
+
+    it("a failed earlier step is listed once, not again for each step behind it", async () => {
+      await seed(REPO_HEALTH, HELD);
+      const { result } = await byWallet({ repo: "example/example", use_case: "commercial" });
+      expect(result).toMatchObject({ status: "failed", price_cents: 0, errors: ["github-repo-analyze: The register is closed."] });
+    }, 60_000);
+
+    it("a KYB run without a VAT number keeps its status, price and step list on both rails", async () => {
+      const slugs = productOf(GERMANY).steps.map((step) => step.capabilitySlug);
+      const skipped = { skipped: true, reason: "All required inputs were not provided" };
+      const expected: Record<string, unknown> = {
+        ...Object.fromEntries(slugs.map((slug) => [slug, { checked: true }])),
+        "german-company-data": { company_name: "Example GmbH", directors: [] },
+        [SUMMARY]: { risk_level: "low" },
+      };
+      const price = await seed({ slug: GERMANY }, { ...expected } as typeof answers);
+      Object.assign(expected, { "vat-validate": skipped, "officer-pep-screen": skipped });
+      const inputs = { company_name: "Example GmbH", domain: "example.com", contact_name: "Example Person", contact_email: "person@example.com" };
+
+      const { result, meta } = await byWallet(inputs);
+      expect(result).toMatchObject({ status: "completed", price_cents: price, step_count: slugs.length });
+      expect(result.steps).toEqual(expected);
+      expect(result.errors).toBeUndefined();
+      expect(result.details).toBeUndefined();
+      expect(meta.audit).toMatchObject({ stepsSucceeded: slugs.length - 2, stepsFailed: 0, refunded: false });
+      expect(await balance()).toBe(START - price);
+
+      const { status, body } = await byX402(inputs);
+      expect(status, JSON.stringify(body)).toBe(200);
+      expect(body.steps).toEqual(expected);
+      expect(body.errors).toBeUndefined();
+      expect(settleSpy).toHaveBeenCalledTimes(1);
+      expect(calls["vat-validate"]).toBeUndefined();
+    }, 60_000);
+  });
 });
