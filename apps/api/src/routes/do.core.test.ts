@@ -96,14 +96,14 @@
  * the trackBackgroundTask seam.
  */
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { randomUUID } from "node:crypto";
 import { DrizzleQueryError } from "drizzle-orm/errors";
 import { PgDialect } from "drizzle-orm/pg-core";
 import { Hono } from "hono";
 
 import { hashApiKey, getKeyPrefix } from "../lib/auth.js";
-import { users, wallets, transactions, walletTransactions, walletReservations, failedRequests, capabilities, solutions } from "../db/schema.js";
+import { users, wallets, transactions, walletTransactions, walletReservations, failedRequests, capabilities, capabilityInvocations, solutions } from "../db/schema.js";
 
 // ─── Hoisted mutable mock state (referenced from vi.mock factories) ───────────
 
@@ -465,6 +465,15 @@ const CAPABILITY_FIXTURE = {
 
 async function flushMicrotasks() {
   await new Promise((r) => setTimeout(r, 0));
+}
+
+/** One answer check and one breaker success, for exactly this call. */
+async function expectServedAnswerRecorded(slug: string, output: unknown) {
+  const { recordSuccess } = await import("../lib/circuit-breaker.js");
+  const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+  await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+  expect(recordPiggybackResult).toHaveBeenCalledWith(slug, output, expect.any(Object), expect.any(Number));
+  expect(vi.mocked(recordSuccess).mock.calls).toEqual([[slug]]);
 }
 
 function makeApp() {
@@ -1175,6 +1184,7 @@ describe("POST /v1/do — placeholder Authorization reads as no key", () => {
     // No key lookup: the users table was never read.
     expect(mocks.recordedSelects.some((r) => r.table === users)).toBe(false);
     expect(mocks.dbTransactionCalls).toBe(0);
+    await expectServedAnswerRecorded("iban-validate", { valid: true });
   });
 
   it.each(PLACEHOLDER_HEADERS)("quotes the same x402 402 as no header for a paid capability with %j", async (header) => {
@@ -1354,6 +1364,8 @@ describe("POST /v1/do — password-strength never persists the password", () => 
     // The response's audit block is built from the same helper.
     const body = await res.json();
     expect(stringifyForSearch(body)).not.toContain(SECRET);
+
+    await expectServedAnswerRecorded("password-strength", { score: 80, strength: "strong" });
   });
 
   it("failure path: the failure audit's input_hash is of the marker form too", async () => {
@@ -1423,6 +1435,63 @@ it.each([false, true])("free-tier: cost failure=%s preserves the response withou
   await flushMicrotasks();
   expect(mocks.costEvents).toEqual(["cost-write"]);
   expect(mocks.dbTransactionCalls).toBe(0);
+  await expectServedAnswerRecorded("test-capability", { ok: true });
+});
+
+describe("POST /v1/do: inputs that do not match the tool's schema say nothing about the tool", () => {
+  const TAX_ID = {
+    ...CAPABILITY_FIXTURE, slug: "tax-id-validate", name: "Tax ID Validation",
+    inputSchema: { type: "object", required: ["tax_id"], properties: { tax_id: { type: "string" }, country_code: { type: "string" } } },
+  };
+  /** The real tool: pure pattern matching, so nothing leaves the process. */
+  let taxIdValidate: (input: Record<string, unknown>) => Promise<unknown>;
+  beforeAll(async () => {
+    const { registerCapability } = await import("../capabilities/index.js");
+    await import("../capabilities/tax-id-validate.js");
+    taxIdValidate = vi.mocked(registerCapability).mock.calls.find(([name]) => name === "tax-id-validate")![1] as typeof taxIdValidate;
+  });
+
+  async function callOn(rail: string, taxId: unknown) {
+    const anonymous = rail === "free, no key";
+    resetFreeTierCache();
+    const capability = { ...TAX_ID, isFreeTier: rail !== "wallet", priceCents: anonymous ? 0 : 5 };
+    mockMatchCapability.mockResolvedValue({ capability });
+    if (anonymous) {
+      mocks.outerSelectQueue.push([{ isFreeTier: true, isActive: true, priceCents: 0, name: capability.name, x402Enabled: false, marketplaceEligible: true, visible: true, lifecycleState: "active" }]);
+    } else {
+      const user = buildUserRow();
+      mocks.outerSelectQueue.push([user], [{ balanceCents: 10_000 }]);
+      mocks.txRef.current = buildMockTx({ walletRow: { id: randomUUID(), userId: user.id, balanceCents: 10_000 }, transactionId: randomUUID() });
+    }
+    const res = await makeApp().request("/v1/do", {
+      method: "POST",
+      headers: anonymous ? { "content-type": "application/json", "x-forwarded-for": "203.0.113.9" } : authHeaders(),
+      body: JSON.stringify({ capability_slug: "tax-id-validate", inputs: { tax_id: taxId }, ...(anonymous ? {} : { max_price_cents: 100 }) }),
+    });
+    await flushMicrotasks();
+    const { recordFailure } = await import("../lib/circuit-breaker.js");
+    const { triggerOnFailure } = await import("../lib/event-triggers.js");
+    return {
+      status: res.status,
+      breakerFailures: vi.mocked(recordFailure).mock.calls.length,
+      testRuns: vi.mocked(triggerOnFailure).mock.calls.length,
+      facts: mocks.outerInserts.filter((i) => i.table === capabilityInvocations).map((i) => (i.vals as { countsAgainstCapability: boolean }).countsAgainstCapability),
+    };
+  }
+
+  describe.each(["wallet", "free, with a key", "free, no key"])("%s", (rail) => {
+    it("the call runs and fails, and nothing counts against the tool", async () => {
+      const executor = vi.fn(taxIdValidate);
+      mockGetExecutor.mockReturnValue(executor as never);
+      expect(await callOn(rail, 123)).toEqual({ status: 500, breakerFailures: 0, testRuns: 0, facts: [false] });
+      expect(executor).toHaveBeenCalledTimes(1); // attribution only: not refused
+    });
+
+    it("an internal failure on inputs that match the schema still counts", async () => {
+      mockGetExecutor.mockReturnValue(async () => { throw new TypeError("Cannot read properties of undefined (reading 'rows')"); });
+      expect(await callOn(rail, "SE556703748501")).toEqual({ status: 500, breakerFailures: 1, testRuns: 1, facts: [true] });
+    });
+  });
 });
 
 // H4: exercise the real route + wallet/reservation primitives. The DB boundary
@@ -1463,6 +1532,12 @@ describe("H4 sync money path", () => {
     expect(tx.__reservationRows[0].state).toBe("captured");
     expect(tx.__insertCalls.filter(c => c.table === walletTransactions)).toHaveLength(1);
     expect(tx.execute).toHaveBeenCalled(); // every raw query was checked in execute
+  });
+  it("records one answer check and one breaker success for a served call", async () => {
+    const { call } = setup();
+    mockGetExecutor.mockReturnValue(async () => output());
+    expect((await call()).status).toBe(200);
+    await expectServedAnswerRecorded("test-capability", { ok: true });
   });
   it("rejects a concurrent over-commit while the first executor is still running", async () => {
     const { tx, call } = setup();

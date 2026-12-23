@@ -266,7 +266,7 @@ const mockMatchCapability = matchCapability as unknown as ReturnType<typeof vi.f
 const mockGetExecutor = getExecutor as unknown as ReturnType<typeof vi.fn>;
 
 /** Fire an async request and settle the background work it launched. */
-async function callAsyncCapability(executorFn: (input: any) => Promise<any>) {
+async function callAsyncCapability(executorFn: (input: any) => Promise<any>, inputs: Record<string, unknown> = { value: "hello" }) {
   const user = buildUserRow();
   mocks.outerSelectQueue.push([user]);
   TRANSACTION_ID = randomUUID();
@@ -280,7 +280,7 @@ async function callAsyncCapability(executorFn: (input: any) => Promise<any>) {
     headers: authHeaders(),
     body: JSON.stringify({
       capability_slug: "slow-capability",
-      inputs: { value: "hello" },
+      inputs,
       max_price_cents: 100,
     }),
   });
@@ -390,6 +390,17 @@ describe("successful background execution", () => {
     expect(vals.completedAt).toBeInstanceOf(Date);
     expect(typeof vals.latencyMs).toBe("number");
   });
+
+  it("records one answer check and one breaker success", async () => {
+    const { recordSuccess } = await import("../lib/circuit-breaker.js");
+    const { recordPiggybackResult } = await import("../lib/piggyback-monitor.js");
+    vi.mocked(recordSuccess).mockClear();
+    vi.mocked(recordPiggybackResult).mockClear();
+    await callAsyncCapability(async () => ({ output: { ok: true }, provenance: {} }));
+    await vi.waitFor(() => expect(recordPiggybackResult).toHaveBeenCalledTimes(1));
+    expect(recordPiggybackResult).toHaveBeenCalledWith(expect.any(String), { ok: true }, expect.any(Object), expect.any(Number));
+    expect(recordSuccess).toHaveBeenCalledTimes(1);
+  });
 });
 
 // ─── Failure ─────────────────────────────────────────────────────────────────
@@ -433,6 +444,21 @@ describe("failed background execution", () => {
   it("settles the receipt once on the failure path too", async () => {
     const { transactionId } = await callAsyncCapability(boom);
     expect(mocks.receiptSettles.filter((id) => id === transactionId)).toHaveLength(1);
+  });
+
+  it("counts against the tool only when the inputs match its schema", async () => {
+    const { recordFailure } = await import("../lib/circuit-breaker.js");
+    const { triggerOnFailure } = await import("../lib/event-triggers.js");
+    const broken = async () => { throw new TypeError("Cannot read properties of undefined (reading 'rows')"); };
+    vi.mocked(recordFailure).mockClear();
+    vi.mocked(triggerOnFailure).mockClear();
+    await callAsyncCapability(broken, { value: 7 });
+    await new Promise((r) => setTimeout(r, 0));
+    expect(recordFailure).not.toHaveBeenCalled();
+    expect(triggerOnFailure).not.toHaveBeenCalled();
+    await callAsyncCapability(broken);
+    await vi.waitFor(() => expect(triggerOnFailure).toHaveBeenCalledTimes(1));
+    expect(recordFailure).toHaveBeenCalledTimes(1);
   });
 
   it("still answered 202 — the caller learns the outcome by polling", async () => {

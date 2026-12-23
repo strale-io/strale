@@ -1,0 +1,53 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "b2534642f80bcdf94a7f4f1eaa8b6dad7daf9f25"
+  },
+  "at": "2026-12-23T18:54:25.926Z",
+  "inputs": {
+    "source": "node --test, pytest and vitest on named files"
+  },
+  "summary": {
+    "numTotalTests": 719,
+    "numPassedTests": 719,
+    "numFailedTests": 0
+  },
+  "topic": "client-charge-safety-key-kept-after",
+  "raw": {
+    "numTotalTests": 719,
+    "numPassedTests": 719,
+    "numFailedTests": 0,
+    "packages": {
+      "packages/mcp-server": {
+        "numTotalTests": 76,
+        "numPassedTests": 76,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 4
+      },
+      "packages/sdk-typescript": {
+        "numTotalTests": 55,
+        "numPassedTests": 55,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 5
+      },
+      "packages/sdk-python": {
+        "numTotalTests": 63,
+        "numPassedTests": 63,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 2,
+        "installed": "built 0.1.5 package"
+      },
+      "apps/api (MCP, agent-surface and error files, with the rebuilt MCP package)": {
+        "numTotalTests": 525,
+        "numPassedTests": 525,
+        "numFailedTests": 0,
+        "files": 13,
+        "failed": []
+      }
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "80b5f62ed3ac49a85b40191ce70cf029f3d8dfeb"
+  },
+  "at": "2026-12-23T17:07:40.567Z",
+  "inputs": {
+    "source": "named test files of mcp-server, sdk-typescript, sdk-python and apps/api"
+  },
+  "summary": {
+    "numTotalTests": 657,
+    "numPassedTests": 657,
+    "numFailedTests": 0
+  },
+  "topic": "client-charge-safety-after",
+  "raw": {
+    "numTotalTests": 657,
+    "numPassedTests": 657,
+    "numFailedTests": 0,
+    "packages": {
+      "packages/mcp-server": {
+        "numTotalTests": 58,
+        "numPassedTests": 58,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 4
+      },
+      "packages/sdk-typescript": {
+        "numTotalTests": 40,
+        "numPassedTests": 40,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 5
+      },
+      "packages/sdk-python": {
+        "numTotalTests": 39,
+        "numPassedTests": 39,
+        "numFailedTests": 0,
+        "failed": [],
+        "files": 2,
+        "installed": "built 0.1.5 package"
+      },
+      "apps/api (MCP, agent-surface and error files, with the rebuilt MCP package)": {
+        "numTotalTests": 520,
+        "numPassedTests": 520,
+        "numFailedTests": 0,
+        "files": 13,
+        "failed": []
+      }
+    }
+  }
+}

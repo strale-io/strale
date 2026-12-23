@@ -6,11 +6,30 @@ from importlib.metadata import PackageNotFoundError, version
 
 import asyncio
 import time
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Union
 
 import httpx
 
-from .errors import StraleError, create_error
+from ._charge_safety import (
+    FAILED_BEFORE,
+    clean_api_key,
+    could_not_reach,
+    error_on_retry,
+    idempotency_key_for,
+    is_already_running,
+    is_failed_replay,
+    json_body,
+    lost_answer,
+    may_have_been_charged,
+    no_answer_within,
+    not_charged,
+    nothing_was_sent,
+    says_what_happened,
+    strange_answer,
+    without_api_key,
+)
+from .errors import ExecutionFailedError, InvalidRequestError, StraleError, TimeoutExceededError, create_error
 from .types import (
     BalanceResponse,
     Capability,
@@ -26,6 +45,67 @@ DEFAULT_BASE_URL = "https://api.strale.io"
 DEFAULT_TIMEOUT = 60.0
 DEFAULT_POLL_INTERVAL = 2.0
 DEFAULT_MAX_POLL_WAIT = 120.0
+
+# Raised before any of the request leaves this machine. Not InvalidURL: a bad
+# redirect in the answer raises it too.
+_NOT_SENT = (
+    httpx.UnsupportedProtocol,
+    httpx.LocalProtocolError,
+    httpx.ProxyError,
+    httpx.ConnectError,
+    httpx.ConnectTimeout,
+    httpx.PoolTimeout,
+)
+
+
+@dataclass
+class _Charge:
+    """A call that can cost money: its idempotency key, and whether the caller brought it."""
+
+    key: str
+    repeated: bool
+    dry_run: bool
+
+    def unclear(
+        self, what: str, error_code: str, status_code: int, transaction_id: Optional[str] = None
+    ) -> StraleError:
+        """The error for an answer that does not say what happened to the call."""
+        if self.dry_run:
+            message, details = not_charged(what), {}
+        else:
+            message = f"{may_have_been_charged(what)} idempotency_key: {self.key}"
+            details = {"idempotency_key": self.key, "retryable": True}
+            if transaction_id:
+                details["transaction_id"] = transaction_id
+        if error_code == "timeout_exceeded":
+            return TimeoutExceededError(message, details)
+        return StraleError(error_code, message, status_code, details)
+
+    def not_sent(self, what: str, cls: Any = None) -> StraleError:
+        """The error for a request that never left."""
+        repeated = self.repeated and not self.dry_run
+        message = nothing_was_sent(what, repeated)
+        details: Dict[str, Any] = {} if cls else {"retryable": True}
+        if repeated:
+            message += f" idempotency_key: {self.key}"
+            details["idempotency_key"] = self.key
+        if cls:
+            return cls(message, details)
+        return StraleError("execution_failed", message, 0, details)
+
+    def refused(self, data: Dict[str, Any], status_code: int) -> StraleError:
+        """One of the API's own errors; on a retry it keeps the key of the earlier call."""
+        code, message = data["error_code"], data.get("message", "Unknown error")
+        details = data.get("details")
+        keeps_key = not self.dry_run and (self.repeated or is_already_running(code))
+        note = error_on_retry(code, details) if keeps_key else None
+        if note:
+            text, replaces = note
+            details = {**(details if isinstance(details, dict) else {}), "idempotency_key": self.key}
+            if replaces:
+                details.pop("fix", None)
+            message = f"{'' if replaces else message + ' '}{text} idempotency_key: {self.key}"
+        return create_error(code, message, status_code, details)
 
 
 def _client_version() -> str:
@@ -57,9 +137,9 @@ class Strale:
         poll_interval: float = DEFAULT_POLL_INTERVAL,
         max_poll_wait: float = DEFAULT_MAX_POLL_WAIT,
     ):
-        if not api_key:
+        self._api_key = clean_api_key(api_key)
+        if not self._api_key:
             raise ValueError("api_key is required")
-        self._api_key = api_key
         self._base_url = base_url.rstrip("/")
         self._default_max_price_cents = default_max_price_cents
         self._timeout = timeout
@@ -92,6 +172,10 @@ class Strale:
 
         If the server returns status "executing" (async), auto-polls until
         completed or failed.
+
+        Every call carries an idempotency key. If no clear answer comes back,
+        the error's ``details["idempotency_key"]`` collects the result without
+        a second charge: pass it as ``idempotency_key`` with the same inputs.
         """
         body: Dict[str, Any] = {
             "max_price_cents": request.max_price_cents
@@ -109,11 +193,19 @@ class Strale:
         if request.dry_run:
             body["dry_run"] = True
 
-        headers: Dict[str, str] = {}
-        if request.idempotency_key:
-            headers["Idempotency-Key"] = request.idempotency_key
+        try:
+            key = idempotency_key_for(request.idempotency_key)
+        except ValueError as e:
+            raise InvalidRequestError(str(e)) from None
+        charge = _Charge(key, request.idempotency_key is not None, bool(request.dry_run))
 
-        data = self._request("POST", "/v1/do", json=body, extra_headers=headers)
+        data = self._request(
+            "POST", "/v1/do", json=body, extra_headers={"Idempotency-Key": key}, charge=charge
+        )
+        if is_failed_replay(data):
+            raise ExecutionFailedError(
+                FAILED_BEFORE, {"transaction_id": data.get("result", data).get("transaction_id")}
+            )
 
         # Dry run returns immediately
         if data.get("dry_run"):
@@ -129,7 +221,7 @@ class Strale:
 
         # If async (status: "executing"), auto-poll until terminal state
         if response.status == "executing":
-            return self._poll_transaction(response)
+            return self._poll_transaction(response, charge)
 
         return response
 
@@ -197,14 +289,22 @@ class Strale:
 
     # ─── Auto-poll for async responses ─────────────────────────────────────────
 
-    def _poll_transaction(self, initial: DoResponse) -> DoResponse:
+    def _poll_transaction(self, initial: DoResponse, charge: _Charge) -> DoResponse:
         deadline = time.monotonic() + self._max_poll_wait
         last_status = initial.status
 
         while time.monotonic() < deadline:
             time.sleep(self._poll_interval)
 
-            detail = self.transaction(initial.transaction_id)
+            try:
+                detail = self.transaction(initial.transaction_id)
+            except StraleError as e:
+                # The call was accepted and only the look-up failed.
+                raise charge.unclear(
+                    str(e), e.error_code, e.status_code, initial.transaction_id
+                ) from e
+            except Exception as e:  # an odd answer: no JSON object, a missing field
+                raise charge.unclear(lost_answer(e), "execution_failed", 0, initial.transaction_id) from e
 
             if detail.status == "completed":
                 return DoResponse(
@@ -229,15 +329,17 @@ class Strale:
 
             last_status = detail.status
 
-        raise StraleError(
+        raise charge.unclear(
+            f"Timed out waiting for transaction {initial.transaction_id} (last status: {last_status}).",
             "timeout_exceeded",
-            f"Timed out waiting for transaction {initial.transaction_id} "
-            f"(last status: {last_status})",
             408,
-            {"transaction_id": initial.transaction_id},
+            initial.transaction_id,
         )
 
     # ─── HTTP layer ────────────────────────────────────────────────────────────
+
+    def _network_error(self, exc: Exception) -> str:
+        return f"Network error: {without_api_key(str(exc), self._api_key)}"
 
     def _request(
         self,
@@ -246,37 +348,81 @@ class Strale:
         *,
         json: Optional[Dict[str, Any]] = None,
         extra_headers: Optional[Dict[str, str]] = None,
+        charge: Optional[_Charge] = None,
     ) -> Dict[str, Any]:
+        headers = dict(extra_headers or {})
+        body = None
+        if json is not None:
+            try:
+                body = json_body(json)
+            except ValueError as e:
+                if charge:
+                    raise charge.not_sent(str(e), InvalidRequestError) from None
+                raise InvalidRequestError(f"{e} Nothing was sent.") from None
+            headers["Content-Type"] = "application/json"
+        # Set up apart from sending: what goes wrong here cannot have been charged.
+        # The errors below come "from None": the text of an httpx error can quote
+        # a header, and a traceback would show it.
         try:
-            response = self._client.request(
-                method,
-                path,
-                json=json,
-                headers=extra_headers,
-            )
+            request = self._client.build_request(method, path, content=body, headers=headers)
+        except (httpx.InvalidURL, ValueError) as e:
+            what = f"The base_url is not a usable web address ({type(e).__name__})."
+            if charge:
+                raise charge.not_sent(what) from None
+            raise StraleError("execution_failed", what, 0) from None
+        try:
+            response = self._client.send(request)
+        except _NOT_SENT as e:
+            if charge:
+                raise charge.not_sent(could_not_reach(e)) from None
+            if isinstance(e, httpx.TimeoutException):
+                raise StraleError(
+                    "timeout_exceeded",
+                    f"Request timed out after {self._timeout}s",
+                    408,
+                ) from None
+            raise StraleError("execution_failed", self._network_error(e), 0) from None
         except httpx.TimeoutException:
+            if charge:
+                raise charge.unclear(no_answer_within(self._timeout), "timeout_exceeded", 408) from None
             raise StraleError(
                 "timeout_exceeded",
                 f"Request timed out after {self._timeout}s",
                 408,
-            )
+            ) from None
         except httpx.HTTPError as e:
-            raise StraleError(
-                "execution_failed",
-                f"Network error: {e}",
-                0,
-            )
+            if charge:
+                raise charge.unclear(lost_answer(e), "execution_failed", 0) from None
+            raise StraleError("execution_failed", self._network_error(e), 0) from None
+        except Exception as e:  # whatever it is, the request may have arrived
+            if charge:
+                raise charge.unclear(lost_answer(e), "execution_failed", 0) from None
+            raise StraleError("execution_failed", f"Network error: {type(e).__name__}", 0) from None
 
         try:
             data = response.json()
         except Exception:
+            if charge:
+                raise charge.unclear(
+                    strange_answer(response.status_code), "execution_failed", response.status_code
+                )
             raise StraleError(
                 "execution_failed",
                 f"Invalid JSON response (HTTP {response.status_code})",
                 response.status_code,
             )
 
+        if charge and not says_what_happened(response.status_code, data):
+            code = data.get("error_code") if isinstance(data, dict) else None
+            raise charge.unclear(
+                strange_answer(response.status_code),
+                code if isinstance(code, str) else "execution_failed",
+                response.status_code,
+            )
+
         if not response.is_success:
+            if charge:  # says_what_happened: an error with one of the API's own codes
+                raise charge.refused(data, response.status_code)
             if isinstance(data, dict) and "error_code" in data:
                 raise create_error(
                     data["error_code"],
@@ -286,7 +432,7 @@ class Strale:
                 )
             raise StraleError(
                 "execution_failed",
-                f"HTTP {response.status_code}: {data}",
+                f"HTTP {response.status_code}: {without_api_key(str(data), self._api_key)}",
                 response.status_code,
             )
 
@@ -300,6 +446,8 @@ class Strale:
         r = data.get("result", data)
         m = data.get("meta", {})
         prov = r.get("provenance")
+        if not isinstance(prov, dict):
+            prov = None
         return DoResponse(
             transaction_id=r["transaction_id"],
             status=r["status"],
@@ -308,7 +456,7 @@ class Strale:
             latency_ms=r.get("latency_ms", 0),
             output=r.get("output", {}),
             provenance=Provenance(
-                source=prov["source"], fetched_at=prov["fetched_at"]
+                source=prov.get("source", "unknown"), fetched_at=prov.get("fetched_at", "")
             )
             if prov
             else Provenance(source="unknown", fetched_at=""),
