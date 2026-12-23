@@ -1,7 +1,8 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import dns from "node:dns/promises";
-import { dnsOrEmpty, requireAnyLeg, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { log } from "../lib/log.js";
+import { dnsOrEmpty, UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 // F-0-006 Bucket C: pure DNS resolution (MX, SPF, DMARC records) on the
 // user's email domain. No HTTP fetch, no socket to the resolved IP.
@@ -21,14 +22,29 @@ const DKIM_SELECTORS = [
 
 // Every DNS lookup below goes through dnsOrEmpty: a record the domain does not
 // have reads as absent, and a resolver that could not answer throws (unbilled,
-// retried) instead of reading as "no SPF / no DMARC / not blacklisted".
+// retried) instead of reading as "no SPF / no DMARC". The one exception is the
+// blocklist, whose failure is reported as unknown (step 6).
 
-// Common DNS blocklists
-const DNSBLS = [
-  "zen.spamhaus.org",
-  "bl.spamcop.net",
-  "b.barracudacentral.org",
-];
+// The only blocklist this tool may ask. Spamhaus' public servers are for
+// non-commercial use, and Barracuda's terms could not be read, so neither is
+// queried; both are in PROHIBITED_UPSTREAM_HOSTS (lib/vendor-terms.ts). Record
+// a list's terms there before adding it here.
+const DNSBL = "bl.spamcop.net";
+const BLOCKLIST_POINTS = 20;
+
+/**
+ * Whether SpamCop lists this IPv4 address. SpamCop documents 127.0.0.2 as the
+ * "listed" answer and NXDOMAIN as "not listed". 127.255.255.x is how a list
+ * refuses a query, and an address outside 127/8 comes from something other
+ * than the list (a resolver that rewrites answers, a lapsed zone). Neither is
+ * a listing, so both throw.
+ */
+async function isListed(ip: string): Promise<boolean> {
+  const answers = await dnsOrEmpty(() => dns.resolve4(`${ip.split(".").reverse().join(".")}.${DNSBL}`), `DNSBL ${DNSBL} query`);
+  if (answers.length === 0) return false;
+  if (answers.some((a) => a.startsWith("127.") && !a.startsWith("127.255.255."))) return true;
+  throw new UpstreamUnavailableError(`DNSBL ${DNSBL}`, `the list gave no usable answer (${answers[0]}).`, { code: answers[0] });
+}
 
 registerCapability("email-deliverability-check", async (input: CapabilityInput) => {
   const raw = ((input.domain as string) ?? (input.task as string) ?? "").trim().toLowerCase();
@@ -179,59 +195,42 @@ registerCapability("email-deliverability-check", async (input: CapabilityInput) 
     recommendations.push("Configure DKIM signing and publish a DKIM DNS record. Note: custom selectors may exist but were not detected.");
   }
 
-  // 6. Blacklist check. DNSBLs are keyed by reversed IPv4 octets, so only an
-  // IPv4 address can be checked (an IPv6 address reversed by "." is not a
-  // query any list answers). NXDOMAIN means not listed; a 127.255.255.x
-  // answer is the list refusing the query (Spamhaus: public resolver, typo or
-  // rate limit), not a listing; any other failure leaves that list unknown.
-  // If every list failed there is no blocklist answer at all, and the call
-  // throws rather than report "not blacklisted".
-  let blacklisted = false;
+  // 6. Blocklist check, keyed by reversed IPv4 octets, so only an IPv4 address
+  // can be checked. SpamCop is the only list, and MX, SPF, DKIM and DMARC are
+  // an answer without it, so its failure does not fail the call. It is never
+  // read as clean either: `blacklisted` is null, no points are given, and the
+  // issue says so. (The domain's own DNS answered by now; if it had not, a
+  // lookup above would have thrown and the call would be unbilled.)
+  let blacklisted: boolean | null = false;
   const blacklistResults: Array<{ name: string; listed: boolean | null; error?: string }> = [];
-  let blacklistsUnknown = 0;
 
   if (hasIpv4) {
-    const ip = ipAddresses[0];
-    const reversedIp = ip.split(".").reverse().join(".");
-
-    const blChecks = await Promise.allSettled(
-      DNSBLS.map(async (dnsbl) => {
-        const answers = await dnsOrEmpty(() => dns.resolve4(`${reversedIp}.${dnsbl}`), `DNSBL ${dnsbl} query`);
-        if (answers.length > 0 && answers.every((a) => a.startsWith("127.255.255."))) {
-          throw new UpstreamUnavailableError(`DNSBL ${dnsbl}`, `the list refused the query (${answers[0]}).`, { code: answers[0] });
-        }
-        return { name: dnsbl, listed: answers.length > 0 };
-      }),
-    );
-    requireAnyLeg(blChecks, "DNS blocklists");
-
-    blChecks.forEach((result, i) => {
-      if (result.status === "fulfilled") {
-        blacklistResults.push(result.value);
-        if (result.value.listed) blacklisted = true;
-      } else {
-        const code = result.reason instanceof UpstreamUnavailableError ? result.reason.code : null;
-        blacklistResults.push({ name: DNSBLS[i], listed: null, error: code ?? "query failed" });
-        blacklistsUnknown++;
-      }
-    });
-    if (blacklistsUnknown > 0) {
-      issues.push(`Blocklist check incomplete: ${blacklistsUnknown} of ${DNSBLS.length} lists did not answer, so their listing status is unknown`);
+    try {
+      blacklisted = await isListed(ipAddresses[0]);
+      blacklistResults.push({ name: DNSBL, listed: blacklisted });
+    } catch (err) {
+      // Anything but an unanswered query is our own defect, not an outage.
+      if (!(err instanceof UpstreamUnavailableError)) throw err;
+      blacklisted = null;
+      blacklistResults.push({ name: DNSBL, listed: null, error: err.code ?? "query failed" });
+      issues.push(`Blocklist check incomplete: SpamCop did not answer, so the listing status is unknown and the score leaves out its ${BLOCKLIST_POINTS} points`);
+      // The call succeeds, so no failure metric sees this. Without the line, a
+      // lasting SpamCop refusal would lower every score unnoticed.
+      log.warn({ label: "email-blocklist-unanswered", dnsbl: DNSBL, code: err.code }, "Blocklist did not answer; reported as unknown");
     }
+  } else if (ipAddresses.length > 0) {
+    // An IPv6-only domain has an address no list was asked about. Unchecked is
+    // not clean, so it earns no credit. (A domain with no address at all has
+    // nothing to list and keeps its historical credit.)
+    blacklisted = null;
+    issues.push("Blocklist check not performed: the domain resolves only to IPv6, and the checked list covers IPv4 only");
   }
 
-  // An IPv6-only domain has an address no list was asked about. Unchecked is
-  // not clean, so it earns no blocklist credit. (A domain with no address at
-  // all has nothing to list and keeps its historical credit.)
-  const ipv6Unchecked = !hasIpv4 && ipAddresses.length > 0;
-  if (ipv6Unchecked) {
-    issues.push("Blocklist check not performed: the domain resolves only to IPv6, and the checked lists cover IPv4 only");
-  } else if (!blacklisted) {
-    // Credit only the lists that answered: an unanswered list is not a clean one.
-    score += blacklistsUnknown === 0 ? 20 : Math.round((20 * (DNSBLS.length - blacklistsUnknown)) / DNSBLS.length);
-  } else {
-    issues.push("Domain IP is listed on one or more DNS blocklists");
-    recommendations.push("Request delisting from the blocklists. Investigate potential abuse or misconfiguration.");
+  if (blacklisted === false) {
+    score += BLOCKLIST_POINTS;
+  } else if (blacklisted) {
+    issues.push("Domain IP is listed on the SpamCop blocklist");
+    recommendations.push("Find and stop the source of the reported email. SpamCop removes an address automatically about 24 hours after the last report.");
   }
 
   // Cap score at 100

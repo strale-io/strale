@@ -3,7 +3,7 @@
 
 slug: email-deliverability-check
 name: "Email Deliverability Check"
-description: "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and blocklist status."
+description: "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -43,11 +43,7 @@ output_schema:
     recommendations:
       - "Configure DKIM signing and publish a DKIM DNS record. Note: custom selectors may exist but were not detected."
     blacklists_checked:
-      - name: zen.spamhaus.org
-        listed: false
       - name: bl.spamcop.net
-        listed: false
-      - name: b.barracudacentral.org
         listed: false
   properties:
     spf:
@@ -61,8 +57,13 @@ output_schema:
     score:
       type: number
     blacklisted:
-      type: boolean
-data_source: DNS protocol (SPF, DKIM, DMARC record verification) + blacklist check
+      type:
+        - boolean
+        - "null"
+      description: >-
+        Whether SpamCop's public blocklist lists the domain's first IPv4 address. No other list is checked. Null when
+        the address could not be checked.
+data_source: DNS protocol (SPF, DKIM, DMARC record verification) + SpamCop blocklist check
 data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
@@ -88,7 +89,7 @@ output_field_reliability:
   dmarc: guaranteed
   grade: guaranteed
   score: guaranteed
-  blacklisted: guaranteed
+  blacklisted: common
 limitations:
   - title: SMTP checks do not guarantee delivery
     text: SMTP verification may be blocked by some mail servers — a 'deliverable' result is not guaranteed delivery
@@ -97,11 +98,21 @@ limitations:
     workaround: >-
       Treat SMTP-verified results as 'likely deliverable' and implement bounce handling in your email pipeline for
       definitive status
+  - title: Only one public blocklist is checked
+    text: >-
+      Only SpamCop's public blocklist is checked, and only for the first IPv4 address the domain itself resolves to, not
+      for its mail servers' addresses. A false result for blacklisted means SpamCop did not list that address at the
+      time; other blocklists may. If SpamCop does not answer, or the domain has only IPv6 addresses, blacklisted is null
+      and the score leaves out its 20 blocklist points.
+    category: coverage
+    severity: warning
+    workaround: >-
+      Check your sending addresses with the blocklists your recipients use before relying on this result
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
   lane: allowed_with_checks
   acquisition_method: vendor_api
-  upstream_vendor: spamhaus
+  upstream_vendor: spamcop
   checks: pending
-  checks_note: "Pending: queries the Spamhaus ZEN, SpamCop and Barracuda DNS blocklists; their terms for commercial use are not recorded."
+  checks_note: "Pending: queries the SpamCop DNS blocklist only. SpamCop's published pages invite DNS lookups from custom software free of charge and state no commercial limit, but do not address reselling results (lib/vendor-terms.data.json; DQ-51)."
