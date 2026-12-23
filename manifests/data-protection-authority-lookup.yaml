@@ -25,7 +25,7 @@ output_schema:
     website: https://www.dsb.gv.at
     country_code: AT
     country_name: Austria
-    complaint_url: https://www.dsb.gv.at/download-links/dokumente.html
+    complaint_url: https://dsb.gv.at/eingabe-an-die-dsb/beschwerde
     contact_email: dsb@dsb.gv.at
     authority_name: Österreichische Datenschutzbehörde
   properties:
@@ -72,7 +72,7 @@ limitations:
       datenschutz.de
   - title: Country must match exactly; complaint_url can be null
     text: >-
-      The country is matched by exact ISO code or exact country name; partial names no longer match. complaint_url is null where the authority's complaint page was found gone (HTTP 404) on 2026-12-21 and no replacement was confirmed; use `website` then. Contact details were refreshed from the EDPB members page for CY, HR, IE (address), IS, LI, NL, PL, PT, SE, SK, CZ, LV, ES, HU and EE; other entries were not re-checked in that pass.
+      The country is matched by exact ISO code or exact country name; partial names do not match. Entries were compared with the EDPB members page and the authorities' own sites on 2026-12-23. complaint_url is null for Germany, where most companies fall under a state authority, and contact_email is null where the authority publishes none (France, Netherlands). Ireland's email and phone could not be confirmed on that date.
     category: freshness
     severity: info
 

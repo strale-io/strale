@@ -11,7 +11,7 @@ vi.mock("../lib/metered-vendor-fetch.js", () => ({ meteredVendorFetch: h.fetch }
 import { getDirectExecutor } from "./index.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
-import "./uk-cop-check.js";
+import { COP_CODES_AS_OF, COP_CODE_TO_STATUS } from "./uk-cop-check.js";
 
 const input = { sort_code: "12-34-56", account_number: "12345678", account_holder_name: "Acme Ltd" };
 const run = () => getDirectExecutor("uk-cop-check")!(input);
@@ -51,5 +51,28 @@ describe("uk-cop-check failure handling", () => {
   it("keeps MATCHED as match", async () => {
     h.fetch.mockResolvedValue(json({ cop: { code: "MATCHED" } }));
     expect(((await run()).output as { match_status: string }).match_status).toBe("match");
+  });
+});
+
+// The 14 codes of "CoP/PNV Response Codes" in https://esortcode.com/developer-guide, read 2026-12-23.
+describe("uk-cop-check code table", () => {
+  it("covers exactly the documented codes, each with the verdict its documented action implies", () => {
+    expect(COP_CODES_AS_OF).toBe("2026-12-23");
+    expect(COP_CODE_TO_STATUS).toEqual({
+      MATCHED: "match",
+      NOT_MATCHED: "no_match",
+      CLOSE_MATCH: "close_match",
+      BUSINESS_ACCOUNT_NAME_MATCHED: "close_match",
+      PERSONAL_ACCOUNT_NAME_MATCHED: "close_match",
+      BUSINESS_ACCOUNT_CLOSE_MATCH: "close_match",
+      PERSONAL_ACCOUNT_CLOSE_MATCH: "close_match",
+      ACCOUNT_DOES_NOT_EXIST: "no_account",
+      ACCOUNT_NOT_SUPPORTED: "cannot_be_checked",
+      ACCOUNT_SWITCHED: "cannot_be_checked",
+      WRONG_PARTICIPANT: "cannot_be_checked",
+      NO_RESPONSE: "cannot_be_checked",
+      NOT_ENROLLED: "cannot_be_checked",
+      SECONDARY_ACCOUNT_ID_NOT_FOUND: "cannot_be_checked",
+    });
   });
 });

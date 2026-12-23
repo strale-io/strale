@@ -132,7 +132,7 @@ geography: uk
 # is set to 1 to keep the hourly scheduler from running paid suites
 # (PR #49 + DEC-20260503-B). If you change the fixture input below,
 # leave test_outcome set to one of the 14 eSortcode CoP codes
-# (MATCHED, CLOSE_MATCH, NO_MATCH, NO_ACCOUNT, etc.) — removing it
+# (MATCHED, CLOSE_MATCH, NOT_MATCHED, ACCOUNT_DOES_NOT_EXIST, etc.) — removing it
 # silently causes scheduled tests to burn real credits.
 test_fixtures:
   known_answer:

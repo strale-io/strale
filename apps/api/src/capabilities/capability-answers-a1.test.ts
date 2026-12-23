@@ -74,7 +74,7 @@ describe("license-compatibility-check unknown licences", () => {
     expect((output as any).compatible).toBe(false);
   });
   it("uses the real SPDX id BUSL-1.1, and BlueOak is OSI approved", async () => {
-    const { output } = await run("license-compatibility-check", { licenses: ["bsl", "BlueOak-1.0.0"] });
+    const { output } = await run("license-compatibility-check", { licenses: ["busl-1.1", "BlueOak-1.0.0"] });
     const l = (output as any).licenses_analyzed;
     expect(l[0].spdx_id).toBe("BUSL-1.1");
     expect(l[1].osi_approved).toBe(true);

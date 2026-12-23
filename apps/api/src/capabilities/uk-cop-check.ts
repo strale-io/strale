@@ -10,8 +10,10 @@ import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
  * matches an account-holder name registered at the responding PSP.
  *
  * Vendor: eSortcode (esortcode.com / wsp.esortcode.com) — Tier-2 vendor-
- * mediated public scheme participant. £0.15/check PAYG, no minimums, no
- * setup fee. Selection per DEC-20260430-A. UK-only; for EU SEPA see the
+ * mediated public scheme participant. £0.15/check PAYG at selection. The
+ * developer guide read on 2026-12-23 also requires an Enterprise SLA for every
+ * Confirmation of Payee purchase (£99 + VAT a month or £990 + VAT a year).
+ * Selection per DEC-20260430-A. UK-only; for EU SEPA see the
  * SEPA VoP vendor (Active Vendor Stack page).
  *
  * Activation: requires ESORTCODE_API_KEY in env. Sign up at
@@ -41,12 +43,24 @@ const ACCOUNT_NUMBER_RE = /^\d{8}$/;
 type AccountType = "PERSONAL" | "BUSINESS";
 type StraleStatus = "match" | "close_match" | "no_match" | "no_account" | "cannot_be_checked";
 
+/**
+ * All 14 response codes and the action given for each were compared with the
+ * "CoP/PNV Response Codes" table of eSortcode's developer guide on this date:
+ * https://esortcode.com/developer-guide (REST API v1, changelog January 2026).
+ * Pay.UK's own CoP rulebook is for scheme participants and was not read.
+ * ACCOUNT_SWITCHED means the account moved bank (ask the payee for the new
+ * details) and SECONDARY_ACCOUNT_ID_NOT_FOUND that the roll number was not
+ * valid (check it and ask again): neither is a verdict on the name, so both
+ * are cannot_be_checked and cop_code carries the reason.
+ */
+export const COP_CODES_AS_OF = "2026-12-23";
+
 // eSortcode CoP code → Strale canonical match_status. The mapping
 // follows the documented "Action" guidance: PROCEED → match,
 // CONFIRM/CORRECT → close_match, DO_NOT_PROCEED → no_match,
 // ACCOUNT_DOES_NOT_EXIST → no_account, anything where the bank can't
 // answer (NO_RESPONSE / NOT_ENROLLED / etc.) → cannot_be_checked.
-const COP_CODE_TO_STATUS: Record<string, StraleStatus> = {
+export const COP_CODE_TO_STATUS: Record<string, StraleStatus> = {
   MATCHED: "match",
   NOT_MATCHED: "no_match",
   CLOSE_MATCH: "close_match",
