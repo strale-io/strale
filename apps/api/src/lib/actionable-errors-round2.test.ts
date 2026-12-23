@@ -70,8 +70,9 @@ function solutionDetails(refundRequired: boolean, outcomeRetryable: boolean, fai
   const prop = nodes(src, ts.isPropertyAssignment).find(n => n.name.getText(src) === "details" && n.getText(src).includes("stepFailureEntries(execResult.failures)"))!;
   const decl = nodes(src, ts.isVariableDeclaration).find(n => n.name.getText(src) === "bundleRetryable")!;
   const execResult = { errors: failures.map(f => `${f.capability_slug}: x`), failures };
-  const bundleRetryable = run(decl.initializer!, src, { refundRequired, outcome: { retryable: outcomeRetryable }, anyStepRetryable, execResult });
-  return run(prop.initializer, src, { refundRequired, bundleRetryable, stepFailureEntries, execResult, gated: stop.gated, withheldStep: stop.withheldStep ?? false });
+  const outcome = { retryable: outcomeRetryable, error_message: refundRequired ? "why nothing was charged" : null };
+  const bundleRetryable = run(decl.initializer!, src, { refundRequired, outcome, anyStepRetryable, execResult });
+  return run(prop.initializer, src, { refundRequired, outcome, bundleRetryable, stepFailureEntries, execResult, gated: stop.gated, withheldStep: stop.withheldStep ?? false });
 }
 const transient = stepFailure("vat-validate", new Error("HTTP 503"));
 const siteRefusal = stepFailure("meta-extract", targetUnavailable("URL", 404));
@@ -79,6 +80,7 @@ const inputFix = stepFailure("link-extract", new CapabilityRefusalError("'url' m
 it.each([true, false])("solution retry advice follows refundRequired=%s", refundRequired => {
   const details = solutionDetails(refundRequired, true, [transient]);
   expect(details.retryable).toBe(refundRequired);
+  expect([details.charged, details.reason]).toEqual(refundRequired ? [false, "why nothing was charged"] : [undefined, undefined]);
   const src = source("routes/solution-execute");
   const price = nodes(src, ts.isVariableDeclaration).find(n => n.name.getText(src) === "chargedPrice")!;
   expect(run(price.initializer!, src, { refundRequired, sol: { priceCents: 25 } })).toBe(refundRequired ? 0 : 25);
@@ -94,6 +96,12 @@ it("a refunded bundle whose every step a retry cannot change is not retryable, a
     expect.objectContaining({ capability_slug: "link-extract", retryable: false, field: "url", fix: "Send 'url' as an absolute https URL." }),
   ]);
 });
+it("a refunded bundle without a failed step says it was not charged, and why", () => {
+  const details = solutionDetails(true, false, []);
+  expect(details).toMatchObject({ charged: false, reason: "why nothing was charged", retryable: false });
+  expect(details.next_step).toMatch(/refunded.*a step without its input is skipped/i);
+});
+
 it("one retryable step makes a refunded bundle retryable", () => {
   expect(solutionDetails(true, true, [siteRefusal, transient]).retryable).toBe(true);
 });
