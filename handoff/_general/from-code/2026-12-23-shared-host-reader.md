@@ -5,7 +5,9 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 - `backlink-check`, `domain-reputation`, `email-deliverability-check`, `mx-lookup`, `trustpilot-score`, `website-to-company`, `whois-lookup` read the host with `toBareHost`. Ordinary values give the same host as before.
 - `ssl-check`, `ssl-certificate-chain`, `company-tech-stack` read it with a new sibling, `toTypedHost` (`apps/api/src/lib/target-input.ts`), because the port, `www.` or the letter case matters there: `www.example.com` can have a certificate of its own.
 - `ssl-certificate-chain` checks the port typed in `host` (it used to answer for 443), and refuses two different ports, unbilled. `company-tech-stack` uses the typed port for the page and leaves it out of the DNS names.
-- A value that holds no host (over-long, on several lines, a scheme or `www.` alone) is refused before any lookup, unbilled, as the caller's to change (`requireHost`).
+- `ssl-check` takes a port typed in `domain` when it is the port it checks (443). Any other is refused, unbilled, and the refusal names `ssl-certificate-chain`.
+- Both certificate tools connect to an IPv6 address given in brackets.
+- A value that holds no host (on several lines, a scheme or `www.` alone, a space or `%` in the name) or is over-long is refused before any lookup, unbilled, as the caller's to change (`requireHost`). An over-long one is told so.
 - The reader names the host a URL parser would fetch: a web scheme counts whatever its slashes, a backslash ends the host, and the last `@` ends the sign-in. `website-to-company` refuses a value whose page is on another host than the domain it looks up.
 - A query, a fragment, a sign-in or, in the tools that use `toBareHost`, a port is no longer taken for part of the host.
 - `toBareHost` keeps a bare IPv6 address whole. It used to take the last group for a port.
@@ -19,7 +21,8 @@ Intent: the ten tools that cut a host out of a domain or URL with a pattern of t
 - `archive/receipts/2026-12-23-test-run-shared-host-reader.json`: the same tests on this branch. The "reads the same host as before" cases pass on both.
 
 - `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1-before.json` and `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1.json`: the tests added after the first review, on the version that was reviewed and on the corrected one. `archive/receipts/2026-12-23-test-run-shared-host-reader-review-1-mutations.json`: deliberate faults in the new code, all caught.
+- `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2-before.json`, `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2.json` and `archive/receipts/2026-12-23-test-run-shared-host-reader-review-2-mutations.json`: the same for the second review (ports, brackets, spaces and `%`, the refusal texts).
 
 ## Next
 
-Independent review and merge. No migration, no price change, nothing to do in production beyond the normal deploy.
+The second review passed with small corrections, all made here. Merge. `dns-lookup` and `domain-age-check` also refuse an over-long value, with their own texts, which do not say that it is too long. No migration, no price change, nothing to do in production beyond the normal deploy.
