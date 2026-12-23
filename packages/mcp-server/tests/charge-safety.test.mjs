@@ -345,9 +345,9 @@ test('every package keeps the same charge-safety file',()=>{
 
 test('the n8n and Zapier copies are made from the same charge-safety file',()=>{
   const own=readFileSync(new URL('../src/charge-safety.ts',import.meta.url),'utf8');
-  // n8n's rules for community nodes do not allow the name globalThis.
+  // n8n's rules for community nodes do not allow the name globalThis, and Node 18 has no global crypto.
   const n8n=readFileSync(new URL('../../n8n-nodes-strale/nodes/Strale/chargeSafety.ts',import.meta.url),'utf8');
-  assert.equal(n8n,own.replace('globalThis.crypto?.','crypto?.'));
+  assert.equal(n8n,own.replace('globalThis.crypto?.',"(typeof crypto === 'undefined' ? undefined : crypto)?."));
   // The Zapier app is plain CommonJS without a build step.
   const zapier=readFileSync(new URL('../../zapier-strale/lib/charge-safety.js',import.meta.url),'utf8');
   const {outputText}=ts.transpileModule(own,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});

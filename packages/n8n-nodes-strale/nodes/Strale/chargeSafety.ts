@@ -53,7 +53,7 @@ export function idempotencyKeyFor(given?: string | null): string {
 
 function newKey(): string {
   // Node 18 has no global crypto. The key has to be unique, not secret.
-  const uuid = crypto?.randomUUID?.();
+  const uuid = (typeof crypto === 'undefined' ? undefined : crypto)?.randomUUID?.();
   if (uuid) return uuid;
   const part = () => Math.random().toString(36).slice(2, 12).padEnd(10, "0");
   return `${Date.now().toString(36)}-${part()}-${part()}`;

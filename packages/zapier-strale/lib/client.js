@@ -17,6 +17,7 @@ const {
 
 const BASE = "https://api.strale.io";
 const AGAIN = "Run this step again";
+const COLLECT = `${AGAIN} with the same inputs and this idempotency_key to use anything an earlier run already paid for.`;
 const EARLIER_CHECK_PAID = `An earlier check of this run finished and was charged. ${AGAIN} with the same inputs and this idempotency_key to use its result without a second charge.`;
 // How many recorded failures of one check a repeated run steps over.
 const MAX_ATTEMPTS = 10;
@@ -153,11 +154,11 @@ class PaidRun {
     return new this.z.errors.HaltedError(this.withKey(message));
   }
 
-  /** Ends the run on something that was not charged itself. */
+  /** Ends the run on something that was not charged itself. A repeated run keeps its key. */
   stop(message) {
-    return this.paid
-      ? this.halt(`${message} ${EARLIER_CHECK_PAID}`)
-      : new this.z.errors.HaltedError(this.text(message));
+    if (this.paid) return this.halt(`${message} ${EARLIER_CHECK_PAID}`);
+    if (this.repeated) return this.halt(`${message} ${COLLECT}`);
+    return new this.z.errors.HaltedError(this.text(message));
   }
 
   timeout() {
@@ -174,12 +175,13 @@ class PaidRun {
       const data = await this.post(slug, inputs, `${this.key}-${slug}${suffix}`);
       // The earlier run of this check failed and was not charged: run it anew.
       if (isFailedReplay(data)) continue;
-      const result = await this.finish(data.result);
+      // A repeated key is answered with the flat record of the earlier run.
+      const result = await this.finish(data.result ?? data);
       this.paid = true;
       return result;
     }
     throw this.stop(
-      "This check failed each time it ran with this idempotency_key, and those runs were not charged."
+      "This check failed each time it ran with this idempotency_key, and those runs were not charged. To run it anew, empty the idempotency_key field."
     );
   }
 

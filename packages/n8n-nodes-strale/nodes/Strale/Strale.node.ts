@@ -209,7 +209,7 @@ export class Strale implements INodeType {
 				type: 'string',
 				default: '',
 				description:
-					'Leave empty for a new paid run. To repeat an item that ended without a result, enter the Idempotency Key from its error and keep the other fields the same: a check that was already paid for is not charged again. A key works for 90 days.',
+					'Leave empty for a new paid run. To repeat an item that ended without a result, enter the Idempotency Key from its error and keep the other fields the same: a check that was already paid for is not charged again. A key works for 90 days, or until you delete the transaction.',
 			},
 		],
 	};

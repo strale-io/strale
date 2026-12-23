@@ -12,6 +12,12 @@ Branch `claude/client-charge-safety-2`, on top of `claude/client-charge-safety` 
 - **n8n-nodes-strale, zapier-strale:** a new optional Idempotency Key field. One key covers all checks of an item or action run; each check sends it with its own name added. A repeat collects the paid checks and runs a check that failed without a charge anew. This matters for name screening, which has two paid checks.
 - **zapier-strale:** an answer that may follow a charge now halts the action. Before, a gateway error was an ordinary error, which Zapier can replay by itself with a second charge.
 
+## What the first review found (it failed at c7e8b151)
+
+- **Zapier and n8n could not collect a paid result with its key.** `/v1/do` answers a repeated key with a flat record, not one nested in `result`. Both clients read only the nested form, and their test mocks had the same wrong shape. Fixed. The mocks of a repeated key in all seven packages now come from one file, `apps/api/src/lib/do/__fixtures__/replayed-call.json`, and `apps/api/src/lib/do/idempotency.test.ts` checks that file against the server's own answer. The clients of #1303 already read and mocked the flat form.
+- **langchain-strale and crewai-strale said "nothing was charged" when an answer was lost through a proxy.** `requests` raises `ProxyError` for that too. Now only the error behind it counts: a proxy that cannot be reached means nothing was sent, anything else gives the key. A proxy that refuses the tunnel (407) is therefore reported as "may have been charged".
+- **Smaller:** n8n makes a key where the global `crypto` is missing (Node 18); a repeated n8n item or Zapier run that ends without a charge keeps its key; the key fields say that deleting the transaction ends the key; straleio-langchain trims the end of the input in the first call and the repeat alike.
+
 ## Known limits
 
 - n8n's **Retry On Fail** and a replay in Zapier without the key are new paid runs. The READMEs and the fields say so.
@@ -27,3 +33,4 @@ None is made here, and the version numbers are unchanged. Each needs Petter's ye
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-fail-before.json`: the new tests against the code on main.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-after.json`: the same tests and the existing ones, all passing. Skipped tests make a real call and need an API key.
 - `archive/receipts/2026-12-23-test-run-client-charge-safety-2-key-kept-fail-before.json` and `…-2-key-kept-after.json`: the round on repeats that never reached the earlier call, and on free tools, before and after.
+- `archive/receipts/2026-12-23-test-run-client-charge-safety-2-replay-and-proxy-fail-before.json` and `…-2-replay-and-proxy-after.json`: the fixes after the failed review, before and after.

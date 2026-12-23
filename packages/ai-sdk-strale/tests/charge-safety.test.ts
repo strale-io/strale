@@ -3,9 +3,12 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { straleExecute, straleSearch, type StraleToolsOptions } from "../src/index.js";
 
+// What the API answers to a repeated key. A test in apps/api keeps this file true.
+const replayed = JSON.parse(readFileSync(new URL("../../../apps/api/src/lib/do/__fixtures__/replayed-call.json", import.meta.url), "utf8"));
 const KEY = "sk_live_supersecret";
 const CALL = { slug: "vat-validate", inputs: { vat_number: "SE1" } };
 type Out = Record<string, unknown>;
@@ -90,7 +93,7 @@ test("a slow tool is paid for once and collected with the returned key", async (
     const key = req.headers["idempotency-key"] ?? `none-${charged.size}`;
     if (charged.has(key) && !done) return json(res, 409, { error_code: "request_in_progress", message: "Use a new key." });
     charged.add(key);
-    return json(res, done ? 200 : 202, { result: { transaction_id: "t-9", status: done ? "completed" : "executing", output: done ? { text: "paid" } : null } });
+    return done ? json(res, 200, replayed.completed) : json(res, 202, { result: { transaction_id: "t-9", status: "executing" } });
   });
   const first = await run(CALL);
   assert.equal(first.status, "executing");
@@ -100,7 +103,7 @@ test("a slow tool is paid for once and collected with the returned key", async (
   assert.match(String(second.message), /^The call with this idempotency_key is still running\. Call strale_execute again/);
   assert.equal(second.idempotency_key, first.idempotency_key);
   done = true;
-  assert.deepEqual((await run(again)).output, { text: "paid" });
+  assert.deepEqual((await run(again)).output, { valid: true });
   assert.equal(charged.size, 1);
 });
 
@@ -145,7 +148,7 @@ test("a retry that ran and failed is settled", async (t) => {
 });
 
 test("the key of a failed call says that it was not charged", async (t) => {
-  const { run } = await api(t, (_q, res) => json(res, 200, { result: { transaction_id: "t-1", status: "failed" }, meta: { idempotency_replay: true } }));
+  const { run } = await api(t, (_q, res) => json(res, 200, replayed.failed));
   const out = await run({ ...CALL, idempotency_key: "k-1" });
   assert.equal(out.ok, false);
   assert.match(String(out.message), /failed and was not charged/);

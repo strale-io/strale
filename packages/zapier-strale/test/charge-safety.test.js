@@ -50,13 +50,14 @@ async function failure(promise) {
 const keyIn = (e) => /Idempotency Key: ([\w-]+)/.exec(e.message)?.[1];
 const collects = /Run this step again with the same inputs and this Idempotency Key/;
 const done = (slug) => [200, fixtures[slug]];
-const failedReplay = [
-  200,
-  {
-    result: { status: "failed", transaction_id: "tx-old", output: null },
-    meta: { idempotency_replay: true },
-  },
-];
+// What the API answers to a repeated key: the flat record of the earlier run.
+// A test in apps/api keeps this file true.
+const replayed = require("../../../apps/api/src/lib/do/__fixtures__/replayed-call.json");
+const collected = (slug) => {
+  const { output, provenance } = fixtures[slug].result;
+  return [200, { ...replayed.completed, capability_used: slug, output, provenance }];
+};
+const failedReplay = [200, replayed.failed];
 const refused = (code, status = 400) => [
   status,
   { error_code: code, message: "Refused.", details: { retryable: true } },
@@ -130,7 +131,7 @@ describe("Zapier charge safety", () => {
   });
 
   it("collects the result with the key of the earlier run", async () => {
-    const sent = api(done("vat-validate"));
+    const sent = api(collected("vat-validate"));
     assert.deepEqual(
       await run("check_eu_vat", { ...vat, idempotency_key: " k-1\n" }),
       jobs.check_eu_vat.sample
@@ -253,7 +254,7 @@ describe("Zapier charge safety", () => {
 
   it("runs only the failed check anew when a screening is repeated", async () => {
     const sent = api(
-      done("sanctions-check"),
+      collected("sanctions-check"),
       failedReplay,
       done("pep-check")
     );
@@ -263,6 +264,33 @@ describe("Zapier charge safety", () => {
       sent.map((s) => s.key),
       ["k-1-sanctions-check", "k-1-pep-check", "k-1-pep-check-2"]
     );
+  });
+
+  it("collects the first screening check and runs the second one that never ran", async () => {
+    const sent = api(collected("sanctions-check"), done("pep-check"));
+    const o = await run("screen_name", { ...person, idempotency_key: "k-1" });
+    assert.equal(o.sanctions_match_count, 0);
+    assert.equal(o.pep_match_count, 0);
+    assert.deepEqual(
+      sent.map((s) => s.key),
+      ["k-1-sanctions-check", "k-1-pep-check"]
+    );
+  });
+
+  it("keeps the key of a repeated run that ends without a charge", async () => {
+    const again = { ...vat, idempotency_key: "k-1" };
+    api(failedReplay, [
+      200,
+      { result: { status: "failed", transaction_id: ID, output: null } },
+    ]);
+    const failed = await failure(run("check_eu_vat", again));
+    assert.match(failed.message, /It was not charged\. Run this step again/);
+    assert.equal(keyIn(failed), "k-1");
+
+    api(...Array(10).fill(failedReplay));
+    const always = await failure(run("check_eu_vat", again));
+    assert.match(always.message, /To run it anew, empty the Idempotency Key field/);
+    assert.equal(keyIn(always), "k-1");
   });
 
   it("gives the key when a completed check comes without its result", async () => {
@@ -297,7 +325,7 @@ describe("Zapier charge safety", () => {
       const field = operation.inputFields.at(-1);
       assert.equal(field.key, "idempotency_key");
       assert.equal(field.required, false);
-      assert.match(field.helpText, /90 days/);
+      assert.match(field.helpText, /90 days, or until you delete the transaction\./);
     }
   });
 });

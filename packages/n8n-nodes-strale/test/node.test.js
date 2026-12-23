@@ -68,6 +68,14 @@ function context(itemParameters, responder, { continueOnFail = false, apiKey = A
 }
 
 const ok = (slug) => ({ statusCode: 200, body: fixtures[slug] });
+// What the API answers to a repeated key: the flat record of the earlier run.
+// A test in apps/api keeps this file true.
+const replayed = require('../../../apps/api/src/lib/do/__fixtures__/replayed-call.json');
+const collected = (slug) => {
+	const { output, provenance } = fixtures[slug].result;
+	return { statusCode: 200, body: { ...replayed.completed, capability_used: slug, output, provenance } };
+};
+const failedReplay = { statusCode: 200, body: replayed.failed };
 const bySlug = (options) =>
 	options.method === 'POST' ? ok(options.body.capability_slug) : { statusCode: 404, body: {} };
 
@@ -562,7 +570,7 @@ test('a request that never left says nothing was charged', async () => {
 });
 
 test('the key of the earlier run collects its result', async () => {
-	const ctx = context(withKey(vatItem, ' k-1 '), bySlug);
+	const ctx = context(withKey(vatItem, ' k-1 '), (options) => collected(options.body.capability_slug));
 	const [[item]] = await node.execute.call(ctx);
 	assert.equal(sentKey(ctx.calls[0]), 'k-1-vat-validate');
 	assert.deepEqual(ctx.calls[0].options.body.inputs, { vat_number: 'SE556703748501' });
@@ -633,18 +641,44 @@ test('a second screening check that fails gives the key of the first, paid one',
 	assert.deepEqual(ctx.calls.map(sentKey), [`${key}-sanctions-check`, `${key}-pep-check`]);
 });
 
-test('a repeated screening runs only the failed check anew', async () => {
+test('a repeated screening collects the first check and runs the second one that never ran', async () => {
 	const ctx = context(withKey(personItem, 'k-1'), (options) =>
-		options.headers['Idempotency-Key'] === 'k-1-pep-check'
-			? {
-					statusCode: 200,
-					body: {
-						result: { status: 'failed', transaction_id: 'tx-old', output: null },
-						meta: { idempotency_replay: true },
-					},
-				}
-			: ok(options.body.capability_slug),
+		options.body.capability_slug === 'sanctions-check' ? collected('sanctions-check') : ok('pep-check'),
 	);
+	const [[item]] = await node.execute.call(ctx);
+	assert.equal(item.json.sanctions.match_count, 0);
+	assert.equal(item.json.pep.match_count, 0);
+	assert.deepEqual(ctx.calls.map(sentKey), ['k-1-sanctions-check', 'k-1-pep-check']);
+});
+
+test('a repeated item that ends without a charge keeps its key', async () => {
+	const fresh = { statusCode: 200, body: { result: { status: 'failed', transaction_id: 'tx-2', output: null } } };
+	const failed = await failure(context(withKey(vatItem, 'k-1'), (_options, n) => (n === 1 ? failedReplay : fresh)));
+	assert.match(failed.description, /failed and was not charged\. Run this item again/);
+	assert.equal(keyIn(failed.description), 'k-1');
+	const always = await failure(context(withKey(vatItem, 'k-1'), () => failedReplay));
+	assert.match(always.message, /To run it anew, empty the Idempotency Key field/);
+	assert.equal(keyIn(always.description), 'k-1');
+});
+
+test('a new key is made without the global crypto, which Node 18 does not have', async () => {
+	const own = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+	delete globalThis.crypto;
+	try {
+		const ctx = context(vatItem, bySlug);
+		await node.execute.call(ctx);
+		assert.match(sentKey(ctx.calls[0]), /^[\w-]{20,}-vat-validate$/);
+	} finally {
+		Object.defineProperty(globalThis, 'crypto', own);
+	}
+});
+
+test('a repeated screening runs only the failed check anew', async () => {
+	const ctx = context(withKey(personItem, 'k-1'), (options) => {
+		const key = options.headers['Idempotency-Key'];
+		if (key === 'k-1-sanctions-check') return collected('sanctions-check');
+		return key === 'k-1-pep-check' ? failedReplay : ok('pep-check');
+	});
 	const [[item]] = await node.execute.call(ctx);
 	assert.equal(item.json.pep.match_count, 0);
 	assert.deepEqual(ctx.calls.map(sentKey), ['k-1-sanctions-check', 'k-1-pep-check', 'k-1-pep-check-2']);

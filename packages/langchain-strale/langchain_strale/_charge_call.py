@@ -35,11 +35,6 @@ KEY_DESCRIPTION = (
     "the result without a second charge."
 )
 
-# Raised before any of the request leaves this machine. Not InvalidURL and its
-# like: a bad redirect in the answer raises them too.
-_NOT_SENT = (requests.exceptions.ConnectTimeout, requests.exceptions.ProxyError)
-
-
 class Answer(NamedTuple):
     """``ok`` is False for every error; ``body`` then has error_code and message."""
 
@@ -49,10 +44,16 @@ class Answer(NamedTuple):
 
 
 def never_sent(exc: Exception) -> bool:
-    """Whether the request failed before any of it left this machine."""
-    if isinstance(exc, _NOT_SENT):
+    """Whether the request failed before any of it left this machine.
+
+    Not known from InvalidURL and its like, which a bad redirect in the answer
+    raises too, nor from ProxyError alone: a connection through a proxy that
+    drops after the request was sent raises it as well.
+    """
+    if isinstance(exc, requests.exceptions.ConnectTimeout):
         return True
     reason = getattr(exc.args[0], "reason", None) if exc.args else None
+    reason = getattr(reason, "original_error", reason)  # what a ProxyError is about
     if isinstance(reason, (NewConnectionError, ConnectTimeoutError)):
         return True
     return any(isinstance(arg, ssl.SSLCertVerificationError) for arg in getattr(reason, "args", ()))

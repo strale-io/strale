@@ -12,7 +12,7 @@ import requests
 from crewai_strale import StraleToolkit
 from crewai_strale.client import StraleClient
 
-from .conftest import hangs_up, sends
+from .conftest import REPLAYED, hangs_up, sends
 
 TOOLS = ["vat-validate"]
 
@@ -82,7 +82,7 @@ def test_a_timeout_gives_the_key(api, tool):
 
 @pytest.mark.parametrize("tool", TOOLS)
 def test_the_returned_key_collects_the_result(api, tool):
-    answers = [BROKEN["a gateway 504 page"], sends(200, {**RESULT, "meta": {"idempotency_replay": True}})]
+    answers = [BROKEN["a gateway 504 page"], sends(200, REPLAYED["completed"])]
     url, calls = api(lambda handler: answers.pop(0)(handler))
     kit = toolkit(url)
     _, text = use(kit, tool)
@@ -105,7 +105,7 @@ def test_a_slow_tool_is_paid_for_once_and_its_result_collected(api, tool):
         elif len(calls) == 2:
             sends(409, {"error_code": "request_in_progress", "message": "Still running."})(handler)
         else:
-            sends(200, {**RESULT, "meta": {"idempotency_replay": True}})(handler)
+            sends(200, REPLAYED["completed"])(handler)
 
     url, calls = api(answer)
     kit = toolkit(url)
@@ -153,7 +153,7 @@ def test_a_key_sent_with_other_inputs_asks_for_the_original_ones(api, tool):
 
 @pytest.mark.parametrize("tool", TOOLS)
 def test_the_recorded_answer_of_a_failed_call_is_an_error(api, tool):
-    url, _ = api(sends(200, {"transaction_id": "t-1", "status": "failed", "meta": {"idempotency_replay": True}}))
+    url, _ = api(sends(200, REPLAYED["failed"]))
     ok, text = use(toolkit(url), tool, idempotency_key="k-1")
     assert not ok
     assert "failed and was not charged" in text
@@ -203,6 +203,35 @@ def test_a_call_that_never_left_says_nothing_was_charged(api, closed_port, tool)
     _, text = use(tools, tool, idempotency_key="k-1")
     assert "An earlier call with this idempotency_key may still have been charged." in text
     assert key_in(text) == "k-1"
+
+
+def through_proxy(kit, monkeypatch, proxy):
+    """The tools of ``kit``, whose calls from now on go through ``proxy``."""
+    tools = kit.get_tools()  # loads the catalogue without the proxy
+    client_of(kit).base_url = "http://api.test"
+    for name in ("no_proxy", "NO_PROXY", "all_proxy", "ALL_PROXY", "HTTP_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("http_proxy", proxy)
+    return tools
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_a_proxy_that_is_down_means_that_nothing_was_sent(api, closed_port, monkeypatch, tool):
+    url, _ = api(sends(200, {}))
+    ok, text = use(through_proxy(toolkit(url), monkeypatch, f"http://127.0.0.1:{closed_port}"), tool)
+    assert not ok
+    assert "Nothing was sent, so nothing was charged." in text
+    assert "idempotency_key" not in text
+
+
+@pytest.mark.parametrize("tool", TOOLS)
+def test_an_answer_lost_through_a_proxy_gives_the_key(api, monkeypatch, tool):
+    url, calls = api(hangs_up)  # stands in for the proxy
+    ok, text = use(through_proxy(toolkit(url), monkeypatch, url), tool)
+    assert not ok
+    assert [c["path"] for c in calls] == ["http://api.test/v1/do"]
+    assert "may still have completed and been charged." in text
+    assert key_in(text) == calls[0]["key"]
 
 
 @pytest.mark.parametrize("tool", TOOLS)

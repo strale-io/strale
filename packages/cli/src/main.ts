@@ -488,7 +488,7 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
         message: FAILED_BEFORE.replace("call without idempotency_key", "leave out '--idempotency-key'"),
         retryable: true,
         source: "api",
-        details: { result: first.result },
+        details: { result: first.result ?? first },
       },
       EXIT.API_ERROR,
     );

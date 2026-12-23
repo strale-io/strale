@@ -46,7 +46,8 @@ export class StraleFallbackTool extends Tool {
     _runManager?: CallbackManagerForToolRun,
   ): Promise<string> {
     const key = KEY_LINE.exec(input);
-    const text = key ? input.slice(0, key.index) : input;
+    // Trimmed in both, so that the repeat is the same call as the first one.
+    const text = (key ? input.slice(0, key.index) : input).trimEnd();
     try {
       const response = await this.client.do({
         task: this.capabilitySlug ? undefined : text,

@@ -3,9 +3,12 @@ import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { once } from "node:events";
+import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { StraleFallbackTool } from "../src/index.js";
 
+// What the API answers to a repeated key. A test in apps/api keeps this file true.
+const replayed = JSON.parse(readFileSync(new URL("../../../apps/api/src/lib/do/__fixtures__/replayed-call.json", import.meta.url), "utf8"));
 const KEY = "sk_live_supersecret";
 const TASK = "validate VAT number SE1";
 interface Call { headers: IncomingMessage["headers"]; body: Record<string, unknown> }
@@ -47,8 +50,8 @@ const broken: Record<string, Answer> = {
 for (const [name, answer] of Object.entries(broken)) {
   test(`after ${name}, the agent gets the key and collects the result with it`, async (t) => {
     let fail = true;
-    const { calls, run } = await api(t, (res, call) => fail ? answer(res, call) : json(res, 200, { result: { transaction_id: "t-1", status: "completed", output: { valid: true } } }));
-    const lost = await run(TASK);
+    const { calls, run } = await api(t, (res, call) => fail ? answer(res, call) : json(res, 200, replayed.completed));
+    const lost = await run(`${TASK} \n`);
     assert.equal(lost.error, true);
     assert.equal(lost.idempotency_key, calls[0]!.headers["idempotency-key"]);
     assert.match(String(lost.message), /may still have completed and been charged/);

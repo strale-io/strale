@@ -8,9 +8,14 @@ import json
 import socket
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
+# What the API answers to a repeated key. A test in apps/api keeps this file true.
+REPLAYED = json.loads(
+    (Path(__file__).parents[3] / "apps/api/src/lib/do/__fixtures__/replayed-call.json").read_text(encoding="utf-8")
+)
 CAPABILITIES = [
     {
         "slug": slug,

@@ -43,6 +43,7 @@ const POLL_INTERVAL_MS = 1_000;
 const MAX_ATTEMPTS = 10;
 
 const AGAIN = 'Run this item again';
+const COLLECT = `${AGAIN} with the same inputs and this idempotency_key to use anything an earlier run already paid for.`;
 const EARLIER_CHECK_PAID = `An earlier check of this item finished and was charged. ${AGAIN} with the same inputs and this idempotency_key to use its result without a second charge.`;
 
 interface ErrorBody {
@@ -142,12 +143,13 @@ export class PaidItem {
 			const body = await this.post(slug, inputs, `${this.key}-${slug}${suffix}`);
 			// The earlier run of this check failed and was not charged: run it anew.
 			if (isFailedReplay(body)) continue;
-			const result = await this.finish(asObject(body.result));
+			// A repeated key is answered with the flat record of the earlier run.
+			const result = await this.finish(asObject(body.result ?? body));
 			this.paid = true;
 			return result;
 		}
 		throw this.stop(
-			'This check failed each time it ran with this idempotency_key, and those runs were not charged.',
+			'This check failed each time it ran with this idempotency_key, and those runs were not charged. To run it anew, empty the idempotency_key field.',
 		);
 	}
 
@@ -260,15 +262,14 @@ export class PaidItem {
 		);
 	}
 
-	/** Ends the item on something that was not charged itself. */
+	/** Ends the item on something that was not charged itself. A repeated item keeps its key. */
 	private stop(message: string, description?: string): NodeApiError {
-		return this.error(
-			message,
-			[description, this.paid ? `${EARLIER_CHECK_PAID} ${this.review()}` : undefined]
-				.filter(Boolean)
-				.join(' ') || undefined,
-			{ withKey: this.paid },
-		);
+		let collect: string | undefined;
+		if (this.paid) collect = `${EARLIER_CHECK_PAID} ${this.review()}`;
+		else if (this.repeated) collect = COLLECT;
+		return this.error(message, [description, collect].filter(Boolean).join(' ') || undefined, {
+			withKey: collect !== undefined,
+		});
 	}
 
 	/** Strale's own error. A `note` says what may have been charged, and brings the key. */

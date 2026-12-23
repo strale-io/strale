@@ -10,7 +10,7 @@ const idempotencyKeyField = {
   type: "string",
   required: false,
   helpText:
-    "Leave this empty. Fill it in only to repeat a run that ended without a result: paste the Idempotency Key from its error message and keep the other fields the same. A check that was already paid for is then not charged again. A key works for 90 days. Empty this field again afterwards.",
+    "Leave this empty. Fill it in only to repeat a run that ended without a result: paste the Idempotency Key from its error message and keep the other fields the same. A check that was already paid for is then not charged again. A key works for 90 days, or until you delete the transaction. Empty this field again afterwards.",
 };
 
 const creates = Object.fromEntries(
