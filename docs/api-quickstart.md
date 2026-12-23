@@ -317,8 +317,8 @@ only after success. `wallet_balance_cents` in the success response is the
 ledger balance after capture, including concurrent wallet changes.
 
 `timeout_seconds` is documented as an integer and defaults to 30, unless a tool
-needs longer (`us-company-data-cobalt` defaults to 60, and refuses a budget
-under 40 before its lookup, without charge); a value you send always
+needs longer (`page-speed-test` defaults to 50; `us-company-data-cobalt`
+defaults to 60, and refuses a budget under 40 before its lookup, without charge); a value you send always
 wins. The effective
 deadline is clamped to 5–60 seconds: positive values below 5 (including legacy
 fractional values such as 0.01) are raised to 5; values above 60 are capped at 60.

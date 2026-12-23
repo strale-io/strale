@@ -26,8 +26,16 @@ const dns = vi.hoisted(() => ({
   resolveSoa: vi.fn(),
   lookup: vi.fn(),
 }));
-vi.mock("node:dns/promises", () => ({ default: dns, ...dns }));
-vi.mock("dns/promises", () => ({ default: dns, ...dns }));
+/** dns-lookup asks through its own bounded Resolver; it answers from the same stubs. */
+const dnsModule = vi.hoisted(() => () => {
+  class Resolver {
+    constructor() { Object.assign(this, dns); }
+    cancel() {}
+  }
+  return { default: { ...dns, Resolver }, ...dns, Resolver };
+});
+vi.mock("node:dns/promises", () => dnsModule());
+vi.mock("dns/promises", () => dnsModule());
 vi.mock("node:dns", async (orig) => {
   const real = (await orig()) as Record<string, unknown> & { default: Record<string, unknown> };
   return { ...real, promises: dns, default: { ...real.default, promises: dns } };

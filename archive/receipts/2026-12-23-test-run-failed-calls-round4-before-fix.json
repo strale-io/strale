@@ -1,0 +1,1334 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4b3257120ea32864afbeb1287e1181ee3acc5793"
+  },
+  "at": "2026-12-23T09:46:13.339Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r4/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 100,
+    "numPassedTests": 79,
+    "numFailedTests": 21,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798018920940,
+    "success": false
+  },
+  "topic": "failed-calls-round4-before-fix",
+  "raw": {
+    "numTotalTestSuites": 19,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 13,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 100,
+    "numPassedTests": 79,
+    "numFailedTests": 21,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798018920940,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again returns the full result when the second try answers, and repeats only what failed",
+            "status": "failed",
+            "title": "returns the full result when the second try answers, and repeats only what failed",
+            "duration": 7.093242999999916,
+            "failureMessages": [
+              "UpstreamUnavailableError: Upstream unavailable: DNS TXT query: the resolver gave no answer (ETIMEOUT). This says nothing about the domain's records; retry shortly.\n    at dnsUnavailable (/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/upstream-result.ts:108:10)\n    at dnsOrEmpty (/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/upstream-result.ts:126:11)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async Promise.all (index 4)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.ts:33:41\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/index.ts:81:13\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:84:24"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again asks at most twice, and never bills a partial result",
+            "status": "failed",
+            "title": "asks at most twice, and never bills a partial result",
+            "duration": 5.176288,
+            "failureMessages": [
+              "AssertionError: expected [ 'MX example.com' ] to have a length of 2 but got 1\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:93:54\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "status": "failed",
+            "title": "bounds a round: a query that never answers is cancelled after 6.5 seconds",
+            "duration": 2.1838450000000194,
+            "failureMessages": [
+              "AssertionError: expected 'still waiting' to be an instance of Error\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:103:17\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a lost answer is asked for again"
+            ],
+            "fullName": "a lost answer is asked for again does not ask again when the call has too little time left",
+            "status": "passed",
+            "title": "does not ask again when the call has too little time left",
+            "duration": 1.1430920000000242,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when the resolver answered another record type",
+            "status": "failed",
+            "title": "the domain's, when the resolver answered another record type",
+            "duration": 3.244119000000069,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at expectTargets (/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:121:35)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:131:5\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was the domain's, when nothing about it answers but the resolver answers a control query",
+            "status": "failed",
+            "title": "the domain's, when nothing about it answers but the resolver answers a control query",
+            "duration": 1.4599519999999302,
+            "failureMessages": [
+              "AssertionError: expected { success: false, …(7) } to match object { billable: false, …(2) }\n(5 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at expectTargets (/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:121:35)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:136:5\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the control query fails too",
+            "status": "passed",
+            "title": "ours and still counted, when the control query fails too",
+            "duration": 0.919514999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "whose failure it was"
+            ],
+            "fullName": "whose failure it was ours and still counted, when the resolver refuses us",
+            "status": "passed",
+            "title": "ours and still counted, when the resolver refuses us",
+            "duration": 0.4903430000000526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a name the resolver says does not exist is settled at once, whatever else timed out",
+            "status": "failed",
+            "title": "a name the resolver says does not exist is settled at once, whatever else timed out",
+            "duration": 3.8761220000000094,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable: DNS MX query: t…' to be 'No DNS records found for \"example.com…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:154:25\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no records"
+            ],
+            "fullName": "no records a domain with only mail and name servers is not called nonexistent, and stays an unbilled refusal",
+            "status": "failed",
+            "title": "a domain with only mail and name servers is not called nonexistent, and stays an unbilled refusal",
+            "duration": 1.655540999999971,
+            "failureMessages": [
+              "AssertionError: expected 'No DNS records found for \"example.com…' to be '\"example.com\" exists but has no addre…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts:161:25\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018922699,
+        "endTime": 1798018922727.6555,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/dns-lookup.timeouts.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback uses a registration event and registrar vCard from RDAP",
+            "status": "passed",
+            "title": "uses a registration event and registrar vCard from RDAP",
+            "duration": 26.89019600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "status": "passed",
+            "title": "treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "duration": 1.7477410000001328,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP HTTP 503",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP HTTP 503",
+            "duration": 1.7273000000000138,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP timeout",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP timeout",
+            "duration": 1.2319279999999253,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback cancels an unread RDAP error body before WHOIS fallback",
+            "status": "passed",
+            "title": "cancels an unread RDAP error body before WHOIS fallback",
+            "duration": 1.1880040000000918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback goes straight to WHOIS when the bootstrap has no TLD entry",
+            "status": "passed",
+            "title": "goes straight to WHOIS when the bootstrap has no TLD entry",
+            "duration": 1.017712999999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback still succeeds through WHOIS when the bootstrap fetch fails",
+            "status": "passed",
+            "title": "still succeeds through WHOIS when the bootstrap fetch fails",
+            "duration": 0.5138090000000375,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "status": "passed",
+            "title": "refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "duration": 1.0380810000001475,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback throws the RDAP failure when the TLD has no WHOIS fallback",
+            "status": "passed",
+            "title": "throws the RDAP failure when the TLD has no WHOIS fallback",
+            "duration": 2.0454870000000938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNRESET",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNRESET",
+            "duration": 0.6909650000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNREFUSED",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNREFUSED",
+            "duration": 0.4285290000000259,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ETIMEDOUT",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ETIMEDOUT",
+            "duration": 0.4838600000000497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names both public registry paths and the reset without sanitizer masking",
+            "status": "passed",
+            "title": "names both public registry paths and the reset without sanitizer masking",
+            "duration": 1.5789770000001226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback caches the IANA bootstrap for 24 hours across calls",
+            "status": "passed",
+            "title": "caches the IANA bootstrap for 24 hours across calls",
+            "duration": 1.0102229999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "status": "passed",
+            "title": "shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "duration": 0.620935000000145,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap within 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap within 60 seconds",
+            "duration": 0.4781960000000254,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "status": "passed",
+            "title": "names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "duration": 0.5307229999998526,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap just before 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap just before 60 seconds",
+            "duration": 2.145240000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback retries a failed bootstrap after 60 seconds",
+            "status": "passed",
+            "title": "retries a failed bootstrap after 60 seconds",
+            "duration": 1.3356430000001183,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses an oversized RDAP body cleanly",
+            "status": "passed",
+            "title": "refuses an oversized RDAP body cleanly",
+            "duration": 1.560222000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "duration": 1.0859519999999065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "duration": 0.6110039999998662,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "duration": 0.4964420000001155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "duration": 0.5170760000000882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "status": "failed",
+            "title": "a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "duration": 3.2299209999998766,
+            "failureMessages": [
+              "AssertionError: expected null to be '7' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/domain-age-check.test.ts:289:42\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "status": "failed",
+            "title": "a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "duration": 2.864526000000069,
+            "failureMessages": [
+              "AssertionError: expected null to be '120' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/domain-age-check.test.ts:289:42\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "duration": 0.44609800000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "duration": 1.534371000000192,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails and the WHOIS connection resets",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails and the WHOIS connection resets",
+            "duration": 0.5358429999998862,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS reply is empty",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS reply is empty",
+            "duration": 0.744324000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "duration": 2.0215639999998984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "status": "passed",
+            "title": "throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "duration": 0.8546860000001288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "status": "passed",
+            "title": "keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "duration": 0.8433469999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "status": "passed",
+            "title": "reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "duration": 0.4496160000001055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "duration": 0.7274740000000293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "duration": 3.228021000000126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "duration": 0.8301420000000235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "duration": 0.8205299999999625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "status": "passed",
+            "title": "still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "duration": 0.9879610000000412,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date keeps DENIC's not-registered reply as the real negative",
+            "status": "passed",
+            "title": "keeps DENIC's not-registered reply as the real negative",
+            "duration": 0.8889670000000933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats https://www.Example.COM/path?x=1 as example.com",
+            "status": "passed",
+            "title": "treats https://www.Example.COM/path?x=1 as example.com",
+            "duration": 0.7384280000001127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats www.Example.com. as example.com",
+            "status": "passed",
+            "title": "treats www.Example.com. as example.com",
+            "duration": 0.939773999999943,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats example.com:443 as example.com",
+            "status": "passed",
+            "title": "treats example.com:443 as example.com",
+            "duration": 0.6678110000000288,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats HTTPS://user@example.com:8443/#top as example.com",
+            "status": "passed",
+            "title": "treats HTTPS://user@example.com:8443/#top as example.com",
+            "duration": 0.4578910000000178,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats   EXAMPLE.com/   as example.com",
+            "status": "passed",
+            "title": "treats   EXAMPLE.com/   as example.com",
+            "duration": 0.27119599999991806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) reads 'url' when 'domain' is empty",
+            "status": "passed",
+            "title": "reads 'url' when 'domain' is empty",
+            "duration": 0.3916009999998096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018922092,
+        "endTime": 1798018922168.3916,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/domain-age-check.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor treats a numeric string (\"3\") as a 3-second timeout, not a selector (the bug case)",
+            "status": "passed",
+            "title": "treats a numeric string (\"3\") as a 3-second timeout, not a selector (the bug case)",
+            "duration": 1.9391339999999673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor treats a JS number as seconds",
+            "status": "passed",
+            "title": "treats a JS number as seconds",
+            "duration": 0.27906499999994594,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor accepts fractional numeric strings",
+            "status": "passed",
+            "title": "accepts fractional numeric strings",
+            "duration": 0.1727809999999863,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor treats a non-numeric string as a CSS selector",
+            "status": "passed",
+            "title": "treats a non-numeric string as a CSS selector",
+            "duration": 0.22505599999999504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor clamps seconds to a 30s ceiling",
+            "status": "passed",
+            "title": "clamps seconds to a 30s ceiling",
+            "duration": 0.17541000000005624,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor clamps negative seconds to 0",
+            "status": "passed",
+            "title": "clamps negative seconds to 0",
+            "duration": 0.11497899999994843,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor returns null for empty / whitespace / undefined input",
+            "status": "passed",
+            "title": "returns null for empty / whitespace / undefined input",
+            "duration": 0.21210500000006505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "normalizeWaitFor"
+            ],
+            "fullName": "normalizeWaitFor returns null for a non-finite number",
+            "status": "passed",
+            "title": "returns null for a non-finite number",
+            "duration": 0.10990700000002107,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toV1WaitFor"
+            ],
+            "fullName": "toV1WaitFor maps a v2 timeout directive to waitFor milliseconds",
+            "status": "passed",
+            "title": "maps a v2 timeout directive to waitFor milliseconds",
+            "duration": 0.319501000000173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toV1WaitFor"
+            ],
+            "fullName": "toV1WaitFor maps a v2 selector directive to the SAFE v1 object form, never a bare string",
+            "status": "passed",
+            "title": "maps a v2 selector directive to the SAFE v1 object form, never a bare string",
+            "duration": 2.973207999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "toV1WaitFor"
+            ],
+            "fullName": "toV1WaitFor keeps a JS-injection payload inside the object form (no evaluate path)",
+            "status": "passed",
+            "title": "keeps a JS-injection payload inside the object form (no evaluate path)",
+            "duration": 0.24893500000007407,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isWaitKeyRejection"
+            ],
+            "fullName": "isWaitKeyRejection recognizes the v1 Joi rejection of waitForTimeout (the prod bug case)",
+            "status": "passed",
+            "title": "recognizes the v1 Joi rejection of waitForTimeout (the prod bug case)",
+            "duration": 0.16500699999983226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isWaitKeyRejection"
+            ],
+            "fullName": "isWaitKeyRejection recognizes the v1 Joi rejection of waitForSelector",
+            "status": "passed",
+            "title": "recognizes the v1 Joi rejection of waitForSelector",
+            "duration": 0.08706000000006497,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isWaitKeyRejection"
+            ],
+            "fullName": "isWaitKeyRejection recognizes the REAL v2 ajv rejection of the v1 waitFor key (symmetry guard)",
+            "status": "passed",
+            "title": "recognizes the REAL v2 ajv rejection of the v1 waitFor key (symmetry guard)",
+            "duration": 0.14296400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isWaitKeyRejection"
+            ],
+            "fullName": "isWaitKeyRejection does not match unrelated 400s (bad URL, nav timeout)",
+            "status": "passed",
+            "title": "does not match unrelated 400s (bad URL, nav timeout)",
+            "duration": 0.0836420000000544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "isWaitKeyRejection"
+            ],
+            "fullName": "isWaitKeyRejection does not match non-400 statuses",
+            "status": "passed",
+            "title": "does not match non-400 statuses",
+            "duration": 0.04631700000004457,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback retries with v1 waitFor when the endpoint rejects waitForTimeout (the prod bug case)",
+            "status": "passed",
+            "title": "retries with v1 waitFor when the endpoint rejects waitForTimeout (the prod bug case)",
+            "duration": 36.93386199999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback skips the probe once the host's dialect is memoized (no wasted roundtrip)",
+            "status": "passed",
+            "title": "skips the probe once the host's dialect is memoized (no wasted roundtrip)",
+            "duration": 1.5415620000001127,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback memoizes v2 when the first v2-shaped call succeeds",
+            "status": "passed",
+            "title": "memoizes v2 when the first v2-shaped call succeeds",
+            "duration": 0.970196999999871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback does not retry on unrelated 400s",
+            "status": "passed",
+            "title": "does not retry on unrelated 400s",
+            "duration": 2.8035600000000613,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback a Chrome net error on the caller's page is the target's, and the goto waits for network idle 2",
+            "status": "passed",
+            "title": "a Chrome net error on the caller's page is the target's, and the goto waits for network idle 2",
+            "duration": 1.0401620000000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback NEGATIVE CONTROL: a block-shaped Chrome error is not filed as a target fault",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: a block-shaped Chrome error is not filed as a target fault",
+            "duration": 1.864849999999933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback NEGATIVE CONTROL: an unrelated Browserless 400 keeps its HTTP error",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: an unrelated Browserless 400 keeps its HTTP error",
+            "duration": 0.7043290000001434,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback takes a viewport sent as text, and refuses one that is not a size before starting a browser",
+            "status": "failed",
+            "title": "takes a viewport sent as text, and refuses one that is not a size before starting a browser",
+            "duration": 5.9076420000001235,
+            "failureMessages": [
+              "AssertionError: expected { url: 'https://example.com/', …(4) } to match object { viewport: { width: 1024, …(1) } }\n(8 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/screenshot-url.test.ts:250:25\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback a selector that never appears is the caller's input, not a timeout of ours",
+            "status": "failed",
+            "title": "a selector that never appears is the caller's input, not a timeout of ours",
+            "duration": 1.713903000000073,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/screenshot-url.test.ts:265:38\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback sends a selector as the v1 object form on the retry (security regression)",
+            "status": "passed",
+            "title": "sends a selector as the v1 object form on the retry (security regression)",
+            "duration": 1.2194520000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback surfaces a framed error and does not memoize when both dialects are rejected",
+            "status": "passed",
+            "title": "surfaces a framed error and does not memoize when both dialects are rejected",
+            "duration": 0.9417739999998958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback recovers when a memoized dialect goes stale (host upgraded to v2 under a warm process)",
+            "status": "passed",
+            "title": "recovers when a memoized dialect goes stale (host upgraded to v2 under a warm process)",
+            "duration": 0.8501149999999598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "executor v1 fallback"
+            ],
+            "fullName": "executor v1 fallback does not retry when no wait_for was requested",
+            "status": "passed",
+            "title": "does not retry when no wait_for was requested",
+            "duration": 0.6041420000001381,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018922187,
+        "endTime": 1798018922251.6042,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/capabilities/screenshot-url.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a site that stalls or drops the connection halfway is the target's failure"
+            ],
+            "fullName": "a site that stalls or drops the connection halfway is the target's failure url-to-text: unbilled, not counted, no breaker",
+            "status": "failed",
+            "title": "url-to-text: unbilled, not counted, no breaker",
+            "duration": 17.771087999999963,
+            "failureMessages": [
+              "AssertionError: expected DOMException{ stack: 'TimeoutError: …' } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:65:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that stalls or drops the connection halfway is the target's failure"
+            ],
+            "fullName": "a site that stalls or drops the connection halfway is the target's failure base64-encode-url: unbilled, not counted, no breaker",
+            "status": "failed",
+            "title": "base64-encode-url: unbilled, not counted, no breaker",
+            "duration": 3.030762999999979,
+            "failureMessages": [
+              "AssertionError: expected DOMException{ stack: 'TimeoutError: …' } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:65:19\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that stalls or drops the connection halfway is the target's failure"
+            ],
+            "fullName": "a site that stalls or drops the connection halfway is the target's failure NEGATIVE CONTROL: a body over our size cap stays the refusal it was",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: a body over our size cap stays the refusal it was",
+            "duration": 1.8996720000000096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test gets the time a Lighthouse run needs"
+            ],
+            "fullName": "page-speed-test gets the time a Lighthouse run needs POST /v1/do gives it 50 seconds when the caller names no budget; the caller's value still wins",
+            "status": "failed",
+            "title": "POST /v1/do gives it 50 seconds when the caller names no budget; the caller's value still wins",
+            "duration": 2.5940160000000105,
+            "failureMessages": [
+              "AssertionError: expected 30 to be 50 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:81:54\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test gets the time a Lighthouse run needs"
+            ],
+            "fullName": "page-speed-test gets the time a Lighthouse run needs our own 60-second abort says what happened and is not retried",
+            "status": "failed",
+            "title": "our own 60-second abort says what happened and is not retried",
+            "duration": 1.907745999999861,
+            "failureMessages": [
+              "AssertionError: expected DOMException{ stack: 'TimeoutError: …' } to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:89:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-speed-test gets the time a Lighthouse run needs"
+            ],
+            "fullName": "page-speed-test gets the time a Lighthouse run needs NEGATIVE CONTROL: any other network error passes through unchanged",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: any other network error passes through unchanged",
+            "duration": 0.537988999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that did not answer is not reported as Strale being down"
+            ],
+            "fullName": "a site that did not answer is not reported as Strale being down ENOTFOUND",
+            "status": "failed",
+            "title": "ENOTFOUND",
+            "duration": 3.102771000000075,
+            "failureMessages": [
+              "AssertionError: expected 'Service temporarily unreachable' to contain 'URL did not answer, its host name doe…'\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:113:19\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that did not answer is not reported as Strale being down"
+            ],
+            "fullName": "a site that did not answer is not reported as Strale being down ECONNRESET",
+            "status": "failed",
+            "title": "ECONNRESET",
+            "duration": 2.1018360000000484,
+            "failureMessages": [
+              "AssertionError: expected 'Service temporarily unreachable' to contain 'URL did not answer, the site closed t…'\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:113:19\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that did not answer is not reported as Strale being down"
+            ],
+            "fullName": "a site that did not answer is not reported as Strale being down ECONNREFUSED",
+            "status": "failed",
+            "title": "ECONNREFUSED",
+            "duration": 2.825670000000173,
+            "failureMessages": [
+              "AssertionError: expected 'Service temporarily unreachable' to contain 'URL did not answer, the site refused …'\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:113:19\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that did not answer is not reported as Strale being down"
+            ],
+            "fullName": "a site that did not answer is not reported as Strale being down ETIMEDOUT",
+            "status": "failed",
+            "title": "ETIMEDOUT",
+            "duration": 1.827212000000145,
+            "failureMessages": [
+              "AssertionError: expected 'Service temporarily unreachable' to contain 'URL did not answer, the connection ti…'\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:113:19\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a site that did not answer is not reported as Strale being down"
+            ],
+            "fullName": "a site that did not answer is not reported as Strale being down NEGATIVE CONTROL: a resolver or socket code in any other message keeps the canned wording",
+            "status": "passed",
+            "title": "NEGATIVE CONTROL: a resolver or socket code in any other message keeps the canned wording",
+            "duration": 0.27469200000018645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest signatures of upstream errors carry the reason, never the subject"
+            ],
+            "fullName": "digest signatures of upstream errors carry the reason, never the subject Upstream unavailable: website shop.customer.test: URL returned HTTP 503, a server error on the site itself; retry later.",
+            "status": "failed",
+            "title": "Upstream unavailable: website shop.customer.test: URL returned HTTP 503, a server error on the site itself; retry later.",
+            "duration": 1.7692979999999352,
+            "failureMessages": [
+              "AssertionError: expected 'Upstream unavailable [HTTP 503]' to match /^URL returned HTTP .*\\[HTTP 503\\]$/\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:135:17\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest signatures of upstream errors carry the reason, never the subject"
+            ],
+            "fullName": "digest signatures of upstream errors carry the reason, never the subject external service unavailable: Acme Secret GmbH: URL did not answer (timeout); retry later.",
+            "status": "failed",
+            "title": "external service unavailable: Acme Secret GmbH: URL did not answer (timeout); retry later.",
+            "duration": 1.2176560000000336,
+            "failureMessages": [
+              "AssertionError: expected '# service unavailable' to match /^URL did not answer \\(timeout\\); retr…/\n    at /home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts:135:17\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest signatures of upstream errors carry the reason, never the subject"
+            ],
+            "fullName": "digest signatures of upstream errors carry the reason, never the subject Upstream unavailable: shop.customer.test:8443: Acme said octocatsecret",
+            "status": "passed",
+            "title": "Upstream unavailable: shop.customer.test:8443: Acme said octocatsecret",
+            "duration": 0.30964799999992465,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "digest signatures of upstream errors carry the reason, never the subject"
+            ],
+            "fullName": "digest signatures of upstream errors carry the reason, never the subject Upstream unavailable: Acme Secret GmbH",
+            "status": "passed",
+            "title": "Upstream unavailable: Acme Secret GmbH",
+            "duration": 0.16192099999989296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018922214,
+        "endTime": 1798018922256.3096,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-aaf9e4180ea89ef16/apps/api/src/lib/failed-calls-round4.test.ts"
+      }
+    ]
+  }
+}

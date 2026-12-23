@@ -135,8 +135,19 @@ function noCreationDateRefusal(registry: string) {
   );
 }
 
-function registriesUnavailable(detail: string, options: { code?: string; retryable?: boolean } = {}): UpstreamUnavailableError {
-  return new UpstreamUnavailableError(REGISTRIES, detail, options);
+/**
+ * `retryAfterSeconds` is the wait an RDAP registry named with its HTTP 429. It
+ * goes on the error so the rail's one retry (lib/retry.ts) waits that long
+ * instead of asking again after a second, or does not retry when the wait is
+ * longer than the call allows.
+ */
+function registriesUnavailable(
+  detail: string,
+  options: { code?: string; retryable?: boolean } = {},
+  retryAfterSeconds: number | null = null,
+): UpstreamUnavailableError {
+  const err = new UpstreamUnavailableError(REGISTRIES, detail, options);
+  return retryAfterSeconds === null ? err : Object.assign(err, { retryAfterSeconds });
 }
 
 function unknownResult(domain: string, source: "rdap" | "whois", upstream: string | undefined, note: string) {
@@ -181,6 +192,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
   const server = TLD_SERVERS[tld];
   let rdapBase: string | null = null;
   let rdapFailure: string | null = null;
+  let rdapRetryAfter: number | null = null;
   // The RDAP registry answered, and its record has no registration event.
   let rdapWithoutCreationDate: string | null = null;
 
@@ -206,6 +218,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
       // degraded-ok: the failure is kept in rdapFailure; WHOIS answers in its place, or the call throws carrying it.
       const host = new URL(rdapBase).hostname;
       rdapFailure = `RDAP registry ${host} failed: ${transportFailure(error)}`;
+      rdapRetryAfter = (error as { retryAfterSeconds?: number | null } | null)?.retryAfterSeconds ?? null;
     }
   }
 
@@ -213,7 +226,7 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
     // The registry answered without a registration event and there is no
     // WHOIS server to ask instead: a coverage limit, not an outage.
     if (rdapWithoutCreationDate) throw noCreationDateRefusal(`the .${tld} RDAP registry ${rdapWithoutCreationDate}`);
-    if (rdapFailure) throw registriesUnavailable(rdapFailure);
+    if (rdapFailure) throw registriesUnavailable(rdapFailure, {}, rdapRetryAfter);
     throw inputRefusal(
       `'domain' must be under a TLD with an RDAP or WHOIS service Strale can query; .${tld} has neither, so its age cannot be looked up.`,
       "domain",
@@ -226,17 +239,17 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
     whoisText = await whoisQuery(server, domain);
   } catch (error) {
     const whoisFailure = error instanceof Error ? error.message : `WHOIS registry ${server} failed: unavailable`;
-    throw registriesUnavailable(rdapFailure ? `${rdapFailure}; ${whoisFailure}` : whoisFailure);
+    throw registriesUnavailable(rdapFailure ? `${rdapFailure}; ${whoisFailure}` : whoisFailure, {}, rdapRetryAfter);
   }
   const { created, expires, registrar } = extractDates(whoisText);
 
   if (!created && !WHOIS_NOT_REGISTERED.test(whoisText)) {
     const prefix = rdapFailure ? `${rdapFailure}; ` : "";
     if (!whoisText.trim()) {
-      throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: empty reply`, { code: "empty" });
+      throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: empty reply`, { code: "empty" }, rdapRetryAfter);
     }
     if (WHOIS_RATE_LIMITED.test(whoisText)) {
-      throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: rate limited`, { code: "rate_limited" });
+      throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: rate limited`, { code: "rate_limited" }, rdapRetryAfter);
     }
     const registry = WHOIS_WITHOUT_CREATION_DATE[server];
     if (registry) throw noCreationDateRefusal(registry);

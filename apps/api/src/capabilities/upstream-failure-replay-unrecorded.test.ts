@@ -48,6 +48,7 @@ vi.mock("dns/promises", () => {
       Object.assign(this, api);
     }
     setServers() {}
+    cancel() {}
   }
   return { default: { ...api, Resolver }, ...api, Resolver };
 });

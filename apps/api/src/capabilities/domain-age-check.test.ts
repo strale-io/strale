@@ -50,6 +50,7 @@ vi.mock("node:net", () => ({
 
 import "./domain-age-check.js";
 import { getExecutor } from "./index.js";
+import { retryAfterOf } from "../lib/retry.js";
 import { resetRdapBootstrapCacheForTests } from "../lib/rdap/domain.js";
 
 const execute = getExecutor("domain-age-check")!;
@@ -272,6 +273,20 @@ describe("domain-age-check upstream failures (row 27)", () => {
     const error = await execute({ domain: "example.xyz" }).catch((caught) => caught);
     expectUnbilledUpstream(error, true);
     expect((error as Error).message).toContain("RDAP registry rdap.registry.example failed");
+  });
+
+  it.each([
+    ["7", 7],
+    ["120", 120],
+    ["0", undefined],
+    ["-1", undefined],
+  ])("a registry's 429 with Retry-After %s reaches the rail's retry", async (header, seconds) => {
+    // Without it lib/retry.ts asked the registry again after about a second.
+    const limited = new Response("{}", { status: 429, headers: { "retry-after": header } });
+    state.fetch.mockResolvedValueOnce(bootstrap(XYZ_SERVICE)).mockResolvedValueOnce(limited);
+    const error = await execute({ domain: "example.xyz" }).catch((caught) => caught);
+    expectUnbilledUpstream(error, true);
+    expect(retryAfterOf(error as Error)).toBe(seconds === undefined ? null : String(seconds));
   });
 
   it("throws unbilled when RDAP fails and the WHOIS connection resets", async () => {
