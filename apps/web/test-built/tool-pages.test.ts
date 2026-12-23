@@ -47,8 +47,8 @@ test("DOI and header pages pair the documented calls, preserve limits and give u
   }
 });
 
-test("Latvian company and protocol fees pages explain their examples and retain selected-tool signup", () => {
-  for (const [slug, guide] of [["latvian-company-data", "latvian-company-lookup-api"], ["protocol-fees-lookup", "defi-protocol-fees-api"]]) {
+test("the Latvian company page explains its example and retains selected-tool signup", () => {
+  for (const [slug, guide] of [["latvian-company-data", "latvian-company-lookup-api"]]) {
     const html = read(slug), input = example(html, "ex-in"), output = example(html, "ex-out");
     const code = html.match(/id="calls-panel-0"[^>]*>\s*<pre[^>]*><code[^>]*>([\s\S]*?)<\/code>/)?.[1];
     assert.ok(code);
@@ -61,21 +61,16 @@ test("Latvian company and protocol fees pages explain their examples and retain 
     assert.ok(html.includes(`href="https://strale.io/tools/${slug}"`));
     assert.doesNotMatch(html, /<form id="try-tool"/);
     const text = decode(html);
-    if(slug === "latvian-company-data") {
-      assert.equal(output.reg_number, input.reg_number);
-      assert.match(text, /not a live company check/);
-      assert.match(text, /null means the officers lookup failed/);
-      assert.match(text, /not confirmation of VAT registration/);
-    } else {
-      assert.equal(input.protocol, "uniswap");
-      assert.equal(output.protocol, "Uniswap");
-      assert.equal(typeof output.revenue_24h_usd, "number");
-      assert.match(text, /If either request fails, the call fails and is not charged/);
-      assert.match(text, /not current Uniswap totals/);
-      assert.match(text, /without chain or product breakdowns/);
-      assert.doesNotMatch(text, /with available breakdowns/);
-    }
+    assert.equal(output.reg_number, input.reg_number);
+    assert.match(text, /not a live company check/);
+    assert.match(text, /null means the officers lookup failed/);
+    assert.match(text, /not confirmation of VAT registration/);
   }
+});
+
+test("the paused protocol fees tool has no page, and its withdrawn guide is not published", () => {
+  assert.ok(!existsSync(resolve(dist, "tools/protocol-fees-lookup.html")));
+  assert.ok(!existsSync(resolve(dist, "guides/defi-protocol-fees-api.html")));
 });
 
 test("Singapore, page speed and HTTP conversion use consistent examples and complete call instructions", () => {

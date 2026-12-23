@@ -6,7 +6,7 @@
 
 slug: protocol-tvl-lookup
 name: "Protocol TVL Lookup"
-description: "Look up a DeFi protocol's reported total value locked, chain breakdown, category, audit information and recent changes."
+description: "Currently unavailable. Look up a DeFi protocol's reported total value locked, chain breakdown, category, audit information and recent changes."
 category: web3
 cost_class: free_unlimited
 quota_window: none

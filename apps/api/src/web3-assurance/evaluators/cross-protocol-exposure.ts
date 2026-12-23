@@ -18,16 +18,13 @@
  * + cross-protocol stable/LST/LRT relationships) for the recursive case
  * (rsETH -> stETH -> Lido validators -> Ethereum staking).
  *
- * Free no-key data; existing DefiLlama integration reused.
+ * Refuses since 2026-12-23: the source's terms do not cover this use
+ * (../lib/defillama-client.ts).
  */
 
 import { registerEvaluator } from "./index.js";
 import type { Evaluator, EvaluatorContext } from "../types.js";
-
-const PROTOCOL_DETAIL_API = "https://api.llama.fi/protocol";
-const PROTOCOLS_LIST_API = "https://api.llama.fi/protocols";
-const HACKS_API = "https://api.llama.fi/hacks";
-const TIMEOUT_MS = 8000;
+import { defillamaFetch } from "../lib/defillama-client.js";
 
 const REPUTABLE_ORACLES = new Set<string>([
   "Chainlink",
@@ -73,10 +70,7 @@ const CACHE_TTL_MS = 30 * 60 * 1000;
 
 async function fetchProtocolList(): Promise<DefiLlamaProtocolListEntry[]> {
   if (listCache && Date.now() - listCache.ts < CACHE_TTL_MS) return listCache.protocols;
-  const response = await fetch(PROTOCOLS_LIST_API, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await defillamaFetch("protocols");
   if (!response.ok) throw new Error(`DefiLlama protocols HTTP ${response.status}`);
   const data = (await response.json()) as DefiLlamaProtocolListEntry[];
   listCache = { protocols: data, ts: Date.now() };
@@ -85,10 +79,7 @@ async function fetchProtocolList(): Promise<DefiLlamaProtocolListEntry[]> {
 
 async function fetchHacks(): Promise<DefiLlamaHack[]> {
   if (hacksCache && Date.now() - hacksCache.ts < CACHE_TTL_MS) return hacksCache.hacks;
-  const response = await fetch(HACKS_API, {
-    headers: { "User-Agent": "Strale/1.0" },
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await defillamaFetch("hacks");
   if (!response.ok) throw new Error(`DefiLlama hacks HTTP ${response.status}`);
   const data = (await response.json()) as DefiLlamaHack[];
   hacksCache = { hacks: data, ts: Date.now() };
@@ -97,10 +88,7 @@ async function fetchHacks(): Promise<DefiLlamaHack[]> {
 
 async function fetchProtocolDetail(slug: string): Promise<DefiLlamaProtocolDetail | null> {
   try {
-    const response = await fetch(`${PROTOCOL_DETAIL_API}/${encodeURIComponent(slug)}`, {
-      headers: { "User-Agent": "Strale/1.0" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
+    const response = await defillamaFetch("protocol", slug);
     if (!response.ok) return null;
     return (await response.json()) as DefiLlamaProtocolDetail;
   } catch {

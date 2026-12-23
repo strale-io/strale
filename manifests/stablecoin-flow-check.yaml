@@ -6,7 +6,7 @@
 
 slug: stablecoin-flow-check
 name: "Stablecoin Flow Check"
-description: "Look up reported stablecoin supply by chain, asset or market. Returns circulation figures, changes and available breakdowns."
+description: "Currently unavailable. Look up reported stablecoin supply by chain, asset or market. Returns circulation figures, changes and available breakdowns."
 category: web3
 cost_class: free_unlimited
 quota_window: none
