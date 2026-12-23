@@ -26,11 +26,16 @@ import "../capabilities/latvian-company-data.js";
 import "../capabilities/protocol-fees-lookup.js";
 
 it("the Latvian example uses an exact register lookup and distinguishes missing officers from failed retrieval", async () => {
-  const record = { regcode: "40003245752", name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: null };
-  const fetcher = vi.fn(async (url: unknown) => {
-    const request = new URL(String(url));
-    return new Response(JSON.stringify({ success: true, result: { records: request.searchParams.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : [], total: 0 } }));
-  });
+  // What data.gov.lv answered for this company on 2026-12-23: its row, no insolvency
+  // proceedings, and the size of the insolvency dataset, which the tool asks for separately.
+  const record = { regcode: 40003245752, name: "Air Baltic Corporation AS", type: "AS", type_text: "Akciju sabiedrība", registered: "1995-02-08T00:00:00", terminated: null, closed: " " };
+  const answer = (url: unknown) => {
+    const params = new URL(String(url)).searchParams;
+    const records = params.get("resource_id") === "25e80bf3-f107-4ab4-89ef-251b5b9374e9" ? [record] : [];
+    const isDatasetSize = params.get("resource_id")!.startsWith("8065ad80") && params.get("limit") === "0";
+    return new Response(JSON.stringify({ success: true, result: { records, total: isDatasetSize ? 18101 : records.length } }));
+  };
+  const fetcher = vi.fn(async (url: unknown) => answer(url));
   vi.stubGlobal("fetch", fetcher);
   try {
     const example = toolPages["latvian-company-data"]!.example;
@@ -39,7 +44,7 @@ it("the Latvian example uses an exact register lookup and distinguishes missing 
     expect(result.output).toMatchObject(example.output);
     expect(result.output).toMatchObject({ vat_number: "LV40003245752", legal_representatives: [], total_legal_representatives: 0, tier_2_available: false });
     expect(result.output.tier_2_available_reason).toContain("no current");
-    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : new Response(JSON.stringify({ success: true, result: { records: String(url).includes("8065ad80") ? [] : [record], total: 0 } })));
+    fetcher.mockImplementation(async (url: unknown) => String(url).includes("e665114a") ? new Response("unavailable", { status: 503 }) : answer(url));
     const partial = await getExecutor("latvian-company-data")!(example.input);
     expect(partial.output).toMatchObject(example.output);
     expect(partial.output).toMatchObject({ legal_representatives: null, total_legal_representatives: null, tier_2_available: false });
@@ -70,7 +75,11 @@ it("the protocol fees example preserves USD totals and optional revenue without 
   const fetcher = vi.fn(async (url: unknown) => String(url).includes("dataType=dailyRevenue") ? revenue === null ? new Response("Fees for uniswap not found", { status: 400 }) : new Response(JSON.stringify({ total24h: revenue })) : new Response(JSON.stringify(data)));
   vi.stubGlobal("fetch", fetcher);
   try {
-    const example = toolPages["protocol-fees-lookup"]!.example;
+    // Inline: the website page is withdrawn while the tool is paused (block 0189).
+    const example = {
+      input: { protocol: "uniswap" },
+      output: { protocol: "Uniswap", slug: "parent#uniswap", fees_24h_usd: 1564082, fees_7d_usd: 13435356, fees_30d_usd: 76015351, revenue_24h_usd: 183026 },
+    };
     const result = await getExecutor("protocol-fees-lookup")!(example.input);
     const totalsOnly = "&excludeTotalDataChart=true&excludeTotalDataChartBreakdown=true";
     expect(fetcher.mock.calls.map(([url]) => url)).toEqual([`https://api.llama.fi/summary/fees/uniswap?dataType=dailyFees${totalsOnly}`, `https://api.llama.fi/summary/fees/uniswap?dataType=dailyRevenue${totalsOnly}`]);

@@ -21,6 +21,7 @@ Intent: stop the Slovak, Latvian and French tools from presenting a bankrupt or 
 - "Jugement mettant fin à la procédure …" is unclear on purpose: most cite the debts-paid article, but some closings under that name let creditors sue again.
 - BODACC and the Latvian insolvency dataset must return a list and a count. Without them the French tools fail unbilled and the Latvian status is `unknown`.
 - The Latvian lookup makes a second small free request for the size of the dataset, because an empty dataset looks the same as a clean company.
+- The website example for Latvia is unchanged and still right. Its test failed because the stand-in answer said the insolvency dataset was empty; the test now uses what the register really returned. A live lookup of all six example fields, and of the known answers in the Slovak, Latvian and two gazette manifests, matched on 2026-12-23.
 
 ## Next
 
