@@ -2,7 +2,7 @@
 doc_type: program-plan
 authority_scope: none
 program: agentic-commerce
-status: active
+status: paused
 started: 2026-12-21
 owner: session
 ---
