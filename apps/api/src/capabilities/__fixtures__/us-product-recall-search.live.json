@@ -1,0 +1,1060 @@
+{
+ "source": "https://www.saferproducts.gov/RestWebServices/Recall?format=json",
+ "recorded_at": "2026-12-23",
+ "note": "Real records, cut to the fields the tool reads; descriptions and hazards shortened, contact details left out.",
+ "recalls": [
+  {
+   "RecallID": 10371,
+   "RecallNumber": "25420",
+   "RecallDate": "2025-07-31T00:00:00",
+   "Title": "IKEA Recalls Garlic Presses Due to Laceration and Ingestion Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2025/IKEA-Recalls-Garlic-Presses-Due-to-Laceration-and-Ingestion-Hazards",
+   "Description": "This recall involves IKEA 365+ VÄRDEFULL garlic presses used to crush garlic cloves. The garlic press has a black rubber handle and zinc coated garlic chamber. ",
+   "Products": [
+    {
+     "Name": "IKEA 365+ VÄRDEFULL garlic presses",
+     "Model": "",
+     "NumberOfUnits": "About 43,830 (in addition, about 10,700 were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Small metal pieces can detach from the garlic press, posing a laceration or ingestion hazard to consumers."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "IKEA Supply AG, of Switzerland"
+    }
+   ],
+   "Distributors": [
+    {
+     "Name": "IKEA US Retail LLC, of Woodbridge, Virginia"
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "IKEA stores nationwide and online at IKEA.com from March 2025 through May 2025 for about $8."
+    }
+   ]
+  },
+  {
+   "RecallID": 10034,
+   "RecallNumber": "24344",
+   "RecallDate": "2024-08-15T00:00:00",
+   "Title": "IKEA Recalls VARMFRONT Power Banks Due to Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2024/IKEA-Recalls-VARMFRONT-Power-Banks-Due-to-Fire-Hazard",
+   "Description": "This recall involves two IKEA VARMFRONT Power Banks with model numbers E2037 and E2038. The power banks are blue in color. Model E2037 has one USB-A port, one U",
+   "Products": [
+    {
+     "Name": "VARMFRONT Power Banks",
+     "Model": "",
+     "NumberOfUnits": "About 1,600 (In addition, about 1,690 were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The power banks can overheat, posing a fire hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "IKEA Supply AG, of Switzerland"
+    }
+   ],
+   "Distributors": [
+    {
+     "Name": "IKEA US Retail LLC, of Glen Allen, Virginia"
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "IKEA stores nationwide and online at www.IKEA.com from July 2023 through March 2024 through between $17 and $30."
+    }
+   ]
+  },
+  {
+   "RecallID": 7779,
+   "RecallNumber": "16204",
+   "RecallDate": "2016-06-28T00:00:00",
+   "Title": "Following an Additional Child Fatality, IKEA Recalls 29 Million MALM and Other Models of Chests and Dressers Due to Serious Tip-Over Hazard; Consumers Urged to Anchor Chests and Dressers or Return for Refund",
+   "URL": "https://www.cpsc.gov/Recalls/2016/Following-an-Additional-Child-Fatality-IKEA-Recalls-29-Million-MALM-and-Other-Models-of",
+   "Description": "The recalled children's chests and dressers are taller than 23.5 inches and adult chests and dressers are taller than 29.5 inches. The 29 million units of recal",
+   "Products": [
+    {
+     "Name": "Children's and adult chests and dressers",
+     "Model": "",
+     "NumberOfUnits": "About 8 million MALM chests and dressers and 21 million additional children's and adult chests and dressers in the U.S. (In addition, 6.6 million were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The recalled chests and dressers are unstable if they are not properly anchored to the wall, posing a serious tip-over a"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "IKEA North America, of Conshohocken, Pa."
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": []
+  },
+  {
+   "RecallID": 1666,
+   "RecallNumber": "14161",
+   "RecallDate": "2014-04-29T00:00:00",
+   "Title": "IKEA Reannounces and Expands Recall of Children's Wall-Mounted Lamps Due to Strangulation Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2014/IKEA-Reannounces-and-Expands-Recall-of-Childrens-Wall-Mounted-Lamps",
+   "Description": "This recall involves IKEA children's wall-mounted lamps sold in various style names, shapes and colors. The lamps have a cord, about 7 to 8 feet long with eithe",
+   "Products": [
+    {
+     "Name": "Children's wall-mounted lamps",
+     "Model": "",
+     "NumberOfUnits": "About 3.5 million in the United States, 1.4 million in Canada, 30.2 million worldwide (This reannouncement includes IKEA children's lamps in the firm's previous recall in December 2013 and expands the number and types of lamps.)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Children can get entangled in the electrical cord that hangs from the children's wall-mounted lamps, posing a strangulat"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "IKEA North America, of Conshohocken, Pa."
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "IKEA stores nationwide, in IKEA's catalog and online at www.ikea-usa.com from May 1984 to April 2014 for between $5 and $30."
+    }
+   ]
+  },
+  {
+   "RecallID": 11047,
+   "RecallNumber": "27071",
+   "RecallDate": "2026-11-05T00:00:00",
+   "Title": "Kikea Store Recalls X-VESOLJE Nursing Pillows Due to Risk of Serious Injury or Death from Suffocation; Violate Mandatory Standards for Nursing Pillows",
+   "URL": "https://www.cpsc.gov/Recalls/2027/Kikea-Store-Recalls-X-VESOLJE-Nursing-Pillows-Due-to-Risk-of-Serious-Injury-or-Death-from-Suffocation-Violate-Mandatory-Standards-for-Nursing-Pillows",
+   "Description": "This recall involves X-VESOLJE Nursing Pillows, model number NP001. The nursing pillows are C-shaped and sold in white with leaves pattern, dark brown with mult",
+   "Products": [
+    {
+     "Name": "X-VESOLJE Nursing Pillows",
+     "Model": "",
+     "NumberOfUnits": "About 19,596"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The recalled nursing pillows violate the mandatory safety standards for nursing pillows because they can obstruct an inf"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Sold Online At:\nAmazon.com from April 2025 through June 2026 for between $24 and $34."
+    },
+    {
+     "Name": "Shenzhen Yiyi Jiajia Trading Co., Ltd., doing business asKikea Store, of China"
+    }
+   ]
+  },
+  {
+   "RecallID": 10467,
+   "RecallNumber": "26067",
+   "RecallDate": "2025-11-06T00:00:00",
+   "Title": "Peloton Recalls Original Series Bike+ Exercise Bikes Due to Fall and Injury Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2026/Peloton-Recalls-Original-Series-Bike-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards",
+   "Description": "This recall involves Peloton Original Series Bike+ units, with model number PL02 and serial numbers beginning with the letter \"T\". The bike measures 4 ft. long ",
+   "Products": [
+    {
+     "Name": "Peloton Original Series Bike+ Model PL02",
+     "Model": "",
+     "NumberOfUnits": "About 833,000"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The bike's seat post assembly can break during use, posing fall and injury hazards to the user."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Peloton Interactive Inc., of New York"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Peloton and Dick's Sporting Goods stores nationwide and online at onepeloton.com, ebay.com, Amazon.com, and Dickssportinggoods.com from January 2020 through April 2025 for about $2,495."
+    }
+   ]
+  },
+  {
+   "RecallID": 9621,
+   "RecallNumber": "23201",
+   "RecallDate": "2023-05-11T00:00:00",
+   "Title": "Peloton Recalls Two Million Exercise Bikes Due to Fall and Injury Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2023/Peloton-Recalls-Two-Million-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards",
+   "Description": "This recall involves Peloton Bikes with model number PL01. The Peloton Bike measures 4 ft. long x 2 ft. wide, and has an adjustable seat, handlebar, and screen,",
+   "Products": [
+    {
+     "Name": "Peloton Bikes Model PL01",
+     "Model": "",
+     "NumberOfUnits": "About 2.2 million"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The bike's seat post assembly can break during use, posing fall and injury hazards to the user."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [],
+   "Distributors": [
+    {
+     "Name": "Peloton Interactive Inc., of New York"
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "Peloton and Dick's Sporting Goods stores nationwide and online at Onepeloton.com, Amazon.com and Dicksportinggoods.com from January 2018 through May 2023 for about $1,400."
+    }
+   ]
+  },
+  {
+   "RecallID": 1719,
+   "RecallNumber": "14221",
+   "RecallDate": "2014-07-02T00:00:00",
+   "Title": "Porter-Cable Fixed-Base Production Routers Recalled Due to Electrical Shock Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2014/Porter-Cable-Fixed-Base-Production-Routers-Recalled",
+   "Description": "Four Porter-Cable 3 1/4 horsepower, electric, fixed-base production routers and one production router base are being recalled. The recalled routers are about 11",
+   "Products": [
+    {
+     "Name": "Fixed-base routers and router bases",
+     "Model": "",
+     "NumberOfUnits": "About 100,000 in the United States and about 7,800 in Canada"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The router base handles are not insulated, posing an electric shock hazard."
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Black & Decker (U.S.) Inc., dba Porter-Cable, Towson, Md."
+    }
+   ],
+   "Importers": [
+    {
+     "Name": "Black & Decker (U.S.) Inc., dba Porter-Cable, Towson, Md."
+    }
+   ],
+   "Distributors": [
+    {
+     "Name": "Black & Decker (U.S.) Inc., dba Porter-Cable, Towson, Md."
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "Major industrial equipment suppliers and woodworker suppliers nationwide from 1990 to April 2014 for about $85 to $690 depending on the model."
+    }
+   ]
+  },
+  {
+   "RecallID": 10035,
+   "RecallNumber": "24345",
+   "RecallDate": "2024-08-15T00:00:00",
+   "Title": "Stanley Black & Decker Recalls DeWALT Battery Walk-Behind Mowers Due to Laceration Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2024/Stanley-Black-Decker-Recalls-DeWALT-Battery-Walk-Behind-Mowers-Due-to-Laceration-Hazard",
+   "Description": "This recall involves 2024 model year DeWALT Battery 21\" Push walk-behind mowers, model numbers DCMWP234U2 and DCMWP600X2, and DeWALT Battery 21\" Self-Propelled ",
+   "Products": [
+    {
+     "Name": "DeWALT Battery Push walk-behind mowers and DeWALT Battery Self-Propelled walk-behind mowers",
+     "Model": "",
+     "NumberOfUnits": "About 46,200 (In addition, about 9,600 were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "If water gets into the mower's handle support while the battery is installed, the mower can fail to shut off when the ba"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Stanley Black and Decker Inc., of New Britain, Connecticut"
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "The Home Depot, Tractor Supply, Ace Hardware and various stores nationwide and online at www.homedepot.com, www.tractorsupply.com and www.acehardware.com from January 2024 through July 2024 for between $530 and $750."
+    }
+   ]
+  },
+  {
+   "RecallID": 10152,
+   "RecallNumber": "25126",
+   "RecallDate": "2025-02-06T00:00:00",
+   "Title": "LG Recalls Electric Ranges Due to Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2025/LG-Recalls-Electric-Ranges-Due-to-Fire-Hazard",
+   "Description": "This recall involves LG Slide-In Ranges, and Freestanding Ranges with front-mounted knobs. The following model and serial numbers are included in this recall. T",
+   "Products": [
+    {
+     "Name": "Slide-In and Freestanding Electric Ranges",
+     "Model": "",
+     "NumberOfUnits": "About 500,000"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Front-mounted knobs on the recalled ranges can be activated by accidental contact by humans or pets, posing a fire hazar"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "LG Electronics Inc., of South Korea"
+    }
+   ],
+   "Importers": [
+    {
+     "Name": "LG Electronics USA Inc., of Englewood Cliffs, New Jersey"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Best Buy, Costco, The Home Depot, Lowe's, and other appliance stores nationwide and online at LG.com. Depending upon the model, the ranges were sold from 2015 through January 2025 for between $1,400 and $2,650."
+    }
+   ]
+  },
+  {
+   "RecallID": 9899,
+   "RecallNumber": "24171",
+   "RecallDate": "2024-03-21T00:00:00",
+   "Title": "Nestlé USA Recalls Metallic Mugs Sold with Starbucks-Branded Gift Sets Due to Burn and Laceration Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2024/Nestle-USA-Recalls-Metallic-Mugs-Sold-with-Starbucks-Branded-Gift-Sets-Due-to-Burn-and-Laceration-Hazards",
+   "Description": "This recall involves four gift sets containing a ceramic mug with metallic coating that bears Starbucks branding. They were sold in 11 oz. and 16 oz. sizes as p",
+   "Products": [
+    {
+     "Name": "Metallic Mugs included in 2023 Holiday Starbucks-branded Gift Sets",
+     "Model": "",
+     "NumberOfUnits": "About 440,500"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "If microwaved or filled with extremely hot liquid, the mugs can overheat or break, posing burn and laceration hazards."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [],
+   "Distributors": [
+    {
+     "Name": "Nestlé USA Inc., of Arlington, Virginia"
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "Online and in-store at Target and Walmart, and through Nexcom (military retail outlets) nationwide from November 2023 through January 2024 for about $10, $13 or $20 depending on gift set."
+    }
+   ]
+  },
+  {
+   "RecallID": 8106,
+   "RecallNumber": "17760",
+   "RecallDate": "2017-07-28T00:00:00",
+   "Title": "Nestlé Waters North America Recalls AccuPure Water Dispensers Due to Fire and Burn Hazards (Recall Alert)",
+   "URL": "https://www.cpsc.gov/Recalls/2017/Nestle-Waters-North-America-Recalls-AccuPure-Water-Dispensers-Recall-Alert",
+   "Description": "This recall involves Nestlé Waters AccuPure floor-standing filtration dispenser with model number HB215-3G (black) and model number HW215-3G (white). They measu",
+   "Products": [
+    {
+     "Name": "AccuPure floor-standing filtration dispensers",
+     "Model": "",
+     "NumberOfUnits": "About 12,300"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The dispensers can overheat and smoke, posing fire and burn hazards."
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Water Solutions (Hong Kong) Limited of Hong Kong"
+    }
+   ],
+   "Importers": [
+    {
+     "Name": "Nestlé Waters North America Inc., of Stamford, Conn."
+    },
+    {
+     "Name": "MTN Products Inc., of La Verne, Calif."
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "These units were sold and rented to businesses nationwide from April 2011 through April 2017 as part of individual service contracts with Nestlé Waters. A limited number of units were purchased by these consumers for between $700 and $900, depending on the filtration system used. Nestlé Waters does not sell or provide these units at retail."
+    }
+   ]
+  },
+  {
+   "RecallID": 6504,
+   "RecallNumber": "15751",
+   "RecallDate": "2015-09-08T00:00:00",
+   "Title": "Nestlé Waters North America Recalls Water Dispensers Due to Fire Hazard (Recall Alert)",
+   "URL": "https://www.cpsc.gov/Recalls/2015/Nestle-Waters-North-America-Recalls-Water-Dispensers",
+   "Description": "This recall involves Nestlé three and five gallon cold and hot water dispensers. The units are white and silver in color and measure about 38 inches tall by 13 ",
+   "Products": [
+    {
+     "Name": "Water dispensers",
+     "Model": "",
+     "NumberOfUnits": "About 190"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The screws holding the heat band in the dispensers can break or detach and cause the unit to overheat, posing a fire haz"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Nestlé Waters North America, of Stamford, Conn."
+    }
+   ],
+   "Importers": [
+    {
+     "Name": "MTN Products Inc., of La Verne, Calif."
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "The water dispensers were distributed to businesses and residential customers in Florida, Massachusetts and New York as part of a water delivery contract."
+    }
+   ]
+  },
+  {
+   "RecallID": 9074,
+   "RecallNumber": "21140",
+   "RecallDate": "2021-05-26T00:00:00",
+   "Title": "JCPenney Recalls Girls Puffer Jackets Due to Entanglement Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2021/JCPenney-Recalls-Girls-Puffer-Jackets-Due-to-Entanglement-Hazard",
+   "Description": "This recall involves Arizona Jean Co. \"Lilac Smoke\" girls midweight puffer jackets sold in sizes 4-16 (XXS-XL). Item sub/lot number 302-0223, date code 08/20, R",
+   "Products": [
+    {
+     "Name": "Arizona Jean Co. \"Lilac Smoke\" Girls Midweight Puffer Jackets",
+     "Model": "",
+     "NumberOfUnits": "About 3,700"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The puffer jackets have a drawstring located inside the lining of the bottom area of the garment. The drawstring can bec"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "J.C. Penney Purchasing Corporation Inc., of Lewisville, Texas"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "JCPenney stores nationwide and online at www.jcpenney.com from November 2020 through April 2021 for about $94."
+    }
+   ]
+  },
+  {
+   "RecallID": 9421,
+   "RecallNumber": "23010",
+   "RecallDate": "2022-10-13T00:00:00",
+   "Title": "Children's Sleepwear Recalled Due to Violation of Federal Flammability Standards and Burn Hazard; Imported by Jammers Apparel Group; Sold Exclusively at JCPenney",
+   "URL": "https://www.cpsc.gov/Recalls/2023/Childrens-Sleepwear-Recalled-Due-to-Violation-of-Federal-Flammability-Standards-and-Burn-Hazard-Imported-by-Jammers-Apparel-Group-Sold-Exclusively-at-JCPenney",
+   "Description": "This recall involves Dots & Dreams Dollie & Me-branded children's nightgowns made of 100% polyester. The short-sleeved nightgowns were sold in rainbow print on ",
+   "Products": [
+    {
+     "Name": "Children's Nightgowns",
+     "Model": "",
+     "NumberOfUnits": "About 450"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The children's nightgowns fail to meet the flammability standards for children's sleepwear, posing a risk of burn injuri"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Jammers Apparel Group, of Canada"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "JCPenney stores nationwide and online at www.jcpenney.com from March 2022 through May 2022 for between $20 and $40."
+    }
+   ]
+  },
+  {
+   "RecallID": 11009,
+   "RecallNumber": "27010",
+   "RecallDate": "2026-10-01T00:00:00",
+   "Title": "Walmart Recalls Over 4.4 Million Expert Grill Brushes Due to Ingestion Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2027/Walmart-Recalls-Over-4-4-Million-Expert-Grill-Brushes-Due-to-Ingestion-Hazard",
+   "Description": "This recall involves certain Walmart Expert Grill metal wire bristle grill brushes. The brushes have black plastic or stainless-steel handles. Some brushes come",
+   "Products": [
+    {
+     "Name": "Metal Wire Bristle Grill Brushes",
+     "Model": "",
+     "NumberOfUnits": "About 4,477,655"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Small metal wire bristles can detach from the brushes and stick to the grill or food, posing an ingestion hazard and ris"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Walmart, Inc. of Bentonville, Arkansas"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Sold At:\nWalmart and online, including Walmart.com from January 2021 through August 2026 for between $1 and $28."
+    }
+   ]
+  },
+  {
+   "RecallID": 2422,
+   "RecallNumber": "03166",
+   "RecallDate": "2003-07-31T00:00:00",
+   "Title": "CPSC, Wal-Mart Stores, Inc. Announce Recall of Kids Sling Chair",
+   "URL": "https://www.cpsc.gov/Recalls/2003/CPSC-Wal-Mart-Stores-Inc-Announce-Recall-of-Kids-Sling-Chair-",
+   "Description": "The chairs are steel outdoor chairs with a white frame and a pink or blue sling fabric seat and back. The chairs measure about 9.5 inches in height. The seats h",
+   "Products": [
+    {
+     "Name": "Home Trends Kiddy Sling Chair",
+     "Model": "",
+     "NumberOfUnits": "About 75,200"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The small plastic bolt covers pose a choking hazard to small children."
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Wal-Mart Stores, Inc., of Bentonville, Ark."
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Wal-Mart stores nationwide sold these chairs, from Nov. 2002 through May 2003, for about $13."
+    }
+   ]
+  },
+  {
+   "RecallID": 11101,
+   "RecallNumber": "27137",
+   "RecallDate": "2026-12-17T00:00:00",
+   "Title": "American Play Recalls Vuly Play Children’s Playground Equipment Due to Risk of Serious Injury from Fall Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2027/American-Play-Recalls-Vuly-Play-Childrens-Playground-Equipment-Due-to-Risk-of-Serious-Injury-from-Fall-Hazard",
+   "Description": "This recall involves Vuly Play’s home playground equipment: the Vuly Max 2.1 swing sets and the Quest 2.1 monkey bar playsets. Only the sets’ swing seat, sold i",
+   "Products": [
+    {
+     "Name": "Vuly Play Max 2.1 Swing Sets and Quest 2.1 Monkey Bar Playsets",
+     "Model": "",
+     "NumberOfUnits": "About 9,236 (In addition, about 1,278 were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The swing’s seats in the playground equipment can detach, posing a risk of serious injury from fall hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Sold Online At:\nVulyplay.com from October 2025 through September 2026 for between $30 and $59 for the individual swing and for between $1,050 and $4,000 for the playground equipment."
+    },
+    {
+     "Name": "Vuly Play Group, dba American Play LLC, of Los Angeles, California"
+    }
+   ]
+  },
+  {
+   "RecallID": 10455,
+   "RecallNumber": "26054",
+   "RecallDate": "2025-10-30T00:00:00",
+   "Title": "Polaris Industries Recalls Model Year 2025-2026 Ranger XP 1000 NorthStar and Ranger Crew XP 1000 NorthStar Recreational Off-Road Vehicles (ROVs) Due to Risk of Serious Injury from Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2026/Polaris-Industries-Recalls-Model-Year-2025-2026-Ranger-XP-1000-NorthStar-and-Ranger-Crew-XP-1000-NorthStar-Recreational-Off-Road-Vehicles-ROVs-Due-to-Risk-of-Serious-Injury-from-Fire-Hazard",
+   "Description": "This recall involves certain VINs of Polaris Model Year 2025-2026 Ranger XP 1000 NorthStar and Ranger Crew XP 1000 NorthStar ROVs. The recalled vehicles were so",
+   "Products": [
+    {
+     "Name": "Model Year 2025-2026 Ranger XP 1000 NorthStar and Ranger Crew XP 1000 NorthStar Recreational Off-Road Vehicles (ROVs)",
+     "Model": "",
+     "NumberOfUnits": "About 5,130 (In addition, about 460 ROVs were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "An improperly routed alternator cable can become damaged and contact the negative battery post, resulting in an electric"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Polaris Industries Inc., of Medina, Minnesota"
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Polaris dealers nationwide from March 2025 through August 2025 for between $28,000 and $38,000."
+    }
+   ]
+  },
+  {
+   "RecallID": 11085,
+   "RecallNumber": "27102",
+   "RecallDate": "2026-12-03T00:00:00",
+   "Title": "Teton Outfitters Recalls 509 and 509 for Polaris Youth Tactical 2.0 Helmets Due to Risk of Serious Injury from Lead Exposure; Violate Federal Lead Content Ban",
+   "URL": "https://cpsc.gov/Recalls/2027/Teton-Outfitters-Recalls-509-and-509-for-Polaris-Youth-Tactical-2-0-Helmets-Due-to-Risk-of-Serious-Injury-from-Lead-Exposure-Violate-Federal-Lead-Content-Ban",
+   "Description": "This recall involves 509 branded Youth Tactical 2.0 helmets sold in sizes Youth Small (YSM), Youth Medium (YMD), and Youth Large (YLG) in the following color co",
+   "Products": [
+    {
+     "Name": "509 Youth Tactical 2.0 Helmets and 509 for Polaris Youth Tactical 2.0 Helmets",
+     "Model": "",
+     "NumberOfUnits": "About 8,680 (In addition, 1,800 units sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The helmet’s eye port gasket contains levels of lead that exceed the federal lead content ban. Lead is toxic if ingested"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Teton Outfitters LLC, dba 509, a Polaris subsidiary, of Rigby, Idaho"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Sold Online At:\nRide509.com and Polaris.com and at 509 and Polaris dealers nationwide from January 2022 through August 2026 for between $110 and $130."
+    }
+   ]
+  },
+  {
+   "RecallID": 11060,
+   "RecallNumber": "27082",
+   "RecallDate": "2026-11-12T00:00:00",
+   "Title": "Allstar Recalls Sharper Image Tabletop and Infinity Fire Pits Due to Risk of Serious Injury from Burn and Fire Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2027/Allstar-Recalls-Sharper-Image-Tabletop-and-Infinity-Fire-Pits-Due-to-Risk-of-Serious-Injury-from-Burn-and-Fire-Hazards",
+   "Description": "This recall involves outdoor Sharper Image-Branded Tabletop Fire Pits and Sharper Image-Branded Tabletop Infinity Fire Pits. The units have a “77” logo on the f",
+   "Products": [
+    {
+     "Name": "Sharper Image Tabletop Fire Pits and Sharper Image Tabletop Infinity Fire Pits",
+     "Model": "",
+     "NumberOfUnits": "About 265,000"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Ignited flammable liquid can escape from the recalled fire pits or trigger flame jetting from the fuel containers, posin"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Allstar Marketing Group, LLC, of Winston-Salem, North Carolina"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Sold At:\nAce Hardware, Burlington, Home Depot, Lowe’s, Kohl’s, Marshalls, Nordstrom, Rite Aid, Target, TJ Maxx, Walgreens, Walmart and other retailers nationwide, and online, including Amazon.com and Hsn.com from January 2023 through June 2026 for between $30 and $50."
+    }
+   ]
+  },
+  {
+   "RecallID": 10805,
+   "RecallNumber": "26532",
+   "RecallDate": "2026-06-04T00:00:00",
+   "Title": "Vornado Air Recalls SRTH Small Room Tower Heaters Due to Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2026/Vornado-Air-Recalls-SRTH-Small-Room-Tower-Heaters-Due-to-Fire-Hazard",
+   "Description": "The recalled Vornado SRTH small room tower heaters were sold in black and white and measure about 12.5 inches high by 6 inches in diameter. The recalled heaters",
+   "Products": [
+    {
+     "Name": "SRTH Small Room Tower Heaters",
+     "Model": "",
+     "NumberOfUnits": "About 255,000 (In addition, about eight were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The recalled heater's fan blade can detach from the motor shaft, which can cause the fan to slow or stop, leading to ove"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Vornado Air, LLC, of Andover, Kansas"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Stores nationwide, including Kohl's, Bed Bath & Beyond and ACE Hardware, and online at Vornado.com and Amazon.com from August 2013 through May 2026 for between $40 and $50."
+    }
+   ]
+  },
+  {
+   "RecallID": 10256,
+   "RecallNumber": "25246",
+   "RecallDate": "2025-05-01T00:00:00",
+   "Title": "Kohl's Recalls Tea Light Candle Holders Due to Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2025/Kohls-Recalls-Tea-Light-Candle-Holders-Due-to-Fire-Hazard",
+   "Description": "This recall involves St. Nicholas Square Christmas Tea Light Candle Holders. The candle holders are shaped like a Christmas tree made from plastic horseshoes an",
+   "Products": [
+    {
+     "Name": "St. Nicholas Square Christmas Tea Light Candle Holders",
+     "Model": "",
+     "NumberOfUnits": "About 1,960"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The tea light candle holder can catch on fire, posing a fire and burn hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Kohl's Inc., of Menomonee Falls, Wisconsin"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Kohl's stores nationwide and online at www.kohls.com from September 2024 through April 2025 for about $25."
+    }
+   ]
+  },
+  {
+   "RecallID": 4646,
+   "RecallNumber": "08604",
+   "RecallDate": "2008-08-29T00:00:00",
+   "Title": "Baby Hammocks Recalled by FlagHouse Inc. Due to Fall and Strangulation Hazards",
+   "URL": "https://www.cpsc.gov/Recalls/2008/Baby-Hammocks-Recalled-by-FlagHouse-Inc-Due-to-Fall-and-Strangulation-Hazards",
+   "Description": "The recalled baby hammock is cream-colored canvas and hangs from a wooden pole. The hammock measures about 29 x 43 inches. It has three restraint straps with re",
+   "Products": [
+    {
+     "Name": "Yayita Baby Hammocks",
+     "Model": "",
+     "NumberOfUnits": "About 100"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The hammock can flip over, posing a serious fall hazard and strangulation hazard to infants who get entrapped in the sea"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [],
+   "Distributors": [
+    {
+     "Name": "FlagHouse Inc., of Hasbrouck Heights, N.J."
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "FlagHouse Inc.'s catalog, and online at www.flaghouse.com, and at BJ Wholesale Club's Web site, www.bjs.com, from September 2007 through August 2008 for about $90."
+    }
+   ]
+  },
+  {
+   "RecallID": 9393,
+   "RecallNumber": "22222",
+   "RecallDate": "2022-09-15T00:00:00",
+   "Title": "Cervélo USA Recalls R5 and Caledonia-5 Bicycles and Cervélo Replacement Stems Due to Fall Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2022/Cervelo-USA-Recalls-R5-and-Caledonia-5-Bicycles-and-Cervelo-Replacement-Stems-Due-to-Fall-Hazard",
+   "Description": "This recall involves Model Year 2022 Cervélo R5 and Caledonia-5 bicycles and Cervélo ST31 LT replacement stems. Cervélo and R5 or Caledonia-5 are printed on bic",
+   "Products": [
+    {
+     "Name": "Model Year 2022 Cervélo R5 and Caledonia-5 bicycles and Cervélo ST31 LT replacement stems",
+     "Model": "",
+     "NumberOfUnits": "About 1,800 bicycles and 182 stems (In addition, about 243 bicycles were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The handlebars on the bicycles can slip in the stem and cause the rider to lose control, posing a fall hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Cervélo USA Inc., of Aliso Viejo, California"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Cervélo dealers nationwide sold the bicycles and replacement stems from May 2021 through July 2022 for between $5,000 and $13,000 (bicycles) and about $300 (ST31 LT replacement stems)."
+    }
+   ]
+  },
+  {
+   "RecallID": 1615,
+   "RecallNumber": "14099",
+   "RecallDate": "2014-02-04T00:00:00",
+   "Title": "3T Design Recalls Cervélo Bicycles with Aduro Aero Handlebars Due to Risk of Injury",
+   "URL": "https://www.cpsc.gov/Recalls/2014/3T-Design-Recalls-Cervelo-Bicycles-with-Aduro-Aero-Handlebars",
+   "Description": "The recall includes 2012 and 2013 Cervélo P5 bicycles equipped with 3T Aduro aero handlebars. The bicycles are black with red and white stripes. \"P5\" is on the ",
+   "Products": [
+    {
+     "Name": "Cervélo P5 bicycles with 3T Aduro aero handlebars",
+     "Model": "",
+     "NumberOfUnits": "About 1,300 in the U.S. and about 225 in Canada"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The forward extension mounts can detach from the base bar while riding causing the rider to lose control, posing a risk "
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "3T Design Ltd., of Hong Kong"
+    }
+   ],
+   "Importers": [
+    {
+     "Name": "Focus Bicycles USA, Carlsbad, Calif."
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Cervélo retailers nationwide from May 2012 to August 2013 for between $7,000 and $10,000."
+    }
+   ]
+  },
+  {
+   "RecallID": 6352,
+   "RecallNumber": "15724",
+   "RecallDate": "2015-03-27T00:00:00",
+   "Title": "Lands' End Recalls Children's Pajamas and Robes Due to Violation of Federal Flammability Standard (Recall Alert)",
+   "URL": "https://www.cpsc.gov/Recalls/2015/Lands-End-Recalls-Childrens-Pajamas-and-Robes",
+   "Description": "This recall involves 25 styles of boys, girls and toddler sleep sets, sleepers, pants, nightgowns and robes sold in 100% polyester fleece or knit. The garments ",
+   "Products": [
+    {
+     "Name": "Children's Pajamas and Robes",
+     "Model": "",
+     "NumberOfUnits": "About 173,000"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The pajamas and robes fail to meet federal flammability standards for children's sleepwear, posing a risk of burn injuri"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "Lands' End Inc., of Dodgeville, Wis."
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Landsend.com and Lands' End kid's catalogs from January 2014 through February 2015 for between $19 and $35."
+    }
+   ]
+  },
+  {
+   "RecallID": 9806,
+   "RecallNumber": "24065",
+   "RecallDate": "2023-12-21T00:00:00",
+   "Title": "DGL Group Recalls Hover-1 Helix Hoverboards Due to Fire Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2024/DGL-Group-Recalls-Hover-1-Helix-Hoverboards-Due-to-Fire-Hazard",
+   "Description": "This recall involves certain Hover-1 Helix hoverboards. The recalled hoverboards have serial numbers containing 15914, 19203, or 19988 as the fifth code in the ",
+   "Products": [
+    {
+     "Name": "Hover-1 Helix hoverboards (Camouflage and Galaxy colors only)",
+     "Model": "",
+     "NumberOfUnits": "About 25,000"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The recalled hoverboard's lithium-ion battery can overheat, posing a fire hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "DGL Group Ltd., of Edison, New Jersey"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Online at www.walmart.com and www.amazon.com from September 2020 through December 2021 for between about $170 and $200."
+    }
+   ]
+  },
+  {
+   "RecallID": 6550,
+   "RecallNumber": "16704",
+   "RecallDate": "2015-10-22T00:00:00",
+   "Title": "L.L. Bean Recalls Knives with Sheath Due to Laceration Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2016/LL-Bean-Recalls-Knives-with-sheath",
+   "Description": "The recall includes the L.L. Bean GTO Hunting Knife with Sheath with product identification number 296435 printed on the product's packaging. The knife measures",
+   "Products": [
+    {
+     "Name": "Hunting Knives with Sheath",
+     "Model": "",
+     "NumberOfUnits": "About 300"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The knife can cut through the sheath, posing a laceration hazard."
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "L.L. Bean Inc., of Freeport, Maine"
+    }
+   ],
+   "Distributors": [
+    {
+     "Name": "L.L. Bean Inc., of Freeport, Maine"
+    }
+   ],
+   "Retailers": [
+    {
+     "Name": "L.L. Bean retail stores nationwide, catalog and online at www.LLBean.com from June 2015 through September 2015 for about $90."
+    }
+   ]
+  },
+  {
+   "RecallID": 1867,
+   "RecallNumber": "15032",
+   "RecallDate": "2014-11-20T00:00:00",
+   "Title": "Graco Recalls 11 Models of Strollers Due to Fingertip Amputation Hazard",
+   "URL": "https://www.cpsc.gov/Recalls/2015/Graco-Recalls-11-Models-of-Strollers",
+   "Description": "This recall includes eleven Graco and Century-branded strollers with model names Aspen, Breeze, Capri, Cirrus, Glider, Kite, LiteRider, Sierra, Solara, Sterling",
+   "Products": [
+    {
+     "Name": "Aspen, Breeze, Capri, Cirrus, Glider, Kite, LiteRider, Sierra, Solara, Sterling and TravelMate Model Strollers and Travel Systems",
+     "Model": "",
+     "NumberOfUnits": "About 4.7 million in United States, about 202,000 in Canada, and about 10,300 in Mexico"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The folding hinge on the sides of the stroller can pinch a child's finger, posing a laceration or amputation hazard."
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Graco Children's Products, of Atlanta, Ga."
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Target, Toys R Us, Walmart and other retail stores nationwide and online at Amazon.com, Walmart.com and other online retailers from August 2000 through November 2014 for about $40-70 for the stroller and about $140-$170 for the Travel System."
+    }
+   ]
+  },
+  {
+   "RecallID": 10257,
+   "RecallNumber": "25247",
+   "RecallDate": "2025-05-01T00:00:00",
+   "Title": "SharkNinja Recalls 1.8 Million Foodi Multi-Function Pressure Cookers Due to Burn Hazard; Serious Burn Injuries Reported",
+   "URL": "https://www.cpsc.gov/Recalls/2025/SharkNinja-Recalls-1-8-Million-Foodi-Multi-Function-Pressure-Cookers-Due-to-Burn-Hazard-Serious-Burn-Injuries-Reported",
+   "Description": "This recall involves all Ninja Foodi OP300 Series Multi-Function Pressure Cookers. The cookers have functions that include pressure cooking and air frying. They",
+   "Products": [
+    {
+     "Name": "SharkNinja Foodi OP300 Series Multi-Function Pressure Cookers",
+     "Model": "",
+     "NumberOfUnits": "About 1,846,400 (In addition, about 184,240 were sold in Canada)"
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "The pressure-cooking lid can be opened during use, causing hot contents to escape, posing a risk of burn injuries to con"
+    }
+   ],
+   "Manufacturers": [],
+   "Importers": [
+    {
+     "Name": "SharkNinja Operating LLC, of Needham, Massachusetts"
+    }
+   ],
+   "Distributors": [],
+   "Retailers": [
+    {
+     "Name": "Walmart, Costco, Sam's Club, Amazon and Target stores nationwide, and online at www.Ninjakitchen.com, www.walmart.com, www.costco.com, www.samsclub.com, www.amazon.com and www.target.com from January 2019 through March 2025 for about $200."
+    }
+   ]
+  },
+  {
+   "RecallID": 4880,
+   "RecallNumber": "90007",
+   "RecallDate": "1989-11-02T00:00:00",
+   "Title": "Johnson & Johnson Recalls Spin-A-Sound Toy",
+   "URL": "https://www.cpsc.gov/Recalls/1990/Johnson--Johnson-Recalls-Spin-A-Sound-Toy",
+   "Description": "November 2, 1989 Release # 90-007 Johnson and Johnson Recalls Spin-A-Sound Toy WASHINGTON, D.C. -- In cooperation with the U.S. Consumer Product Safety Commissi",
+   "Products": [
+    {
+     "Name": "Spin-A- Sound infant toys",
+     "Model": "",
+     "NumberOfUnits": ""
+    }
+   ],
+   "Hazards": [
+    {
+     "Name": "Laceration"
+    }
+   ],
+   "Manufacturers": [
+    {
+     "Name": "Johnson & Johnson"
+    }
+   ],
+   "Importers": [],
+   "Distributors": [],
+   "Retailers": []
+  }
+ ]
+}

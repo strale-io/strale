@@ -93,7 +93,6 @@
     "capabilities/us-company-data.ts": 2,
     "capabilities/us-court-search.ts": 1,
     "capabilities/us-ein-match.ts": 2,
-    "capabilities/us-product-recall-search.ts": 1,
     "capabilities/us-sec-filings-extended.ts": 2,
     "capabilities/wallet-risk-score.ts": 1,
     "lib/alert-bus.ts": 1,

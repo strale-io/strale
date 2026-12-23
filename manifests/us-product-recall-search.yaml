@@ -16,10 +16,10 @@ input_schema:
   properties:
     query:
       type: string
-      description: Product or recall title keyword to search for
+      description: Product keyword or phrase, looked for in recall titles. For a company, use manufacturer
     manufacturer:
       type: string
-      description: Manufacturer name to filter by (alternative or complement to query)
+      description: Company name, with or without its legal form. Looked for in the title and as manufacturer, importer, distributor or seller. With query, both must match
     task:
       type: string
       description: Free-text alias for query
@@ -33,32 +33,60 @@ output_schema:
   type: object
   example:
     query:
-      text: hoverboard
-      manufacturer: null
-      date_from: null
+      text: null
+      manufacturer: Peloton Interactive, Inc.
+      company_searched:
+        - Peloton Interactive
+        - Peloton
+      date_from: "2025-01-01"
       date_to: null
     result_count: 1
+    total_matches: 1
+    truncated: false
     recalls:
-      - recall_id: 9806
-        recall_number: "24065"
-        recall_date: "2023-12-21T00:00:00"
-        title: DGL Group Recalls Hover-1 Helix Hoverboards Due to Fire Hazard
-        description: This recall involves certain Hover-1 Helix hoverboards.
-        hazard: Fire hazard
-        manufacturers:
-          - DGL Group
+      - recall_id: 10467
+        recall_number: "26067"
+        recall_date: "2025-11-06T00:00:00"
+        title: Peloton Recalls Original Series Bike+ Exercise Bikes Due to Fall and Injury Hazards
+        description: This recall involves Peloton Original Series Bike+ units, with model number PL02 and serial numbers beginning with the letter "T".
+        hazard: The bike's seat post assembly can break during use, posing fall and injury hazards to the user.
+        manufacturers: []
+        importers:
+          - Peloton Interactive Inc., of New York
+        distributors: []
+        company_match:
+          name: Peloton Interactive
+          named_in:
+            - title
+            - importer
+            - sales_information
+          as_listed: Peloton Interactive Inc.
         products:
-          - name: Hover-1 Helix hoverboards
+          - name: Peloton Original Series Bike+ Model PL02
             model: null
-            units: About 25,000
-        url: https://www.cpsc.gov/Recalls/2024/DGL-Group-Recalls-Hover-1-Helix-Hoverboards-Due-to-Fire-Hazard
+            units: About 833,000
+        url: https://www.cpsc.gov/Recalls/2026/Peloton-Recalls-Original-Series-Bike-Exercise-Bikes-Due-to-Fall-and-Injury-Hazards
+    notes:
+      - Recalls were searched for "Peloton Interactive" and "Peloton". Other brands, parent companies, subsidiaries and spellings are not included and need their own search.
   properties:
     query:
       type: object
+      description: What was searched. company_searched lists the names the company was looked for under
     result_count:
       type: integer
+      description: Number of recalls listed, at most 25
+    total_matches:
+      type: integer
+      description: Number of recalls found
+    truncated:
+      type: boolean
     recalls:
       type: array
+      description: Newest first. In a company search, company_match says which name was found and where. Recalls that name the company only in the sales information come last
+    notes:
+      type: array
+      items:
+        type: string
 data_source: U.S. Consumer Product Safety Commission (CPSC) Recalls API
 data_source_type: api
 transparency_tag: algorithmic
@@ -93,12 +121,20 @@ test_fixtures:
         operator: type
         reliability: guaranteed
         value: array
+      # The register's own ids run from 1 to about 11,000: a garbled record fails here.
+      - field: recalls.0.recall_id
+        operator: lt
+        reliability: guaranteed
+        value: 100000
   health_check_input:
     query: recall
 output_field_reliability:
   query: guaranteed
   result_count: guaranteed
   recalls: guaranteed
+  total_matches: guaranteed
+  truncated: guaranteed
+  notes: guaranteed
 limitations:
   - title: US recalls only, keyword search is a title substring match
     text: >-
@@ -114,12 +150,22 @@ limitations:
       have their own separate recall systems not covered by this capability.
     category: coverage
     severity: info
-  - title: Results are capped at 25 with no guaranteed sort order
+  - title: A company search finds the names it says it searched
     text: >-
-      The CPSC API does not document a stable relevance or recency sort order for its default response;
-      results are returned as-is and truncated to 25 records here.
+      The name is searched without its legal form, and also in a shorter form where that is distinctive ("Polaris
+      Industries Inc." as "Polaris Industries" and "Polaris"). A shorter name can belong to another company. Recalls
+      filed only under another brand, parent company, subsidiary or spelling are not found. An empty answer does not
+      show that a company has no recalls.
+    category: accuracy
+    severity: warning
+    workaround: Read query.company_searched and company_match, and search each brand and related company by name
+  - title: Results are capped at 25
+    text: >-
+      At most 25 recalls are listed, newest first. total_matches gives the number found, and truncated says when
+      some are left out.
     category: coverage
     severity: info
+    workaround: Narrow the search with date_from and date_to
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
