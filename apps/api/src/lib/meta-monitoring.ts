@@ -651,7 +651,11 @@ export async function checkDegradedCount(): Promise<MetaCheckResult> {
  * replaced named 5 of 11, and its `ANY(${list})` never ran — drizzle expands a
  * JS array to a row tuple, so the check errored on every run and meta-daily
  * never recorded a success.
- * All deterministic — zero external_service_failures expected.
+ * Pages on an outage that lasts, not on one blip: some of these tools use DNS,
+ * and a single SERVFAIL used to page daily for a week. A test suite counts when
+ * it has not passed since at least two external failures an hour or more apart.
+ * A failing suite is retested within a day (three at most), so an outage
+ * qualifies at the retest and clears at the next pass.
  */
 export async function checkFreeTierHealth(): Promise<MetaCheckResult> {
   const check = "free_tier_health";
@@ -660,12 +664,24 @@ export async function checkFreeTierHealth(): Promise<MetaCheckResult> {
     const rows = await db.execute(sql`
       SELECT c.slug, c.capability_type,
         (
-          SELECT COUNT(*)::int
-          FROM test_results tr
-          WHERE tr.capability_slug = c.slug
-            AND tr.passed = false
-            AND tr.failure_classification IN ('upstream_transient', 'upstream_degraded')
-            AND tr.executed_at >= NOW() - INTERVAL '7 days'
+          SELECT COALESCE(MAX(streak.failures), 0)::int
+          FROM (
+            SELECT COUNT(*) AS failures
+            FROM test_results tr
+            JOIN test_suites ts ON ts.id = tr.test_suite_id AND ts.active = true
+            WHERE tr.capability_slug = c.slug
+              AND tr.passed = false
+              AND tr.failure_classification IN ('upstream_transient', 'upstream_degraded')
+              AND tr.executed_at >= NOW() - INTERVAL '7 days'
+              AND NOT EXISTS (
+                SELECT 1 FROM test_results newer
+                WHERE newer.test_suite_id = tr.test_suite_id
+                  AND newer.passed = true
+                  AND newer.executed_at > tr.executed_at
+              )
+            GROUP BY tr.test_suite_id
+            HAVING MAX(tr.executed_at) - MIN(tr.executed_at) >= INTERVAL '1 hour'
+          ) streak
         ) AS external_failures_7d
       FROM capabilities c
       WHERE c.is_free_tier = true
@@ -686,12 +702,12 @@ export async function checkFreeTierHealth(): Promise<MetaCheckResult> {
     const issues: string[] = [];
     for (const r of results) {
       if (r.external_failures_7d > 0) {
-        issues.push(`${r.slug}: ${r.external_failures_7d} external failures in 7d (deterministic capability)`);
+        issues.push(`${r.slug}: ${r.external_failures_7d} external failures in 7d with no pass since`);
       }
     }
 
     if (issues.length === 0) {
-      return { check, severity: "critical", passed: true, details: `All ${results.length} free-tier capabilities healthy (no external failures)` };
+      return { check, severity: "critical", passed: true, details: `All ${results.length} free-tier capabilities healthy (no lasting external failure)` };
     }
 
     await _logMetaEvent(check, "critical", `Free-tier showcase degraded: ${issues.length} issue(s)`, {

@@ -212,7 +212,12 @@ describe("classifyFailure — an upstream server error is never a stale input", 
     "Bad Gateway",
     "Gateway Time-out",
     "The registry returned a server error",
-    "Upstream unavailable: World Bank: the response was not in the API's shape.",
+    "Yahoo request failed with status 500 for symbol X",
+    "500 Server Error: Internal Server Error for url",
+    'HTTP 500: {"error":"Cannot read properties of null"}',
+    "Upstream unavailable: DNS MX query: the resolver gave no answer (ESERVFAIL). This says nothing about the domain's records; retry shortly.",
+    "Upstream unavailable: Base RPC: internal error (JSON-RPC -32603); retry shortly.",
+    "Upstream unavailable: ENS offchain gateway: the name's offchain gateway did not answer; retry later.",
   ])("%s → upstream_transient", (reason) => {
     expect(classifyFailure(reason, false, false, "known_answer", dated).verdict).toBe("upstream_transient");
     expect(classifyFailure(reason, false, false, "known_answer", {}).verdict).toBe("upstream_transient");
@@ -221,9 +226,34 @@ describe("classifyFailure — an upstream server error is never a stale input", 
   it.each([
     "The archive has nothing for that period.",
     "The API returned 500 rows for that period.",
-    "Upstream unavailable: World Bank: HTTP 404.",
-  ])("%s → not a server error, so the dated input is still flagged", (reason) => {
+    "Execution error: 512 tokens maximum",
+    "error: 500 characters is the maximum",
+    "The server error page was not recognised.",
+  ])("%s → not a server error", (reason) => {
+    expect(classifyFailure(reason, false, false, "known_answer", {}).verdict).toBe("unknown");
     expect(classifyFailure(reason, false, false, "known_answer", dated).verdict).toBe("stale_input");
+  });
+
+  // `unknown` raises an alert; upstream_transient and stale_input do not.
+  it.each([
+    "Upstream unavailable: World Bank: the response was not in the API's shape.",
+    "Upstream unavailable: World Bank: the response did not parse.",
+    "Upstream unavailable: arXiv API: the reply was not an Atom search feed; retry shortly.",
+    "Upstream unavailable: DNS, WHOIS: all 2 sources failed (unparseable).",
+    "Upstream unavailable: World Bank: HTTP 404.",
+    "Upstream unavailable: Cobalt: Strale's monthly budget for this lookup (100 calls a month) is used up, so the call was not sent and you were not charged. It resets on 1 January (UTC).",
+    "Upstream unavailable: Cobalt: Strale could not confirm its monthly budget for this lookup, so the call was not sent and you were not charged; retry shortly.",
+    "HTTP 500: malformed request, field 'x' unknown",
+  ])("%s → unknown, so it is not excused", (reason) => {
+    expect(classifyFailure(reason, false, false, "known_answer", {}).verdict).toBe("unknown");
+    expect(classifyFailure(reason, false, false, "known_answer", dated).verdict).toBe("unknown");
+  });
+
+  it.each([
+    "TypeError: Cannot read properties of undefined (server error)",
+    "TypeError: x is not a function (internal server error)",
+  ])("%s → our own bug", (reason) => {
+    expect(classifyFailure(reason, false, false, "known_answer", {}).verdict).toBe("capability_bug");
   });
 
   it("does not excuse a wrong output that merely contains the words", () => {

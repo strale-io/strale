@@ -61,10 +61,14 @@ describe("self-heal on stale-looking test data", () => {
     expect(log()).toEqual([expect.objectContaining({ rule: "stale_date", applied: false })]);
   });
 
-  it.each(["The Gazette search returned HTTP 500 for 2018-01-01", "500 Internal Server Error (2018)"])(
+  it.each(["Execution error: The Gazette search returned HTTP 500 for 2018-01-01", "Execution error: 500 Internal Server Error (2018)"])(
     "treats %s as the upstream's failure, not stale data",
     (reason) => expect(classifyFailure(reason, "known_answer")).toBe("upstream_dependency"),
   );
+
+  it("does not blame the upstream for a wrong output that contains the words", () => {
+    expect(classifyFailure("status_text: expected 'OK', got 'Internal Server Error'", "known_answer")).toBe("regression_breaking");
+  });
 });
 
 describe("applyRemediation on proposals", () => {
