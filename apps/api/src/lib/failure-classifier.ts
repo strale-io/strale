@@ -8,7 +8,7 @@
  *
  * Classification precedence (checked in order):
  *   1. test_infrastructure — missing env vars, quota, geo-restriction
- *   2. upstream_transient  — external service temporarily unavailable
+ *   2. upstream_transient  — external service temporarily unavailable, any 5xx
  *   3. upstream_changed / test_design — execution OK but validation failed
  *   4. capability_bug      — internal code errors
  *   5. stale_input          — expired dates/years in test input
@@ -143,6 +143,27 @@ const UPSTREAM_TRANSIENT_PATTERNS = [
   // fresh set of links.
   /opaque redirect links for result position/i,
 ];
+
+// The upstream answered with a server error. A plain "HTTP 500" used to match
+// nothing above and fall through to `stale_input` whenever the test input held
+// a past date, or to `unknown` (uk-gazette-notice-search, 2026-12).
+const UPSTREAM_SERVER_ERROR_PATTERNS = [
+  /\bHTTP(?:\/\d(?:\.\d)?)?[ :]*5\d\d\b/i,             // "HTTP 500", "HTTP/1.1 500", "HTTP 522"
+  /\b(?:status|error)(?: code)?[ :=(]*5\d\d\b/i,       // "status 500", "error 500: ..."
+  /\b(?:returned|responded with|answered) 5\d\d(?=\s*(?:[.,:;)(]|$))/i, // "returned 500", never "returned 500 rows"
+  /\binternal server error\b/i,
+  /\bbad gateway\b/i,
+  /\bgateway time-?out\b/i,
+  /\bserver error\b/i,
+  // UpstreamUnavailableError's own wording (lib/upstream-result.ts). A 4xx is
+  // left out: it can mean our request or the endpoint address is wrong.
+  /\bUpstream unavailable:(?!.*\bHTTP 4\d\d\b)/i,
+];
+
+/** Whether a thrown error's message says an upstream server failed (5xx or its wording). */
+export function isUpstreamServerError(reason: string): boolean {
+  return matchesAny(reason, UPSTREAM_SERVER_ERROR_PATTERNS);
+}
 
 const CAPABILITY_BUG_PATTERNS = [
   /No executor registered/i,
@@ -302,7 +323,12 @@ export function classifyFailure(
 
   // ── 2. UPSTREAM_TRANSIENT ──────────────────────────────────────────────
   // External service temporarily unavailable (timeouts, connection errors, 5xx)
-  if (matchesAny(reason, UPSTREAM_TRANSIENT_PATTERNS)) {
+  // The server-error wording counts only when the call threw: a tool whose
+  // output merely contains "Internal Server Error" ran fine.
+  if (
+    matchesAny(reason, UPSTREAM_TRANSIENT_PATTERNS) ||
+    (!executionSucceeded && isUpstreamServerError(reason))
+  ) {
     return validateByCapabilityType({
       verdict: "upstream_transient",
       confidence: "high",

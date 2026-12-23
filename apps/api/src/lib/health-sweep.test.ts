@@ -24,7 +24,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("./auto-remediation.js", () => ({
-  analyzeAndRemediate: () => Promise.resolve([]),
+  analyzeAndRemediate: () => Promise.resolve(remediationActions),
   applyRemediation: () => Promise.resolve(undefined),
 }));
 vi.mock("./upstream-tracker.js", () => ({
@@ -34,6 +34,8 @@ vi.mock("./meta-monitoring.js", () => ({
   runWeeklyChecks: () => Promise.resolve([]),
 }));
 
+let remediationActions: Array<Record<string, unknown>> = [];
+let failingSuiteRows: Array<Record<string, unknown>> = [];
 let quarantinedSuiteRows: Array<Record<string, unknown>> = [];
 let testSuitesSelectCallCount = 0;
 let testResultsSelectCalls = 0;
@@ -62,7 +64,7 @@ const mockDb = {
         testSuitesSelectCallCount++;
         return {
           where: (_w: unknown) => {
-            if (testSuitesSelectCallCount === 1) return Promise.resolve([]); // failingSuites
+            if (testSuitesSelectCallCount === 1) return Promise.resolve(failingSuiteRows); // failingSuites
             if (testSuitesSelectCallCount === 2) return Promise.resolve(quarantinedSuiteRows); // quarantinedSuites
             return Promise.resolve([]); // upstreamBrokenSuites
           },
@@ -115,6 +117,8 @@ function quarantinedSuite(overrides: Record<string, unknown>) {
 }
 
 beforeEach(() => {
+  remediationActions = [];
+  failingSuiteRows = [];
   quarantinedSuiteRows = [];
   testSuitesSelectCallCount = 0;
   testResultsSelectCalls = 0;
@@ -191,5 +195,20 @@ describe("runWeeklyHealthSweep — exhausted-recapture quarantine exclusion (Cod
 
     expect(testResultsSelectCalls).toBe(1); // only for suite-other
     expect(report.quarantineSkippedNeedsHuman).toEqual(["screenshot-url"]);
+  });
+});
+
+describe("runWeeklyHealthSweep — stale dates are reported as proposals", () => {
+  it("counts a stale_date proposal instead of reading 0 fixes forever", async () => {
+    failingSuiteRows = [quarantinedSuite({ testStatus: "normal", lastClassification: { verdict: "stale_input" } })];
+    remediationActions = [
+      { rule: "stale_date", confidence: "low", applied: false, description: "Past date(s)" },
+      { rule: "schema_drift", confidence: "low", applied: false, description: "New fields" },
+    ];
+
+    const report = await runWeeklyHealthSweep();
+
+    expect(report).toMatchObject({ staleDateProposals: 1, remediationsApplied: 0, remediationsProposed: 2 });
+    expect(report).not.toHaveProperty("staleDateFixes");
   });
 });

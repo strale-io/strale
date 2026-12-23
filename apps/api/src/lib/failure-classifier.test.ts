@@ -192,3 +192,48 @@ describe("classifyFailure — keyword-rank-check refusing an opaque Google redir
     expect(result.verdict).toBe("capability_bug");
   });
 });
+
+describe("classifyFailure — an upstream server error is never a stale input", () => {
+  // uk-gazette-notice-search's known_answer input, 2026-12.
+  const dated = { query: "Carillion", date_from: "2018-01-01", date_to: "2018-12-31" };
+
+  it.each([
+    "The Gazette search returned HTTP 500.",
+    "Upstream unavailable: World Bank: HTTP 500; retry shortly.",
+    "Nager.Date API error: HTTP 501",
+    "example.org answered HTTP 505",
+    "origin replied HTTP 520",
+    "origin replied HTTP 522",
+    "Request failed: HTTP/1.1 500 Internal Server Error",
+    "Yahoo Finance API returned 500",
+    "NTA request failed (status 500). Contact Strale support",
+    "Resend API error 500: oops",
+    "500 Internal Server Error",
+    "Bad Gateway",
+    "Gateway Time-out",
+    "The registry returned a server error",
+    "Upstream unavailable: World Bank: the response was not in the API's shape.",
+  ])("%s → upstream_transient", (reason) => {
+    expect(classifyFailure(reason, false, false, "known_answer", dated).verdict).toBe("upstream_transient");
+    expect(classifyFailure(reason, false, false, "known_answer", {}).verdict).toBe("upstream_transient");
+  });
+
+  it.each([
+    "The archive has nothing for that period.",
+    "The API returned 500 rows for that period.",
+    "Upstream unavailable: World Bank: HTTP 404.",
+  ])("%s → not a server error, so the dated input is still flagged", (reason) => {
+    expect(classifyFailure(reason, false, false, "known_answer", dated).verdict).toBe("stale_input");
+  });
+
+  it("does not excuse a wrong output that merely contains the words", () => {
+    const reason = "status_text: expected 'OK', got 'Internal Server Error'";
+    expect(classifyFailure(reason, true, true, "known_answer", {}).verdict).toBe("test_design");
+    expect(classifyFailure(reason, true, true, "known_answer", {}, true).verdict).toBe("upstream_changed");
+  });
+
+  it("a deterministic capability still cannot blame an upstream", () => {
+    expect(classifyFailure("HTTP 500", false, false, "known_answer", dated, false, "deterministic").verdict)
+      .toBe("capability_bug");
+  });
+});

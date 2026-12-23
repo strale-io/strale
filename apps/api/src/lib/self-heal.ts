@@ -14,6 +14,7 @@ import {
   checkDeadUrl,
   applyRemediation as applyAutoRemediation,
 } from "./auto-remediation.js";
+import { isUpstreamServerError } from "./failure-classifier.js";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -110,6 +111,7 @@ export function classifyFailure(
 
   // Upstream dependency down or missing infrastructure
   if (
+    isUpstreamServerError(failureReason) ||
     reason.includes("503") ||
     reason.includes("502") ||
     reason.includes("504") ||
