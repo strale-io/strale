@@ -1,0 +1,3742 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7e54a0ed2cbcd4ac6e755bb0ee6ab09be5525204"
+  },
+  "at": "2026-12-22T20:35:10.720Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/r3-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 40,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 39,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 293,
+    "numPassedTests": 226,
+    "numFailedTests": 67,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1797971649184,
+    "success": false
+  },
+  "topic": "failed-calls-round3-before-fix",
+  "raw": {
+    "numTotalTestSuites": 40,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 39,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 293,
+    "numPassedTests": 226,
+    "numFailedTests": 67,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1797971649184,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 8.776604000000134,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 3.641979999999876,
+            "failureMessages": [
+              "AssertionError: accessibility-audit fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 2.4580839999998716,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 2.2057260000001406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.41320600000017293,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.20103400000016336,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.18074999999998909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "accessibility-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "accessibility-audit: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.30329500000016196,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 5.041374999999789,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.6964450000000397,
+            "failureMessages": [
+              "AssertionError: api-health-check fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.8755519999999706,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.44745700000021316,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.34158800000022893,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.2444789999999557,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.15618599999970684,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "api-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "api-health-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.15772000000015396,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.7237109999996392,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.3835060000001249,
+            "failureMessages": [
+              "AssertionError: base64-encode-url fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.8609870000000228,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.4037869999997383,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.7645080000002054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.12069400000018504,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.10048299999971277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "base64-encode-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "base64-encode-url: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.14704499999970722,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1.23876300000029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.30841400000008434,
+            "failureMessages": [
+              "AssertionError: competitor-compare fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.8695049999996627,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 7.573738999999932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.4013549999999668,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.12129000000004453,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.09313700000029712,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "competitor-compare: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "competitor-compare: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.09740599999986443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 5.83842900000036,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.6829450000000179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.7841459999999643,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.41354299999966315,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.27595900000005713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.3702410000000782,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.13297499999998763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "cookie-scan: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "cookie-scan: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.1074719999996887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 4.725174000000152,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 1.4483430000000226,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.7537449999999808,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.38499300000012227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.4594090000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 1.262658999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.11492200000020603,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "gdpr-website-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "gdpr-website-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.08654000000024098,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.6380770000000666,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.3049869999999828,
+            "failureMessages": [
+              "AssertionError: header-security-check fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.533158000000185,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.2511469999999463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.2654200000001765,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.15407900000036534,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07681300000012925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "header-security-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "header-security-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.08629100000007384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1.4022279999999228,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2509100000002036,
+            "failureMessages": [
+              "AssertionError: html-to-pdf fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.9060699999999997,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.5178280000000086,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.3244790000003377,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.09880699999985154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07902399999966292,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "html-to-pdf: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "html-to-pdf: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.1293350000000828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.7967240000002676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.3091719999997622,
+            "failureMessages": [
+              "AssertionError: job-posting-analyze fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.7067069999998239,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.36605199999985416,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.22388099999989208,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.09908600000017032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.08051599999998871,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job-posting-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "job-posting-analyze: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.15762099999983548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.6396800000002258,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.22692199999983131,
+            "failureMessages": [
+              "AssertionError: landing-page-roast fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.6052589999999327,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.4826909999997042,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.5015619999999217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.1389910000002601,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.09284500000012486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "landing-page-roast: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "landing-page-roast: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.10164100000019971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.8320529999996324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2501600000000508,
+            "failureMessages": [
+              "AssertionError: link-extract fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.661877000000004,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.3167740000003505,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.34459500000002663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.143858999999793,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.17615799999975934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "link-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "link-extract: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.12859500000013213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 2.886427999999796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2965279999998529,
+            "failureMessages": [
+              "AssertionError: og-image-check fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 1.033284999999978,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.446664999999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.27159900000015114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.12191900000016176,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.09952900000007503,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "og-image-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "og-image-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.1718580000001566,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "failed",
+            "title": "example.com reaches example.com",
+            "duration": 0.4450480000000425,
+            "failureMessages": [
+              "AssertionError: page-exists fetched nothing for example.com: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.16402199999993172,
+            "failureMessages": [
+              "AssertionError: page-exists fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.8642049999998562,
+            "failureMessages": [
+              "AssertionError: page-exists fetched nothing for HTTPS://Example.com/a: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.1665210000001025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.08159200000000055,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.08829400000013266,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.14589399999977104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "page-exists: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "page-exists: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.10740500000019892,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.590958999999657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.28735699999970166,
+            "failureMessages": [
+              "AssertionError: paid-api-preflight fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.47955000000001746,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.23494299999993018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.3074579999997695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.10372800000004645,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07823200000029829,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-api-preflight: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "paid-api-preflight: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.08725200000026234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.3466670000002523,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2974240000003192,
+            "failureMessages": [
+              "AssertionError: pricing-page-extract fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.3942090000000462,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.1814159999998992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.1418260000000373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.08280999999988126,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.14309599999978673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "pricing-page-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "pricing-page-extract: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.09665899999981775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.6806499999997868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.43678399999998874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.5134290000000874,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.355974999999944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.24181200000020908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.1006600000000617,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.09249899999986155,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "privacy-policy-analyze: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "privacy-policy-analyze: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.0940229999996518,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.4299710000000232,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2564119999997274,
+            "failureMessages": [
+              "AssertionError: product-reviews-extract fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.4399099999995997,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.27634500000021944,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.15995399999974325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.12436699999989287,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 11.780594999999721,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "product-reviews-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "product-reviews-extract: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.3724509999997281,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.6647549999997864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.33079300000008516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.3819739999999001,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.20941599999969185,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.23678500000005442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.10108400000035545,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07170600000017657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "redirect-trace: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "redirect-trace: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.07662600000003295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 3.1158359999999448,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.26440199999979086,
+            "failureMessages": [
+              "AssertionError: return-policy-extract fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.8515990000000784,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https', 'https', …(7) ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.7404759999999442,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.6494720000000598,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.26609099999996033,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.1853040000000874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "return-policy-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "return-policy-extract: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.20168899999998757,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1.3835839999997006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 3.451592999999775,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.6545820000001186,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.41780199999993783,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.41484900000023117,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.11464399999977104,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07627400000001217,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "robots-txt-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "robots-txt-parse: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.08046799999965515,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.9787390000001324,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.24616100000002916,
+            "failureMessages": [
+              "AssertionError: screenshot-url fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.692435999999816,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.4154680000001463,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 1.7707479999999123,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.14022800000020652,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.08256900000014866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "screenshot-url: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "screenshot-url: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.15080299999999625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1.4596040000001267,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.25559500000008484,
+            "failureMessages": [
+              "AssertionError: seo-audit fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.7796809999999823,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.3449270000000979,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.3449439999999413,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.11948600000005172,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07723200000009456,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "seo-audit: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "seo-audit: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.22322200000007797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.6601340000001983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.26727400000027046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.3633599999998296,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.334863999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.18656499999997322,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.08857900000020891,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07108399999970061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "sitemap-parse: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "sitemap-parse: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.06983899999977439,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.5036320000003798,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2760690000000068,
+            "failureMessages": [
+              "AssertionError: social-post-generate fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.40985500000033426,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.33059999999977663,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.20576699999992343,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.0990830000000642,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.09284900000011476,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "social-post-generate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "social-post-generate: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.09489099999973405,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.4537230000000818,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.21989200000007258,
+            "failureMessages": [
+              "AssertionError: structured-scrape fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.29141699999991033,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.15158199999996214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.11176900000009482,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.14142899999978908,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.07135599999992337,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "structured-scrape: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "structured-scrape: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.07649600000013379,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.5579750000001695,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.36812000000008993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.37172000000009575,
+            "failureMessages": [
+              "AssertionError: expected [ 'https', 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.21339500000021872,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.16088500000023487,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.15065300000014759,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.08260400000017398,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "terms-of-service-extract: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "terms-of-service-extract: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.0828839999999218,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "failed",
+            "title": "example.com reaches example.com",
+            "duration": 0.330920999999762,
+            "failureMessages": [
+              "AssertionError: uptime-check fetched nothing for example.com: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 2.042221999999583,
+            "failureMessages": [
+              "AssertionError: uptime-check fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.32252999999991516,
+            "failureMessages": [
+              "AssertionError: uptime-check fetched nothing for HTTPS://Example.com/a: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.14229199999999764,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.07498100000020713,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.07773600000018632,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.5877810000001773,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "uptime-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "uptime-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.1770050000000083,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 0.4401209999996354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.2598739999998543,
+            "failureMessages": [
+              "AssertionError: url-health-check fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.46481500000027154,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.21565800000007584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.1329359999999724,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.06948999999985972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.06022100000018327,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-health-check: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-health-check: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.0660609999999906,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1045.3355340000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.9298779999999169,
+            "failureMessages": [
+              "AssertionError: url-to-markdown fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 47.99782200000027,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 23.099341999999524,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 104.80318399999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.44523000000026514,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.17789900000025227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "url-to-markdown: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "url-to-markdown: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.34884599999986676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 1.232582999999977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "failed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 0.48695499999939784,
+            "failureMessages": [
+              "AssertionError: website-carbon-estimate fetched nothing for httpbin.org: expected 0 to be greater than 0\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:197:66\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 0.7910179999998945,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.4681350000000748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 2.785464999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.33317600000009406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.1322440000003553,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-carbon-estimate: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-carbon-estimate: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.1440549999997529,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https example.com reaches example.com",
+            "status": "passed",
+            "title": "example.com reaches example.com",
+            "duration": 3.694453000000067,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https httpbin.org reaches httpbin.org",
+            "status": "passed",
+            "title": "httpbin.org reaches httpbin.org",
+            "duration": 1.441037000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https HTTPS://Example.com/a reaches example.com",
+            "status": "failed",
+            "title": "HTTPS://Example.com/a reaches example.com",
+            "duration": 1.169716000000335,
+            "failureMessages": [
+              "AssertionError: expected [ 'https' ] to include 'example.com'\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:198:28\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https ftp://example.com/x is still refused",
+            "status": "passed",
+            "title": "ftp://example.com/x is still refused",
+            "duration": 0.6804040000006353,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https file:///etc/passwd is still refused",
+            "status": "passed",
+            "title": "file:///etc/passwd is still refused",
+            "duration": 0.5093280000000959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https http://127.0.0.1/x is still refused",
+            "status": "passed",
+            "title": "http://127.0.0.1/x is still refused",
+            "duration": 0.604710999999952,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https http://169.254.169.254/latest/meta-data is still refused",
+            "status": "passed",
+            "title": "http://169.254.169.254/latest/meta-data is still refused",
+            "duration": 0.3878819999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "website-to-company: a bare domain is accepted and fetched over https"
+            ],
+            "fullName": "website-to-company: a bare domain is accepted and fetched over https http://10.0.0.1/ is still refused",
+            "status": "passed",
+            "title": "http://10.0.0.1/ is still refused",
+            "duration": 0.35054499999932887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no tool decides for itself whether a web address has a scheme"
+            ],
+            "fullName": "no tool decides for itself whether a web address has a scheme pattern x.startsWith(\"http\") ? x : https://x is gone",
+            "status": "failed",
+            "title": "pattern x.startsWith(\"http\") ? x : https://x is gone",
+            "duration": 60.19368000000031,
+            "failureMessages": [
+              "AssertionError: expected [ 'accessibility-audit.ts', …(23) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:226:23\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "no tool decides for itself whether a web address has a scheme"
+            ],
+            "fullName": "no tool decides for itself whether a web address has a scheme pattern !x.startsWith(\"http://\") && !x.startsWith(\"https://\") is gone",
+            "status": "failed",
+            "title": "pattern !x.startsWith(\"http://\") && !x.startsWith(\"https://\") is gone",
+            "duration": 9.450478000000658,
+            "failureMessages": [
+              "AssertionError: expected [ 'cookie-scan.ts', …(8) ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts:226:23\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797971652845,
+        "endTime": 1797971654297.4504,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/bare-domain-inputs.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "brazilian-company-data: ReceitaWS answers HTTP 429"
+            ],
+            "fullName": "brazilian-company-data: ReceitaWS answers HTTP 429 is an unbilled upstream-unavailable failure that does not count against the tool",
+            "status": "failed",
+            "title": "is an unbilled upstream-unavailable failure that does not count against the tool",
+            "duration": 67.51668199999995,
+            "failureMessages": [
+              "AssertionError: expected Error: ReceitaWS returned HTTP 429 to be an instance of UpstreamUnavailableError\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1386:15)\n    at Proxy.<anonymous> (file:///home/user/strale/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/brazilian-company-data.rate-limit.test.ts:48:17\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "brazilian-company-data: ReceitaWS answers HTTP 429"
+            ],
+            "fullName": "brazilian-company-data: ReceitaWS answers HTTP 429 does not send the next calls while ReceitaWS's wait runs, then sends again",
+            "status": "failed",
+            "title": "does not send the next calls while ReceitaWS's wait runs, then sends again",
+            "duration": 21.723637000000053,
+            "failureMessages": [
+              "AssertionError: expected \"vi.fn()\" to be called 1 times, but got 2 times\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/brazilian-company-data.rate-limit.test.ts:69:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "brazilian-company-data: ReceitaWS answers HTTP 429"
+            ],
+            "fullName": "brazilian-company-data: ReceitaWS answers HTTP 429 holds calls for as long as Retry-After says, capped at two minutes",
+            "status": "failed",
+            "title": "holds calls for as long as Retry-After says, capped at two minutes",
+            "duration": 6.086420999999973,
+            "failureMessages": [
+              "AssertionError: expected undefined to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/brazilian-company-data.rate-limit.test.ts:90:57\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "brazilian-company-data: ReceitaWS answers HTTP 429"
+            ],
+            "fullName": "brazilian-company-data: ReceitaWS answers HTTP 429 a short Retry-After is honoured by the rail's one retry, which then succeeds",
+            "status": "failed",
+            "title": "a short Retry-After is honoured by the rail's one retry, which then succeeds",
+            "duration": 1.0787709999999606,
+            "failureMessages": [
+              "AssertionError: expected undefined to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/brazilian-company-data.rate-limit.test.ts:103:59\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "brazilian-company-data: ReceitaWS answers HTTP 429"
+            ],
+            "fullName": "brazilian-company-data: ReceitaWS answers HTTP 429 a 200 answer is unchanged",
+            "status": "passed",
+            "title": "a 200 answer is unchanged",
+            "duration": 12.441931000000295,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797971651742,
+        "endTime": 1797971651851.442,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/brazilian-company-data.rate-limit.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: text only (target defaults to English)",
+            "status": "failed",
+            "title": "passes the x402 required-field check: text only (target defaults to English)",
+            "duration": 13.676044000000275,
+            "failureMessages": [
+              "AssertionError: expected { ok: false, …(1) } to deeply equal { ok: true }\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/translate-inputs.test.ts:54:46\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: empty target_language",
+            "status": "failed",
+            "title": "passes the x402 required-field check: empty target_language",
+            "duration": 9.869842000000062,
+            "failureMessages": [
+              "AssertionError: expected { ok: false, …(1) } to deeply equal { ok: true }\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/translate-inputs.test.ts:54:46\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: empty source_language",
+            "status": "passed",
+            "title": "passes the x402 required-field check: empty source_language",
+            "duration": 0.3393879999998717,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: a BCP 47 code",
+            "status": "passed",
+            "title": "passes the x402 required-field check: a BCP 47 code",
+            "duration": 0.2507620000001225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: a region code",
+            "status": "passed",
+            "title": "passes the x402 required-field check: a region code",
+            "duration": 0.10009300000001531,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the x402 required-field check: a language name",
+            "status": "passed",
+            "title": "passes the x402 required-field check: a language name",
+            "duration": 0.10243300000001909,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: text only (target defaults to English)",
+            "status": "failed",
+            "title": "passes the schema check in enforce mode: text only (target defaults to English)",
+            "duration": 133.124456,
+            "failureMessages": [
+              "AssertionError: expected { error_code: 'invalid_input', …(2) } to be undefined\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/translate-inputs.test.ts:61:73\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: empty target_language",
+            "status": "passed",
+            "title": "passes the schema check in enforce mode: empty target_language",
+            "duration": 0.21565599999985352,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: empty source_language",
+            "status": "passed",
+            "title": "passes the schema check in enforce mode: empty source_language",
+            "duration": 5.019482000000153,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: a BCP 47 code",
+            "status": "passed",
+            "title": "passes the schema check in enforce mode: a BCP 47 code",
+            "duration": 0.17416400000001886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: a region code",
+            "status": "passed",
+            "title": "passes the schema check in enforce mode: a region code",
+            "duration": 0.22242800000003626,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts passes the schema check in enforce mode: a language name",
+            "status": "passed",
+            "title": "passes the schema check in enforce mode: a language name",
+            "duration": 0.10507000000006883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts the enforce-mode schema check still refuses a call with no text",
+            "status": "passed",
+            "title": "the enforce-mode schema check still refuses a call with no text",
+            "duration": 0.8182840000004035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts still refuses a call with no text",
+            "status": "passed",
+            "title": "still refuses a call with no text",
+            "duration": 0.17239999999992506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate input schema accepts what the executor accepts"
+            ],
+            "fullName": "translate input schema accepts what the executor accepts names an empty text as sent empty, so the caller knows what to change",
+            "status": "failed",
+            "title": "names an empty text as sent empty, so the caller knows what to change",
+            "duration": 1.1997259999998278,
+            "failureMessages": [
+              "AssertionError: expected 'Missing required fields: text' to be 'Missing required fields: text (text w…' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/translate-inputs.test.ts:85:28\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate executor defaults"
+            ],
+            "fullName": "translate executor defaults translates to English when target_language is absent",
+            "status": "passed",
+            "title": "translates to English when target_language is absent",
+            "duration": 32.1786860000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate executor defaults"
+            ],
+            "fullName": "translate executor defaults translates to English when target_language is empty",
+            "status": "passed",
+            "title": "translates to English when target_language is empty",
+            "duration": 1.3309750000003078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate executor defaults"
+            ],
+            "fullName": "translate executor defaults translates to English when target_language is blank",
+            "status": "passed",
+            "title": "translates to English when target_language is blank",
+            "duration": 0.5496419999999489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "translate executor defaults"
+            ],
+            "fullName": "translate executor defaults passes a language code through to the model unchanged",
+            "status": "passed",
+            "title": "passes a language code through to the model unchanged",
+            "duration": 0.6270079999999325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797971651942,
+        "endTime": 1797971652142.627,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/capabilities/translate-inputs.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input REGRESSION: accepts {} against a properties-only schema with no required and no anyOf (all-optional capabilities)",
+            "status": "passed",
+            "title": "REGRESSION: accepts {} against a properties-only schema with no required and no anyOf (all-optional capabilities)",
+            "duration": 10.042072000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {} against required:[] with properties and no anyOf (same all-optional shape)",
+            "status": "passed",
+            "title": "accepts {} against required:[] with properties and no anyOf (same all-optional shape)",
+            "duration": 0.46527000000003227,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input REGRESSION: rejects null body against a required schema instead of throwing (was a 500)",
+            "status": "passed",
+            "title": "REGRESSION: rejects null body against a required schema instead of throwing (was a 500)",
+            "duration": 0.3079520000000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input treats array and scalar bodies like empty input, without throwing",
+            "status": "passed",
+            "title": "treats array and scalar bodies like empty input, without throwing",
+            "duration": 0.39803100000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {} against classic required:['url'] with the pre-existing message shape",
+            "status": "passed",
+            "title": "rejects {} against classic required:['url'] with the pre-existing message shape",
+            "duration": 0.2766749999999547,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects null/empty-string values for a classic required field, same as absence",
+            "status": "passed",
+            "title": "rejects null/empty-string values for a classic required field, same as absence",
+            "duration": 0.2741320000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input names a required field that was sent empty, and leaves an absent one plain",
+            "status": "failed",
+            "title": "names a required field that was sent empty, and leaves an absent one plain",
+            "duration": 28.595269999999914,
+            "failureMessages": [
+              "AssertionError: expected { ok: false, …(1) } to deeply equal { ok: false, …(1) }\n    at /home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/lib/x402-input-validation.test.ts:115:17\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input lists every missing classic-required field",
+            "status": "passed",
+            "title": "lists every missing classic-required field",
+            "duration": 0.3835940000000164,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {domain: 'x.com'} against an anyOf(url|domain) schema",
+            "status": "passed",
+            "title": "accepts {domain: 'x.com'} against an anyOf(url|domain) schema",
+            "duration": 0.35312999999996464,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts {url: 'https://x.com'} against the same anyOf schema",
+            "status": "passed",
+            "title": "accepts {url: 'https://x.com'} against the same anyOf schema",
+            "duration": 0.1264810000000125,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {unrelated: 'junk'} against an anyOf(url|domain) schema, naming both alternatives",
+            "status": "passed",
+            "title": "rejects {unrelated: 'junk'} against an anyOf(url|domain) schema, naming both alternatives",
+            "duration": 0.20351400000004105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input rejects {} against an anyOf(url|domain) schema",
+            "status": "passed",
+            "title": "rejects {} against an anyOf(url|domain) schema",
+            "duration": 0.06524100000001454,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts a oneOf schema the same way as anyOf",
+            "status": "passed",
+            "title": "accepts a oneOf schema the same way as anyOf",
+            "duration": 0.0874229999999443,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input tolerates extra/unknown keys alongside a valid field",
+            "status": "passed",
+            "title": "tolerates extra/unknown keys alongside a valid field",
+            "duration": 0.07381899999995767,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input tolerates extra/unknown keys alongside a satisfied anyOf branch",
+            "status": "passed",
+            "title": "tolerates extra/unknown keys alongside a satisfied anyOf branch",
+            "duration": 0.05161200000009103,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema is null",
+            "status": "passed",
+            "title": "accepts when schema is null",
+            "duration": 0.15500300000007883,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema is undefined",
+            "status": "passed",
+            "title": "accepts when schema is undefined",
+            "duration": 0.050724999999943066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema has no properties key at all",
+            "status": "passed",
+            "title": "accepts when schema has no properties key at all",
+            "duration": 0.07425599999999122,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "validateX402Input"
+            ],
+            "fullName": "validateX402Input accepts when schema.properties is an empty object",
+            "status": "passed",
+            "title": "accepts when schema.properties is an empty object",
+            "duration": 0.04905299999995805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1797971652376,
+        "endTime": 1797971652427.155,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a35ffab51bb1147f6/apps/api/src/lib/x402-input-validation.test.ts"
+      }
+    ]
+  }
+}

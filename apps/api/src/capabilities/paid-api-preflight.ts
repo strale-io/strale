@@ -2,12 +2,13 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
 import { validateUrl } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("paid-api-preflight", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
   if (!url) throw new Error("'url' is required. Provide a paid API endpoint URL to check.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
   const issues: string[] = [];

@@ -4,6 +4,7 @@ import { safeFetch } from "../lib/safe-fetch.js";
 import { TOS_REFUSAL_MARKER } from "../lib/tos-blocklist.js";
 import { readBoundedInt } from "../lib/capability-input.js";
 import { logWarn } from "../lib/log.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * F-0-006 special case: redirect-trace exists to FOLLOW and REPORT ON
@@ -27,9 +28,7 @@ registerCapability("redirect-trace", async (input: CapabilityInput) => {
   let url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' (URL to trace) is required.");
 
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    url = "https://" + url;
-  }
+  url = toFetchUrl(url);
   await validateUrl(url);
 
   // Clamped to at least 1 so the trace loop below always runs at least once.
@@ -124,7 +123,7 @@ registerCapability("redirect-trace", async (input: CapabilityInput) => {
 
   // Detect issues
   const issues: string[] = [];
-  if (chain.some(c => c.url.startsWith("http://") && chain.some(c2 => c2.url.startsWith("https://")))) {
+  if (chain.some(c => /^http:/i.test(c.url) && chain.some(c2 => /^https:/i.test(c2.url)))) {
     issues.push("Mixed HTTP/HTTPS in redirect chain");
   }
   if (redirectCount > 3) {
@@ -143,7 +142,7 @@ registerCapability("redirect-trace", async (input: CapabilityInput) => {
       total_latency_ms: totalLatency,
       chain,
       issues,
-      uses_https: finalEntry.url.startsWith("https://"),
+      uses_https: /^https:/i.test(finalEntry.url),
       same_domain: new URL(url).hostname === new URL(finalEntry.url).hostname,
     },
     provenance: { source: "http-trace", fetched_at: new Date().toISOString() },

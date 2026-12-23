@@ -4,6 +4,7 @@ import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { isBlockStatus, siteAccessRefusal } from "../lib/site-access.js";
 import { ssrfBlocked, targetUnavailable } from "../lib/upstream-result.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 const SECURITY_HEADERS: Array<{
   header: string;
@@ -24,7 +25,7 @@ registerCapability("header-security-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
   const site = new URL(fullUrl).hostname;

@@ -5,12 +5,13 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("gdpr-website-check", async (input: CapabilityInput) => {
   let url = ((input.url as string) ?? (input.domain as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' (website URL) is required.");
 
-  if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+  url = toFetchUrl(url);
   await validateUrl(url);
 
   // The caller's own page. Its failures are the caller's target: unbilled and

@@ -6,6 +6,7 @@ import { fetchRenderedHtml } from "./lib/browserless-extract.js";
 import { httpUnavailable, UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { logWarn } from "../lib/log.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 const ROBOTS = "robots.txt";
 
@@ -23,7 +24,7 @@ registerCapability("seo-audit", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   const html = await fetchRenderedHtml(fullUrl);
 
   const checks: Record<string, unknown> = {};

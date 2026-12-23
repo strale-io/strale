@@ -9,6 +9,7 @@ import {
 } from "./lib/browserless-extract.js";
 import type Anthropic from "@anthropic-ai/sdk";
 import { extractJsonWithLlm } from "./lib/llm-extract.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // ─── Privacy Policy analysis — Browserless + Claude ──────────────────────────
 
@@ -97,10 +98,7 @@ registerCapability("privacy-policy-analyze", async (input: CapabilityInput) => {
   }
 
   // Normalize URL
-  let url = rawUrl;
-  if (!url.startsWith("http://") && !url.startsWith("https://")) {
-    url = `https://${url}`;
-  }
+  const url = toFetchUrl(rawUrl);
   // Per-source ToS policy gates every arbitrary-URL fetch path (P1 review, 2026-08-12).
   assertTargetAllowed(url);
 

@@ -8,6 +8,7 @@ import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertPlainPreflightAllowed, assertRenderedTargetAllowed } from "./lib/web-provider.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_PDF_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /** Matches every request URL except inline data:, blob: and about: ones. */
 export const HTML_MODE_REJECT_PATTERN = "^(?!data:|blob:|about:).*";
@@ -40,7 +41,7 @@ registerCapability("html-to-pdf", async (input: CapabilityInput) => {
   };
 
   if (url) {
-    const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+    const fullUrl = toFetchUrl(url);
     // F-0-006: Browserless fetches the URL from its own network; validateUrl
     // refuses private-IP / bad-scheme URLs before the forward.
     await validateUrl(fullUrl);

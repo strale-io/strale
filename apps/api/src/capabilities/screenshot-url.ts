@@ -10,6 +10,7 @@ import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import { logWarn } from "../lib/log.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { MAX_RENDERED_SCREENSHOT_BYTES, readBodyWithLimit, readErrorTextTruncated } from "../lib/resource-limits.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 /**
  * Normalize the `wait_for` input into a Browserless wait directive.
@@ -128,7 +129,7 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
 
   // F-0-006: Browserless fetches the URL from its own network. validateUrl
   // is the only layer we own — refuse private-IP / bad-scheme before forwarding.
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   // Per-source ToS policy gates every arbitrary-URL fetch path (P1 review, 2026-08-12).
   assertTargetAllowed(fullUrl);
   await validateUrl(fullUrl);

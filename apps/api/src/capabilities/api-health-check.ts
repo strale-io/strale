@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { UrlValidationError } from "../lib/url-validator.js";
 import { ssrfBlocked } from "../lib/upstream-result.js";
 import { safeFetch, type SafeFetchOptions } from "../lib/safe-fetch.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import {
   MAX_FETCHED_API_RESPONSE_BYTES,
   readTextWithLimit,
@@ -28,7 +29,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   }
   const timeout = timeoutRaw;
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
 
   // F-0-006: safeFetch validates + re-validates redirects + refuses
   // DNS-rebinding. The old `redirect: "follow"` path was the classic

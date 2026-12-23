@@ -5,6 +5,7 @@ import { assertNotBlockStatus } from "../lib/site-access.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { UrlValidationError } from "../lib/url-validator.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 // Constants from the Sustainable Web Design model / Website Carbon methodology
 const ENERGY_PER_GB_KWH = 0.81; // kWh per GB transferred
@@ -19,7 +20,7 @@ registerCapability("website-carbon-estimate", async (input: CapabilityInput) => 
   const rawUrl = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!rawUrl) throw new Error("'url' is required. Provide a URL to estimate carbon emissions.");
 
-  const url = rawUrl.startsWith("http") ? rawUrl : `https://${rawUrl}`;
+  const url = toFetchUrl(rawUrl);
 
   // The caller's own page. Its failures are the caller's target: unbilled and
   // never counted against this capability. Before, a non-2xx was a plain

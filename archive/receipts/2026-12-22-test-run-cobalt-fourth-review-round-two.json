@@ -1,0 +1,139 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "690d648b72916a61d4f8d9fd6258e65cb342a68c"
+  },
+  "at": "2026-12-22T21:02:11.933Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/receipt2-input.json"
+  },
+  "summary": {
+    "ok": true,
+    "fix_commit": "690d648b",
+    "base": "b71fbdf7 (PR #1255 head before this round)"
+  },
+  "topic": "cobalt-fourth-review-round-two",
+  "raw": {
+    "ok": true,
+    "fix_commit": "690d648b",
+    "base": "b71fbdf7 (PR #1255 head before this round)",
+    "findings": "PR #1255 review round two: S1 co/company/pty/pbc treated as form words broke brand names found on main; N1 rivals ignored the requested legal form family; N2 x402 verification on POST /v1/do had no timeout, so with the deadline reset total wall time was unbounded verify plus the full budget",
+    "before_code": {
+      "s1_n1": "b71fbdf7 apps/api/src/capabilities/us-company-data-cobalt.ts written over the fix (tests and fixtures from the fix); restored afterwards",
+      "n2": "b71fbdf7 apps/api/src/lib/x402-gateway.ts, apps/api/src/lib/do/timeout.ts and apps/api/src/routes/do.ts written over the fix (tests from the fix); restored afterwards"
+    },
+    "s1_n1_before": {
+      "file": "src/capabilities/us-company-data-cobalt.test.ts",
+      "tests": 183,
+      "failed": 18,
+      "failing": [
+        "foundWithSameRootAlternative",
+        "foundWithSameRootResult",
+        "variantWithSameRootResult",
+        "\"Goldman Sachs & Co\" against goldmanSachsCoLlc is found, name_match legal_form_variant",
+        "\"Morgan Stanley & Co\" against morganStanleyCoLlc is found, name_match legal_form_variant",
+        "\"Bain & Company\" against bainCompanyInc is found, name_match legal_form_variant",
+        "\"McKinsey & Company\" against mckinseyCompanyInc is found, name_match legal_form_variant",
+        "\"Smith & Co\" against smithCoLlc is found, name_match legal_form_variant",
+        "\"Acme Holdings Co\" against acmeHoldingsCoInc is found, name_match legal_form_variant",
+        "\"Pac Co\" against pacCoInc is found, name_match legal_form_variant",
+        "\"Acme Pty\" against acmePtyLtd is found, name_match legal_form_variant",
+        "\"Acme PBC\" against acmePbcInc is found, name_match legal_form_variant",
+        "\"Acme Co\" against acmeCoLlcOnly is found, name_match legal_form_variant",
+        "\"Acme Inc\" with a same-root row in another form (acmeIncAndLlc) is found",
+        "\"Acme Roofing LLC\" with a same-root row in another form (foundWithSameRootResult) is found",
+        "\"Acme Roofing LLC\" with a same-root row in another form (foundWithSameRootAlternative) is found",
+        "\"Acme Roofing Corporation\" with a same-root row in another form (variantWithSameRootResult) is found",
+        "\"Apple Inc\" with APPLE INC., APPLE LLC and APPLE CORPORATION is found:false: CORPORATION is in the Inc family, so the two come first and APPLE LLC after them"
+      ]
+    },
+    "n2_before": {
+      "files": [
+        "src/lib/x402-verify-timeout.test.ts",
+        "src/routes/do.core.test.ts"
+      ],
+      "tests": 67,
+      "failed": 3,
+      "failing": [
+        "the bound is 10 s",
+        "a facilitator that does not answer in 10 s is a failed verification, and nothing is settled",
+        "verification is bounded at 10 s, and a timed-out verification is answered as a failed one: 402, nothing run"
+      ]
+    },
+    "after_run": {
+      "files": 53,
+      "tests": 3928,
+      "passed": 3928,
+      "failed": 0,
+      "file_list": [
+        "src/capabilities/capability-answers-a2.test.ts",
+        "src/capabilities/offline-contract.test.ts",
+        "src/capabilities/upstream-failure-replay-unrecorded.test.ts",
+        "src/capabilities/upstream-failure-replay.test.ts",
+        "src/capabilities/us-company-data-cobalt.test.ts",
+        "src/jobs/paid-vendor-suite-cost.test.ts",
+        "src/lib/actionable-errors-round2.test.ts",
+        "src/lib/body-reader-ratchet.test.ts",
+        "src/lib/capability-manifest.test.ts",
+        "src/lib/capability-output-contracts.test.ts",
+        "src/lib/data-access-manifests.test.ts",
+        "src/lib/do/batch.test.ts",
+        "src/lib/do/upgrade.test.ts",
+        "src/lib/free-upstreams.test.ts",
+        "src/lib/limitations-sync.test.ts",
+        "src/lib/manifest-completeness.test.ts",
+        "src/lib/paid-call-guard.test.ts",
+        "src/lib/platform-facts.test.ts",
+        "src/lib/retry.test.ts",
+        "src/lib/startup-migration-0170.test.ts",
+        "src/lib/startup-migrations.test.ts",
+        "src/lib/vendor-monthly-cap.test.ts",
+        "src/lib/x402-chain-authorization.test.ts",
+        "src/lib/x402-chain-status.test.ts",
+        "src/lib/x402-cors.test.ts",
+        "src/lib/x402-demand.test.ts",
+        "src/lib/x402-discovery-metadata.test.ts",
+        "src/lib/x402-eligibility.guard.test.ts",
+        "src/lib/x402-eligibility.test.ts",
+        "src/lib/x402-example-inputs.test.ts",
+        "src/lib/x402-facilitator.test.ts",
+        "src/lib/x402-gateway.test.ts",
+        "src/lib/x402-input-validation.test.ts",
+        "src/lib/x402-payment-identity.test.ts",
+        "src/lib/x402-rail-limit.test.ts",
+        "src/lib/x402-settlement-alerting.test.ts",
+        "src/lib/x402-settlement-pending.test.ts",
+        "src/lib/x402-v2-challenge.test.ts",
+        "src/lib/x402-verify-timeout.test.ts",
+        "src/lib/x402-visibility.test.ts",
+        "src/routes/do.async.test.ts",
+        "src/routes/do.core.test.ts",
+        "src/routes/do.spend-cap.test.ts",
+        "src/routes/x402-body-limit.route.test.ts",
+        "src/routes/x402-body-limit.test.ts",
+        "src/routes/x402-free-tier-note.test.ts",
+        "src/routes/x402-gateway-v2.call-deadline.test.ts",
+        "src/routes/x402-gateway-v2.catalog.test.ts",
+        "src/routes/x402-gateway-v2.never-persist.test.ts",
+        "src/routes/x402-gateway-v2.payer-hash.test.ts",
+        "src/routes/x402-gateway-v2.settlement-order.test.ts",
+        "src/routes/x402-money-path.test.ts",
+        "src/routes/x402-settlement-characterization.test.ts"
+      ]
+    },
+    "checks_passed": [
+      "tsc --noEmit -p apps/api",
+      "check-manifest-guaranteed-consistency.mjs --strict",
+      "claims:check",
+      "migrations:check",
+      "vendors:check",
+      "docs:check",
+      "context:check"
+    ],
+    "not_run": [
+      "validate-capability.ts and checkReadiness (need a database; the tool is paused)",
+      "do.x402-concurrency.integration.test.ts and x402-payment-claims.integration.test.ts (need Postgres)"
+    ]
+  }
+}

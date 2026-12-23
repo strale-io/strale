@@ -5,12 +5,13 @@ import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { targetUnavailable } from "../lib/upstream-result.js";
 import { validateUrl } from "../lib/url-validator.js";
 import { MAX_DECODED_DOCUMENT_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("base64-encode-url", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   await validateUrl(fullUrl);
 
   // The caller's own file: its failures are the target's (unbilled, not

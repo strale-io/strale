@@ -8,6 +8,7 @@ import { readPageHtml, ResourceLimitError } from "../lib/resource-limits.js";
 import { assertTargetAllowed } from "./lib/tos-blocklist.js";
 import { assertRedirectAllowed, assertRobotsAllowed } from "../lib/robots-txt.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { toFetchUrl } from "../lib/target-input.js";
 import {
   STRALE_USER_AGENT,
   isBlockStatus,
@@ -246,7 +247,7 @@ registerCapability("url-to-markdown", async (input: CapabilityInput) => {
 
   const includeLinks = input.include_links !== false;
   const includeImages = input.include_images !== false;
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
 
   // Per-source ToS policy gates EVERY arbitrary-URL fetch path (P1 review H1,
   // 2026-08-12): this capability is free-tier and Browserless-backed, which

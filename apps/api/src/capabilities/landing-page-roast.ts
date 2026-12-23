@@ -11,12 +11,13 @@ import { STRALE_USER_AGENT } from "../lib/site-access.js";
 import { assertRenderedTargetAllowed } from "./lib/web-provider.js";
 import { MAX_DECODED_IMAGE_BYTES, readBodyWithLimit } from "../lib/resource-limits.js";
 import { messageText } from "../lib/llm-response.js";
+import { toFetchUrl } from "../lib/target-input.js";
 
 registerCapability("landing-page-roast", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? (input.task as string) ?? "").trim();
   if (!url) throw new Error("'url' is required.");
 
-  const fullUrl = url.startsWith("http") ? url : `https://${url}`;
+  const fullUrl = toFetchUrl(url);
   // ToS gate BEFORE the screenshot leg — it fired ahead of the gated render
   // path (legal audit 2026-08-12).
   assertTargetAllowed(fullUrl);

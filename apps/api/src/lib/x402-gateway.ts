@@ -215,6 +215,22 @@ export function getFacilitatorUrl(): string {
 
 let _facilitator: HTTPFacilitatorClient | null = null;
 
+/**
+ * How long settleX402Payment waits for the facilitator's settle before it gives
+ * up and records the settlement as unknown, resolved later against the chain.
+ * Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts).
+ */
+export const SETTLE_TIMEOUT_MS = 120_000;
+
+/**
+ * The facilitator client's own per-request deadline for verify and settle.
+ * @x402/core 2.10 had none; from 2.11 it aborts after 90 s by default and
+ * throws FacilitatorTimeoutError. Set to SETTLE_TIMEOUT_MS itself, so a slow
+ * settle ends exactly as it did before the upgrade: our race gives up at that
+ * moment and the settlement is resolved against the chain as unknown.
+ */
+export const FACILITATOR_TIMEOUT_MS = SETTLE_TIMEOUT_MS;
+
 function getFacilitator(): HTTPFacilitatorClient {
   if (_facilitator) return _facilitator;
 
@@ -225,9 +241,9 @@ function getFacilitator(): HTTPFacilitatorClient {
       process.env.CDP_API_KEY_ID,
       process.env.CDP_API_KEY_SECRET,
     );
-    _facilitator = new HTTPFacilitatorClient(config);
+    _facilitator = new HTTPFacilitatorClient({ ...config, timeoutMs: FACILITATOR_TIMEOUT_MS });
   } else {
-    _facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_SELECTION.url });
+    _facilitator = new HTTPFacilitatorClient({ url: FACILITATOR_SELECTION.url, timeoutMs: FACILITATOR_TIMEOUT_MS });
   }
   return _facilitator;
 }
@@ -418,6 +434,11 @@ export interface X402VerifyOnlyResult {
   valid: boolean;
   /** Only present when `valid === true`. Hand to `settleX402Payment` to finalize. */
   verified?: X402VerifiedPayment;
+  /**
+   * The facilitator did not answer within the caller's `timeoutMs`. Nothing
+   * was consumed, so the same request can be sent again.
+   */
+  timedOut?: true;
   error?: string;
 }
 
@@ -454,6 +475,13 @@ export async function verifyX402PaymentOnly(
   priceCentsEur: number,
   priceUsdOverride?: number,
   requirementOverrides?: X402PaymentRequirement,
+  /**
+   * `timeoutMs`: give up on the facilitator after this long and answer a
+   * failed verification. The facilitator client takes no AbortSignal, so the
+   * request is raced, not cancelled; that is safe because verify moves no
+   * money. Omitted, the wait is the HTTP client's own.
+   */
+  options: { timeoutMs?: number } = {},
 ): Promise<X402VerifyOnlyResult> {
   if (!isX402Configured()) {
     return { valid: false, error: "x402 not configured (no wallet address)" };
@@ -529,7 +557,11 @@ export async function verifyX402PaymentOnly(
     }
 
     const facilitator = getFacilitator();
-    const verifyResult = await facilitator.verify(payload as any, requirements as any);
+    const verifyResult = await withTimeout(
+      facilitator.verify(payload as any, requirements as any),
+      options.timeoutMs,
+      "facilitator verify",
+    );
     if (!verifyResult.isValid) {
       return { valid: false, error: verifyResult.invalidReason ?? "Payment invalid" };
     }
@@ -539,18 +571,30 @@ export async function verifyX402PaymentOnly(
     logError("x402-verification-failed", err);
     return {
       valid: false,
+      ...(err instanceof TimeoutError ? { timedOut: true as const } : {}),
       error: err instanceof Error ? err.message : "Payment verification failed",
     };
   }
+}
+
+class TimeoutError extends Error {}
+
+/** `promise`, or a TimeoutError naming `what` once `ms` pass (no bound when `ms` is undefined). */
+async function withTimeout<T>(promise: Promise<T>, ms: number | undefined, what: string): Promise<T> {
+  if (ms === undefined) return promise;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new TimeoutError(`${what} timed out after ${ms}ms`)), ms);
+    }),
+  ]).finally(() => clearTimeout(timer));
 }
 
 /** The facilitator's non-terminal settle outcome (x402 v2 spec §9; CDP "settlement pending"). */
 export function isSettlementPending(errorReason: string | undefined | null): boolean {
   return typeof errorReason === "string" && errorReason.trim().toLowerCase() === "settlement_pending";
 }
-
-/** Must stay clearly below INTENT_STALE_AFTER_MS (x402-settlement-intent.ts). */
-export const SETTLE_TIMEOUT_MS = 120_000;
 
 /**
  * Broadcast the settlement for a previously verified payment.
@@ -568,6 +612,8 @@ export async function settleX402Payment(
     // the HTTP client's default (~300s) equals that threshold, so "stale" would
     // not prove this request is gone. A timeout is treated like any thrown
     // settle: settlement unknown, resolved against the chain by the reconciler.
+    // The facilitator client's own deadline (FACILITATOR_TIMEOUT_MS) is the
+    // same value, so whichever fires first the outcome is the same.
     let timer: ReturnType<typeof setTimeout> | undefined;
     const settleResult = await Promise.race([
       facilitator.settle(verified.payload as any, verified.requirements as any),
