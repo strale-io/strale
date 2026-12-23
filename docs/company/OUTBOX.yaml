@@ -40,7 +40,7 @@ threads:
     unblocks: UK VAT number check and GB EORI, portfolio plan 1.11 and 1.15
     sent: 2026-10-27
     sent_by: petter (drafted by session)
-    follow_up_by: 2026-11-13
+    follow_up_by: 2027-02-01
     status: awaiting_reply
     chased: 2026-11-06 (second chase, sent by Petter)
     checked: 2026-11-15 morning run, inbox and Junk since 2026-11-06; no reply. follow_up_by has passed after two unanswered chases, so per the procedure it goes to Petter (2026-11-15 operating record); no third chase sent, this run has no send authority.
@@ -51,6 +51,15 @@ threads:
       translation if the original is not in English. Developer Support wrote the same day that a
       colleague had been contacted. Next step is Petter's: send a Bolagsverket registration
       certificate (registreringsbevis, English version) as a PDF reply to servicedrm@hmrc.gov.uk.
+    replied: 2026-12-23 12:13 CET (drafted by session, sent by Petter; confirmed in Sent Items)
+    reply_2: >-
+      2026-12-18 08:43 CET (inbox). HMRC asked again for the evidence that Moonlighter AB is registered
+      outside the UK. The certificate had first been sent on 2026-05-06. Petter's reply of 2026-12-23
+      went out with the Bolagsverket registration certificate attached as a PDF (attachment confirmed).
+    reply_3: >-
+      2026-12-23 12:13 CET (inbox), automatic answer with a new reference, 2026-EIO214. It says replies
+      can take several weeks and asks senders not to chase progress, so nothing is sent before
+      follow_up_by.
   - id: datacircle-benchmark
     to: wayne@datacircle.dev
     subject: Benchmark of Strale on GTM API lists
@@ -500,3 +509,20 @@ threads:
     status: awaiting_reply
     note: >-
       Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23; Petter sent it the same day, 10:27 CET (confirmed in Sent Items). Next: when their tool list arrives, check each tool against the vendor-terms record and draft the per-tool answer. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
+      2026-12-23 11:12 CET: they sent a list of 46 tools and accepted list price, the credit line and
+      unchanged source fields. The per-tool reply was drafted the same day and Petter sent it at 12:11 CET
+      (confirmed in Sent Items). It clears 28 tools (7 with nothing extra, 12 where the credit is already
+      in the answer, 9 where Fishmesh adds a source text), holds back 18, sets six general conditions and
+      asks them to accept by reply. Next: record their acceptance; no tool is agreed until then.
+  - id: mcppicks-listing
+    to: MCPPicks, reply to their listing invitation; address in the petter@strale.io mailbox
+    subject: Strale on MCPPicks
+    asked: Reply to an invitation to list Strale on MCPPicks
+    unblocks: A listing on an MCP directory
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by:
+    status: closed
+    note: >-
+      Sent 12:12 CET and returned undeliverable the same minute: "the email account is inactive". Nothing
+      further is planned.

@@ -1,22 +1,11 @@
 /**
- * Regression tests for the Nager.Date empty-body crash (2026-08-20).
- *
- * Nager.Date returns 204 No Content — an empty body with res.ok === true —
- * for ISO codes it recognizes but has no holiday data for. Thailand ('TH')
- * was the observed case: all 3 external x402 calls in the 2026-08-19→20
- * window failed with "Unexpected end of JSON input" because the executor
- * called res.json() on the empty body. The fix turns a 204 into a structured
- * "not covered" error, negative-cached so retry loops don't re-hit upstream;
- * any other unparseable body errors uncached so transient glitches retry.
- * public-holiday-lookup carried the same crash via its own duplicate fetch;
- * it now routes through the shared getHolidays().
- *
- * fetch is stubbed per test; each test uses a distinct country code because
- * the module keeps a 24h in-memory cache keyed on country+year.
+ * holiday-calendar and public-holiday-lookup answer from the bundled table
+ * (lib/public-holidays.ts): no request leaves the process, countries their
+ * earlier source did not hold (Thailand, India, the UAE) are answered, and an
+ * input the table does not cover is an unbilled refusal.
  */
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-
+import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getDirectExecutor } from "./index.js";
 import "./holiday-calendar.js";
 import "./public-holiday-lookup.js";
@@ -24,155 +13,70 @@ import "./public-holiday-lookup.js";
 const calendar = getDirectExecutor("holiday-calendar")!;
 const lookup = getDirectExecutor("public-holiday-lookup")!;
 
-function response(status: number, body: string): Response {
-  return new Response(status === 204 ? null : body, {
-    status,
-    headers: { "Content-Type": "application/json" },
-  });
+const fetchMock = vi.fn(async () => {
+  throw new Error("no request expected");
+});
+beforeEach(() => vi.stubGlobal("fetch", fetchMock));
+afterEach(() => {
+  expect(fetchMock).not.toHaveBeenCalled();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const LICENCE = {
+  source: "vacanza/holidays",
+  license: "MIT",
+  license_url: "https://github.com/vacanza/holidays/blob/v0.111/LICENSE",
+  attribution: expect.stringContaining("Vacanza Team"),
+};
+
+async function expectRefusal(promise: Promise<unknown>, message: RegExp) {
+  const err = await promise.then(() => { throw new Error("expected a refusal"); }, (e: unknown) => e as Error);
+  expect(err.message).toMatch(message);
+  expect(outcomeFromError(err)).toMatchObject({ billable: false, failure_class: "capability_refused", counts_against_capability: false });
 }
 
-const SE_FIXTURE = JSON.stringify([
-  {
-    date: "2026-06-06",
-    localName: "Sveriges nationaldag",
-    name: "National Day of Sweden",
-    fixed: true,
-    global: true,
-    counties: null,
-    types: ["Public"],
-  },
-]);
-
 describe("holiday-calendar", () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.clearAllMocks();
-  });
-
-  it("204 No Content (the TH case) yields a 'not covered' error, not a JSON parse crash", async () => {
-    fetchMock.mockResolvedValue(response(204, ""));
-    await expect(calendar({ country_code: "TH", year: 2026 })).rejects.toThrow(
-      /Country 'TH' is not covered/
-    );
-    // The outcome is negative-cached: a retry throws the same structured
-    // error without another upstream round trip.
-    await expect(calendar({ country_code: "TH", year: 2026 })).rejects.toThrow(
-      /Country 'TH' is not covered/
-    );
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("a 200 with an unparseable body yields a structured error", async () => {
-    fetchMock.mockResolvedValue(response(200, "<html>maintenance</html>"));
-    await expect(calendar({ country_code: "MY", year: 2026 })).rejects.toMatchObject({
-      message: expect.stringMatching(/response for 'MY'\/2026 did not parse/),
-      retryable: false,
-    });
-  });
-
-  it("an empty 200 body is a transient error, NOT negative-cached as 'not covered'", async () => {
-    fetchMock.mockResolvedValue(response(200, ""));
-    await expect(calendar({ country_code: "VN", year: 2026 })).rejects.toThrow(
-      /response for 'VN'\/2026 did not parse/
-    );
-    // Uncached: the next call must retry upstream.
-    await expect(calendar({ country_code: "VN", year: 2026 })).rejects.toThrow();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("a 200 object is an upstream shape failure and is not cached", async () => {
-    fetchMock.mockImplementation(async () => response(200, '{"message":"error"}'));
-    await expect(calendar({ country_code: "PH", year: 2026 })).rejects.toMatchObject({
-      name: "UpstreamUnavailableError",
-      code: "unparseable",
-      retryable: false,
-    });
-    await expect(calendar({ country_code: "PH", year: 2026 })).rejects.toThrow(/not a holiday list/);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-  });
-
-  it("an empty holiday list is a real answer and is cached", async () => {
-    fetchMock.mockResolvedValue(response(200, "[]"));
-    await expect(calendar({ country_code: "AQ", year: 2026 })).resolves.toMatchObject({ output: { holidays: [], total_holidays: 0 } });
-    await expect(calendar({ country_code: "AQ", year: 2026 })).resolves.toMatchObject({ output: { holidays: [], total_holidays: 0 } });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-  });
-
-  it("404 still yields the 'not supported' error", async () => {
-    fetchMock.mockResolvedValue(response(404, ""));
-    await expect(calendar({ country_code: "XX", year: 2026 })).rejects.toThrow(
-      /Country 'XX' not supported/
-    );
-  });
-
-  it("a 200 with holiday data still returns the documented output shape", async () => {
-    fetchMock.mockResolvedValue(response(200, SE_FIXTURE));
+  it("returns the documented shape and the source's licence", async () => {
     const r = await calendar({ country_code: "SE", year: 2026 });
-    expect(r.output.country_code).toBe("SE");
-    expect(r.output.year).toBe(2026);
-    expect(r.output.total_holidays).toBe(1);
-    expect(r.output.holidays[0]).toEqual({
-      date: "2026-06-06",
-      name: "National Day of Sweden",
-      local_name: "Sveriges nationaldag",
-      type: "Public",
-      fixed: true,
-      global: true,
-      counties: null,
+    const holidays = r.output.holidays as Array<Record<string, unknown>>;
+    expect(r.output).toMatchObject({ country_code: "SE", year: 2026, total_holidays: holidays.length });
+    expect(holidays.find((h) => h.date === "2026-06-06")).toEqual({
+      date: "2026-06-06", name: "National Day", local_name: "Nationaldagen", type: "Public", fixed: true, global: true, counties: null,
     });
-    expect(r.provenance.source).toBe("nager.date");
+    expect(r.provenance).toMatchObject(LICENCE);
+  });
+
+  it.each([["TH", "2026-04-13"], ["IN", "2026-01-26"], ["AE", "2026-12-02"], ["MY", "2026-08-31"]])(
+    "answers %s, which the earlier source did not hold", async (country_code, date) => {
+      const { output } = await calendar({ country_code, year: 2026 });
+      expect((output.holidays as Array<{ date: string }>).map((h) => h.date)).toContain(date);
+    },
+  );
+
+  it("refuses, unbilled, a country or a year the table does not hold", async () => {
+    await expectRefusal(calendar({ country_code: "ZZ", year: 2026 }), /^'country_code' must be a country the holiday calendar covers; it holds none for 'ZZ'/);
+    await expectRefusal(calendar({ country_code: "SE", year: 1975 }), /^'year' must be between 1976 and 2076 for SE/);
+    await expectRefusal(calendar({ country_code: "DE", year: 1990 }), /^'year' must be between 1991 and 2076 for DE/);
   });
 });
 
-describe("public-holiday-lookup (shares getHolidays)", () => {
-  let fetchMock: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
-  });
-
-  afterEach(() => {
-    vi.unstubAllGlobals();
-    vi.clearAllMocks();
-  });
-
-  it("204 No Content yields the 'not covered' error instead of the pre-fix parse crash", async () => {
-    fetchMock.mockResolvedValue(response(204, ""));
-    await expect(lookup({ country_code: "LA", year: 2026 })).rejects.toThrow(
-      /Country 'LA' is not covered/
-    );
-  });
-
-  it("a non-list 200 throws instead of answering with no holidays", async () => {
-    fetchMock.mockResolvedValue(response(200, '{"message":"error"}'));
-    await expect(lookup({ country_code: "ID", year: 2026 })).rejects.toMatchObject({
-      name: "UpstreamUnavailableError",
-      code: "unparseable",
-    });
-  });
-
-  it("a 200 with holiday data still returns the documented output shape", async () => {
-    fetchMock.mockResolvedValue(response(200, SE_FIXTURE));
+describe("public-holiday-lookup", () => {
+  it("returns the documented shape, the next holiday and the source's licence", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-06-20T12:00:00Z") });
     const r = await lookup({ country_code: "SE", year: 2027 });
-    expect(r.output.country_code).toBe("SE");
-    expect(r.output.total_holidays).toBe(1);
-    expect(r.output.holidays[0]).toEqual({
-      date: "2026-06-06",
-      name: "National Day of Sweden",
-      local_name: "Sveriges nationaldag",
-      type: "Public",
-      fixed: true,
-      global: true,
-    });
-    expect(r.output).toHaveProperty("next_upcoming");
-    expect(r.provenance.source).toBe("date.nager.at");
+    const holidays = r.output.holidays as Array<Record<string, unknown>>;
+    expect(holidays[0]).toEqual({ date: "2027-01-01", name: "New Year's Day", local_name: "Nyårsdagen", type: "Public", fixed: true, global: true });
+    expect(r.output).toMatchObject({ country_code: "SE", year: 2027, total_holidays: holidays.length, next_upcoming: { date: "2027-06-25", name: "Midsummer Eve", days_until: 5 } });
+    expect(r.provenance).toMatchObject(LICENCE);
+  });
+
+  it("joins the types a day has", async () => {
+    const { output } = await lookup({ country_code: "US", year: 2026 });
+    expect((output.holidays as Array<Record<string, unknown>>).find((h) => h.name === "Thanksgiving Day")).toMatchObject({ date: "2026-11-26", type: "Public, Authorities" });
+  });
+
+  it("refuses, unbilled, a country the table does not hold", async () => {
+    await expectRefusal(lookup({ country_code: "ZZ", year: 2026 }), /it holds none for 'ZZ'/);
   });
 });

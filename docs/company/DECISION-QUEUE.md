@@ -14,6 +14,22 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-51** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **our UK charity lookup reads findthatcharity.uk, a free site that does not say whether a paid service may use it; ask them, or move to the regulator's own service**
+
+*What is established (2026-12-23):*
+- `charity-lookup-uk` (€0.05) reads one charity per call from findthatcharity.uk, run by Kane Data Ltd. No key, no cost.
+- The register data itself is open: the site lists the Charity Commission's data under the Open Government Licence, which allows commercial use with a credit. What the site does not state is terms for paid or automated use of the hosted service.
+- The Charity Commission has its own API, which needs a registered key. Its terms have not been read.
+- The tool's public source line named the Charity Commission's API; it now names findthatcharity.uk, which is what the code reads.
+
+*The options:*
+1. A session drafts a short question to Kane Data in your Outlook and you send it. No cost.
+2. You register for the Charity Commission's API once a session has read its terms, and the tool moves there.
+
+*My recommendation:* option 1 first; option 2 if the answer is no or none comes in two weeks.
+
+*Consequence:* until one of them is done the tool keeps running on terms nobody has settled. With option 1 the answer is written down either way; with option 2 the question goes away.
+
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*

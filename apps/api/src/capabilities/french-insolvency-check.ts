@@ -122,7 +122,13 @@ registerCapability("french-insolvency-check", async (input: CapabilityInput) => 
     },
     provenance: {
       source: "bodacc.fr",
+      source_url: "https://www.bodacc.fr/",
       fetched_at: new Date().toISOString(),
+      attribution: "BODACC, bodacc.fr / DILA (Direction de l'information légale et administrative)",
+      license: "Licence Ouverte 2.0",
+      license_url: "https://github.com/etalab/licence-ouverte/blob/master/LO.md",
+      source_note:
+        "Read from DILA's open data at fetched_at; Strale selected and restructured the fields. Notices can name private individuals: French data-protection law applies to their reuse.",
       upstream_vendor: "DILA (Direction de l'information légale et administrative, French government)",
       acquisition_method: "direct_api",
       primary_source_reference: "https://www.data.gouv.fr/en/datasets/bodacc/",

@@ -1,70 +1,24 @@
+import { inputRefusal } from "../lib/capability-refusal.js";
+import { holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
-// Nager.Date API — free, no key needed
-const NAGER_API = "https://date.nager.at/api/v3";
-
-// Cache holidays per country+year (holidays don't change mid-year).
-// `data: null` negative-caches a country Nager.Date has no data for, so
-// agents retry-looping on an uncovered country don't re-hit upstream.
-const holidayCache = new Map<string, { data: any[] | null; cachedAt: number }>();
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 24h
-
-// Wording is deliberately distinct from the 404 branch's "not supported":
-// 404 = the code isn't a recognized ISO country (fix your input);
-// "not covered" = real country, but Nager.Date has no data for it.
-function notCoveredError(countryCode: string): Error {
-  return new Error(
-    `Country '${countryCode}' is not covered by the Nager.Date holiday data source. ` +
-    `Covered countries: https://date.nager.at/api/v3/AvailableCountries`
+/** One year's holidays, or an unbilled refusal naming the input the table does not cover. */
+export function getHolidays(countryCode: string, year: number): PublicHoliday[] {
+  const holidays = publicHolidays(countryCode, year);
+  if (holidays) return holidays;
+  const coverage = holidayCoverage(countryCode);
+  if (!coverage) {
+    throw inputRefusal(
+      `'country_code' must be a country the holiday calendar covers; it holds none for '${countryCode}'.`,
+      "country_code",
+      "Send 'country_code' as a 2-letter ISO country code such as SE, US or DE.",
+    );
+  }
+  throw inputRefusal(
+    `'year' must be between ${coverage.from} and ${coverage.to} for ${countryCode}.`,
+    "year",
+    `Send 'year' as a year from ${coverage.from} to ${coverage.to}.`,
   );
-}
-
-export async function getHolidays(countryCode: string, year: number): Promise<any[]> {
-  const key = `${countryCode}-${year}`;
-  const cached = holidayCache.get(key);
-  if (cached && Date.now() - cached.cachedAt < CACHE_TTL) {
-    if (cached.data === null) throw notCoveredError(countryCode);
-    return cached.data;
-  }
-
-  const url = `${NAGER_API}/PublicHolidays/${year}/${countryCode}`;
-  const res = await fetch(url, {
-    headers: { Accept: "application/json" },
-    signal: AbortSignal.timeout(10000),
-  });
-
-  if (!res.ok) {
-    if (res.status === 404) {
-      throw new Error(`Country '${countryCode}' not supported by Nager.Date API. Use ISO 2-letter codes (e.g. 'SE', 'US', 'DE').`);
-    }
-    throw new Error(`Nager.Date API error: HTTP ${res.status}`);
-  }
-
-  // Nager.Date signals recognized-but-no-data with 204 No Content (res.ok
-  // true, empty body) — e.g. 'TH'. Parsing that body would throw
-  // "Unexpected end of JSON input". An empty 200 is NOT proof of
-  // non-coverage (could be a transient upstream glitch), so only a real 204
-  // is negative-cached; anything else unparseable errors uncached and the
-  // next call retries.
-  if (res.status === 204) {
-    holidayCache.set(key, { data: null, cachedAt: Date.now() });
-    throw notCoveredError(countryCode);
-  }
-
-  const text = await res.text();
-  let data: any[];
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new UpstreamUnavailableError("Nager.Date", `the response for '${countryCode}'/${year} did not parse.`, { code: "unparseable", retryable: false });
-  }
-  if (!Array.isArray(data) || !data.every((holiday) =>
-    typeof holiday === "object" && holiday !== null && typeof holiday.date === "string")) {
-    throw new UpstreamUnavailableError("Nager.Date", `the response for '${countryCode}'/${year} was not a holiday list.`, { code: "unparseable", retryable: false });
-  }
-  holidayCache.set(key, { data, cachedAt: Date.now() });
-  return data;
 }
 
 registerCapability("holiday-calendar", async (input: CapabilityInput) => {
@@ -85,23 +39,23 @@ registerCapability("holiday-calendar", async (input: CapabilityInput) => {
     throw new Error("'year' must be between 1900 and 2100.");
   }
 
-  const holidays = await getHolidays(countryCode, year);
+  const holidays = getHolidays(countryCode, year);
 
   return {
     output: {
       country_code: countryCode,
       year,
       total_holidays: holidays.length,
-      holidays: holidays.map((h: any) => ({
+      holidays: holidays.map((h) => ({
         date: h.date,
-        name: h.name ?? h.localName,
-        local_name: h.localName ?? null,
-        type: h.types?.[0] ?? "Public",
-        fixed: h.fixed ?? null,
-        global: h.global ?? null,
-        counties: h.counties ?? null,
+        name: h.name,
+        local_name: h.localName,
+        type: h.types[0],
+        fixed: h.fixed,
+        global: h.global,
+        counties: h.counties,
       })),
     },
-    provenance: { source: "nager.date", fetched_at: new Date().toISOString() },
+    provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, fetched_at: new Date().toISOString() },
   };
 });

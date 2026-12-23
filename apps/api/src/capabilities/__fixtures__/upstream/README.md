@@ -113,3 +113,9 @@ Still left out after tightening, with the reason:
 | Slug | Reason |
 |---|---|
 | address-geocode, address-validate | recorded from the public Nominatim instance, which both executors stopped calling on 2026-12-22 (Geoapify only; Nominatim's usage policy forbids reselling its results). Re-capture on Geoapify needs a live `GEOAPIFY_API_KEY` and a recorder that redacts the key from the recorded request URL, where Geoapify requires it as the `apiKey` query parameter. |
+
+## Removed (2026-12-23)
+
+| Slug | Reason |
+|---|---|
+| public-holiday-lookup, holiday-calendar | both answer from the holiday table bundled in `src/lib/public-holidays.data.json` and call no upstream. `src/capabilities/offline-contract.test.ts` judges their manifests' known_answer checks instead. |

@@ -50,8 +50,13 @@ const NETWORK_SOURCE_TYPES = new Set(["api", "scrape"]);
  * upstream proves nothing about the code that runs. Re-capturing both on
  * Geoapify needs a live key and a recorder that redacts the `apiKey` query
  * parameter; raise this back to 32 when they are added.
+ *
+ * And from 30 to 28 on 2026-12-23: public-holiday-lookup and holiday-calendar
+ * answer from a table bundled with the code and call no upstream, so there is
+ * nothing to record. offline-contract.test.ts judges both instead, and its
+ * floor went up with them.
  */
-const MIN_RECORDED = 30;
+const MIN_RECORDED = 28;
 
 /**
  * Modules that reach the network without `fetch`. An executor whose import

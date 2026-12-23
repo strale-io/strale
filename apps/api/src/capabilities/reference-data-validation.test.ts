@@ -7,13 +7,9 @@
  *   lacked ten registry countries.
  * - business-day-check treated the UAE as a Friday-Saturday weekend; the UAE
  *   moved to Saturday-Sunday on 1 January 2022, so Fridays are business days.
- *
- * Holidays are stubbed so the business-day test makes no network call.
  */
 
-import { describe, expect, it, vi } from "vitest";
-
-vi.mock("./holiday-calendar.js", () => ({ getHolidays: vi.fn(async () => []) }));
+import { describe, expect, it } from "vitest";
 
 import { getExecutor } from "./index.js";
 import { IBAN_LENGTHS, IBAN_REGISTRY_AS_OF } from "../lib/iban-registry.js";
@@ -61,11 +57,6 @@ describe("IBAN registry lengths", () => {
   });
 });
 
-// The UAE and Saudi Arabia themselves are refused: Nager.Date holds no holiday
-// calendar for either (checked 2026-11-12), so a weekends-only answer could
-// call a public holiday a business day (business-day-eori.upstream-failures.test.ts).
-// Their rows are pinned in the table; the executor is exercised on Bahrain, a
-// Friday-Saturday country Nager.Date does cover.
 describe("business-day-check weekends", () => {
   it("holds the UAE as Saturday-Sunday and Saudi Arabia as Friday-Saturday", () => {
     expect(FRI_SAT_WEEKEND.has("AE")).toBe(false);

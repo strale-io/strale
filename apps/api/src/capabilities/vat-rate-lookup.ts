@@ -45,6 +45,36 @@ interface VatCountry {
 // change. Move this date when the table is re-verified.
 export const VAT_RATES_AS_OF = "2026-11-06";
 
+const TEDB_URL = "https://ec.europa.eu/taxation_customs/tedb/";
+
+/** Where the four non-EU rows come from; every other row is an EU member state from TEDB. */
+const NATIONAL_SOURCES: Record<string, { name: string; url: string }> = {
+  GB: { name: "HM Revenue & Customs, GOV.UK", url: "https://www.gov.uk/vat-rates" },
+  NO: { name: "Skatteetaten (Norwegian Tax Administration)", url: "https://www.skatteetaten.no/" },
+  CH: { name: "Swiss Federal Tax Administration (FTA)", url: "https://www.estv.admin.ch/" },
+  IS: { name: "Skatturinn (Iceland Revenue and Customs)", url: "https://www.skatturinn.is/" },
+};
+
+/**
+ * Credit for the row's source. The Commission licenses its content under
+ * CC BY 4.0, which asks for credit and for changes to be indicated
+ * (https://commission.europa.eu/legal-notice_en, read 2026-12-23).
+ */
+function sourceNotice(code: string): Record<string, string> {
+  const compiled = `Table compiled by Strale, checked ${VAT_RATES_AS_OF}, and simplified to one rate per category; not a live query.`;
+  const national = NATIONAL_SOURCES[code];
+  if (national) {
+    return { source_url: national.url, attribution: `VAT rates published by ${national.name}. Compiled by Strale.`, source_note: compiled };
+  }
+  return {
+    source_url: TEDB_URL,
+    attribution: "VAT rates: European Commission, Taxes in Europe Database (TEDB). Compiled and changed by Strale.",
+    license: "CC-BY-4.0",
+    license_url: "https://creativecommons.org/licenses/by/4.0/",
+    source_note: `${compiled} Some rows use the member state's own tax authority where it was more current.`,
+  };
+}
+
 export const VAT_RATES: Record<string, VatCountry> = {
   AT: {
     // 4.9% on the basic foods in Annex 3 UStG from 1 July 2026 (TEDB; WKO
@@ -598,8 +628,9 @@ registerCapability("vat-rate-lookup", async (input: CapabilityInput) => {
   return {
     output: result,
     provenance: {
-      source: "algorithmic",
+      source: "strale-vat-rate-table",
       fetched_at: new Date().toISOString(),
+      ...sourceNotice(code),
     },
   };
 });

@@ -1,0 +1,25 @@
+Intent: move four tools to sources whose terms cover paid use, and add the licence notices our answers were missing.
+
+## What changed
+
+- **Holidays.** `public-holiday-lookup`, `holiday-calendar` and `business-day-check` read a table that ships with the API, generated from the vacanza/holidays library 0.111 (MIT). No request leaves Strale. Input and output keep their shape. The licence text sits beside the table and in each answer's provenance.
+- **Brazil.** `brazilian-company-data` reads OpenCNPJ, whose FAQ says use is free "inclusive para fins comerciais". One field is new, `data_as_of`: OpenCNPJ is a monthly copy of the tax authority's register, so the answer carries its date.
+- **Licence notices.** `croatian-company-data`, `greek-company-data`, `vat-rate-lookup`, `fr-bodacc-lookup`, `french-insolvency-check`, `food-safety-rating-uk`, `vasp-verify`, `vasp-non-compliant-check` and `us-product-recall-search` carry attribution, license and license_url. `hs-code-lookup` says its code is AI-generated and must be checked before use.
+- **Source line.** `charity-lookup-uk` names findthatcharity.uk, which is what the code reads.
+- **Vendor-terms register.** 13 rows with quotes, read 2026-12-23. Four compared sources that are not used are on the prohibited-host list. DQ-51 is open for findthatcharity.uk.
+- **Outbox.** Three rows brought up to date.
+
+## Updating the holiday table
+
+Pin the new library version in `apps/api/scripts/holidays/generate-public-holidays.py`, run it, run `src/lib/public-holidays.test.ts`, then update the `public-holidays-table` row in `config/reference-data.yaml`. The library publishes about twice a month; new holidays and moved dates arrive only this way.
+
+## Known limits
+
+- The holiday calendar has no answer for years before a country's list starts (Germany 1991, Romania 1997, Spain 2008) or after 2076.
+- Ukraine has no holidays listed from 2023, because its public holidays are ordinary working days under martial law.
+- No licence statement specific to Brazil's CNPJ dataset was found; the general open-data decree (8.777/2016) is the basis for the data.
+
+## For the next session
+
+- The French insolvency tools' public limitation texts are held for Petter (compliance category). They say no personal data is processed, but a notice can name a sole trader.
+- The reuse terms of the four non-EU VAT sources (GB, NO, CH, IS) were not read. Those rows credit the authority and claim no licence.

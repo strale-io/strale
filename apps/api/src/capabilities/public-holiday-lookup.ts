@@ -1,8 +1,8 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { PUBLIC_HOLIDAYS_PROVENANCE } from "../lib/public-holidays.js";
 import { getHolidays } from "./holiday-calendar.js";
 
-// Public holiday lookup via Nager.Date API — free, no key required
-// https://date.nager.at/api/v3/PublicHolidays/{year}/{countryCode}
+// Answers from the bundled holiday table (lib/public-holidays.ts).
 
 registerCapability("public-holiday-lookup", async (input: CapabilityInput) => {
   const rawCountry =
@@ -35,23 +35,14 @@ registerCapability("public-holiday-lookup", async (input: CapabilityInput) => {
     throw new Error("'year' must be a valid year between 1900 and 2100.");
   }
 
-  // Shared Nager.Date integration — brings the 24h cache, the 204/empty-body
-  // "not covered" handling, and the JSON.parse guard along with it.
-  const data: Array<{
-    date: string;
-    localName: string;
-    name: string;
-    fixed: boolean;
-    global: boolean;
-    types: string[];
-  }> = await getHolidays(countryCode, year);
+  const data = getHolidays(countryCode, year);
 
   // Format holidays
   const holidays = data.map((h) => ({
     date: h.date,
     name: h.name,
     local_name: h.localName,
-    type: h.types?.join(", ") ?? "Public",
+    type: h.types.join(", "),
     fixed: h.fixed,
     global: h.global,
   }));
@@ -89,7 +80,7 @@ registerCapability("public-holiday-lookup", async (input: CapabilityInput) => {
       next_upcoming: nextUpcoming,
     },
     provenance: {
-      source: "date.nager.at",
+      ...PUBLIC_HOLIDAYS_PROVENANCE,
       fetched_at: new Date().toISOString(),
     },
   };

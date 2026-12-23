@@ -1,12 +1,11 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { getHolidays } from "./holiday-calendar.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
 // changes its working week and move this date. Public holidays are not held
-// here: they come live from Nager.Date (holiday-calendar.ts).
+// here: they come from the bundled table (lib/public-holidays.ts).
 export const WEEKEND_TABLE_AS_OF = "2026-11-06";
 
 // Countries with a Friday-Saturday weekend, each with the source it was
@@ -47,69 +46,23 @@ function isWeekend(date: Date, countryCode: string): boolean {
   return day === 0 || day === 6; // Standard Sat-Sun
 }
 
-const NAGER = "Nager.Date public-holiday API";
-
 /**
- * The two answers `getHolidays` gives for a country it has no calendar for:
- * a 404 (not a code it recognises) and a 204 (recognised, no data). They are
- * matched by their wording in holiday-calendar.ts, and only those two: a
- * wording change there makes this false, so the call is filed as a provider
- * failure instead of a refusal; both are unbilled. The business-day tests pin
- * both wordings.
+ * Countries the holiday table covers but whose working week no source here
+ * confirms (see the unverified rows above; Israel, Nepal and Palestine have no
+ * row, Brunei takes Friday and Sunday off, North Korea's week is not
+ * published). A wrong weekend makes a wrong answer, so they are refused.
  */
-function isUncoveredCountry(err: unknown): boolean {
-  const message = err instanceof Error ? err.message : "";
-  return /^Country '[A-Z0-9]{2}' (not supported by Nager\.Date API|is not covered by the Nager\.Date holiday data source)/.test(message);
-}
+export const UNCONFIRMED_WEEKEND: ReadonlySet<string> = new Set(["AF", "BN", "IL", "IR", "JO", "KP", "MV", "NP", "PS"]);
 
-/**
- * Nager.Date holds 50 years either side of the current year and answers HTTP
- * 400 outside that window (checked live on 2026-11-11: 1976 and 2076 answered,
- * 1975 and 2077 drew 400). For a year outside the window that 400 is a fact
- * about the caller's date, not an outage: a refusal, unbilled and not counted
- * against the capability. A 400 for a year inside the window is not explained
- * by the caller's input, so it stays a provider failure.
- */
-const NAGER_YEAR_WINDOW = 50;
-function isYearOutOfRange(err: unknown, year: number): boolean {
-  if (!/^Nager\.Date API error: HTTP 400$/.test(err instanceof Error ? err.message : "")) return false;
-  // UTC year. Within about an hour of New Year, Nager.Date's own clock may sit
-  // in the next year; a 400 at that edge is filed as a provider failure, which
-  // is still unbilled.
-  const current = new Date().getUTCFullYear();
-  return year < current - NAGER_YEAR_WINDOW || year > current + NAGER_YEAR_WINDOW;
-}
-
-/**
- * Nager.Date gave no answer: 429 or 5xx, a timeout, a network error or a body
- * that does not parse. An error that is none of these (our own code breaking)
- * is returned unchanged, so a defect is never relabelled as the provider's.
- */
-function holidayFailure(err: unknown): Error {
-  const name = err instanceof Error ? err.name : "";
-  const message = err instanceof Error ? err.message : String(err);
-  if (name === "TimeoutError" || name === "AbortError") {
-    return new UpstreamUnavailableError(NAGER, "timeout; retry shortly.", { code: "timeout", cause: err });
-  }
-  if (err instanceof TypeError && (message === "fetch failed" || message === "terminated")) {
-    const cause = (err as { cause?: { code?: unknown } }).cause;
-    const code = typeof cause?.code === "string" ? cause.code : null;
-    return new UpstreamUnavailableError(NAGER, `network error${code ? ` (${code})` : ""}; retry shortly.`, { code, cause: err });
-  }
-  const status = /^Nager\.Date API error: HTTP (\d{3})$/.exec(message)?.[1];
-  if (status) {
-    const code = Number(status);
-    return new UpstreamUnavailableError(NAGER, `HTTP ${status}${code === 429 || code >= 500 ? "; retry shortly." : "."}`, {
-      code: `HTTP ${status}`,
-      retryable: code === 429 || code >= 500,
-      cause: err,
-    });
-  }
-  if (message.startsWith("Nager.Date API returned an unparseable response")) {
-    return new UpstreamUnavailableError(NAGER, "the response did not parse.", { code: "unparseable", cause: err });
-  }
-  return err instanceof Error ? err : new Error(message);
-}
+/** First date the weekend above applies in countries that changed it; earlier dates are refused. */
+export const WEEKEND_SINCE: Readonly<Record<string, string>> = {
+  AE: "2022-01-01", // see the note on the UAE above
+  KW: "2007-09-01", // cabinet decision for government offices, as reported by Asharq Al-Awsat (2007-05-27)
+  OM: "2013-05-01", // see the OM row above
+  QA: "2003-08-01", // as reported by Arab News (2003-07-21)
+  SA: "2013-06-29", // royal order of 2013-06-23, as reported by Crowell & Moring and Arab News
+  TW: "2001-01-01", // two-day weekend for all government bodies, as described in a study at koreascience.kr (JAKO200217033967408)
+};
 
 function formatDate(d: Date): string {
   return d.toISOString().split("T")[0];
@@ -125,64 +78,33 @@ function addDays(d: Date, n: number): Date {
 const SEARCH_DAYS = 15;
 
 /**
- * Whether a Nager.Date entry is a day off for business: a public or a bank
- * holiday. Nager.Date also lists days that are not, such as school-only days
- * (Austria's regional saints' days), authority-only days (the Netherlands'
- * Liberation Day, Missouri's Truman Day), optional days (Portugal's Carnival)
- * and observances (Lincoln's Birthday); counting them answered "not a
- * business day", billed, on ordinary working days. A public or bank holiday
- * kept only in some regions still counts for the whole country: Nager.Date
- * lists nationwide days such as New Year's Day in the United Kingdom and Good
- * Friday in Switzerland as regional, so dropping regional entries would be
- * wrong in the other direction. An entry with no type list counts.
+ * Whether a calendar entry is a day off for business: a public or a bank
+ * holiday. Optional days (Portugal's Carnival) and government-office days
+ * (Christmas Eve in the United States) are listed too, and are ordinary working
+ * days for most businesses.
  */
-export function isDayOff(h: { types?: unknown }): boolean {
-  if (!Array.isArray(h.types)) return true;
+export function isDayOff(h: { types: readonly string[] }): boolean {
   return h.types.includes("Public") || h.types.includes("Bank");
 }
 
 /**
- * One year's public holidays for the country, or a throw that is never
- * billed. A country Nager.Date holds no calendar for (its 404 and 204) is a
- * refusal: the answer would check weekends only and could call a public
- * holiday a business day, so it is not sold as a business-day check. It used
- * to be answered weekends-only and billed (promise-audit T1).
+ * The days off of one year, keyed by date, with the name to report. A holiday
+ * kept only in some regions counts for the country when at least half of its
+ * regions keep a holiday that day (Good Friday in Switzerland), and does not
+ * when fewer do (Corpus Christi in Germany), because there is no region input.
  */
-async function holidaysFor(countryCode: string, year: number, dateKey: string): Promise<any[]> {
-  let holidays: unknown;
-  try {
-    holidays = await getHolidays(countryCode, year);
-  } catch (err) {
-    // degraded-ok: every Nager.Date failure leaves here as a throw, unbilled: a refusal for the caller's input, otherwise a provider failure.
-    if (isYearOutOfRange(err, year)) {
-      if (dateKey.startsWith(`${year}-`)) {
-        throw inputRefusal(
-          `'date' must be in a year the Nager.Date holiday calendar covers (about 50 years either side of the current year); ${year} is outside that range.`,
-          "date",
-          "Send 'date' as a YYYY-MM-DD date within about 50 years of the current year.",
-        );
-      }
-      throw inputRefusal(
-        `'date' must be at least 15 days inside the years the Nager.Date holiday calendar covers (about 50 years either side of the current year); the search for the next or previous business day from ${dateKey} reaches ${year}, which is outside them.`,
-        "date",
-        "Send 'date' as a YYYY-MM-DD date at least 15 days inside that range.",
-      );
-    }
-    if (isUncoveredCountry(err)) {
-      throw inputRefusal(
-        `'country_code' must be a country Strale holds a public-holiday calendar for, and the Nager.Date holiday source holds none for '${countryCode}', so Strale cannot say whether ${dateKey} is a business day.`,
-        "country_code",
-        "Send 'country_code' as a 2-letter code the holiday calendar covers (listed at https://date.nager.at/api/v3/AvailableCountries).",
-      );
-    }
-    throw holidayFailure(err);
+export function daysOff(holidays: readonly PublicHoliday[], regions: number): Map<string, string> {
+  const byDate = new Map<string, PublicHoliday[]>();
+  for (const h of holidays.filter(isDayOff)) byDate.set(h.date, [...(byDate.get(h.date) ?? []), h]);
+  const off = new Map<string, string>();
+  for (const [date, entries] of byDate) {
+    const nationwide = entries.find((h) => h.global);
+    const keeping = new Set(entries.flatMap((h) => h.counties ?? []));
+    if (!nationwide && keeping.size * 2 < regions) continue;
+    const widest = entries.reduce((a, b) => ((b.counties?.length ?? 0) > (a.counties?.length ?? 0) ? b : a));
+    off.set(date, (nationwide ?? widest).name);
   }
-  // A 200 whose body parses but is not a holiday list is no answer either:
-  // without this it surfaced as a TypeError from `.map`.
-  if (!Array.isArray(holidays)) {
-    throw new UpstreamUnavailableError(NAGER, "the response was not a holiday list.", { code: "unparseable" });
-  }
-  return holidays;
+  return off;
 }
 
 registerCapability("business-day-check", async (input: CapabilityInput) => {
@@ -206,38 +128,51 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
 
   const dateKey = formatDate(date);
 
-  // The next and previous business day are searched up to SEARCH_DAYS either
-  // side, which can cross into the adjacent year: its holidays count too.
-  const years = [...new Set([addDays(date, -SEARCH_DAYS), date, addDays(date, SEARCH_DAYS)].map((d) => d.getUTCFullYear()))];
-  const holidays: any[] = [];
-  for (const y of years) holidays.push(...(await holidaysFor(countryCode, y, dateKey)));
+  const coverage = holidayCoverage(countryCode);
+  if (!coverage || UNCONFIRMED_WEEKEND.has(countryCode)) {
+    throw inputRefusal(
+      `'country_code' must be a country Strale holds a public-holiday calendar and a confirmed weekend for; it holds none for '${countryCode}', so it cannot say whether ${dateKey} is a business day.`,
+      "country_code",
+      "Send 'country_code' as a 2-letter ISO country code such as SE, US or DE.",
+    );
+  }
 
-  const daysOff = holidays.filter(isDayOff);
-  const holidayDates = new Set(daysOff.map((h: any) => h.date));
+  // The next and previous business day are searched up to SEARCH_DAYS either
+  // side, which can cross into the adjacent year: its holidays count too, and
+  // the whole search must stay inside the calendar and the current weekend.
+  const from = [`${coverage.from}-01-01`, WEEKEND_SINCE[countryCode] ?? ""].sort()[1];
+  const [searchStart, searchEnd] = [addDays(date, -SEARCH_DAYS), addDays(date, SEARCH_DAYS)];
+  if (formatDate(searchStart) < from || searchEnd.getUTCFullYear() > coverage.to) {
+    const first = formatDate(addDays(new Date(`${from}T00:00:00Z`), SEARCH_DAYS));
+    const last = formatDate(addDays(new Date(`${coverage.to}-12-31T00:00:00Z`), -SEARCH_DAYS));
+    throw inputRefusal(
+      `'date' must be between ${first} and ${last} for ${countryCode}, the dates its calendar covers.`,
+      "date",
+      `Send 'date' as a YYYY-MM-DD date from ${first} to ${last}.`,
+    );
+  }
+  const years = [...new Set([searchStart, date, searchEnd].map((d) => d.getUTCFullYear()))];
+  const holidays = daysOff(years.flatMap((y) => publicHolidays(countryCode, y) ?? []), coverage.regions);
 
   const weekend = isWeekend(date, countryCode);
-  const isHoliday = holidayDates.has(dateKey);
+  const isHoliday = holidays.has(dateKey);
   const isBusinessDay = !weekend && !isHoliday;
 
   let reason: string | null = null;
   if (weekend) reason = "weekend";
-  else if (isHoliday) {
-    const onDate = daysOff.filter((h: any) => h.date === dateKey);
-    const holiday = onDate.find((h: any) => h.global !== false) ?? onDate[0];
-    reason = `public_holiday: ${holiday?.name ?? holiday?.localName ?? "Unknown"}`;
-  }
+  else if (isHoliday) reason = `public_holiday: ${holidays.get(dateKey)}`;
 
   // Find next business day
   let next = addDays(date, 1);
   for (let i = 1; i < SEARCH_DAYS; i++) {
-    if (!isWeekend(next, countryCode) && !holidayDates.has(formatDate(next))) break;
+    if (!isWeekend(next, countryCode) && !holidays.has(formatDate(next))) break;
     next = addDays(next, 1);
   }
 
   // Find previous business day
   let prev = addDays(date, -1);
   for (let i = 1; i < SEARCH_DAYS; i++) {
-    if (!isWeekend(prev, countryCode) && !holidayDates.has(formatDate(prev))) break;
+    if (!isWeekend(prev, countryCode) && !holidays.has(formatDate(prev))) break;
     prev = addDays(prev, -1);
   }
 
@@ -250,6 +185,6 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
       next_business_day: formatDate(next),
       previous_business_day: formatDate(prev),
     },
-    provenance: { source: "strale-calendar+nager.date", fetched_at: new Date().toISOString() },
+    provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, source: "strale-calendar+vacanza/holidays", fetched_at: new Date().toISOString() },
   };
 });

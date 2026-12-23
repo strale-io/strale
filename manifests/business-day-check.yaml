@@ -29,7 +29,7 @@ output_schema:
       type: string
     previous_business_day:
       type: string
-data_source: Strale calendar engine + Nager.Date API
+data_source: "Strale calendar engine + holiday calendar generated from the vacanza/holidays library (MIT License)"
 data_source_type: computed
 transparency_tag: algorithmic
 freshness_category: reference-data
@@ -62,31 +62,43 @@ output_field_reliability:
   previous_business_day: guaranteed
 limitations:
   - title: Weekend definition varies by country
-    text: Uses Sat-Sun weekends for most countries and Fri-Sat for some Middle Eastern, North African and South Asian countries (for example Bahrain, Algeria and Bangladesh); some Fri-Sat rows are marked unverified in the code. Countries without a holiday calendar, such as Israel, Iran and Nepal, are refused whatever their weekend (see below).
-    category: accuracy
-    severity: info
-  - title: Which holidays count, and regional holidays
     text: >-
-      Public and bank holidays count as days off; school, government-office, optional and observance days listed in the
-      holiday data do not. A bank holiday counts even where most businesses work (for example Good Friday in Belgium). A
-      public or bank holiday kept only in some states or regions (for example Corpus Christi in parts of Germany, or Good
-      Friday in some US states) is counted for the whole country, so the answer is "not a business day" everywhere in that
-      country on that date. There is no region input.
+      Uses Sat-Sun weekends for most countries and Fri-Sat for some Middle Eastern, North African and South Asian countries
+      (for example Bahrain, Algeria and Bangladesh); some Fri-Sat rows are marked unverified in the code. Countries whose
+      weekend is not confirmed are refused and not charged: Afghanistan, Brunei, Iran, Israel, Jordan, the Maldives, Nepal,
+      North Korea and Palestine. So are dates before the current weekend began in the UAE (2022), Saudi Arabia and Oman
+      (2013), Kuwait (2007), Qatar (2003) and Taiwan (2001). Weekend days made into working days to bridge a holiday, as in
+      China, are not known to the tool, and regional weekends, as in parts of Malaysia, are not either.
     category: accuracy
     severity: warning
-  - title: Holiday data from Nager.Date
+  - title: Which holidays count, and regional holidays
     text: >-
-      Depends on the Nager.Date API for holiday data. If the API is unreachable, rate-limited or returns an
-      unreadable answer, the call fails and is not charged. A country Nager.Date holds no holiday calendar for (for example
-      Thailand, the United Arab Emirates and Saudi Arabia) and a code it does not recognise are refused and not charged,
-      because weekends alone cannot say whether a day is a business day. Nager.Date covers about 50 years either side of the
-      current year; a date outside that window, or within about two weeks of either end of it, is refused and not charged.
-    category: dependency
+      Public and bank holidays count as days off; optional and government-office days do not. A bank holiday counts even
+      where most businesses work (for example Good Friday in Belgium). A holiday kept only in some states or regions counts
+      for the whole country when at least half of its regions keep it (for example Good Friday in Switzerland) and is
+      ignored when fewer do (for example Corpus Christi in Germany, or Good Friday in some US states), so the answer can be
+      wrong for a single region. There is no region input.
+    category: accuracy
+    severity: warning
+  - title: Countries and years covered
+    text: >-
+      Holds 247 countries and territories. Most have 1976 to 2076; some start later (for example Germany 1991, Romania
+      1997, Spain 2008) and three end earlier (Ukraine 2027, Sri Lanka 2027, India 2035). A country
+      outside the calendar, or a date outside those years or within about two weeks of either end, is refused and not
+      charged. Ukraine has no holidays listed from 2023, because its public holidays are ordinary working days under
+      martial law.
+    category: coverage
+    severity: warning
+  - title: Later dates are calculated
+    text: >-
+      The calendar ships with the tool and is updated with new releases of its source, not per call (current release
+      15 December 2026). A holiday declared after that is missing until the next update. Dates that follow the moon or an
+      annual government decision, such as Eid, are estimates until announced, and some names say so.
+    category: freshness
     severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: nager-date
-  checks: pending
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: vacanza-holidays

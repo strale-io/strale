@@ -184,7 +184,14 @@ registerCapability("croatian-company-data", async (input: CapabilityInput) => {
     output,
     provenance: {
       source: "sudreg-data.gov.hr (Sudski registar — Croatian Court Register)",
+      source_url: "https://data.gov.hr/ckan/dataset/sudski-registar",
       fetched_at: new Date().toISOString(),
+      // The licence's own notice wording for a source that sets none (Otvorena dozvola, section II).
+      attribution:
+        "Sudski registar, Ministarstvo pravosuđa, uprave i digitalne transformacije. Sadrži informacije tijela javne vlasti u skladu s Otvorenom dozvolom (contains public-sector information under the Croatian Open Licence).",
+      license: "Otvorena dozvola (Croatian Open Licence)",
+      license_url: "https://data.gov.hr/otvorena-dozvola",
+      source_note: "Read from the register at fetched_at. Strale selected, renamed and reformatted the fields.",
     },
   };
 });

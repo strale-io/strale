@@ -30,7 +30,6 @@ const OFFLINE_SOURCE_TYPES = new Set(["computed", "reference"]);
  * stale, so the list cannot quietly grow a dead row.
  */
 const NOT_OFFLINE = new Map<string, string>([
-  ["business-day-check", "fetches the public-holiday calendar; the expected answer depends on it"],
   ["c2pa-inspect", "fetches the asset at the input URL"],
   ["company-industry-classify", "classifies with an LLM call"],
   ["document-ocr", "fetches the document at the input URL; the engine is judged in document-ocr.test.ts and scripts/ci/ocr-probe.mjs"],
@@ -51,7 +50,7 @@ const UNSTUBBED_REACH = /getExecutor\(|["']node:(?:dns|net|http|https|tls|dgram)
  * shrinks to nothing passes vacuously (LESSONS.md F5); this keeps it honest.
  * Raise it as coverage grows; never lower it to make a red run green.
  */
-const MIN_COVERED = 79;
+const MIN_COVERED = 82;
 
 type Manifest = ContractManifest;
 

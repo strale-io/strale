@@ -28,11 +28,11 @@ output_schema:
       type: integer
     holidays:
       type: array
-data_source: Nager.Date API (date.nager.at)
-data_source_type: api
+data_source: "Holiday calendar generated from the vacanza/holidays library (MIT License)"
+data_source_type: reference
 transparency_tag: algorithmic
 freshness_category: reference-data
-maintenance_class: free-stable-api
+maintenance_class: pure-computation
 # SA.2b: per-capability PII classification (F-A-003, F-A-009)
 processes_personal_data: false
 geography: global
@@ -61,22 +61,30 @@ output_field_reliability:
   country_code: guaranteed
   year: guaranteed
 limitations:
-  - title: Not all countries are covered
+  - title: Regional holidays, and days left out
     text: >-
-      Nager.Date covers 200+ countries but has notable gaps, including Thailand,
-      India, Malaysia, Pakistan, the UAE, and Saudi Arabia (verified 2026-08-20).
-      Uncovered countries return a structured "not covered" error. Machine-readable
-      coverage list: https://date.nager.at/api/v3/AvailableCountries
+      Regional holidays are listed with "global" set to false and their regions in "counties". School days, half days, observances that are ordinary
+      working days, and days kept by one religious or ethnic community are left out.
+    category: coverage
+    severity: info
+  - title: Countries and years covered
+    text: >-
+      Holds 247 countries and territories. Most have 1976 to 2076; some start later (for example Germany 1991, Romania
+      1997, Spain 2008) and three end earlier (Ukraine 2027, Sri Lanka 2027, India 2035). A country or year outside the
+      calendar is refused and not charged. Ukraine has no holidays listed from 2023, because its public holidays are
+      ordinary working days under martial law.
     category: coverage
     severity: warning
-  - title: Regional/local holidays may not be included
-    text: Only national/federal holidays included — regional and local holidays may be missing
-    category: coverage
+  - title: Later dates are calculated
+    text: >-
+      The calendar ships with the tool and is updated with new releases of its source, not per call (current release
+      15 December 2026). A holiday declared after that is missing until the next update. Dates that follow the moon or an
+      annual government decision, such as Eid, are estimates until announced, and some names say so.
+    category: freshness
     severity: info
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
-  lane: allowed_with_checks
-  acquisition_method: vendor_api
-  upstream_vendor: nager-date
-  checks: pending
+  lane: preferred
+  acquisition_method: licensed_bulk
+  upstream_vendor: vacanza-holidays
