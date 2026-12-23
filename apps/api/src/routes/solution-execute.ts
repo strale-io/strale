@@ -39,8 +39,8 @@ import { spendCapWouldExceed } from "./do.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
-import { replayedBundle } from "../lib/solution-replay.js";
-import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
+import { bundleAnswer, replayedBundle } from "../lib/solution-replay.js";
+import { anyStepRetryable } from "../lib/solution-step-failure.js";
 import {
   aggregateSolutionOutcome,
   assessOutput,
@@ -601,6 +601,16 @@ solutionExecuteRoute.post(
       slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
     );
 
+    // Stored with the run, and the response below reads it too: a repeated key
+    // must say what this answer says, and the results alone do not tell it.
+    const answer = bundleAnswer(
+      allFailed ? "failed" : (errorCount > 0 ? "partial" : "completed"),
+      outcome.error_message,
+      execResult.failures,
+      gated,
+    );
+    auditTrail.answer = answer;
+
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
     // F-B-022: AWAIT the phase-2 UPDATE. If it fails, the wallet was debited
     // in phase-1 (unless allFailed, in which case we already refunded at
@@ -727,7 +737,7 @@ solutionExecuteRoute.post(
         // were skipped, and the caller should still be told.
         ...(execResult.errors.length || (refundRequired && !gated) ? { details: {
           // A gated run says the same under `gated` below.
-          ...(refundRequired && !gated ? { charged: false, reason: outcome.error_message } : {}),
+          ...(refundRequired && !gated ? { charged: false, reason: answer.refund_reason } : {}),
           retryable: bundleRetryable,
           next_step: !refundRequired
             ? "Inspect the failed steps before retrying; a rerun charges the solution price again."
@@ -740,7 +750,7 @@ solutionExecuteRoute.post(
                   : execResult.errors.length === 0
                     ? "This run was refunded; a retry with the same input gets the same answer. Check which inputs you gave: a step without its input is skipped."
                     : "This run was refunded; a retry with the same input will not change the failed steps. Follow each step's advice under 'errors' first.",
-          errors: stepFailureEntries(execResult.failures),
+          errors: answer.errors,
         } } : {}),
         step_count: totalSteps,
         latency_ms: latencyMs,
@@ -749,17 +759,7 @@ solutionExecuteRoute.post(
         // Present only when a precondition stopped the run. Says which step
         // stopped it, what it saw, and — because the caller's next question is
         // always "was I charged?" — that they were not.
-        ...(gated
-          ? {
-              gated: {
-                stopped_at: gated.capabilitySlug,
-                field: gated.field,
-                observed: gated.observed,
-                reason: gated.reason,
-                charged: false,
-              },
-            }
-          : {}),
+        ...(gated ? { gated: answer.gated } : {}),
       },
       meta: {
         solution_used: sol.slug,

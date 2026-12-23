@@ -49,7 +49,19 @@
         ],
         "stepsSucceeded": 1,
         "stepsFailed": 0,
-        "refunded": true
+        "refunded": true,
+        "answer": {
+          "status": "completed",
+          "refund_reason": "gate tripped: domain-reputation.resolves",
+          "errors": [],
+          "gated": {
+            "stopped_at": "domain-reputation",
+            "field": "resolves",
+            "observed": false,
+            "reason": "the domain does not resolve",
+            "charged": false
+          }
+        }
       }
     }
   }

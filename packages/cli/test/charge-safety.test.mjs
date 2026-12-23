@@ -167,7 +167,7 @@ test("a recorded failure is an error, also when the caller gave no key", async (
   const { run } = await api(t, (_q, res) => json(res, 200, replayed.failed));
   const { code, error } = await run(RUN);
   assert.equal(code, EXIT.API_ERROR);
-  assert.match(error.message, /failed and was not charged/);
+  assert.equal(error.message, "The call with this idempotency_key failed and was not charged. To run it again, repeat the command.");
 });
 
 test("a call that never left says that nothing was charged", async () => {

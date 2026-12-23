@@ -1386,9 +1386,13 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
     }
     if (!claimId) {
       if (cached?.status === "completed") {
+        const { steps, errors = [] } = (cached.output ?? {}) as { steps?: unknown; errors?: string[] };
         return c.json({
           solution: sol.slug,
-          steps: (cached.output as { steps?: unknown })?.steps ?? cached.output,
+          steps: steps ?? cached.output,
+          // The first answer named the steps that were not done. Without them
+          // this one reads as a complete run.
+          ...(errors.length ? { errors: errors.map((e) => e.replace(/(?<=: ).*/s, (text) => sanitizeFailureReason(text))) } : {}),
           _meta: {
             solution: sol.slug,
             replayed: true,

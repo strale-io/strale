@@ -23,19 +23,19 @@ const EARLIER_CHECK_PAID = `An earlier check of this run finished and was charge
 const MAX_ATTEMPTS = 10;
 
 const KEY_FIELD_REFUSED =
-  "The idempotency_key field must hold one key, without spaces or line breaks. Nothing was sent. Paste only the key from the earlier error, or empty the field for a new paid run.";
+  "The idempotency_key field must hold one key, without a label, spaces, line breaks, colons or brackets. Nothing was sent. Paste only the key from the earlier error, or empty the field for a new paid run.";
 
 /**
  * The key in the Idempotency Key field, also when it was pasted with its
- * label or quotes. Undefined when the field is empty.
+ * label, quotes or brackets. Undefined when the field is empty.
  */
 function pastedKey(value) {
   const field = (value ?? "").toString().trim();
   if (!field) return undefined;
   const key = field
-    .replace(/^["'`]*idempotency[\s_-]*key["'`]*\s*[:=]\s*/i, "")
-    .replace(/^["'`]+|["'`.,;]+$/g, "");
-  if (!key || /\s/.test(key)) throw new Error(KEY_FIELD_REFUSED);
+    .replace(/^["'`(<[{]*(?:idempotency[\s_-]*)?key["'`]*\s*[:=]\s*/i, "")
+    .replace(/^["'`(<[{]+|["'`)>\]}.,;]+$/g, "");
+  if (!key || /[\s:=()<>[\]{}"'`]/.test(key)) throw new Error(KEY_FIELD_REFUSED);
   return key;
 }
 

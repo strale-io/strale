@@ -485,7 +485,11 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
     throw new CliError(
       {
         error_code: "execution_failed",
-        message: FAILED_BEFORE.replace("call without idempotency_key", "leave out '--idempotency-key'"),
+        // Without the flag, the next run has a new key by itself.
+        message: FAILED_BEFORE.replace(
+          "call without idempotency_key",
+          givenKey === undefined ? "repeat the command" : "leave out '--idempotency-key'",
+        ),
         retryable: true,
         source: "api",
         details: { result: first.result ?? first },

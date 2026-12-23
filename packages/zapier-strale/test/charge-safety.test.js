@@ -146,6 +146,13 @@ describe("Zapier charge safety", () => {
     '"Idempotency Key: k-1"',
     "`k-1`",
     "k-1.",
+    "(k-1)",
+    "<k-1>",
+    "[k-1]",
+    "Key:k-1",
+    "key: k-1",
+    "(Idempotency Key: k-1)",
+    "Idempotency Key: <k-1>",
   ])
     it(`reads the key in ${pasted}`, async () => {
       const sent = api(collected("vat-validate"));
@@ -159,6 +166,9 @@ describe("Zapier charge safety", () => {
     "Idempotency Key:",
     "Idempotency Key k-1",
     '""',
+    "()",
+    "id:k-1",
+    "k-1(copy)",
   ])
     it(`refuses ${pasted} without sending`, async () => {
       const e = await failure(
@@ -167,7 +177,7 @@ describe("Zapier charge safety", () => {
       assert.equal(e.name, "HaltedError");
       assert.match(
         e.message,
-        /The Idempotency Key field must hold one key, without spaces.*Nothing was sent/
+        /The Idempotency Key field must hold one key, without a label, spaces.*Nothing was sent/
       );
     });
 

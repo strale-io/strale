@@ -119,7 +119,6 @@ const readable: Record<string, (key: string) => string> = {
   "a list item": (k) => `\n- idempotency_key: ${k}`,
   "the key in capitals": (k) => `\nidempotency_key: ${k.toUpperCase()}`,
   "the key on the next line": (k) => `\nidempotency_key:\n${k}\n`,
-  "the same line as the task": (k) => ` idempotency_key: ${k}`,
   "the line twice": (k) => `\nidempotency_key: ${k}\nidempotency_key: ${k}`,
 };
 
@@ -134,6 +133,21 @@ for (const [name, line] of Object.entries(readable)) {
 }
 
 const unreadable: Record<string, (key: string) => string> = {
+  "the same line as the task": (k) => ` idempotency_key: ${k}`,
+  "the key alone": (k) => `\n${k}`,
+  "the key alone, in backticks": (k) => `\n\`${k}\``,
+  "an escaped underscore": (k) => `\nidempotency\\_key: ${k}`,
+  "non-breaking hyphens in the key": (k) => `\nidempotency_key: ${k.replaceAll("-", "\u2011")}`,
+  "a non-breaking hyphen in the label": (k) => `\nidempotency\u2011key: ${k}`,
+  "en dashes in the key, alone": (k) => `\n${k.replaceAll("-", "\u2013")}`,
+  "the label idempotency": (k) => `\nidempotency: ${k}`,
+  "the label idempotent_key": (k) => `\nidempotent_key: ${k}`,
+  "the label idempotency_id": (k) => `\nidempotency_id: ${k}`,
+  "the label key": (k) => `\nkey: ${k}`,
+  "the label key without a separator": (k) => `\nkey ${k}`,
+  "another label": (k) => `\nretry of ${k}`,
+  "a cut-off key alone": (k) => `\n${k.slice(0, -1)}`,
+  "the label key on the line of the task": (k) => ` (key: ${k})`,
   "no separator": (k) => `\nidempotency_key ${k}`,
   "a cut-off key": (k) => `\nidempotency_key: ${k.slice(0, -1)}`,
   "a key that is not ours": () => "\nidempotency_key: k-1",
@@ -178,6 +192,48 @@ test("a new task that only mentions the words is told how to be sent, and can be
     assert.deepEqual((await run(`${again}\nidempotency_key: ${lost.idempotency_key}`)).output, { valid: true });
   }
   assert.equal(charges(), 1);
+});
+
+test("nothing is cut from the task's own line", async (t) => {
+  const { calls, run } = await shop(t);
+  for (const task of ["explain the setting Idempotency-Key: none", `explain the header Idempotency-Key: ${PAID}`]) {
+    assert.equal((await run(task)).error_code, "invalid_request");
+    assert.equal(calls.length, 0);
+  }
+  const task = "explain the setting Idempotency-Key: none";
+  await run(`${task}\nidempotency_key: none`);
+  assert.equal(calls[0]!.body.task, task);
+});
+
+test("a key without its task is not sent", async (t) => {
+  const { calls, run } = await shop(t);
+  for (const input of [PAID, `key: ${PAID}`, `retry: ${PAID}`, `idempotency_key: ${PAID}`]) {
+    assert.equal((await run(input)).error_code, "invalid_request", input);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("a task that ends with an identifier or a link is sent as it is", async (t) => {
+  const { calls, run } = await shop(t);
+  const tasks = [
+    `look up order ${PAID}`,
+    `read https://example.com/orders/${PAID}`,
+    `read this page and list its prices:\nhttps://example.com/orders/${PAID}`,
+    "find the key figures of the company\nSE556703748501",
+  ];
+  for (const task of tasks) await run(task);
+  assert.deepEqual(calls.map((c) => c.body.task), tasks);
+});
+
+test("a long text takes no noticeable time to read", async (t) => {
+  const { run } = await shop(t);
+  // Far above what it takes (some milliseconds) and far below a time that grows with the square of the length.
+  for (const gap of [" ", "\n", "\"", "- "]) {
+    const start = performance.now();
+    await run(`read this${gap.repeat(100_000)}and that`);
+    await run(`read this\nidempotency_key:${gap.repeat(100_000)}and that`);
+    assert.ok(performance.now() - start < 3_000, JSON.stringify(gap));
+  }
 });
 
 test("the key that straleio makes without a global crypto is read too", async (t) => {

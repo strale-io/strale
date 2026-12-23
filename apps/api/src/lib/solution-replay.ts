@@ -1,6 +1,7 @@
 import { aggregateSolutionOutcome, outcomeFromOutput } from "./execution-outcome.js";
-import { evaluateGates } from "./solution-executor.js";
+import { evaluateGates, type SolutionExecutionResult } from "./solution-executor.js";
 import { sanitizeFailureReason } from "./sanitize.js";
+import { stepFailureEntries, type StepFailure } from "./solution-step-failure.js";
 
 /** The columns of a finished bundle run that its replay is built from. */
 export interface RecordedBundle {
@@ -12,7 +13,36 @@ export interface RecordedBundle {
   latencyMs: number | null;
 }
 
+/** The parts of a bundle's first answer that its results alone do not tell. */
+interface BundleAnswer {
+  status: string;
+  /** Why the run was not charged. Null when it was. */
+  refund_reason: string | null;
+  /** The steps the answer listed as not done, skipped ones included. */
+  errors: Array<{ capability_slug: string; error?: unknown }>;
+  gated?: { stopped_at?: string; field?: string; observed?: unknown; reason: string; charged: false };
+}
+
+/** What the first answer says, stored in the run's audit so that a repeated key can say it again. */
+export function bundleAnswer(
+  status: string,
+  refundReason: string | null,
+  failures: readonly StepFailure[],
+  gated: SolutionExecutionResult["gated"],
+): BundleAnswer {
+  return {
+    status,
+    refund_reason: refundReason,
+    errors: stepFailureEntries(failures) as BundleAnswer["errors"],
+    ...(gated
+      ? { gated: { stopped_at: gated.capabilitySlug, field: gated.field, observed: gated.observed, reason: gated.reason, charged: false as const } }
+      : {}),
+  };
+}
+
 interface StoredAudit {
+  /** Missing on runs from before it was stored, and on runs that broke off without results. */
+  answer?: BundleAnswer;
   steps?: Array<{ capabilitySlug: string; status: string; error: string | null }>;
   stepsFailed?: number;
   refunded?: boolean;
@@ -26,10 +56,8 @@ const STOPPED_BY_GATE = "Not run — ";
  * said about failures, a stop and the charge. Without that, a bundle that was
  * stopped and refunded reads as a success.
  *
- * The row does not hold the first answer itself, so three things can differ.
- * Whether a retry could help is not stored and is left out. Failed steps come
- * from the audit trail. The gate's field comes from `gates`, today's
- * definition of the bundle, and is left out when that no longer stops the run.
+ * Whether a retry of the whole bundle could help is left out: this key only
+ * returns the record.
  */
 export function replayedBundle(
   prior: RecordedBundle,
@@ -44,33 +72,24 @@ export function replayedBundle(
   const steps = (prior.output as { steps?: unknown } | null)?.steps ?? prior.output;
   const results = (steps ?? {}) as Record<string, Record<string, unknown> | null>;
 
-  const failures = audit?.stepsFailed
-    ? (audit.steps ?? [])
-        .filter((s) => s.status === "failed" || s.status === "unavailable")
-        .map((s) => ({ capability_slug: s.capabilitySlug, error: s.error ?? "This step failed." }))
-    : [];
-  const gated = refunded ? stoppedBy(results, gates) : undefined;
-  // The rule that refunded the run, read from its results. Null when it needs
-  // something that was not stored.
-  const reason = prior.error
-    ? sanitizeFailureReason(prior.error)
-    : aggregateSolutionOutcome(Object.entries(results).map(([s, output]) => outcomeFromOutput(s, output))).error_message;
+  const answer = audit?.answer ?? answerFromResults(prior, audit, results, refunded, gates);
+  const { gated, refund_reason: reason, errors } = answer;
 
   return {
     result: {
       transaction_id: prior.id,
       solution_slug: slug,
-      status: !failed && audit?.stepsFailed ? "partial" : prior.status,
+      status: answer.status,
       steps,
-      ...(failures.length ? { errors: failures.map((s) => `${s.capability_slug}: ${s.error}`) } : {}),
-      ...(failures.length || (refunded && !gated)
+      ...(errors.length ? { errors: errors.map((s) => `${s.capability_slug}: ${s.error}`) } : {}),
+      ...(errors.length || (refunded && !gated)
         ? {
             details: {
               ...(refunded && !gated ? { charged: false, ...(reason ? { reason } : {}) } : {}),
               next_step: refunded
                 ? "This run was refunded, and this Idempotency-Key only returns its record. To run the bundle again, use a new key."
                 : "Inspect the failed steps before retrying; a rerun charges the solution price again.",
-              errors: failures,
+              errors,
             },
           }
         : {}),
@@ -78,16 +97,44 @@ export function replayedBundle(
       // status:"failed" would read as a charge or a success.
       price_cents: refunded ? 0 : prior.priceCents,
       latency_ms: prior.latencyMs,
-      ...(gated ? { gated: { ...gated, charged: false } } : {}),
+      ...(gated ? { gated } : {}),
     },
     meta: { idempotency_replay: true, audit },
   };
 }
 
+/** The first answer of a run that did not store it, as far as its results and audit still tell. */
+function answerFromResults(
+  prior: RecordedBundle,
+  audit: StoredAudit | null,
+  results: Record<string, Record<string, unknown> | null>,
+  refunded: boolean,
+  gates: Array<{ capabilitySlug: string; gateCondition: unknown }>,
+): BundleAnswer {
+  const reason = prior.error
+    ? sanitizeFailureReason(prior.error)
+    : aggregateSolutionOutcome(Object.entries(results).map(([s, output]) => outcomeFromOutput(s, output))).error_message;
+  const gated = refunded ? stoppedBy(results, reason ? [] : gates) : undefined;
+  return {
+    status: prior.status !== "failed" && audit?.stepsFailed ? "partial" : prior.status,
+    refund_reason: reason,
+    errors: audit?.stepsFailed
+      ? (audit.steps ?? [])
+          .filter((s) => s.status === "failed" || s.status === "unavailable")
+          .map((s) => ({ capability_slug: s.capabilitySlug, error: s.error ?? "This step failed." }))
+      : [],
+    ...(gated ? { gated } : {}),
+  };
+}
+
+/**
+ * The gate that stopped a run. `gates` is today's definition of the bundle, so
+ * it is only given for a run that has no other reason for its refund.
+ */
 function stoppedBy(
   results: Record<string, Record<string, unknown> | null>,
   gates: Array<{ capabilitySlug: string; gateCondition: unknown }>,
-) {
+): BundleAnswer["gated"] {
   const gate = evaluateGates(gates.map((g) => ({ ...g, output: results[g.capabilitySlug] ?? null })));
   const stopped = Object.values(results)
     .map((r) => (r?.skipped === true ? String(r.reason) : ""))
@@ -96,5 +143,6 @@ function stoppedBy(
   return {
     ...(gate ? { stopped_at: gate.capabilitySlug, field: gate.field, observed: gate.observed } : {}),
     reason: stopped ? stopped.slice(STOPPED_BY_GATE.length) : gate!.reason,
+    charged: false,
   };
 }

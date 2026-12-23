@@ -594,7 +594,7 @@ test('a check that is already running gives its key, also on a new run', async (
 	}
 });
 
-for (const pasted of ['Idempotency Key: k-1', 'idempotency_key=k-1', '"Idempotency Key: k-1"', '`k-1`', 'k-1.']) {
+for (const pasted of ['Idempotency Key: k-1', 'idempotency_key=k-1', '"Idempotency Key: k-1"', '`k-1`', 'k-1.', '(k-1)', '<k-1>', '[k-1]', 'Key:k-1', 'key: k-1', '(Idempotency Key: k-1)', 'Idempotency Key: <k-1>']) {
 	test(`the key field reads the key in ${pasted}`, async () => {
 		const ctx = context(withKey(vatItem, pasted), (options) => collected(options.body.capability_slug));
 		await node.execute.call(ctx);
@@ -602,11 +602,11 @@ for (const pasted of ['Idempotency Key: k-1', 'idempotency_key=k-1', '"Idempoten
 	});
 }
 
-for (const pasted of ['k 1', 'my key k-1', 'Idempotency Key:', 'Idempotency Key k-1', '""']) {
+for (const pasted of ['k 1', 'my key k-1', 'Idempotency Key:', 'Idempotency Key k-1', '""', '()', 'id:k-1', 'k-1(copy)']) {
 	test(`the key field refuses ${pasted} without sending`, async () => {
 		const ctx = context(withKey(vatItem, pasted), bySlug);
 		const error = await failure(ctx);
-		assert.match(error.message, /^The Idempotency Key field must hold one key, without spaces.*Nothing was sent/);
+		assert.match(error.message, /^The Idempotency Key field must hold one key, without a label, spaces.*Nothing was sent/);
 		assert.equal(ctx.calls.length, 0);
 	});
 }
