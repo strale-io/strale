@@ -191,6 +191,12 @@ describe("the time it may take", () => {
     expect(sent().deadline - before).toBeLessThan(49_500);
   });
 
+  it("timeout_seconds 60, which the timeout message advises, does give a slow page longer", async () => {
+    const before = Date.now();
+    await withCallDeadline(before + 60_000, () => run());
+    expect(sent().deadline - before).toBeGreaterThan(58_000);
+  });
+
   it("a shorter budget from the caller shortens the measurement", async () => {
     const before = Date.now();
     await withCallDeadline(before + 20_000, () => run());

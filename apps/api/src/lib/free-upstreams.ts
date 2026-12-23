@@ -129,7 +129,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "stablecoin-flow-check": "DefiLlama",
   "stock-quote": "Yahoo Finance public endpoint",
   "ticker-lookup": "Yahoo Finance public endpoint",
-  "weather-lookup": "Open-Meteo",
+  "weather-lookup": "MET Norway and Geoapify (free plan)",
   // DNS, WHOIS and mail checks.
   "dns-lookup": "DNS",
   "domain-age-check": "WHOIS/RDAP",

@@ -4,9 +4,9 @@ import { getBrowserlessConfig } from "./lib/browserless-extract.js";
 import { measureWithLighthouse } from "./lib/lighthouse/engine.js";
 import type { DocumentSeen, LighthouseReport, Strategy } from "./lib/lighthouse/shared.js";
 import { buildBrowserlessSocketUrl } from "../lib/browserless-launch.js";
-import { remainingCallMs } from "../lib/call-cost.js";
+import { currentCallCost, remainingCallMs } from "../lib/call-cost.js";
 import { inputRefusal } from "../lib/capability-refusal.js";
-import { PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
+import { DO_MAX_TIMEOUT_SECONDS, PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS } from "../lib/do/timeout.js";
 import { browserlessFetch } from "../lib/metered-vendor-fetch.js";
 import { assertRobotsAllowed } from "../lib/robots-txt.js";
 import { isBlockStatus, looksLikeJsChallenge, siteAccessRefusal } from "../lib/site-access.js";
@@ -25,8 +25,10 @@ import { STRALE_LIGHTHOUSE_USER_AGENTS } from "../lib/user-agent.js";
  * reason; a run that measured nothing throws, so it is not billed.
  */
 
-/** The most one measurement may use; the same number is this tool's budget on /v1/do and x402. */
-const MAX_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
+/** The time a call has unless it asked for another; the same number is this tool's budget on /v1/do and x402. */
+const DEFAULT_BUDGET_MS = PAGE_SPEED_DEFAULT_TIMEOUT_SECONDS * 1000;
+/** A caller who asked for longer (timeout_seconds on /v1/do) gets it. */
+const MAX_BUDGET_MS = DO_MAX_TIMEOUT_SECONDS * 1000;
 /** With less than this left, even a light page does not finish. */
 const MIN_BUDGET_SECONDS = 15;
 /** Slack for the milliseconds between the route setting the deadline and this reading it. */
@@ -127,7 +129,7 @@ registerCapability("page-speed-test", async (input: CapabilityInput) => {
     throw new Error("'strategy' must be 'mobile' or 'desktop'.");
   }
 
-  const budgetMs = remainingCallMs(MAX_BUDGET_MS);
+  const budgetMs = remainingCallMs(currentCallCost()?.deadline === undefined ? DEFAULT_BUDGET_MS : MAX_BUDGET_MS);
   if (budgetMs < MIN_BUDGET_SECONDS * 1000 - BUDGET_TOLERANCE_MS) {
     throw inputRefusal(
       `'timeout_seconds' must be at least ${MIN_BUDGET_SECONDS} for a page speed test, and this call had ${Math.floor(budgetMs / 1000)} seconds left.`,

@@ -17,6 +17,7 @@
  *    to the retired provider's baseUrl
  */
 import { STRALE_USER_AGENT } from "./site-access.js";
+import { STRALE_REGISTRY_USER_AGENT } from "./user-agent.js";
 
 export type AuthType =
   | "api-key-header"
@@ -646,6 +647,31 @@ export const PROVIDERS: DependencyProvider[] = [
       timeoutMs: 8000, // no shorter than hacker-news-search's own call (8s)
     },
     capabilities: ["hacker-news-search"],
+    tier: "free",
+  },
+  {
+    name: "met-norway",
+    displayName: "MET Norway",
+    description: "Norwegian Meteorological Institute's Locationforecast 2.0 (api.met.no). Free and keyless; requires an identifying User-Agent.",
+    baseUrl: "https://api.met.no",
+    authType: "none",
+    // Without it MET answers 403.
+    extraProbeHeaders: { "User-Agent": STRALE_REGISTRY_USER_AGENT },
+    healthProbe: {
+      // The product's documentation page, not a forecast: MET forbids asking
+      // for a forecast again before its Expires time, and probes run more
+      // often than that. MET documents no status endpoint. Any answer that is
+      // not a refusal (403), throttling (429) or a server error shows the
+      // service is up; 404 and 405 are listed because this path's answer to
+      // HEAD has not been observed yet (first production probe will show it).
+      path: "/weatherapi/locationforecast/2.0/documentation",
+      method: "HEAD",
+      healthyStatuses: [200, 404, 405],
+      timeoutMs: 10000,
+      skipAuth: true,
+    },
+    // Geoapify (place names only) has no entry: coordinates work without it.
+    capabilities: ["weather-lookup"],
     tier: "free",
   },
   {
