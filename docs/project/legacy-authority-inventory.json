@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "198a1acdf11334c7c24f35f44b5364b5f4a6359fc25cfa9ca51c2fd0e3c2dcff",
+      "sha256": "29383e07a2ec5b308186cf7778f86741e5f9f0400c5557cea558c1384dc207b2",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -228,7 +228,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "e84dcd1eec516ae6b68d3abba38e3429287e551ced91423719008de50dd7dcd8",
+      "sha256": "b540a8291265cb9678f6553a6e4a34bd67f65c9f1cb8826fff433eac382308a7",
       "detected_references": [
         ".github/workflows/ci.yml",
         "CLAUDE.md",
@@ -257,11 +257,9 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "0a1d922dae97bc1545ed9f3eb6195a94b8f5ea02fe437e80ef88ff48f7e9a0e0",
+      "sha256": "21e44c17d1297440f3bc115892715af28ab800f81f43cc60dd8bbdfda3e7694f",
       "detected_references": [
-        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
-        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -350,7 +348,6 @@
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
-        "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/agent-instructions.test.mjs",
         "scripts/check-claims.mjs",
@@ -378,7 +375,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "780c9d65a405e15e1f8792106c44da6ec2ac8af32ad0e618b4505be15180621a",
+      "sha256": "1385e3a4d81b0ae1c869279fb7ffda5228175dba83268ac1aa5fb24b2a42660c",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -436,10 +433,8 @@
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
-        "scripts/check-new-tools.test.mjs",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
-        "scripts/new-tools-lib.mjs",
         "scripts/research-lib.mjs",
         "scripts/research.test.mjs",
         "scripts/vendors-lib.mjs",
