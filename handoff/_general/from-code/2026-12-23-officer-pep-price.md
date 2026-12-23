@@ -8,12 +8,10 @@ Intent: raise officer-pep-screen from €0.25 to €0.60, because one call can m
 
 **Bundle check.** The seven bundles that run the tool were checked against their worst case and need no price change. Such a run makes at most nine screening lookups (sanctions two, pep one, adverse media one, officers five). In the code none of their registers bills per call; the German one has a free monthly quota.
 
-**Assumptions.**
-- The price was set from the vendor's public first-tier price per lookup, read 2026-12-23 on dilisense.com. Which plan applies to us was not checked.
-- Only HTTP 200 answers are charged, as the vendor's public error documentation says. A connection that drops after the vendor answered may be charged once more.
+**Assumption.** Only HTTP 200 answers are charged, as the vendor's public error documentation says. A connection that drops after the vendor answered may be charged once more.
 
 **Do not use** `POST /v1/admin/reprice` for this price: it also recomputes the price of every bundle that contains the tool.
 
 **Tests.** Fail-before, with the block's price write disabled: `archive/receipts/2026-12-23-test-run-officer-pep-price-fail-before.json`. Pass-after: `archive/receipts/2026-12-23-test-run-officer-pep-price-pass-after.json`.
 
-**After deploy.** `GET https://api.strale.io/v1/capabilities/officer-pep-screen` must show `price_cents: 60`, and `GET https://api.strale.io/v1/solutions/kyb-complete-de` price 250 with component sum 176. Then start the `web-daily-rebuild` workflow, as after #1304. A caller whose cap is between 25 and 59 cents is refused, without a charge, until they raise it.
+**After deploy.** `GET https://api.strale.io/v1/capabilities/officer-pep-screen` must show `price_cents: 60`, and `GET https://api.strale.io/v1/solutions/kyb-complete-de` price 250 with component sum 176. Then start the `web-daily-rebuild` workflow, as after #1304. A caller whose cap is between 25 and 59 cents is refused, without a charge, until they raise it. So is a client that loads the catalogue at start and uses its price as the cap (crewai-strale, semantic-kernel-strale), until it reloads.
