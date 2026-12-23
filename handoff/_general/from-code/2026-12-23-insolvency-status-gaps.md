@@ -28,3 +28,5 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review-before.json` (first version, some fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review.json` (all pass).
 
 The Zapier package keeps a copy of the Swedish tool's schema (`packages/zapier-strale/test/fixtures/schemas.json`). It has no generator, so it was rebuilt from the manifest with the test's own `structuralSchema` function. Do the same after any later change to that manifest.
+
+The Quiet Material opening study (`design/brand-kit/quiet-material/opening/`) also hashes the Swedish manifest. After any edit to that file, run its `build.mjs`, then its `verify.mjs` with a Playwright path; `design:check` fails until both are done.
