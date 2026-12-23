@@ -1,5 +1,6 @@
 /**
- * Geoapify forward geocoding, shared by address-geocode and address-validate.
+ * Geoapify forward geocoding, shared by address-geocode, address-validate and
+ * (place names only, through geoapifyPlaces) weather-lookup.
  *
  * Why: both tools called the public OSMF Nominatim instance, whose usage
  * policy forbids "Reselling of geocoding results ... API resellers", and
@@ -10,7 +11,7 @@
  * GEOAPIFY_ATTRIBUTION. Geoapify confirmed per-call resale in writing on
  * 2026-12-22 (docs/company/DECISION-QUEUE.md DQ-49) and Petter set
  * GEOAPIFY_API_KEY in Railway the same day, so the Nominatim path was
- * removed: Geoapify is the only source, and without the key both tools
+ * removed: Geoapify is the only source, and without the key the address tools
  * refuse every call (requireGeoapifyKey) before any request is sent.
  *
  * Failures never become an empty answer: a status, timeout, network error or
@@ -40,7 +41,8 @@ export const GEOAPIFY_ATTRIBUTION =
 const GEOAPIFY_TIMEOUT_MS = 10_000;
 
 /**
- * What both tools throw while GEOAPIFY_API_KEY is unset. It names the
+ * What the address tools throw while GEOAPIFY_API_KEY is unset, and
+ * weather-lookup for a place name. It names the
  * variable and says "not configured", so the failure taxonomy files it as
  * `config` (CONFIG_ENV_RE in lib/transaction-failure-taxonomy.ts), never as
  * the caller's input; that category counts against the capability as a
@@ -56,8 +58,9 @@ export function requireGeoapifyKey(): string {
   return key;
 }
 
-/** The fields of a Geoapify `format=json` result that the address tools read. */
+/** The fields of a Geoapify `format=json` result that our tools read. */
 export interface GeoapifyResult {
+  name?: string;
   lat?: number;
   lon?: number;
   formatted?: string;
@@ -68,10 +71,15 @@ export interface GeoapifyResult {
   town?: string;
   village?: string;
   municipality?: string;
+  suburb?: string;
+  district?: string;
+  county?: string;
   state?: string;
   postcode?: string;
   country?: string;
   country_code?: string;
+  /** `name` is an IANA zone name. */
+  timezone?: { name?: string };
   rank?: { importance?: number; confidence?: number; match_type?: string };
   bbox?: { lon1?: number; lat1?: number; lon2?: number; lat2?: number };
 }
@@ -127,19 +135,8 @@ function unparseable(): UpstreamUnavailableError {
   });
 }
 
-/**
- * The best Geoapify match for `text`, or null when Geoapify found nothing.
- * `countryCodes` must already be validated two-letter lower-case codes; more
- * than one becomes Geoapify's comma-separated `filter=countrycode:gb,ie`.
- */
-export async function geoapifySearch(
-  text: string,
-  apiKey: string,
-  options: { countryCodes?: string[] } = {},
-): Promise<GeoapifyResult | null> {
-  const params = new URLSearchParams({ text, format: "json", limit: "1", apiKey });
-  if (options.countryCodes?.length) params.set("filter", `countrycode:${options.countryCodes.join(",")}`);
-
+/** One search request (one credit, whatever its limit): Geoapify's results, best first. */
+async function searchRequest(params: URLSearchParams): Promise<GeoapifyResult[]> {
   let res: Response;
   try {
     res = await fetch(`${GEOAPIFY_SEARCH_URL}?${params}`, {
@@ -162,9 +159,49 @@ export async function geoapifySearch(
   }
   const results = (body as { results?: unknown } | null)?.results;
   if (!Array.isArray(results)) throw unparseable();
+  return results as GeoapifyResult[];
+}
+
+const hasCoordinates = (r: GeoapifyResult | null | undefined): r is GeoapifyResult & { lat: number; lon: number } =>
+  !!r && finite(r.lat) !== null && finite(r.lon) !== null;
+
+/**
+ * The best Geoapify match for `text`, or null when Geoapify found nothing.
+ * `countryCodes` must already be validated two-letter lower-case codes; more
+ * than one becomes Geoapify's comma-separated `filter=countrycode:gb,ie`.
+ */
+export async function geoapifySearch(
+  text: string,
+  apiKey: string,
+  options: { countryCodes?: string[] } = {},
+): Promise<GeoapifyResult | null> {
+  const params = new URLSearchParams({ text, format: "json", limit: "1", apiKey });
+  if (options.countryCodes?.length) params.set("filter", `countrycode:${options.countryCodes.join(",")}`);
+  const results = await searchRequest(params);
   if (results.length === 0) return null;
-  const r = results[0] as GeoapifyResult;
   // A match without coordinates is a malformed answer, not a negative one.
-  if (!r || finite(r.lat) === null || finite(r.lon) === null) throw unparseable();
-  return r;
+  if (!hasCoordinates(results[0])) throw unparseable();
+  return results[0];
+}
+
+/**
+ * Up to 20 towns, regions, postcodes or countries matching `text`, best first,
+ * with English names; empty when Geoapify found none.
+ *
+ * `bias=countrycode:none` matters: Geoapify's default is "countrycode:auto",
+ * the country of the requesting IP address, which for us is our server's.
+ */
+export async function geoapifyPlaces(
+  text: string,
+  apiKey: string,
+  options: { countryCodes?: string[] } = {},
+): Promise<Array<GeoapifyResult & { lat: number; lon: number }>> {
+  const params = new URLSearchParams({
+    text, format: "json", type: "locality", lang: "en", limit: "20", bias: "countrycode:none", apiKey,
+  });
+  if (options.countryCodes?.length) params.set("filter", `countrycode:${options.countryCodes.join(",")}`);
+  const results = await searchRequest(params);
+  const usable = results.filter(hasCoordinates);
+  if (results.length > 0 && usable.length === 0) throw unparseable();
+  return usable;
 }
