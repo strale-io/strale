@@ -1,0 +1,255 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "bd9757b95f728e5670eec49bd8869c20df5270e2"
+  },
+  "at": "2026-12-23T11:51:10.845Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mut-cap.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 0,
+    "numFailedTests": 3,
+    "numPendingTests": 13,
+    "numTodoTests": 0,
+    "startTime": 1798026201100,
+    "success": false
+  },
+  "topic": "monitors-trial-cap-fail-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 16,
+    "numPassedTests": 0,
+    "numFailedTests": 3,
+    "numPendingTests": 13,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798026201100,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "the monitors trial",
+              "start"
+            ],
+            "fullName": "the monitors trial start refuses, without a number, when the account is missing, closed or short of the limit",
+            "status": "skipped",
+            "title": "refuses, without a number, when the account is missing, closed or short of the limit",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial",
+              "start"
+            ],
+            "fullName": "the monitors trial start makes one key with a lifetime cap of 500 cents and the six monitors, once, however often it runs",
+            "status": "failed",
+            "title": "makes one key with a lifetime cap of 500 cents and the six monitors, once, however often it runs",
+            "duration": 2399.8284710000007,
+            "failureMessages": [
+              "AssertionError: expected { …(10) } to match object { …(3) }\n(7 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/apps/api/src/lib/monitors/trial.integration.test.ts:223:23\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial",
+              "start"
+            ],
+            "fullName": "the monitors trial start creates only what is missing on a second start",
+            "status": "skipped",
+            "title": "creates only what is missing on a second start",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial",
+              "the route"
+            ],
+            "fullName": "the monitors trial the route needs the run secret, and says nothing else without it",
+            "status": "skipped",
+            "title": "needs the run secret, and says nothing else without it",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial",
+              "the route"
+            ],
+            "fullName": "the monitors trial the route takes one of three actions and nothing else",
+            "status": "skipped",
+            "title": "takes one of three actions and nothing else",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial runs nothing until the switch lists the account, and never opens monitors to another account",
+            "status": "skipped",
+            "title": "runs nothing until the switch lists the account, and never opens monitors to another account",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial a whole week: every slot once, the cap and both alerts proven, the money adds up, and it ends by itself",
+            "status": "skipped",
+            "title": "a whole week: every slot once, the cap and both alerts proven, the money adds up, and it ends by itself",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial the key's lifetime cap stops everything at 500 cents, whatever the monitors' own caps allow",
+            "status": "failed",
+            "title": "the key's lifetime cap stops everything at 500 cents, whatever the monitors' own caps allow",
+            "duration": 6628.838025000001,
+            "failureMessages": [
+              "AssertionError: expected 4200 to be 4500 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/apps/api/src/lib/monitors/trial.integration.test.ts:396:37\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial a new calendar month resets the monitors' caps but not the 500 cents",
+            "status": "failed",
+            "title": "a new calendar month resets the monitors' caps but not the 500 cents",
+            "duration": 4288.425522999998,
+            "failureMessages": [
+              "AssertionError: expected [ 200, 400, 600, 800 ] to deeply equal [ 200, 400, 500, 500 ]\n    at /home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/apps/api/src/lib/monitors/trial.integration.test.ts:421:20\n    at file:///home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial ends unused after 14 days, so a late switch-on starts nothing",
+            "status": "skipped",
+            "title": "ends unused after 14 days, so a late switch-on starts nothing",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial stop revokes the key and deletes the monitors, can be repeated, and is for good",
+            "status": "skipped",
+            "title": "stop revokes the key and deletes the monitors, can be repeated, and is for good",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial a key revoked by hand ends the trial at the next tick",
+            "status": "skipped",
+            "title": "a key revoked by hand ends the trial at the next tick",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial the helper addresses answer 404 unless a trial runs, and the receiver only takes a signed alert",
+            "status": "skipped",
+            "title": "the helper addresses answer 404 unless a trial runs, and the receiver only takes a signed alert",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial a tick whose end check fails runs nothing",
+            "status": "skipped",
+            "title": "a tick whose end check fails runs nothing",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial counts in no customer figure: revenue, ranking, the shared customer rule, the public last customer call",
+            "status": "skipped",
+            "title": "counts in no customer figure: revenue, ranking, the shared customer rule, the public last customer call",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the monitors trial"
+            ],
+            "fullName": "the monitors trial puts no Date or Buffer in a sql`` bind",
+            "status": "skipped",
+            "title": "puts no Date or Buffer in a sql`` bind",
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798026209547,
+        "endTime": 1798026222864.4255,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a042ea0cbcde2556d/apps/api/src/lib/monitors/trial.integration.test.ts"
+      }
+    ]
+  }
+}

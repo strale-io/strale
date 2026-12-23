@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatBE } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
+import { belgianLegalSituation } from "./lib/belgian-legal-situation.js";
 
 /**
  * Belgian company data via the CBEAPI.be vendor wrapper of KBO/BCE
@@ -58,7 +59,10 @@ interface CbeCompany {
   establishments: Array<Record<string, unknown>>;
   activities: Array<Record<string, unknown>>;
   juridical_form: string | null;
+  /** active | stopped | deleted. "active" includes bankrupt and liquidating companies. */
   status: string | null;
+  juridical_situation?: string | null;
+  juridical_situation_code?: string | number | null;
   start_date: string | null;
   [key: string]: unknown;
 }
@@ -117,7 +121,7 @@ async function lookupViaCbeApi(
   return {
     company_name: company.denomination ?? company.denomination_with_legal_form,
     registration_number: company.cbe_number_formatted ?? formatKbo(company.cbe_number),
-    status: company.status ?? null,
+    ...belgianLegalSituation(company),
     business_type: company.juridical_form ?? null,
     address:
       addr?.full_address ||
@@ -133,6 +137,8 @@ async function lookupViaCbeApi(
     abbreviation: company.abbreviation,
     commercial_name: company.commercial_name,
     jurisdiction: "BE",
+    // The provider serves a monthly snapshot or daily data, depending on the plan.
+    data_as_of: /^\d{4}-\d{2}-\d{2}/.exec(resp.headers?.get("X-Data-As-Of") ?? "")?.[0] ?? null,
   };
 }
 

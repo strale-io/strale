@@ -139,6 +139,11 @@ const groups: Array<{ reason: string; routes: string[] }> = [
     "GET /v1/internal/onboarding/readiness",
     "POST /v1/internal/onboarding/fix-latency",
   ] },
+  { reason: "The one-week monitors trial on Strale's own account: an operator action and two helper addresses. Temporary.", routes: [
+    "POST /v1/internal/monitors-trial",
+    "GET /v1/internal/monitors-trial/flip",
+    "POST /v1/internal/monitors-trial/webhook",
+  ] },
   { reason: "MCP protocol transport; its tool and JSON-RPC contract is described by MCP, not REST OpenAPI.", routes: [
     "ALL /mcp",
     "ALL /mcp/:entry",
