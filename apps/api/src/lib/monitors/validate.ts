@@ -33,11 +33,29 @@ export function capBelowPriceProblem(cap: number, priceCents: number): string | 
   return cap < priceCents ? `'monthly_cap_cents' is below the price of one run (${priceCents}).` : null;
 }
 
+const CONTROL_CHARACTER = /\p{Cc}/u;
+
 export function nameProblem(value: unknown): string | null {
-  return typeof value === "string" && value.length <= 120 ? null : "'name' must be a string of at most 120 characters.";
+  if (typeof value !== "string" || value.length > 120) return "'name' must be a string of at most 120 characters.";
+  return CONTROL_CHARACTER.test(value) ? "'name' must not contain control characters." : null;
+}
+
+/**
+ * Text Postgres refuses to store as jsonb: a NUL, or half of a surrogate pair.
+ * JSON.stringify writes both as escapes; an even number of backslashes before
+ * the escape means the caller typed a backslash, which is fine.
+ */
+const UNSTORABLE_ESCAPE = /(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/;
+
+export function inputsProblem(value: unknown): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return "'inputs' must be an object.";
+  const text = JSON.stringify(value);
+  if (text.length > 4_000) return "'inputs' is too large for a monitor.";
+  return UNSTORABLE_ESCAPE.test(text) ? "'inputs' contains a character that cannot be stored." : null;
 }
 
 export async function webhookProblem(value: unknown): Promise<string | null> {
+  if (typeof value === "string" && CONTROL_CHARACTER.test(value)) return "'webhook_url' must not contain control characters.";
   const problem = await checkCallbackUrl(value);
   return problem ? `'webhook_url': ${problem}` : null;
 }

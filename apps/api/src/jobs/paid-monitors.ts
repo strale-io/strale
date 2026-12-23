@@ -7,8 +7,8 @@
  * runners: monitors are claimed with SKIP LOCKED and a run is unique per
  * (monitor, slot), so a double tick never dispatches, or charges, twice.
  *
- * Off unless STRALE_MONITORS_ENABLED is "true", or "internal", where the tick
- * runs only Strale's own accounts' monitors (lib/monitors/scope.ts). While
+ * Off unless STRALE_MONITORS_ENABLED is "true", or "internal:<account ids>",
+ * where the tick runs only those accounts' monitors (lib/monitors/scope.ts). While
  * off, the job's heartbeat reports fresh (markJobNotStarted), so the watch on
  * /health/jobs pages for a stalled scheduler and never for the switch. The
  * switch is read here once, at boot. The tick stops starting new
@@ -17,7 +17,7 @@
  */
 import { registerJobSync } from "../lib/job-coordinator.js";
 import { markJobNotStarted } from "../lib/job-heartbeats.js";
-import { log } from "../lib/log.js";
+import { log, logWarn } from "../lib/log.js";
 import { monitorsMode } from "../lib/monitors/config.js";
 import { runMonitorTick } from "../lib/monitors/runner.js";
 
@@ -34,6 +34,11 @@ const LEASE_MS = 5 * 60_000;
 export function startPaidMonitors(): boolean {
   const mode = monitorsMode();
   if (mode === "off") {
+    const value = process.env.STRALE_MONITORS_ENABLED;
+    if (value && value !== "false") {
+      // Not echoed: a mistyped list may hold account ids.
+      logWarn("paid-monitors-switch-not-understood", "STRALE_MONITORS_ENABLED is set to a value that does not parse; monitors stay off");
+    }
     markJobNotStarted(PAID_MONITORS_JOB);
     return false;
   }

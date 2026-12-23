@@ -23,7 +23,7 @@
  * failed, or never started (then `abandoned`, unbilled) — and never re-sends
  * the call, so a missed slot can cost a check but never a second charge.
  *
- * Until monitors are launched, only internal accounts' monitors are claimed
+ * Until monitors are launched, only the listed accounts' monitors are claimed
  * (scope.ts), whatever started the tick.
  *
  * No Date reaches a sql`` bind here: times are computed by Postgres (now(),

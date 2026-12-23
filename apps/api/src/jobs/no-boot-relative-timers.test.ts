@@ -41,7 +41,7 @@ const EXEMPT: Record<string, string> = {
   "auto-topup.ts": "60s tick loop (auto top-up charges) — restart costs one tick",
   "paid-monitors.ts":
     "60s coordinator job (registerJobSync, no timer of its own), registered only when " +
-    "STRALE_MONITORS_ENABLED is \"true\" or \"internal\", so the always-on registration check cannot cover it; " +
+    "STRALE_MONITORS_ENABLED is \"true\" or \"internal:<account ids>\", so the always-on registration check cannot cover it; " +
     "monitors.test.ts checks it stays off without the switch",
   "test-scheduler.ts":
     "60s poll loop; its seven long-period auxiliary tasks DO use the coordinator, " +

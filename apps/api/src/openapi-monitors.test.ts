@@ -13,7 +13,7 @@ async function publicDocument(value: string | undefined) {
 }
 
 describe("paid monitors in the public OpenAPI document", () => {
-  it.each([undefined, "internal", "false"])("says nothing about monitors when the switch is %s", async (value) => {
+  it.each([undefined, "internal:00000000-0000-4000-8000-00000000000a", "false"])("says nothing about monitors when the switch is %s", async (value) => {
     const spec = await publicDocument(value);
     expect(JSON.stringify(spec)).not.toMatch(/\/v1\/monitors|monthly_cap_cents/);
     expect(spec.tags.map((t: { name: string }) => t.name)).not.toContain("monitors");

@@ -9,11 +9,11 @@ import { SQL } from "drizzle-orm";
 
 vi.mock("../../db/index.js", () => ({ getDb: () => { throw new Error("no db in unit tests"); } }));
 
-const { changedFields, monitorableTool, monitorableSlugs, monitorsLaunched, monitorsMode, runIdempotencyKey, MIN_INTERVAL_SECONDS } = await import("./config.js");
+const { changedFields, monitorableTool, monitorableSlugs, monitorsLaunched, monitorInternalAccountIds, monitorsMode, runIdempotencyKey, MIN_INTERVAL_SECONDS } = await import("./config.js");
 const { dispositionFor, claimNextDueRun, finishRun } = await import("./runner.js");
 const { alertBody, deliverDueAlerts } = await import("./alerts.js");
 const { updateMonitor } = await import("./update.js");
-const { capBelowPriceProblem, capProblem, intervalProblem, nameProblem } = await import("./validate.js");
+const { capBelowPriceProblem, capProblem, inputsProblem, intervalProblem, nameProblem } = await import("./validate.js");
 
 /** The SQL text of a drizzle statement, with "?" for each bound value. */
 function sqlText(q: SQL): string {
@@ -209,34 +209,54 @@ describe("the launch switch", () => {
     else process.env.STRALE_MONITORS_ENABLED = value;
   };
 
+  const A = "00000000-0000-4000-8000-00000000000a";
+  const B = "00000000-0000-4000-8000-00000000000b";
+
   it.each([
-    ["true", "on"], ["internal", "internal"],
-    [undefined, "off"], ["", "off"], ["false", "off"], ["TRUE", "off"], ["Internal", "off"], ["1", "off"],
+    ["true", "on"], [`internal:${A}`, "internal"], [`internal:${A},${B}`, "internal"], [`internal: ${A.toUpperCase()} , ${B}`, "internal"],
+    [undefined, "off"], ["", "off"], ["false", "off"], ["TRUE", "off"], ["1", "off"],
+    // No list, or one that does not parse whole, lets nobody in.
+    ["internal", "off"], ["internal:", "off"], ["internal:,", "off"], [`internal:${A},`, "off"], [`internal:${A},nonsense`, "off"],
+    [`internal:${A} ${B}`, "off"], ["internal:ops@strale.io", "off"], [`Internal:${A}`, "off"], [A, "off"], [`internal${A}`, "off"],
   ])("%s means %s, and only \"true\" is launched", (value, mode) => {
     setSwitch(value);
     expect(monitorsMode()).toBe(mode);
     expect(monitorsLaunched()).toBe(mode === "on");
   });
 
-  /** The statement a claim, and an alert send, puts to the database first. */
+  it("lists the accounts let in, in the database's own spelling, and nobody otherwise", () => {
+    setSwitch(`internal:${A.toUpperCase()}, ${B}`);
+    expect(monitorInternalAccountIds()).toEqual([A, B]);
+    for (const value of ["true", "internal", `internal:${A},x`, undefined]) {
+      setSwitch(value);
+      expect(monitorInternalAccountIds()).toEqual([]);
+    }
+  });
+
+  /** The statements a claim and an alert send put to the database. */
   async function claimStatements(): Promise<string[]> {
     const texts: string[] = [];
     const tx = { execute: async (q: SQL) => { texts.push(sqlText(q)); return []; } };
     const db = { ...tx, transaction: async (cb: (t: typeof tx) => unknown) => cb(tx) } as never;
     await claimNextDueRun(db);
     await deliverDueAlerts(db);
-    expect(texts).toHaveLength(2);
+    expect(texts).toHaveLength(3); // a run's claim, the expiry of old alerts, an alert's claim
     return texts;
   }
 
-  it.each(["internal", undefined, "nonsense"])("claims runs and alerts only for internal accounts when it is %s", async (value) => {
+  it("claims runs and alerts only for the listed accounts in internal mode", async () => {
+    setSwitch(`internal:${A},${B}`);
+    for (const t of await claimStatements()) expect(t).toMatch(/user_id IN \(\?::uuid, \?::uuid\)/);
+  });
+
+  it.each(["internal", undefined, "nonsense"])("claims nothing for anybody when it is %s", async (value) => {
     setSwitch(value);
-    for (const t of await claimStatements()) expect(t).toMatch(/user_id IN \(SELECT id FROM users WHERE/);
+    for (const t of await claimStatements()) expect(t).toMatch(/AND false/);
   });
 
   it("claims for every account once launched", async () => {
     setSwitch("true");
-    for (const t of await claimStatements()) expect(t).not.toContain("FROM users");
+    for (const t of await claimStatements()) expect(t).not.toMatch(/user_id IN|AND false/);
   });
 });
 
@@ -257,6 +277,16 @@ describe("the settings create and change share", () => {
   it("limits the name", () => {
     expect(nameProblem("x".repeat(120))).toBeNull();
     expect(nameProblem("x".repeat(121))).not.toBeNull();
+    expect(nameProblem("Butik på nätet 🛒")).toBeNull();
+    for (const c of ["\u0000", "\u0007", "\n", "\u001f", "\u007f", "\u0085"]) expect(nameProblem(`a${c}b`)).toContain("control characters");
+  });
+  it("refuses inputs Postgres cannot store, and only those", () => {
+    for (const ok of ["a\nb", "\\u0000", "\\\\ud800", "🛒"]) expect(inputsProblem({ q: ok })).toBeNull();
+    for (const bad of ["\u0000", "\\\u0000", "\ud83d", "x\udc00"]) {
+      expect(inputsProblem({ list: [{ q: bad }] })).toContain("cannot be stored");
+      expect(inputsProblem({ [bad]: 1 })).toContain("cannot be stored");
+    }
+    for (const bad of [null, [], "x", { q: "x".repeat(4_000) }]) expect(inputsProblem(bad)).not.toBeNull();
   });
 });
 

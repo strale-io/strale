@@ -1,0 +1,1120 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0d1f7eebba6a2a5e87373d531b1a212b1b1676b8"
+  },
+  "at": "2026-12-23T10:02:22.619Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r2-before-unit.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 82,
+    "numPassedTests": 67,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798019814796,
+    "success": false
+  },
+  "topic": "paid-monitors-launch-ready-review-fail-before",
+  "raw": {
+    "numTotalTestSuites": 18,
+    "numPassedTestSuites": 11,
+    "numFailedTestSuites": 7,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 82,
+    "numPassedTests": 67,
+    "numFailedTests": 15,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798019814796,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is undefined",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is undefined",
+            "duration": 204.95397900000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 11.870034000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document says nothing about monitors when the switch is false",
+            "status": "passed",
+            "title": "says nothing about monitors when the switch is false",
+            "duration": 13.02898499999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors in the public OpenAPI document"
+            ],
+            "fullName": "paid monitors in the public OpenAPI document describes every monitor route once launched, and only routes that exist",
+            "status": "passed",
+            "title": "describes every monitor route once launched, and only routes that exist",
+            "duration": 13.191400000000158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019816744,
+        "endTime": 1798019816986.1914,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/openapi-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is undefined",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is undefined",
+            "duration": 1652.37189,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is false",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is false",
+            "duration": 31.108273000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is internal",
+            "status": "failed",
+            "title": "raises nothing and starts nothing while the switch is internal",
+            "duration": 39.62302499999987,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/paid-monitors.test.ts:43:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat raises nothing and starts nothing while the switch is internal:not-an-id",
+            "status": "passed",
+            "title": "raises nothing and starts nothing while the switch is internal:not-an-id",
+            "duration": 30.20036899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat starts the job and raises a stall when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "failed",
+            "title": "starts the job and raises a stall when the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 24.111811999999873,
+            "failureMessages": [
+              "AssertionError: expected false to be true // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/paid-monitors.test.ts:51:21\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid-monitors heartbeat"
+            ],
+            "fullName": "paid-monitors heartbeat starts the job and raises a stall when the switch is true",
+            "status": "passed",
+            "title": "starts the job and raises a stall when the switch is true",
+            "duration": 22.245384999999942,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019815089,
+        "endTime": 1798019816889.2454,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/jobs/paid-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is undefined",
+            "status": "passed",
+            "title": "are absent while the switch is undefined",
+            "duration": 44.62800400000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "status": "passed",
+            "title": "are absent while the switch is internal:00000000-0000-4000-8000-00000000000a",
+            "duration": 4.453415000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp are absent while the switch is false",
+            "status": "passed",
+            "title": "are absent while the switch is false",
+            "duration": 8.218867000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp state every tool's price per run and the monthly cap once launched",
+            "status": "passed",
+            "title": "state every tool's price per run and the monthly cap once launched",
+            "duration": 15.975719000000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp stay off the Claude connector and the narrow servers",
+            "status": "passed",
+            "title": "stay off the Claude connector and the narrow servers",
+            "duration": 6.08237100000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp forward to /v1/monitors under the caller's key, and refuse without one",
+            "status": "passed",
+            "title": "forward to /v1/monitors under the caller's key, and refuse without one",
+            "duration": 18.222582000000102,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "monitor tools on /mcp"
+            ],
+            "fullName": "monitor tools on /mcp report the API's refusal as an error",
+            "status": "passed",
+            "title": "report the API's refusal as an error",
+            "duration": 2.839103000000023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019815806,
+        "endTime": 1798019815906.839,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/mcp-monitors.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers a listed account",
+            "status": "failed",
+            "title": "answers a listed account",
+            "duration": 11.012073999999984,
+            "failureMessages": [
+              "AssertionError: expected 404 to be 200 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/monitors.internal-mode.test.ts:41:24\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers everyone else exactly as when monitors are off, on every route",
+            "status": "passed",
+            "title": "answers everyone else exactly as when monitors are off, on every route",
+            "duration": 12.664035000000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode answers 404, not 500, when the key lookup fails",
+            "status": "passed",
+            "title": "answers 404, not 500, when the key lookup fails",
+            "duration": 0.6670709999999644,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal",
+            "status": "failed",
+            "title": "lets nobody in when the value is internal",
+            "duration": 2.474470999999994,
+            "failureMessages": [
+              "AssertionError: expected 200 to be 404 // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/monitors.internal-mode.test.ts:73:75\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:",
+            "duration": 0.689976999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,nonsense",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,nonsense",
+            "duration": 0.49761799999998857,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,",
+            "status": "passed",
+            "title": "lets nobody in when the value is internal:00000000-0000-4000-8000-00000000000a,",
+            "duration": 0.5433480000000372,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "internal mode"
+            ],
+            "fullName": "internal mode is closed to a listed account too when off, and open to customers when launched",
+            "status": "passed",
+            "title": "is closed to a listed account too when off, and open to customers when launched",
+            "duration": 0.7031309999999849,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019817671,
+        "endTime": 1798019817700.7031,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/monitors.internal-mode.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run bills only a completed call, at the price it reports",
+            "status": "passed",
+            "title": "bills only a completed call, at the price it reports",
+            "duration": 2.359668000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run reads an idempotent replay's top-level shape the same way",
+            "status": "passed",
+            "title": "reads an idempotent replay's top-level shape the same way",
+            "duration": 2.148239999999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 500 execution_failed → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 500 execution_failed → failed, pause null, never billed",
+            "duration": 0.4833249999999225,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "duration": 0.2931979999999612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "status": "passed",
+            "title": "HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "duration": 0.2486260000000584,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "status": "passed",
+            "title": "HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "duration": 0.16031499999996868,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "status": "passed",
+            "title": "HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "duration": 0.13213600000005954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "status": "passed",
+            "title": "HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "duration": 0.16312300000004143,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "status": "passed",
+            "title": "HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "duration": 0.6828510000000279,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "status": "passed",
+            "title": "HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "duration": 0.20981800000004114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "duration": 0.16826900000000933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 rate_limited → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 rate_limited → skipped, pause null, never billed",
+            "duration": 0.1389599999999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "duration": 0.09501799999998184,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run leaves a call still running elsewhere for recovery",
+            "status": "passed",
+            "title": "leaves a call still running elsewhere for recovery",
+            "duration": 0.16278299999999035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection treats the first run as the baseline",
+            "status": "passed",
+            "title": "treats the first run as the baseline",
+            "duration": 0.2407620000000179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection names only the fields that differ",
+            "status": "passed",
+            "title": "names only the fields that differ",
+            "duration": 0.15308599999991657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection ignores order in list-valued fields",
+            "status": "passed",
+            "title": "ignores order in list-valued fields",
+            "duration": 0.17529599999988932,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword does not count a new keyword order, title or snippet as a change",
+            "status": "passed",
+            "title": "does not count a new keyword order, title or snippet as a change",
+            "duration": 0.1849090000000615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword sees two keywords trading places, which a list of positions alone would miss",
+            "status": "passed",
+            "title": "sees two keywords trading places, which a list of positions alone would miss",
+            "duration": 0.1879590000000917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword names found, position and url when a keyword starts to rank",
+            "status": "passed",
+            "title": "names found, position and url when a keyword starts to rank",
+            "duration": 0.14373999999997977,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword keeps keywords out of the field names, which alerts carry",
+            "status": "passed",
+            "title": "keeps keywords out of the field names, which alerts carry",
+            "duration": 0.06361900000001697,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword runs at most hourly, like keyword-rank-check",
+            "status": "passed",
+            "title": "runs at most hourly, like keyword-rank-check",
+            "duration": 0.6802259999999478,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored lists paid web tools only, none hourly-or-faster below the floor",
+            "status": "passed",
+            "title": "lists paid web tools only, none hourly-or-faster below the floor",
+            "duration": 0.4601539999999886,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored gives two slots in the same second different idempotency keys",
+            "status": "passed",
+            "title": "gives two slots in the same second different idempotency keys",
+            "duration": 0.1723580000000311,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alerts carry no output"
+            ],
+            "fullName": "alerts carry no output sends ids, the event and changed field names, never values",
+            "status": "passed",
+            "title": "sends ids, the event and changed field names, never values",
+            "duration": 0.2532810000000154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes claim, cap skip and finish bind only strings, numbers and null",
+            "status": "passed",
+            "title": "claim, cap skip and finish bind only strings, numbers and null",
+            "duration": 3.303179,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "status": "passed",
+            "title": "a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "duration": 24.876505000000066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch true means on, and only \"true\" is launched",
+            "status": "passed",
+            "title": "true means on, and only \"true\" is launched",
+            "duration": 0.2936770000000024,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "status": "failed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "duration": 7.599046000000044,
+            "failureMessages": [
+              "AssertionError: expected 'off' to be 'internal' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:223:28\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "failed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.7541940000000977,
+            "failureMessages": [
+              "AssertionError: expected 'off' to be 'internal' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:223:28\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "failed",
+            "title": "internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.8992149999999128,
+            "failureMessages": [
+              "AssertionError: expected 'off' to be 'internal' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:223:28\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch undefined means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "undefined means off, and only \"true\" is launched",
+            "duration": 0.13327700000002096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch  means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": " means off, and only \"true\" is launched",
+            "duration": 0.07204300000000785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch false means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "false means off, and only \"true\" is launched",
+            "duration": 0.053875999999945634,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch TRUE means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "TRUE means off, and only \"true\" is launched",
+            "duration": 0.04781500000001415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 1 means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "1 means off, and only \"true\" is launched",
+            "duration": 0.10621500000002015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal means off, and only \"true\" is launched",
+            "status": "failed",
+            "title": "internal means off, and only \"true\" is launched",
+            "duration": 0.43367799999998624,
+            "failureMessages": [
+              "AssertionError: expected 'internal' to be 'off' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:223:28\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2025:60\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal: means off, and only \"true\" is launched",
+            "duration": 0.13073999999994612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:, means off, and only \"true\" is launched",
+            "duration": 0.07240200000001096,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "duration": 0.050205000000005384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "duration": 0.049600000000054933,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "duration": 0.04753800000003139,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:ops@strale.io means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:ops@strale.io means off, and only \"true\" is launched",
+            "duration": 0.045024999999895954,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.047172000000045955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.04407400000002326,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.04719799999998031,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "status": "failed",
+            "title": "lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "duration": 0.5616159999999581,
+            "failureMessages": [
+              "TypeError: monitorInternalAccountIds is not a function\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:229:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2955:64"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims runs and alerts only for the listed accounts in internal mode",
+            "status": "failed",
+            "title": "claims runs and alerts only for the listed accounts in internal mode",
+            "duration": 2.568394000000012,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at claimStatements (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:243:19)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:249:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is internal",
+            "status": "failed",
+            "title": "claims nothing for anybody when it is internal",
+            "duration": 0.7299810000000662,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at claimStatements (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:243:19)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:254:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is undefined",
+            "status": "failed",
+            "title": "claims nothing for anybody when it is undefined",
+            "duration": 0.5483700000000908,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at claimStatements (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:243:19)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:254:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is nonsense",
+            "status": "failed",
+            "title": "claims nothing for anybody when it is nonsense",
+            "duration": 0.455457000000024,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at claimStatements (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:243:19)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:254:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims for every account once launched",
+            "status": "failed",
+            "title": "claims for every account once launched",
+            "duration": 0.6590309999999135,
+            "failureMessages": [
+              "AssertionError: expected [ …(2) ] to have a length of 3 but got 2\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1389:20)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at claimStatements (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:243:19)\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:259:21\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the interval to the tool's own minimum",
+            "status": "passed",
+            "title": "holds the interval to the tool's own minimum",
+            "duration": 0.2715050000000474,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the cap between one run's price and the ceiling",
+            "status": "passed",
+            "title": "holds the cap between one run's price and the ceiling",
+            "duration": 0.18848500000001422,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share limits the name",
+            "status": "failed",
+            "title": "limits the name",
+            "duration": 0.34275399999989986,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:281:109\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch answers 404 on every monitor route while the switch is off",
+            "status": "passed",
+            "title": "answers 404 on every monitor route while the switch is off",
+            "duration": 14.174468999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch does not start the scheduler while the switch is off",
+            "status": "passed",
+            "title": "does not start the scheduler while the switch is off",
+            "duration": 81.93894499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019816780,
+        "endTime": 1798019816932.939,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts"
+      }
+    ]
+  }
+}

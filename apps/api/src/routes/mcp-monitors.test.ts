@@ -52,7 +52,7 @@ async function monitorTools(path: string, key?: string): Promise<Tool[]> {
 }
 
 describe("monitor tools on /mcp", () => {
-  it.each([undefined, "internal", "false"])("are absent while the switch is %s", async (value) => {
+  it.each([undefined, "internal:00000000-0000-4000-8000-00000000000a", "false"])("are absent while the switch is %s", async (value) => {
     if (value !== undefined) process.env.STRALE_MONITORS_ENABLED = value;
     expect(await monitorTools("/mcp")).toEqual([]);
   });

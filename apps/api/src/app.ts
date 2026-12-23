@@ -561,8 +561,8 @@ app.route("/v1/capabilities", capabilitiesRoute);
 app.route("/v1/wallet", walletRoute);
 app.route("/v1/transactions", transactionsRoute);
 app.route("/v1", jobsRoute);
-// Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED is "true", or "internal"
-// and the caller is a Strale account (DEC-20261220-B).
+// Paid recurring monitors; 404 unless STRALE_MONITORS_ENABLED is "true", or
+// "internal:<account ids>" and the caller is one of them (DEC-20261220-B).
 app.route("/v1", monitorsRoute);
 app.route("/v1/auth", authRoute);
 app.route("/v1/api-keys", apiKeysRoute);

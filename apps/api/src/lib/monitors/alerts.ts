@@ -62,6 +62,30 @@ export function alertBody(a: ClaimedAlert): string {
 const defaultFetch: CallbackFetch = (url, init) =>
   safeFetch(url, { ...init, maxRedirects: 0, returnOnRedirectCap: true, timeoutMs: DELIVERY_TIMEOUT_MS });
 
+/**
+ * An alert not sent within a day of its run is dropped. The retries end after
+ * about seven hours, so this only happens when the sender was not running for
+ * the alert's owner (the switch was off, a long outage), and news that old
+ * would read as a change that just happened. The run stays in the history.
+ */
+export const ALERT_MAX_AGE_SECONDS = 24 * 3_600;
+
+/**
+ * Measured from the end of the run, not from its slot: after a pause in the
+ * scheduler a new run fills an old slot. An alert another sender holds under
+ * its lease has a future next attempt and is left alone.
+ */
+async function expireOldAlerts(db: Db): Promise<void> {
+  const expired = rowsOf<{ id: string }>(await db.execute(sql`
+    UPDATE monitor_runs r SET alert_state = 'expired', alert_next_attempt_at = NULL
+    WHERE r.alert_state = 'pending' AND r.alert_next_attempt_at <= now()
+      AND COALESCE(r.finished_at, r.created_at) < now() - make_interval(secs => ${ALERT_MAX_AGE_SECONDS})
+      ${monitorOwnerScope(sql`r.user_id`)}
+    RETURNING r.id
+  `));
+  if (expired.length) logWarn("monitor-alerts-expired", "monitor alerts dropped unsent: too old", { count: expired.length });
+}
+
 /** No new alert is sent once this much of the alert phase has passed. */
 export const ALERT_BUDGET_MS = 20_000;
 
@@ -93,6 +117,7 @@ export async function deliverDueAlerts(db: Db = getDb(), opts: DeliverOptions = 
   const started = now();
   let attempted = 0;
 
+  await expireOldAlerts(db);
   while (attempted < limit && now() - started < budget) {
     const [a] = rowsOf<ClaimedAlert>(await db.execute(sql`
       UPDATE monitor_runs r

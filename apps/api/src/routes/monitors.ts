@@ -2,8 +2,8 @@
  * /v1/monitors — paid recurring monitors (DEC-20261220-B layer 2).
  *
  * Dark-launched on STRALE_MONITORS_ENABLED (lib/monitors/config.ts): off,
- * every route answers 404; "internal", every route answers that same 404 to
- * anyone but a Strale account; "true", open to every account and described in
+ * every route answers 404; "internal:<account ids>", every route answers that
+ * same 404 to anyone but the listed accounts; "true", open to every account and described in
  * the public OpenAPI document (openapi-monitors.ts). Design:
  * docs/strategy/2026-12-22-paid-monitors-design.md.
  *
@@ -16,18 +16,19 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, monitorRuns, monitors } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
-import { isInternalAccountEmail } from "../lib/internal-accounts.js";
+import { logError } from "../lib/log.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import {
   MAX_MONITORS_PER_ACCOUNT,
   monitorableSlugs,
   monitorableTool,
+  monitorInternalAccountIds,
   monitorsMode,
 } from "../lib/monitors/config.js";
 import { dispatchToolCall, readOutcome } from "../lib/monitors/dispatch.js";
 import { updateMonitor, type MonitorPatch, type MonitorRow } from "../lib/monitors/update.js";
-import { capBelowPriceProblem, capProblem, intervalProblem, nameProblem, webhookProblem } from "../lib/monitors/validate.js";
+import { capBelowPriceProblem, capProblem, inputsProblem, intervalProblem, nameProblem, webhookProblem } from "../lib/monitors/validate.js";
 import type { AppEnv, User } from "../types.js";
 
 export const monitorsRoute = new Hono<AppEnv>();
@@ -44,11 +45,16 @@ async function gate(c: Context<AppEnv>, next: () => Promise<void>) {
   if (mode === "on") return next();
   if (mode === "internal") {
     // Authenticate here only to learn who is asking. Every refusal, a missing
-    // or wrong key included, is the 404 below, so nobody outside Strale can
+    // or wrong key included, is the 404 below, so nobody else can
     // tell this mode from off. The route's own authMiddleware still runs.
     let authenticated = false;
-    await authMiddleware(c, async () => { authenticated = true; });
-    if (authenticated && isInternalAccountEmail((c.get("user") as User).email)) return next();
+    try {
+      await authMiddleware(c, async () => { authenticated = true; });
+    } catch (err) {
+      // A failed key lookup too: a 500 here would tell this mode from off.
+      logError("monitors-gate-lookup-failed", err);
+    }
+    if (authenticated && monitorInternalAccountIds().includes((c.get("user") as User).id)) return next();
   }
   return c.json(apiError("not_found", "Not found."), 404);
 }
@@ -118,13 +124,9 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   if (typeof slug !== "string" || !tool) {
     return c.json(apiError("invalid_request", "This tool cannot be monitored.", { monitorable: monitorableSlugs() }), 400);
   }
-  const inputs = body.inputs;
-  if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
-    return c.json(apiError("invalid_request", "'inputs' must be an object."), 400);
-  }
-  if (JSON.stringify(inputs).length > 4_000) {
-    return c.json(apiError("invalid_request", "'inputs' is too large for a monitor."), 400);
-  }
+  const badInputs = inputsProblem(body.inputs);
+  if (badInputs) return refuse(c, badInputs);
+  const inputs = body.inputs as Record<string, unknown>;
   const settingsProblem =
     intervalProblem(body.interval_seconds, tool) ??
     capProblem(body.monthly_cap_cents) ??
@@ -155,7 +157,7 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   // run would be refused.
   const required = (cap0.inputSchema as { required?: unknown } | null)?.required;
   if (Array.isArray(required)) {
-    const missing = required.filter((f) => typeof f === "string" && ((inputs as Record<string, unknown>)[f] ?? "") === "");
+    const missing = required.filter((f) => typeof f === "string" && (inputs[f] ?? "") === "");
     if (missing.length) {
       return c.json(apiError("invalid_request", `Missing required input(s): ${missing.join(", ")}.`), 400);
     }
@@ -164,7 +166,7 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   // The same checks a real call would make (tool servable, input valid,
   // price), without running or charging anything.
   const dry = await dispatchToolCall(user, {
-    userId: user.id, apiKeyId, capabilitySlug: slug, inputs: inputs as Record<string, unknown>,
+    userId: user.id, apiKeyId, capabilitySlug: slug, inputs,
     maxPriceCents: cap0.priceCents, idempotencyKey: null, dryRun: true,
   });
   if (dry.httpStatus !== 200 || dry.body?.dry_run !== true) {
@@ -191,7 +193,7 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
         userId: user.id,
         apiKeyId,
         capabilitySlug: slug,
-        inputs: inputs as Record<string, unknown>,
+        inputs,
         name: name ?? null,
         intervalSeconds: interval,
         maxPriceCents: cap0.priceCents,
@@ -327,10 +329,11 @@ monitorsRoute.delete("/monitors/:id", authMiddleware, rateLimitByKey(5, 1000), a
   if (!m) return c.json(apiError("not_found", "Monitor not found."), 404);
   const db = getDb();
   await db.transaction(async (tx) => {
-    // The monitor's content (its input, the watched values) goes with it.
+    // The monitor's content (its input, name, the watched values) goes with it,
+    // as when the account is closed (lib/account-closure.ts).
     await tx.execute(sql`
       UPDATE monitors SET status = 'deleted', deleted_at = now(), updated_at = now(),
-        inputs = NULL, last_snapshot = NULL, webhook_url = NULL
+        inputs = NULL, name = NULL, last_snapshot = NULL, webhook_url = NULL
       WHERE id = ${m.id}
     `);
     await tx.execute(sql`

@@ -67,7 +67,7 @@ const runSchema = {
     transaction_id: nullable("string", { description: "The run's transaction; read its output at GET /v1/transactions/{id}." }),
     billed_cents: { type: "integer", description: "0 unless the run completed." },
     changed_fields: { type: "array", items: { type: "string" }, description: "Watched fields that differ from the previous successful run. Empty on the first run." },
-    alert_state: { type: "string", enum: ["none", "pending", "delivered", "failed", "cancelled"] },
+    alert_state: { type: "string", enum: ["none", "pending", "delivered", "failed", "cancelled", "expired"], description: "expired: not sent within a day of the run, so dropped." },
     finished_at: nullable("string", { format: "date-time" }),
   },
 };

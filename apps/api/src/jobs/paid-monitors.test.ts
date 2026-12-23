@@ -38,7 +38,7 @@ beforeEach(() => { registered.jobs.length = 0; });
 afterEach(() => { delete process.env.STRALE_MONITORS_ENABLED; });
 
 describe("paid-monitors heartbeat", () => {
-  it.each([undefined, "false"])("raises nothing and starts nothing while the switch is %s", async (value) => {
+  it.each([undefined, "false", "internal", "internal:not-an-id"])("raises nothing and starts nothing while the switch is %s", async (value) => {
     const { started, alarms } = await boot(value);
     expect(started).toBe(false);
     expect(registered.jobs).toEqual([]);
@@ -46,7 +46,7 @@ describe("paid-monitors heartbeat", () => {
     expect(alarms(7 * 86_400)).toEqual([]); // last ran in an internal week, then switched off
   });
 
-  it.each(["internal", "true"])("starts the job and raises a stall when the switch is %s", async (value) => {
+  it.each(["internal:00000000-0000-4000-8000-00000000000a", "true"])("starts the job and raises a stall when the switch is %s", async (value) => {
     const { started, alarms } = await boot(value);
     expect(started).toBe(true);
     expect(registered.jobs.map((j) => j.name)).toEqual([ID]);

@@ -17,14 +17,16 @@
  * Runs in the integration-db CI lane (DATABASE_URL_TEST); skipped elsewhere.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { and, eq, SQL } from "drizzle-orm";
+import { and, eq, inArray, SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { randomUUID } from "node:crypto";
 
 import { useTestDatabase } from "../../test-support/integration-db.js";
 import { hashApiKey, getKeyPrefix } from "../auth.js";
-import { apiKeys, capabilities, monitorRuns, monitors, transactions, users, wallets } from "../../db/schema.js";
+import {
+  apiKeys, capabilities, failedRequests, monitorRuns, monitors, transactions, users, walletReservations, walletTransactions, wallets,
+} from "../../db/schema.js";
 
 if (process.env.DATABASE_URL_TEST) {
   process.env.FRONTEND_URL ??= "https://strale.io";
@@ -115,13 +117,33 @@ describeMaybe("paid monitors — real wallet path", () => {
     ({ app } = await import("../../app.js"));
   }, 120_000);
 
+  const seededUsers: string[] = [];
+
+  /**
+   * The lane's suites share one database, and some check whole tables (the
+   * receipt suite: no other account's transaction carries a receipt), so this
+   * one removes the accounts it made and everything booked on them. The
+   * append-only capability_invocations rows stay, as every suite's do.
+   */
   afterAll(async () => {
     setSwitch(undefined);
+    const own = await db.select({ id: wallets.id }).from(wallets).where(inArray(wallets.userId, seededUsers));
+    await db.delete(monitorRuns).where(inArray(monitorRuns.userId, seededUsers));
+    await db.delete(monitors).where(inArray(monitors.userId, seededUsers));
+    await db.delete(walletReservations).where(inArray(walletReservations.userId, seededUsers));
+    await db.delete(transactions).where(inArray(transactions.userId, seededUsers));
+    await db.delete(walletTransactions).where(inArray(walletTransactions.walletId, own.map((w) => w.id)));
+    await db.delete(wallets).where(inArray(wallets.userId, seededUsers));
+    await db.delete(failedRequests).where(inArray(failedRequests.userId, seededUsers));
+    await db.delete(apiKeys).where(inArray(apiKeys.userId, seededUsers));
+    await db.delete(users).where(inArray(users.id, seededUsers));
+    await db.delete(capabilities).where(inArray(capabilities.slug, [slug, failSlug, batchSlug]));
     await client.end();
   });
 
   async function seedUser(balance: number, domain = "example.test") {
     const userId = randomUUID();
+    seededUsers.push(userId);
     const apiKey = `sk_live_${randomUUID().replace(/-/g, "")}`;
     await db.insert(users).values({
       id: userId,
@@ -469,9 +491,9 @@ describeMaybe("paid monitors — real wallet path", () => {
   }, 60_000);
 
   describe("internal mode", () => {
-    it.each(["internal", undefined])("runs, bills and alerts only Strale's own accounts when the switch is %s", async (value) => {
-      const own = await seedUser(100, "strale.io");
-      const customer = await seedUser(100);
+    it("runs, bills and alerts only the listed accounts, whatever address the others have", async () => {
+      const own = await seedUser(100);
+      const customer = await seedUser(100, "example.com"); // an address the internal-account rule matches
       const ownMonitor = await seedMonitor(own.userId);
       const customerMonitor = await seedMonitor(customer.userId);
       const hook = `https://hooks.example.test/${randomUUID()}`;
@@ -480,7 +502,7 @@ describeMaybe("paid monitors — real wallet path", () => {
         INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, alert_event, alert_state, alert_next_attempt_at)
         VALUES (${customerMonitor.id}, ${customer.userId}, now() - interval '1 day', ${"monitor:" + customerMonitor.id + ":old"},
                 'completed', 'monitor.changed', 'pending', now() - interval '1 day')`;
-      setSwitch(value);
+      setSwitch(`internal:${own.userId}`);
       const called: string[] = [];
       await runner.runMonitorTick({ alertFetch: async (u) => { called.push(u); return new Response(null, { status: 204 }); } });
 
@@ -492,6 +514,16 @@ describeMaybe("paid monitors — real wallet path", () => {
       expect(left[0]!.alertState).toBe("pending");
       expect(called).not.toContain(hook);
       expect((await monitorRow(customerMonitor.id)).status).toBe("active");
+
+      // Rolled back, or a list that does not parse: nobody's.
+      for (const value of [undefined, "internal", `internal:${own.userId},x`]) {
+        await makeDue(ownMonitor.id);
+        setSwitch(value);
+        await runner.runMonitorTick({ alertFetch: async (u) => { called.push(u); return new Response(null, { status: 204 }); } });
+      }
+      expect(await balance(own.userId)).toBe(100 - PRICE);
+      expect(await runsOf(ownMonitor.id)).toHaveLength(1);
+      expect(called).toEqual([]);
       await client`UPDATE monitors SET status = 'paused' WHERE id IN (${ownMonitor.id}, ${customerMonitor.id})`;
     }, 60_000);
   });
@@ -592,6 +624,25 @@ describeMaybe("paid monitors — real wallet path", () => {
       expect((await runRow(rb.id)).alertState).toBe("cancelled");
     }, 60_000);
 
+    it("expires, unsent, an alert older than a day, and still sends one whose slot is old but whose run is new", async () => {
+      const alerts = await import("./alerts.js");
+      const { userId } = await seedUser(0);
+      const urls = [0, 1, 2].map(() => `https://hooks.example.test/${randomUUID()}`);
+      const [old, leased, recent] = await Promise.all(urls.map(async (u, i) => pendingAlert((await withWebhook(userId, u)).id, userId, 60 - i)));
+      await client`UPDATE monitor_runs SET finished_at = now() - interval '25 hours' WHERE id IN (${old!.id}, ${leased!.id})`;
+      // Being sent right now by another replica: its result is not overwritten.
+      await client`UPDATE monitor_runs SET alert_attempts = 1, alert_next_attempt_at = now() + interval '4 minutes' WHERE id = ${leased!.id}`;
+      await client`UPDATE monitor_runs SET finished_at = now() - interval '23 hours' WHERE id = ${recent!.id}`;
+      const called: string[] = [];
+      await alerts.deliverDueAlerts(undefined, { limit: 5, fetchImpl: async (u) => { called.push(u); return new Response(null, { status: 204 }); } });
+      expect(called).not.toContain(urls[0]);
+      expect(called).toContain(urls[2]);
+      expect(await runRow(old!.id)).toMatchObject({ alertState: "expired", alertAttempts: 0, alertNextAttemptAt: null });
+      expect((await runRow(leased!.id)).alertState).toBe("pending");
+      expect((await runRow(recent!.id)).alertState).toBe("delivered");
+      await client`UPDATE monitor_runs SET alert_state = 'cancelled' WHERE id = ${leased!.id}`;
+    }, 60_000);
+
     it("stops sending when its time budget is spent and leaves the rest pending", async () => {
       const alerts = await import("./alerts.js");
       const { userId } = await seedUser(0);
@@ -672,11 +723,11 @@ describeMaybe("paid monitors — real wallet path", () => {
       expect((await call(apiKey, "GET", "/v1/monitors")).status).toBe(404);
     });
 
-    it("in internal mode serves a Strale account and answers a customer 404", async () => {
-      const own = await seedUser(100, "strale.io");
-      const customer = await seedUser(100);
+    it("in internal mode serves a listed account and answers everyone else 404", async () => {
+      const own = await seedUser(100);
+      const customer = await seedUser(100, "example.com");
       const theirs = await seedMonitor(customer.userId, { status: "paused" });
-      setSwitch("internal");
+      setSwitch(`internal:${own.userId}`);
       const create = { capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100 };
       expect((await call(own.apiKey, "POST", "/v1/monitors", create)).status).toBe(201);
       expect((await call(customer.apiKey, "POST", "/v1/monitors", create)).status).toBe(404);
@@ -714,6 +765,31 @@ describeMaybe("paid monitors — real wallet path", () => {
       }
       expect(await db.select().from(monitors).where(eq(monitors.userId, userId))).toHaveLength(0);
       expect(await balance(userId)).toBe(100);
+    }, 60_000);
+
+    it("refuses control characters with a 400 on create and change, never a 500", async () => {
+      const { userId, apiKey } = await seedUser(100);
+      const m = await seedMonitor(userId, { status: "paused" });
+      const create = { capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100 };
+      const got: unknown[] = [];
+      for (const [method, path, body] of [
+        ["POST", "/v1/monitors", { ...create, name: "a\u0000b" }],
+        ["POST", "/v1/monitors", { ...create, webhook_url: "https://example.com/a\u0000b" }],
+        ["POST", "/v1/monitors", { ...create, inputs: { url: "https://example.test/\u0000" } }],
+        ["PATCH", `/v1/monitors/${m.id}`, { name: "a\u0000b" }],
+        ["PATCH", `/v1/monitors/${m.id}`, { name: "a\nb" }],
+        ["PATCH", `/v1/monitors/${m.id}`, { webhook_url: "https://example.com/a\u0000b" }],
+      ] as const) got.push([method, Object.keys(body).at(-1), (await call(apiKey, method, path, body)).status]);
+      expect(got).toEqual([
+        ["POST", "name", 400], ["POST", "webhook_url", 400], ["POST", "monthly_cap_cents", 400],
+        ["PATCH", "name", 400], ["PATCH", "name", 400], ["PATCH", "webhook_url", 400],
+      ]);
+      expect(await monitorRow(m.id)).toMatchObject({ name: null, webhookUrl: null });
+      expect(await db.select().from(monitors).where(eq(monitors.userId, userId))).toHaveLength(1);
+      // A backslash the caller typed is not a control character.
+      const typed = await call(apiKey, "POST", "/v1/monitors", { ...create, inputs: { url: "https://example.test/\\u0000" } });
+      expect(typed.status).toBe(201);
+      await client`UPDATE monitors SET status = 'paused' WHERE user_id = ${userId}`;
     }, 60_000);
 
     describe("PATCH", () => {
@@ -858,7 +934,7 @@ describeMaybe("paid monitors — real wallet path", () => {
     it("creates, lists, pauses and deletes a monitor without charging for the check run", async () => {
       const { userId, apiKey } = await seedUser(100);
       const created = await call(apiKey, "POST", "/v1/monitors", {
-        capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100,
+        capability_slug: slug, inputs: { url: "https://example.test" }, interval_seconds: 3600, monthly_cap_cents: 100, name: "shop",
       });
       expect(created.status).toBe(201);
       const { monitor } = (await created.json()) as { monitor: { id: string; price_cents: number; status: string } };
@@ -893,6 +969,7 @@ describeMaybe("paid monitors — real wallet path", () => {
       const row = await monitorRow(monitor.id);
       expect(row.status).toBe("deleted");
       expect(row.inputs).toBeNull();
+      expect(row.name).toBeNull();
       expect(await db.select().from(monitorRuns).where(and(eq(monitorRuns.monitorId, monitor.id)))).toHaveLength(0);
     }, 60_000);
   });

@@ -124,6 +124,10 @@ successful run; the first run is the baseline) and `monitor.paused`. Like job
 callbacks, the body carries ids, the event, the names of the changed fields
 and a URL to read the runs, never the tool output or the watched values.
 
+An alert not sent within 24 hours of its run is dropped (`alert_state`
+`expired`). The retries end after about seven hours, so this only happens when
+the sender was not running for that account.
+
 Email alerts are not built: see the open questions.
 
 ## API (dark until launch)
@@ -140,8 +144,8 @@ monitors it created, and their runs bill under that key's caps.
 - `PATCH /v1/monitors/:id` — `monthly_cap_cents`, `interval_seconds`,
   `webhook_url`, `name`, checked as at creation. See below.
 - `POST /v1/monitors/:id/pause`, `POST /v1/monitors/:id/resume`.
-- `DELETE /v1/monitors/:id` — soft delete; the input, the watched values
-  and the webhook URL are cleared at once.
+- `DELETE /v1/monitors/:id` — soft delete; the input, the name, the watched
+  values and the webhook URL are cleared at once.
 
 ### What a change does
 
@@ -165,18 +169,40 @@ monitors it created, and their runs bill under that key's caps.
 | Value | Scheduler | Routes | OpenAPI and MCP tools |
 |---|---|---|---|
 | `true` | runs every account's monitors | open to every account | published |
-| `internal` | runs only Strale's own accounts' monitors | open to Strale's own accounts; the same 404 as off for everyone else | not published |
+| `internal:<account id>[,<account id>…]` | runs only the listed accounts' monitors | open to the listed accounts; the same 404 as off for everyone else | not published |
 | unset, or anything else | not registered | 404 | not published |
 
-A Strale account is one `lib/internal-accounts.ts` calls internal. The runner
-and the alerts fail closed: whenever the value is not `true`, a customer's
-monitor is neither run, charged nor alerted on, also one left from an earlier
-launch. The scheduler and the OpenAPI document read the switch at boot, so a
+The list holds account ids (`users.id`), and one entry that is not an id makes
+the whole value invalid. `internal` without a list, or with an invalid one, is
+off, and the boot log warns that the value was not understood. The accounts
+are not recognised by email address (`lib/internal-accounts.ts`), because
+signup does not verify that the caller owns the address. No real id belongs in
+this repository; the list lives in Railway only.
+
+The runner and the alerts fail closed: whenever the value is not `true`, the
+monitor of an account that is not listed is neither run, charged nor alerted
+on, also one left from an earlier launch. The scheduler and the OpenAPI document read the switch at boot, so a
 change takes a restart, which setting the variable in Railway causes.
 
 `/health/jobs` lists `paid-monitors`, expected every 5 minutes (the job ticks
 every minute; 5 is its lease), stale after 15. While the switch is off the job
 reports fresh, as other workers that are deliberately off do.
+
+### Rolling back from `true`
+
+1. Unset the variable in Railway, or set an `internal:` list. After the
+   restart no customer's monitor runs, is charged or sends an alert. A run
+   already sent is settled from the ledger only while the scheduler runs, so
+   prefer the `internal:` list if runs were in flight.
+2. Customers now get 404 on every monitor route: they cannot list, pause or
+   delete a monitor. Closing the account still deletes its monitors. Tell
+   affected customers if the stop is more than a short one, and handle a
+   request to delete one monitor by hand.
+3. Before setting `true` again, know what starts by itself: every monitor
+   still active whose time has passed runs once, and is charged, within the
+   first ticks. Missed slots are not made up. Alerts whose run is more than 24
+   hours old are dropped, the rest are sent. If the stop was long, ask whether
+   to pause the monitors first.
 
 ## Data kept
 
@@ -210,7 +236,7 @@ all, in a release after launch.
 ## Before launch (engineering, no founder decision needed)
 
 - Run a week with the switch on for internal test accounts only: set
-  `STRALE_MONITORS_ENABLED=internal` in Railway.
+  `STRALE_MONITORS_ENABLED=internal:<account ids>` in Railway.
 
 Built on 2026-12-23: the internal-only mode, the heartbeat, `PATCH`, the
 OpenAPI descriptions and the MCP tools, all described above.
