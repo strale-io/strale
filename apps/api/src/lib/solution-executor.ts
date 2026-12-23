@@ -606,6 +606,19 @@ export async function executeSolution(
           return;
         }
 
+        // A step that only summarises the others has nothing to work on when
+        // none of them returned a result. Running it would pay a model to
+        // describe a list of failures that the caller is not charged for.
+        if (
+          Object.values(inputMap).includes(ALL_RESULTS_REF) &&
+          !Object.entries(stepResults).some(([slug, output]) => outcomeFromOutput(slug, output).success)
+        ) {
+          stepResults[step.capabilitySlug] = { skipped: true, reason: "No other step returned a result to summarise" };
+          completedSteps[stepIndex.get(step)!] = {};
+          stepTimings.push({ capabilitySlug: step.capabilitySlug, latencyMs: 0 });
+          return;
+        }
+
         // Inject entity context from step 0 as low-priority defaults.
         // Only adds fields that aren't already in the step input and
         // that the capability could use (e.g., jurisdiction, registration_number).

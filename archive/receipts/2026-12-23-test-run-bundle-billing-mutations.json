@@ -1,0 +1,112 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "54c9dcea2c7c63c0cd757ba61f4b2bdce6875656"
+  },
+  "at": "2026-12-23T17:21:56.003Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/mutB.json"
+  },
+  "summary": {
+    "mutation_checks": 10,
+    "caught": 10,
+    "ok": true
+  },
+  "topic": "bundle-billing-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 10,
+      "caught": 10,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/routes/bundle-summary.billing.integration.test.ts",
+        "apps/api/src/lib/execution-outcome.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "mutation": "no skip",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  12 failed | 10 passed (22)"
+        ]
+      },
+      {
+        "mutation": "skip on old predicate",
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 20 passed (22)"
+        ]
+      },
+      {
+        "mutation": "summary counts",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  5 failed | 63 passed (68)"
+        ]
+      },
+      {
+        "mutation": "summary carries",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  3 failed | 87 passed (90)"
+        ]
+      },
+      {
+        "mutation": "no flag",
+        "file": "apps/api/src/lib/execution-outcome.ts",
+        "caught": true,
+        "tests": [
+          "Tests  5 failed | 63 passed (68)"
+        ]
+      },
+      {
+        "mutation": "details only with errors",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 20 passed (22)"
+        ]
+      },
+      {
+        "mutation": "no charged",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  8 failed | 14 passed (22)"
+        ]
+      },
+      {
+        "mutation": "charged always",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 20 passed (22)"
+        ]
+      },
+      {
+        "mutation": "no skipped advice",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  2 failed | 20 passed (22)"
+        ]
+      },
+      {
+        "mutation": "audit follows all failed",
+        "file": "apps/api/src/routes/solution-execute.ts",
+        "caught": true,
+        "tests": [
+          "Tests  6 failed | 16 passed (22)"
+        ]
+      }
+    ]
+  }
+}

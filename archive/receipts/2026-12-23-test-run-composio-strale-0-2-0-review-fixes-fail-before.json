@@ -1,0 +1,558 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "d8cafa8e1b851d898c484ed4693feab318f26af3"
+  },
+  "at": "2026-12-23T15:11:27.266Z",
+  "inputs": {
+    "source": "pytest packages/composio-strale/tests"
+  },
+  "summary": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "installed": "0.2.0 as it was at commit 711a2444, before the review fixes",
+    "composio": "0.37.0",
+    "numTotalTests": 131,
+    "numPassedTests": 48,
+    "numFailedTests": 83,
+    "numSkippedTests": 0
+  },
+  "topic": "composio-strale-0-2-0-review-fixes-fail-before",
+  "raw": {
+    "runner": "pytest",
+    "package": "packages/composio-strale",
+    "installed": "0.2.0 as it was at commit 711a2444, before the review fixes",
+    "composio": "0.37.0",
+    "numTotalTests": 131,
+    "numPassedTests": 48,
+    "numFailedTests": 83,
+    "numSkippedTests": 0,
+    "tests": [
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-as usual-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-as usual-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-as usual- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-gateway error-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-gateway error-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-gateway error- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-refused-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-refused-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-refused- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-corrupt-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-corrupt-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-corrupt- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-not json-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-not json-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments0-not json- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-as usual-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-as usual-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-as usual- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-gateway error-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-gateway error-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-gateway error- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-refused-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-refused-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-refused- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-corrupt-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-corrupt-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-corrupt- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-not json-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-not json-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_SEARCH-arguments1-not json- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-as usual-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-as usual-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-as usual- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-gateway error-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-gateway error-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-gateway error- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-refused-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-refused-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-refused- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-corrupt-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-corrupt-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-corrupt- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-not json-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-not json-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_BALANCE-arguments2-not json- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-as usual-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-as usual-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-as usual- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-gateway error-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-gateway error-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-gateway error- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-refused-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-refused-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-refused- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-corrupt-sk_live_fixture]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-corrupt-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-corrupt- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-not json-sk_live_fixture]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-not json-sk_live_fixture\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key[STRALE_EXECUTE-arguments3-not json- sk_live_fixture\\r\\n]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key_when_strale_is_out_of_reach[STRALE_SEARCH-arguments0]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key_when_strale_is_out_of_reach[STRALE_SEARCH-arguments1]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key_when_strale_is_out_of_reach[STRALE_BALANCE-arguments2]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_no_result_contains_the_key_when_strale_is_out_of_reach[STRALE_EXECUTE-arguments3]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_the_tools_and_the_toolkit_do_not_show_the_key",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_api_key::test_a_key_that_cannot_be_sent_is_refused_without_showing_it[sk_live_fixture\\nX-False]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_a_key_that_cannot_be_sent_is_refused_without_showing_it[sk_live_fixture\\x00-False]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_a_key_that_cannot_be_sent_is_refused_without_showing_it[sk_live_fixture\\xe9-False]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_a_key_that_cannot_be_sent_is_refused_without_showing_it[sk_live_fixture\\nX-True]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_api_key::test_a_key_with_only_a_line_break_counts_as_none",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_client_header::test_header_on_search_fallback_execute_and_balance",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_client_header::test_missing_distribution_metadata_keeps_header_without_auth",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_client_header::test_public_fallback_search_sends_no_authorization_without_a_key",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_client_header::test_paid_and_balance_calls_without_a_key_are_refused_before_a_request",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_waits_longer_than_the_server_may_run",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_the_server_maximum_above_is_the_servers_own",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_every_call_carries_its_own_idempotency_key",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_key_the_caller_sends_is_used",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_timeout_hands_back_the_key_that_collects_the_result",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_lost_connection_hands_back_the_key_too[ReadError]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_lost_connection_hands_back_the_key_too[WriteError]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_lost_connection_hands_back_the_key_too[RemoteProtocolError]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_lost_connection_hands_back_the_key_too[DecodingError]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_corrupt_answer_hands_back_the_key",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_call_that_never_left_is_not_called_charged[error0]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_call_that_never_left_is_not_called_charged[error1]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_call_that_never_left_is_not_called_charged[error2]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_call_that_never_left_is_not_called_charged[error3]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_call_that_never_left_is_not_called_charged[error4]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error0]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error1]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error2]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error3]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_retry_that_never_left_keeps_the_key_of_the_first_call[error4]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[ ]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[order\\n7]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_a_damaged_key_is_refused_instead_of_starting_a_new_call[ord\\xe9r-7]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_the_price_cap_is_sent_and_defaults_to_two_euro",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response0]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response1]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response2]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response3]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response4]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response5]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response6]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response7]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_an_answer_that_says_nothing_about_the_charge_hands_back_the_key[response8]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_failure_the_server_explains_is_passed_on_unchanged",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_replaying_a_failed_call_says_it_was_free_and_to_drop_the_key",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_replaying_a_completed_call_is_not_an_error",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_execute::test_a_timeout_and_a_retry_charge_once",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_search_execute_and_balance_run_by_their_documented_slugs[]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_search_execute_and_balance_run_by_their_documented_slugs[LOCAL_]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_an_agent_gets_the_tools_with_their_inputs",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_models_tool_call_runs_once",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_the_strale_key_and_the_calls_stay_away_from_composio",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_composio_without_local_tools_is_refused_with_the_way_out",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_composio_that_ignores_local_tools_is_warned_about[0.20.0-True]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_composio_that_ignores_local_tools_is_warned_about[0.31.9-True]",
+        "status": "failed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_composio_that_ignores_local_tools_is_warned_about[0.32.0-False]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_real_composio::test_a_composio_that_ignores_local_tools_is_warned_about[1.0.0-False]",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_typeahead_results_are_returned_and_solutions_left_out",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_category_uses_the_catalogue_so_matches_past_the_top_ten_are_kept",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_search_results_carry_no_price_on_either_path",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_a_query_under_two_characters_is_refused_without_a_request",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_fallback_matches_the_query_instead_of_returning_the_catalogue_head",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_search::test_fallback_failure_is_reported",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_toolkit.TestImport::test_import",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_toolkit.TestImport::test_toolkit_custom_url",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_toolkit.TestImport::test_toolkit_env_key",
+        "status": "passed"
+      },
+      {
+        "name": "tests.test_toolkit.TestImport::test_toolkit_init",
+        "status": "passed"
+      }
+    ]
+  }
+}

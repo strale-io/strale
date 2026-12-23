@@ -6,9 +6,9 @@ import unittest
 
 class TestImport(unittest.TestCase):
     def test_import(self):
-        from composio_strale import StraleToolkit, register_strale_tools
+        from composio_strale import StraleToolkit, strale_tools
         assert StraleToolkit is not None
-        assert register_strale_tools is not None
+        assert strale_tools is not None
 
     def test_toolkit_init(self):
         from composio_strale import StraleToolkit

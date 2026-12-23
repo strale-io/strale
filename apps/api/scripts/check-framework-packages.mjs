@@ -66,14 +66,10 @@ const FRAMEWORK_RULES = [
   },
   {
     dirMatch: /^composio-strale$/,
-    // Composio uses a register-based API pattern, not subclass-based.
-    // Either (a) top-level `from composio import` OR (b) evidence of
-    // calling composio's decorator/register surface on a passed-in instance.
-    imports: [
-      /^from\s+composio\s+import/m,
-      /composio\.tools\.(?:custom_tool|register|get|execute)/,
-    ],
-    label: "composio (top-level 'from composio import' or call to composio.tools.*)",
+    // Composio builds local tools with a decorator on the client the user
+    // passes in, so there is nothing to subclass: require a real import.
+    imports: [/^from\s+composio\s+import/m],
+    label: "composio (top-level 'from composio import')",
   },
   {
     dirMatch: /^pydantic-ai-strale$/,
