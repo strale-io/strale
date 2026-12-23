@@ -367,9 +367,12 @@ limitations:
   - title: Status is derived, not a registry field
     text: >-
       The Kurzinformation extract has no status field, so `status` is read from the German text of the
-      current register entries. A lifted bankruptcy counts as over only when the entry gives a restructuring
-      plan, an arrangement or the creditors' consent as the reason; lifted without a reason, it gives "unknown".
-      Any other entry whose meaning is not clear gives "unknown"; the text is in `status_note` and `legal_facts`.
+      current register entries and from a winding-up wording in the company name ("in Liquidation", "in Liqu.").
+      "active" needs every current entry to be one of a list of known texts, such as a merger contract or an
+      amendment of the articles. The list was written from court decisions, the ministry's documentation and the
+      Insolvency Act, because few real entries were available, so an ordinary entry in other words gives "unknown".
+      A lifted bankruptcy counts as over only when the entry gives a restructuring plan, an arrangement or the
+      creditors' consent as the reason, on a later date in the same case. The text is in `status_note` and `legal_facts`.
       Struck-off companies return an error rather than historical data.
     category: accuracy
     severity: info

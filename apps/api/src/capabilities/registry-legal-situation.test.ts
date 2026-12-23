@@ -86,6 +86,11 @@ const entry = (text: string, date = "2026-10-01", reference = "1 S 1/26a") =>
   `<ns6:DATUM_VOM>${date}</ns6:DATUM_VOM><ns6:ZEICHEN>${reference}</ns6:ZEICHEN><ns6:TEXT>${text}</ns6:TEXT></ns6:RTS_DKZ50></ns6:RECHTSTATSACHE>`;
 const austrian = (...entries: string[]) =>
   austrianXml(file("at-firmenbuch-auszug-omv.xml").replace("</ns6:FIRMA>", `${entries.join("")}</ns6:FIRMA>`));
+/** A court's entry as the register sends it (FN 230533 w): the decision, the court and the content, each in its own TEXT. */
+const ruling = (text: string, date = "2026-10-01", reference = "1 S 1/26a") =>
+  entry(`Beschluss des Gerichtes  vom ${date.split("-").reverse().join(".")} ${reference}</ns6:TEXT><ns6:TEXT>Landesgericht Korneuburg</ns6:TEXT><ns6:TEXT>${text}`, date, reference);
+const austrianNamed = (name: string, ...entries: string[]) =>
+  austrianXml(file("at-firmenbuch-auszug-omv.xml").replace(/(<ns6:FI_DKZ02[^>]*><ns6:BEZEICHNUNG>)[^<]*/, `$1${name}`).replace("</ns6:FIRMA>", `${entries.join("")}</ns6:FIRMA>`));
 
 const narrate = (slug: string, company: Output, context = "kyb") =>
   run("risk-narrative-generate", { context, check_results: { [slug]: company, "vat-validate": { valid: true } } });
@@ -249,7 +254,7 @@ describe("polish-company-data", () => {
     ["a refused petition and no section 6", () => polish(undefined, registered, refusedPetition), "unknown", "other", /petition refused/],
     ["a refused petition that was struck out", () => polish(NO_DISSOLUTION, registered, { zabezpieczenieMajatkuOddalenieWnioskuOUpadlosc: [
       { oddalenieWnioskuOUpadlosc: [{ dataWydaniaOrzeczenia: "03.02.2015", nrWpisuWprow: "9", nrWpisuWykr: "11" }] }] }), "active", "normal", /no open bankruptcy/],
-    ["other entries in section 4", () => polish(NO_DISSOLUTION, registered, { zaleglosci: [{ opis: "ZALEGŁOŚĆ", nrWpisuWprow: "9" }] }), "active", "normal", /no open bankruptcy/],
+    ["other entries in section 4", () => polish(NO_DISSOLUTION, registered, { zaleglosci: [{ charakterZaleglosci: [{ charakterZaleglosci: "PODATKOWE", nrWpisuWprow: "9" }] }] }), "active", "normal", /no open bankruptcy/],
     ["likwidacjaPZ", () => polish({ ...NO_DISSOLUTION, likwidacjaPZ: [{ opis: "WPIS", nrWpisuWprow: "10" }] }), "unknown", "other", "a liquidation entry whose details this tool does not read"],
     ["a compulsory administrator", () => polish({ ...NO_DISSOLUTION, zarzadKomisaryczny: [{ opis: "WPIS", nrWpisuWprow: "10" }] }), "unknown", "other", "an entry on compulsory administration of the company"],
   ])("%s", async (_name, lookup, status, category, description) => {
@@ -468,33 +473,40 @@ describe("polish-company-data", () => {
 
 describe("austrian-company-data", () => {
   it.each<Case>([
-    ["bankrupt", () => austrian(entry("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
-    ["Sanierungsverfahren changed to Konkurs", () => austrian(entry("Bezeichnung des Sanierungsverfahrens in Konkursverfahren geändert")), "bankrupt", "bankruptcy"],
+    ["bankrupt", () => austrian(ruling("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
+    ["Sanierungsverfahren changed to Konkurs", () => austrian(ruling("Bezeichnung des Sanierungsverfahrens in Konkursverfahren geändert")), "bankrupt", "bankruptcy"],
     ["in liquidation", () => austrian(entry("Die Gesellschaft befindet sich in Liquidation.")), "liquidation", "liquidation"],
-    ["Sanierungsverfahren open", () => austrian(entry("Sanierungsverfahren mit Eigenverwaltung eröffnet")), "restructuring", "reorganisation"],
+    ["Sanierungsverfahren open", () => austrian(ruling("Sanierungsverfahren mit Eigenverwaltung eröffnet")), "restructuring", "reorganisation"],
     ["healthy", () => austrian(), "active", "normal"],
     ["an unrelated entry", () => austrian(entry("Verschmelzungsvertrag vom 01.10.2026")), "active", "normal"],
-    ["ended: opening followed by a lifting", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "active", "normal"],
-    ["ended: only the lifting is left", () => austrian(entry("Sanierungsverfahren aufgehoben")), "active", "normal"],
-    ["the same with the court named first, as the register sends it", () => austrian(entry("KONKURS eröffnet"), entry("Landesgericht Korneuburg</ns6:TEXT><ns6:TEXT>Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "active", "normal"],
-    ["opening, then lifted without a reason", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs aufgehoben", "2026-12-01")), "unknown", "other"],
-    ["opening, then a lifting that is not final", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben, nicht rechtskräftig", "2026-12-01")), "bankrupt", "bankruptcy"],
-    ["opening, then a request to lift", () => austrian(entry("KONKURS eröffnet"), entry("Antrag auf Aufhebung des Konkurses nach Sanierungsplan", "2026-12-01")), "bankrupt", "bankruptcy"],
+    ["ended: opening followed by a lifting", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "active", "normal"],
+    ["ended: only the lifting is left", () => austrian(ruling("Sanierungsverfahren aufgehoben")), "active", "normal"],
+    ["the same without the court's header", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "active", "normal"],
+    ["a header in another form", () => austrian(ruling("KONKURS eröffnet"), entry("Beschluss des Gerichtes 36 S 5/18d Landesgericht Korneuburg Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")), "unknown", "other"],
+    ["opened and lifted on the same day, the lifting of another kind", () => austrian(ruling("Sanierungsverfahren aufgehoben"), ruling("KONKURS eröffnet")), "unknown", "other"],
+    ["opened and lifted on the same day", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs nach Sanierungsplan aufgehoben")), "unknown", "other"],
+    ["a later lifting of another kind of proceeding", () => austrian(ruling("KONKURS eröffnet"), ruling("Sanierungsverfahren aufgehoben", "2026-12-01")), "unknown", "other"],
+    ["Sanierungsverfahren opened and lifted", () => austrian(ruling("Sanierungsverfahren mit Eigenverwaltung eröffnet"), ruling("Sanierungsverfahren aufgehoben", "2026-12-01")), "active", "normal"],
+    ["a lifting without a case number", () => austrian(ruling("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01", "")), "unknown", "other"],
+    ["a liquidation behind a harmless contract", () => austrian(entry("Einbringungsvertrag vom 01.02.2026; die Gesellschaft ist in Liquidation")), "liquidation", "liquidation"],
+    ["opening, then lifted without a reason", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs aufgehoben", "2026-12-01")), "unknown", "other"],
+    ["opening, then a lifting that is not final", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs nach Sanierungsplan aufgehoben, nicht rechtskräftig", "2026-12-01")), "bankrupt", "bankruptcy"],
+    ["opening, then a request to lift", () => austrian(ruling("KONKURS eröffnet"), ruling("Antrag auf Aufhebung des Konkurses nach Sanierungsplan", "2026-12-01")), "bankrupt", "bankruptcy"],
     ["dissolved, then continued after the lifting", () => austrian(entry("Die Gesellschaft ist aufgelöst."), entry("Die Gesellschaft wird nach Aufhebung des Konkurses fortgesetzt.")), "unknown", "other"],
     ["dissolved, and not continued", () => austrian(entry("Die Gesellschaft ist aufgelöst."), entry("Die Gesellschaft wird nicht fortgesetzt.")), "dissolved", "dissolution"],
-    ["reopened after a lifting", () => austrian(entry("Konkurs aufgehoben", "2020-01-01", "1 S 1/19a"), entry("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
-    ["a lifting in another case", () => austrian(entry("KONKURS eröffnet"), entry("Sanierungsverfahren aufgehoben", "2026-12-01", "9 S 9/20z")), "unknown", "other"],
-    ["opening, then lifted after the assets were distributed", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs nach Schlussverteilung aufgehoben", "2026-12-01")), "unknown", "other"],
-    ["opening, then lifted for lack of assets", () => austrian(entry("KONKURS eröffnet"), entry("Konkurs mangels kostendeckenden Vermögens aufgehoben", "2026-12-01")), "unknown", "other"],
+    ["reopened after a lifting", () => austrian(ruling("Konkurs aufgehoben", "2020-01-01", "1 S 1/19a"), ruling("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
+    ["a lifting in another case", () => austrian(ruling("KONKURS eröffnet"), ruling("Sanierungsverfahren aufgehoben", "2026-12-01", "9 S 9/20z")), "unknown", "other"],
+    ["opening, then lifted after the assets were distributed", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs nach Schlussverteilung aufgehoben", "2026-12-01")), "unknown", "other"],
+    ["opening, then lifted for lack of assets", () => austrian(ruling("KONKURS eröffnet"), ruling("Konkurs mangels kostendeckenden Vermögens aufgehoben", "2026-12-01")), "unknown", "other"],
     ["a coded entry without text", () => austrian(entry("")), "unknown", "other"],
-    ["an open Konkurs beside a coded entry without text", () => austrian(entry(""), entry("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
-    ["a petition", () => austrian(entry("Antrag auf Eröffnung des Konkursverfahrens")), "unknown", "other"],
-    ["refused for lack of assets", () => austrian(entry("Insolvenzverfahren mangels kostendeckenden Vermögens nicht eröffnet")), "unknown", "other"],
-    ["interim measures", () => austrian(entry("Einstweilige Vorkehrungen vor Eröffnung des Insolvenzverfahrens")), "unknown", "other"],
-    ["insolvency of an unnamed kind", () => austrian(entry("Insolvenzverfahren eröffnet")), "unknown", "other"],
-    ["continued with no recorded end", () => austrian(entry("KONKURS eröffnet"), entry("Die Gesellschaft wird fortgesetzt.")), "unknown", "other"],
+    ["an open Konkurs beside a coded entry without text", () => austrian(entry(""), ruling("KONKURS eröffnet")), "bankrupt", "bankruptcy"],
+    ["a petition", () => austrian(ruling("Antrag auf Eröffnung des Konkursverfahrens")), "unknown", "other"],
+    ["refused for lack of assets", () => austrian(ruling("Insolvenzverfahren mangels kostendeckenden Vermögens nicht eröffnet")), "unknown", "other"],
+    ["interim measures", () => austrian(ruling("Einstweilige Vorkehrungen vor Eröffnung des Insolvenzverfahrens")), "unknown", "other"],
+    ["insolvency of an unnamed kind", () => austrian(ruling("Insolvenzverfahren eröffnet")), "unknown", "other"],
+    ["continued with no recorded end", () => austrian(ruling("KONKURS eröffnet"), entry("Die Gesellschaft wird fortgesetzt.")), "unknown", "other"],
     ["dissolved by the owners", () => austrian(entry("Die Gesellschaft ist aufgelöst.")), "dissolved", "dissolution"],
-    ["dissolved with the Konkurs still open", () => austrian(entry("KONKURS eröffnet"), entry("Die Gesellschaft ist infolge Eröffnung des Konkursverfahrens aufgelöst.")), "dissolved", "bankruptcy"],
+    ["dissolved with the Konkurs still open", () => austrian(ruling("KONKURS eröffnet"), entry("Die Gesellschaft ist infolge Eröffnung des Konkursverfahrens aufgelöst.")), "dissolved", "bankruptcy"],
     ["dissolved, then continued", () => austrian(entry("Die Gesellschaft ist aufgelöst."), entry("Die Gesellschaft wird fortgesetzt.")), "unknown", "other"],
     ["NIKI: Konkurs lifted, still dissolved", () => austrianXml(file("at-firmenbuch-auszug-niki.xml")), "dissolved", "dissolution"],
   ])("%s", async (_name, lookup, status, category) => {
@@ -505,6 +517,212 @@ describe("austrian-company-data", () => {
 
   it("status_note carries the entry that decided", async () => {
     expect(await austrian(entry("KONKURS eröffnet"))).toMatchObject({ status_note: "KONKURS eröffnet", legal_situation: "KONKURS eröffnet", legal_situation_code: "0930" });
+  });
+});
+
+describe("what is not recognised is never active", () => {
+  const NEW = "ETWAS NEUES";
+
+  it.each([
+    ["creditbankrupt", NEW], ["creditbankrupt", 0], ["creditbankrupt", {}], ["creditstatus", NEW], ["creditstatus", {}], ["creditstatus", 0],
+    ["creditstartdate", "01/10 - 2026"], ["creditnew", NEW],
+  ])("Denmark: %s is %j", async (key, value) => {
+    expect((await danish()).status).toBe("active");
+    expect((await danish({ [key]: value })).status).toBe("unknown");
+  });
+
+  const LISTA = "pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista";
+  const none = { dataproducent: "Bolagsverket", fel: null, [LISTA]: [] };
+  it.each<[string, unknown]>([
+    ["a string", NEW], ["a number", 1], ["false", false], ["an array", []], ["an array of procedures", [{ kod: "KK", klartext: "Konkurs" }]], ["an empty object", {}],
+    ["no list", { dataproducent: "Bolagsverket", fel: null }], ["a list that is null", { ...none, [LISTA]: null }], ["a list that is a string", { ...none, [LISTA]: NEW }],
+    ["a list that is an object", { ...none, [LISTA]: { kod: "KK", klartext: "Konkurs" } }], ["a list under another key", { dataproducent: "Bolagsverket", fel: null, nyLista: [] }],
+    ["another key beside the list", { ...none, nyNyckel: NEW }], ["an error beside the list", { ...none, fel: { typ: NEW } }],
+    ["a list of null", { ...none, [LISTA]: [null] }], ["a list of strings", { ...none, [LISTA]: ["Konkurs"] }], ["a list of empty objects", { ...none, [LISTA]: [{}] }],
+    ["a new code", procedure(NEW, null)], ["a new text", procedure(undefined, NEW)], ["a new text beside a known code", procedure("KK", NEW)],
+    ["a new code that is not text", { ...none, [LISTA]: [{ kod: 7, klartext: "Konkurs" }] }],
+    ["a new key in a procedure", { ...none, [LISTA]: [{ kod: "KK", klartext: "Konkurs", avslutad: "2026-11-01" }] }],
+  ])("Sweden: the procedure block is %s", async (_name, block) => {
+    expect((await swedish(none)).status).toBe("active");
+    expect((await swedish(block)).status).toBe("unknown");
+  });
+
+  // A company with one of everything the parser accepts, all of it harmless or ended.
+  const ENDED = "ZAKOŃCZENIE PRZEZ ZATWIERDZENIE UKŁADU";
+  const everything = {
+    dzial4: { zaleglosci: [{ charakterZaleglosci: [{ charakterZaleglosci: "PODATKOWE", nrWpisuWprow: "3" }] }], wierzytelnosci: [], umorzenieEgzekucji: [], zabezpieczenieMajatkuOddalenieWnioskuOUpadlosc: [] },
+    dzial6: {
+      rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [], informacjaORozwiazaniuUniewaznieniu: [] },
+      polaczeniePodzialPrzeksztalcenie: [{ okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "PRZEJĘCIE INNEJ SPÓŁKI", nrWpisuWprow: "5" }] }],
+      zawieszenieWznowienie: [{ dataZawieszenia: [{ dataZawieszenia: "01.05.2019", nrWpisuWprow: "10" }], dataWznowienia: [{ dataWznowienia: "02.11.2020", nrWpisuWprow: "12" }] }],
+      postepowanieUpadlosciowe: [{ informacjaOOgloszeniuUpadlosci: [{ data: "01.01.2008", nrWpisuWprow: "10" }], opisZakonczeniaProcesuUpadlosci: [{ dataZakonczeniaPostepowania: "02.12.2010", opisSposobuZakonczeniaPostepowania: ENDED, nrWpisuWprow: "12" }] }],
+      postepowanieUkladowe: [{ otwarciePostepowaniaUkladowego: [{ sygnaturaSprawy: "U 1/03", nrWpisuWprow: "10" }], zakonczeniePostepowaniaUkladowego: [{ data: "02.12.2010", opis: ENDED, nrWpisuWprow: "12" }] }],
+      [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ rodzajPostepowania: "POSTĘPOWANIE RESTRUKTURYZACYJNE", nrWpisuWprow: "10" }], [RESTRUCTURING_CLOSED]: [{ data: "02.12.2010", opis: ENDED, nrWpisuWprow: "12" }] }],
+    },
+  };
+  /** Fields that say when, where or in which case, never what: their content is not judged. Arrears are debts, not proceedings. */
+  const NOT_JUDGED = /informacjaOOgloszeniuUpadlosci\.0\.data$|\.(?:sygnaturaSprawy|dataZawieszenia\.0\.dataZawieszenia|polaczenie\w+\.0\.okreslenieOkolicznosci\.0\.nrWpisuWprow)$|zaleglosci\.0\.charakterZaleglosci$/;
+  const changes = (value: any, path = ""): Array<[string, any]> => {
+    const replaced: Array<[string, any]> = path ? [[`${path} replaced`, NEW]] : [];
+    if (Array.isArray(value)) {
+      return [...replaced, [`${path} with a new item`, [...value, NEW]], ...value.flatMap((v, i) => changes(v, `${path}.${i}`).map(([name, c]): [string, any] => [name, value.with(i, c)]))];
+    }
+    if (typeof value !== "object") return replaced;
+    return [...replaced, [`${path} with a new key`, { ...value, nowyKlucz: NEW }],
+      ...Object.entries(value).filter(([key]) => !NOT_JUDGED.test(`${path}.${key}`)).flatMap(([key, v]) => changes(v, `${path}.${key}`).map(([name, c]): [string, any] => [name, { ...value, [key]: c }]))];
+  };
+  const read = (dane: any) => polish(dane.dzial6, registered, dane.dzial4);
+  const sections = [...changes(everything.dzial4).map(([name, dzial4]): [string, unknown] => [`dzial4${name}`, { ...everything, dzial4 }]),
+    ...changes(everything.dzial6).map(([name, dzial6]): [string, unknown] => [`dzial6${name}`, { ...everything, dzial6 }]),
+    ["dzial4 replaced", { ...everything, dzial4: NEW }] as [string, unknown], ["dzial6 replaced", { ...everything, dzial6: NEW }] as [string, unknown], ["dzial6 as a list", { ...everything, dzial6: [everything.dzial6] }] as [string, unknown]];
+  it("Poland: one of everything, harmless or ended, is active", async () => {
+    expect((await read(everything)).status).toBe("active");
+    expect(sections.length).toBeGreaterThan(80);
+  });
+  it.each(sections)("Poland: %s", async (_name, dane) => {
+    expect((await read(dane)).status).toBe("unknown");
+  });
+
+  const HARMLESS_TEXTS = [
+    "Verschmelzungsvertrag vom 01.10.2026", "Erklärung über die Errichtung der Gesellschaft vom 11.09.2012", "Sanierungsverfahren aufgehoben", "Konkurs nach Sanierungsplan aufgehoben", "Fortsetzung der Gesellschaft",
+    "Verschmelzungsvertrag vom 12.09.2008 Generalversammlungsbeschluss vom 12.09.2008 Diese Gesellschaft wurde als übernehmende Gesellschaft mit der Muster Beteiligungs GmbH (FN 123456 a) als übertragender Gesellschaft verschmolzen. Sitz der übertragenden Gesellschaft ist in Wien.",
+    "Generalversammlungsbeschluss vom 9.2.2023 Änderung des Gesellschaftsvertrages in den Punkten 11., 12. und 13.",
+    "Generalversammlungsbeschluss vom 2.1.2023 Fortsetzung der Gesellschaft.",
+  ];
+  it.each(HARMLESS_TEXTS)("Austria: %s, alone and with anything beside it", async (text) => {
+    expect((await austrian(entry(text))).status).toBe("active");
+    for (const changed of [`${text} ${NEW}`, `${NEW} ${text}`, `${text}; ${NEW}`, `${NEW}; ${text}`, `${text}</ns6:TEXT><ns6:TEXT>${NEW}`]) {
+      expect((await austrian(entry(changed))).status, changed).toBe("unknown");
+    }
+    expect((await austrian(entry(text), entry(NEW))).status).toBe("unknown");
+  });
+  it("Austria: another company's name cannot carry a statement, and a long text is read at once", () => {
+    const read = (text: string) => austrianLegalSituation([{ code: null, date: null, reference: null, text }]).situation.category;
+    for (const name of ["Muster GmbH", "Muster & Söhne Handels- und Beteiligungs GmbH & Co KG", "Muster Abwicklungsgesellschaft m.b.H."]) {
+      expect(read(`Verschmelzung mit der ${name}`), name).toBe("normal");
+    }
+    for (const name of ["insolventen Muster GmbH", "Muster GmbH Nichtigerklärung der Muster GmbH", "Muster GmbH in Liquidation", "Muster Verschmelzung abgelehnt GmbH", "Muster"]) {
+      expect(read(`Verschmelzung mit der ${name}`), name).toBe("other");
+    }
+    const before = Date.now();
+    for (const part of ["Verschmelzung mit der A GmbH ", "Verschmelzung mit der A & Co KG B AG ", "Einbringungsvertrag vom 01.01.2020 mit der A GmbH "]) expect(read(`${part.repeat(2000)}x`)).toBe("other");
+    expect(Date.now() - before).toBeLessThan(2000);
+  });
+  it("Austria: a new kind of block, a new search status, a new date or case number", async () => {
+    expect((await austrian(entry("Verschmelzungsvertrag vom 01.10.2026").replaceAll("RTS_DKZ50", "RTS_DKZ51"))).status).toBe("unknown");
+    expect(austrianLegalSituation([], { searchMarker: NEW }).situation.category).toBe("other");
+    expect((await austrian(ruling("KONKURS eröffnet"), ruling("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01"))).status).toBe("active");
+    expect((await austrian(ruling("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", NEW))).status).toBe("unknown");
+    expect((await austrian(ruling("KONKURS eröffnet"), entry("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01", NEW))).status).toBe("unknown");
+  });
+});
+
+describe("the sixth review", () => {
+  it.each([
+    ["Auflösung durch Gesellschafterbeschluss vom 01.02.2026", "dissolved"], ["Auflösung der Genossenschaft", "dissolved"], ["Auflösung der Privatstiftung", "dissolved"], ["Die Gesellschaft wird abgewickelt", "liquidation"],
+    ["Geschäftsaufsicht angeordnet", "unknown"], ["Löschung wegen Vermögenslosigkeit eingeleitet", "unknown"], ["Einbringungsvertrag vom 01.02.2026; die Gesellschaft ist in Liquidation", "liquidation"],
+    ["Einbringungsvertrag vom 01.02.2026 die Gesellschaft ist in Liquidation", "unknown"],
+    // Real wording from court decisions that is not harmless.
+    ["Diese Gesellschaft wurde als übertragende Gesellschaft mit der Muster Beteiligungs GmbH (FN 123456 a) als übernehmender Gesellschaft verschmolzen.", "unknown"],
+    ["Der Rechtsträger gilt als SCHEINUNTERNEHMEN", "unknown"], ["Generalversammlungsbeschluss vom 01.02.2026", "unknown"], ["Generalversammlungsbeschluss vom 01.02.2026 Auflösung der Gesellschaft", "dissolved"],
+    ["Die Gesellschaft ist nicht aufgelöst", "unknown"], ["Verschmelzung mit der Muster GmbH die Gesellschaft ist aufgelöst Muster GmbH", "unknown"],
+  ])("Austria: %s", async (text, status) => {
+    expect((await austrian(entry(text))).status).toBe(status);
+  });
+
+  it.each([
+    ["Muster GmbH in Liquidation", "liquidation"], ["Muster GmbH in Liqu.", "liquidation"], ["Muster GmbH i.L.", "liquidation"], ["Muster in Liquidation GmbH", "liquidation"], ["Muster GmbH (in Abwicklung)", "liquidation"],
+    ["Muster GmbH in Liquidation, Zweigniederlassung Wien", "liquidation"], ["Muster GmbH in Konkurs", "unknown"],
+    ["Beratung in Liquidation und Konkurs GmbH", "active"], ["Muster Liquidationsverwertung GmbH", "active"], ["Muster GmbH", "active"],
+  ])("Austria, no legal fact, the name is %s", async (name, status) => {
+    expect((await austrianNamed(name)).status).toBe(status);
+  });
+
+  it("Austria: a current liquidator or insolvency administrator is not an ordinary officer", async () => {
+    const officer = (role: string, from = "20261002") => `<ns6:FUN ns6:FKEN="XX" ns6:FKENTEXT="${role}" ns6:PNR=" ZZ"><ns6:FU_DKZ10 ns6:AUFRECHT="true" ns6:VNR="099"><ns6:DATVON>${from}</ns6:DATVON></ns6:FU_DKZ10></ns6:FUN>`;
+    expect((await austrian(officer("LIQUIDATOR/IN"))).status).toBe("unknown");
+    expect((await austrian(officer("INSOLVENZVERWALTER/IN"))).status).toBe("unknown");
+    expect((await austrian(officer("PROKURIST/IN"))).status).toBe("active");
+    // FN 230533 w still lists the administrator of its lifted case.
+    const lifted = [ruling("KONKURS eröffnet"), ruling("Konkurs nach Sanierungsplan aufgehoben", "2026-12-01")];
+    expect((await austrian(...lifted, officer("INSOLVENZVERWALTER/IN"))).status).toBe("active");
+    expect((await austrian(...lifted, officer("INSOLVENZVERWALTER/IN", "20261210"))).status).toBe("unknown");
+  });
+
+  const opening = (w: string, struck?: string) => ({ data: "07.06.2019", nrWpisuWprow: w, nrWpisuWykr: struck });
+  const approved = (w: string) => ({ opisSposobuZakonczeniaPostepowania: "ZAKOŃCZENIE PRZEZ ZATWIERDZENIE UKŁADU", dataZakonczeniaPostepowania: "04.12.2019", nrWpisuWprow: w });
+  const element = (openings: object[], ends: object[] = []) => ({ informacjaOOgloszeniuUpadlosci: openings, opisZakonczeniaProcesuUpadlosci: ends });
+  it.each<[string, object[], string]>([
+    ["62 struck by 64, opening 64, end 64", [element([opening("62", "64"), opening("64")], [approved("64")])], "unknown"],
+    ["the same over three elements", [element([opening("62", "64")]), element([opening("64")]), element([], [approved("64")])], "unknown"],
+    ["62 struck by 70, opening 64, end 70", [element([opening("62", "70"), opening("64")], [approved("70")])], "unknown"],
+    ["62 struck by 64, opening 64, ends 64 and 70", [element([opening("62", "64"), opening("64")], [approved("64"), approved("70")])], "active"],
+    ["openings 30 and 10 in one element, end 20 in the next", [element([opening("30"), opening("10")]), element([], [approved("20")])], "bankrupt"],
+    ["openings 10 and 30 in one element, end 20 in the next", [element([opening("10"), opening("30")]), element([], [approved("20")])], "bankrupt"],
+    ["openings 10 and 30 in one element, end 40 in the next", [element([opening("30"), opening("10")]), element([], [approved("40")])], "unknown"],
+    ["openings 10 and 30 in two elements, end 40 in a third", [element([opening("10")]), element([opening("30")]), element([], [approved("40")])], "unknown"],
+    ["openings 10 and 30 in two elements, ends 40 and 50 in a third", [element([opening("10")]), element([opening("30")]), element([], [approved("50"), approved("40")])], "active"],
+    ["two ends in one element, an opening in another", [element([opening("10")], [approved("12"), approved("14")]), element([opening("13")])], "bankrupt"],
+    ["an end with no opening before it", [element([], [approved("20")])], "unknown"],
+  ])("Poland: %s", async (_name, postepowanieUpadlosciowe, status) => {
+    for (const order of [postepowanieUpadlosciowe, [...postepowanieUpadlosciowe].reverse()]) {
+      expect((await polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: order })).status).toBe(status);
+    }
+  });
+
+  it("Poland: only the named date fields of an end are left out of its text", async () => {
+    const end = { ...approved("12"), danePostanowienia: "NIEPRAWOMOCNE" };
+    expect((await polish({ ...NO_DISSOLUTION, postepowanieUpadlosciowe: [element([opening("10")], [end])] })).status).toBe("unknown");
+  });
+
+  const from = (w: string) => ({ dataZawieszenia: "01.05.2019", nrWpisuWprow: w }), until = (w: string) => ({ dataWznowienia: "02.11.2020", nrWpisuWprow: w });
+  it.each<[string, object[], string]>([
+    ["two in one element, one resumption", [{ dataZawieszenia: [from("10"), from("20")], dataWznowienia: [until("30")] }], "unknown"],
+    ["two elements, one resumption", [{ dataZawieszenia: [from("10")] }, { dataZawieszenia: [from("20")], dataWznowienia: [until("30")] }], "unknown"],
+    ["two, both resumed", [{ dataZawieszenia: [from("10")], dataWznowienia: [until("15")] }, { dataZawieszenia: [from("20")], dataWznowienia: [until("30")] }], "active"],
+    ["a resumption before the suspension", [{ dataZawieszenia: [from("20")], dataWznowienia: [until("15")] }], "unknown"],
+  ])("Poland, suspensions: %s", async (_name, zawieszenieWznowienie, status) => {
+    expect((await polish({ ...NO_DISSOLUTION, zawieszenieWznowienie })).status).toBe(status);
+  });
+
+  it.each([
+    ["PRZYKŁAD W UPADŁOŚCI PROSTA SPÓŁKA AKCYJNA", "unknown"], ["PRZYKŁAD S.A. W UPADŁOŚCI OBEJMUJĄCEJ LIKWIDACJĘ MAJĄTKU", "unknown"], ["PRZYKŁAD SP. Z O.O. W UPADŁOŚCI Z MOŻLIWOŚCIĄ ZAWARCIA UKŁADU", "unknown"],
+    ["PRZYKŁAD PROSTA SPÓŁKA AKCYJNA", "active"],
+  ])("Poland, the name is %s", async (name, status) => {
+    expect((await polish(NO_DISSOLUTION, registered, undefined, name)).status).toBe(status);
+  });
+
+  // Kinds as the register names them; the last two were seen only on companies that were removed.
+  it.each([
+    ["ROZWIĄZANIE", "dissolved"], ["ROZWIĄZANIE BEZ PRZEPROWADZENIA LIKWIDACJI", "dissolved"], ["ROZWIĄZANIE UNIEWAŻNIONE", "unknown"], ["ROZWIĄZANIE UCHYLONE", "unknown"],
+  ])("Poland: rozwiazanieUniewaznienie says %s", async (okreslenieOkolicznosci, status) => {
+    expect((await polish({ rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci, nrWpisuWprow: "9" }] } })).status).toBe(status);
+  });
+  it.each([
+    ["PRZEJĘCIE INNEJ SPÓŁKI", "active"], ["POŁĄCZENIE", "active"], ["PRZEJĘCIE CZĘŚCI MAJĄTKU INNEJ SPÓŁKI W WYNIKU PODZIAŁU", "active"], ["WYDZIELENIE CZĘŚCI MAJĄTKU SPÓŁKI W WYNIKU PODZIAŁU", "active"],
+    ["PRZEJĘCIE PRZEZ INNĄ SPÓŁKĘ", "unknown"], ["PRZEKSZTAŁCENIE W INNĄ SPÓŁKĘ HANDLOWĄ", "unknown"],
+  ])("Poland: polaczeniePodzialPrzeksztalcenie says %s", async (okreslenieOkolicznosci, status) => {
+    expect((await polish({ ...NO_DISSOLUTION, polaczeniePodzialPrzeksztalcenie: [{ okreslenieOkolicznosci: [{ okreslenieOkolicznosci, nrWpisuWprow: "9" }] }] })).status).toBe(status);
+  });
+
+  it("Poland: a court's security over the assets on a bankruptcy petition is not an ordinary entry", async () => {
+    const row = { organWydajacy: "SĄD REJONOWY", sygnaturaSprawy: "GU 1/26", nrWpisuWprow: "9" };
+    const section4 = (extra: object) => ({ zabezpieczenieMajatkuOddalenieWnioskuOUpadlosc: [{ zabezpieczenieMajatkuDluznikaWPostepowaniuUpadlosciowym: [{ ...row, ...extra }] }] });
+    expect((await polish(NO_DISSOLUTION, registered, section4({}))).status).toBe("unknown");
+    expect((await polish(NO_DISSOLUTION, registered, section4({ nrWpisuWykr: "11" }))).status).toBe("active");
+  });
+
+  it.each([
+    ["KK", "Konkurs ej inledd"], ["KK", "Konkursbeslut undanröjt"], ["KK", "Konkurs nekad"], ["LI", "Likvidation ej beslutad"], ["LI", "Konkurs"], [undefined, "Rekonstruktion nekad"],
+  ])("Sweden: code %s with the text %s is not a definite status", async (kod, klartext) => {
+    expect((await swedish(procedure(kod, klartext))).status).toBe("unknown");
+  });
+
+  it.each([
+    ["Eksempel Test ApS under tvangsopløsning ved skifteretten", "liquidation"], ["Eksempel Test under tvangsopløsning ved skifteretten ApS", "liquidation"], ["Eksempel Test ApS under tvangslikvidation", "liquidation"],
+    ["Eksempel Test ApS i likv.", "liquidation"], ["Eksempel Test A/S i likv", "liquidation"], ["Hjælp i likv. og konkurs ApS", "active"],
+  ])("Denmark: the name is %s", async (name, status) => {
+    expect((await danish({ name })).status).toBe(status);
   });
 });
 
@@ -668,7 +886,7 @@ describe("the whole table of readings", () => {
     ["Reorganisationsverfahren eingeleitet", "reorganisation"], ["Reorganisationsverfahren aufgehoben", "normal"], ["Nichtigerklärung der Gesellschaft", "other"],
     ["Konkurs über das Vermögen des Gesellschafters eröffnet", "other"], ["Konkurs über das Vermögen der Komplementärin eröffnet", "other"],
     ["Auflösung der Gesellschaft", "dissolution"], ["Auflösung der Gesellschaft widerrufen", "other"],
-    ["Verschmelzung mit der Muster GmbH in Liquidation", "normal"], ["Spaltungs- und Übernahmsvertrag mit der Muster Liquidationsverwertung GmbH", "normal"],
+    ["Verschmelzung mit der Muster GmbH in Liquidation", "other"], ["Spaltungs- und Übernahmsvertrag mit der Muster Liquidationsverwertung GmbH", "normal"],
     ["Verschmelzung mit der Muster GmbH; Konkurs eröffnet", "bankruptcy"],
   ])("Austria: %s", (text, expected) => {
     expect(austrianLegalSituation([{ code: null, date: "2026-10-01", reference: null, text }]).situation.category).toBe(expected);

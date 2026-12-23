@@ -239,8 +239,10 @@ limitations:
   - title: Status follows the open procedures Bolagsverket lists
     text: >-
       Bolagsverket has not published a full list of procedure codes. Konkurs, likvidation and företagsrekonstruktion are
-      recognised by code or wording; any other open procedure gives status "unknown". All of them are listed in
-      `ongoing_procedures`.
+      recognised by code and wording; any other open procedure or wording gives status "unknown". Procedures with a code
+      are listed in `ongoing_procedures`. An answer with no procedure block at all is read as no open procedure, because
+      that is how the examples in Bolagsverket's specification show it; the specification does not say so in words.
+      A block without a list that can be read gives "unknown".
     category: coverage
     severity: info
   - title: Registry data only; no financial statements

@@ -197,7 +197,8 @@ limitations:
     text: >-
       The source has a bankruptcy field but none for liquidation. Liquidation, compulsory dissolution and reconstruction are
       recognised only when the registered name has the wording Danish law requires (for example "i likvidation") at its end or
-      right before the legal form. When the source leaves the bankruptcy field empty, status is "unknown".
+      beside the legal form. When the source leaves the bankruptcy field empty, or sends a credit field or value this tool
+      does not know, status is "unknown".
     category: coverage
     severity: warning
     workaround: Check the company in the CVR register (datacvr.virk.dk) before relying on its status.

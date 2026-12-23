@@ -1,6 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatSE } from "../lib/vat-derivation.js";
-import { isActiveStatus, statusFromSituation, swedishLegalSituation, whenClosed } from "./lib/registry-legal-situation.js";
+import { isActiveStatus, statusFromSituation, swedishLegalSituation, swedishProcedures, whenClosed } from "./lib/registry-legal-situation.js";
 
 // Swedish company data via Bolagsverket Värdefulla datamängder API (HVD).
 // OAuth2 client_credentials, scope `vardefulla-datamangder:read`.
@@ -171,12 +171,11 @@ function mapSniCodes(sni?: KodKlartext[] | null): Array<{ code: string; descript
     .filter((s) => s.code && s.description);
 }
 
-function mapProcedures(list?: PagaendeObj[] | null): Array<{ code: string; description: string | null; from_date: string | null }> {
-  if (!list) return [];
-  return list.map((p) => ({
-    code: p.kod ?? "",
-    description: p.klartext ?? null,
-    from_date: p.fromDatum ? p.fromDatum.split("T")[0] : null,
+function mapProcedures(list: unknown[] | null): Array<{ code: string; description: string | null; from_date: string | null }> {
+  return (list ?? []).map((entry) => (entry ?? {}) as Partial<Record<keyof PagaendeObj, unknown>>).map((p) => ({
+    code: typeof p.kod === "string" ? p.kod : "",
+    description: typeof p.klartext === "string" ? p.klartext : null,
+    from_date: typeof p.fromDatum === "string" && p.fromDatum ? p.fromDatum.split("T")[0] : null,
   })).filter((p) => p.code);
 }
 
@@ -286,10 +285,7 @@ registerCapability(
         registered_address: mapAddress(org.postadressOrganisation?.postadress),
         sni_codes: mapSniCodes(org.naringsgrenOrganisation?.sni),
         business_description: cleanDescription(org.verksamhetsbeskrivning?.beskrivning),
-        ongoing_procedures: mapProcedures(
-          procedures?.pagaendeAvvecklingsEllerOmstruktureringsforfarandeLista ??
-            procedures?.pagandeAvvecklingsEllerOmstruktureringsforfarandeLista,
-        ),
+        ongoing_procedures: mapProcedures(swedishProcedures(procedures)),
         alternative_names: alternativeNames(nameList),
         // Evidence Tier 1 canonical aliases (DEC-20260518-A)
         legal_name: pickPrimaryName(nameList),
