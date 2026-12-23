@@ -14,6 +14,22 @@ fill the expanded panel.
 
 ## OPEN
 
+**DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
+
+*What is established (2026-12-23):*
+- The tool asked three blocklists. Spamhaus' free service is for non-commercial use only, and Barracuda's site refused our reader, so its terms are unread. Both lookups are removed.
+- SpamCop (owned by Cisco) says to query its list "manually, or from custom software", asks only for an optional donation, and disclaims all warranties. Nothing we read forbids commercial use or passing an answer on. Nothing grants it either. The quotes are in the vendor-terms record (`apps/api/src/lib/vendor-terms.data.json`, "SpamCop (Cisco)").
+- We make one lookup per paid call, plus retries and our own scheduled live tests of the tool, and never download the list.
+
+*Options:*
+1. **Accept the reading.** Your acceptance is recorded with a date on the vendor-terms row. The row itself stays "unverified", because it can only say "permitted" on published terms or a written permission.
+2. **Drop the blocklist part.** The tool keeps mail server, SPF, DKIM and DMARC checks, and its 20 blocklist points are shared out again.
+3. **Ask SpamCop in writing.** You would send it, as with Access2Markets (DQ-48).
+
+*My recommendation:* option 1. SpamCop publishes the list so that other people's software can query it, and our use is light: one lookup per call, plus retries and scheduled tests.
+
+*Consequence:* until you answer, the tool keeps checking SpamCop and the record stays "unverified". Saying no costs the tool its only blocklist answer; everything else in it is unaffected.
+
 **DQ-50** · `answered` · owner Petter · raised 2026-12-21 · answered 2026-12-22 · closed 2026-12-22 (key set; Cobalt's permission accepted) — **you approved selling Cobalt's US company lookups at €2.50 with a $50 monthly cap (DEC-20261221-C); it switches on when you set the key. Cobalt's 2026-04-21 email permitting resale is archived, and setting the key is also your acceptance of it**
 
 *What is established (2026-12-21):*
