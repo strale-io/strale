@@ -102,6 +102,9 @@ const EXPECTED_CALLS: Record<string, number> = {
   "link-extract.ts": 1,
   "meta-extract.ts": 1,
   "og-image-check.ts": 3,
+  // dns-lookup's queries: a domain whose own nameservers do not answer is the
+  // target's failure. DNS only, so there is no Accept header to refuse.
+  "lib/bounded-dns.ts": 0,
   "lib/web-provider.ts": 2,
   "page-exists.ts": 1,
   "port-check.ts": 0,

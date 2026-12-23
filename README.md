@@ -114,8 +114,8 @@ A subset of capabilities (email/IBAN/crypto-address validation, DNS lookup,
 JSON repair, URL-to-markdown, and more) work with no signup, no API key, and
 no wallet — only an IP-based monthly allowance. Read the current list from
 `GET /v1/platform/facts` (`free_tier_slugs`), not from a number in this
-file. Get a key and trial credits at [strale.io](https://strale.io?src=gh-readme&utm_source=gh-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) when
-you need the rest of the catalog.
+file. Get a key at [strale.io](https://strale.io?src=gh-readme&utm_source=gh-readme&utm_medium=listing&utm_campaign=distribution-d0-d1) when
+you need the rest of the catalog; trial eligibility is determined at signup.
 
 ### Framework integrations
 
@@ -139,9 +139,9 @@ tree, before the claim ships.
 
 ### Web3
 
-Web3 capabilities (wallet risk scoring, token honeypot detection, ENS
-resolution, DeFi protocol data, gas oracle, EU MiCA VASP verification,
-market sentiment) and bundled solutions for on-chain agents are available
+Web3 capabilities (wallet balance, age and transaction lookups, ENS
+resolution, DeFi protocol TVL and fees, gas prices, EU MiCA VASP checks,
+the fear and greed index) and bundled solutions for on-chain agents are available
 via the x402 payment protocol — pay per call with USDC on Base mainnet, no
 signup required. Not every capability is x402-eligible; read the live,
 dynamic subset from:
@@ -180,10 +180,7 @@ registry scraping.
 ### Agent Skills & code examples
 
 - **[Agent Skills](https://github.com/strale-io/agent-skills)** — `SKILL.md` files for Claude Code, Cursor, Copilot, and Codex. Copy `skills/strale/` into `.claude/skills/`, `.github/skills/`, or `.cursor/skills/`.
-- [Verify a company with Strale](https://gist.github.com/petterlindstrom79/5e22945748c3ce42155bf6d41f46c4e0) (Python)
-- [Validate IBANs — free, no API key](https://gist.github.com/petterlindstrom79/7f83fdc892dcafbc280735af5d0e360d) (Python)
-- [Build an agent with Strale](https://gist.github.com/petterlindstrom79/2e4750eb919d314db7c697a504086e0b) (TypeScript)
-- [Connect Strale to Claude](https://gist.github.com/petterlindstrom79/c08ddc1cb3dfed3ca434c70305dc9e54) (setup guide)
+- **[`examples/`](examples/README.md)** — LangChain, Claude Agent SDK, x402, Clay and MCP examples in this repository.
 
 ### More
 

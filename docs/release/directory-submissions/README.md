@@ -18,6 +18,12 @@ npm releases of that day (`strale-mcp` 0.2.11, `straleio` 0.1.4,
 0.1.2). Every URL below now names `strale.io`; `strale.dev` answers a redirect
 (302 on 2026-11-06) and must not be used in new text. Nothing here was
 submitted: all four stay with whoever holds the GitHub and Cursor accounts.
+
+**State on 2026-12-20:** the awesome-remote-mcp-servers entry was opened as
+[PR #9214](https://github.com/punkpeye/awesome-remote-mcp-servers/pull/9214)
+and the Docker repository is archived, so only the Cursor and Cline
+submissions below are still to be made.
+
 The survey of live listings, including which are stale, is
 `docs/research/2026-11-06-distribution-listings-audit.md`.
 
@@ -58,9 +64,8 @@ claim.
 
 ## Recommended order
 
-1. **awesome-remote-mcp-servers.** Smallest change (three README lines), CI
-   checks the endpoint and badge automatically, and an agent fast-track
-   exists. Both preconditions (public endpoint, Glama connector) hold today.
+1. ~~**awesome-remote-mcp-servers.**~~ **Done, do not open again.** Opened as
+   PR #9214; it was open on 2026-12-20.
 2. ~~**Docker MCP registry.**~~ **Closed, skip.** `docker/mcp-registry` was
    archived by its owner on 2026-12-16 ("It is now read-only", checked
    2026-12-19), so PR #2202 can no longer be updated or merged, and the repo

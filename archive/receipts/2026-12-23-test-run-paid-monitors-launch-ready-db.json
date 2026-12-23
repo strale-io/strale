@@ -1,0 +1,1333 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "4b3257120ea32864afbeb1287e1181ee3acc5793"
+  },
+  "at": "2026-12-23T09:38:01.637Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-after-int.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 102,
+    "numPassedTests": 102,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798018449799,
+    "success": true
+  },
+  "topic": "paid-monitors-launch-ready-db",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 10,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 102,
+    "numPassedTests": 102,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798018449799,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database creates the user, wallet, opening ledger row and entitlement together",
+            "status": "passed",
+            "title": "creates the user, wallet, opening ledger row and entitlement together",
+            "duration": 183.08455400000094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves no user row behind when the wallet write fails",
+            "status": "passed",
+            "title": "leaves no user row behind when the wallet write fails",
+            "duration": 58.973111999999674,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long name",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long name",
+            "duration": 21.562595000001238,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long email",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long email",
+            "duration": 23.977575000000797,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 409 for a duplicate email even when the pre-check races",
+            "status": "passed",
+            "title": "answers 409 for a duplicate email even when the pre-check races",
+            "duration": 89.88120399999934,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database withholds the grant from an address that has already had one, even after closure",
+            "status": "passed",
+            "title": "withholds the grant from an address that has already had one, even after closure",
+            "duration": 129.22166900000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database grants up to the per-IP cap and withholds beyond it",
+            "status": "passed",
+            "title": "grants up to the per-IP cap and withholds beyond it",
+            "duration": 55.60768300000018,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database refuses the account for a domain with no mail exchanger",
+            "status": "passed",
+            "title": "refuses the account for a domain with no mail exchanger",
+            "duration": 20.230123999999705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database applies the same entitlement authority to the agent self-signup channel",
+            "status": "passed",
+            "title": "applies the same entitlement authority to the agent self-signup channel",
+            "duration": 31.52437600000121,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the unique index, not the handler, is what makes one-trial-per-email true",
+            "status": "passed",
+            "title": "the unique index, not the handler, is what makes one-trial-per-email true",
+            "duration": 17.703551000000516,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the migration backfills entitlements for accounts that predate the rule",
+            "status": "passed",
+            "title": "the migration backfills entitlements for accounts that predate the rule",
+            "duration": 1312.9163579999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database requesting recovery does not rotate the key",
+            "status": "passed",
+            "title": "requesting recovery does not rotate the key",
+            "duration": 48.47283799999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database rotates only on redemption, and the old key stops working",
+            "status": "passed",
+            "title": "rotates only on redemption, and the old key stops working",
+            "duration": 70.95091300000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token redeems exactly once, even under concurrent redemption",
+            "status": "passed",
+            "title": "a token redeems exactly once, even under concurrent redemption",
+            "duration": 60.136327000000165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token issued for one account cannot rotate another",
+            "status": "passed",
+            "title": "a token issued for one account cannot rotate another",
+            "duration": 72.77879500000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database an expired token does not rotate",
+            "status": "passed",
+            "title": "an expired token does not rotate",
+            "duration": 52.89530200000081,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a second request does not kill the first code — that would be a denial of service",
+            "status": "passed",
+            "title": "a second request does not kill the first code — that would be a denial of service",
+            "duration": 54.004038999999466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a flood of requests cannot displace a code the holder is already using",
+            "status": "passed",
+            "title": "a flood of requests cannot displace a code the holder is already using",
+            "duration": 33.03207500000099,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a wrong email does not burn the code",
+            "status": "passed",
+            "title": "a wrong email does not burn the code",
+            "duration": 38.73242399999981,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closed account cannot be recovered into",
+            "status": "passed",
+            "title": "a closed account cannot be recovered into",
+            "duration": 64.96122399999877,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure actually clears every identifier its receipt says it clears",
+            "status": "passed",
+            "title": "closure actually clears every identifier its receipt says it clears",
+            "duration": 65.93667099999948,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "status": "passed",
+            "title": "closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "duration": 79.2779589999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the closure plan accounts for every identifier column the DATABASE has",
+            "status": "passed",
+            "title": "the closure plan accounts for every identifier column the DATABASE has",
+            "duration": 26.20578100000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "status": "passed",
+            "title": "leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "duration": 98.62265200000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database stamps redacted_at without binding a Date into the SQL template",
+            "status": "passed",
+            "title": "stamps redacted_at without binding a Date into the SQL template",
+            "duration": 68.09423799999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database no write can put customer content back on a redacted row",
+            "status": "passed",
+            "title": "no write can put customer content back on a redacted row",
+            "duration": 51.15531200000078,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "status": "passed",
+            "title": "closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "duration": 77.35069300000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure forfeits the balance through the ledger, not by zeroing it",
+            "status": "passed",
+            "title": "closure forfeits the balance through the ledger, not by zeroing it",
+            "duration": 57.112457999999606,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the operator path runs the same closure and refuses a second run",
+            "status": "passed",
+            "title": "the operator path runs the same closure and refuses a second run",
+            "duration": 93.1682409999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database credits an account once and leaves its balance unchanged on an identical retry",
+            "status": "passed",
+            "title": "credits an account once and leaves its balance unchanged on an identical retry",
+            "duration": 55.43659099999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database does not restore a balance when closure commits while credit waits for the wallet lock",
+            "status": "passed",
+            "title": "does not restore a balance when closure commits while credit waits for the wallet lock",
+            "duration": 66.89351500000157,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database two closures at once close the account once",
+            "status": "passed",
+            "title": "two closures at once close the account once",
+            "duration": 56.620406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closure overlapping a paid call does not deadlock",
+            "status": "passed",
+            "title": "a closure overlapping a paid call does not deadlock",
+            "duration": 68.91314500000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018458345,
+        "endTime": 1798018461651.913,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/account-lifecycle.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a second registration does not move next_run_at — a deploy cannot reset cadence",
+            "status": "passed",
+            "title": "a second registration does not move next_run_at — a deploy cannot reset cadence",
+            "duration": 33.162150000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a fresh registration honours the startup delay, so first-ever runs still stagger",
+            "status": "passed",
+            "title": "a fresh registration honours the startup delay, so first-ever runs still stagger",
+            "duration": 2.4177930000000742,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database shrinking the interval in code pulls an unreachable next_run_at back in",
+            "status": "passed",
+            "title": "shrinking the interval in code pulls an unreachable next_run_at back in",
+            "duration": 3.332292999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database lengthening the interval does NOT push a pending run further out",
+            "status": "passed",
+            "title": "lengthening the interval does NOT push a pending run further out",
+            "duration": 2.6681750000000193,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database two concurrent claims on one due job produce exactly one winner",
+            "status": "passed",
+            "title": "two concurrent claims on one due job produce exactly one winner",
+            "duration": 19.654236999999966,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a job that is not yet due cannot be claimed",
+            "status": "passed",
+            "title": "a job that is not yet due cannot be claimed",
+            "duration": 1.7352119999999331,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database an expired lease is reclaimable — a crashed run recovers without operator action",
+            "status": "passed",
+            "title": "an expired lease is reclaimable — a crashed run recovers without operator action",
+            "duration": 3.79506200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a first-ever run is NOT reported as crash recovery",
+            "status": "passed",
+            "title": "a first-ever run is NOT reported as crash recovery",
+            "duration": 1.9414310000000796,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a second normal run is not reported as crash recovery either",
+            "status": "passed",
+            "title": "a second normal run is not reported as crash recovery either",
+            "duration": 3.508450000000039,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a stale handler cannot touch ANY part of its successor's claim",
+            "status": "passed",
+            "title": "a stale handler cannot touch ANY part of its successor's claim",
+            "duration": 7.500596000000087,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database every claim gets a distinct identity, even back-to-back in one process",
+            "status": "passed",
+            "title": "every claim gets a distinct identity, even back-to-back in one process",
+            "duration": 6.490598999999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a successful release schedules exactly one interval out and clears failures",
+            "status": "passed",
+            "title": "a successful release schedules exactly one interval out and clears failures",
+            "duration": 3.6519739999999956,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a failed release records the error, counts the failure, and retries sooner than the interval",
+            "status": "passed",
+            "title": "a failed release records the error, counts the failure, and retries sooner than the interval",
+            "duration": 3.4356930000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database backoff grows with consecutive failures and is capped at an hour",
+            "status": "passed",
+            "title": "backoff grows with consecutive failures and is capped at an hour",
+            "duration": 22.841229,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database backoff never pushes a retry beyond the job's own interval",
+            "status": "passed",
+            "title": "backoff never pushes a retry beyond the job's own interval",
+            "duration": 14.672285999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a success after failures resets the counter and restores the full interval",
+            "status": "passed",
+            "title": "a success after failures resets the counter and restores the full interval",
+            "duration": 11.949253999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database runDueJobs runs a due job, skips one that is not, and records both outcomes",
+            "status": "passed",
+            "title": "runDueJobs runs a due job, skips one that is not, and records both outcomes",
+            "duration": 13.996518999999921,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler that reports failure is recorded as an error at the normal cadence",
+            "status": "passed",
+            "title": "a handler that reports failure is recorded as an error at the normal cadence",
+            "duration": 10.716648999999961,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a release that fails after the handler returned does not arm the early retry",
+            "status": "passed",
+            "title": "a release that fails after the handler returned does not arm the early retry",
+            "duration": 17.062904000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler that skips is released ok, not recorded as an error",
+            "status": "passed",
+            "title": "a handler that skips is released ok, not recorded as an error",
+            "duration": 8.279316999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a throwing handler releases the lease rather than stranding the job",
+            "status": "passed",
+            "title": "a throwing handler releases the lease rather than stranding the job",
+            "duration": 21.229517999999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a hung job does not stop the others, and its lease is left to expire",
+            "status": "passed",
+            "title": "a hung job does not stop the others, and its lease is left to expire",
+            "duration": 2016.3469509999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database once the abandoned run's lease finally expires, the job is recoverable",
+            "status": "passed",
+            "title": "once the abandoned run's lease finally expires, the job is recoverable",
+            "duration": 1011.3673079999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database after the watchdog fires the job stays unclaimable until the exact moment the lease expires",
+            "status": "passed",
+            "title": "after the watchdog fires the job stays unclaimable until the exact moment the lease expires",
+            "duration": 2012.2284129999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database the timeout path leaves next_run_at alone, so the successor inherits a due job",
+            "status": "passed",
+            "title": "the timeout path leaves next_run_at alone, so the successor inherits a due job",
+            "duration": 1006.655471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler's OWN deadline is a failure, not the coordinator's watchdog firing",
+            "status": "passed",
+            "title": "a handler's OWN deadline is a failure, not the coordinator's watchdog firing",
+            "duration": 7.376001999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database tracks a full lifecycle: healthy, failing, retried, recovered, then failing again",
+            "status": "passed",
+            "title": "tracks a full lifecycle: healthy, failing, retried, recovered, then failing again",
+            "duration": 21.80036299999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database re-registering never shortens a first-ever run's startup delay",
+            "status": "passed",
+            "title": "re-registering never shortens a first-ever run's startup delay",
+            "duration": 2.321860000000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database still clamps a job that HAS run, which is the case the clamp exists for",
+            "status": "passed",
+            "title": "still clamps a job that HAS run, which is the case the clamp exists for",
+            "duration": 3.3786169999993945,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database consumeDueSlot grants a weekly slot once, then refuses until the week elapses",
+            "status": "passed",
+            "title": "consumeDueSlot grants a weekly slot once, then refuses until the week elapses",
+            "duration": 8.226787000000513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a registration whose write failed at boot is healed by a later poll, not silently dead",
+            "status": "passed",
+            "title": "a registration whose write failed at boot is healed by a later poll, not silently dead",
+            "duration": 4.925956999999471,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a job with no row is skipped rather than reported as run",
+            "status": "passed",
+            "title": "a job with no row is skipped rather than reported as run",
+            "duration": 2.0152609999995548,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database the runner id is stable within a process",
+            "status": "passed",
+            "title": "the runner id is stable within a process",
+            "duration": 0.328946999999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018486033,
+        "endTime": 1798018492344.3289,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/job-coordinator.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path bills a successful run once, at the tool price, through the normal call path",
+            "status": "passed",
+            "title": "bills a successful run once, at the tool price, through the normal call path",
+            "duration": 355.4160810000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not bill a failed run and keeps the monitor running",
+            "status": "passed",
+            "title": "does not bill a failed run and keeps the monitor running",
+            "duration": 130.40171599999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "status": "passed",
+            "title": "skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "duration": 113.44059400000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path charges once when two ticks race for the same due slot",
+            "status": "passed",
+            "title": "charges once when two ticks race for the same due slot",
+            "duration": 103.0409950000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not charge again when a restart re-reads a slot that already ran",
+            "status": "passed",
+            "title": "does not charge again when a restart re-reads a slot that already ran",
+            "duration": 112.73027899999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "status": "passed",
+            "title": "spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "duration": 497.23105799999985,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path never runs a paused or deleted monitor",
+            "status": "passed",
+            "title": "never runs a paused or deleted monitor",
+            "duration": 26.30626399999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "status": "passed",
+            "title": "drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "duration": 25.507788000000346,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path pauses on insufficient balance without charging",
+            "status": "passed",
+            "title": "pauses on insufficient balance without charging",
+            "duration": 44.866047999999864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records which watched field changed and queues one signed alert",
+            "status": "passed",
+            "title": "records which watched field changed and queues one signed alert",
+            "duration": 132.48392400000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a crashed run from the ledger and never re-sends it",
+            "status": "passed",
+            "title": "settles a crashed run from the ledger and never re-sends it",
+            "duration": 14.978665999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path counts a run still in flight against the monthly cap",
+            "status": "passed",
+            "title": "counts a run still in flight against the monthly cap",
+            "duration": 29.63130000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records the run's cost on its transaction, as a customer's call does",
+            "status": "passed",
+            "title": "records the run's cost on its transaction, as a customer's call does",
+            "duration": 67.18083999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path hands a route that throws back to the runner instead of answering 500",
+            "status": "passed",
+            "title": "hands a route that throws back to the runner instead of answering 500",
+            "duration": 8.449456000000282,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "status": "passed",
+            "title": "reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "duration": 23.366751000000477,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a run whose call threw after capture from the ledger, billed once",
+            "status": "passed",
+            "title": "settles a run whose call threw after capture from the ledger, billed once",
+            "duration": 94.46437400000013,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path compares a keyword batch per keyword after a round trip through the database",
+            "status": "passed",
+            "title": "compares a keyword batch per keyword after a round trip through the database",
+            "duration": 185.6935109999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "internal mode"
+            ],
+            "fullName": "paid monitors — real wallet path internal mode runs, bills and alerts only Strale's own accounts when the switch is internal",
+            "status": "passed",
+            "title": "runs, bills and alerts only Strale's own accounts when the switch is internal",
+            "duration": 84.95820600000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "internal mode"
+            ],
+            "fullName": "paid monitors — real wallet path internal mode runs, bills and alerts only Strale's own accounts when the switch is undefined",
+            "status": "passed",
+            "title": "runs, bills and alerts only Strale's own accounts when the switch is undefined",
+            "duration": 92.59724600000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "status": "passed",
+            "title": "keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "duration": 10.07633100000021,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not let a stalled send overwrite a newer claim of the same alert",
+            "status": "passed",
+            "title": "does not let a stalled send overwrite a newer claim of the same alert",
+            "duration": 20.44272600000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not call a closed account's webhook after the closure commits",
+            "status": "passed",
+            "title": "does not call a closed account's webhook after the closure commits",
+            "duration": 21.386026999999558,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery stops sending when its time budget is spent and leaves the rest pending",
+            "status": "passed",
+            "title": "stops sending when its time budget is spent and leaves the rest pending",
+            "duration": 32.3106600000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path puts no Date or Buffer in a sql`` bind on any write it makes",
+            "status": "passed",
+            "title": "puts no Date or Buffer in a sql`` bind on any write it makes",
+            "duration": 77.4740410000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes answers 404 when the launch switch is off",
+            "status": "passed",
+            "title": "answers 404 when the launch switch is off",
+            "duration": 413.63562399999955,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes in internal mode serves a Strale account and answers a customer 404",
+            "status": "passed",
+            "title": "in internal mode serves a Strale account and answers a customer 404",
+            "duration": 1634.7275739999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes refuses a monitor on keyword-rank-batch until the catalogue serves it",
+            "status": "passed",
+            "title": "refuses a monitor on keyword-rank-batch until the catalogue serves it",
+            "duration": 838.8058959999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH changes cap, interval, webhook and name, and nothing else",
+            "status": "passed",
+            "title": "changes cap, interval, webhook and name, and nothing else",
+            "duration": 849.8881770000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH validates as create does, and refuses every other field",
+            "status": "passed",
+            "title": "validates as create does, and refuses every other field",
+            "duration": 6108.314340000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH never raises the agreed price: a dearer tool still pauses the monitor, uncharged",
+            "status": "passed",
+            "title": "never raises the agreed price: a dearer tool still pauses the monitor, uncharged",
+            "duration": 433.22662800000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH accepts a cap below what is already billed, refunds nothing and starts no further run",
+            "status": "passed",
+            "title": "accepts a cap below what is already billed, refunds nothing and starts no further run",
+            "duration": 911.0975780000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH changes the interval beside a run in flight without a second run or charge",
+            "status": "passed",
+            "title": "changes the interval beside a run in flight without a second run or charge",
+            "duration": 890.530702,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH answers 404 for a deleted monitor and writes nothing back to it",
+            "status": "passed",
+            "title": "answers 404 for a deleted monitor and writes nothing back to it",
+            "duration": 816.302506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH lets a scoped key change only its own monitors, and no other account's",
+            "status": "passed",
+            "title": "lets a scoped key change only its own monitors, and no other account's",
+            "duration": 1633.9637550000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH cancels alerts not yet sent when the webhook is cleared",
+            "status": "passed",
+            "title": "cancels alerts not yet sent when the webhook is cleared",
+            "duration": 825.6800839999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes creates, lists, pauses and deletes a monitor without charging for the check run",
+            "status": "passed",
+            "title": "creates, lists, pauses and deletes a monitor without charging for the check run",
+            "duration": 3661.1627389999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798018464169,
+        "endTime": 1798018485498.1628,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.integration.test.ts"
+      }
+    ]
+  }
+}

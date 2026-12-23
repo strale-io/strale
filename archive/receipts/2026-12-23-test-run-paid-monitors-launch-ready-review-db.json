@@ -1,0 +1,2321 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "0d1f7eebba6a2a5e87373d531b1a212b1b1676b8"
+  },
+  "at": "2026-12-23T10:02:22.424Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r2-after-int.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 182,
+    "numPassedTests": 182,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798020074012,
+    "success": true
+  },
+  "topic": "paid-monitors-launch-ready-review-db",
+  "raw": {
+    "numTotalTestSuites": 16,
+    "numPassedTestSuites": 16,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 182,
+    "numPassedTests": 182,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798020074012,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a second registration does not move next_run_at — a deploy cannot reset cadence",
+            "status": "passed",
+            "title": "a second registration does not move next_run_at — a deploy cannot reset cadence",
+            "duration": 38.29144999999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a fresh registration honours the startup delay, so first-ever runs still stagger",
+            "status": "passed",
+            "title": "a fresh registration honours the startup delay, so first-ever runs still stagger",
+            "duration": 2.651610000000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database shrinking the interval in code pulls an unreachable next_run_at back in",
+            "status": "passed",
+            "title": "shrinking the interval in code pulls an unreachable next_run_at back in",
+            "duration": 4.820321000000035,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database lengthening the interval does NOT push a pending run further out",
+            "status": "passed",
+            "title": "lengthening the interval does NOT push a pending run further out",
+            "duration": 5.041744000000108,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database two concurrent claims on one due job produce exactly one winner",
+            "status": "passed",
+            "title": "two concurrent claims on one due job produce exactly one winner",
+            "duration": 17.99922700000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a job that is not yet due cannot be claimed",
+            "status": "passed",
+            "title": "a job that is not yet due cannot be claimed",
+            "duration": 2.477422000000047,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database an expired lease is reclaimable — a crashed run recovers without operator action",
+            "status": "passed",
+            "title": "an expired lease is reclaimable — a crashed run recovers without operator action",
+            "duration": 6.6358940000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a first-ever run is NOT reported as crash recovery",
+            "status": "passed",
+            "title": "a first-ever run is NOT reported as crash recovery",
+            "duration": 3.1101400000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a second normal run is not reported as crash recovery either",
+            "status": "passed",
+            "title": "a second normal run is not reported as crash recovery either",
+            "duration": 6.5157010000000355,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a stale handler cannot touch ANY part of its successor's claim",
+            "status": "passed",
+            "title": "a stale handler cannot touch ANY part of its successor's claim",
+            "duration": 11.409302000000025,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database every claim gets a distinct identity, even back-to-back in one process",
+            "status": "passed",
+            "title": "every claim gets a distinct identity, even back-to-back in one process",
+            "duration": 10.259455000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a successful release schedules exactly one interval out and clears failures",
+            "status": "passed",
+            "title": "a successful release schedules exactly one interval out and clears failures",
+            "duration": 6.127832000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a failed release records the error, counts the failure, and retries sooner than the interval",
+            "status": "passed",
+            "title": "a failed release records the error, counts the failure, and retries sooner than the interval",
+            "duration": 6.929112000000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database backoff grows with consecutive failures and is capped at an hour",
+            "status": "passed",
+            "title": "backoff grows with consecutive failures and is capped at an hour",
+            "duration": 23.742087999999967,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database backoff never pushes a retry beyond the job's own interval",
+            "status": "passed",
+            "title": "backoff never pushes a retry beyond the job's own interval",
+            "duration": 101.17036799999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a success after failures resets the counter and restores the full interval",
+            "status": "passed",
+            "title": "a success after failures resets the counter and restores the full interval",
+            "duration": 50.37064900000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database runDueJobs runs a due job, skips one that is not, and records both outcomes",
+            "status": "passed",
+            "title": "runDueJobs runs a due job, skips one that is not, and records both outcomes",
+            "duration": 51.37314700000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler that reports failure is recorded as an error at the normal cadence",
+            "status": "passed",
+            "title": "a handler that reports failure is recorded as an error at the normal cadence",
+            "duration": 33.7397719999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a release that fails after the handler returned does not arm the early retry",
+            "status": "passed",
+            "title": "a release that fails after the handler returned does not arm the early retry",
+            "duration": 52.98814499999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler that skips is released ok, not recorded as an error",
+            "status": "passed",
+            "title": "a handler that skips is released ok, not recorded as an error",
+            "duration": 7.366174000000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a throwing handler releases the lease rather than stranding the job",
+            "status": "passed",
+            "title": "a throwing handler releases the lease rather than stranding the job",
+            "duration": 20.202650000000062,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a hung job does not stop the others, and its lease is left to expire",
+            "status": "passed",
+            "title": "a hung job does not stop the others, and its lease is left to expire",
+            "duration": 2019.6697889999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database once the abandoned run's lease finally expires, the job is recoverable",
+            "status": "passed",
+            "title": "once the abandoned run's lease finally expires, the job is recoverable",
+            "duration": 1020.4027179999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database after the watchdog fires the job stays unclaimable until the exact moment the lease expires",
+            "status": "passed",
+            "title": "after the watchdog fires the job stays unclaimable until the exact moment the lease expires",
+            "duration": 2015.1715520000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database the timeout path leaves next_run_at alone, so the successor inherits a due job",
+            "status": "passed",
+            "title": "the timeout path leaves next_run_at alone, so the successor inherits a due job",
+            "duration": 1007.9177460000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a handler's OWN deadline is a failure, not the coordinator's watchdog firing",
+            "status": "passed",
+            "title": "a handler's OWN deadline is a failure, not the coordinator's watchdog firing",
+            "duration": 9.998329999999441,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database tracks a full lifecycle: healthy, failing, retried, recovered, then failing again",
+            "status": "passed",
+            "title": "tracks a full lifecycle: healthy, failing, retried, recovered, then failing again",
+            "duration": 29.62019799999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database re-registering never shortens a first-ever run's startup delay",
+            "status": "passed",
+            "title": "re-registering never shortens a first-ever run's startup delay",
+            "duration": 7.289026000000376,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database still clamps a job that HAS run, which is the case the clamp exists for",
+            "status": "passed",
+            "title": "still clamps a job that HAS run, which is the case the clamp exists for",
+            "duration": 8.44125299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database consumeDueSlot grants a weekly slot once, then refuses until the week elapses",
+            "status": "passed",
+            "title": "consumeDueSlot grants a weekly slot once, then refuses until the week elapses",
+            "duration": 17.73440599999958,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a registration whose write failed at boot is healed by a later poll, not silently dead",
+            "status": "passed",
+            "title": "a registration whose write failed at boot is healed by a later poll, not silently dead",
+            "duration": 7.122963000000709,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database a job with no row is skipped rather than reported as run",
+            "status": "passed",
+            "title": "a job with no row is skipped rather than reported as run",
+            "duration": 2.62457699999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "job coordinator against a real database"
+            ],
+            "fullName": "job coordinator against a real database the runner id is stable within a process",
+            "status": "passed",
+            "title": "the runner id is stable within a process",
+            "duration": 0.2607290000005378,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020109750,
+        "endTime": 1798020116360.2607,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/job-coordinator.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database creates the user, wallet, opening ledger row and entitlement together",
+            "status": "passed",
+            "title": "creates the user, wallet, opening ledger row and entitlement together",
+            "duration": 86.04037799999969,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves no user row behind when the wallet write fails",
+            "status": "passed",
+            "title": "leaves no user row behind when the wallet write fails",
+            "duration": 25.53509299999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long name",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long name",
+            "duration": 9.130548999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 400, not 500, for an over-long email",
+            "status": "passed",
+            "title": "answers 400, not 500, for an over-long email",
+            "duration": 12.38414499999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database answers 409 for a duplicate email even when the pre-check races",
+            "status": "passed",
+            "title": "answers 409 for a duplicate email even when the pre-check races",
+            "duration": 40.94083600000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database withholds the grant from an address that has already had one, even after closure",
+            "status": "passed",
+            "title": "withholds the grant from an address that has already had one, even after closure",
+            "duration": 65.8942189999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database grants up to the per-IP cap and withholds beyond it",
+            "status": "passed",
+            "title": "grants up to the per-IP cap and withholds beyond it",
+            "duration": 39.52435000000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database refuses the account for a domain with no mail exchanger",
+            "status": "passed",
+            "title": "refuses the account for a domain with no mail exchanger",
+            "duration": 6.683028999999806,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database applies the same entitlement authority to the agent self-signup channel",
+            "status": "passed",
+            "title": "applies the same entitlement authority to the agent self-signup channel",
+            "duration": 34.129257999999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the unique index, not the handler, is what makes one-trial-per-email true",
+            "status": "passed",
+            "title": "the unique index, not the handler, is what makes one-trial-per-email true",
+            "duration": 12.245973000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the migration backfills entitlements for accounts that predate the rule",
+            "status": "passed",
+            "title": "the migration backfills entitlements for accounts that predate the rule",
+            "duration": 1359.6781449999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database requesting recovery does not rotate the key",
+            "status": "passed",
+            "title": "requesting recovery does not rotate the key",
+            "duration": 55.96943299999975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database rotates only on redemption, and the old key stops working",
+            "status": "passed",
+            "title": "rotates only on redemption, and the old key stops working",
+            "duration": 51.89577899999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token redeems exactly once, even under concurrent redemption",
+            "status": "passed",
+            "title": "a token redeems exactly once, even under concurrent redemption",
+            "duration": 77.62218899999971,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a token issued for one account cannot rotate another",
+            "status": "passed",
+            "title": "a token issued for one account cannot rotate another",
+            "duration": 57.89780000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database an expired token does not rotate",
+            "status": "passed",
+            "title": "an expired token does not rotate",
+            "duration": 39.96986199999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a second request does not kill the first code — that would be a denial of service",
+            "status": "passed",
+            "title": "a second request does not kill the first code — that would be a denial of service",
+            "duration": 36.94306599999982,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a flood of requests cannot displace a code the holder is already using",
+            "status": "passed",
+            "title": "a flood of requests cannot displace a code the holder is already using",
+            "duration": 64.3758170000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a wrong email does not burn the code",
+            "status": "passed",
+            "title": "a wrong email does not burn the code",
+            "duration": 34.131139000000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closed account cannot be recovered into",
+            "status": "passed",
+            "title": "a closed account cannot be recovered into",
+            "duration": 70.33895900000061,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure actually clears every identifier its receipt says it clears",
+            "status": "passed",
+            "title": "closure actually clears every identifier its receipt says it clears",
+            "duration": 97.72254799999973,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "status": "passed",
+            "title": "closure stops every paid monitor, clears what it watched and keeps its runs as billing records",
+            "duration": 102.06439899999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the closure plan accounts for every identifier column the DATABASE has",
+            "status": "passed",
+            "title": "the closure plan accounts for every identifier column the DATABASE has",
+            "duration": 22.85616899999968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "status": "passed",
+            "title": "leaves a legal-hold transaction intact and says so, rather than claiming it cleared it",
+            "duration": 47.17877699999917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database stamps redacted_at without binding a Date into the SQL template",
+            "status": "passed",
+            "title": "stamps redacted_at without binding a Date into the SQL template",
+            "duration": 67.37254500000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database no write can put customer content back on a redacted row",
+            "status": "passed",
+            "title": "no write can put customer content back on a redacted row",
+            "duration": 60.216633,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "status": "passed",
+            "title": "closure deletes the auto top-up row and its Stripe customer, and pages for a charge in flight",
+            "duration": 73.16979599999922,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database closure forfeits the balance through the ledger, not by zeroing it",
+            "status": "passed",
+            "title": "closure forfeits the balance through the ledger, not by zeroing it",
+            "duration": 65.99444299999959,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database the operator path runs the same closure and refuses a second run",
+            "status": "passed",
+            "title": "the operator path runs the same closure and refuses a second run",
+            "duration": 71.99959099999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database credits an account once and leaves its balance unchanged on an identical retry",
+            "status": "passed",
+            "title": "credits an account once and leaves its balance unchanged on an identical retry",
+            "duration": 50.31050199999936,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database does not restore a balance when closure commits while credit waits for the wallet lock",
+            "status": "passed",
+            "title": "does not restore a balance when closure commits while credit waits for the wallet lock",
+            "duration": 121.5366640000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database two closures at once close the account once",
+            "status": "passed",
+            "title": "two closures at once close the account once",
+            "duration": 47.50839099999939,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "WP11 — account lifecycle against a real database"
+            ],
+            "fullName": "WP11 — account lifecycle against a real database a closure overlapping a paid call does not deadlock",
+            "status": "passed",
+            "title": "a closure overlapping a paid call does not deadlock",
+            "duration": 68.15158799999972,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020106096,
+        "endTime": 1798020109174.1516,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/routes/account-lifecycle.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path bills a successful run once, at the tool price, through the normal call path",
+            "status": "passed",
+            "title": "bills a successful run once, at the tool price, through the normal call path",
+            "duration": 233.56866700000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not bill a failed run and keeps the monitor running",
+            "status": "passed",
+            "title": "does not bill a failed run and keeps the monitor running",
+            "duration": 148.90397799999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "status": "passed",
+            "title": "skips the run and pauses the monitor when the run would pass the monthly cap, with no debit",
+            "duration": 173.67314400000032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path charges once when two ticks race for the same due slot",
+            "status": "passed",
+            "title": "charges once when two ticks race for the same due slot",
+            "duration": 163.7632910000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path does not charge again when a restart re-reads a slot that already ran",
+            "status": "passed",
+            "title": "does not charge again when a restart re-reads a slot that already ran",
+            "duration": 188.95543300000008,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "status": "passed",
+            "title": "spreads one account's due monitors over ticks instead of tripping its rate limit",
+            "duration": 516.0099600000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path never runs a paused or deleted monitor",
+            "status": "passed",
+            "title": "never runs a paused or deleted monitor",
+            "duration": 21.777427999999418,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "status": "passed",
+            "title": "drops a claimed run, uncharged, when the monitor is paused before it is sent",
+            "duration": 17.944610000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path pauses on insufficient balance without charging",
+            "status": "passed",
+            "title": "pauses on insufficient balance without charging",
+            "duration": 41.13601999999992,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records which watched field changed and queues one signed alert",
+            "status": "passed",
+            "title": "records which watched field changed and queues one signed alert",
+            "duration": 135.32759999999962,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a crashed run from the ledger and never re-sends it",
+            "status": "passed",
+            "title": "settles a crashed run from the ledger and never re-sends it",
+            "duration": 14.169590999999855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path counts a run still in flight against the monthly cap",
+            "status": "passed",
+            "title": "counts a run still in flight against the monthly cap",
+            "duration": 29.188387000000148,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path records the run's cost on its transaction, as a customer's call does",
+            "status": "passed",
+            "title": "records the run's cost on its transaction, as a customer's call does",
+            "duration": 59.3801739999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path hands a route that throws back to the runner instead of answering 500",
+            "status": "passed",
+            "title": "hands a route that throws back to the runner instead of answering 500",
+            "duration": 7.653126999999586,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "status": "passed",
+            "title": "reads the call's answer bounded, and throws on one it cannot read instead of reading it as unbilled",
+            "duration": 16.8376530000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path settles a run whose call threw after capture from the ledger, billed once",
+            "status": "passed",
+            "title": "settles a run whose call threw after capture from the ledger, billed once",
+            "duration": 54.82178500000009,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path compares a keyword batch per keyword after a round trip through the database",
+            "status": "passed",
+            "title": "compares a keyword batch per keyword after a round trip through the database",
+            "duration": 172.1999569999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "internal mode"
+            ],
+            "fullName": "paid monitors — real wallet path internal mode runs, bills and alerts only the listed accounts, whatever address the others have",
+            "status": "passed",
+            "title": "runs, bills and alerts only the listed accounts, whatever address the others have",
+            "duration": 107.89366500000051,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "status": "passed",
+            "title": "keeps an alert cancelled when the monitor is deleted while it is being sent",
+            "duration": 15.746956999999384,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not let a stalled send overwrite a newer claim of the same alert",
+            "status": "passed",
+            "title": "does not let a stalled send overwrite a newer claim of the same alert",
+            "duration": 25.122143000000506,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery does not call a closed account's webhook after the closure commits",
+            "status": "passed",
+            "title": "does not call a closed account's webhook after the closure commits",
+            "duration": 26.633292999999867,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery expires, unsent, an alert older than a day, and still sends one whose slot is old but whose run is new",
+            "status": "passed",
+            "title": "expires, unsent, an alert older than a day, and still sends one whose slot is old but whose run is new",
+            "duration": 26.658194999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "alert delivery"
+            ],
+            "fullName": "paid monitors — real wallet path alert delivery stops sending when its time budget is spent and leaves the rest pending",
+            "status": "passed",
+            "title": "stops sending when its time budget is spent and leaves the rest pending",
+            "duration": 27.211966999999277,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path"
+            ],
+            "fullName": "paid monitors — real wallet path puts no Date or Buffer in a sql`` bind on any write it makes",
+            "status": "passed",
+            "title": "puts no Date or Buffer in a sql`` bind on any write it makes",
+            "duration": 90.0791820000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes answers 404 when the launch switch is off",
+            "status": "passed",
+            "title": "answers 404 when the launch switch is off",
+            "duration": 410.6940399999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes in internal mode serves a listed account and answers everyone else 404",
+            "status": "passed",
+            "title": "in internal mode serves a listed account and answers everyone else 404",
+            "duration": 1663.0539829999989,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes refuses a monitor on keyword-rank-batch until the catalogue serves it",
+            "status": "passed",
+            "title": "refuses a monitor on keyword-rank-batch until the catalogue serves it",
+            "duration": 849.3718200000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes refuses control characters with a 400 on create and change, never a 500",
+            "status": "passed",
+            "title": "refuses control characters with a 400 on create and change, never a 500",
+            "duration": 2869.8082380000014,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH changes cap, interval, webhook and name, and nothing else",
+            "status": "passed",
+            "title": "changes cap, interval, webhook and name, and nothing else",
+            "duration": 852.8110489999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH validates as create does, and refuses every other field",
+            "status": "passed",
+            "title": "validates as create does, and refuses every other field",
+            "duration": 6087.221951000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH never raises the agreed price: a dearer tool still pauses the monitor, uncharged",
+            "status": "passed",
+            "title": "never raises the agreed price: a dearer tool still pauses the monitor, uncharged",
+            "duration": 439.41833100000076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH accepts a cap below what is already billed, refunds nothing and starts no further run",
+            "status": "passed",
+            "title": "accepts a cap below what is already billed, refunds nothing and starts no further run",
+            "duration": 903.7527499999997,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH changes the interval beside a run in flight without a second run or charge",
+            "status": "passed",
+            "title": "changes the interval beside a run in flight without a second run or charge",
+            "duration": 915.8863020000026,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH answers 404 for a deleted monitor and writes nothing back to it",
+            "status": "passed",
+            "title": "answers 404 for a deleted monitor and writes nothing back to it",
+            "duration": 822.9408760000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH lets a scoped key change only its own monitors, and no other account's",
+            "status": "passed",
+            "title": "lets a scoped key change only its own monitors, and no other account's",
+            "duration": 1643.8213670000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes",
+              "PATCH"
+            ],
+            "fullName": "paid monitors — real wallet path routes PATCH cancels alerts not yet sent when the webhook is cleared",
+            "status": "passed",
+            "title": "cancels alerts not yet sent when the webhook is cleared",
+            "duration": 829.5104150000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "paid monitors — real wallet path",
+              "routes"
+            ],
+            "fullName": "paid monitors — real wallet path routes creates, lists, pauses and deletes a monitor without charging for the check run",
+            "status": "passed",
+            "title": "creates, lists, pauses and deletes a monitor without charging for the check run",
+            "duration": 3677.6050069999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020079578,
+        "endTime": 1798020103864.605,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database identical declarations deduplicate to exactly one snapshot",
+            "status": "passed",
+            "title": "identical declarations deduplicate to exactly one snapshot",
+            "duration": 8.14626800000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "status": "passed",
+            "title": "changing any EXECUTION-RELEVANT declaration field changes the digest",
+            "duration": 3.4910970000000248,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "status": "passed",
+            "title": "changing sale/listing metadata the spec EXCLUDES does not change the digest",
+            "duration": 0.27606299999990824,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be UPDATED",
+            "status": "passed",
+            "title": "a stored snapshot cannot be UPDATED",
+            "duration": 6.707987000000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "status": "passed",
+            "title": "a stored snapshot cannot be DELETED, so retention cannot silently remove it",
+            "duration": 2.8629689999999073,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a blanket DELETE — what generic retention would issue — is refused too",
+            "status": "passed",
+            "title": "a blanket DELETE — what generic retention would issue — is refused too",
+            "duration": 1.59059400000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database db-retention.ts does not, and must never, list this table",
+            "status": "passed",
+            "title": "db-retention.ts does not, and must never, list this table",
+            "duration": 0.7261999999999489,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the snapshot round-trips, so a receipt stays recomputable years later",
+            "status": "passed",
+            "title": "the snapshot round-trips, so a receipt stays recomputable years later",
+            "duration": 2.094475999999986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "status": "passed",
+            "title": "a mutation to the CURRENT capability row cannot rewrite an old receipt's meaning",
+            "duration": 4.199351999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database solution identity binds ordered step identities, so swapping a step moves the digest",
+            "status": "passed",
+            "title": "solution identity binds ordered step identities, so swapping a step moves the digest",
+            "duration": 0.6897329999999329,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a skipped step is represented explicitly, not omitted",
+            "status": "passed",
+            "title": "a skipped step is represented explicitly, not omitted",
+            "duration": 0.32527600000003076,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the input changes the receipt digest",
+            "status": "passed",
+            "title": "changing the input changes the receipt digest",
+            "duration": 0.6285700000000816,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible result changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible result changes the receipt digest",
+            "duration": 3.252234000000044,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the caller-visible error changes the receipt digest",
+            "status": "passed",
+            "title": "changing the caller-visible error changes the receipt digest",
+            "duration": 0.59384399999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the deploy commit changes the receipt digest",
+            "status": "passed",
+            "title": "changing the deploy commit changes the receipt digest",
+            "duration": 0.41228000000000975,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the manifest digest changes the receipt digest",
+            "status": "passed",
+            "title": "changing the manifest digest changes the receipt digest",
+            "duration": 0.6513909999999896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing the rail, method or source observation changes the receipt digest",
+            "status": "passed",
+            "title": "changing the rail, method or source observation changes the receipt digest",
+            "duration": 0.5601990000000114,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database changing solution step order or identity changes the receipt digest",
+            "status": "passed",
+            "title": "changing solution step order or identity changes the receipt digest",
+            "duration": 0.49024100000008275,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the same steps in a different ARRAY order produce the SAME digest",
+            "status": "passed",
+            "title": "the same steps in a different ARRAY order produce the SAME digest",
+            "duration": 0.26238100000000486,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database call-site key insertion order cannot change the receipt digest",
+            "status": "passed",
+            "title": "call-site key insertion order cannot change the receipt digest",
+            "duration": 0.30944899999997233,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database an incomplete fixed point REFUSES rather than omitting a member",
+            "status": "passed",
+            "title": "an incomplete fixed point REFUSES rather than omitting a member",
+            "duration": 0.2992909999999256,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database production refuses a receipt without a full 40-hex deploy commit",
+            "status": "passed",
+            "title": "production refuses a receipt without a full 40-hex deploy commit",
+            "duration": 0.3319820000000391,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the digest is the full 256 bits, over the exact canonical bytes",
+            "status": "passed",
+            "title": "the digest is the full 256 bits, over the exact canonical bytes",
+            "duration": 0.281765000000064,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a successful execution whose receipt FAILED is not recorded as complete",
+            "status": "passed",
+            "title": "a successful execution whose receipt FAILED is not recorded as complete",
+            "duration": 11.149886000000038,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "status": "passed",
+            "title": "a COMPLETE receipt cannot be withdrawn — complete is absorbing",
+            "duration": 13.08503399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a 'complete' receipt with no digest",
+            "status": "passed",
+            "title": "the database refuses a 'complete' receipt with no digest",
+            "duration": 3.661832000000004,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a pending/failed row with no reason",
+            "status": "passed",
+            "title": "the database refuses a pending/failed row with no reason",
+            "duration": 2.9960820000000012,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the database refuses a truncated receipt digest",
+            "status": "passed",
+            "title": "the database refuses a truncated receipt digest",
+            "duration": 3.513998999999899,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason stays pending and is picked up; a terminal one does not",
+            "status": "passed",
+            "title": "a retryable reason stays pending and is picked up; a terminal one does not",
+            "duration": 8.480246999999963,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a retryable reason becomes failed once the attempt budget is spent",
+            "status": "passed",
+            "title": "a retryable reason becomes failed once the attempt budget is spent",
+            "duration": 6.240409,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database monitoring can see pending and failed receipts by reason",
+            "status": "passed",
+            "title": "monitoring can see pending and failed receipts by reason",
+            "duration": 6.228995999999938,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a complete receipt records everything needed to recompute it",
+            "status": "passed",
+            "title": "a complete receipt records everything needed to recompute it",
+            "duration": 4.622116999999889,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "status": "passed",
+            "title": "a pre-epoch row reads as legacy_unavailable, and post-epoch cannot masquerade as it",
+            "duration": 3.7202819999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database no historical row was given a receipt",
+            "status": "passed",
+            "title": "no historical row was given a receipt",
+            "duration": 0.6392749999999978,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v1 row hashes exactly as it did before v2 existed",
+            "status": "passed",
+            "title": "a v1 row hashes exactly as it did before v2 existed",
+            "duration": 0.6080829999999651,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a receipt digest present on a v1 row does NOT change its hash",
+            "status": "passed",
+            "title": "a receipt digest present on a v1 row does NOT change its hash",
+            "duration": 0.19707800000003317,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "status": "passed",
+            "title": "v2 anchors the receipt digest — swapping it invalidates the chain hash",
+            "duration": 0.20222799999999097,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database a v2 row with no receipt still hashes deterministically, with the key present",
+            "status": "passed",
+            "title": "a v2 row with no receipt still hashes deterministically, with the key present",
+            "duration": 0.0922369999999546,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database the verifier selects the rule from the stored version",
+            "status": "passed",
+            "title": "the verifier selects the rule from the stored version",
+            "duration": 0.15625,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "execution receipts against a real database"
+            ],
+            "fullName": "execution receipts against a real database linkage crosses the epoch unchanged, so the chain stays continuous",
+            "status": "passed",
+            "title": "linkage crosses the epoch unchanged, so the chain stays continuous",
+            "duration": 0.30764800000008563,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020116875,
+        "endTime": 1798020116980.3076,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/receipt/execution-receipt.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain THE JUNCTION: a receipt-complete row is chained as v2 and verifies under its own rule",
+            "status": "passed",
+            "title": "THE JUNCTION: a receipt-complete row is chained as v2 and verifies under its own rule",
+            "duration": 55.55797499999994,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain ONE receipt-bearing row does not stop the rest of the batch being chained",
+            "status": "passed",
+            "title": "ONE receipt-bearing row does not stop the rest of the batch being chained",
+            "duration": 37.21223699999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain a receipt-FAILED row is chained as v2 with a null digest",
+            "status": "passed",
+            "title": "a receipt-FAILED row is chained as v2 with a null digest",
+            "duration": 14.681807000000049,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain a receipt-PENDING row is not chained, and does not block the batch",
+            "status": "passed",
+            "title": "a receipt-PENDING row is not chained, and does not block the batch",
+            "duration": 19.95881899999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain a pending row chains once its receipt settles, on a later tick",
+            "status": "passed",
+            "title": "a pending row chains once its receipt settles, on a later tick",
+            "duration": 29.48563999999999,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain a receipt-blocked row is COUNTED, not silently excluded forever",
+            "status": "passed",
+            "title": "a receipt-blocked row is COUNTED, not silently excluded forever",
+            "duration": 18.1354970000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain the sweeper leaves a transaction that has NOT settled completely alone",
+            "status": "passed",
+            "title": "the sweeper leaves a transaction that has NOT settled completely alone",
+            "duration": 29.018273000000022,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain A ROW THE WORKER CANNOT UPDATE COSTS THAT ROW, NOT THE CHAIN",
+            "status": "passed",
+            "title": "A ROW THE WORKER CANNOT UPDATE COSTS THAT ROW, NOT THE CHAIN",
+            "duration": 29.455946999999924,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "receipt lifecycle × integrity chain"
+            ],
+            "fullName": "receipt lifecycle × integrity chain the worker chains a row exactly once",
+            "status": "passed",
+            "title": "the worker chains a row exactly once",
+            "duration": 21.73917000000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020118995,
+        "endTime": 1798020119250.7393,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/receipt/receipt-chain-junction.integration.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the lifecycle never writes integrity_payload_version",
+            "status": "passed",
+            "title": "the lifecycle never writes integrity_payload_version",
+            "duration": 40.869539999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a row hashed under v1 and declaring v2 is exactly what we now prevent",
+            "status": "passed",
+            "title": "a row hashed under v1 and declaring v2 is exactly what we now prevent",
+            "duration": 5.875248000000056,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed chainVersionOf fails closed on a version it does not know",
+            "status": "passed",
+            "title": "chainVersionOf fails closed on a version it does not know",
+            "duration": 1.0638040000000046,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed complete is absorbing — it cannot go back to pending or on to failed",
+            "status": "passed",
+            "title": "complete is absorbing — it cannot go back to pending or on to failed",
+            "duration": 46.91291799999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed failed is absorbing — a late success cannot resurrect it",
+            "status": "passed",
+            "title": "failed is absorbing — a late success cannot resurrect it",
+            "duration": 27.25936200000001,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a complete row's digest cannot be swapped",
+            "status": "passed",
+            "title": "a complete row's digest cannot be swapped",
+            "duration": 21.64340500000003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed receipt metadata cannot be rewritten to something we never produce",
+            "status": "passed",
+            "title": "receipt metadata cannot be rewritten to something we never produce",
+            "duration": 15.650278000000071,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed reason codes are a closed set",
+            "status": "passed",
+            "title": "reason codes are a closed set",
+            "duration": 10.157955000000129,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed post-epoch state cannot be cleared back to looking pre-epoch",
+            "status": "passed",
+            "title": "post-epoch state cannot be cleared back to looking pre-epoch",
+            "duration": 21.14690399999995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a lifecycle write against a missing row is an error, not a silent no-op",
+            "status": "passed",
+            "title": "a lifecycle write against a missing row is an error, not a silent no-op",
+            "duration": 3.2057179999999335,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed pending is not a failure, so monitoring is not poisoned at birth",
+            "status": "passed",
+            "title": "pending is not a failure, so monitoring is not poisoned at birth",
+            "duration": 12.803967000000057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a row already chained cannot acquire receipt state afterwards",
+            "status": "passed",
+            "title": "a row already chained cannot acquire receipt state afterwards",
+            "duration": 11.578262999999879,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed an unchained row still accepts receipt state normally",
+            "status": "passed",
+            "title": "an unchained row still accepts receipt state normally",
+            "duration": 15.896596999999929,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed receipt_manifest_digest cannot be swapped on a complete row",
+            "status": "passed",
+            "title": "receipt_manifest_digest cannot be swapped on a complete row",
+            "duration": 26.951062999999976,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a failure reason cannot be stamped onto a complete row",
+            "status": "passed",
+            "title": "a failure reason cannot be stamped onto a complete row",
+            "duration": 17.72390100000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the chain version is WRITE-ONCE, not frozen-on-terminal",
+            "status": "passed",
+            "title": "the chain version is WRITE-ONCE, not frozen-on-terminal",
+            "duration": 15.097205999999915,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the receipt builder refuses malformed steps, not just the normalizer",
+            "status": "passed",
+            "title": "the receipt builder refuses malformed steps, not just the normalizer",
+            "duration": 1.0547200000000885,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed skipped and unresolved produce DIFFERENT receipt digests",
+            "status": "passed",
+            "title": "skipped and unresolved produce DIFFERENT receipt digests",
+            "duration": 3.4411599999998543,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a mis-addressed snapshot is refused on read, not returned",
+            "status": "passed",
+            "title": "a mis-addressed snapshot is refused on read, not returned",
+            "duration": 8.305462999999918,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed subject columns cannot disagree with the hashed content",
+            "status": "passed",
+            "title": "subject columns cannot disagree with the hashed content",
+            "duration": 1.1099280000000817,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a snapshot with no subject keys at all is refused",
+            "status": "passed",
+            "title": "a snapshot with no subject keys at all is refused",
+            "duration": 1.1382390000001124,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed each subject key is checked independently",
+            "status": "passed",
+            "title": "each subject key is checked independently",
+            "duration": 1.8579679999998007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a correctly addressed snapshot still round-trips",
+            "status": "passed",
+            "title": "a correctly addressed snapshot still round-trips",
+            "duration": 9.596654999999828,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed duplicate step_order is refused, so array position is never load-bearing",
+            "status": "passed",
+            "title": "duplicate step_order is refused, so array position is never load-bearing",
+            "duration": 0.6749699999998029,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed non-positive and non-integer step_order are refused",
+            "status": "passed",
+            "title": "non-positive and non-integer step_order are refused",
+            "duration": 0.608889999999974,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a solution with no steps is refused",
+            "status": "passed",
+            "title": "a solution with no steps is refused",
+            "duration": 0.1811969999998837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed skipped and unresolved are DIFFERENT receipts",
+            "status": "passed",
+            "title": "skipped and unresolved are DIFFERENT receipts",
+            "duration": 0.33991900000000896,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed a disposition and its digest must agree",
+            "status": "passed",
+            "title": "a disposition and its digest must agree",
+            "duration": 0.35310200000003533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed the same steps in a different array order still agree, now that order is unique",
+            "status": "passed",
+            "title": "the same steps in a different array order still agree, now that order is unique",
+            "duration": 0.2940760000001319,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "Phase 4 invariants cannot be bypassed"
+            ],
+            "fullName": "Phase 4 invariants cannot be bypassed TRUNCATE cannot empty the snapshot table",
+            "status": "passed",
+            "title": "TRUNCATE cannot empty the snapshot table",
+            "duration": 12.601427000000058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798020117929,
+        "endTime": 1798020118264.6013,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/receipt/receipt-invariants.integration.test.ts"
+      }
+    ]
+  }
+}

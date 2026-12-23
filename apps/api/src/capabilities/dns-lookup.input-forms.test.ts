@@ -8,7 +8,7 @@ vi.mock("node:dns/promises", () => {
     dns.names.push(name);
     return value;
   };
-  return {
+  const api = {
     resolve4: rec(["93.184.216.34"]),
     resolve6: rec([]),
     resolveMx: rec([]),
@@ -16,6 +16,11 @@ vi.mock("node:dns/promises", () => {
     resolveTxt: rec([]),
     resolveCname: rec([]),
   };
+  class Resolver {
+    constructor() { Object.assign(this, api); }
+    cancel() {}
+  }
+  return { ...api, Resolver };
 });
 
 import { getExecutor } from "./index.js";

@@ -1,8 +1,10 @@
 /**
  * /v1/monitors — paid recurring monitors (DEC-20261220-B layer 2).
  *
- * Dark-launched: every route answers 404 unless STRALE_MONITORS_ENABLED is
- * "true", and no route is in the public OpenAPI document yet. Design:
+ * Dark-launched on STRALE_MONITORS_ENABLED (lib/monitors/config.ts): off,
+ * every route answers 404; "internal:<account ids>", every route answers that
+ * same 404 to anyone but the listed accounts; "true", open to every account and described in
+ * the public OpenAPI document (openapi-monitors.ts). Design:
  * docs/strategy/2026-12-22-paid-monitors-design.md.
  *
  * A monitor belongs to the account. A scoped API key sees and manages only
@@ -14,35 +16,48 @@ import { and, desc, eq, ne, sql } from "drizzle-orm";
 import { getDb } from "../db/index.js";
 import { capabilities, monitorRuns, monitors } from "../db/schema.js";
 import { apiError } from "../lib/errors.js";
-import { checkCallbackUrl } from "../lib/jobs/callbacks.js";
+import { logError } from "../lib/log.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
 import {
-  MAX_INTERVAL_SECONDS,
   MAX_MONITORS_PER_ACCOUNT,
-  MAX_MONTHLY_CAP_CENTS,
-  MIN_INTERVAL_SECONDS,
   monitorableSlugs,
   monitorableTool,
-  monitorsEnabled,
+  monitorInternalAccountIds,
+  monitorsMode,
 } from "../lib/monitors/config.js";
 import { dispatchToolCall, readOutcome } from "../lib/monitors/dispatch.js";
+import { updateMonitor, type MonitorPatch, type MonitorRow } from "../lib/monitors/update.js";
+import { capBelowPriceProblem, capProblem, inputsProblem, intervalProblem, nameProblem, webhookProblem } from "../lib/monitors/validate.js";
 import type { AppEnv, User } from "../types.js";
 
 export const monitorsRoute = new Hono<AppEnv>();
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const CREATE_KEYS = new Set(["capability_slug", "inputs", "interval_seconds", "monthly_cap_cents", "webhook_url", "name"]);
+const PATCH_KEYS = new Set(["interval_seconds", "monthly_cap_cents", "webhook_url", "name"]);
 
 monitorsRoute.use("/monitors", gate);
 monitorsRoute.use("/monitors/*", gate);
 
 async function gate(c: Context<AppEnv>, next: () => Promise<void>) {
-  if (!monitorsEnabled()) return c.json(apiError("not_found", "Not found."), 404);
-  return next();
+  const mode = monitorsMode();
+  if (mode === "on") return next();
+  if (mode === "internal") {
+    // Authenticate here only to learn who is asking. Every refusal, a missing
+    // or wrong key included, is the 404 below, so nobody else can
+    // tell this mode from off. The route's own authMiddleware still runs.
+    let authenticated = false;
+    try {
+      await authMiddleware(c, async () => { authenticated = true; });
+    } catch (err) {
+      // A failed key lookup too: a 500 here would tell this mode from off.
+      logError("monitors-gate-lookup-failed", err);
+    }
+    if (authenticated && monitorInternalAccountIds().includes((c.get("user") as User).id)) return next();
+  }
+  return c.json(apiError("not_found", "Not found."), 404);
 }
-
-type MonitorRow = typeof monitors.$inferSelect;
 
 function present(m: MonitorRow) {
   return {
@@ -77,8 +92,17 @@ async function findOwned(c: Context<AppEnv>, id: string): Promise<MonitorRow | n
   return m ?? null;
 }
 
-function isInt(v: unknown): v is number {
-  return typeof v === "number" && Number.isInteger(v);
+/** What the monitor has been charged this calendar month (UTC). */
+async function billedThisMonth(monitorId: string): Promise<number> {
+  const [spent] = (await getDb().execute(sql`
+    SELECT COALESCE(SUM(billed_cents), 0)::int AS cents FROM monitor_runs
+    WHERE monitor_id = ${monitorId} AND scheduled_for >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
+  `)) as unknown as Array<{ cents: number }>;
+  return spent?.cents ?? 0;
+}
+
+function refuse(c: Context<AppEnv>, message: string) {
+  return c.json(apiError("invalid_request", message), 400);
 }
 
 // ─── Create ─────────────────────────────────────────────────────────────────
@@ -100,32 +124,19 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   if (typeof slug !== "string" || !tool) {
     return c.json(apiError("invalid_request", "This tool cannot be monitored.", { monitorable: monitorableSlugs() }), 400);
   }
-  const inputs = body.inputs;
-  if (!inputs || typeof inputs !== "object" || Array.isArray(inputs)) {
-    return c.json(apiError("invalid_request", "'inputs' must be an object."), 400);
-  }
-  if (JSON.stringify(inputs).length > 4_000) {
-    return c.json(apiError("invalid_request", "'inputs' is too large for a monitor."), 400);
-  }
-  const interval = body.interval_seconds;
-  const minInterval = Math.max(MIN_INTERVAL_SECONDS, tool.minIntervalSeconds);
-  if (!isInt(interval) || interval < minInterval || interval > MAX_INTERVAL_SECONDS) {
-    return c.json(apiError("invalid_request", `'interval_seconds' must be a whole number from ${minInterval} to ${MAX_INTERVAL_SECONDS}.`), 400);
-  }
-  const cap = body.monthly_cap_cents;
-  if (!isInt(cap) || cap < 1 || cap > MAX_MONTHLY_CAP_CENTS) {
-    return c.json(apiError("invalid_request", `'monthly_cap_cents' must be a whole number from 1 to ${MAX_MONTHLY_CAP_CENTS}.`), 400);
-  }
-  const name = body.name;
-  if (name !== undefined && (typeof name !== "string" || name.length > 120)) {
-    return c.json(apiError("invalid_request", "'name' must be a string of at most 120 characters."), 400);
-  }
-  let webhookUrl: string | null = null;
-  if (body.webhook_url !== undefined && body.webhook_url !== null) {
-    const problem = await checkCallbackUrl(body.webhook_url);
-    if (problem) return c.json(apiError("invalid_request", `'webhook_url': ${problem}`), 400);
-    webhookUrl = body.webhook_url as string;
-  }
+  const badInputs = inputsProblem(body.inputs);
+  if (badInputs) return refuse(c, badInputs);
+  const inputs = body.inputs as Record<string, unknown>;
+  const settingsProblem =
+    intervalProblem(body.interval_seconds, tool) ??
+    capProblem(body.monthly_cap_cents) ??
+    (body.name !== undefined ? nameProblem(body.name) : null) ??
+    (body.webhook_url !== undefined && body.webhook_url !== null ? await webhookProblem(body.webhook_url) : null);
+  if (settingsProblem) return refuse(c, settingsProblem);
+  const interval = body.interval_seconds as number;
+  const cap = body.monthly_cap_cents as number;
+  const name = body.name as string | undefined;
+  const webhookUrl = (body.webhook_url as string | null | undefined) ?? null;
 
   const db = getDb();
   const [cap0] = await db
@@ -137,9 +148,8 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   if (cap0.isFreeTier || cap0.priceCents <= 0) {
     return c.json(apiError("invalid_request", "Free tools cannot be monitored."), 400);
   }
-  if (cap < cap0.priceCents) {
-    return c.json(apiError("invalid_request", `'monthly_cap_cents' is below the price of one run (${cap0.priceCents}).`), 400);
-  }
+  const belowPrice = capBelowPriceProblem(cap, cap0.priceCents);
+  if (belowPrice) return refuse(c, belowPrice);
 
   // A dry run stops before /v1/do's required-field check (and schema checks
   // only report while INPUT_VALIDATION_MODE is not enforce), so check the
@@ -147,7 +157,7 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   // run would be refused.
   const required = (cap0.inputSchema as { required?: unknown } | null)?.required;
   if (Array.isArray(required)) {
-    const missing = required.filter((f) => typeof f === "string" && ((inputs as Record<string, unknown>)[f] ?? "") === "");
+    const missing = required.filter((f) => typeof f === "string" && (inputs[f] ?? "") === "");
     if (missing.length) {
       return c.json(apiError("invalid_request", `Missing required input(s): ${missing.join(", ")}.`), 400);
     }
@@ -156,7 +166,7 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
   // The same checks a real call would make (tool servable, input valid,
   // price), without running or charging anything.
   const dry = await dispatchToolCall(user, {
-    userId: user.id, apiKeyId, capabilitySlug: slug, inputs: inputs as Record<string, unknown>,
+    userId: user.id, apiKeyId, capabilitySlug: slug, inputs,
     maxPriceCents: cap0.priceCents, idempotencyKey: null, dryRun: true,
   });
   if (dry.httpStatus !== 200 || dry.body?.dry_run !== true) {
@@ -183,8 +193,8 @@ monitorsRoute.post("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (
         userId: user.id,
         apiKeyId,
         capabilitySlug: slug,
-        inputs: inputs as Record<string, unknown>,
-        name: (name as string | undefined) ?? null,
+        inputs,
+        name: name ?? null,
         intervalSeconds: interval,
         maxPriceCents: cap0.priceCents,
         monthlyCapCents: cap,
@@ -211,11 +221,7 @@ monitorsRoute.get("/monitors", authMiddleware, rateLimitByKey(5, 1000), async (c
 monitorsRoute.get("/monitors/:id", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
   const m = await findOwned(c, c.req.param("id") ?? "");
   if (!m) return c.json(apiError("not_found", "Monitor not found."), 404);
-  const [spent] = (await getDb().execute(sql`
-    SELECT COALESCE(SUM(billed_cents), 0)::int AS cents FROM monitor_runs
-    WHERE monitor_id = ${m.id} AND scheduled_for >= date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
-  `)) as unknown as Array<{ cents: number }>;
-  return c.json({ monitor: { ...present(m), billed_this_month_cents: spent?.cents ?? 0 } });
+  return c.json({ monitor: { ...present(m), billed_this_month_cents: await billedThisMonth(m.id) } });
 });
 
 monitorsRoute.get("/monitors/:id/runs", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
@@ -242,6 +248,50 @@ monitorsRoute.get("/monitors/:id/runs", authMiddleware, rateLimitByKey(5, 1000),
       finished_at: r.finishedAt ? r.finishedAt.toISOString() : null,
     })),
   });
+});
+
+// ─── Change ─────────────────────────────────────────────────────────────────
+
+// What each change means for runs, money and alerts: lib/monitors/update.ts.
+monitorsRoute.patch("/monitors/:id", authMiddleware, rateLimitByKey(5, 1000), async (c) => {
+  const m = await findOwned(c, c.req.param("id") ?? "");
+  if (!m) return c.json(apiError("not_found", "Monitor not found."), 404);
+  const body = (await c.req.json().catch(() => null)) as Record<string, unknown> | null;
+  if (!body || typeof body !== "object" || Array.isArray(body)) return refuse(c, "Send a JSON object.");
+  const keys = Object.keys(body);
+  const notChangeable = keys.filter((k) => !PATCH_KEYS.has(k));
+  if (notChangeable.length) {
+    return refuse(c, `Field(s) that cannot be changed: ${notChangeable.join(", ")}. Changeable: ${[...PATCH_KEYS].join(", ")}.`);
+  }
+  if (!keys.length) return refuse(c, `Send at least one of: ${[...PATCH_KEYS].join(", ")}.`);
+
+  const patch: MonitorPatch = {};
+  if ("interval_seconds" in body) {
+    const problem = intervalProblem(body.interval_seconds, monitorableTool(m.capabilitySlug));
+    if (problem) return refuse(c, problem);
+    patch.intervalSeconds = body.interval_seconds as number;
+  }
+  if ("monthly_cap_cents" in body) {
+    // The price of one run is the one agreed at creation, not today's.
+    const problem = capProblem(body.monthly_cap_cents) ?? capBelowPriceProblem(body.monthly_cap_cents as number, m.maxPriceCents);
+    if (problem) return refuse(c, problem);
+    patch.monthlyCapCents = body.monthly_cap_cents as number;
+  }
+  if ("name" in body) {
+    const problem = body.name === null ? null : nameProblem(body.name);
+    if (problem) return refuse(c, problem);
+    patch.name = body.name as string | null;
+  }
+  if ("webhook_url" in body) {
+    const problem = body.webhook_url === null ? null : await webhookProblem(body.webhook_url);
+    if (problem) return refuse(c, problem);
+    patch.webhookUrl = body.webhook_url as string | null;
+  }
+
+  const row = await updateMonitor(m.id, ownedBy(c), patch);
+  // Deleted between the read and the write.
+  if (!row) return c.json(apiError("not_found", "Monitor not found."), 404);
+  return c.json({ monitor: { ...present(row), billed_this_month_cents: await billedThisMonth(row.id) } });
 });
 
 // ─── Pause, resume, delete ─────────────────────────────────────────────────
@@ -279,10 +329,11 @@ monitorsRoute.delete("/monitors/:id", authMiddleware, rateLimitByKey(5, 1000), a
   if (!m) return c.json(apiError("not_found", "Monitor not found."), 404);
   const db = getDb();
   await db.transaction(async (tx) => {
-    // The monitor's content (its input, the watched values) goes with it.
+    // The monitor's content (its input, name, the watched values) goes with it,
+    // as when the account is closed (lib/account-closure.ts).
     await tx.execute(sql`
       UPDATE monitors SET status = 'deleted', deleted_at = now(), updated_at = now(),
-        inputs = NULL, last_snapshot = NULL, webhook_url = NULL
+        inputs = NULL, name = NULL, last_snapshot = NULL, webhook_url = NULL
       WHERE id = ${m.id}
     `);
     await tx.execute(sql`

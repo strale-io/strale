@@ -197,9 +197,15 @@ const INTERNAL_RE =
 const TIMEOUT_RE = /timed? ?out|timeout|deadline|aborted due to timeout|operation was aborted/i;
 
 // The caller's own page answered a plain client error, or its host does not
-// resolve: a bad address. 401/403/407/408/429 are excluded: those are a site
+// resolve (the second wording is what lib/sanitize.ts makes of the first, and
+// what the x402 rail stores): a bad address. 401/403/407/408/429 are excluded: those are a site
 // refusing or limiting us, not a bad address.
-const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!01|03|07|08|29)\d\d, a client error status|URL did not answer \(ENOTFOUND\)/i;
+const TARGET_ADDRESS_RE = /URL returned HTTP 4(?!01|03|07|08|29)\d\d, a client error status|URL did not answer(?: \(ENOTFOUND\)|, its host name does not resolve)/i;
+
+// dns-lookup: the resolver works and the queried domain's own nameservers do
+// not (capabilities/lib/bounded-dns.ts). Its text carries "Upstream
+// unavailable" and ETIMEOUT, so it is claimed before the timeout rule.
+const TARGET_NAMESERVERS_RE = /the domain's own nameservers gave no answer/i;
 
 // Upstream/vendor failure. Checked BEFORE the caller-input patterns so
 // target-site 5xx phrasings ("URL returned HTTP 503", "registry returned a
@@ -402,6 +408,7 @@ export function classifyTransactionFailure(error: string | null | undefined): Tr
   // that can contain any phrase, so they must be claimed by their own
   // signature rather than matched on their payload.
   if (INTERNAL_RE.test(msg)) return "internal";
+  if (TARGET_NAMESERVERS_RE.test(msg)) return "caller_input";
   if (TIMEOUT_RE.test(msg)) return "timeout";
   // The caller's own page answered with a client error (404, 410, 400, ...) or its
   // host name does not resolve: the address is the caller's, though the wording

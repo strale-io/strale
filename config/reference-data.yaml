@@ -245,7 +245,7 @@ datasets:
     active: true
     holds: Registry status codes treated as non-active, and their phrases
     source: "Each register's or vendor's own status list, named per country in the code"
-    note: "Other countries were compared only with the words their executor emits. Unverified: Greece (GEMI's list needs a key; unmapped Greek labels pass unflagged), Lithuania (data.gov.lt answered 500; repo copy used), Brazil and Japan. Belgium's bankruptcy and liquidation show only in juridical_situation, which belgian-company-data does not return."
+    note: "Other countries were compared only with the words their executor emits. Unverified: Greece (GEMI's list needs a key; unmapped Greek labels pass unflagged), Lithuania (data.gov.lt answered 500; repo copy used), Brazil and Japan. Belgium's bankruptcy and liquidation show only in the legal situation, which belgian-company-data returns; its codes have their own row, belgian-company-data-legal-situations."
     recheck_against: Each national business register's status codelist
     trigger: When an upstream register changes its codelist; quarterly
     as_of: 2026-12-23
@@ -991,6 +991,22 @@ datasets:
     as_of: 2026-10-26
     evidence: dataset audit fixture __fixtures__/eurostat/dataset-audit-2026-10-26.json
     review_days: 365
+  - id: belgian-company-data-legal-situations
+    harm: A
+    file: apps/api/src/capabilities/lib/belgian-legal-situation.ts
+    symbol: CODES
+    tools:
+      - belgian-company-data
+      - risk-narrative-generate
+    active: true
+    holds: KBO/BCE legal-situation codes and what each means for the company status
+    source: TeleBIB2 list A152 (Assuralia, taken from the KBO) and the Belgian social-security data warehouse (source BCE). They agree on every code that is in both; 002, 090 and 999 are only in the first, 111 and 112 only in the second. FPS Economy's own PDF answered with a bot check and was not read
+    recheck_against: FPS Economy KBO Open Data code list (JuridicalSituation), or the two copies above
+    trigger: Annually
+    as_of: 2026-12-23
+    evidence: "https://www.telebib2.org/nl/docs/code-lists/A152 read 2026-12-23"
+    review_days: 365
+    as_of_symbol: BELGIAN_LEGAL_SITUATIONS_AS_OF
   - id: uk-company-data-status-map
     harm: D
     file: apps/api/src/capabilities/uk-company-data.ts

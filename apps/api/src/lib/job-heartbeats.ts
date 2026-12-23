@@ -55,7 +55,10 @@ export interface JobFreshness {
 export function jobFreshness(successes: ReadonlyMap<string, number>, now = Date.now(), uptime = process.uptime(), graceStartedAt?: number, durableIds: ReadonlySet<string> = new Set(), off: ReadonlySet<string> = notStarted): JobFreshness[] {
   return Object.entries(JOB_INTERVALS).map(([id, interval]) => {
     const at = successes.get(id);
-    const age = at === undefined ? null : (now - at) / 1000;
+    // An off worker has no meaningful age. A durable row left from when it was
+    // on would only grow, and a fresh job with a stale age reads as a corrupt
+    // inventory to scripts/production-watch/watch.mjs.
+    const age = at === undefined || off.has(id) ? null : (now - at) / 1000;
     return {
       id, ok: off.has(id) || (at === undefined
         ? (id in MEMORY_FIRST_TICK && uptime < interval * 3 + MEMORY_FIRST_TICK[id]) ||
