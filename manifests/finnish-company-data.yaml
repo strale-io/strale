@@ -5,7 +5,10 @@ slug: finnish-company-data
 name: "Finnish Company Data"
 description: "Look up a Finnish company at the Finnish Patent and Registration Office (PRH) by business ID or name."
 category: data-extraction
-cost_class: paid_prepaid
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+cost_class: free_unlimited
 quota_window: none
 price_cents: 5
 is_free_tier: false
@@ -96,20 +99,34 @@ personal_data_categories:
   - professional
 geography: nordic
 test_fixtures:
-  # known_answer exercises the NAME path (Gate 5 SECONDARY); schema_check runs
-  # on health_check_input below and keeps the ID path covered.
+  # Array form, one fixture per entry point: the name path (Gate 5 SECONDARY)
+  # first, then the business ID path (PRIMARY).
   known_answer:
-    input:
-      company_name: Nokia Oyj
-    expected_fields:
-      - field: company_name
-        operator: contains
-        reliability: guaranteed
-        value: Nokia
-      - field: business_id
-        operator: equals
-        reliability: guaranteed
-        value: 0112038-9
+    - input:
+        company_name: Nokia Oyj
+      expected_fields:
+        - field: company_name
+          operator: contains
+          reliability: guaranteed
+          value: Nokia
+        - field: business_id
+          operator: equals
+          reliability: guaranteed
+          value: 0112038-9
+    - input:
+        business_id: 0112038-9
+      expected_fields:
+        - field: business_id
+          operator: equals
+          reliability: guaranteed
+          value: 0112038-9
+        - field: company_name
+          operator: contains
+          reliability: guaranteed
+          value: Nokia
+        - field: status
+          operator: not_null
+          reliability: guaranteed
   health_check_input:
     business_id: 0112038-9
 output_field_reliability:

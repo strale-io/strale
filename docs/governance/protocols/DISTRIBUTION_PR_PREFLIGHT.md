@@ -27,7 +27,7 @@ Checkbox:
 **Approved** (verified real integrations, as of 2026-04-22):
 - `langchain-strale` — subclasses LangChain `BaseTool` / `BaseToolkit`
 - `crewai-strale` — subclasses CrewAI `BaseTool` (frozen 2026-10-29: maintenance only, no new features; prefer the MCP server in new PRs)
-- `composio-strale` — uses `@composio.tools.custom_tool` decorator (frozen 2026-10-29, as above)
+- `composio-strale` — from 0.2.0 builds Composio local tools with `composio.experimental.tool`; 0.1.x does not work on current Composio (frozen 2026-10-29, as above)
 - `strale-mcp` (npm) — the MCP server (stdio), plus the hosted remote server at `https://api.strale.io/mcp`; does not claim any framework integration. Added 2026-10-29 after a production smoke test of 0.2.9 (`npx -y strale-mcp@0.2.9`: initialize, tools/list, a free `iban-validate` call)
 - `n8n-nodes-strale` (npm; source in `packages/n8n-nodes-strale` from 1.0.0, earlier releases from the `strale-io/n8n-nodes-strale` repo) — implements n8n's `INodeType` / `ICredentialType` from `n8n-workflow`
 - `straleio` — generic Python SDK; does not claim any framework integration

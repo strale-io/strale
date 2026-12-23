@@ -1,0 +1,692 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "9c86211fd737b6f064b2a173ef7243d9526b2c79"
+  },
+  "at": "2026-12-23T17:39:22.587Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lanes/tw126/nits-before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 52,
+    "numPassedTests": 42,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798047415339,
+    "success": false
+  },
+  "topic": "tests-reject-wrong-answers-review-before",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 2,
+    "numFailedTestSuites": 4,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 52,
+    "numPassedTests": 42,
+    "numFailedTests": 10,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798047415339,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks raises a finding for three wrong answers in a row, and for nothing less",
+            "status": "passed",
+            "title": "raises a finding for three wrong answers in a row, and for nothing less",
+            "duration": 14561.848447,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not count a run the test runner stored as an outage",
+            "status": "failed",
+            "title": "does not count a run the test runner stored as an outage",
+            "duration": 8527.180262999998,
+            "failureMessages": [
+              "AssertionError: expected [ 'fetch-failed' ] to deeply equal []\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/known-answer-streak.pglite.test.ts:77:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks counts an answer whose value reads like an outage, although the runner stores it as one",
+            "status": "failed",
+            "title": "counts an answer whose value reads like an outage, although the runner stores it as one",
+            "duration": 10568.975773000002,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'answers-timeout' ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/known-answer-streak.pglite.test.ts:84:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not count the Czech status while its second lookup is down, but does count it once that lookup answers",
+            "status": "failed",
+            "title": "does not count the Czech status while its second lookup is down, but does count it once that lookup answers",
+            "duration": 7002.910368999997,
+            "failureMessages": [
+              "AssertionError: expected [ 'other-field-wrong', …(2) ] to deeply equal [ 'other-field-wrong', …(1) ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/known-answer-streak.pglite.test.ts:95:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks does not delist a tool, whether or not it earns, and marks the one that does",
+            "status": "passed",
+            "title": "does not delist a tool, whether or not it earns, and marks the one that does",
+            "duration": 8399.642135000002,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks repeats a lasting streak weekly, not daily",
+            "status": "passed",
+            "title": "repeats a lasting streak weekly, not daily",
+            "duration": 8015.5184880000015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "raiseKnownAnswerStreaks"
+            ],
+            "fullName": "raiseKnownAnswerStreaks caps new findings per run and leaves the rest for the next one",
+            "status": "passed",
+            "title": "caps new findings per run and leaves the rest for the next one",
+            "duration": 6503.613776000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "an outage in the middle neither extends nor ends a streak",
+            "status": "passed",
+            "title": "an outage in the middle neither extends nor ends a streak",
+            "duration": 2872.6346099999937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047420298,
+        "endTime": 1798047486751.6345,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/jobs/known-answer-streak.pglite.test.ts"
+      },
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning status keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "status keeps its expectation and raises one finding",
+            "duration": 47.223839,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning registry_status.status keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "registry_status.status keeps its expectation and raises one finding",
+            "duration": 1.611709000000019,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning state keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "state keeps its expectation and raises one finding",
+            "duration": 0.9938159999999243,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk_score keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "risk_score keeps its expectation and raises one finding",
+            "duration": 0.7473170000000664,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk.rating keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "risk.rating keeps its expectation and raises one finding",
+            "duration": 12.312190999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning sanctions.match_count keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "sanctions.match_count keeps its expectation and raises one finding",
+            "duration": 0.570051999999805,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning insolvency_count keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "insolvency_count keeps its expectation and raises one finding",
+            "duration": 0.463512000000037,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning companyStatus keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "companyStatus keeps its expectation and raises one finding",
+            "duration": 0.48187800000005154,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning is_active_rate_payer keeps its expectation and raises one finding",
+            "status": "passed",
+            "title": "is_active_rate_payer keeps its expectation and raises one finding",
+            "duration": 0.8376700000001165,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning recommendation keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "recommendation keeps its expectation and raises one finding",
+            "duration": 33.37566800000013,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning approval_recommendation keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "approval_recommendation keeps its expectation and raises one finding",
+            "duration": 1.9041279999999006,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning found keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "found keeps its expectation and raises one finding",
+            "duration": 1.500494000000117,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning exists keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "exists keeps its expectation and raises one finding",
+            "duration": 9.370352000000139,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning strength keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "strength keeps its expectation and raises one finding",
+            "duration": 3.8818720000001576,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning registered_address keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "registered_address keeps its expectation and raises one finding",
+            "duration": 1.0966260000000148,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:77:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning exchange keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "exchange keeps its expectation and raises one finding",
+            "duration": 1.244122999999945,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:74:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a finding for a list of allowed answers too",
+            "status": "passed",
+            "title": "raises a finding for a list of allowed answers too",
+            "duration": 0.5112389999999323,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a second finding when the answer changes again",
+            "status": "passed",
+            "title": "raises a second finding when the answer changes again",
+            "duration": 8.679858999999851,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty status keeps its not-empty check",
+            "status": "passed",
+            "title": "status keeps its not-empty check",
+            "duration": 0.6850950000000466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty risk_level keeps its not-empty check",
+            "status": "passed",
+            "title": "risk_level keeps its not-empty check",
+            "duration": 0.3788850000000821,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty company_name keeps its not-empty check",
+            "status": "passed",
+            "title": "company_name keeps its not-empty check",
+            "duration": 0.22506300000009105,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty is_active keeps its not-empty check",
+            "status": "passed",
+            "title": "is_active keeps its not-empty check",
+            "duration": 0.19506000000001222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty an optional field still loses its check",
+            "status": "passed",
+            "title": "an optional field still loses its check",
+            "duration": 0.37478600000008555,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field employee_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "employee_count is still relearned, without a finding",
+            "duration": 0.45711499999993066,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field price is still relearned, without a finding",
+            "status": "passed",
+            "title": "price is still relearned, without a finding",
+            "duration": 0.2777499999999691,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field result_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "result_count is still relearned, without a finding",
+            "duration": 0.24513100000012855,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field last_updated is still relearned, without a finding",
+            "status": "passed",
+            "title": "last_updated is still relearned, without a finding",
+            "duration": 4.501199999999926,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field sanctions.last_modified is still relearned, without a finding",
+            "status": "passed",
+            "title": "sanctions.last_modified is still relearned, without a finding",
+            "duration": 0.46862899999996444,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field total_results_found is still relearned, without a finding",
+            "status": "passed",
+            "title": "total_results_found is still relearned, without a finding",
+            "duration": 0.23479100000008657,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field found_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "found_count is still relearned, without a finding",
+            "duration": 0.1950690000001032,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field exchange_rate is still relearned, without a finding",
+            "status": "passed",
+            "title": "exchange_rate is still relearned, without a finding",
+            "duration": 0.2564429999999902,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field exchange_fee is still relearned, without a finding",
+            "status": "passed",
+            "title": "exchange_fee is still relearned, without a finding",
+            "duration": 0.38211599999999635,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "articles_found raises no finding when it changes",
+            "status": "passed",
+            "title": "articles_found raises no finding when it changes",
+            "duration": 0.34162900000001173,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "duplicates_found raises no finding when it changes",
+            "status": "passed",
+            "title": "duplicates_found raises no finding when it changes",
+            "duration": 0.38758099999995466,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "max_depth_found raises no finding when it changes",
+            "status": "passed",
+            "title": "max_depth_found raises no finding when it changes",
+            "duration": 0.2482270000000426,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "keywords_found raises no finding when it changes",
+            "status": "passed",
+            "title": "keywords_found raises no finding when it changes",
+            "duration": 0.2270809999999983,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "strengths raises no finding when it changes",
+            "status": "passed",
+            "title": "strengths raises no finding when it changes",
+            "duration": 0.347533999999996,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "index_recommendations raises no finding when it changes",
+            "status": "passed",
+            "title": "index_recommendations raises no finding when it changes",
+            "duration": 0.28697799999986273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "language_code is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "language_code is not volatile because of letters inside another word",
+            "duration": 12.34976400000005,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address.country is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "address.country is not volatile because of letters inside another word",
+            "duration": 0.11416099999996732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "statement is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "statement is not volatile because of letters inside another word",
+            "duration": 0.06892500000003565,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "corporate_name is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "corporate_name is not volatile because of letters inside another word",
+            "duration": 0.08915299999989656,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "message is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "message is not volatile because of letters inside another word",
+            "duration": 0.07476599999995415,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "account_type is not volatile because of letters inside another word",
+            "status": "passed",
+            "title": "account_type is not volatile because of letters inside another word",
+            "duration": 0.07173299999999472,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798047487976,
+        "endTime": 1798047488128.0718,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts"
+      }
+    ]
+  }
+}
