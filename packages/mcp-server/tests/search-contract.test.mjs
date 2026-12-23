@@ -113,3 +113,26 @@ test('search pages continue the typeahead page without repeating or skipping', a
   assert.equal(new Set(all).size, 25, 'no repeats');
   assert.deepEqual([...all].sort(), many.map(c => c.slug).sort(), 'nothing skipped');
 });
+
+test('search reads the first 200 characters of a query on both paths and echoes the query as sent',async t=>{
+  let asked='';
+  t.mock.method(globalThis,'fetch',async url=>{asked=new URL(url).searchParams.get('q');return Response.json({results:upstream,total:upstream.length});});
+  const search=tools(false).get('strale_search').call;
+  const query=`fixture ${'zz '.repeat(200)}bundle`;
+  assert.equal(parsed(await search({query})).query,query);
+  assert.equal(asked,query.slice(0,200));
+  // 'zero' stands past the limit, so only the words before it count.
+  const late=`free ${'zz '.repeat(200)}zero`;
+  assert.deepEqual(parsed(await search({query:late,category:'fixture'})).results.map(r=>r.slug),['fixture-free']);
+});
+
+test('search never cuts an emoji in half and trims before it cuts',async t=>{
+  const asked=[];
+  t.mock.method(globalThis,'fetch',async url=>{asked.push(new URL(url).searchParams.get('q'));return Response.json({results:upstream,total:upstream.length});});
+  const search=tools(false).get('strale_search').call;
+  const text='f'.repeat(199);
+  await search({query:`${text}😀 more`});
+  await search({query:`${' '.repeat(300)}${text}`});
+  await search({query:`half \ud83d of one, a whole 😀`});
+  assert.deepEqual(asked,[text,text,'half  of one, a whole 😀']);
+});

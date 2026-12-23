@@ -35,18 +35,28 @@ export function toFetchUrl(raw: string): string {
   return `https://${v.replace(/^\/\//, "")}`;
 }
 
+/** Longest URL a host is read from. Generous: browsers and proxies cap near this. */
+export const MAX_URL_CHARS = 8192;
+/** Longest DNS hostname in text form, without its trailing dot (RFC 1035). */
+export const MAX_HOSTNAME_CHARS = 253;
+
 /**
  * A bare lowercase hostname from a domain or URL as typed: scheme, credentials,
  * path, query, fragment, port, trailing dots and a leading `www.` removed.
- * Returns the empty string for empty input; it does not validate.
+ * Returns the empty string when the value cannot hold one hostname: empty,
+ * longer than a URL or a hostname may be, or spread over several lines.
+ * Otherwise it does not validate.
  */
 export function toBareHost(raw: string): string {
-  let v = String(raw ?? "").trim().toLowerCase();
-  v = v.replace(HAS_SCHEME, "").replace(/^\/\//, "");
-  v = v.replace(/[/?#].*$/, "");
-  v = v.replace(/^[^@]*@/, "");
+  let v = String(raw ?? "").trim();
+  if (v.length > MAX_URL_CHARS || /[\r\n\u2028\u2029]/.test(v)) return "";
+  v = v.toLowerCase().replace(HAS_SCHEME, "").replace(/^\/\//, "");
+  const rest = v.search(/[/?#]/);
+  if (rest !== -1) v = v.slice(0, rest);
+  v = v.slice(v.indexOf("@") + 1);
   v = v.replace(/:\d*$/, "");
-  v = v.replace(/\.+$/, "");
-  v = v.replace(/^www\./, "");
-  return v;
+  let end = v.length;
+  while (end > 0 && v[end - 1] === ".") end--;
+  v = v.slice(0, end).replace(/^www\./, "");
+  return v.length > MAX_HOSTNAME_CHARS ? "" : v;
 }

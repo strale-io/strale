@@ -1,0 +1,695 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "6441f4397282cb8cb7f718ca4110a4307e8e65ff"
+  },
+  "at": "2026-12-23T12:50:40.909Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/composio-release-2/age.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 52,
+    "numPassedTests": 52,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798030166178,
+    "success": true
+  },
+  "topic": "domain-age-whois-time-budget",
+  "raw": {
+    "numTotalTestSuites": 6,
+    "numPassedTestSuites": 6,
+    "numFailedTestSuites": 0,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 52,
+    "numPassedTests": 52,
+    "numFailedTests": 0,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798030166178,
+    "success": true,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback uses a registration event and registrar vCard from RDAP",
+            "status": "passed",
+            "title": "uses a registration event and registrar vCard from RDAP",
+            "duration": 49.37541199999987,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "status": "passed",
+            "title": "treats RDAP 404 as a successful not-registered answer and cancels its body",
+            "duration": 2.646030999999766,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP HTTP 503",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP HTTP 503",
+            "duration": 2.766744000000017,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback falls back to WHOIS after an RDAP timeout",
+            "status": "passed",
+            "title": "falls back to WHOIS after an RDAP timeout",
+            "duration": 1.5045380000001387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback cancels an unread RDAP error body before WHOIS fallback",
+            "status": "passed",
+            "title": "cancels an unread RDAP error body before WHOIS fallback",
+            "duration": 10.037254999999732,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback goes straight to WHOIS when the bootstrap has no TLD entry",
+            "status": "passed",
+            "title": "goes straight to WHOIS when the bootstrap has no TLD entry",
+            "duration": 4.87887499999988,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback still succeeds through WHOIS when the bootstrap fetch fails",
+            "status": "passed",
+            "title": "still succeeds through WHOIS when the bootstrap fetch fails",
+            "duration": 0.7752770000001874,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "status": "passed",
+            "title": "refuses, unbilled, a TLD with neither an RDAP service nor a WHOIS server",
+            "duration": 1.470119000000068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback throws the RDAP failure when the TLD has no WHOIS fallback",
+            "status": "passed",
+            "title": "throws the RDAP failure when the TLD has no WHOIS fallback",
+            "duration": 2.9438219999997273,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNRESET",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNRESET",
+            "duration": 1.1359459999998762,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ECONNREFUSED",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ECONNREFUSED",
+            "duration": 0.6288079999999354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback reads a nested fetch cause code ETIMEDOUT",
+            "status": "passed",
+            "title": "reads a nested fetch cause code ETIMEDOUT",
+            "duration": 1.7128230000002986,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names both public registry paths and the reset without sanitizer masking",
+            "status": "passed",
+            "title": "names both public registry paths and the reset without sanitizer masking",
+            "duration": 2.2761929999996937,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback caches the IANA bootstrap for 24 hours across calls",
+            "status": "passed",
+            "title": "caches the IANA bootstrap for 24 hours across calls",
+            "duration": 1.85445000000027,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "status": "passed",
+            "title": "shares one in-flight IANA bootstrap fetch between concurrent calls",
+            "duration": 0.9842090000001917,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap within 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap within 60 seconds",
+            "duration": 0.7807849999999235,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "status": "passed",
+            "title": "names a remembered bootstrap failure for a TLD without WHOIS inside the 60-second window",
+            "duration": 0.967478999999912,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback does not refetch a failed bootstrap just before 60 seconds",
+            "status": "passed",
+            "title": "does not refetch a failed bootstrap just before 60 seconds",
+            "duration": 3.274608000000171,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback retries a failed bootstrap after 60 seconds",
+            "status": "passed",
+            "title": "retries a failed bootstrap after 60 seconds",
+            "duration": 2.2764899999997397,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check RDAP precedence and WHOIS fallback"
+            ],
+            "fullName": "domain-age-check RDAP precedence and WHOIS fallback refuses an oversized RDAP body cleanly",
+            "status": "passed",
+            "title": "refuses an oversized RDAP body cleanly",
+            "duration": 2.3502669999998034,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 503) and the TLD has no WHOIS server",
+            "duration": 0.96148200000016,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (HTTP 429) and the TLD has no WHOIS server",
+            "duration": 0.8031780000001163,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (network error) and the TLD has no WHOIS server",
+            "duration": 0.592174000000341,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails (timeout) and the TLD has no WHOIS server",
+            "duration": 0.5777729999999792,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 7 reaches the rail's retry",
+            "duration": 1.0133890000001884,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 120 reaches the rail's retry",
+            "duration": 0.5672140000001491,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After 0 reaches the rail's retry",
+            "duration": 0.7726269999998294,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "status": "passed",
+            "title": "a registry's 429 with Retry-After -1 reaches the rail's retry",
+            "duration": 0.6373859999998785,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (reset)",
+            "duration": 1004.657158,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "status": "passed",
+            "title": "longer than the rail's retry waits: WHOIS alone is asked again (text)",
+            "duration": 1002.1734849999998,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again when the call has too little time left",
+            "status": "passed",
+            "title": "does not ask WHOIS again when the call has too little time left",
+            "duration": 2.3541049999994357,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "status": "passed",
+            "title": "asks WHOIS twice at most, and the rail still sees the registry's wait",
+            "duration": 1002.8215219999993,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: a wait the rail's own retry keeps",
+            "duration": 4.762321000000156,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)",
+              "a registry's 429 names a wait, and the WHOIS half fails"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) a registry's 429 names a wait, and the WHOIS half fails does not ask WHOIS again here: WHOIS says it is rate limited",
+            "status": "passed",
+            "title": "does not ask WHOIS again here: WHOIS says it is rate limited",
+            "duration": 1.7915940000002593,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when RDAP fails and the WHOIS connection resets",
+            "status": "passed",
+            "title": "throws unbilled when RDAP fails and the WHOIS connection resets",
+            "duration": 11.730513000000428,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS reply is empty",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS reply is empty",
+            "duration": 1.0910469999998895,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "status": "passed",
+            "title": "throws unbilled when the WHOIS registry answers with a rate-limit notice",
+            "duration": 1.4238829999994778,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "status": "passed",
+            "title": "throws unbilled, not retryable, when the WHOIS reply carries no creation date",
+            "duration": 0.9010870000001887,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "status": "passed",
+            "title": "keeps the not-registered WHOIS answer exactly as before (real negative)",
+            "duration": 5.664580000000569,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check upstream failures (row 27)"
+            ],
+            "fullName": "domain-age-check upstream failures (row 27) reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "status": "passed",
+            "title": "reads SWITCH's (.ch/.li) not-registered reply as the real negative",
+            "duration": 0.9499009999999544,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when DENIC (.de) answers without a creation date",
+            "duration": 1.3234080000001995,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when EURid (.eu) answers without a creation date",
+            "duration": 9.271751000000222,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "status": "passed",
+            "title": "refuses, unbilled and not counted, when nic.at (.at) answers without a creation date",
+            "duration": 1.8077690000000075,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "status": "passed",
+            "title": "refuses when the RDAP record has no registration event and the TLD has no WHOIS server",
+            "duration": 2.316015999999763,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "status": "passed",
+            "title": "still throws upstream unavailable when DENIC rate-limits or answers empty",
+            "duration": 1.4346269999996366,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check registries that publish no creation date"
+            ],
+            "fullName": "domain-age-check registries that publish no creation date keeps DENIC's not-registered reply as the real negative",
+            "status": "passed",
+            "title": "keeps DENIC's not-registered reply as the real negative",
+            "duration": 1.1974270000000615,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats https://www.Example.COM/path?x=1 as example.com",
+            "status": "passed",
+            "title": "treats https://www.Example.COM/path?x=1 as example.com",
+            "duration": 15.917887000000519,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats www.Example.com. as example.com",
+            "status": "passed",
+            "title": "treats www.Example.com. as example.com",
+            "duration": 0.7593000000006214,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats example.com:443 as example.com",
+            "status": "passed",
+            "title": "treats example.com:443 as example.com",
+            "duration": 0.6775720000005094,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats HTTPS://user@example.com:8443/#top as example.com",
+            "status": "passed",
+            "title": "treats HTTPS://user@example.com:8443/#top as example.com",
+            "duration": 0.5264539999998306,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) treats   EXAMPLE.com/   as example.com",
+            "status": "passed",
+            "title": "treats   EXAMPLE.com/   as example.com",
+            "duration": 7.241547000000537,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "domain-age-check input forms (failed-calls review, 2026-12-21)"
+            ],
+            "fullName": "domain-age-check input forms (failed-calls review, 2026-12-21) reads 'url' when 'domain' is empty",
+            "status": "passed",
+            "title": "reads 'url' when 'domain' is empty",
+            "duration": 1.4100319999997737,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798030169032,
+        "endTime": 1798030172221.41,
+        "status": "passed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-accea11e09121cd98/apps/api/src/capabilities/domain-age-check.test.ts"
+      }
+    ]
+  }
+}

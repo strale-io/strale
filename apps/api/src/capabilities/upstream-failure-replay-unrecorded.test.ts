@@ -258,6 +258,12 @@ describe("upstream failure replay, unrecorded network executors", () => {
     expect(slugs.length).toBeGreaterThanOrEqual(195);
   });
 
+  it("covers tools whose manifest holds a list of known answers", () => {
+    // These hold more than one fixture. They used to drop out of this sweep.
+    const listed = ["norwegian-company-data", "finnish-company-data", "cz-company-data", "estonian-company-data"];
+    expect(listed.filter((s) => !slugs.includes(s) && !recorded.has(s))).toEqual([]);
+  });
+
   it("lists only executors in scope", () => {
     const inScope = new Set(slugs);
     const listed = [...Object.keys(NO_NETWORK), ...DNS_ANSWERS, ...Object.keys(PROBES), ...Object.keys(DISCLOSED_FALLBACK)];

@@ -28,7 +28,7 @@ function emptyDir(path, keep = () => false) {
 }
 function write(path, text) { writeFileSync(join(fixture, path), text); }
 // All mutations are restored after each case, including on failed assertions.
-function runCase(script, targets, mutate, expected = /EMPTY_INPUT/, env = {}) {
+function runCase(script, targets, mutate, expected = /EMPTY_INPUT/, env = {}, flags = []) {
   const saved = targets.map((path, i) => {
     const backup = join(fixture, `saved-${i}`);
     cpSync(join(fixture, path), backup, { recursive: true });
@@ -36,7 +36,7 @@ function runCase(script, targets, mutate, expected = /EMPTY_INPUT/, env = {}) {
   });
   try {
     mutate();
-    const args = script.endsWith(".ts") ? ["--import", "tsx", script] : [script];
+    const args = script.endsWith(".ts") ? ["--import", "tsx", script] : [script, ...flags];
     const result = spawnSync(process.execPath, args, { cwd: fixture, encoding: "utf8", timeout: 30000, env: { ...process.env, ...env } });
     assert.equal(result.error, undefined);
     assert.notEqual(result.status, 0, `${script} accepted empty inputs`);
@@ -151,6 +151,19 @@ for (const name of ["check-identity-fixture-shape", "check-cost-class-coherence"
     emptyDir("manifests");
     write("manifests/unrelated.yaml", name === "check-manifest-guaranteed-consistency" ? "null" : "slug: unrelated");
   }));
+}
+for (const [name, edit, expected] of [
+  ["only failed-company fixtures fails", (known) => known.filter((k) => k.input.org_number === "994387057"), /an addition to an active one, never a replacement/],
+  ["an unknown status word fails", (known) => [...known, { input: { org_number: "994387057" }, expected_fields: [{ field: "status", operator: "in", values: ["deleted", "gone"] }] }], /asserts status "gone"/],
+]) {
+  test(`check-identity-fixture-shape: ${name}`, () => {
+    const file = "manifests/norwegian-company-data.yaml";
+    return runCase(`${api}check-identity-fixture-shape.mjs`, [file], () => {
+      const manifest = parseYaml(readFileSync(join(fixture, file), "utf8"));
+      manifest.test_fixtures.known_answer = edit(manifest.test_fixtures.known_answer);
+      write(file, stringifyYaml(manifest));
+    }, expected, {}, ["--strict"]);
+  });
 }
 test("PII: absent ignored scratch is valid on a clean checkout", () => {
   assert.equal(existsSync(join(fixture, "audit-output")), false);

@@ -1,0 +1,419 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "90654ac4001c689e1767fa58e23cdcf05e48c477"
+  },
+  "at": "2026-12-23T16:13:33.393Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/lanes/tw126/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 6,
+    "numFailedTests": 21,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798041938366,
+    "success": false
+  },
+  "topic": "tests-reject-wrong-answers-before",
+  "raw": {
+    "numTotalTestSuites": 4,
+    "numPassedTestSuites": 1,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 27,
+    "numPassedTests": 6,
+    "numFailedTests": 21,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798041938366,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning status keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "status keeps its expectation and raises one finding",
+            "duration": 22.8349019999996,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning registry_status.status keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "registry_status.status keeps its expectation and raises one finding",
+            "duration": 1.4383720000000721,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning state keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "state keeps its expectation and raises one finding",
+            "duration": 1.0654190000000199,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk_score keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "risk_score keeps its expectation and raises one finding",
+            "duration": 1.303335000000061,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning risk.rating keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "risk.rating keeps its expectation and raises one finding",
+            "duration": 11.676101000000017,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning sanctions.match_count keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "sanctions.match_count keeps its expectation and raises one finding",
+            "duration": 0.8019989999997961,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning insolvency_count keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "insolvency_count keeps its expectation and raises one finding",
+            "duration": 0.5257720000004156,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning companyStatus keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "companyStatus keeps its expectation and raises one finding",
+            "duration": 0.5035740000002988,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning is_active_rate_payer keeps its expectation and raises one finding",
+            "status": "failed",
+            "title": "is_active_rate_payer keeps its expectation and raises one finding",
+            "duration": 10.931137000000035,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at failOnce (/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:37:18)\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:67:45\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a finding for a list of allowed answers too",
+            "status": "failed",
+            "title": "raises a finding for a list of allowed answers too",
+            "duration": 11.050642000000153,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ ObjectContaining{…} ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:86:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a changed answer on a field that carries meaning"
+            ],
+            "fullName": "a changed answer on a field that carries meaning raises a second finding when the answer changes again",
+            "status": "failed",
+            "title": "raises a second finding when the answer changes again",
+            "duration": 1.3785229999998592,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ 'normal', 'deleted' ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:93:73\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty status keeps its not-empty check",
+            "status": "failed",
+            "title": "status keeps its not-empty check",
+            "duration": 9.281556999999793,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { field: 'status', …(1) } ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:100:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty risk_level keeps its not-empty check",
+            "status": "failed",
+            "title": "risk_level keeps its not-empty check",
+            "duration": 0.7574589999999262,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { field: 'risk_level', …(1) } ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:100:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty company_name keeps its not-empty check",
+            "status": "failed",
+            "title": "company_name keeps its not-empty check",
+            "duration": 0.5051150000003872,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { field: 'company_name', …(1) } ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:100:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty is_active keeps its not-empty check",
+            "status": "failed",
+            "title": "is_active keeps its not-empty check",
+            "duration": 0.4501989999998841,
+            "failureMessages": [
+              "AssertionError: expected [] to deeply equal [ { field: 'is_active', …(1) } ]\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:100:22\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a field that comes back empty"
+            ],
+            "fullName": "a field that comes back empty an optional field still loses its check",
+            "status": "passed",
+            "title": "an optional field still loses its check",
+            "duration": 0.35984499999995023,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field employee_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "employee_count is still relearned, without a finding",
+            "duration": 0.2779609999997774,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field price is still relearned, without a finding",
+            "status": "passed",
+            "title": "price is still relearned, without a finding",
+            "duration": 0.16062799999963318,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field result_count is still relearned, without a finding",
+            "status": "passed",
+            "title": "result_count is still relearned, without a finding",
+            "duration": 0.17887999999993554,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field last_updated is still relearned, without a finding",
+            "status": "passed",
+            "title": "last_updated is still relearned, without a finding",
+            "duration": 0.1964679999996406,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "a genuinely volatile field"
+            ],
+            "fullName": "a genuinely volatile field sanctions.last_modified is still relearned, without a finding",
+            "status": "passed",
+            "title": "sanctions.last_modified is still relearned, without a finding",
+            "duration": 0.17710500000021057,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "language_code is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "language_code is not volatile because of letters inside another word",
+            "duration": 0.5064840000000004,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "address.country is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "address.country is not volatile because of letters inside another word",
+            "duration": 20.29917899999964,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "statement is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "statement is not volatile because of letters inside another word",
+            "duration": 0.4535120000000461,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "corporate_name is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "corporate_name is not volatile because of letters inside another word",
+            "duration": 0.24037200000020675,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "message is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "message is not volatile because of letters inside another word",
+            "duration": 0.4098079999998845,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [],
+            "fullName": "account_type is not volatile because of letters inside another word",
+            "status": "failed",
+            "title": "account_type is not volatile because of letters inside another word",
+            "duration": 0.2340439999998125,
+            "failureMessages": [
+              "AssertionError: expected true to be false // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts:128:45\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2027:60\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)"
+            ],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798041941329,
+        "endTime": 1798041941440.41,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-a311e74f7d7f0613a/apps/api/src/lib/auto-remediation-meaning-fields.test.ts"
+      }
+    ]
+  }
+}
