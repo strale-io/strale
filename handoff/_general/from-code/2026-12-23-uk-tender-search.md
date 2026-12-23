@@ -51,4 +51,4 @@ What the comparison with the source showed is in the receipt below. The stemmer 
 ## Evidence
 
 - `archive/receipts/2026-12-23-check-uk-tender-search-source-comparison.json`: 94 words, 48 phrases and 1,908 word pairs against the source, on all 635 open notices.
-- `archive/receipts/2026-12-23-test-run-uk-tender-search.json`: the tool's tests, the failure-replay sweep, the source-terms tests, the manifest data-access tests and the x402 example-input tests.
+- `archive/receipts/2026-12-23-test-run-uk-tender-search.json`: the tool's tests, the failure-replay sweep, the source-terms tests, the manifest data-access tests and the two x402 metadata tests, 2,020 passing.
