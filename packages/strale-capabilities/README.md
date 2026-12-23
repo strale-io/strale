@@ -20,7 +20,7 @@ console.log(strale.totalCount); // size of the snapshot this release was built f
 
 // Find by slug
 const iban = strale.find("iban-validate");
-console.log(iban.name);        // "IBAN Validate"
+console.log(iban.name);        // "IBAN Validation"
 console.log(iban.price_cents); // catalogue price; free-tier tools run without charge
 
 // Filter by category
@@ -52,7 +52,7 @@ console.log(strale.categories);
 ```ts
 interface Capability {
   slug: string;          // e.g. "iban-validate"
-  name: string;          // e.g. "IBAN Validate"
+  name: string;          // e.g. "IBAN Validation"
   description: string;   // What it does
   category: string;      // e.g. "validation"
   price_cents: number;   // Catalogue price in EUR cents (free-tier tools carry one too)

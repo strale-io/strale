@@ -10,8 +10,9 @@ Compared with `GET /v1/platform/facts` at 09:57:27Z: 296 active tools, 95 soluti
 
 - The three narrow MCP servers are in the official registry (published 2026-12-07); the register still said they were not. Corrected.
 - Context7: the refresh on 2026-12-20 did not use `context7.json`. The page keeps the old description, and its snippets come from `archive/`, `handoff/`, `design/` and `CLAUDE.md`, which that file has excluded since 2026-11-16. The likely fix (not proven) is the library's own Settings page. A second entry, built from strale.dev, now exists.
+- Context7 size limit: the library is 4.1 million tokens. Context7's docs say a public library above 1 million cannot be refreshed by hand and ask for a GitHub issue instead, so saved settings may only show at a later refresh.
 - dev.to: 16 articles are public, not three. Three carry the December note; 13 do not, and several of those still sell a quality score.
-- Four public gists, linked from `README.md` until this change, still say "SQS", "trust layer", "233+" and strale.dev; one imports a tool that does not exist. The README links are gone. Editing or deleting the gists is Petter's call.
+- Four public gists, linked from `README.md` until this change, still say "SQS", "trust layer", "233+" and strale.dev; one has a commented-out import of `StraleFallbackTool`, which does not exist. The README links are gone. Editing or deleting the gists is Petter's call.
 - 402 Index: 359 services, all domain-verified (2026-11-10: 166, none verified).
 - npm and PyPI serve the same versions as the repository, so "four PyPI packages at 0.1.4 with old claims" is closed. Three published READMEs are still older than the repository's.
 
@@ -65,7 +66,7 @@ npm downloads, 2026-12-14 to 2026-12-20: strale-mcp 529, straleio-langchain 280,
 - 402 Index rows need the domain token over its API.
 - mcp.so's editor does not save; retry about 2027-01-20.
 - Composio is already asked. G2 needs an account.
-- Eight more dev.to articles have no note; the five worst are in the list.
+- The list covers the five dev.to articles that push the retired score hardest. Eight others have no note either: four still mention a quality score (URLs ending 13ho, 22hb, 19og and 1pk2), and a text search found no Strale quality score in the other four (5346, b6, 1olg, 3g4n).
 - `apps/api/src/openapi.ts` and `apps/api/src/routes/welcome.ts` still state a trial-credit amount, which directories read. Not changed here: outside this brief.
 
 ## Instruction for Dot (Petter's browser agent)
@@ -106,11 +107,11 @@ Stop before Save. After Petter has saved, find the Refresh button and stop befor
 
 3. dev.to: add the update note to five old articles
 Edit pages:
+- https://dev.to/petter-strale/we-built-an-x402-gateway-heres-what-we-learned-2kg0/edit
+- https://dev.to/petter-strale/add-counterparty-verification-to-your-ai-agent-in-5-minutes-2k08/edit
 - https://dev.to/petter-strale/your-x402-agent-just-paid-a-sanctioned-wallet-now-what-4d03/edit
-- https://dev.to/petter-strale/how-to-verify-paid-apis-before-your-ai-agent-spends-money-13ho/edit
-- https://dev.to/petter-strale/your-ai-agent-doesnt-care-which-ai-act-passes-501c/edit
-- https://dev.to/petter-strale/why-your-ai-agent-keeps-failing-in-production-and-its-not-your-code-22hb/edit
 - https://dev.to/petter-strale/your-defi-agent-can-read-the-blockchain-it-cant-read-a-sanctions-list-2fe6/edit
+- https://dev.to/petter-strale/your-ai-agent-doesnt-care-which-ai-act-passes-501c/edit
 Change: if the article does not already start with an "Update, December 2026" note, paste the text below as the first paragraph, with an empty line after it. If the editor shows a block between two lines of ---, paste it directly after the second --- line. Change nothing else.
 New text:
 **Update, December 2026: Strale no longer publishes a quality score; the min_sqs parameter and the /v1/quality endpoint were removed. Current docs: https://strale.io/docs**
