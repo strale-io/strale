@@ -851,5 +851,30 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "FDIC BankFind (Federal Deposit Insurance Corporation)",
+    "hosts": [
+      "api.fdic.gov"
+    ],
+    "url_prefixes": [
+      "https://api.fdic.gov/banks/"
+    ],
+    "capabilities": [
+      "us-bank-check"
+    ],
+    "resale": "permitted",
+    "terms_url": "https://catalog.data.gov/dataset/fdic-institutions-name-and-location",
+    "accessed": "2026-12-23",
+    "how_read": "Read the FDIC's own catalogue entry for its institutions dataset on data.gov, metadata included, and the API documentation at api.fdic.gov/banks/docs/. The API host has no robots.txt (HTTP 404).",
+    "deciding_quote": "It may be copied, published, distributed, transmitted, cited, and adapted consistent with the stated license.",
+    "findings": [
+      "The entry's licence is the US public domain label (www.usa.gov/publicdomain/label/1.0/), its use restriction is \"Unrestricted\" and its access restriction \"Publicly available without access restrictions.\"",
+      "The label is on the FDIC's institutions dataset, and the entry's data dictionary is the BankFind API's own institutions definitions file, so the record covers /banks/institutions only. No licence label was found for the API's history and failures datasets; the tool does not call them, and its test pins the one address it does call.",
+      "The API documentation says users \"are currently not required to register and obtain a unique \"key\"\". It states no request limit and calls the API a beta. Stop on 403 or 429.",
+      "The label covers data, not the FDIC's name, logo or the \"Member FDIC\" sign. The output names the FDIC as the source and says it does not endorse Strale."
+    ],
+    "decision_ref": "DEC-20261023-A; DEC-20261223-A",
+    "basis": "published_terms"
   }
 ]

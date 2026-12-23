@@ -9,6 +9,7 @@
  * 2023, Wachovia merged into Wells Fargo in March 2010.
  */
 import { readFileSync } from "node:fs";
+import yaml from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "./us-bank-check.js";
 import { getExecutor } from "./index.js";
@@ -341,6 +342,26 @@ describe("bank names", () => {
       expect(onlyMatch(wanted, [m("legal_name", "exact"), near])).toBeNull();
     }
     expect(onlyMatch(wanted, [m("trade_name", "exact")])).toBeNull();
+  });
+});
+
+describe("the manifest", () => {
+  const manifest = yaml.load(readFileSync(new URL("../../../../manifests/us-bank-check.yaml", import.meta.url), "utf8")) as Row;
+
+  it("lists the fields the tool returns, whatever the result", async () => {
+    const fields = Object.keys(manifest.output_field_reliability);
+    for (const input of [{ certificate_number: 628 }, { bank_name: "Silicon Valley Bank" }, { bank_name: "Zzqx Bank" }]) {
+      expect(Object.keys((await run(input)).output)).toEqual(fields);
+    }
+  });
+
+  it("shows the real answer as its example, and the known answer holds", async () => {
+    const { input, expected_fields } = manifest.test_fixtures.known_answer;
+    const { output } = await run(input);
+    expect(output).toEqual(manifest.output_schema.example);
+    for (const f of expected_fields.filter((e: Row) => e.operator === "equals")) {
+      expect(f.field.split(".").reduce((o: any, k: string) => o[k], output), f.field).toBe(f.value);
+    }
   });
 });
 
