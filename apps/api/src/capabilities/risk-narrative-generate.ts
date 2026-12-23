@@ -7,6 +7,7 @@ import { MODELS, promptDigest } from "../lib/models.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
+import { belgianLegalSituationFinding } from "./lib/belgian-legal-situation.js";
 import { z } from "zod";
 
 /** Largest check_results payload accepted (serialised JSON characters). Checked before the model is called. */
@@ -222,6 +223,7 @@ const NON_ACTIVE_REGISTRY_STATUSES: Readonly<Record<string, readonly string[]>> 
 };
 
 function registryNeedsReview(checkName: string, result: any): boolean {
+  if (belgianLegalSituationFinding(checkName, result)) return true;
   if (checkName === "no-bankruptcy-check") return result?.has_any_distress_signal === true || result?.is_deleted === true;
   return Object.hasOwn(NON_ACTIVE_REGISTRY_STATUSES, checkName) && typeof result?.status === "string" &&
     (NON_ACTIVE_REGISTRY_STATUSES[checkName]?.includes(result.status) ?? false);
@@ -258,6 +260,8 @@ export const REGISTRY_STATUS_PHRASES = {
 } as const;
 
 function registryFinding(checkName: string, result: any): string {
+  const legalSituation = belgianLegalSituationFinding(checkName, result);
+  if (legalSituation) return legalSituation;
   const country = ({ "cz": "Czech", "au": "Australian", "uk": "United Kingdom", "no-bankruptcy-check": "Norwegian" } as Record<string, string>)[checkName === "no-bankruptcy-check" ? checkName : checkName.split("-")[0]] ??
     checkName.replace(/-company-data$/, "").replace(/^./, c => c.toUpperCase());
   const status = typeof result.status === "string" ? result.status : result.is_deleted ? "deleted" : "showing signs of financial distress";

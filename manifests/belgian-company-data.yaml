@@ -40,6 +40,11 @@ output_schema:
     company_name: ANHEUSER-BUSCH INBEV
     registration_number: 0417.497.106
     status: active
+    registration_status: active
+    legal_situation: Situation normale
+    legal_situation_code: "000"
+    legal_situation_description: normal situation
+    legal_situation_category: normal
     business_type: Société anonyme
     address: Grand-Place 1 1000 Bruxelles BE
     registration_date: "1977-08-02"
@@ -49,13 +54,45 @@ output_schema:
     commercial_name: null
     vat_number: BE0417497106
     jurisdiction: BE
+    data_as_of: "2026-12-01"
   properties:
     company_name:
       type: string
     registration_number:
       type: string
     status:
+      type:
+        - string
+        - "null"
+      description: >-
+        "active" only when the register also gives an ordinary legal situation. Otherwise bankrupt, liquidation,
+        dissolved, restructuring, inactive, stopped, deleted, or unknown when the legal situation is missing or does not
+        settle it.
+    registration_status:
+      type:
+        - string
+        - "null"
+      description: >-
+        The registration status as the provider gives it (active, stopped or deleted). A company in liquidation or
+        bankruptcy stays "active" here until it is formally closed.
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: Legal situation as the KBO/BCE register labels it, in the language the provider returns.
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: KBO/BCE code for the legal situation, three digits (e.g. 000 normal, 012 in liquidation, 050 bankruptcy opened).
+    legal_situation_description:
+      type:
+        - string
+        - "null"
+      description: English wording for the code. Null when the code is missing or not recognised.
+    legal_situation_category:
       type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     business_type:
       type: string
     address:
@@ -74,6 +111,11 @@ output_schema:
       type: string
     jurisdiction:
       type: string
+    data_as_of:
+      type:
+        - string
+        - "null"
+      description: Date of the register data the provider answered from, when it states one.
 data_source: CBEAPI.be (vendor wrapper of KBO/BCE Crossroads Bank for Enterprises)
 data_source_type: api
 transparency_tag: algorithmic
@@ -134,6 +176,12 @@ output_field_reliability:
   company_name: guaranteed
   registration_number: guaranteed
   status: common
+  registration_status: common
+  legal_situation: common
+  legal_situation_code: common
+  legal_situation_description: common
+  # Always set by the code; "common" until a live answer is captured (check-tier-coverage).
+  legal_situation_category: common
   business_type: guaranteed
   address: common
   registration_date: common
@@ -143,6 +191,7 @@ output_field_reliability:
   commercial_name: rare
   vat_number: guaranteed
   jurisdiction: guaranteed
+  data_as_of: common
 limitations:
   - title: Data comes through a third-party provider
     text: >-
@@ -150,12 +199,20 @@ limitations:
       FPS Economy.
     category: provenance
     severity: info
-  - title: New filings can take a day to appear
+  - title: Recent filings may be missing
     text: >-
-      The KBO/BCE register is refreshed daily. Filings submitted today may not be reflected in the response until the
-      next daily refresh.
+      The provider answers from a copy of the KBO/BCE register, not the live register. That copy can be up to a month
+      old, so a recent bankruptcy, liquidation or other filing may not show yet. data_as_of gives the date of the copy
+      when the provider states it.
     category: freshness
     severity: info
+  - title: Status depends on the register's legal situation
+    text: >-
+      In the KBO/BCE register a company in liquidation or bankruptcy keeps an active registration until it is formally
+      closed. The status here therefore follows the legal situation. When the legal situation is missing, not recognised
+      or inconclusive (for example a merger or split), status is "unknown". Check the official register before relying on it.
+    category: coverage
+    severity: warning
   - title: Personal data restrictions on direct marketing
     text: >-
       Personal-name data (e.g. for sole proprietorships) carried in this response may not be reused for direct marketing
