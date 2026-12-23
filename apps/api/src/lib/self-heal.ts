@@ -330,16 +330,15 @@ async function handleStaleTestData(
     };
   }
 
-  // Apply via auto-remediation's unified apply function (writes to autoRemediationLog)
+  // Record the proposal in autoRemediationLog. Nothing was fixed, so the
+  // failure stays a failure (checkStaleDate never rewrites an input).
   await applyAutoRemediation(suiteId, [action]);
 
   return {
     classification: "stale_test_data",
-    outcome: "auto_resolved",
-    action: `Stale date fix: ${action.description}`,
+    outcome: "escalate",
+    action: "stale_dates_need_review",
     detail: action.description,
-    verificationPassed: true,
-    patchApplied: action.changes,
   };
 }
 
