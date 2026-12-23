@@ -1,0 +1,87 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "e46b85430d13f787a68c0d7981d965dbebf2dd02"
+  },
+  "at": "2026-12-23T16:21:38.658Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/zz-pause-crypto/rec3.json"
+  },
+  "summary": {
+    "runner": "node --test --experimental-strip-types"
+  },
+  "topic": "web-loader-count-check",
+  "raw": {
+    "runner": "node --test --experimental-strip-types",
+    "files": [
+      "test/live-loader.test.ts",
+      "test/off-sale.test.ts",
+      "test/redirects.test.ts",
+      "test/guides.test.ts"
+    ],
+    "after": {
+      "tests": 49,
+      "pass": 49,
+      "fail": 0,
+      "live_loader": 11
+    },
+    "before": [
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "growing wait replaced by a constant 2 s",
+        "pass": 10,
+        "fail": 1
+      },
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "60 s wait after a 429 without Retry-After set to 0",
+        "pass": 10,
+        "fail": 1
+      },
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "content of a 200 answer not checked",
+        "pass": 8,
+        "fail": 3
+      },
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "no comparison with the platform facts",
+        "pass": 8,
+        "fail": 3
+      },
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "platform facts not read again on a mismatch",
+        "pass": 10,
+        "fail": 1
+      },
+      {
+        "file": "test/live-loader.test.ts",
+        "change": "a wrong list fails at once instead of being retried",
+        "pass": 9,
+        "fail": 2
+      }
+    ],
+    "preview_build": {
+      "files": [
+        "test-built/redirects.test.ts",
+        "test-built/preview-output.test.ts",
+        "test-built/tool-pages.test.ts"
+      ],
+      "pass": 16,
+      "fail": 0
+    },
+    "live_build": {
+      "seconds": 291,
+      "off_sale_redirects": 98,
+      "api_counts": {
+        "tools_listed": 288,
+        "tools_in_facts": 288,
+        "bundles_listed": 94,
+        "bundles_in_facts": 94
+      }
+    }
+  }
+}
