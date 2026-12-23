@@ -63,7 +63,7 @@ const ENDED: LegalSituation = {
   category: "normal", description: "an earlier proceeding is recorded as ended; none is open in the register data",
 };
 const UNCLEAR: LegalSituation = {
-  category: "other", description: "a register entry that does not settle whether the company is active",
+  category: "other", description: "a register entry that does not settle whether the company still trades",
 };
 const CEASED: LegalSituation = { category: "ceased", description: "registration ended" };
 const DEFINITE: ReadonlySet<LegalSituationCategory> = new Set(["bankruptcy", "liquidation", "dissolution", "reorganisation"]);
@@ -131,7 +131,7 @@ export function swedishLegalSituation(block: unknown): LegalSituation {
     const text = term?.toLowerCase() ?? "";
     const at = { term, code };
     // A petition, a lifted or a finished procedure is not an open one.
-    if (/ansök|upphäv|avsluta|upphör|återkall|avslag|ogilla/.test(text)) return { ...UNCLEAR, ...at };
+    if (/ansök|häv[dt]|avsluta|avskriv|upphör|återkall|avslag|ogilla/.test(text)) return { ...UNCLEAR, ...at };
     if (code?.toUpperCase() === "KK" || /konkurs/.test(text)) return { category: "bankruptcy", description: "bankruptcy", ...at };
     if (code?.toUpperCase() === "LI" || /likvidation/.test(text)) return { category: "liquidation", description: "in liquidation", ...at };
     if (/rekonstruktion/.test(text)) return { category: "reorganisation", description: "in company reorganisation", ...at };
@@ -266,7 +266,7 @@ function austrianKind(text: string): AustrianKind {
   if (/gesellschaft[^.]*fortgesetzt|fortsetzung der gesellschaft/.test(t)) return "continued";
   if (/aufgeloe?st/.test(t)) return "dissolved";
 
-  const insolvency = /insolven|konkurs|sanierungs|ausgleichsverf|restrukturierungsverf|zahlungsunfaeh/.test(t);
+  const insolvency = /insolven|konkurs|sanierungs|ausgleichsverf|restrukturierungsverf|zahlungsunfaeh|einstweilige[nr]? vorkehrung/.test(t);
   if (!insolvency) {
     if (!/liquidation|abwicklung/.test(t)) return "unrelated";
     return /beend|widerruf|aufgehoben/.test(t) ? "unclear" : "liquidation";
@@ -277,7 +277,7 @@ function austrianKind(text: string): AustrianKind {
   if (/nicht ?eroeffn|mangels|abgewiesen|abweisung|zurueckgewiesen|zurueckgezogen|antrag(?:s|es)? auf/.test(t)) return "unclear";
   const bankruptcy = /konkurs/.test(t);
   const reorganisation = /sanierungs|ausgleichsverf|restrukturierungsverf/.test(t);
-  if (/geaendert|aenderung/.test(t) && bankruptcy) return "bankruptcy";
+  if (/geaendert|aenderung/.test(t)) return /in (?:ein(?:en)? )?konkurs/.test(t) ? "bankruptcy" : "unclear";
   if (!/eroeffn/.test(t)) return "unclear";
   if (bankruptcy && reorganisation) return "unclear";
   return bankruptcy ? "bankruptcy" : reorganisation ? "reorganisation" : "insolvency";
@@ -342,6 +342,48 @@ export function austrianLegalSituation(facts: readonly AustrianLegalFact[], sear
   if (decided) return { situation: decided, dissolved: false, note: found.find((f) => f.category === decided.category)?.note ?? null };
   if (ended) return { situation: { ...ENDED, term: ended.text, code: ended.code }, dissolved: false, note: ended.text };
   return { situation: NO_PROCEEDINGS, dissolved: false, note: null };
+}
+
+// ─── Risk narrative ──────────────────────────────────────────────────────────
+
+const REGISTERS: Readonly<Record<string, string>> = {
+  "danish-company-data": "Danish",
+  "swedish-company-data": "Swedish",
+  "polish-company-data": "Polish",
+  "austrian-company-data": "Austrian",
+};
+
+export interface UnsettledFinding { severity: "high" | "medium"; finding: string; recommendation: string }
+
+/**
+ * What a risk narrative says when one of these tools answers "unknown"; null
+ * for every other answer. It states what the register does list, so a company
+ * registered as active is never called "not active". A gap in the source's
+ * answer is medium; an entry that is there but unsettled is high.
+ */
+export function unsettledRegisterFinding(checkName: string, result: any): UnsettledFinding | null {
+  if (!Object.hasOwn(REGISTERS, checkName) || result?.status !== "unknown") return null;
+  const register = `The ${REGISTERS[checkName]} register`;
+  const registration = str(result.registration_status);
+  const noRegistration = registration === null || registration === "unknown";
+  const recommendation = "Review the official registry record before proceeding, to confirm that the company still trades.";
+
+  if (result.legal_situation_category === "other") {
+    const shown = str(result.legal_situation);
+    const entry = `an entry${shown ? ` ("${shown.slice(0, 200)}")` : ""} that does not settle whether the company still trades`;
+    return {
+      severity: "high",
+      finding: noRegistration ? `${register} shows ${entry}.` : `${register} lists the registration as ${registration}, with ${entry}.`,
+      recommendation,
+    };
+  }
+  return {
+    severity: "medium",
+    finding: noRegistration
+      ? `${register} record does not say whether the company is still registered.`
+      : `${register} lists the registration as ${registration}, but the record does not say whether the company is in bankruptcy or liquidation.`,
+    recommendation,
+  };
 }
 
 // ─── Shared ──────────────────────────────────────────────────────────────────

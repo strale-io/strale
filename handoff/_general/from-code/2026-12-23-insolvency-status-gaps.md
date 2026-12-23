@@ -6,7 +6,8 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 - `status` is `active` only when the register data shows no open proceeding. Otherwise it is `bankrupt`, `liquidation`, `restructuring` or `dissolved`. It is `unknown` when an entry does not settle it: a petition, interim measures, a merger in Sweden, or a missing field.
 - A proceeding recorded as ended does not count. A closed or dissolved company keeps the status word it had; the category shows the proceeding.
 - New fields: `registration_status` (not Austria), `legal_situation`, `legal_situation_code` (not Poland), `legal_situation_description`, `legal_situation_category`. Same names and words as the Belgian fix in PR 1271.
-- `risk-narrative-generate` flags the new words without asking a model, so KYB Essentials, KYB Complete and Invoice Verify show them. `company-status-check` maps them too.
+- `risk-narrative-generate` flags the new words without asking a model. That covers KYB Complete and Invoice Verify. KYB Essentials has no narrative step: its buyers see only the changed `status` and the new fields. `company-status-check` maps the new words too.
+- When the status is `unknown`, the narrative states what the register lists and what is missing. Severity is medium when the source gave nothing to read, and high when there is an entry that does not settle it, as in PR 1271.
 - The rules are in `apps/api/src/capabilities/lib/registry-legal-situation.ts`, with a row in `config/reference-data.yaml`.
 
 **After merge:**
@@ -24,4 +25,6 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 
 **Next, not fixed:** the Openapi.com tools (NL, PT, HU, LU, MT, RO, BG, CY) receive `activityStatus` values such as `BANKRUPTCY` and `IN LIQUIDATION` and turn them into `unknown`, which the narrative does not flag. Italy's `CESSATA` also becomes `unknown`. See the pull request.
 
-Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass).
+Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass). Review fixes: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review-before.json` (first version, some fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-review.json` (all pass).
+
+The Zapier package keeps a copy of the Swedish tool's schema (`packages/zapier-strale/test/fixtures/schemas.json`). It has no generator, so it was rebuilt from the manifest with the test's own `structuralSchema` function. Do the same after any later change to that manifest.

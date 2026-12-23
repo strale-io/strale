@@ -6,6 +6,7 @@ import { logError, logWarn } from "../lib/log.js";
 import { MODELS, promptDigest } from "../lib/models.js";
 import { messageText } from "../lib/llm-response.js";
 import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { unsettledRegisterFinding } from "./lib/registry-legal-situation.js";
 import { fenceUntrusted } from "./lib/llm-structured.js";
 import { z } from "zod";
 
@@ -262,8 +263,6 @@ function registryFinding(checkName: string, result: any): string {
     checkName.replace(/-company-data$/, "").replace(/^./, c => c.toUpperCase());
   const status = typeof result.status === "string" ? result.status : result.is_deleted ? "deleted" : "showing signs of financial distress";
   const plainStatus = REGISTRY_STATUS_PHRASES[status as keyof typeof REGISTRY_STATUS_PHRASES] ?? REGISTRY_STATUS_PHRASES[status.toLowerCase() as keyof typeof REGISTRY_STATUS_PHRASES] ?? (status.startsWith("Normal (Form E8") ? "subject to a notice of appointment of a receiver" : status.replace(/_/g, " ").replace(/\(/g, " (").toLowerCase());
-  // Listed only for registers whose tool reports "unknown" when an entry leaves the question open.
-  if (status === "unknown") return `The ${country} company register data does not confirm that this company is active.`;
   return `The ${country} company registry lists this company as ${plainStatus}.`;
 }
 
@@ -294,8 +293,12 @@ function algorithmicAssessment(
     const isInvalid = result?.valid === false;
     const isHighRisk = result?.risk_level === "high" || result?.risk_level === "critical";
     const hasData = result && typeof result === "object" && !isError && Object.keys(result).length > 0;
+    const unsettled = isError ? null : unsettledRegisterFinding(checkName, result);
 
-    if (isError) {
+    if (unsettled) {
+      failed.push(checkName.replace(/-/g, " "));
+      flags.push({ source_check: checkName, ...unsettled });
+    } else if (isError) {
       failed.push(checkName.replace(/-/g, " "));
       flags.push({
         source_check: checkName,
@@ -394,7 +397,9 @@ function algorithmicAssessment(
     if (flags.some(flag => flag.severity === "critical")) {
       riskLevel = "critical";
       riskScore = Math.max(90, riskScore);
-    } else if (riskScore < 75) { riskLevel = "high"; riskScore = 75; }
+    } else if (riskScore < 75 && flags.some(flag => flag.severity === "high")) {
+      riskLevel = "high"; riskScore = 75;
+    } else if (riskScore < 50) { riskLevel = "medium"; riskScore = 50; }
   }
 
   const contextLabel = context === "kyb" ? "entity verification" : "invoice fraud detection";

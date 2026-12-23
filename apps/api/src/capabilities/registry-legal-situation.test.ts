@@ -15,6 +15,10 @@ import "./swedish-company-data.js";
 import "./polish-company-data.js";
 import "./austrian-company-data.js";
 import "./risk-narrative-generate.js";
+import {
+  austrianLegalSituation, danishLegalSituation, polishLegalSituation, statusFromSituation, swedishLegalSituation,
+  type LegalSituationCategory,
+} from "./lib/registry-legal-situation.js";
 
 const { messageCreate } = vi.hoisted(() => ({ messageCreate: vi.fn(async () => { throw new Error("no network in tests"); }) }));
 vi.mock("@anthropic-ai/sdk", () => ({ default: class { messages = { create: messageCreate }; } }));
@@ -248,11 +252,21 @@ describe("the KYB and invoice narratives see it", () => {
     ["polish-company-data", "Polish", () => polish({ ...NO_DISSOLUTION, likwidacja: [{ otwarcieLikwidacji: [{ data: "01.10.2026", nrWpisuWprow: "10" }] }] })],
     ["austrian-company-data", "Austrian", () => austrian(entry("Die Gesellschaft befindet sich in Liquidation."))],
   ];
-  const unclear: typeof bankrupt = [
-    ["danish-company-data", "Danish", () => danish({ creditbankrupt: null })],
-    ["swedish-company-data", "Swedish", () => swedish(procedure("FU", "Fusion"))],
-    ["polish-company-data", "Polish", () => polish(undefined)],
-    ["austrian-company-data", "Austrian", () => austrian(entry("Einstweilige Vorkehrungen vor Eröffnung des Insolvenzverfahrens"))],
+  const TRADES = "that does not settle whether the company still trades";
+  const NOT_SAID = "but the record does not say whether the company is in bankruptcy or liquidation";
+  const unsettled: Array<[string, string, () => Promise<Output>, "high" | "medium", string]> = [
+    // An entry is there, but it does not decide the question.
+    ["danish-company-data", "a decree", () => danish({ creditstatus: 1 }), "high", `The Danish register lists the registration as active, with an entry ${TRADES}.`],
+    ["swedish-company-data", "a merger", () => swedish(procedure("FU", "Fusion")), "high", `The Swedish register lists the registration as active, with an entry ("Fusion") ${TRADES}.`],
+    ["swedish-company-data", "a closed bankruptcy", () => swedish(procedure("KK", "Konkurs avslutad")), "high", `The Swedish register lists the registration as active, with an entry ("Konkurs avslutad") ${TRADES}.`],
+    ["polish-company-data", "an unknown element", () => polish({ ...NO_DISSOLUTION, nowyRodzajPostepowania: [{ opis: "COŚ NOWEGO", nrWpisuWprow: "10" }] }), "high", `The Polish register lists the registration as active, with an entry ${TRADES}.`],
+    ["austrian-company-data", "interim measures", () => austrian(entry("Einstweilige Vorkehrungen")), "high", `The Austrian register shows an entry ("Einstweilige Vorkehrungen") ${TRADES}.`],
+    // The source gave nothing to read: a gap in the data, not a finding about the company.
+    ["danish-company-data", "no bankruptcy field", () => danish({ creditbankrupt: null }), "medium", `The Danish register lists the registration as active, ${NOT_SAID}.`],
+    ["swedish-company-data", "a list that failed to load", () => swedish({ fel: { typ: "OTILLGANGLIG" } }), "medium", `The Swedish register lists the registration as active, ${NOT_SAID}.`],
+    ["polish-company-data", "no section 6", () => polish(undefined), "medium", `The Polish register lists the registration as active, ${NOT_SAID}.`],
+    ["swedish-company-data", "no registration status", () => swedish(null, { verksamOrganisation: null }), "medium", "The Swedish register record does not say whether the company is still registered."],
+    ["polish-company-data", "no registration entry", () => polish(NO_DISSOLUTION, []), "medium", "The Polish register record does not say whether the company is still registered."],
   ];
   const healthy: typeof bankrupt = [
     ["danish-company-data", "Danish", () => danish()],
@@ -273,15 +287,97 @@ describe("the KYB and invoice narratives see it", () => {
     expect(messageCreate).not.toHaveBeenCalled();
   });
 
-  it.each(unclear)("%s: an unclear %s entry is reported as not confirmed", async (slug, country, lookup) => {
+  it.each(unsettled)("%s: %s is stated as the register has it", async (slug, _name, lookup, severity, finding) => {
     const output = await narrate(slug, await lookup());
-    expect(output.risk_level).not.toBe("none");
-    expect(output.flags).toHaveLength(1);
-    expect(output.flags[0].finding).toBe(`The ${country} company register data does not confirm that this company is active.`);
+    expect(output).toMatchObject({ risk_level: severity, risk_score: severity === "high" ? 75 : 50 });
+    expect(output.flags).toEqual([expect.objectContaining({ source_check: slug, severity, finding })]);
+    expect(JSON.stringify(output.flags)).not.toMatch(/not (?:confirm|establish)/);
+    expect(messageCreate).not.toHaveBeenCalled();
+  });
+
+  it("a gap in the register data does not lower a sanctions match or a failed validation", async () => {
+    const company = await danish({ creditbankrupt: null });
+    const assess = (other: Record<string, unknown>) => run("risk-narrative-generate", { context: "kyb", check_results: { "danish-company-data": company, ...other } });
+    expect((await assess({ "sanctions-check": { is_sanctioned: true } })).risk_level).toBe("critical");
+    expect((await assess({ "vat-validate": { valid: false } })).risk_level).toBe("high");
   });
 
   it.each(healthy)("%s: a healthy %s company raises no flag and goes to the model as before", async (slug, _country, lookup) => {
     expect(await narrate(slug, await lookup())).toMatchObject({ risk_level: "none", flags: [] });
     expect(messageCreate).toHaveBeenCalledOnce();
+  });
+});
+
+describe("the whole table of readings", () => {
+  const DK_NAMES = { plain: "Eksempel ApS", likvidation: "Eksempel ApS i likvidation", konkurs: "Eksempel ApS under konkurs", rekonstruktion: "Eksempel ApS under rekonstruktionsbehandling", tvang: "Eksempel ApS under tvangsopløsning" };
+  // Columns: creditstatus null, 1 (decree), 2 (decree lifted), 3 (bankrupt), 9 (not documented).
+  it.each<[keyof typeof DK_NAMES, boolean | null, LegalSituationCategory[]]>([
+    ["plain", false, ["normal", "other", "normal", "other", "other"]],
+    ["plain", true, ["bankruptcy", "bankruptcy", "other", "bankruptcy", "bankruptcy"]],
+    ["plain", null, ["unknown", "other", "unknown", "bankruptcy", "other"]],
+    ["likvidation", false, ["liquidation", "other", "liquidation", "other", "other"]],
+    ["likvidation", true, ["bankruptcy", "bankruptcy", "other", "bankruptcy", "bankruptcy"]],
+    ["likvidation", null, ["liquidation", "other", "liquidation", "bankruptcy", "other"]],
+    ["konkurs", false, ["other", "other", "other", "other", "other"]],
+    ["konkurs", null, ["bankruptcy", "bankruptcy", "other", "bankruptcy", "bankruptcy"]],
+    ["rekonstruktion", false, ["reorganisation", "other", "reorganisation", "other", "other"]],
+    ["tvang", false, ["liquidation", "other", "liquidation", "other", "other"]],
+  ])("Denmark: %s name, creditbankrupt %s", (name, creditbankrupt, expected) => {
+    expect([null, 1, 2, 3, 9].map((creditstatus) => danishLegalSituation({ name: DK_NAMES[name], creditbankrupt, creditstatus }).category)).toEqual(expected);
+  });
+
+  it.each<[string | undefined, string | null, LegalSituationCategory]>([
+    ["KK", "Konkurs", "bankruptcy"], ["KK", null, "bankruptcy"], ["kk", "", "bankruptcy"], [undefined, "Konkurs inledd", "bankruptcy"],
+    ["LI", "Likvidation", "liquidation"], ["LI", null, "liquidation"], [undefined, "Likvidation beslutad", "liquidation"],
+    [undefined, "Företagsrekonstruktion", "reorganisation"],
+    ["KK", "Konkurs avslutad", "other"], ["KK", "Konkurs upphävd", "other"], ["KK", "Konkursen har hävts", "other"], ["KK", "Konkurs avskriven", "other"],
+    ["LI", "Likvidation avslutad", "other"], ["LI", "Likvidation upphörd", "other"], [undefined, "Företagsrekonstruktion upphörd", "other"],
+    [undefined, "Ansökan om konkurs", "other"], ["FU", "Fusion", "other"], ["ZZ", null, "other"], [undefined, null, "other"],
+  ])("Sweden: code %s, text %s", (kod, klartext, expected) => {
+    expect(swedishLegalSituation(procedure(kod, klartext)).category).toBe(expected);
+  });
+
+  const at = "10", end = "12";
+  const opened = { nrWpisuWprow: at, organWydajacy: "SĄD" }, closed = { nrWpisuWprow: end, sposobZakonczeniaPostepowania: "INNY" };
+  it.each<[string, Record<string, unknown>, LegalSituationCategory]>([
+    ["postepowanieUpadlosciowe open", { postepowanieUpadlosciowe: [{ informacjaOOgloszeniuUpadlosci: [opened] }] }, "bankruptcy"],
+    ["postepowanieUpadlosciowe closed", { postepowanieUpadlosciowe: [{ informacjaOOgloszeniuUpadlosci: [opened], opisZakonczeniaProcesuUpadlosci: [closed] }] }, "normal"],
+    ["postepowanieUpadlosciowe closed, then a new one", { postepowanieUpadlosciowe: [
+      { informacjaOOgloszeniuUpadlosci: [opened], opisZakonczeniaProcesuUpadlosci: [closed] }, { informacjaOOgloszeniuUpadlosci: [{ ...opened, nrWpisuWprow: "14" }] }] }, "bankruptcy"],
+    ["likwidacja open", { likwidacja: [{ otwarcieLikwidacji: [opened] }] }, "liquidation"],
+    ["likwidacja closed, still registered", { likwidacja: [{ otwarcieLikwidacji: [opened], zakonczenieLikwidacji: [closed] }] }, "other"],
+    ["restructuring open", { [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ ...opened, rodzajPostepowania: "POSTĘPOWANIE SANACYJNE" }] }] }, "reorganisation"],
+    ["orderly liquidation open", { [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [{ ...opened, rodzajPostepowania: "UPORZĄDKOWANA LIKWIDACJA" }] }] }, "liquidation"],
+    ["restructuring closed", { [RESTRUCTURING]: [{ [RESTRUCTURING_OPENED]: [opened] }, { [RESTRUCTURING_CLOSED]: [closed] }] }, "normal"],
+    ["rozwiazanie", { rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "ROZWIĄZANIE", nrWpisuWprow: at }] } }, "dissolution"],
+    ["rozwiazanie revoked", { rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "ROZWIĄZANIE UCHYLONE", nrWpisuWprow: at }] } }, "other"],
+    ["uniewaznienie", { rozwiazanieUniewaznienie: { okreslenieOkolicznosci: [{ okreslenieOkolicznosci: "UNIEWAŻNIENIE", nrWpisuWprow: at }] } }, "other"],
+    ["merger, division or conversion", { polaczeniePodzialPrzeksztalcenie: [{ opis: "POŁĄCZENIE", nrWpisuWprow: at }] }, "normal"],
+    ["an element not on the list", { cosNowego: [{ opis: "X", nrWpisuWprow: at }] }, "other"],
+    ["an empty section", {}, "normal"],
+  ])("Poland: %s", (_name, section, expected) => {
+    expect(polishLegalSituation(section).category).toBe(expected);
+  });
+
+  it.each<[string, LegalSituationCategory]>([
+    ["KONKURS eröffnet", "bankruptcy"], ["Konkursverfahren eröffnet", "bankruptcy"],
+    ["Bezeichnung des Sanierungsverfahrens in Konkursverfahren geändert", "bankruptcy"],
+    ["Bezeichnung des Konkursverfahrens in Sanierungsverfahren geändert", "other"],
+    ["Sanierungsverfahren ohne Eigenverwaltung eröffnet", "reorganisation"], ["Ausgleichsverfahren eröffnet", "reorganisation"],
+    ["Insolvenzverfahren eröffnet", "other"], ["Konkurs aufgehoben", "normal"], ["Konkursverfahren eingestellt", "normal"], ["Konkursverfahren beendet", "other"],
+    ["Antrag auf Eröffnung des Konkursverfahrens", "other"], ["Konkurs mangels Masse nicht eröffnet", "other"], ["Zahlungsunfähigkeit", "other"],
+    ["Einstweilige Vorkehrungen aufgehoben", "other"], ["Eigenverwaltung entzogen im Sanierungsverfahren", "other"],
+    ["Die Gesellschaft befindet sich in Liquidation.", "liquidation"], ["Abwicklung", "liquidation"], ["Liquidation beendet", "other"],
+    ["Die Gesellschaft ist aufgelöst.", "dissolution"], ["Die Gesellschaft wird fortgesetzt.", "normal"], ["Verschmelzungsvertrag", "normal"],
+  ])("Austria: %s", (text, expected) => {
+    expect(austrianLegalSituation([{ code: null, date: "2026-10-01", reference: null, text }]).situation.category).toBe(expected);
+  });
+
+  it("only the four definite categories give a proceeding status, and only on an open registration", () => {
+    const categories: LegalSituationCategory[] = ["normal", "bankruptcy", "liquidation", "dissolution", "reorganisation", "ceased", "other", "unknown"];
+    const row = (registration: string) => categories.map((category) => statusFromSituation(registration, category));
+    expect(row("active")).toEqual(["active", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown", "unknown", "unknown"]);
+    expect(row("unknown")).toEqual(["unknown", "bankrupt", "liquidation", "dissolved", "restructuring", "unknown", "unknown", "unknown"]);
+    for (const closedRegistration of ["ceased", "deregistered", "dissolved"]) expect(new Set(row(closedRegistration))).toEqual(new Set([closedRegistration]));
   });
 });
