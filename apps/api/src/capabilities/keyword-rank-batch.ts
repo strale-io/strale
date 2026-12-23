@@ -184,7 +184,7 @@ export function failureLabel(err: unknown): string {
   const raw = errorText(err);
   const name = (err as { name?: unknown } | null)?.name;
   if (isStraleRefusal(err)) return "Strale refused the paid search before it was sent";
-  const status = /Serper API returned HTTP (\d{3})/.exec(raw)?.[1];
+  const status = /^Serper API returned HTTP (\d{3})/.exec(raw)?.[1];
   if (status) return `Serper returned HTTP ${status}`;
   if (/opaque redirect links for result position/.test(raw)) {
     return "Google result positions could not be resolved to a site";
@@ -213,7 +213,7 @@ function logFailedBatch(failed: Array<{ position: number; reason: string; detail
   logWarn("keyword-rank-batch-unanswered", "keyword batch had unanswered keywords; call not billed", {
     keywords_total: total,
     failed: failed.map((f) => {
-      const status = /Serper API returned HTTP (\d{3})/.exec(f.detail ?? "")?.[1];
+      const status = /^Serper API returned HTTP (\d{3})/.exec(f.detail ?? "")?.[1];
       return { position: f.position, reason: f.reason, ...(status ? { http_status: Number(status) } : {}) };
     }),
   });
@@ -324,7 +324,16 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       // Not retryable by the rail: the call already spent its retries.
       { code: "partial_batch", retryable: false },
     );
-    throw Object.assign(err, { failedKeywords });
+    // Non-enumerable: the keywords and Serper's raw body stay readable by
+    // name, but pino's error serializer, a spread or JSON.stringify of the
+    // error never copies them.
+    Object.defineProperty(err, "failedKeywords", {
+      value: failedKeywords,
+      enumerable: false,
+      writable: false,
+      configurable: true,
+    });
+    throw err;
   }
 
   const results = outcomes.map((o) => {

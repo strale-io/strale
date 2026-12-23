@@ -61,8 +61,9 @@ let originalKey: string | undefined;
  * The call got past validation and died at the fetch spy. keyword-rank-batch
  * keeps upstream text out of its message, because /v1/do hands that message
  * to the circuit breaker (review of PR #1260, round 3), and carries each
- * keyword's raw error as `failedKeywords[].detail` instead; the single tools
- * surface it in the message.
+ * keyword's raw error as `failedKeywords[].detail` instead (a non-enumerable
+ * property since round 6, read here by name); the single tools surface it in
+ * the message.
  */
 async function expectFetchBoundary(call: Promise<unknown>): Promise<void> {
   const error = await call.then(

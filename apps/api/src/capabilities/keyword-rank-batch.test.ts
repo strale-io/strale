@@ -31,6 +31,7 @@ import { readFileSync } from "node:fs";
 import { executeWithTransientRetry } from "../lib/retry.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 import yaml from "js-yaml";
+import pino from "pino";
 import Ajv from "ajv";
 import { validateManifest, validateCapabilityStructure } from "../lib/onboarding-gates.js";
 import type { Manifest } from "../lib/capability-manifest-types.js";
@@ -237,6 +238,12 @@ describe("keyword-rank-batch", () => {
         detail: "Serper API returned HTTP 503: busy",
       },
     ]);
+    // Non-enumerable, so no serializer copies the keyword or Serper's body.
+    expect(Object.keys(error as object)).not.toContain("failedKeywords");
+    const serialized = JSON.stringify(pino.stdSerializers.err(error as Error));
+    expect(serialized).not.toContain("beta term");
+    expect(serialized).not.toContain("busy");
+    expect(JSON.stringify({ ...(error as object) })).not.toContain("beta term");
     // One try and one retry for the failing keyword, one for the other.
     expect(searchCalls()).toHaveLength(3);
   });
@@ -374,7 +381,7 @@ describe("keyword-rank-batch", () => {
     });
   });
 
-  describe("operators see Serper's status and body, without caller input (round 4)", () => {
+  describe("operators see Serper's status, never its body or caller input (rounds 4 and 5)", () => {
     const batchWarns = () =>
       vi.mocked(logWarn).mock.calls.filter(([label]) => label === "keyword-rank-batch-unanswered");
 
