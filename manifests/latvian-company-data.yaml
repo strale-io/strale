@@ -75,7 +75,7 @@ output_schema:
         - "null"
       description: >-
         Form of the open proceeding in the insolvency register (INSOLVENCY, LEGAL_PROTECTION or
-        OUT_OF_COURT_LEGAL_PROTECTION); null when none is open or the register was not reached
+        OUT_OF_COURT_LEGAL_PROTECTION); null when none is open or the register gave no usable answer
     legal_situation_since:
       type:
         - string
@@ -83,7 +83,7 @@ output_schema:
       description: Date the open proceeding started
     insolvency_register_unavailable:
       type: boolean
-      description: true when the insolvency register was not reached on this call, so insolvency was not checked
+      description: true when the insolvency register gave no usable answer on this call, so open proceedings are not settled
     address:
       type: string
     postal_index:

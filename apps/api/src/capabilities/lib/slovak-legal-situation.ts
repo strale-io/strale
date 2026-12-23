@@ -72,7 +72,8 @@ export interface SlovakLegalSituation {
 const ENDED = /(?:Skončenie|Ukončenie|Zrušenie|Zastavenie) [^:]{3,40} - dátum:/;
 const PERMITTED = /Povolenie konania - dátum: (\d{1,2})\.(\d{1,2})\.(\d{4})/;
 const FACT_HEADING = /^\s*(Konkurz|Likvidácia|Reštrukturalizačné konanie|Vyrovnacie konanie):/;
-const NAME_SUFFIX = /\sv (?:konkurze|likvidácii|reštrukturalizácii)\s*$/i;
+/** Also inside quotes or brackets, as in „v konkurze“. */
+const NAME_SAYS_SO = /(?:^|[\s\p{P}])v\s+(?:konkurze|likvidácii|reštrukturalizácii)(?=[\s\p{P}]|$)/iu;
 
 /**
  * @param registrationOpen the current address, legal form and identifier have
@@ -128,7 +129,7 @@ export function slovakLegalSituation(args: {
       reason: `The Slovak register gives the legal status "${deciding.term ?? "without a label"}" (code ${deciding.code ?? "missing"}), which does not settle whether the company is operating.`,
     };
   }
-  if (unsettledFact || NAME_SUFFIX.test(args.companyName ?? "")) {
+  if (unsettledFact || NAME_SAYS_SO.test(args.companyName ?? "")) {
     return {
       status: "unknown",
       term: unsettledFact,

@@ -278,9 +278,9 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
     registration_status: registration,
     legal_situation: insolvency?.form ?? null,
     legal_situation_since: insolvency?.since ?? null,
-    // true when the insolvency dataset gave no answer, so nothing above says
-    // the company has no open proceeding.
-    insolvency_register_unavailable: insolvency === null,
+    // true when the insolvency dataset gave no usable answer: nothing above then
+    // says the company has no open proceeding, and none can be named.
+    insolvency_register_unavailable: insolvency === null || (insolvency.status === "unknown" && !insolvency.form),
     address: clean(record.address),
     postal_index: record.index != null ? String(record.index) : null,
     registration_date: toIsoDate(record.registered),

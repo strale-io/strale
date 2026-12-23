@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readBodaccPage } from "./lib/bodacc-page.js";
 
 /**
  * BODACC (Bulletin Officiel des Annonces Civiles et Commerciales) lookup.
@@ -58,8 +59,7 @@ async function bodaccQuery(params: Record<string, string>): Promise<{ total_coun
   if (!res.ok) {
     throw new Error(`BODACC API returned HTTP ${res.status}`);
   }
-  const data = (await res.json()) as { total_count?: number; results?: any[] };
-  return { total_count: data.total_count ?? 0, results: data.results ?? [] };
+  return readBodaccPage(await res.json());
 }
 
 async function searchSirenByName(companyName: string): Promise<string> {

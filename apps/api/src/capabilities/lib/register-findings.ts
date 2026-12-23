@@ -1,3 +1,5 @@
+import { readFrenchJudgment, repairAccents } from "./french-judgment-forms.js";
+
 /**
  * Two readings the risk narrative needs before it may count a register check as
  * passed:
@@ -43,48 +45,48 @@ export function legalStatusNotChecked(checkName: string, result: any): RegisterF
 interface Notice {
   date: string | null;
   nature: string;
-  /** Family and nature together: the appeal and annulment wording can sit in either. */
-  label: string;
-  annulled: boolean;
+  type: string | null;
 }
 
-function notice(date: unknown, judgment: any): Notice {
-  const nature = text(judgment?.nature) ?? "";
-  return { date: text(date), nature, label: `${text(judgment?.famille) ?? ""} ${nature}`, annulled: judgment?.type === "annule" };
-}
+const notice = (date: unknown, judgment: any): Notice => ({
+  date: text(date),
+  nature: repairAccents(text(judgment?.nature) ?? ""),
+  type: text(judgment?.type),
+});
 
-/** Newest first. */
-function frenchNotices(checkName: string, result: any): Notice[] {
+/** Newest first. null when the answer does not carry the notices at all. */
+function frenchNotices(checkName: string, result: any): Notice[] | null {
   if (checkName === "french-insolvency-check") {
-    return (Array.isArray(result?.insolvency_notices) ? result.insolvency_notices : []).map((n: any) => notice(n?.publication_date, n?.judgment));
+    if (!Array.isArray(result?.insolvency_notices)) return null;
+    return result.insolvency_notices.map((n: any) => notice(n?.publication_date, n?.judgment));
   }
-  const newest = result?.most_recent_insolvency;
-  const listed = (Array.isArray(result?.announcements) ? result.announcements : []).filter((a: any) => a?.family === "collective");
+  if (typeof result?.has_insolvency_filing !== "boolean") return null;
+  const newest = result.most_recent_insolvency;
+  const listed = (Array.isArray(result.announcements) ? result.announcements : []).filter((a: any) => a?.family === "collective");
   return [
     ...(newest ? [notice(newest.date, { nature: newest.judgment_nature, type: newest.judgment_type })] : []),
     ...listed.map((a: any) => notice(a.date, a.judgment)),
   ];
 }
 
-const UNCLEAR = /rétractation|cour d'appel|annul/i;
-// Steps inside a proceeding: they neither open nor end it.
-const STEP = /^(?:dépôt|liste des créances|autre )|interdiction de gérer|faillite personnelle|désignation des organes/i;
-const ENDED = /extinction du passif|mettant fin/i;
 const REVIEW = "Read the notice at bodacc.fr and confirm the company's position before proceeding.";
 
-/** French notices use the typographic apostrophe in places. */
-const plain = (value: string): string => value.replace(/’/g, "'").trim();
-
 /**
- * What the newest deciding BODACC notice says. null when there is no notice, or
- * when the newest deciding one ends the proceeding with the debts paid.
+ * What the newest deciding BODACC notice says. null, a clean pass, only when the
+ * gazette was read and either holds no insolvency notice or closed the
+ * proceeding with the debts paid. See french-judgment-forms.ts for the forms.
  */
 export function frenchInsolvencyFinding(checkName: string, result: any): RegisterFinding | null {
   if (checkName !== "french-insolvency-check" && checkName !== "fr-bodacc-lookup") return null;
   const notices = frenchNotices(checkName, result);
-  if (notices.length === 0) {
-    return result?.has_insolvency_filing === true ? unclear(null) : null;
+  if (!notices) {
+    return {
+      severity: "medium",
+      finding: "Insolvency not checked: the answer does not hold the notices of the French legal gazette (BODACC).",
+      recommendation: "Repeat the check, or search the company at bodacc.fr.",
+    };
   }
+  if (notices.length === 0) return result.has_insolvency_filing === true ? unclear(null) : null;
   if (checkName === "french-insolvency-check" && !text(result?.query?.siren)) {
     return {
       severity: "medium",
@@ -93,21 +95,28 @@ export function frenchInsolvencyFinding(checkName: string, result: any): Registe
     };
   }
 
-  for (const n of notices) {
-    const label = plain(n.label);
-    if (n.annulled || UNCLEAR.test(label)) return unclear(n);
-    const nature = plain(n.nature);
-    if (STEP.test(nature)) continue;
-    if (ENDED.test(nature)) return null;
-    if (/insuffisance d'actif/i.test(nature)) return found("high", "a liquidation that closed because the assets did not cover the debts", n);
-    if (/plan de cession/i.test(nature)) return found("high", "a court-ordered sale of the business in insolvency proceedings", n);
-    if (/liquidation judiciaire/i.test(nature)) return found("high", "court-ordered liquidation", n);
-    if (/plan de (?:redressement|sauvegarde)/i.test(nature)) return found("medium", "a court-approved plan to repay creditors", n);
-    if (/redressement judiciaire/i.test(nature)) return found("high", "court-supervised receivership", n);
-    if (/sauvegarde/i.test(nature)) return found("high", "court protection from creditors (safeguard proceedings)", n);
-    return unclear(n);
+  // The first notice that leaves the outcome open: good news older than it does not count.
+  let open: Notice | null = null;
+  for (const [i, n] of notices.entries()) {
+    const reading = readFrenchJudgment(n.nature);
+    if (reading?.kind === "neutral") continue;
+    if (reading?.kind === "unspecified") {
+      open ??= n;
+      continue;
+    }
+    if (!reading || n.type === "annule") return unclear(n);
+    if (reading.kind === "distress") return found("high", reading.meaning, n);
+    // From here on the reading is reassuring, so it must be beyond doubt: an
+    // original notice, with nothing else undecided or worse on or after its date.
+    if (open || n.type !== "initial") return unclear(open ?? n);
+    for (const other of notices.slice(i + 1).filter((o) => o.date === n.date)) {
+      const sameDay = readFrenchJudgment(other.nature);
+      if (sameDay?.kind === "distress" && other.type !== "annule") return found("high", sameDay.meaning, other);
+      if (sameDay?.kind !== "neutral" && sameDay?.kind !== reading.kind) return unclear(other);
+    }
+    return reading.kind === "plan" ? found("medium", reading.meaning, n) : null;
   }
-  return unclear(notices[0]);
+  return unclear(open ?? notices[0]);
 }
 
 const cited = (n: Notice): string => `${n.nature ? `"${n.nature}"` : "an insolvency notice"}${n.date ? `, published ${n.date}` : ""}`;

@@ -1,4 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { readBodaccPage } from "./lib/bodacc-page.js";
 
 /**
  * French insolvency check — BODACC (Bulletin officiel des annonces civiles
@@ -97,8 +98,7 @@ registerCapability("french-insolvency-check", async (input: CapabilityInput) => 
     throw new Error(`BODACC API returned HTTP ${response.status}.`);
   }
 
-  const data = (await response.json()) as any;
-  const results: any[] = Array.isArray(data?.results) ? data.results : [];
+  const { results } = readBodaccPage(await response.json());
 
   const notices = results.map((r) => ({
     id: r.id ?? null,

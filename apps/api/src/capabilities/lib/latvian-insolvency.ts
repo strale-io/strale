@@ -48,6 +48,9 @@ export interface LatvianInsolvency {
 export const INSOLVENCY_REGISTER_NOT_REACHED =
   "The Latvian insolvency register was not reached on this call, so open insolvency proceedings were not checked. Try again later.";
 
+/** Asks only how many rows the whole dataset holds. */
+const DATASET_SIZE_URL = `${DATASTORE_API}?${new URLSearchParams({ resource_id: RESOURCE_ID, limit: "0" })}`;
+
 export function latvianInsolvencyUrl(regcode: string): string {
   const query = new URLSearchParams({
     resource_id: RESOURCE_ID,
@@ -83,21 +86,34 @@ export function classifyLatvianProceedings(rows: Row[], total: number): LatvianI
   return { status: null, reason: null, form: null, since: null };
 }
 
+interface Page {
+  records: Row[];
+  total: number;
+}
+
+async function readPage(url: string, signal: AbortSignal): Promise<Page> {
+  const res = await fetch(url, { headers: { Accept: "application/json" }, signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await readJsonWithLimit<{ success?: boolean; result?: Partial<Page> }>(res);
+  const { records, total } = (data.success && data.result) || {};
+  if (!Array.isArray(records)) throw new Error("no records in the answer");
+  if (typeof total !== "number" || total < records.length) throw new Error("no usable total in the answer");
+  return { records, total };
+}
+
 /** null when the dataset did not give a usable answer; the caller must then not claim a clean result. */
 export async function fetchLatvianInsolvency(regcode: string): Promise<LatvianInsolvency | null> {
   try {
-    const res = await fetch(latvianInsolvencyUrl(regcode), {
-      headers: { Accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const data = await readJsonWithLimit<{ success?: boolean; result?: { records?: Row[]; total?: number } }>(res);
-    const rows = data.success ? data.result?.records : undefined;
-    if (!Array.isArray(rows)) throw new Error("no records in the answer");
-    if (rows.some((row) => String(row.debtor_registration_number) !== String(Number(regcode)))) {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    // A dataset that failed to load answers "no proceedings" for every company,
+    // so its size is asked for next to the lookup.
+    const [{ records, total }, dataset] = await Promise.all([readPage(latvianInsolvencyUrl(regcode), signal), readPage(DATASET_SIZE_URL, signal)]);
+    if (dataset.total === 0) throw new Error("the dataset is empty");
+    if (total > 0 && records.length === 0) throw new Error("the answer names proceedings but holds none");
+    if (records.some((row) => String(row.debtor_registration_number) !== String(Number(regcode)))) {
       throw new Error("the answer holds another company's proceedings");
     }
-    return classifyLatvianProceedings(rows, data.result?.total ?? rows.length);
+    return classifyLatvianProceedings(records, total);
   } catch (err) {
     logWarn("lv-insolvency-fetch", `insolvency datastore query failed: ${(err as Error).message}`, { regcode });
     return null;

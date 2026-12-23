@@ -555,9 +555,24 @@ datasets:
     recheck_against: The same code list, plus a few live register records in liquidation and in bankruptcy
     trigger: When the code list changes; annually
     as_of: 2026-12-23
-    evidence: "All 20 codes of CL010108 read 2026-12-23 at https://metais.slovensko.sk (code list repository); codes 2 and 3 seen on live register records the same day; pinned in sk-lv-fr-company-status.test.ts"
+    evidence: "All 20 codes of CL010108 read 2026-12-23 at https://metais.slovensko.sk (code list repository); codes 2 and 3 seen on live register records the same day; all 20 pinned in sk-lv-fr-company-status.test.ts"
     review_days: 365
     as_of_symbol: SLOVAK_LEGAL_STATUS_AS_OF
+  - id: french-judgment-forms
+    harm: A
+    file: apps/api/src/capabilities/lib/french-judgment-forms.ts
+    symbol: FRENCH_JUDGMENT_FORMS
+    tools:
+      - risk-narrative-generate
+    active: true
+    holds: The judgment forms of the French legal gazette (BODACC) and what each settles about insolvency; an unlisted form reads unclear
+    source: BODACC open data, insolvency notices (bodacc-datadila.opendatasoft.com)
+    recheck_against: The distinct judgment forms in the same dataset
+    trigger: When the gazette adds or renames a form; annually
+    as_of: 2026-12-23
+    evidence: "Distinct forms of 145,949 insolvency notices read 2026-12-23: 120,000 published since January 2025, and 25,949 older ones left after excluding the common forms; pinned in register-findings.test.ts"
+    review_days: 365
+    as_of_symbol: FRENCH_JUDGMENT_FORMS_AS_OF
   - id: latvian-insolvency-proceeding-forms
     harm: A
     file: apps/api/src/capabilities/lib/latvian-insolvency.ts
