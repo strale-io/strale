@@ -1,6 +1,7 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { SERPER_SEARCH_TIMEOUT_MS } from "../lib/serper-links.js";
-import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { isConnectionFailure, UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { logWarn } from "../lib/log.js";
 import { resolveCountryOrThrow } from "./lib/iso-3166.js";
 import { resolveLanguageOrThrow } from "./lib/language-tag.js";
 import {
@@ -157,7 +158,20 @@ async function mapBounded<T, R>(
 
 type Outcome =
   | { keyword: string; ok: true; result: KeywordRankResult }
-  | { keyword: string; ok: false; reason: string; detail?: string };
+  | { keyword: string; ok: false; reason: string; detail?: string; error?: unknown };
+
+/**
+ * Strale's own refusals, by name as container-track matches them: the vendor
+ * control tower (our Serper account exhausted, disabled or failing auth) and
+ * the paid-call guard (our own test traffic). They are not Serper failing, so
+ * the batch rethrows them unchanged, for the callers that already classify
+ * them (unbilled, not counted against the tool; the test runner quarantines
+ * on the guard's marker). Their messages name only the provider and a status.
+ */
+const STRALE_REFUSALS = new Set(["VendorUnavailableError", "PaidCallBlockedError"]);
+function isStraleRefusal(err: unknown): err is Error {
+  return err instanceof Error && STRALE_REFUSALS.has(err.name);
+}
 
 /**
  * A fixed, caller-free label for one keyword's failure. The raw error can
@@ -166,15 +180,58 @@ type Outcome =
  * The HTTP status is kept: it is Serper's own signal, and a real 401 or 403
  * from Serper should read as an expired credential.
  */
-export function failureLabel(raw: string): string {
+export function failureLabel(err: unknown): string {
+  const raw = errorText(err);
+  const name = (err as { name?: unknown } | null)?.name;
+  if (isStraleRefusal(err)) return "Strale refused the paid search before it was sent";
   const status = /Serper API returned HTTP (\d{3})/.exec(raw)?.[1];
   if (status) return `Serper returned HTTP ${status}`;
   if (/opaque redirect links for result position/.test(raw)) {
     return "Google result positions could not be resolved to a site";
   }
-  if (/budget ran out/.test(raw)) return "the call's time budget ran out before its search";
-  if (/timeout|timed out|aborted/i.test(raw)) return "the search timed out";
+  if (/budget ran out/.test(raw)) return "timed out: the call's time budget ran out before its search";
+  if (name === "TimeoutError" || name === "AbortError" || /timeout|timed out|aborted/i.test(raw)) {
+    return "the search timed out";
+  }
+  if (
+    isConnectionFailure(err) ||
+    /fetch failed|terminated|network error|ECONN|ENOTFOUND|EAI_AGAIN|EHOST|ENET|EPIPE|socket hang up/i.test(raw)
+  ) {
+    return "could not reach Serper (network error)";
+  }
   return "Serper gave an unusable response";
+}
+
+/**
+ * One operator line per failed batch: positions, labels, Serper's HTTP status
+ * and a short excerpt of its body. Caller-free: the excerpt is cut to 200
+ * characters with every keyword and the domain replaced, and no keyword,
+ * domain or other input is logged.
+ */
+function logFailedBatch(
+  failed: Array<{ position: number; keyword: string; reason: string; detail?: string }>,
+  domain: string,
+  total: number,
+): void {
+  const scrub = (text: string, keywords: string[]) => {
+    let out = text;
+    for (const k of [domain, ...keywords].filter((v) => v.length > 0)) {
+      out = out.split(k).join("[input]");
+    }
+    return out.slice(0, 200);
+  };
+  const keywords = failed.map((f) => f.keyword);
+  logWarn("keyword-rank-batch-unanswered", "keyword batch had unanswered keywords; call not billed", {
+    keywords_total: total,
+    failed: failed.map((f) => {
+      const m = /Serper API returned HTTP (\d{3}): ?([\s\S]*)/.exec(f.detail ?? "");
+      return {
+        position: f.position,
+        reason: f.reason,
+        ...(m ? { http_status: Number(m[1]), serper_body: scrub(m[2], keywords) } : {}),
+      };
+    }),
+  });
 }
 
 /** "keyword 3", "keywords 3 and 7", "keywords 1, 4 and 9" (1-based, in the order sent). */
@@ -238,12 +295,11 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
         } catch (second) {
           // degraded-ok: as above; kept as the outcome and thrown below.
           anyFailed = true;
-          const detail = errorText(second);
-          return { keyword, ok: false, reason: failureLabel(detail), detail };
+          return { keyword, ok: false, reason: failureLabel(second), detail: errorText(second), error: second };
         }
       }
       anyFailed = true;
-      return { keyword, ok: false, reason: failureLabel(reason), detail: reason };
+      return { keyword, ok: false, reason: failureLabel(first), detail: reason, error: first };
     }
   };
   const outcomes = await mapBounded(
@@ -253,6 +309,10 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
     () => anyFailed,
     (keyword): Outcome => ({ keyword, ok: false, reason: "not searched, because an earlier keyword failed" }),
   );
+
+  // Strale's own refusal is passed through unchanged; see STRALE_REFUSALS.
+  const refusal = outcomes.find((o) => !o.ok && isStraleRefusal(o.error));
+  if (refusal && !refusal.ok) throw refusal.error;
 
   const failedAt = outcomes.flatMap((o, i) => (o.ok ? [] : [i + 1]));
   if (failedAt.length > 0) {
@@ -271,12 +331,12 @@ registerCapability("keyword-rank-batch", async (input: CapabilityInput) => {
       // Not retryable by the rail: the call already spent its retries.
       { code: "partial_batch", retryable: false },
     );
-    throw Object.assign(err, {
-      failedKeywords: failedAt.map((i) => {
-        const o = outcomes[i - 1] as Extract<Outcome, { ok: false }>;
-        return { position: i, keyword: o.keyword, reason: o.reason, ...(o.detail ? { detail: o.detail } : {}) };
-      }),
+    const failedKeywords = failedAt.map((i) => {
+      const o = outcomes[i - 1] as Extract<Outcome, { ok: false }>;
+      return { position: i, keyword: o.keyword, reason: o.reason, ...(o.detail ? { detail: o.detail } : {}) };
     });
+    logFailedBatch(failedKeywords, domain, keywords.length);
+    throw Object.assign(err, { failedKeywords });
   }
 
   const results = outcomes.map((o) => {

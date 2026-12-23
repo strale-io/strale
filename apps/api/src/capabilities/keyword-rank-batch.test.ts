@@ -7,6 +7,11 @@
  * `fetch` is mocked throughout; no Serper call is made.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("../lib/log.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../lib/log.js")>()),
+  logWarn: vi.fn(),
+}));
 import { getDirectExecutor, type CapabilityInput } from "./index.js";
 import "./keyword-rank-batch.js";
 import "./keyword-rank-check.js";
@@ -15,7 +20,11 @@ import {
   BATCH_CONCURRENCY,
   MAX_BATCH_KEYWORDS,
   RETRY_SEARCHES,
+  failureLabel,
 } from "./keyword-rank-batch.js";
+import { logWarn } from "../lib/log.js";
+import { PaidCallBlockedError, runWithoutPaidCalls } from "../lib/paid-call-guard.js";
+import { VendorUnavailableError } from "../lib/vendor-control-tower.js";
 import { categorizeFailureReason, isRetryableFailure } from "../lib/trust-helpers.js";
 import { isPlatformRefusal, isUserInputError } from "../lib/circuit-breaker.js";
 import { readFileSync } from "node:fs";
@@ -294,6 +303,102 @@ describe("keyword-rank-batch", () => {
       expect(message).not.toContain("404-not-found");
       expect(categorizeFailureReason(message)).not.toMatch(/^(endpoint_gone|permanent_move|auth_expired)$/);
       expect(isUserInputError(message)).toBe(false);
+    });
+  });
+
+  describe("failure labels name the right party and classify as the breaker expects (round 4)", () => {
+    const fetchFailed = (code: string) => Object.assign(new TypeError("fetch failed"), { cause: { code } });
+    const timeout = Object.assign(new Error("The operation was aborted due to timeout"), { name: "TimeoutError" });
+    const cases: Array<[string, unknown, string, string]> = [
+      ["a Serper 503", new Error("Serper API returned HTTP 503: busy"), "Serper returned HTTP 503", "transient"],
+      ["a Serper 429", new Error("Serper API returned HTTP 429: slow down"), "Serper returned HTTP 429", "transient"],
+      ["a Serper 401", new Error("Serper API returned HTTP 401: bad key"), "Serper returned HTTP 401", "auth_expired"],
+      ["fetch failed (ECONNRESET)", fetchFailed("ECONNRESET"), "could not reach Serper (network error)", "transient"],
+      ["fetch failed (ENOTFOUND)", fetchFailed("ENOTFOUND"), "could not reach Serper (network error)", "transient"],
+      ["fetch failed (EAI_AGAIN)", fetchFailed("EAI_AGAIN"), "could not reach Serper (network error)", "transient"],
+      ["a bare errno error", Object.assign(new Error("read ECONNRESET"), { code: "ECONNRESET" }), "could not reach Serper (network error)", "transient"],
+      ["a search timeout", timeout, "the search timed out", "transient"],
+      ["the call's own budget", new Error("timeout: the call's time budget ran out before this keyword's search could start"), "timed out: the call's time budget ran out before its search", "transient"],
+      ["an unparseable body", new SyntaxError("Unexpected token < in JSON at position 0"), "Serper gave an unusable response", "unknown"],
+    ];
+
+    it.each(cases)("%s", (_name, err, label, category) => {
+      expect(failureLabel(err)).toBe(label);
+      expect(categorizeFailureReason(label)).toBe(category);
+    });
+
+    it("labels Strale's own refusals as ours, never as Serper's", () => {
+      for (const err of [new VendorUnavailableError("serper", "exhausted"), new PaidCallBlockedError("serper", "internal_test")]) {
+        const label = failureLabel(err);
+        expect(label).toBe("Strale refused the paid search before it was sent");
+        expect(label).not.toMatch(/serper/i);
+      }
+    });
+
+    it("a network failure reaches the breaker as transient through the real message", async () => {
+      fetchMock.mockImplementation(() => Promise.reject(fetchFailed("ECONNRESET")));
+      const error = await run({ domain: "mysite.example", keywords: ["alpha term"] }).then(() => null, (e: unknown) => e);
+      const message = (error as Error).message;
+      expect(message).toMatch(/keyword 1: could not reach Serper \(network error\)/);
+      expect(categorizeFailureReason(message)).toBe("transient");
+    });
+
+    it("passes the paid-call guard's refusal through unchanged, before any search", async () => {
+      const error = await runWithoutPaidCalls("internal_test", () =>
+        run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] }),
+      ).then(() => null, (e: unknown) => e);
+      expect(error).toBeInstanceOf(PaidCallBlockedError);
+      expect(searchCalls()).toHaveLength(0);
+    });
+
+    it("passes the vendor control tower's refusal through unchanged", async () => {
+      fetchMock.mockImplementation(() => Promise.reject(new VendorUnavailableError("serper", "exhausted")));
+      const error = await run({ domain: "mysite.example", keywords: ["alpha term", "beta term"] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(error).toBeInstanceOf(VendorUnavailableError);
+      expect((error as Error).message).not.toContain("alpha term");
+    });
+  });
+
+  describe("operators see Serper's status and body, without caller input (round 4)", () => {
+    const batchWarns = () =>
+      vi.mocked(logWarn).mock.calls.filter(([label]) => label === "keyword-rank-batch-unanswered");
+
+    it("logs one caller-free line per failed batch", async () => {
+      stubSearch((q) =>
+        q === "secret term"
+          ? new Response(`{"message":"upstream busy for secret term on mysite.example","statusCode":503}${"x".repeat(400)}`, { status: 503 })
+          : q === "other term"
+            ? new Response("bad key", { status: 401 })
+            : okJson(serp(q, 1)),
+      );
+
+      await run({ domain: "mysite.example", keywords: ["alpha term", "secret term", "other term"] }).then(
+        () => null,
+        (e: unknown) => e,
+      );
+      const warns = batchWarns();
+      expect(warns).toHaveLength(1);
+      const [, , ctx] = warns[0];
+      const line = JSON.stringify(ctx);
+      expect(line).not.toContain("secret term");
+      expect(line).not.toContain("other term");
+      expect(line).not.toContain("alpha term");
+      expect(line).not.toContain("mysite.example");
+      const failed = (ctx as { failed: Array<{ position: number; http_status?: number; serper_body?: string }> }).failed;
+      const byPosition = Object.fromEntries(failed.map((f) => [f.position, f]));
+      expect(byPosition[2].http_status).toBe(503);
+      expect(byPosition[2].serper_body).toContain("upstream busy for [input] on [input]");
+      expect(byPosition[2].serper_body!.length).toBeLessThanOrEqual(200);
+      expect(byPosition[3].http_status).toBe(401);
+    });
+
+    it("logs nothing for a batch that answers", async () => {
+      stubSearch((q) => okJson(serp(q, 1)));
+      await run({ domain: "mysite.example", keywords: ["alpha term"] });
+      expect(batchWarns()).toHaveLength(0);
     });
   });
 
