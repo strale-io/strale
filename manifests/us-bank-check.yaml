@@ -30,16 +30,16 @@ input_schema:
     bank_name:
       type: string
       maxLength: 120
-      description: "Bank name (e.g. JPMorgan Chase Bank). Legal, trade and former names are searched; '&' and 'and', N.A. and National Association, St. and Saint, dots and accents make no difference. Several possible banks come back as a list, not as a verdict."
+      description: "Bank name (e.g. JPMorgan Chase Bank). Legal, trade and former names are searched; '&' and 'and', N.A. and National Association, St. and Saint, dots and accents make no difference. Latin letters only. Several possible banks come back as a list, not as a verdict."
     state:
       type: string
-      description: "Two-letter state or territory of the bank's head office (e.g. OH), only with bank_name. Large banks often have their head office in another state than expected."
+      description: "Two-letter state or territory of the bank's head office (e.g. OH), only with bank_name. It chooses among insured banks of the same name; insured banks of that name in other states are still shown. Large banks often have their head office in another state than expected."
 output_schema:
   type: object
   example:
     result: bank
     fdic_insured: false
-    summary: "Silicon Valley Bank closed on 2023-03-10: it failed. It is not an open FDIC-insured bank now."
+    summary: "Silicon Valley Bank closed on 2023-03-10: it failed. It is not an open FDIC-insured bank now. Its successor First-Citizens Bank & Trust Company (certificate 11063, head office in NC) goes by the same or nearly the same name and is insured."
     bank:
       certificate_number: 24735
       name: Silicon Valley Bank
@@ -119,10 +119,10 @@ output_schema:
               enum: [failed, resolved_with_government_assistance, merged, closed_voluntarily, insurance_ended, not_stated]
             fdic_term: { type: [string, "null"], description: "The FDIC's own wording for the event." }
             successor: { type: [object, "null"], description: "The institution that directly followed: certificate_number, name, fdic_insured." }
-            latest_successor: { type: [object, "null"], description: "The last one in the chain, in the same form." }
+            latest_successor: { type: [object, "null"], description: "The last one in the chain, in the same form. Null when the FDIC names none." }
     candidates:
       type: array
-      description: "At most 25, closest first. Each has certificate_number, name, city, state, status, ended_on, how_it_ended, and matched_on, matched_name and match, which say which name matched and how closely."
+      description: "At most 25: the same or nearly the same name first, insured before closed. Each has certificate_number, name, city, state, status, ended_on, how_it_ended, and matched_on, matched_name and match, which say which name matched and how closely."
       items: { type: object }
     candidates_total: { type: integer, description: "All possible institutions, listed or not." }
     candidates_truncated: { type: boolean }
@@ -175,14 +175,17 @@ limitations:
   - title: A shared name gives a list, not a verdict
     text: >-
       Many US banks share a name, and closed banks stay in the data. Unless exactly one institution has the legal name
-      and no other comes near it, the answer is a list of candidates with the status of each.
+      and no other comes near it, the answer is a list of candidates with the status of each. A state picks an insured
+      bank among its namesakes. A closed bank gets a verdict by name only when no insured bank in any state has that
+      legal, trade or former name, or nearly so.
     category: accuracy
     severity: info
     workaround: Send the certificate_number of the right candidate.
   - title: Very common names need a state
     text: >-
       A name such as First National Bank matches thousands of records. The call is refused, uncharged, until a state or
-      another word of the name is added.
+      another word of the name is added. For such a name with a state, closed banks in other states are not searched, and
+      the answer says so. One bank is named just "Bank" (Iowa) and is found only by its certificate number, 14291.
     category: coverage
     severity: info
   - title: Credit unions are not covered
@@ -206,8 +209,10 @@ limitations:
     severity: warning
   - title: How a bank ended is the FDIC's own classification
     text: >-
-      The end is read from the change code on the institution's record. A few old records have none and say not_stated.
-      The FDIC's separate history and failures datasets are not used.
+      The end is read from the change code on the institution's record, so some banks on the FDIC's list of failed banks
+      do not read "failed" here (Superior Bank FSB, certificate 32646, reads as resolved with government assistance). A
+      few old records have no code and say not_stated. A successor or latest_successor can be missing. The FDIC's separate
+      history and failures datasets are not used.
     category: coverage
     severity: info
 

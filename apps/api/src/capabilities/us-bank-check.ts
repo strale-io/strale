@@ -1,5 +1,5 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { readJsonWithLimit } from "../lib/resource-limits.js";
+import { readJsonWithLimit, ResourceLimitError } from "../lib/resource-limits.js";
 import { STRALE_REGISTRY_USER_AGENT } from "../lib/user-agent.js";
 import { UpstreamUnavailableError, fetchUnavailable, httpUnavailable } from "../lib/upstream-result.js";
 import {
@@ -7,6 +7,7 @@ import {
   NAME_FIELDS,
   TRADE_FIELDS,
   compareNames,
+  foreignLetters,
   readBankName,
   searchFilter,
   tradeName,
@@ -29,6 +30,11 @@ import {
  *     exactly one record with that legal name and no other record whose legal,
  *     former or trade name is the same or nearly so. Everything else is a list
  *     of candidates, each with its own status.
+ *   - "not insured" about a closed bank when an insured one goes by the name.
+ *     Banks move their head office and closed charters stay in the data (PNC
+ *     Bank, N.A.: closed in Pennsylvania in 1996, insured in Delaware), so a
+ *     state can narrow a search to the wrong record. `choose` says no only when
+ *     no insured bank in any state has the name.
  *   - "not insured" because a name was missed. `fdic_insured` is only set when
  *     one record was identified. An empty search is `no_match` and says what it
  *     does not prove, credit unions (insured by the NCUA) included.
@@ -43,9 +49,12 @@ import {
 
 const ENDPOINT = "https://api.fdic.gov/banks/institutions";
 const LABEL = "FDIC BankFind";
-const TIMEOUT_MS = 15_000;
+/** For the whole call, up to three requests: a paid synchronous call has 15 seconds in all (SYNC_TRANSACTION_WALL_MS). */
+const TOTAL_MS = 12_000;
 /** More records than this for one name is a name too common to compare. */
 const MAX_RECORDS = 2_000;
+/** The register has 27,839 records. No name reaches this many: the filter was not applied. */
+const UNFILTERED = 20_000;
 const MAX_CANDIDATES = 25;
 /** The FDIC publishes weekly; an older copy cannot say what is insured now. */
 const MAX_AGE_DAYS = 45;
@@ -114,6 +123,13 @@ export function readQuery(input: CapabilityInput): BankQuery {
   if (/:\/\/|^www\.|^\S+\.(?:com|net|org|bank|gov|us)$/i.test(text)) {
     throw new Error("'bank_name' must be the bank's name, not a web address.");
   }
+  const foreign = foreignLetters(text);
+  if (foreign) {
+    throw new Error(
+      `'bank_name' must be in Latin letters: the FDIC's names have none like "${foreign}", and leaving them out could find another bank. ` +
+        "Send the bank's US legal name, or 'certificate_number'.",
+    );
+  }
   const name = readBankName(text);
   if (name.core.length < 2 || searchFilter(name) === null) {
     throw new Error("'bank_name' must be more than words most banks share: add the one that tells it from others, such as JPMorgan in JPMorgan Chase Bank.");
@@ -133,7 +149,7 @@ interface Reply {
   rows: Row[];
 }
 
-async function institutions(filters: string, limit: number): Promise<Reply> {
+async function institutions(filters: string, limit: number, deadline: AbortSignal): Promise<Reply> {
   const params = [
     `filters=${encodeURIComponent(filters)}`,
     `fields=${encodeURIComponent(FIELDS)}`,
@@ -146,7 +162,7 @@ async function institutions(filters: string, limit: number): Promise<Reply> {
     // unguarded-fetch-ok: fixed api.fdic.gov host
     res = await fetch(`${ENDPOINT}?${params}`, {
       headers: { "User-Agent": STRALE_REGISTRY_USER_AGENT, Accept: "application/json" },
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal: deadline,
     });
   } catch (err) {
     throw fetchUnavailable(LABEL, err);
@@ -156,48 +172,61 @@ async function institutions(filters: string, limit: number): Promise<Reply> {
   try {
     body = await readJsonWithLimit<Row>(res);
   } catch (err) {
+    // The shared reader's message is about a page the caller named; here the reply is the source's.
+    if (err instanceof ResourceLimitError) throw unusable("the reply was larger than this data can be.");
     throw fetchUnavailable(LABEL, err);
   }
   const total = (body?.meta as Row | undefined)?.total;
   if (!Array.isArray(body?.data) || typeof total !== "number") throw unusable("the reply was not a list of institutions.");
   const rows = body.data.map((d) => (d as Row | null)?.data as Row);
   if (rows.some((r) => typeof r !== "object" || r === null)) throw unusable("the reply was not a list of institutions.");
-  if (total <= limit && rows.length !== total) throw unusable(`the reply held ${rows.length} of ${total} institutions.`);
+  if (rows.length !== Math.min(total, limit)) throw unusable(`the reply held ${rows.length} of ${total} institutions.`);
+  if (new Set(rows.map((r) => Number(r.CERT))).size !== rows.length) throw unusable("the reply held one certificate number twice.");
   return { total, rows };
 }
 
 /** Records by certificate number. The control record proves that an absent number is really absent. */
-async function byCertificate(certs: number[]): Promise<Map<number, Row>> {
+async function byCertificate(certs: number[], deadline: AbortSignal): Promise<Map<number, Row>> {
   const wanted = [...new Set([...certs, CONTROL_CERT])];
-  const { rows } = await institutions(`CERT:(${wanted.join(" OR ")})`, wanted.length);
+  const { total, rows } = await institutions(`CERT:(${wanted.join(" OR ")})`, wanted.length, deadline);
+  if (total > wanted.length) throw unusable(`the reply counted ${total} institutions for ${wanted.length} certificate numbers.`);
   const found = new Map(rows.map((r) => [Number(r.CERT), r]));
   if (!found.has(CONTROL_CERT)) throw unusable("a bank that must be in the data did not come back.");
   if ([...found.keys()].some((c) => !wanted.includes(c))) throw unusable("the reply held other institutions than the ones asked for.");
   return found;
 }
 
-async function byName(q: BankQuery): Promise<{ rows: Row[]; stateOnly: boolean; asOf: string }> {
+interface Found {
+  matches: Match[];
+  /** True when closed banks in other states were left out, because the words are in too many records. */
+  openElsewhere: boolean;
+  asOf: string;
+}
+
+async function byName(q: BankQuery, deadline: AbortSignal): Promise<Found> {
   const filter = searchFilter(q.name!)!;
-  let reply = await institutions(filter, MAX_RECORDS);
-  let stateOnly = false;
-  if (reply.total > MAX_RECORDS && q.state) {
-    reply = await institutions(`(${filter}) AND STALP:${q.state}`, MAX_RECORDS);
-    stateOnly = true;
+  let reply = await institutions(filter, MAX_RECORDS, deadline);
+  let openElsewhere = false;
+  if (reply.total > MAX_RECORDS && reply.total < UNFILTERED && q.state) {
+    // Open banks in every state stay in: without them a closed bank here could be called uninsured while its namesake is insured.
+    reply = await institutions(`(${filter}) AND (STALP:${q.state} OR ACTIVE:1)`, MAX_RECORDS, deadline);
+    openElsewhere = true;
   }
+  if (reply.total >= UNFILTERED) throw unusable("the reply was not narrowed to the name.");
   if (reply.total > MAX_RECORDS) {
     throw new Error(
       `'bank_name' must be more specific: ${reply.total} FDIC records hold those words. ` +
         `${q.state ? "Add the city or another word of the name" : "Add 'state' or another word of the name"}, or send 'certificate_number'.`,
     );
   }
-  if (reply.rows.length === 0) {
-    const control = await institutions(searchFilter(readBankName(CONTROL_NAME))!, MAX_RECORDS);
-    if (!control.rows.some((r) => Number(r.CERT) === CONTROL_CERT)) {
-      throw unusable("a name search for a bank that must be in the data came back empty.");
-    }
-    return { rows: [], stateOnly, asOf: dataDate(control.rows) };
+  const matches = reply.rows.map((r) => matchRow(q.name!, r)).filter((m): m is Match => m !== null);
+  if (matches.length > 0) return { matches, openElsewhere, asOf: dataDate(reply.rows) };
+  // Nothing by this name, in no rows or in rows that all belong to others: believed only if the search finds a bank that is there.
+  const control = await institutions(searchFilter(readBankName(CONTROL_NAME))!, MAX_RECORDS, deadline);
+  if (!control.rows.some((r) => Number(r.CERT) === CONTROL_CERT && matchRow(readBankName(CONTROL_NAME), r)?.closeness === "exact")) {
+    throw unusable("a name search for a bank that must be in the data did not bring it.");
   }
-  return { rows: reply.rows, stateOnly, asOf: dataDate(reply.rows) };
+  return { matches, openElsewhere, asOf: dataDate([...reply.rows, ...control.rows]) };
 }
 
 // ─── Reading a record ────────────────────────────────────────────────────────
@@ -318,7 +347,7 @@ function describe(status: Status, name: string, ended: Standing["ended"], asOf: 
   return `${name} closed on ${ended!.date}: ${how[ended!.how]}. It is not an open FDIC-insured bank now.`;
 }
 
-async function bankAnswer(r: Row, asOf: string) {
+async function bankAnswer(r: Row, asOf: string, deadline: AbortSignal) {
   const cert = Number(r.CERT);
   const name = legalName(r);
   const { status, ended } = readStanding(r);
@@ -326,11 +355,13 @@ async function bankAnswer(r: Row, asOf: string) {
 
   let successor = null;
   let latest = null;
+  let carrier = "";
   if (ended) {
     const next = certOf(r.NEWCERT, cert);
     const last = certOf(r.ULTCERT, cert);
     if (next || last) {
-      const found = await byCertificate([next, last].filter((c): c is number => c !== null));
+      const found = await byCertificate([next, last].filter((c): c is number => c !== null), deadline);
+      dataDate([...found.values()]);
       const who = (c: number | null) => {
         if (c === null) return null;
         const row = found.get(c);
@@ -338,12 +369,16 @@ async function bankAnswer(r: Row, asOf: string) {
       };
       successor = who(next);
       latest = who(last);
+      const heir = [last, next].map((c) => (c === null ? undefined : found.get(c))).find((row) => row && carriesName(name, row));
+      if (heir) {
+        carrier = ` Its successor ${legalName(heir)} (certificate ${Number(heir.CERT)}, head office in ${str(heir.STALP)}) goes by the same or nearly the same name and is insured.`;
+      }
     }
   }
   return {
     result: "bank" as const,
     fdic_insured: status === "insured",
-    summary: describe(status, branch ? `The US branch of ${name}` : name, ended, asOf),
+    summary: describe(status, branch ? `The US branch of ${name}` : name, ended, asOf) + carrier,
     bank: {
       certificate_number: cert,
       name,
@@ -380,7 +415,7 @@ const rank = (m: Match) => CLOSENESS.indexOf(m.closeness) * 3 + KINDS.indexOf(m.
 
 function matchRow(name: BankName, row: Row): Match | null {
   const held: Array<[Kind, string | null]> = [
-    ["legal_name", str(row.NAME)],
+    ["legal_name", legalName(row)],
     ...TRADE_FIELDS.map((f): [Kind, string | null] => ["trade_name", str(row[f])]),
     ...FORMER_FIELDS.map((f): [Kind, string | null] => ["former_name", str(row[f])]),
   ];
@@ -404,6 +439,57 @@ export function onlyMatch(name: BankName, matches: Match[]): Match | null {
   return near.length === 0 ? exact[0] : null;
 }
 
+const isInsured = (m: Match) => readStanding(m.row).status === "insured";
+/** The same name, or the same but for "Bank" or a legal ending. */
+const isNear = (m: Match) => m.closeness !== "contains";
+
+function carriesName(name: string, row: Row): boolean {
+  const m = matchRow(readBankName(name), row);
+  return m !== null && isNear(m) && m.kind !== "former_name" && isInsured(m);
+}
+
+/**
+ * The one bank an answer may be about. `matches` holds the banks of every state:
+ * a state can pick an insured bank among its namesakes, but never a closed or
+ * uninsured one while an insured bank anywhere has the name.
+ */
+export function choose(name: BankName, matches: Match[], state: string | null): Match | null {
+  const only = onlyMatch(name, state ? matches.filter((m) => m.row.STALP === state) : matches);
+  if (!only || isInsured(only)) return only;
+  return matches.some((m) => isNear(m) && isInsured(m)) ? null : only;
+}
+
+const count = (n: number, one: string, many: string) => (n === 1 ? one : `${n} ${many}`);
+
+/** Who else has the name, for an answer about one bank. */
+function namesakes(only: Match, { matches, openElsewhere }: Found, state: string | null): string[] {
+  const others = matches.filter((m) => m !== only);
+  const near = others.filter(isNear);
+  const related = others.filter((m) => !isNear(m));
+  const insured = (list: Match[]) => `${list.filter(isInsured).length} insured now`;
+  const said: string[] = [];
+  const shared = near.some((m) => m.closeness === "exact");
+  if (near.length > 0) {
+    said.push(`${count(near.length, "One other institution has", "other institutions have")} ${shared ? "the same or nearly the same" : "nearly the same"} name (${insured(near)}).`);
+  }
+  if (related.length > 0) said.push(`${count(related.length, "One other has", "others have")} a longer or related name (${insured(related)}).`);
+  if (openElsewhere) said.push("Closed banks in other states were not searched.");
+  if (said.length === 0) return [];
+  const where = openElsewhere || shared ? ` with its head office in ${state}` : "";
+  return [`This is the only institution${where} with exactly this name. ${said.join(" ")} Compare the city and state.`];
+}
+
+/** The insured bank a list is most likely about, so that it is not missed among closed ones. */
+function insuredHolder(matches: Match[]): string {
+  const holders = matches.filter((m) => isNear(m) && isInsured(m));
+  if (holders.length === 0) return "";
+  if (holders.length > 1) return ` ${holders.length} insured banks have this name or nearly so.`;
+  const [m] = holders;
+  const how = m.kind === "legal_name" ? (m.closeness === "exact" ? "has this name" : "has nearly this name")
+    : m.kind === "trade_name" ? `uses the trade name ${m.heldName.replace(/["“”]/g, "")}` : `was formerly named ${m.heldName}`;
+  return ` One insured bank ${how}: ${legalName(m.row)}, certificate ${Number(m.row.CERT)}, head office in ${str(m.row.STALP)}.`;
+}
+
 function candidate(m: Match) {
   const { status, ended } = readStanding(m.row);
   return {
@@ -421,11 +507,12 @@ function candidate(m: Match) {
 }
 
 async function answer(q: BankQuery) {
+  const deadline = AbortSignal.timeout(TOTAL_MS);
   if (q.cert !== null) {
-    const found = await byCertificate([q.cert]);
+    const found = await byCertificate([q.cert], deadline);
     const asOf = dataDate([...found.values()]);
     const row = found.get(q.cert);
-    if (row) return { ...(await bankAnswer(row, asOf)), data_as_of: asOf };
+    if (row) return { ...(await bankAnswer(row, asOf, deadline)), data_as_of: asOf };
     return {
       result: "no_match" as const,
       fdic_insured: null,
@@ -436,39 +523,44 @@ async function answer(q: BankQuery) {
   }
 
   const name = q.name!;
-  const { rows, stateOnly, asOf } = await byName(q);
-  const all = rows.map((r) => matchRow(name, r)).filter((m): m is Match => m !== null);
+  const found = await byName(q, deadline);
+  const { matches: all, openElsewhere, asOf } = found;
   const inState = q.state ? all.filter((m) => m.row.STALP === q.state) : all;
-  const otherStates = q.state !== null && inState.length === 0 && all.length > 0;
-  const matches = otherStates ? all : inState;
+  // A bank elsewhere with the name itself is always shown; a looser match elsewhere only when the state has none.
+  const matches = inState.length > 0 ? all.filter((m) => inState.includes(m) || isNear(m)) : all;
 
   if (matches.length === 0) {
     return {
       result: "no_match" as const,
       fdic_insured: null,
       summary:
-        `No match found for "${q.text}"${stateOnly ? ` among banks with their head office in ${q.state}` : ""} in FDIC BankFind. ` +
+        `No match found for "${q.text}"${openElsewhere ? ` among banks with their head office in ${q.state} and open banks in other states` : ""} in FDIC BankFind. ` +
         "This does not mean the bank is uninsured: it can be listed under another legal name, and apps and financial technology " +
         "companies are not banks themselves but may keep money at one. Ask for the legal name or FDIC certificate number of the bank.",
       bank: null,
       data_as_of: asOf,
     };
   }
-  const only = otherStates ? null : onlyMatch(name, matches);
-  if (only) return { ...(await bankAnswer(only.row, asOf)), data_as_of: asOf, others: matches.length - 1 };
+  const only = choose(name, all, q.state);
+  if (only) return { ...(await bankAnswer(only.row, asOf, deadline)), data_as_of: asOf, namesakes: namesakes(only, found, q.state) };
 
-  const insured = (m: Match) => Number(readStanding(m.row).status === "insured");
   const listed = [...matches]
-    .sort((a, b) => rank(a) - rank(b) || insured(b) - insured(a) || Number(b.row.ASSET ?? 0) - Number(a.row.ASSET ?? 0))
+    .sort((a, b) =>
+      Number(isNear(b)) - Number(isNear(a)) ||
+      Number(isInsured(b)) - Number(isInsured(a)) ||
+      Number(inState.includes(b)) - Number(inState.includes(a)) ||
+      rank(a) - rank(b) ||
+      Number(b.row.ASSET ?? 0) - Number(a.row.ASSET ?? 0))
     .slice(0, MAX_CANDIDATES);
   return {
     result: "candidates" as const,
     fdic_insured: null,
     summary:
       `${matches.length === 1 ? "One institution is" : `${matches.length} institutions are`} possible for "${q.text}"` +
-      (otherStates ? `, none with its head office in ${q.state}` : q.state ? ` with a head office in ${q.state}` : "") +
+      (q.state ? `, ${inState.length === 0 ? "none" : inState.length} with a head office in ${q.state}` : "") +
       (matches.length > listed.length ? ` (the ${listed.length} closest are listed)` : "") +
-      ". This tool does not choose between them: pick the right one and send its 'certificate_number'.",
+      `.${insuredHolder(matches)}` +
+      " This tool does not choose between them: pick the right one and send its 'certificate_number'.",
     bank: null,
     candidates: listed.map(candidate),
     candidates_total: matches.length,
@@ -481,7 +573,6 @@ registerCapability("us-bank-check", async (input: CapabilityInput) => {
   const q = readQuery(input);
   const a = await answer(q);
   const creditUnion = q.text !== null && /credit\s+union|\bf\.?c\.?u\b/i.test(q.text);
-  const others = "others" in a ? a.others : 0;
   return {
     output: {
       result: a.result,
@@ -493,9 +584,7 @@ registerCapability("us-bank-check", async (input: CapabilityInput) => {
       candidates_truncated: "candidates" in a ? a.candidates_truncated : false,
       notes: [
         ...(a.result === "no_match" || creditUnion ? [CREDIT_UNION_NOTE] : []),
-        ...(others > 0
-          ? [`This is the only institution with exactly this name; ${others} more ${others === 1 ? "has" : "have"} a longer or related one. Compare the city and state.`]
-          : []),
+        ...("namesakes" in a ? a.namesakes : []),
         ...(a.bank?.foreign_bank_branch
           ? ["This record is the US branch of a foreign bank. It covers that branch only, not the bank abroad or its other offices."]
           : []),

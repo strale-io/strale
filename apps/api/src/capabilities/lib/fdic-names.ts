@@ -51,19 +51,21 @@ export interface BankName {
   all: string[];
 }
 
-const UNFOLDED: Record<string, string> = { Ø: "O", Æ: "AE", Œ: "OE", ß: "SS", Ł: "L", Đ: "D" };
+const UNFOLDED: Record<string, string> = { Ø: "O", Æ: "AE", Œ: "OE", ß: "SS", Ł: "L", Đ: "D", Ð: "D", Þ: "TH" };
+
+const fold = (raw: string) =>
+  raw.normalize("NFKD").replace(/\p{M}/gu, "").toUpperCase().replace(/[ØÆŒŁĐÐÞ]/g, (c) => UNFOLDED[c]);
+
+/** Letters and digits with no Latin form. Dropping them would turn "Citibank (中国)" into another bank. */
+export const foreignLetters = (raw: string): string => (fold(raw).match(/[\p{L}\p{N}]/gu) ?? []).filter((c) => !/[A-Z0-9]/.test(c)).join("");
 
 export function readBankName(raw: string): BankName {
-  const words = raw
-    .normalize("NFKD")
-    .replace(/\p{M}/gu, "")
-    .toUpperCase()
-    .replace(/[ØÆŒŁĐ]/g, (c) => UNFOLDED[c])
+  const words = fold(raw)
     .replace(/[&+]/g, " AND ")
     .replace(/[.'’‘`´]/g, "")
     .split(/[^A-Z0-9]+/)
     .filter(Boolean)
-    .map((w) => SAME_WORD[w] ?? w);
+    .map((w) => SAME_WORD[w] ?? w.replace(/^(?:1ST|2ND|3RD|4TH|5TH)(?=[A-Z]{3})/, (n) => SAME_WORD[n]));
   const all: string[] = [];
   let single = false;
   for (const w of words) {
@@ -149,7 +151,9 @@ const EITHER: Record<string, string> = {
 };
 
 const letters = (w: string, gap: string) => [...w].map((c) => (/[A-Z]/.test(c) ? `[${c}${c.toLowerCase()}]` : c)).join(gap);
-const word = (w: string, gap: string) => (EITHER[w] ? `(${letters(w, "")}|${letters(EITHER[w], "")})` : letters(w, gap));
+/** "FirstBank" is also written "1st Bank". */
+const ORDINAL = /^(FIRST|SECOND|THIRD|FOURTH|FIFTH)(.+)$/;
+const word = (w: string, gap: string): string => (ORDINAL.test(w) ? w.replace(ORDINAL, (_, n, rest) => `${word(n, gap)}${gap}${letters(rest, gap)}`) : EITHER[w] ? `(${letters(w, "")}|${letters(EITHER[w], "")})` : letters(w, gap));
 
 function patterns(name: BankName): string[] | null {
   // Spelled in several ways by the FDIC, so left out of the search and only compared.
@@ -175,7 +179,7 @@ function patterns(name: BankName): string[] | null {
   for (const w of [...new Set(telling)].sort((a, b) => b.length - a.length)) {
     const part = w.slice(0, Math.min(MAX_WORD, Math.floor(left)));
     if (part.length < 3) break;
-    out.push(`/.*${letters(part, GAP)}.*/`);
+    out.push(`/.*${word(part, GAP)}.*/`);
     left -= part.length;
   }
   for (const w of new Set(common)) {
