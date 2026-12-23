@@ -28,6 +28,11 @@ output_schema:
     company_type_code: AS
     register_type: Komercreģistrs
     status: Reģistrēts
+    status_reason: null
+    registration_status: Reģistrēts
+    legal_situation: null
+    legal_situation_since: null
+    insolvency_register_unavailable: false
     address: Mārupes nov., Mārupes pag., Lidosta "Rīga", Tehnikas iela 3
     postal_index: "1053"
     registration_date: "1995-02-08"
@@ -52,6 +57,33 @@ output_schema:
       type: string
     status:
       type: string
+      description: >-
+        Reģistrēts (registered, no open insolvency proceeding found), bankrupt, restructuring,
+        Likvidēts or Slēgts (removed), or unknown when insolvency could not be settled (see
+        status_reason)
+    status_reason:
+      type:
+        - string
+        - "null"
+      description: Why status is unknown, for example that the insolvency register was not reached; null otherwise
+    registration_status:
+      type: string
+      description: "Whether the company is on the register, without regard to insolvency: Reģistrēts, Likvidēts or Slēgts"
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        Form of the open proceeding in the insolvency register (INSOLVENCY, LEGAL_PROTECTION or
+        OUT_OF_COURT_LEGAL_PROTECTION); null when none is open or the register was not reached
+    legal_situation_since:
+      type:
+        - string
+        - "null"
+      description: Date the open proceeding started
+    insolvency_register_unavailable:
+      type: boolean
+      description: true when the insolvency register was not reached on this call, so insolvency was not checked
     address:
       type: string
     postal_index:
@@ -175,6 +207,12 @@ output_field_reliability:
   company_type_code: guaranteed
   register_type: guaranteed
   status: guaranteed
+  status_reason: rare
+  registration_status: guaranteed
+  # Null unless a proceeding is open in the insolvency register.
+  legal_situation: rare
+  legal_situation_since: rare
+  insolvency_register_unavailable: common
   address: common
   postal_index: common
   registration_date: guaranteed
@@ -199,6 +237,13 @@ output_field_reliability:
   registered_address: guaranteed
   date_incorporated: guaranteed
 limitations:
+  - title: Insolvency comes from a separate daily register file
+    text: >-
+      Open insolvency and legal-protection proceedings come from a separate daily dataset of the Enterprise
+      Register. A proceeding registered today can be missing until the next update. When that dataset does not
+      answer, `status` is `unknown` with a reason. Voluntary liquidation is not shown.
+    category: coverage
+    severity: warning
   - title: Only current officers are listed; no birth dates
     text: >-
       Lists persons currently entitled to represent the entity, including board members and chairs,

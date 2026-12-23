@@ -16,7 +16,7 @@ input_schema:
   properties:
     siren:
       type: string
-      description: 9-digit French company identifier (SIREN)
+      description: 9-digit French company identifier (SIREN); a 14-digit SIRET is also accepted
     company_name:
       type: string
       description: French company name to search for (alternative to SIREN)

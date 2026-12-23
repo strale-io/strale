@@ -159,11 +159,14 @@ export const STATUS_MAP_ROWS: readonly StatusMapRow[] = [
   { slug: IE, raw: "Ceased", status: "inactive", source: IE_SRC },
   { slug: IE, raw: "Ceased IRL", status: "inactive", source: IE_SRC },
 
-  // Latvia. deriveStatus() in latvian-company-data.ts: terminated flag -> "Likvidēts"
+  // Latvia. registrationStatus() in latvian-company-data.ts: terminated flag -> "Likvidēts"
   // (liquidated), a closed date -> "Slēgts" (closed), otherwise "Reģistrēts" (registered).
-  { slug: LV, raw: "Reģistrēts", status: "active", source: "executor: latvian-company-data.ts deriveStatus; manifest fixture" },
-  { slug: LV, raw: "Slēgts", status: "inactive", source: "executor: latvian-company-data.ts deriveStatus (closed date set)" },
-  { slug: LV, raw: "Likvidēts", status: "dissolved", source: "executor: latvian-company-data.ts deriveStatus (terminated: liquidation completed)" },
+  { slug: LV, raw: "Reģistrēts", status: "active", source: "executor: latvian-company-data.ts (registered, no open proceeding in the insolvency register); manifest fixture" },
+  { slug: LV, raw: "Slēgts", status: "inactive", source: "executor: latvian-company-data.ts registrationStatus (closed date set)" },
+  { slug: LV, raw: "Likvidēts", status: "dissolved", source: "executor: latvian-company-data.ts registrationStatus (terminated: liquidation completed)" },
+  { slug: LV, raw: "bankrupt", status: "in_insolvency", source: "executor: lib/latvian-insolvency.ts (open INSOLVENCY proceeding)" },
+  { slug: LV, raw: "restructuring", status: "in_insolvency", source: "executor: lib/latvian-insolvency.ts (open legal-protection proceeding)" },
+  { slug: LV, raw: "unknown", status: "unknown", source: "executor: lib/latvian-insolvency.ts (register not reached, or an entry that does not settle the question)" },
 
   // Norway: deleted tombstones take precedence over live-unit flags.
   { slug: NO, raw: "deleted", status: "struck_off", source: "executor: norwegian-company-data.ts:120-121 (SlettetEnhet or slettedato)" },

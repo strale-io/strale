@@ -1,6 +1,11 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatLV } from "../lib/vat-derivation.js";
 import { logWarn } from "../lib/log.js";
+import {
+  fetchLatvianInsolvency,
+  INSOLVENCY_REGISTER_NOT_REACHED,
+  latvianInsolvencyUrl,
+} from "./lib/latvian-insolvency.js";
 
 /**
  * Latvian company data via the data.gov.lv CKAN datastore API.
@@ -224,7 +229,8 @@ function clean(s: string | null | undefined): string | null {
   return trimmed.length > 0 ? trimmed : null;
 }
 
-function deriveStatus(record: LvRecord): string {
+/** Registered or removed. Insolvency is in a separate dataset. */
+function registrationStatus(record: LvRecord): string {
   if (record.terminated) return "Likvidēts";
   if (clean(record.closed)) return "Slēgts";
   return "Reģistrēts";
@@ -251,14 +257,30 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
   const record = reg ? await lookupByRegcode(reg) : await lookupByName(trimmed);
 
   const regNum = String(record.regcode);
-  const officersResult = await fetchLegalRepresentatives(regNum);
+  const [officersResult, insolvency] = await Promise.all([
+    fetchLegalRepresentatives(regNum),
+    fetchLatvianInsolvency(regNum),
+  ]);
+  const registration = registrationStatus(record);
+  // A removed company keeps its removal status. For a registered one an open
+  // proceeding decides, and a register that was not reached is never clean.
+  const stillRegistered = registration === "Reģistrēts";
+  const insolvencyStatus = insolvency ? insolvency.status : "unknown";
+  const status = (stillRegistered && insolvencyStatus) || registration;
   const output = {
     company_name: clean(record.name),
     reg_number: regNum,
     company_type: clean(record.type_text),
     company_type_code: clean(record.type),
     register_type: clean(record.regtype_text),
-    status: deriveStatus(record),
+    status,
+    status_reason: status === "unknown" ? (insolvency?.reason ?? INSOLVENCY_REGISTER_NOT_REACHED) : null,
+    registration_status: registration,
+    legal_situation: insolvency?.form ?? null,
+    legal_situation_since: insolvency?.since ?? null,
+    // true when the insolvency dataset gave no answer, so nothing above says
+    // the company has no open proceeding.
+    insolvency_register_unavailable: insolvency === null,
     address: clean(record.address),
     postal_index: record.index != null ? String(record.index) : null,
     registration_date: toIsoDate(record.registered),
@@ -322,7 +344,10 @@ registerCapability("latvian-company-data", async (input: CapabilityInput) => {
       license_url: "https://creativecommons.org/publicdomain/zero/1.0/",
       attribution: "Uzņēmumu reģistrs (Latvian Enterprise Register) — data.gov.lv",
       source_note:
-        "Daily snapshot from the Latvian Open Data Portal (data.gov.lv) — Uzņēmumu reģistra atvērtie dati. Real-time API via CKAN datastore_search.",
+        "Daily snapshot from the Latvian Open Data Portal (data.gov.lv) — Uzņēmumu reģistra atvērtie dati. Real-time API via CKAN datastore_search. " +
+        (insolvency
+          ? `Open insolvency proceedings from the register's dataset "maksatnespejas-procesi" (CC0 1.0): ${latvianInsolvencyUrl(regNum)}`
+          : INSOLVENCY_REGISTER_NOT_REACHED),
     },
   };
 });

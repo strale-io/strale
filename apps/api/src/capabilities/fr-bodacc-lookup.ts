@@ -13,7 +13,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
  * count + most-recent-insolvency to top-level fields.
  *
  * Source: data.gouv.fr / Direction de l'information légale et
- * administrative. Free, no auth, CC-BY-2.0.
+ * administrative. Free, no auth, Licence Ouverte / Open Licence.
  */
 
 const BODACC_API =
@@ -35,7 +35,9 @@ type Announcement = {
 };
 
 function normalizeSiren(input: string): string {
-  return input.replace(/\s+/g, "").trim();
+  const digits = input.replace(/\s+/g, "");
+  // A SIRET (14 digits, one establishment) starts with the company's SIREN.
+  return /^\d{14}$/.test(digits) ? digits.slice(0, 9) : digits;
 }
 
 function safeParseJson(value: unknown): Record<string, unknown> | null {
@@ -171,6 +173,9 @@ registerCapability("fr-bodacc-lookup", async (input: CapabilityInput) => {
     provenance: {
       source: "bodacc-datadila.opendatasoft.com",
       fetched_at: new Date().toISOString(),
+      license: "Licence Ouverte / Open Licence",
+      license_url: "https://github.com/etalab/licence-ouverte/blob/master/open-licence.md",
+      attribution: "Source: BODACC, DILA (Direction de l'information légale et administrative)",
     },
   };
 });

@@ -62,7 +62,9 @@ function escapeOdsqlString(value: string): string {
 }
 
 registerCapability("french-insolvency-check", async (input: CapabilityInput) => {
-  const sirenRaw = ((input.siren as string) ?? "").trim().replace(/\s+/g, "");
+  const digits = ((input.siren as string) ?? "").trim().replace(/\s+/g, "");
+  // A SIRET (14 digits, one establishment) starts with the company's SIREN.
+  const sirenRaw = /^\d{14}$/.test(digits) ? digits.slice(0, 9) : digits;
   const companyName = ((input.company_name as string) ?? (input.task as string) ?? "").trim();
 
   if (!sirenRaw && !companyName) {
@@ -126,6 +128,9 @@ registerCapability("french-insolvency-check", async (input: CapabilityInput) => 
       upstream_vendor: "DILA (Direction de l'information légale et administrative, French government)",
       acquisition_method: "direct_api",
       primary_source_reference: "https://www.data.gouv.fr/en/datasets/bodacc/",
+      license: "Licence Ouverte / Open Licence",
+      license_url: "https://github.com/etalab/licence-ouverte/blob/master/open-licence.md",
+      attribution: "Source: BODACC, DILA (Direction de l'information légale et administrative)",
     },
   };
 });

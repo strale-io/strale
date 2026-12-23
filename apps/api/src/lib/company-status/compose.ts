@@ -157,6 +157,14 @@ function seNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] {
   return notices;
 }
 
+/** The open proceeding latvian-company-data read, or null when it did not reach the insolvency register. */
+function lvNotices(registryOut: Record<string, unknown>): InsolvencyNotice[] | null {
+  if (registryOut.insolvency_register_unavailable !== false) return null;
+  const type = str(registryOut.legal_situation);
+  if (!type) return [];
+  return [{ date: str(registryOut.legal_situation_since), type, source_url: "https://data.gov.lv/dati/lv/dataset/maksatnespejas-procesi" }];
+}
+
 /** Singapore's executor names the field entity_name; the others use company_name. */
 function registryName(out: Record<string, unknown>): string | null {
   return str(out.company_name) ?? str(out.entity_name) ?? str(out.legal_name);
@@ -303,6 +311,11 @@ export async function runCompanyStatusCheck(input: CapabilityInput, deps: Compos
       checked: false,
       reason: `No official insolvency source is connected for ${route.iso}.`,
     };
+  } else if (route.iso === "LV") {
+    const notices = lvNotices(registryOut);
+    insolvency = notices
+      ? { checked: true, source: route.insolvency.name, notices_found: notices.length, notices }
+      : { checked: false, reason: str(registryOut.status_reason) ?? "The Latvian insolvency register was not reached on this call." };
   } else if (route.insolvency.kind === "same_record") {
     // swedish-company-data keeps only the proceedings list and drops Bolagsverket's per-block
     // `fel` (failed to load) marker, so an empty list cannot be told from a block that failed.

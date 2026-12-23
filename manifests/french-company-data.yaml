@@ -134,6 +134,13 @@ output_field_reliability:
   # class fix, 2026-08-14.
   match_confidence: rare
 limitations:
+  - title: Insolvency proceedings do not change the status
+    text: >-
+      `status` only shows whether the company is open or closed in the French business register. A company in
+      safeguard, receivership or liquidation proceedings can still be `active`; use `french-insolvency-check`
+      for those.
+    category: coverage
+    severity: warning
   - title: Financial statements require separate registry access
     text: Returns INSEE/SIRENE data through api.gouv.fr. Financial statements require separate access through INPI.
     category: coverage
