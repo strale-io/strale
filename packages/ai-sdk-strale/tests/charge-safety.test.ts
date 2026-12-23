@@ -72,6 +72,14 @@ for (const [name, answer] of Object.entries(broken)) {
   });
 }
 
+test("a bundle that was stopped does not read as a success when it is collected by key", async (t) => {
+  const { run } = await api(t, (_q, res) => json(res, 200, replayed.bundle_stopped));
+  const out = await run({ ...CALL, type: "solution", idempotency_key: "k-1" });
+  assert.equal(out.ok, false);
+  assert.deepEqual(out.gated, replayed.bundle_stopped.result.gated);
+  assert.equal(out.price_cents, 0);
+});
+
 test("a timed-out or cancelled call gives the key and keeps the error name", async (t) => {
   const { calls, run } = await api(t, () => {}, { timeoutMs: 200 });
   const slow = await run(CALL);

@@ -594,6 +594,28 @@ test('a check that is already running gives its key, also on a new run', async (
 	}
 });
 
+for (const pasted of ['Idempotency Key: k-1', 'idempotency_key=k-1', '"Idempotency Key: k-1"', '`k-1`', 'k-1.']) {
+	test(`the key field reads the key in ${pasted}`, async () => {
+		const ctx = context(withKey(vatItem, pasted), (options) => collected(options.body.capability_slug));
+		await node.execute.call(ctx);
+		assert.deepEqual(ctx.calls.map(sentKey), ['k-1-vat-validate']);
+	});
+}
+
+for (const pasted of ['k 1', 'my key k-1', 'Idempotency Key:', 'Idempotency Key k-1', '""']) {
+	test(`the key field refuses ${pasted} without sending`, async () => {
+		const ctx = context(withKey(vatItem, pasted), bySlug);
+		const error = await failure(ctx);
+		assert.match(error.message, /^The Idempotency Key field must hold one key, without spaces.*Nothing was sent/);
+		assert.equal(ctx.calls.length, 0);
+	});
+}
+
+test('the key field says that a key belongs to one item', () => {
+	const field = node.description.properties.find((p) => p.name === 'idempotencyKey');
+	assert.match(field.description, /with several items, run only that item/);
+});
+
 test('a repeated run that meets another error keeps its key', async () => {
 	const limited = await failure(context(withKey(vatItem, 'k-1'), () => refusal('rate_limited', 429)));
 	assert.match(limited.description, /earlier call may still have been charged/);

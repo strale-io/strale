@@ -162,6 +162,14 @@ test("the key of a failed call says that it was not charged", async (t) => {
   assert.deepEqual(error.details.result, replayed.failed);
 });
 
+test("a recorded failure is an error, also when the caller gave no key", async (t) => {
+  // Something on the way can send a new call twice.
+  const { run } = await api(t, (_q, res) => json(res, 200, replayed.failed));
+  const { code, error } = await run(RUN);
+  assert.equal(code, EXIT.API_ERROR);
+  assert.match(error.message, /failed and was not charged/);
+});
+
 test("a call that never left says that nothing was charged", async () => {
   const run = cli({ STRALE_API_KEY: KEY }, "http://127.0.0.1:1");
   const { code, error } = await run(RUN);

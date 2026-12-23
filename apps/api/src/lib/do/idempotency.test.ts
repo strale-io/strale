@@ -12,7 +12,8 @@ const fixture = JSON.parse(readFileSync(new URL("./__fixtures__/replayed-call.js
 const db = { select: () => ({ from: () => ({ where: () => ({ limit: async () => [{ balanceCents: 100 }] }) }) }) };
 
 describe("the answer to a repeated idempotency key", () => {
-  for (const [status, body] of Object.entries<any>(fixture)) {
+  for (const status of ["completed", "failed"]) {
+    const body = fixture[status];
     it(`is flat, not nested in "result", for a ${status} call`, async () => {
       const recorded = {
         id: body.transaction_id,

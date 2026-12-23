@@ -353,3 +353,11 @@ test('the n8n and Zapier copies are made from the same charge-safety file',()=>{
   const {outputText}=ts.transpileModule(own,{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}});
   assert.equal(zapier,outputText);
 });
+
+test('a bundle that was stopped says so when it is collected by key',async t=>{
+  const {bundle_stopped}=JSON.parse(readFileSync(new URL('../../../apps/api/src/lib/do/__fixtures__/replayed-call.json',import.meta.url),'utf8'));
+  const {opts}=await api(t,(_q,res)=>json(res,200,bundle_stopped));
+  const answer=(await broadTools(opts,[bundle]).strale_execute.call({slug:'kyb-bundle',inputs:{n:1},idempotency_key:'k-1'})).content[0].text;
+  assert.match(answer,/"gated":\s*\{[^}]*"charged":\s*false/);
+  assert.match(answer,/"price_cents":\s*0/);
+});

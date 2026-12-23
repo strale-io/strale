@@ -51,7 +51,8 @@ key you use.
 - **Items without a result.** When a check may have been charged and no result
   came back, the error gives an **Idempotency Key**. Paste it in the node's
   Idempotency Key field, keep the other fields the same and run that item
-  again. Checks that were already paid for are not charged again, and a check
+  again. A key belongs to one item: with several items, run only that item.
+  Checks that were already paid for are not charged again, and a check
   that failed without a charge runs anew. A key works for 90 days, or until you
   delete the transaction or close the account. Empty the field afterwards.
 - **Name lookups.** In the United Kingdom, Norway and Finland, a name lookup

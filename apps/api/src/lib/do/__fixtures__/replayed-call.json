@@ -20,5 +20,37 @@
     "output": null,
     "provenance": null,
     "meta": { "idempotency_replay": true, "audit": null }
+  },
+  "bundle_stopped": {
+    "result": {
+      "transaction_id": "t-2",
+      "solution_slug": "domain-check",
+      "status": "completed",
+      "steps": {
+        "domain-reputation": { "resolves": false },
+        "ssl-check": { "skipped": true, "reason": "Not run — the domain does not resolve" }
+      },
+      "price_cents": 0,
+      "latency_ms": 10,
+      "gated": {
+        "stopped_at": "domain-reputation",
+        "field": "resolves",
+        "observed": false,
+        "reason": "the domain does not resolve",
+        "charged": false
+      }
+    },
+    "meta": {
+      "idempotency_replay": true,
+      "audit": {
+        "steps": [
+          { "index": 0, "capabilitySlug": "domain-reputation", "status": "completed", "latencyMs": 5, "error": null },
+          { "index": 1, "capabilitySlug": "ssl-check", "status": "skipped", "latencyMs": 0, "error": "Not run — the domain does not resolve" }
+        ],
+        "stepsSucceeded": 1,
+        "stepsFailed": 0,
+        "refunded": true
+      }
+    }
   }
 }

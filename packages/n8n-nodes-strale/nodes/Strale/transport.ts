@@ -121,11 +121,11 @@ export class PaidItem {
 
 	/** `given`: the Idempotency Key field. Empty means that no key was given. */
 	static async start(ctx: IExecuteFunctions, itemIndex: number, given: string): Promise<PaidItem> {
-		const key = given.trim();
 		try {
+			const key = pastedKey(given);
 			const credentials = await ctx.getCredentials('straleApi', itemIndex);
 			const apiKey = cleanApiKey(String(credentials.apiKey ?? ''));
-			return new PaidItem(ctx, itemIndex, apiKey, idempotencyKeyFor(key || undefined), key !== '');
+			return new PaidItem(ctx, itemIndex, apiKey, idempotencyKeyFor(key), key !== undefined);
 		} catch (error) {
 			throw new NodeOperationError(ctx.getNode(), label((error as Error).message), { itemIndex });
 		}
@@ -315,6 +315,23 @@ export class PaidItem {
 			description: withKey ? `${text} Idempotency Key: ${this.key}` : text,
 		});
 	}
+}
+
+const KEY_FIELD_REFUSED =
+	'The idempotency_key field must hold one key, without spaces or line breaks. Nothing was sent. Paste only the key from the earlier error, or empty the field for a new paid run.';
+
+/**
+ * The key in the Idempotency Key field, also when it was pasted with its
+ * label or quotes. Undefined when the field is empty.
+ */
+function pastedKey(value: string): string | undefined {
+	const field = value.trim();
+	if (!field) return undefined;
+	const key = field
+		.replace(/^["'`]*idempotency[\s_-]*key["'`]*\s*[:=]\s*/i, '')
+		.replace(/^["'`]+|["'`.,;]+$/g, '');
+	if (!key || /\s/.test(key)) throw new Error(KEY_FIELD_REFUSED);
+	return key;
 }
 
 /** The user sees the name of the field, not of the parameter. */

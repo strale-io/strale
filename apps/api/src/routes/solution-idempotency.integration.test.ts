@@ -201,6 +201,27 @@ describeMaybe("solution execute: Idempotency-Key", () => {
     expect(retry.status).toBeLessThan(500);
     expect(runs).toBe(1);
     expect(await balance()).toBe(STARTING_BALANCE);
+    const [said, repeated] = [await first.json(), await retry.json()] as Array<{ result: any }>;
+    expect(repeated!.result).toMatchObject({ status: "failed", price_cents: 0, details: { charged: false, reason: said!.result.details.reason } });
+    expect(repeated!.result.errors).toHaveLength(said!.result.errors.length);
+  });
+
+  it("a repeat of a run that a gate stopped says so, as the first answer did, and is not charged", async () => {
+    await seed();
+    // The seeded step answers { ok: true }, which trips this gate.
+    await db.update(solutionSteps)
+      .set({ gateCondition: { field: "ok", equals: true, reason: "there is nothing to check" } })
+      .where(eq(solutionSteps.solutionId, solutionId));
+    const key = `k-${randomUUID()}`;
+    const first = (await (await run(key)).json()) as { result: any };
+    const again = (await (await run(key)).json()) as { result: any; meta: any };
+    expect(again.meta.idempotency_replay).toBe(true);
+    expect(first.result.gated).toMatchObject({ field: "ok", charged: false });
+    expect(again.result.gated).toEqual(first.result.gated);
+    expect(again.result.price_cents).toBe(0);
+    expect(again.result.status).toBe(first.result.status);
+    expect(runs).toBe(1);
+    expect(await balance()).toBe(STARTING_BALANCE);
   });
 
   it("two concurrent requests with one key run once; the other is a 409 or a replay, never a 500", async () => {

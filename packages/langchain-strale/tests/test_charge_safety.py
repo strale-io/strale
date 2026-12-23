@@ -338,5 +338,15 @@ def test_a_bundle_carries_a_key_too(api):
     assert out["idempotency_key"] == calls[0]["key"]
 
 
+def test_a_stopped_bundle_collected_by_key_is_not_a_success(api):
+    stopped = REPLAYED["bundle_stopped"]
+    url, _ = api(sends(200, stopped))
+    args = {"slug": "domain-check", "type": "solution", "inputs": {}, "idempotency_key": "k-1"}
+    out = json.loads(StraleToolkit(api_key=KEY, base_url=url).get_meta_tools()[1].invoke(args))
+    assert out["ok"] is False
+    assert out["gated"] == stopped["result"]["gated"]
+    assert out["price_cents"] == 0
+
+
 def test_the_toolkit_does_not_show_its_key():
     assert "sk_live" not in repr(StraleToolkit(api_key=KEY))

@@ -481,7 +481,7 @@ async function cmdRun(deps: CliDeps, argv: string[]): Promise<unknown> {
   const paid = auth === "optional" && apiKeyFrom(deps) !== undefined;
   const charge: Charge = { key, repeated: givenKey !== undefined, chargeable: paid && !p.flags.has("dry-run") };
   const first = await request<DoBody>(deps, { method: "POST", path: "/v1/do?src=cli", body, auth, charge });
-  if (charge.repeated && isFailedReplay(first)) {
+  if (isFailedReplay(first)) {
     throw new CliError(
       {
         error_code: "execution_failed",

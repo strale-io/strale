@@ -26,7 +26,16 @@ const tools = [strale];
 
 The agent describes what it needs in plain language, for example `validate VAT number SE556703748501`. Strale matches a tool, runs it and returns JSON with `capability_used`, `price_cents`, `output` and `provenance` (the source and fetch time). A failed call returns `{ "error": true, "error_code", "message" }` instead of throwing.
 
-Every call carries an idempotency key. When it is unclear whether a call was charged (a timeout, a lost connection, a gateway error), the answer also has `idempotency_key` and says so. Send the same text again with `idempotency_key: <key>` as the last line to collect the result without a second charge. This works for 90 days, or until you delete the transaction or close the account. The tool's description tells the agent this.
+Every call carries an idempotency key. When it is unclear whether a call was charged (a timeout, a lost connection, a gateway error), the answer also has `idempotency_key` and says so. Send the same text again with that key as the last line to collect the result without a second charge:
+
+```text
+validate VAT number SE556703748501
+idempotency_key: 1b4e28ba-2fa1-41d2-883f-b9a761bde3fb
+```
+
+This works for 90 days, or until you delete the transaction or close the account. The tool's description tells the agent this.
+
+The line may also have quotes, backticks or brackets around it, `=` instead of `:`, or capitals. A text that mentions an idempotency key in any other way is not sent, because it could be a repeat that would be charged again: the answer is an `invalid_request` error. If your text is a new task that only mentions these words, add the last line `idempotency_key: none`.
 
 ## Options
 

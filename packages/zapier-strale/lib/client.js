@@ -22,6 +22,23 @@ const EARLIER_CHECK_PAID = `An earlier check of this run finished and was charge
 // How many recorded failures of one check a repeated run steps over.
 const MAX_ATTEMPTS = 10;
 
+const KEY_FIELD_REFUSED =
+  "The idempotency_key field must hold one key, without spaces or line breaks. Nothing was sent. Paste only the key from the earlier error, or empty the field for a new paid run.";
+
+/**
+ * The key in the Idempotency Key field, also when it was pasted with its
+ * label or quotes. Undefined when the field is empty.
+ */
+function pastedKey(value) {
+  const field = (value ?? "").toString().trim();
+  if (!field) return undefined;
+  const key = field
+    .replace(/^["'`]*idempotency[\s_-]*key["'`]*\s*[:=]\s*/i, "")
+    .replace(/^["'`]+|["'`.,;]+$/g, "");
+  if (!key || /\s/.test(key)) throw new Error(KEY_FIELD_REFUSED);
+  return key;
+}
+
 function apiKey(z, bundle) {
   try {
     return cleanApiKey(bundle.authData.api_key);
@@ -127,11 +144,10 @@ class PaidRun {
     this.z = z;
     this.bundle = bundle;
     this.deadline = deadline;
-    // An empty form field means that no key was given.
-    const given = (bundle.inputData.idempotency_key ?? "").toString().trim();
-    this.repeated = given !== "";
     try {
-      this.key = idempotencyKeyFor(given || undefined);
+      const given = pastedKey(bundle.inputData.idempotency_key);
+      this.repeated = given !== undefined;
+      this.key = idempotencyKeyFor(given);
     } catch (err) {
       throw new z.errors.HaltedError(this.text(err.message));
     }

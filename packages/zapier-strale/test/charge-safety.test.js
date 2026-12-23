@@ -140,6 +140,37 @@ describe("Zapier charge safety", () => {
     assert.deepEqual(sent[0].body.inputs, { vat_number: "EXAMPLE" });
   });
 
+  for (const pasted of [
+    "Idempotency Key: k-1",
+    "idempotency_key=k-1",
+    '"Idempotency Key: k-1"',
+    "`k-1`",
+    "k-1.",
+  ])
+    it(`reads the key in ${pasted}`, async () => {
+      const sent = api(collected("vat-validate"));
+      await run("check_eu_vat", { ...vat, idempotency_key: pasted });
+      assert.equal(sent[0].key, "k-1-vat-validate");
+    });
+
+  for (const pasted of [
+    "k 1",
+    "my key k-1",
+    "Idempotency Key:",
+    "Idempotency Key k-1",
+    '""',
+  ])
+    it(`refuses ${pasted} without sending`, async () => {
+      const e = await failure(
+        run("check_eu_vat", { ...vat, idempotency_key: pasted })
+      );
+      assert.equal(e.name, "HaltedError");
+      assert.match(
+        e.message,
+        /The Idempotency Key field must hold one key, without spaces.*Nothing was sent/
+      );
+    });
+
   it("treats an empty key field as no key and refuses one that cannot be sent", async () => {
     const sent = api(done("vat-validate"));
     await run("check_eu_vat", { ...vat, idempotency_key: "" });

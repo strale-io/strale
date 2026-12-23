@@ -29,7 +29,7 @@ import {
 } from "../lib/idempotency-fingerprint.js";
 import { inputForPersistence } from "../lib/never-persist-inputs.js";
 import { extractClientMeta } from "../lib/attribution.js";
-import { solutions, walletTransactions, transactions, batchOrders } from "../db/schema.js";
+import { solutions, solutionSteps, walletTransactions, transactions, batchOrders } from "../db/schema.js";
 import { pgErrorCode } from "../lib/db-error.js";
 import { authMiddleware } from "../lib/middleware.js";
 import { rateLimitByKey } from "../lib/rate-limit.js";
@@ -39,6 +39,7 @@ import { spendCapWouldExceed } from "./do.js";
 import { validateDispatchInput } from "../lib/input-validation.js";
 import { validateX402Input } from "../lib/x402-input-validation.js";
 import { stepsThatRan, executeSolution } from "../lib/solution-executor.js";
+import { replayedBundle } from "../lib/solution-replay.js";
 import { anyStepRetryable, stepFailureEntries } from "../lib/solution-step-failure.js";
 import {
   aggregateSolutionOutcome,
@@ -364,21 +365,14 @@ solutionExecuteRoute.post(
         // The whole point: the bundle is NOT executed again and NOT charged
         // again. Pre-WP6 a retry of a €2.50 solution simply ran and billed a
         // second time.
+        const gates = await db
+          .select({ capabilitySlug: solutionSteps.capabilitySlug, gateCondition: solutionSteps.gateCondition })
+          .from(solutionSteps)
+          .where(eq(solutionSteps.solutionId, sol.id))
+          .orderBy(solutionSteps.stepOrder);
         const prior = txResult.replayOf!;
-        return c.json({
-          result: {
-            transaction_id: prior.id,
-            solution_slug: sol.slug,
-            status: prior.status,
-            steps: (prior.output as { steps?: unknown } | null)?.steps ?? prior.output,
-            // A failed run was not charged; showing its list price next to
-            // status:"failed" would read as a charge or a success.
-            price_cents: prior.status === "failed" ? 0 : prior.priceCents,
-            latency_ms: prior.latencyMs,
-          },
-          // A STORED audit body — same reason as the do.ts replay path.
-          meta: { idempotency_replay: true, audit: redactAuditTrail(prior.auditTrail) },
-        });
+        // A STORED audit body — same reason as the do.ts replay path.
+        return c.json(replayedBundle(prior, redactAuditTrail(prior.auditTrail), sol.slug, gates));
       }
 
       if (!txResult.ok) {
