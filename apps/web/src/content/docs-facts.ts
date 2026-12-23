@@ -43,6 +43,15 @@ export const HOURLY_SPEND_CAP_CENTS = grab("apps/api/src/db/schema.ts", /max_spe
 /** The price ceiling the MCP server sends when a strale_execute call sets none, in EUR cents (packages/mcp-server/src/server.ts). */
 export const MCP_DEFAULT_MAX_PRICE_CENTS = grab("packages/mcp-server/src/server.ts", /STRALE_MAX_PRICE_CENTS \?\? "(\d+)"/, "the STRALE_MAX_PRICE_CENTS default");
 
+/** The catalogue slugs a narrow MCP server registers as tools, in its order (packages/mcp-server/src/entry-points.ts). */
+export function narrowServerSlugs(id: string): string[] {
+  const file = "packages/mcp-server/src/entry-points.ts";
+  const quoted = (s: string) => [...s.matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+  const registries = quoted(grabText(file, /COMPANY_REGISTRY_SLUGS = \[([^\]]*)\]/, "COMPANY_REGISTRY_SLUGS"));
+  const list = grabText(file, new RegExp(`id: "${id}",[^\\]]*?slugs: \\[([^\\]]*)\\]`), `the ${id} entry point`);
+  return [...(list.includes("...COMPANY_REGISTRY_SLUGS") ? registries : []), ...quoted(list)];
+}
+
 /** The free tool the first-call walkthroughs use: iban-validate, then email-validate, then any free tool. */
 export function firstCallTool(data: SiteData): { tool: Tool; inputs: Record<string, unknown>; output: Record<string, unknown> | null } {
   const free = tools(data).filter((t) => t.free);

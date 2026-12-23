@@ -240,7 +240,7 @@
     "how_read": "Written reply from support@serper.dev on 2026-10-27 19:40 CET to Petter's email of 2026-10-26 asking whether per-call resale is permitted; read from the inbox by the 2026-10-28 morning run (docs/company/OUTBOX.yaml serper-resale-terms). The published terms (\"Updated on May 29, 2024\", read 2026-10-26) are silent on resale.",
     "findings": [
       "Serper, in writing: \"Using Serper as an upstream source within a value-added commercial service is permitted under our standard terms. This includes returning processed results through your own per-call API.\"",
-      "Condition: reselling API access without added value is not permitted — every executor must return processed results in Strale's own schema, one search per request, never Serper's response passed through as-is.",
+      "Condition: reselling API access without added value is not permitted — every executor must return processed results in Strale's own schema, one search per request (keyword-rank-batch: up to 12 per paid call, Petter 2026-12-23, DQ-39), never Serper's response passed through as-is.",
       "No separate reseller or partner agreement; standard prepaid tiers apply.",
       "The permission does not grant third-party rights; Serper points to Google's terms (the search-data case DEC-20261023-A already allows for in the vendor lane)."
     ],
