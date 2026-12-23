@@ -67,7 +67,7 @@ const runSchema = {
     transaction_id: nullable("string", { description: "The run's transaction; read its output at GET /v1/transactions/{id}." }),
     billed_cents: { type: "integer", description: "0 unless the run completed." },
     changed_fields: { type: "array", items: { type: "string" }, description: "Watched fields that differ from the previous successful run. Empty on the first run." },
-    alert_state: { type: "string", enum: ["none", "pending", "delivered", "failed", "cancelled", "expired"], description: "expired: not sent within a day of the run, so dropped." },
+    alert_state: { type: "string", enum: ["none", "pending", "delivered", "failed", "cancelled", "expired"], description: "expired: not sent within a day of the run, so dropped. The alert of a pause that still lasts is kept." },
     finished_at: nullable("string", { format: "date-time" }),
   },
 };
@@ -142,7 +142,7 @@ export function monitorPaths(errorResponse: (code: string, message: string) => o
       },
       delete: {
         tags: ["monitors"], summary: "Delete a monitor",
-        description: "Stops it for good and clears its input, watched values and webhook URL. A run already started still finishes and is charged if it completes.",
+        description: "Stops it for good and clears its input, name, watched values and webhook URL. A run already started still finishes and is charged if it completes.",
         parameters: [idParameter], security,
         responses: { ...errors, ...missing, "200": ok("Deleted", { type: "object", required: ["deleted", "id"], properties: { deleted: { type: "boolean" }, id: { type: "string", format: "uuid" } } }) },
       },

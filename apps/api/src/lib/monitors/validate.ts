@@ -34,10 +34,13 @@ export function capBelowPriceProblem(cap: number, priceCents: number): string | 
 }
 
 const CONTROL_CHARACTER = /\p{Cc}/u;
+/** Half of a surrogate pair: not text, and Postgres would store a replacement character instead. */
+const LONE_SURROGATE = /\p{Cs}/u;
 
 export function nameProblem(value: unknown): string | null {
   if (typeof value !== "string" || value.length > 120) return "'name' must be a string of at most 120 characters.";
-  return CONTROL_CHARACTER.test(value) ? "'name' must not contain control characters." : null;
+  if (CONTROL_CHARACTER.test(value)) return "'name' must not contain control characters.";
+  return LONE_SURROGATE.test(value) ? "'name' contains a character that cannot be stored." : null;
 }
 
 /**
@@ -49,7 +52,13 @@ const UNSTORABLE_ESCAPE = /(?<!\\)(?:\\\\)*\\u(?:0000|d[89a-f])/;
 
 export function inputsProblem(value: unknown): string | null {
   if (!value || typeof value !== "object" || Array.isArray(value)) return "'inputs' must be an object.";
-  const text = JSON.stringify(value);
+  let text: string;
+  try {
+    text = JSON.stringify(value);
+  } catch {
+    // Parsed JSON has no cycles, so the only throw is a stack overflow on deep nesting.
+    return "'inputs' is too large for a monitor.";
+  }
   if (text.length > 4_000) return "'inputs' is too large for a monitor.";
   return UNSTORABLE_ESCAPE.test(text) ? "'inputs' contains a character that cannot be stored." : null;
 }

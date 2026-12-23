@@ -17,6 +17,7 @@
  * Runs in the integration-db CI lane (DATABASE_URL_TEST); skipped elsewhere.
  */
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { MAX_ATTEMPTS } from "../jobs/callbacks.js";
 import { and, eq, inArray, SQL } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -391,7 +392,7 @@ describeMaybe("paid monitors — real wallet path", () => {
     const m = await seedMonitor(userId, { cap: PRICE });
     await client`
       INSERT INTO monitor_runs (monitor_id, user_id, scheduled_for, idempotency_key, state, reserved_cents)
-      VALUES (${m.id}, ${userId}, date_trunc('month', now()) + interval '1 second', ${"monitor:" + m.id + ":inflight"},
+      VALUES (${m.id}, ${userId}, (date_trunc('month', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC') + interval '1 second', ${"monitor:" + m.id + ":inflight"},
               'dispatching', ${PRICE})
     `;
     const callsBefore = probeCalls;
@@ -643,6 +644,79 @@ describeMaybe("paid monitors — real wallet path", () => {
       await client`UPDATE monitor_runs SET alert_state = 'cancelled' WHERE id = ${leased!.id}`;
     }, 60_000);
 
+    describe("a pause alert more than a day old", () => {
+      /** Paused by the runner itself, on either path that pauses, `days` ago; the alert is unsent. */
+      async function pausedDaysAgo(path: "cap" | "wallet", days = 3) {
+        const { userId } = await seedUser(0);
+        const url = `https://hooks.example.test/${randomUUID()}`;
+        const m = await seedMonitor(userId, { cap: path === "cap" ? 1 : 1000 });
+        await client`UPDATE monitors SET webhook_url = ${url} WHERE id = ${m.id}`;
+        const claim = await runner.claimNextDueRun();
+        if (claim.kind === "claimed") await runner.executeClaimedRun(claim.run);
+        const [run] = await runsOf(m.id);
+        expect(run).toMatchObject({ alertEvent: "monitor.paused", alertState: "pending", alertAttempts: 0 });
+        expect((await monitorRow(m.id)).pauseReason).toBe(path === "cap" ? "monthly_cap_reached" : "insufficient_balance");
+        await client`UPDATE monitors SET paused_at = paused_at - make_interval(days => ${days}) WHERE id = ${m.id}`;
+        await client`UPDATE monitor_runs SET finished_at = finished_at - make_interval(days => ${days}),
+                       alert_next_attempt_at = now() - make_interval(days => ${days}) WHERE id = ${run!.id}`;
+        return { userId, url, monitorId: m.id, runId: run!.id };
+      }
+      /** One delivery pass; returns the bodies sent to `url`. */
+      async function deliver(url: string, status = 204) {
+        const alerts = await import("./alerts.js");
+        const sent: Array<Record<string, unknown>> = [];
+        await alerts.deliverDueAlerts(undefined, {
+          fetchImpl: async (u, init) => {
+            if (u === url) sent.push(JSON.parse(String(init.body)));
+            return new Response(null, { status: u === url ? status : 204 });
+          },
+        });
+        return sent;
+      }
+
+      it.each([["cap", "monthly_cap_reached"], ["wallet", "insufficient_balance"]] as const)(
+        "is still sent, once, while that pause lasts (%s)", async (path, reason) => {
+          const a = await pausedDaysAgo(path);
+          expect(await deliver(a.url)).toMatchObject([{ event: "monitor.paused", pause_reason: reason, run_id: a.runId }]);
+          expect((await runRow(a.runId)).alertState).toBe("delivered");
+          expect(await deliver(a.url)).toEqual([]);
+        }, 60_000);
+
+      it("ends as failed after the normal number of attempts", async () => {
+        const a = await pausedDaysAgo("cap");
+        let calls = 0;
+        for (let i = 0; i < MAX_ATTEMPTS + 2; i++) {
+          calls += (await deliver(a.url, 500)).length;
+          await client`UPDATE monitor_runs SET alert_next_attempt_at = now() WHERE id = ${a.runId} AND alert_state = 'pending'`;
+        }
+        expect(calls).toBe(MAX_ATTEMPTS);
+        expect(await runRow(a.runId)).toMatchObject({ alertState: "failed", alertAttempts: MAX_ATTEMPTS, alertNextAttemptAt: null });
+      }, 60_000);
+
+      it("ends when every attempt was claimed but the sender died before recording the last", async () => {
+        const a = await pausedDaysAgo("cap");
+        await client`UPDATE monitor_runs SET alert_attempts = ${MAX_ATTEMPTS} WHERE id = ${a.runId}`;
+        expect(await deliver(a.url)).toEqual([]);
+        expect((await runRow(a.runId)).alertState).toBe("expired");
+      }, 60_000);
+
+      it("is dropped once that pause is over: resumed, paused again since, or deleted", async () => {
+        const resumed = await pausedDaysAgo("cap");
+        await client`UPDATE monitors SET status = 'active', pause_reason = NULL, paused_at = NULL, next_run_at = now() + interval '1 day' WHERE id = ${resumed.monitorId}`;
+        const again = await pausedDaysAgo("cap");
+        await client`UPDATE monitors SET paused_at = now() WHERE id = ${again.monitorId}`; // same reason, a later pause
+        const deleted = await pausedDaysAgo("cap");
+        await client`UPDATE monitors SET status = 'deleted' WHERE id = ${deleted.monitorId}`;
+        // A change alert says nothing about the pause, even from the same run.
+        const change = await pausedDaysAgo("cap");
+        await client`UPDATE monitor_runs SET alert_event = 'monitor.changed' WHERE id = ${change.runId}`;
+        for (const a of [resumed, again, deleted, change]) {
+          expect(await deliver(a.url)).toEqual([]);
+          expect((await runRow(a.runId)).alertState).toBe("expired");
+        }
+      }, 60_000);
+    });
+
     it("stops sending when its time budget is spent and leaves the rest pending", async () => {
       const alerts = await import("./alerts.js");
       const { userId } = await seedUser(0);
@@ -779,11 +853,20 @@ describeMaybe("paid monitors — real wallet path", () => {
         ["PATCH", `/v1/monitors/${m.id}`, { name: "a\u0000b" }],
         ["PATCH", `/v1/monitors/${m.id}`, { name: "a\nb" }],
         ["PATCH", `/v1/monitors/${m.id}`, { webhook_url: "https://example.com/a\u0000b" }],
+        ["PATCH", `/v1/monitors/${m.id}`, { name: "a\ud83d" }],
       ] as const) got.push([method, Object.keys(body).at(-1), (await call(apiKey, method, path, body)).status]);
       expect(got).toEqual([
         ["POST", "name", 400], ["POST", "webhook_url", 400], ["POST", "monthly_cap_cents", 400],
-        ["PATCH", "name", 400], ["PATCH", "name", 400], ["PATCH", "webhook_url", 400],
+        ["PATCH", "name", 400], ["PATCH", "name", 400], ["PATCH", "webhook_url", 400], ["PATCH", "name", 400],
       ]);
+      // Nested too deep to serialise: too large, not a 500. Written by hand, as
+      // JSON.stringify cannot produce it.
+      const deep = JSON.stringify({ ...create, inputs: "DEEP" }).replace('"DEEP"', `${'{"a":'.repeat(20_000)}1${"}".repeat(20_000)}`);
+      const tooDeep = await app.request("http://localhost/v1/monitors", {
+        method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" }, body: deep,
+      });
+      expect(tooDeep.status).toBe(400);
+      expect(await tooDeep.text()).toContain("too large");
       expect(await monitorRow(m.id)).toMatchObject({ name: null, webhookUrl: null });
       expect(await db.select().from(monitors).where(eq(monitors.userId, userId))).toHaveLength(1);
       // A backslash the caller typed is not a control character.

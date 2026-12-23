@@ -126,7 +126,10 @@ and a URL to read the runs, never the tool output or the watched values.
 
 An alert not sent within 24 hours of its run is dropped (`alert_state`
 `expired`). The retries end after about seven hours, so this only happens when
-the sender was not running for that account.
+the sender was not running for that account. The alert of a pause that still
+lasts is kept, because otherwise the owner never hears that monitoring stopped;
+it gets the normal number of attempts, and is dropped once the monitor has been
+resumed, paused again or deleted.
 
 Email alerts are not built: see the open questions.
 
@@ -201,8 +204,8 @@ reports fresh, as other workers that are deliberately off do.
 3. Before setting `true` again, know what starts by itself: every monitor
    still active whose time has passed runs once, and is charged, within the
    first ticks. Missed slots are not made up. Alerts whose run is more than 24
-   hours old are dropped, the rest are sent. If the stop was long, ask whether
-   to pause the monitors first.
+   hours old are dropped, except for pauses that still last; the rest are sent.
+   If the stop was long, ask whether to pause the monitors first.
 
 ## Data kept
 

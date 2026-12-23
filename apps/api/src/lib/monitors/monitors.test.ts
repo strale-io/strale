@@ -279,6 +279,7 @@ describe("the settings create and change share", () => {
     expect(nameProblem("x".repeat(121))).not.toBeNull();
     expect(nameProblem("Butik på nätet 🛒")).toBeNull();
     for (const c of ["\u0000", "\u0007", "\n", "\u001f", "\u007f", "\u0085"]) expect(nameProblem(`a${c}b`)).toContain("control characters");
+    for (const half of ["\ud83d", "x\udc00y"]) expect(nameProblem(half)).toContain("cannot be stored");
   });
   it("refuses inputs Postgres cannot store, and only those", () => {
     for (const ok of ["a\nb", "\\u0000", "\\\\ud800", "🛒"]) expect(inputsProblem({ q: ok })).toBeNull();
@@ -287,6 +288,8 @@ describe("the settings create and change share", () => {
       expect(inputsProblem({ [bad]: 1 })).toContain("cannot be stored");
     }
     for (const bad of [null, [], "x", { q: "x".repeat(4_000) }]) expect(inputsProblem(bad)).not.toBeNull();
+    const deep = JSON.parse(`${'{"a":'.repeat(20_000)}1${"}".repeat(20_000)}`);
+    expect(inputsProblem(deep)).toBe("'inputs' is too large for a monitor.");
   });
 });
 

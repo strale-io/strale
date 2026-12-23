@@ -139,7 +139,7 @@ export function registerMonitorTools(server: McpServer, capabilities: readonly P
     "strale_monitor_delete",
     {
       title: "Delete a monitor",
-      description: `Stop a paid monitor for good and clear its input. Deleting is free; a run already started still finishes and is charged if it completes. ${billing}`,
+      description: `Stop a paid monitor for good and clear its input and name. Deleting is free; a run already started still finishes and is charged if it completes. ${billing}`,
       inputSchema: { monitor_id: z.string().uuid().describe("The monitor's id, from strale_monitor_list.") },
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
     },

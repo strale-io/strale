@@ -67,19 +67,31 @@ const defaultFetch: CallbackFetch = (url, init) =>
  * about seven hours, so this only happens when the sender was not running for
  * the alert's owner (the switch was off, a long outage), and news that old
  * would read as a change that just happened. The run stays in the history.
+ *
+ * Except the alert of a pause that still lasts: it is still true, and without
+ * it the owner never hears that monitoring stopped. It is sent on the normal
+ * retry schedule and is no longer exempt once its attempts are used up, so a
+ * sender that dies during the last one does not try for ever.
  */
 export const ALERT_MAX_AGE_SECONDS = 24 * 3_600;
 
 /**
  * Measured from the end of the run, not from its slot: after a pause in the
  * scheduler a new run fills an old slot. An alert another sender holds under
- * its lease has a future next attempt and is left alone.
+ * its lease has a future next attempt and is left alone. The runner ends the
+ * run and pauses the monitor in one transaction, so the two times are equal
+ * for that pause and for no later one.
  */
 async function expireOldAlerts(db: Db): Promise<void> {
   const expired = rowsOf<{ id: string }>(await db.execute(sql`
     UPDATE monitor_runs r SET alert_state = 'expired', alert_next_attempt_at = NULL
     WHERE r.alert_state = 'pending' AND r.alert_next_attempt_at <= now()
       AND COALESCE(r.finished_at, r.created_at) < now() - make_interval(secs => ${ALERT_MAX_AGE_SECONDS})
+      AND NOT EXISTS (
+        SELECT 1 FROM monitors m
+        WHERE m.id = r.monitor_id AND r.alert_event = 'monitor.paused' AND r.alert_attempts < ${MAX_ATTEMPTS}
+          AND m.status = 'paused' AND m.paused_at = r.finished_at
+      )
       ${monitorOwnerScope(sql`r.user_id`)}
     RETURNING r.id
   `));

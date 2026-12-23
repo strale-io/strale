@@ -1,0 +1,770 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f53b5a26b7cb345dcfd464eb3f73cdfe9fe3267a"
+  },
+  "at": "2026-12-23T10:36:09.066Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/mon-r4-before-unit.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 58,
+    "numPassedTests": 56,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798021848465,
+    "success": false
+  },
+  "topic": "paid-monitors-launch-ready-rereview-fail-before",
+  "raw": {
+    "numTotalTestSuites": 10,
+    "numPassedTestSuites": 8,
+    "numFailedTestSuites": 2,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 58,
+    "numPassedTests": 56,
+    "numFailedTests": 2,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798021848465,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run bills only a completed call, at the price it reports",
+            "status": "passed",
+            "title": "bills only a completed call, at the price it reports",
+            "duration": 7.271529999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run reads an idempotent replay's top-level shape the same way",
+            "status": "passed",
+            "title": "reads an idempotent replay's top-level shape the same way",
+            "duration": 0.5563630000006015,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 500 execution_failed → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 500 execution_failed → failed, pause null, never billed",
+            "duration": 0.3954360000007,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 timeout_exceeded → failed, pause null, never billed",
+            "duration": 0.23281599999972968,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "status": "passed",
+            "title": "HTTP 402 insufficient_balance → skipped, pause insufficient_balance, never billed",
+            "duration": 0.23459700000057637,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "status": "passed",
+            "title": "HTTP 402 budget_exceeded → skipped, pause price_changed, never billed",
+            "duration": 0.14451300000018819,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "status": "passed",
+            "title": "HTTP 401 unauthorized → skipped, pause api_key_revoked, never billed",
+            "duration": 0.12573199999951612,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "status": "passed",
+            "title": "HTTP 429 key_total_cap_exceeded → skipped, pause key_total_cap_reached, never billed",
+            "duration": 0.1504979999999705,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "status": "passed",
+            "title": "HTTP 404 no_matching_capability → skipped, pause capability_unavailable, never billed",
+            "duration": 0.39865699999973003,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "status": "passed",
+            "title": "HTTP 400 invalid_request → skipped, pause invalid_input, never billed",
+            "duration": 0.20053699999971286,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 spend_cap_exceeded → skipped, pause null, never billed",
+            "duration": 0.16264999999930296,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 429 rate_limited → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 429 rate_limited → skipped, pause null, never billed",
+            "duration": 0.14544800000021496,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "status": "passed",
+            "title": "HTTP 503 capability_unavailable → skipped, pause null, never billed",
+            "duration": 5.219767999999931,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what a /v1/do answer means for a run"
+            ],
+            "fullName": "what a /v1/do answer means for a run leaves a call still running elsewhere for recovery",
+            "status": "passed",
+            "title": "leaves a call still running elsewhere for recovery",
+            "duration": 0.2143450000003213,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection treats the first run as the baseline",
+            "status": "passed",
+            "title": "treats the first run as the baseline",
+            "duration": 0.2411949999996068,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection names only the fields that differ",
+            "status": "passed",
+            "title": "names only the fields that differ",
+            "duration": 0.1321349999998347,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection"
+            ],
+            "fullName": "change detection ignores order in list-valued fields",
+            "status": "passed",
+            "title": "ignores order in list-valued fields",
+            "duration": 0.23798600000009174,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword does not count a new keyword order, title or snippet as a change",
+            "status": "passed",
+            "title": "does not count a new keyword order, title or snippet as a change",
+            "duration": 0.2078559999999925,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword sees two keywords trading places, which a list of positions alone would miss",
+            "status": "passed",
+            "title": "sees two keywords trading places, which a list of positions alone would miss",
+            "duration": 0.20108799999979965,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword names found, position and url when a keyword starts to rank",
+            "status": "passed",
+            "title": "names found, position and url when a keyword starts to rank",
+            "duration": 0.12980999999945197,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword keeps keywords out of the field names, which alerts carry",
+            "status": "passed",
+            "title": "keeps keywords out of the field names, which alerts carry",
+            "duration": 0.06665100000009261,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "change detection",
+              "keyword-rank-batch, one result per keyword"
+            ],
+            "fullName": "change detection keyword-rank-batch, one result per keyword runs at most hourly, like keyword-rank-check",
+            "status": "passed",
+            "title": "runs at most hourly, like keyword-rank-check",
+            "duration": 0.709128000000419,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored lists paid web tools only, none hourly-or-faster below the floor",
+            "status": "passed",
+            "title": "lists paid web tools only, none hourly-or-faster below the floor",
+            "duration": 8.659214999999676,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "what can be monitored"
+            ],
+            "fullName": "what can be monitored gives two slots in the same second different idempotency keys",
+            "status": "passed",
+            "title": "gives two slots in the same second different idempotency keys",
+            "duration": 0.21729400000003807,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "alerts carry no output"
+            ],
+            "fullName": "alerts carry no output sends ids, the event and changed field names, never values",
+            "status": "passed",
+            "title": "sends ids, the event and changed field names, never values",
+            "duration": 0.22810200000003533,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes claim, cap skip and finish bind only strings, numbers and null",
+            "status": "passed",
+            "title": "claim, cap skip and finish bind only strings, numbers and null",
+            "duration": 12.221277999999984,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "bind shape of the scheduler's writes"
+            ],
+            "fullName": "bind shape of the scheduler's writes a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "status": "passed",
+            "title": "a settings change binds only strings, numbers and null, and never writes the agreed price",
+            "duration": 50.066775000000234,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch true means on, and only \"true\" is launched",
+            "status": "passed",
+            "title": "true means on, and only \"true\" is launched",
+            "duration": 0.52871899999991,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a means internal, and only \"true\" is launched",
+            "duration": 2.6641429999999673,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.1949320000003354,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal: 00000000-0000-4000-8000-00000000000A , 00000000-0000-4000-8000-00000000000b means internal, and only \"true\" is launched",
+            "duration": 0.17603299999973387,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch undefined means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "undefined means off, and only \"true\" is launched",
+            "duration": 0.101556000000528,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch  means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": " means off, and only \"true\" is launched",
+            "duration": 0.09425800000008167,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch false means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "false means off, and only \"true\" is launched",
+            "duration": 0.164492999999311,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch TRUE means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "TRUE means off, and only \"true\" is launched",
+            "duration": 0.09933799999998882,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 1 means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "1 means off, and only \"true\" is launched",
+            "duration": 0.10824400000001333,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal means off, and only \"true\" is launched",
+            "duration": 0.20142200000009325,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal: means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal: means off, and only \"true\" is launched",
+            "duration": 0.25765299999966373,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:, means off, and only \"true\" is launched",
+            "duration": 0.11470499999995809,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a, means off, and only \"true\" is launched",
+            "duration": 0.1641909999998461,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a,nonsense means off, and only \"true\" is launched",
+            "duration": 0.0918630000005578,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:00000000-0000-4000-8000-00000000000a 00000000-0000-4000-8000-00000000000b means off, and only \"true\" is launched",
+            "duration": 0.08216399999946589,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal:ops@strale.io means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal:ops@strale.io means off, and only \"true\" is launched",
+            "duration": 0.09083800000007614,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "Internal:00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.1017230000006748,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch 00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.08190400000057707,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "status": "passed",
+            "title": "internal00000000-0000-4000-8000-00000000000a means off, and only \"true\" is launched",
+            "duration": 0.08251800000016374,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "status": "passed",
+            "title": "lists the accounts let in, in the database's own spelling, and nobody otherwise",
+            "duration": 0.3904480000001058,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims runs and alerts only for the listed accounts in internal mode",
+            "status": "passed",
+            "title": "claims runs and alerts only for the listed accounts in internal mode",
+            "duration": 1.0723410000000513,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is internal",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is internal",
+            "duration": 0.7526189999998678,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is undefined",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is undefined",
+            "duration": 0.4356550000002244,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims nothing for anybody when it is nonsense",
+            "status": "passed",
+            "title": "claims nothing for anybody when it is nonsense",
+            "duration": 0.4220980000000054,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the launch switch"
+            ],
+            "fullName": "the launch switch claims for every account once launched",
+            "status": "passed",
+            "title": "claims for every account once launched",
+            "duration": 0.7011219999994864,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the interval to the tool's own minimum",
+            "status": "passed",
+            "title": "holds the interval to the tool's own minimum",
+            "duration": 0.4705180000000837,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share holds the cap between one run's price and the ceiling",
+            "status": "passed",
+            "title": "holds the cap between one run's price and the ceiling",
+            "duration": 0.39129200000024866,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share limits the name",
+            "status": "failed",
+            "title": "limits the name",
+            "duration": 17.886160000000018,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (null and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:282:74\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the settings create and change share"
+            ],
+            "fullName": "the settings create and change share refuses inputs Postgres cannot store, and only those",
+            "status": "failed",
+            "title": "refuses inputs Postgres cannot store, and only those",
+            "duration": 13.851221999999325,
+            "failureMessages": [
+              "RangeError: Maximum call stack size exceeded\n    at JSON.stringify (<anonymous>)\n    at inputsProblem (/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/validate.ts:52:21)\n    at /home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts:292:12\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch answers 404 on every monitor route while the switch is off",
+            "status": "passed",
+            "title": "answers 404 on every monitor route while the switch is off",
+            "duration": 68.47034600000006,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "dark launch"
+            ],
+            "fullName": "dark launch does not start the scheduler while the switch is off",
+            "status": "passed",
+            "title": "does not start the scheduler while the switch is off",
+            "duration": 143.52158300000065,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798021853452,
+        "endTime": 1798021853800.5215,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ae304f2bbd9673a39/apps/api/src/lib/monitors/monitors.test.ts"
+      }
+    ]
+  }
+}
