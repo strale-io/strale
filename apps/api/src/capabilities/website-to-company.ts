@@ -53,7 +53,11 @@ export const COUNTRY_TO_CAPABILITY: Record<string, { slug: string; inputField: s
   // looks up an 11-digit ABN only and cannot search by company name, and this
   // step passes the name extracted from the website, so routing AU there would
   // fail every time. AU domains fall back to WHOIS-only, honestly.
-  BR: { slug: "brazilian-company-data", inputField: "cnpj" },
+  // BR is absent for the same reason: brazilian-company-data (paused
+  // 2026-12-23, see DEACTIVATED in auto-register.ts) looks up a CNPJ only and
+  // rejects a company name, so the route never resolved. A .br domain answers
+  // WHOIS-only with registry_used null. Add BR back only for a source that can
+  // search by name.
   JP: { slug: "japanese-company-data", inputField: "corporate_number" },
   US: { slug: "us-company-data", inputField: "company" },
   CA: { slug: "canadian-company-data", inputField: "corporation_number" },

@@ -79,11 +79,24 @@ export type ClaimResult =
 
 // ─── 1. Claim ───────────────────────────────────────────────────────────────
 
+/**
+ * One line per finished run, so a monitor can be followed from the log alone.
+ * The tool and field names are Strale's own; the monitor's name, input and
+ * the watched values are the customer's and stay out.
+ */
+function logRun(run: {
+  monitor_id: string; run_id: string; capability_slug: string; slot: string;
+  state: string | null; outcome: string; billed_cents: number; changed_fields: string[]; paused: PauseReason | null;
+}): void {
+  log.info({ label: "monitor-run", ...run }, "monitor-run");
+}
+
 export async function claimNextDueRun(db: Db = getDb(), skipUsers: readonly string[] = []): Promise<ClaimResult> {
   const notSkipped = skipUsers.length
     ? sql`AND user_id NOT IN (${sql.join(skipUsers.map((u) => sql`${u}::uuid`), sql`, `)})`
     : sql``;
-  return db.transaction(async (tx) => {
+  let skipped: { monitor_id: string; run_id: string; capability_slug: string; slot: string } | null = null;
+  const result = await db.transaction(async (tx) => {
     const due = rowsOf<{
       id: string; user_id: string; api_key_id: string | null; capability_slug: string;
       inputs: Record<string, unknown> | null; max_price_cents: number; monthly_cap_cents: number;
@@ -131,6 +144,7 @@ export async function claimNextDueRun(db: Db = getDb(), skipUsers: readonly stri
         RETURNING id
       `));
       await pauseMonitor(tx, m.id, "monthly_cap_reached");
+      if (inserted[0]) skipped = { monitor_id: m.id, run_id: inserted[0].id, capability_slug: m.capability_slug, slot: m.slot_iso.replace(/\.\d+Z$/, "Z") };
       return inserted.length ? { kind: "cap_reached" as const, monitorId: m.id } : { kind: "duplicate" as const, monitorId: m.id };
     }
 
@@ -156,6 +170,11 @@ export async function claimNextDueRun(db: Db = getDb(), skipUsers: readonly stri
       },
     };
   });
+  if (skipped) {
+    logRun({ ...(skipped as { monitor_id: string; run_id: string; capability_slug: string; slot: string }),
+      state: "skipped", outcome: "monthly_cap_reached", billed_cents: 0, changed_fields: [], paused: "monthly_cap_reached" });
+  }
+  return result;
 }
 
 async function pauseMonitor(tx: { execute: Db["execute"] }, monitorId: string, reason: PauseReason): Promise<void> {
@@ -259,7 +278,7 @@ export async function executeClaimedRun(run: ClaimedRun, db: Db = getDb()): Prom
 }
 
 export async function finishRun(db: Db, run: Pick<ClaimedRun, "runId" | "monitorId" | "capabilitySlug">, d: RunDisposition, httpStatus?: number): Promise<void> {
-  await db.transaction(async (tx) => {
+  const settled = await db.transaction(async (tx) => {
     const [m] = rowsOf<{ last_snapshot: Snapshot | null; webhook_url: string | null; status: string }>(await tx.execute(sql`
       SELECT last_snapshot, webhook_url, status FROM monitors WHERE id = ${run.monitorId} FOR UPDATE
     `));
@@ -276,7 +295,7 @@ export async function finishRun(db: Db, run: Pick<ClaimedRun, "runId" | "monitor
       ? null
       : willPause ? "monitor.paused" : changed && changed.length > 0 ? "monitor.changed" : null;
 
-    const updated = rowsOf<{ id: string }>(await tx.execute(sql`
+    const updated = rowsOf<{ slot: string }>(await tx.execute(sql`
       UPDATE monitor_runs
       SET state = ${d.state}, outcome = ${d.outcome}, transaction_id = ${d.transactionId},
           http_status = ${httpStatus ?? null}, billed_cents = ${d.billedCents}, reserved_cents = 0,
@@ -285,9 +304,9 @@ export async function finishRun(db: Db, run: Pick<ClaimedRun, "runId" | "monitor
           alert_next_attempt_at = ${alertEvent ? sql`now()` : sql`NULL`},
           finished_at = now()
       WHERE id = ${run.runId} AND state = 'dispatching'
-      RETURNING id
+      RETURNING to_char(scheduled_for AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS slot
     `));
-    if (!updated[0]) return; // already settled by recovery
+    if (!updated[0]) return null; // already settled by recovery
 
     // A deleted monitor keeps no snapshot (its content was cleared on delete).
     if (snapshot && m && m.status !== "deleted") {
@@ -297,7 +316,12 @@ export async function finishRun(db: Db, run: Pick<ClaimedRun, "runId" | "monitor
       `);
     }
     if (d.pause) await pauseMonitor(tx, run.monitorId, d.pause);
+    return { slot: updated[0].slot, changed: changed ?? [], paused: willPause ? d.pause : null };
   });
+  if (settled) {
+    logRun({ monitor_id: run.monitorId, run_id: run.runId, capability_slug: run.capabilitySlug, slot: settled.slot,
+      state: d.state, outcome: d.outcome, billed_cents: d.billedCents, changed_fields: settled.changed, paused: settled.paused });
+  }
 }
 
 // ─── Recovery ───────────────────────────────────────────────────────────────

@@ -156,6 +156,57 @@ async function searchEdgar(name: string): Promise<string> {
   return cik;
 }
 
+/**
+ * What SEC EDGAR says about whether a company still exists: nothing.
+ *
+ * The submissions file has no field for legal existence, good standing or
+ * insolvency (https://www.sec.gov/search-filings/edgar-application-programming-interfaces;
+ * every top-level key read on 2026-12-23). `entityType` is the kind of filer:
+ * it still reads "operating" for Twitter (merged away in 2022), Rite Aid and
+ * Bed Bath & Beyond. A stock ticker is no better, because a bankrupt company's
+ * shares can keep trading. State registers hold the legal status.
+ */
+const STATUS_REASON =
+  "SEC EDGAR does not record whether a company legally exists, is in good standing or is insolvent. " +
+  "This is a limit of the source, not a finding about the company.";
+
+/** Annual and quarterly company reports. Amendments are left out: a company can amend an old report after it stops reporting. */
+const PERIODIC_REPORT = /^(?:10-K(?:T|SB|405)?|10-Q(?:T|SB)?|20-F|40-F)$/;
+/** Form 15 and 15F: the company tells the SEC that it is ending a registration or its duty to report. */
+const REPORTING_END_NOTICE = /^15F?-(?:12B|12G|15D)(?:\/A)?$/;
+
+interface DatedForm { form: string; date: string }
+
+function newest(filings: DatedForm[], pattern: RegExp): DatedForm | null {
+  return filings.filter((f) => pattern.test(f.form)).reduce<DatedForm | null>((a, b) => (a && a.date >= b.date ? a : b), null);
+}
+
+/**
+ * Dated filing facts from the submissions file, for a buyer to judge.
+ *
+ * A Form 15 can cover one class of securities while the company goes on
+ * reporting (Spirit filed one four days before its 10-K in March 2026), so it
+ * is given only when no annual or quarterly report was filed after it. Form 25
+ * is not used: healthy companies file it for matured bonds (Apple, most years).
+ */
+function reportingFacts(recent: unknown): Record<string, string | null> {
+  const r = (recent ?? {}) as { form?: unknown; filingDate?: unknown };
+  const forms = Array.isArray(r.form) ? r.form : [];
+  const dates = Array.isArray(r.filingDate) ? r.filingDate : [];
+  const filings = forms
+    .map((form, i) => ({ form, date: dates[i] }))
+    .filter((f): f is DatedForm => typeof f.form === "string" && typeof f.date === "string" && f.date !== "");
+  const report = newest(filings, PERIODIC_REPORT);
+  const notice = newest(filings, REPORTING_END_NOTICE);
+  const current = notice && !(report && report.date > notice.date) ? notice : null;
+  return {
+    latest_periodic_report_form: report?.form ?? null,
+    latest_periodic_report_date: report?.date ?? null,
+    reporting_end_notice_form: current?.form ?? null,
+    reporting_end_notice_date: current?.date ?? null,
+  };
+}
+
 async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
   const paddedCik = cik.padStart(10, "0");
   const url = `${EDGAR_COMPANY}/CIK${paddedCik}.json`;
@@ -187,7 +238,9 @@ async function fetchCompany(cik: string): Promise<Record<string, unknown>> {
     fiscal_year_end: data.fiscalYearEnd || null,
     ticker: data.tickers?.[0] || null,
     exchange: data.exchanges?.[0] || null,
-    status: data.entityType ? "active" : "unknown",
+    status: "unknown",
+    status_reason: STATUS_REASON,
+    ...reportingFacts(data.filings?.recent),
   };
 }
 
