@@ -29,6 +29,8 @@
  *   2. status: any equals-assertion on status must be in the per-country
  *      "active" set. SI exempt (data.gov.si CKAN does not publish status
  *      per DEC-20260513-F + audit matrix §2 SI structural source gap).
+ *      A known-failed company (every asserted word in FAILED_STATUS_VALUES)
+ *      is allowed as an extra fixture beside an active one, never alone.
  *   3. name: manifest's known_answer.expected_fields must include at
  *      least one assertion on a recognised name field (company_name /
  *      entity_name / etc.). Basic sanity.
@@ -103,6 +105,18 @@ const ACTIVE_STATUS_VALUES = new Set([
                                             // which paradoxically means
                                             // "active" — per LT manifest
                                             // example + is_active=true)
+]);
+
+// Status words the registers use for a company that has failed or closed. A
+// fixture may assert one of these only as an extra: at least one other fixture
+// of the same manifest must not, so the active path always stays tested.
+const FAILED_STATUS_VALUES = new Set([
+  "deleted",                                // NO, EE
+  "liquidation",                            // CZ
+  "insolvency",                             // CZ
+  "dissolved",                              // CZ
+  "in_liquidation",                         // EE
+  "in_bankruptcy",                          // EE
 ]);
 
 // Recognised name-field keys. Any expected_field whose `field` is one of
@@ -212,15 +226,30 @@ function checkIsBranch(manifest, findings) {
 function checkStatus(manifest, findings) {
   if (isExempt(manifest.slug, "status")) return;
   // Flag if ANY entry point's fixture asserts a non-canonical status value.
-  for (const entry of getKnownAnswerEntries(manifest)) {
-    const ef = findExpectedField(entry?.expected_fields, "status", "equals");
-    if (!ef) continue; // No equals-assertion on status — `not_null` is fine.
-    if (!ACTIVE_STATUS_VALUES.has(ef.value)) {
+  const entries = getKnownAnswerEntries(manifest);
+  let failedFixtures = 0;
+  for (const entry of entries) {
+    const asserted = (entry?.expected_fields ?? [])
+      .filter((ef) => ef && ef.field === "status" && (ef.operator === "equals" || ef.operator === "in"))
+      .flatMap((ef) => (ef.operator === "in" ? ef.values ?? [] : [ef.value]));
+    if (asserted.length === 0) continue; // `not_null` and `type` are fine.
+    if (asserted.every((v) => FAILED_STATUS_VALUES.has(v))) {
+      failedFixtures++;
+      continue;
+    }
+    for (const value of asserted) {
+      if (ACTIVE_STATUS_VALUES.has(value)) continue;
       findings.push({
         criterion: "status",
-        detail: `known_answer.expected_fields asserts status equals "${ef.value}" — must be one of ACTIVE_STATUS_VALUES (fixture should reference an active entity)`,
+        detail: `known_answer.expected_fields asserts status "${value}" — must be one of ACTIVE_STATUS_VALUES, or every asserted value one of FAILED_STATUS_VALUES (a known-failed fixture)`,
       });
     }
+  }
+  if (failedFixtures > 0 && failedFixtures === entries.length) {
+    findings.push({
+      criterion: "status",
+      detail: "every known_answer fixture asserts a failed company — a known-failed fixture is an addition to an active one, never a replacement",
+    });
   }
 }
 

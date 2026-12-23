@@ -3,6 +3,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { deriveVatDK } from "../lib/vat-derivation.js";
 import { firstString } from "./lib/input-aliases.js";
 import { assertSingleResultMatch } from "../lib/company-name-match.js";
+import { danishLegalSituation, statusFromSituation, whenClosed } from "./lib/registry-legal-situation.js";
 
 // CVR API — Danish Central Business Register
 // NOTE: cvrapi.dk free tier has aggressive quota limits that trigger QUOTA_EXCEEDED
@@ -78,6 +79,13 @@ async function fetchCompany(
     .filter(Boolean)
     .join(", ");
 
+  // A bankrupt or liquidating company has no end date until it is closed, so
+  // "no end date" alone never meant active. creditbankrupt and creditstatus are
+  // documented at https://cvrapi.dk/documentation (read 2026-12-23).
+  const registrationStatus = data.enddate ? "ceased" : "active";
+  const found = danishLegalSituation(data);
+  const situation = data.enddate ? whenClosed(found) : found;
+
   return {
     company_name: data.name || "",
     cvr_number: String(data.vat || ""),
@@ -87,7 +95,12 @@ async function fetchCompany(
     address,
     start_date: data.startdate || null,
     employee_range: data.employees || null,
-    status: data.enddate ? "ceased" : "active",
+    status: statusFromSituation(registrationStatus, situation.category),
+    registration_status: registrationStatus,
+    legal_situation: situation.term ?? null,
+    legal_situation_code: situation.code ?? null,
+    legal_situation_description: situation.description,
+    legal_situation_category: situation.category,
     vat_number: deriveVatDK(String(data.vat || "")),
   };
 }
