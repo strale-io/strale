@@ -67,6 +67,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "company-fundamentals": "SEC EDGAR",
   "sec-edgar-filings": "SEC EDGAR",
   "sec-filing-events": "SEC EDGAR",
+  "security-identifier-lookup": "OpenFIGI (no key)",
   "vat-validate": "VIES, HMRC, Brønnøysundregistrene and the Swiss UID register",
   "vasp-non-compliant-check": "ESMA interim MiCA register",
   "vasp-verify": "ESMA interim MiCA register",
@@ -96,6 +97,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "paper-details": "OpenAlex",
   "pubmed-search": "NCBI E-utilities",
   "ted-procurement": "TED",
+  "uk-tender-search": "Contracts Finder",
   "us-product-recall-search": "CPSC",
   "usgs-earthquake-search": "USGS",
   // Package registries and code hosting.

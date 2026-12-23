@@ -759,5 +759,51 @@
       "Paused 2026-12-23: the three tools are in DEACTIVATED and block 0189 records the reasons and withholds every solution with one of them as a step (web3-protocol-health). Petter approved it in session on 2026-12-23 (\"Pause the three crypto-data tools? - yes, see if we can find replacements\"), the founder gate for deactivating a revenue earner (DEC-20260812-A); recorded in docs/strategy/2026-12-23-founder-approvals.md. Route back: a source whose terms permit commercial use, or the source's written permission."
     ],
     "decision_ref": "DEC-20261023-A never lane (use not covered by the source's terms); Petter 2026-12-23 'Pause the three crypto-data tools? - yes, see if we can find replacements' (docs/strategy/2026-12-23-founder-approvals.md)"
+  },
+  {
+    "vendor": "Contracts Finder (UK government)",
+    "hosts": [
+      "www.contractsfinder.service.gov.uk"
+    ],
+    "capabilities": [
+      "uk-tender-search"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.contractsfinder.service.gov.uk/Home/TermsAndConditions",
+    "accessed": "2026-12-23",
+    "how_read": "Terms page, API documentation and the Open Government Licence v3.0 page, read in full over HTTPS. The host has no robots.txt (404).",
+    "findings": [
+      "\"Most content on Contracts Finder and Find a Tender is subject to Crown copyright protection and is published under the Open Government Licence (OGL).\" The licence lets users \"exploit the Information commercially and non-commercially for example, by combining it with other Information, or by including it in your own product or application\", with attribution, which every answer carries. It does not cover personal data.",
+      "Permission is needed to \"charge your website’s users to click on a link to any page on Contracts Finder and Find a Tender\" or to \"say your website is associated with or endorsed by\" them. Answers carry notice references and no link, and say there is no endorsement.",
+      "\"We make most of the content on Contracts Finder and Find a Tender available through feeds for other websites and applications to use.\" The search API is documented and needs no key.",
+      "Buyers write contact names, phone numbers and emails into the description, so it is never returned.",
+      "The API answers 403 when asked too often and asks for five minutes without requests; the tool holds its calls for that long.",
+      "Find a Tender is under the same terms but is not read: its API has no keyword search."
+    ],
+    "deciding_quote": "You can reproduce content published on Contracts Finder and Find a Tender under the OGL as long as you follow the licence’s conditions.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
+  },
+  {
+    "vendor": "OpenFIGI",
+    "hosts": [
+      "api.openfigi.com"
+    ],
+    "capabilities": [
+      "security-identifier-lookup"
+    ],
+    "resale": "permitted",
+    "basis": "published_terms",
+    "terms_url": "https://www.openfigi.com/docs/terms-of-service",
+    "accessed": "2026-12-23",
+    "how_read": "Terms of service (last updated 27 November 2018) and API documentation, read in full over HTTPS.",
+    "findings": [
+      "The grant covers \"FIGI Identifiers\", defined as \"a unique string of alphanumeric characters that designate a specific security or other financial instrument\", and dedicates them to the public domain. This row says permitted for those strings only.",
+      "Names, tickers, exchange codes and security types in the same reply are not named in the grant, and ISIN, CUSIP and SEDOL belong to others. The tool returns FIGIs and the values the caller sent, nothing else.",
+      "\"You may make fair use of the \"FIGI\" and “OPENFIGI” marks\" to refer to the identifiers, but not in a way that suggests endorsement, and no other mark of the operator may be used. Answers name OpenFIGI as the source and say there is no affiliation.",
+      "Without a key the API allows 25 mapping requests a minute per IP address. The tool sends at most 4 in 15 seconds, counted in the database across instances, which keeps any 60 seconds at 20 or fewer."
+    ],
+    "deciding_quote": "Bloomberg acknowledges that you are free, on a non-exclusive basis, to use, display, reproduce, distribute and create derivative works from the FIGI Identifiers in the course of your business or otherwise, including redistribution of the FIGI Identifiers to your customers for their use.",
+    "decision_ref": "DEC-20261023-A (preferred lane: official APIs under an open licence)"
   }
 ]
