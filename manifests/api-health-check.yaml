@@ -123,6 +123,22 @@ limitations:
     category: coverage
     severity: info
     workaround: Check endpoints behind bot protection from an allowlisted monitor of your own.
+  - title: No complete answer is reported as unhealthy
+    text: >-
+      An endpoint that does not answer in time, whose name does not exist, whose TLS certificate is rejected, or that
+      redirects more than 3 times gets is_healthy false with the cause in error and status_code null. When the answer
+      breaks off after the status code, status_code holds that code.
+    category: accuracy
+    severity: info
+    workaround: Read error for the cause, and raise timeout for endpoints known to be slow
+  - title: Some addresses give an error instead of a health result
+    text: >-
+      The call fails with an explanation, and is not billed, when the URL contains a user name or password or uses a
+      port that web requests may not use (such as 22 or 25), when the endpoint redirects to a private address, another
+      scheme or an address that cannot be requested, and when the host name temporarily cannot be looked up.
+    category: coverage
+    severity: info
+    workaround: Send credentials as an Authorization entry in headers, and retry when the error says the lookup failed for now
   - title: API responses are limited to 4 MiB
     text: >-
       API response bodies above 4 MiB are refused during download rather than parsed.

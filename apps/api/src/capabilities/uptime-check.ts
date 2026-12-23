@@ -1,9 +1,9 @@
-import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { discardBody, safeFetch } from "../lib/safe-fetch.js";
-import { UrlValidationError, validateUrl } from "../lib/url-validator.js";
-import { ssrfBlocked } from "../lib/upstream-result.js";
+import { validateUrl } from "../lib/url-validator.js";
 import { toFetchUrl } from "../lib/target-input.js";
+import { assertSendable, failureText, notAboutTheSite } from "./lib/site-probe.js";
 
 const HTTP_TOKEN = /^[A-Z0-9!#$%&'*+.^_`|~-]+$/;
 /** Methods fetch refuses to send. */
@@ -36,7 +36,7 @@ function readTimeout(value: unknown): number {
 
 /** fetch says only "fetch failed"; the code of its cause says why (ENOTFOUND, CERT_HAS_EXPIRED). */
 function downReason(err: unknown): string {
-  const message = err instanceof Error ? err.message : String(err);
+  const message = failureText(err);
   if (message.includes("abort")) return "timeout";
   const code = (err as { cause?: { code?: unknown } } | null)?.cause?.code;
   return typeof code === "string" ? `${message} (${code})` : message;
@@ -49,6 +49,7 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
   // A bare domain gets https:// (it used to be refused outright); any other
   // scheme is left as typed, and validateUrl refuses it with private hosts.
   const url = toFetchUrl(rawUrl);
+  assertSendable(url);
   await validateUrl(url);
 
   // Read outside the try: a bad option is the caller's to fix, never a "down" site.
@@ -92,11 +93,9 @@ registerCapability("uptime-check", async (input: CapabilityInput) => {
       provenance: { source: "http-check", fetched_at: new Date().toISOString() },
     };
   } catch (err: unknown) {
-    // degraded-ok: a site that cannot be reached is this check's answer: it is returned as status "down" with the cause ("timeout" or the error message) in error and status_code null; refusals rethrow.
-    if (isCapabilityRefusal(err)) throw err;
-    // Our own refusal to follow a redirect to a private address says nothing
-    // about the site, so it is thrown, not sold as "down" (as api-health-check does).
-    if (err instanceof UrlValidationError || ssrfBlocked(err)) throw err;
+    // degraded-ok: a site that cannot be reached is this check's answer: it is returned as status "down" with the cause ("timeout" or the error message) in error and status_code null; what says nothing about the site is thrown, unbilled.
+    const unrelated = notAboutTheSite(err);
+    if (unrelated) throw unrelated;
     const latencyMs = Date.now() - start;
 
     return {

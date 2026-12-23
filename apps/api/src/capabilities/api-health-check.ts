@@ -1,7 +1,5 @@
-import { inputRefusal, isCapabilityRefusal } from "../lib/capability-refusal.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
-import { UrlValidationError } from "../lib/url-validator.js";
-import { ssrfBlocked } from "../lib/upstream-result.js";
 import { safeFetch, type SafeFetchOptions } from "../lib/safe-fetch.js";
 import { toFetchUrl } from "../lib/target-input.js";
 import {
@@ -9,6 +7,7 @@ import {
   readTextWithLimit,
   ResourceLimitError,
 } from "../lib/resource-limits.js";
+import { assertSendable, failureText, notAboutTheSite } from "./lib/site-probe.js";
 
 registerCapability("api-health-check", async (input: CapabilityInput) => {
   const url = ((input.url as string) ?? "").trim();
@@ -30,6 +29,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
   const timeout = timeoutRaw;
 
   const fullUrl = toFetchUrl(url);
+  assertSendable(fullUrl, "Send 'url' without the user name and password (everything before the @), and send them as an Authorization entry in 'headers'.");
 
   // F-0-006: safeFetch validates + re-validates redirects + refuses
   // DNS-rebinding. The old `redirect: "follow"` path was the classic
@@ -54,7 +54,7 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
 
   // safeFetch times each network hop after robots; add body-reading time below.
   let bodyStart: number | undefined;
-  let statusCode: number;
+  let statusCode: number | null = null;
   let responseBody: unknown = null;
   let contentType: string | null = null;
   let responseHeaders: Record<string, string> = {};
@@ -94,20 +94,19 @@ registerCapability("api-health-check", async (input: CapabilityInput) => {
       responseBody = { note: err.message };
     }
   } catch (err) {
-    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; refusals and SSRF/URL rejections rethrow, unbilled.
-    if (isCapabilityRefusal(err)) throw err;
-    // An SSRF/URL refusal is a bad input, not an unhealthy endpoint: throw so
-    // it is never a billed is_healthy:false (failure-billing audit, 2026-12-21).
-    if (err instanceof UrlValidationError || ssrfBlocked(err)) throw err;
+    // degraded-ok: the endpoint under test not answering (timeout, connection or TLS failure) is this check's finding, is_healthy false with the error; what says nothing about the endpoint (a refusal, an SSRF/URL rejection, a failed name lookup) is thrown, unbilled.
+    const unrelated = notAboutTheSite(err);
+    if (unrelated) throw unrelated;
     const responseTimeMs = networkMs + (bodyStart === undefined ? 0 : Date.now() - bodyStart);
     return {
       output: {
         url: fullUrl,
         method,
         is_healthy: false,
-        error: err instanceof Error ? err.message : String(err),
-        // Null, not absent: no response arrived, and the manifest promises these.
-        status_code: null,
+        error: failureText(err),
+        // The code when the endpoint answered and its body then broke off,
+        // else null. Never absent: the manifest promises these.
+        status_code: statusCode,
         response_time_ms: responseTimeMs,
         schema_valid: null,
         response_body: null,

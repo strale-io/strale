@@ -407,6 +407,17 @@ describe("gate outcome", () => {
     expect(outcome.counts_against_capability).toBe(false);
     expect(outcome.error_message).toBe("gate tripped: s.f");
   });
+
+  it("does not bill a gate step that failed, says why, and leaves room for a retry", () => {
+    const outcome = aggregateSolutionOutcome(
+      [outcomeFromOutput("s", { error: "boom" }), outcomeFromOutput("later", { answer: 1 })],
+      { capabilitySlug: "s", field: "f", failed: "boom" },
+    );
+    expect(outcome).toMatchObject({
+      billable: false, retryable: true, counts_against_capability: false,
+      error_message: "s gave no result (boom), so the remaining checks were not run",
+    });
+  });
 });
 
 /**

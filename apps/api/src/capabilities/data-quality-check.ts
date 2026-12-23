@@ -23,7 +23,7 @@ registerCapability("data-quality-check", async (input: CapabilityInput) => {
     throw inputRefusal(
       `'rules' must be a list of objects, but item ${badRule} is not one.`,
       "rules",
-      "Send each rule as an object with 'field' and 'check', or omit 'rules' to let the check look for problems itself.",
+      "Send 'rules' as a list of objects, each naming a field and the check to run on it, or leave 'rules' out to let the check look for problems itself.",
     );
   }
 

@@ -48,6 +48,35 @@ const KNOWN: Record<string, string[]> = {
   "vat-format-validate": ["country_code", "country_name", "format_valid"],
 };
 
+/**
+ * Tools with answers the scan cannot follow, so it says nothing about them
+ * (":3" when there are three). Mostly answers built by a model or by a helper in
+ * another file. Nobody has checked these by hand.
+ */
+const UNREAD = `
+address-geocode:3 address-parse adverse-media-check agent-trace-analyze annual-report-extract api-docs-generate api-mock-response
+au-company-data australian-company-data belgian-company-data blog-post-outline brand-mention-search brazilian-company-data
+bulgarian-company-data business-license-check-se canadian-company-data changelog-generate classify-text code-convert code-review
+commit-message-generate company-enrich:2 company-status-check company-tech-stack competitor-compare:3 container-track:2 contract-extract
+contract-verify-check croatian-company-data crontab-generate curl-to-code customs-duty-lookup cypriot-company-data danish-company-data
+data-protection-authority-lookup date-parse dependency-audit:2 diff-review dns-lookup dockerfile-generate docstring-generate
+dutch-company-data email-draft email-validate employer-review-summary entity-resolve eori-validate error-explain estonian-company-data
+eu-ai-act-classify eu-court-case-search eu-trademark-search eurostat-data fake-data-generate fear-greed-index finnish-company-data
+french-company-data:2 gas-price-check gdpr-fine-lookup github-actions-generate github-repo-analyze greek-company-data hs-code-lookup
+hungarian-company-data iban-validate id-number-validate image-to-text insolvency-check:5 invoice-counterparty-check invoice-extract
+irish-company-data italian-company-data japanese-company-data job-posting-analyze jsdoc-generate keyword-rank-check landing-page-roast
+latvian-company-data lei-lookup linkedin-url-validate lithuanian-company-data llm-output-validate luxembourgish-company-data
+maltese-company-data marketplace-fee-calculate meeting-notes-extract meta-extract name-parse nginx-config-generate nordic-statistics
+norwegian-company-data npm-package-info openapi-generate package-docs page-exists patent-search pii-redact polish-company-data
+portuguese-company-data pr-description-generate price-compare pricing-page-extract privacy-policy-analyze product-reviews-extract
+product-search prompt-compress prompt-optimize readme-generate receipt-categorize regex-explain regex-generate release-notes-generate
+resume-parse return-policy-extract risk-narrative-generate:6 romanian-company-data salary-benchmark schema-migration-generate
+sentiment-analyze singapore-company-data slovenian-company-data social-post-generate solana-address-validate spanish-company-data
+sql-explain sql-generate sql-optimize ssl-certificate-chain ssl-check summarize terms-of-service-extract test-case-generate translate
+trustpilot-score uk-company-data us-company-data-cobalt us-company-data vat-rate-lookup vat-validate:4 weather-lookup webhook-test-payload
+whois-lookup xrp-address-validate youtube-summarize
+`.trim().split(/\s+/);
+
 describe("scan of every executor's answers", () => {
   const scans = scanCatalogue();
 
@@ -56,10 +85,16 @@ describe("scan of every executor's answers", () => {
     expect(found).toEqual(KNOWN);
   });
 
-  it("reads most of the catalogue, so an empty result means something", () => {
-    const totals = [...scans.values()].reduce((sum, scan) => ({ read: sum.read + scan.read, unread: sum.unread + scan.unread }), { read: 0, unread: 0 });
+  // Without this a tool could slip from "read and complete" to "not read" and
+  // the test above would still pass.
+  it("cannot read exactly the answers listed, and no others", () => {
+    const unread = [...scans].filter(([, scan]) => scan.unread).map(([slug, scan]) => (scan.unread === 1 ? slug : `${slug}:${scan.unread}`));
+    expect(unread, "Write the new answer as one object literal in the executor so the scan can read it; list it in UNREAD only if that is not possible.").toEqual(UNREAD);
+  });
+
+  it("sees an answer in every tool but the one that only throws", () => {
+    expect([...scans].filter(([, scan]) => scan.read + scan.unread === 0).map(([slug]) => slug)).toEqual(["swiss-company-data"]);
     expect(scans.size).toBeGreaterThan(300);
-    expect(totals.read).toBeGreaterThan(totals.unread * 2);
   });
 });
 
@@ -73,6 +108,22 @@ describe("the scan itself", () => {
     ["a key present on one side of a conditional only", answer(`{ a: 1, ...(x ? { b: 2 } : {}) }`), ["b"], 1, 0],
     ["a spread it cannot follow", answer(`{ a: 1, ...lookup() }`), [], 0, 1],
     ["an object filled in later", answer(`out`, `const out = { a: 1 }; out.b = 2;`), [], 0, 1],
+    ["a variable given a smaller object later", answer(`out`, `let out = { a: 1, b: 2 }; out = { a: 1 };`), [], 0, 1],
+    ["a variable reassigned by destructuring", answer(`out`, `let out = { a: 1, b: 2 }; [out] = list;`), [], 0, 1],
+    ["a deleted key", answer(`out`, `const out = { a: 1, b: 2 }; delete out.b;`), [], 0, 1],
+    ["a key deleted through a second name", answer(`out`, `const out = { a: 1, b: 2 }; const same = out; delete same.b;`), [], 0, 1],
+    ["an object handed to a function that may change it", answer(`out`, `const out = { a: 1, b: 2 }; prune(out);`), [], 0, 1],
+    ["a key that is undefined on one side of a conditional", answer(`{ a: 1, b: x ? 1 : undefined }`), [], 0, 1],
+    ["a key set to void 0", answer(`{ a: 1, b: void 0 }`), [], 0, 1],
+    ["a key read with ?. and no fallback", answer(`{ a: 1, b: x?.b }`), [], 0, 1],
+    ["a key read with ?. and a fallback", answer(`{ a: 1, b: x?.b ?? null }`), [], 1, 0],
+    ["a variable that may be undefined", answer(`{ a: 1, b }`, `const b = y ? 1 : undefined;`), [], 0, 1],
+    ["a spread that may set a key to undefined", answer(`{ a: 1, b: 2, ...{ b: x ? 1 : undefined } }`), [], 0, 1],
+    ["a parameter with the name of an outer object", `const x = { a: 1, b: 2 };\n${answer(`x`)}`, [], 0, 1],
+    ["an inner variable with the name of an outer object", `const out = { a: 1, b: 2 };\nfunction f() { const out = make(); return { output: out, provenance: {} }; }`, [], 0, 1],
+    ["an answer without a literal provenance", `function f() { return { output: { a: 1 }, ...rest }; }`, [], 0, 1],
+    ["an executor whose answer comes from another file", `registerCapability("t", async (input) => shared(input));`, [], 0, 1],
+    ["an executor whose answer comes from this file", `registerCapability("t", async (input) => own(input));\nfunction own() { return { output: { a: 1, b: 2 }, provenance: {} }; }`, [], 1, 0],
   ])("%s", (_name, source, missing, read, unread) => {
     expect(scanSource(source, ["a", "b.c"])).toMatchObject({ missing, read, unread });
   });
