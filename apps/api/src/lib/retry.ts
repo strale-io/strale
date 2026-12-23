@@ -57,7 +57,17 @@ const NON_RETRYABLE: RegExp[] = [
   /bad request/i,
 ];
 
+/**
+ * Final failures of a tool that already repeated its own lookups
+ * (lookUpAllWithRetry). A set beside the error, not a field on it, so the
+ * error a caller, the failure taxonomy and the logs see is unchanged.
+ */
+const retriedInside = new WeakSet<Error>();
+
 function isRetryable(error: Error, extraPatterns: RegExp[]): boolean {
+  // The executor repeated the failed lookup itself. Running the whole tool
+  // again would buy the lookups that did answer a second time.
+  if (retriedInside.has(error)) return false;
   // A refusal is a decision, not a fault: the same call gets the same answer.
   // Checked first because a site refusal's message names its status ("HTTP
   // 429"), which DEFAULT_RETRYABLE would otherwise match and re-fetch once.
@@ -200,4 +210,41 @@ export function executeWithTransientRetry<T>(
         baseDelayMs: 1000,
         slug: capability.slug,
       });
+}
+
+/**
+ * For a tool that needs several charged lookups for one answer: run them in
+ * parallel, all or nothing, and repeat only a lookup that failed.
+ *
+ * The rail's own retry (executeWithTransientRetry) reruns the whole executor,
+ * so one HTTP 503 among five officers used to buy the four answers already in
+ * hand a second time. Here each lookup gets the same single retry, on the same
+ * transient patterns and wait, and keeps its answer.
+ *
+ * It returns every answer, in order, or throws the failing lookup's first
+ * error: never a partial list. That error is marked, so on every rail the
+ * outer retry leaves it alone. Once one lookup has failed for good, the others
+ * start no retry, since their answers could no longer be used.
+ */
+export async function lookUpAllWithRetry<I, T>(
+  items: readonly I[],
+  lookUp: (item: I) => Promise<T>,
+  slug: string,
+): Promise<T[]> {
+  let abandoned = false;
+  const one = async (item: I): Promise<T> => {
+    let attempts = 0;
+    try {
+      return await withRetry(async () => {
+        // withRetry answers a failed second attempt with the first error.
+        if (attempts++ > 0 && abandoned) throw new Error("another lookup of this call has failed");
+        return await lookUp(item);
+      }, { maxRetries: 1, baseDelayMs: 1000, slug });
+    } catch (err) {
+      abandoned = true;
+      if (err instanceof Error) retriedInside.add(err);
+      throw err;
+    }
+  };
+  return await Promise.all(items.map(one));
 }

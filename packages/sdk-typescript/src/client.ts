@@ -16,8 +16,33 @@ import type {
   TransactionDetail,
   AuditTokenReissueResponse,
   ApiErrorResponse,
+  ErrorCode,
 } from "./types.js";
-import { createError, StraleError, TimeoutExceededError } from "./errors.js";
+import { createError, ExecutionFailedError, InvalidRequestError, StraleError, TimeoutExceededError } from "./errors.js";
+import {
+  cleanApiKey,
+  errorOnRetry,
+  FAILED_BEFORE,
+  idempotencyKeyFor,
+  isAlreadyRunning,
+  isFailedReplay,
+  isTimeout,
+  lostAnswer,
+  mayHaveBeenCharged,
+  neverSent,
+  notCharged,
+  nothingWasSent,
+  saysWhatHappened,
+  strangeAnswer,
+  withoutApiKey,
+} from "./charge-safety.js";
+
+/** A call that can cost money: its idempotency key, and whether the caller brought it. */
+interface Charge {
+  key: string;
+  repeated: boolean;
+  dryRun: boolean;
+}
 
 /** Unwrap nested { result, meta } response into flat DoResponse for convenience. */
 function unwrapDoResponse(raw: Record<string, unknown>): DoResponse {
@@ -51,10 +76,10 @@ export class Strale {
   private readonly defaultMaxPriceCents?: number;
 
   constructor(options: StraleOptions) {
-    if (!options.apiKey) {
+    this.apiKey = cleanApiKey(options.apiKey);
+    if (!this.apiKey) {
       throw new Error("apiKey is required");
     }
-    this.apiKey = options.apiKey;
     this.clientHeader = options.clientHeader ?? CLIENT_ID;
     this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT;
@@ -68,6 +93,10 @@ export class Strale {
   /**
    * Execute a capability. If the server returns status "executing" (async),
    * auto-polls until completed or failed.
+   *
+   * Every call carries an idempotency key. If no clear answer comes back, the
+   * error's `details.idempotency_key` collects the result without a second
+   * charge: pass it as `idempotency_key` with the same inputs.
    */
   async do(request: DoRequest): Promise<DoResponse>;
   async do(request: DoRequest & { dry_run: true }): Promise<DryRunResponse>;
@@ -87,17 +116,8 @@ export class Strale {
       body.timeout_seconds = request.timeout_seconds;
     if (request.dry_run !== undefined) body.dry_run = request.dry_run;
 
-    const headers: Record<string, string> = {};
-    if (request.idempotency_key) {
-      headers["Idempotency-Key"] = request.idempotency_key;
-    }
-
-    const response = await this.request<DoResponse | DryRunResponse>(
-      "POST",
-      "/v1/do",
-      body,
-      headers,
-    );
+    const charge = this.chargeFor(request);
+    const response = await this.requestCharged<DoResponse | DryRunResponse>("/v1/do", body, charge);
 
     // Dry run returns immediately
     if ("dry_run" in response && response.dry_run) {
@@ -110,7 +130,7 @@ export class Strale {
 
     // If async (status: "executing"), auto-poll until terminal state
     if (doResponse.status === "executing") {
-      return this.pollTransaction(doResponse);
+      return this.pollTransaction(doResponse, charge.key);
     }
 
     return doResponse;
@@ -131,10 +151,8 @@ export class Strale {
     };
     if (request.timeout_seconds !== undefined) body.timeout_seconds = request.timeout_seconds;
     if (request.dry_run !== undefined) body.dry_run = request.dry_run;
-    const headers: Record<string, string> = {};
-    if (request.idempotency_key) headers["Idempotency-Key"] = request.idempotency_key;
-    return this.request<DoBatchResponse | DoBatchDryRunResponse>(
-      "POST", "/v1/do/batch", body, headers, Math.max(this.timeout, MIN_BATCH_TIMEOUT),
+    return this.requestCharged<DoBatchResponse | DoBatchDryRunResponse>(
+      "/v1/do/batch", body, this.chargeFor(request), Math.max(this.timeout, MIN_BATCH_TIMEOUT),
     );
   }
 
@@ -223,14 +241,24 @@ export class Strale {
 
   // ─── Auto-poll for async responses ─────────────────────────────────────────
 
-  private async pollTransaction(initial: DoResponse): Promise<DoResponse> {
+  private async pollTransaction(initial: DoResponse, idempotencyKey: string): Promise<DoResponse> {
     const deadline = Date.now() + this.maxPollWait;
     let lastStatus: string = initial.status;
 
     while (Date.now() < deadline) {
       await this.sleep(this.pollInterval);
 
-      const detail = await this.transaction(initial.transaction_id);
+      let detail: TransactionDetail;
+      try {
+        detail = await this.transaction(initial.transaction_id);
+        if (typeof detail?.status !== "string") {
+          throw new StraleError("execution_failed", "The transaction look-up came back without a status.", 0);
+        }
+      } catch (err) {
+        // The call was accepted and only the look-up failed.
+        const failed = err as StraleError;
+        throw this.unclear(failed.message, idempotencyKey, failed.errorCode, failed.statusCode, initial.transaction_id);
+      }
 
       if (detail.status === "completed") {
         const r: DoResult = {
@@ -259,16 +287,62 @@ export class Strale {
     }
 
     // Timed out waiting for completion
-    throw new StraleError(
+    throw this.unclear(
+      `Timed out waiting for transaction ${initial.transaction_id} (last status: ${lastStatus}).`,
+      idempotencyKey,
       "timeout_exceeded",
-      `Timed out waiting for transaction ${initial.transaction_id} (last status: ${lastStatus})`,
       408,
-      { transaction_id: initial.transaction_id },
+      initial.transaction_id,
     );
   }
 
   private sleep(ms: number): Promise<void> {
     return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  // ─── Calls that can cost money ─────────────────────────────────────────────
+
+  private chargeFor(request: { idempotency_key?: string; dry_run?: boolean }): Charge {
+    let key: string;
+    try {
+      key = idempotencyKeyFor(request.idempotency_key);
+    } catch (err) {
+      throw new InvalidRequestError((err as Error).message);
+    }
+    return { key, repeated: request.idempotency_key != null, dryRun: request.dry_run === true };
+  }
+
+  private async requestCharged<T>(
+    path: string,
+    body: Record<string, unknown>,
+    charge: Charge,
+    timeoutMs?: number,
+  ): Promise<T> {
+    const data = await this.request<T>("POST", path, body, { "Idempotency-Key": charge.key }, timeoutMs, charge);
+    if (isFailedReplay(data)) {
+      const { transaction_id } = data as Record<string, unknown>;
+      throw new ExecutionFailedError(FAILED_BEFORE, { transaction_id });
+    }
+    return data;
+  }
+
+  /** The call may have been charged: the error carries the key that collects its result. */
+  private unclear(
+    what: string,
+    idempotencyKey: string,
+    errorCode: ErrorCode,
+    statusCode: number,
+    transactionId?: string,
+  ): StraleError {
+    const message = `${mayHaveBeenCharged(what)} idempotency_key: ${idempotencyKey}`;
+    const details = {
+      idempotency_key: idempotencyKey,
+      retryable: true,
+      ...(transactionId ? { transaction_id: transactionId } : {}),
+    };
+    return errorCode === "timeout_exceeded"
+      ? new TimeoutExceededError(message, details)
+      : new StraleError(errorCode, message, statusCode, details);
   }
 
   // ─── HTTP layer ────────────────────────────────────────────────────────────
@@ -279,6 +353,7 @@ export class Strale {
     body?: Record<string, unknown>,
     extraHeaders?: Record<string, string>,
     timeoutMs: number = this.timeout,
+    charge?: Charge,
   ): Promise<T> {
     const url = `${this.baseUrl}${path}`;
     const headers: Record<string, string> = {
@@ -294,15 +369,45 @@ export class Strale {
       signal: AbortSignal.timeout(timeoutMs),
     };
 
+    // A redirect that is followed can fail after the call ran (see neverSent).
+    if (charge) init.redirect = "manual";
+
     if (body !== undefined) {
       headers["Content-Type"] = "application/json";
-      init.body = JSON.stringify(body);
+      try {
+        init.body = JSON.stringify(body);
+      } catch {
+        throw new InvalidRequestError(
+          "The inputs hold a value that JSON cannot carry. Nothing was sent, so nothing was charged.",
+        );
+      }
     }
+
+    // For a call that can cost money, an answer that does not say what happened
+    // is reported with the key to retry with.
+    const noClearAnswer = (what: string, errorCode: ErrorCode, statusCode: number): StraleError =>
+      charge!.dryRun
+        ? errorCode === "timeout_exceeded"
+          ? new TimeoutExceededError(notCharged(what))
+          : new StraleError(errorCode, notCharged(what), statusCode)
+        : this.unclear(what, charge!.key, errorCode, statusCode);
 
     let response: Response;
     try {
       response = await fetch(url, init);
     } catch (err) {
+      if (charge) {
+        if (!neverSent(err)) {
+          throw noClearAnswer(lostAnswer(err, timeoutMs), isTimeout(err) ? "timeout_exceeded" : "execution_failed", 0);
+        }
+        const repeated = charge.repeated && !charge.dryRun;
+        throw new StraleError(
+          "execution_failed",
+          nothingWasSent(err, repeated) + (repeated ? ` idempotency_key: ${charge.key}` : ""),
+          0,
+          { retryable: true, ...(repeated ? { idempotency_key: charge.key } : {}) },
+        );
+      }
       // AbortSignal.timeout() rejects with a "TimeoutError" DOMException;
       // "AbortError" is kept for runtimes and callers that abort plainly.
       // Checking only AbortError reported every timeout as a network
@@ -322,7 +427,9 @@ export class Strale {
     let data: unknown;
     try {
       data = await response.json();
-    } catch {
+    } catch (err) {
+      if (charge && isTimeout(err)) throw noClearAnswer(lostAnswer(err, timeoutMs), "timeout_exceeded", 408);
+      if (charge) throw noClearAnswer(strangeAnswer(response.status), "execution_failed", response.status);
       throw new StraleError(
         "execution_failed",
         `Invalid JSON response (HTTP ${response.status})`,
@@ -330,15 +437,35 @@ export class Strale {
       );
     }
 
+    if (charge && !saysWhatHappened(response.status, data)) {
+      const code = (data as { error_code?: unknown } | null)?.error_code;
+      throw noClearAnswer(
+        strangeAnswer(response.status),
+        typeof code === "string" ? (code as ErrorCode) : "execution_failed",
+        response.status,
+      );
+    }
+
     // Check for error responses
     if (!response.ok) {
       const errorBody = data as ApiErrorResponse;
+      const keepsKey = charge && !charge.dryRun && (charge.repeated || isAlreadyRunning(errorBody?.error_code));
+      const retry = keepsKey && errorBody?.error_code ? errorOnRetry(errorBody.error_code, errorBody.details) : null;
+      if (retry) {
+        // A retry met another error: the key of the earlier call must not get lost.
+        const { fix, ...details } = errorBody.details ?? {};
+        throw createError({
+          error_code: errorBody.error_code,
+          message: `${retry.replaces ? "" : `${errorBody.message} `}${retry.note} idempotency_key: ${charge!.key}`,
+          details: { ...details, ...(retry.replaces ? {} : { fix }), idempotency_key: charge!.key },
+        }, response.status);
+      }
       if (errorBody?.error_code) {
         throw createError(errorBody, response.status);
       }
       throw new StraleError(
         "execution_failed",
-        `HTTP ${response.status}: ${JSON.stringify(data)}`,
+        `HTTP ${response.status}: ${withoutApiKey(JSON.stringify(data), this.apiKey)}`,
         response.status,
       );
     }

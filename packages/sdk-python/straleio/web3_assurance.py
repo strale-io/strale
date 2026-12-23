@@ -22,6 +22,8 @@ from typing import Any, Awaitable, Callable, Literal, Optional
 
 import httpx
 
+from ._charge_safety import clean_api_key
+
 DEFAULT_BASE_URL = "https://api.strale.io"
 
 Mode = Literal["outbound", "reverse-call"]
@@ -49,7 +51,7 @@ class Web3AssuranceClient:
         base_url: str = DEFAULT_BASE_URL,
         timeout_s: float = 10.0,
     ):
-        self._api_key = api_key
+        self._api_key = clean_api_key(api_key)
         self._base_url = base_url.rstrip("/")
         self._timeout_s = timeout_s
 
