@@ -139,11 +139,14 @@ describe("dangerous-goods-classify values corrected 2026-12-23", () => {
   });
   it.each([
     ["UN0081", /nitroglycerine/i, /contains ammonium nitrate/i],
+    ["UN3101", /UN3111/, /temperature controlled/i],
+    ["UN3107", /UN3117/, /temperature controlled/i],
+    ["UN1300", /low \(15-20%\) aromatic, is a listed marine pollutant/, /^Flash point >23°C typically\.$/],
     ["UN0337", /no limited-quantity relief/i, /no significant hazard/i],
     ["UN2071", /self-sustaining decomposition/i, /non-hazardous/i],
     ["UN2807", /4\.5 m/, /2\.1m/],
     ["UN3480", /20 Wh per cell and 100 Wh per battery/, /100Wh per cell/],
-    ["UN3090", /1 g lithium per cell and 2 g per battery/, /Section II/],
+    ["UN3090", /1 g lithium per cell and 2 g per battery/, /Section II: ≤1g/],
     ["UN3171", /UN3556/, /^Electric vehicles, wheelchairs, forklifts\.$/],
   ])("%s describes the rule as the source does", async (un, says, notSays) => {
     const { special_provisions } = await entry(un);
@@ -155,5 +158,97 @@ describe("dangerous-goods-classify values corrected 2026-12-23", () => {
     for (const un of ["UN1300", "UN1402", "UN1544", "UN1583", "UN1759", "UN1760", "UN1987", "UN1993", "UN2031", "UN2588", "UN2810", "UN2811"]) {
       expect((await entry(un)).limited_quantity, un).toBe(false);
     }
+  });
+});
+
+// The name search also reads special_provisions, so rewording a text can make an everyday word find
+// nothing. These are the texts and names as they stood before the 2026-12-23 correction (main at 4b325712).
+const TEXTS_BEFORE: [string, string][] = [
+  ["UN0012", "Division 1.4S; no hazard label required (49 CFR 172.101). Not the bursting-charge entry (UN0005)."],
+  ["UN0081", "Contains ammonium nitrate. Water-gel, emulsion, or slurry."],
+  ["UN0336", "Minor hazard in event of ignition."],
+  ["UN0337", "No significant hazard. Consumer fireworks."],
+  ["UN1040", "Toxic and flammable. Carcinogenic."],
+  ["UN1120", "Flammable liquid. Various isomers."],
+  ["UN1170", "Alcoholic beverages >70% may qualify. Flash point 13°C."],
+  ["UN1274", "Flash point 15°C."],
+  ["UN1300", "Flash point >23°C typically."],
+  ["UN1863", "Flash point 38°C minimum."],
+  ["UN1987", "Generic entry. PG I, II, or III."],
+  ["UN1993", "Generic entry for flammable liquids not otherwise specified. PG I, II, or III."],
+  ["UN1999", "Carcinogenic. Flash point varies."],
+  ["UN1402", "Reacts with water to produce acetylene (flammable gas). PG I or II."],
+  ["UN3101", "Temperature controlled. Explosive risk (subsidiary label 1)."],
+  ["UN3107", "Flammable. May be temperature controlled."],
+  ["UN1544", "Toxic. PG I, II, or III."],
+  ["UN1583", "Toxic liquid. Lachrymator."],
+  ["UN1613", "Extremely toxic. TIH Zone A. Fatal in small doses."],
+  ["UN1851", "Toxic pharmaceutical preparations."],
+  ["UN2206", "Respiratory sensitizer. MDI, TDI."],
+  ["UN2588", "Generic entry. PG I, II, or III."],
+  ["UN2810", "Generic entry. PG I, II, or III."],
+  ["UN2811", "Generic entry. PG I, II, or III."],
+  ["UN3373", "Diagnostic or clinical specimens. Triple packaging required. P650."],
+  ["UN2908", "Formerly contained radioactive material."],
+  ["UN2910", "Activity below limits. Minimal labeling."],
+  ["UN2911", "Smoke detectors, gauges."],
+  ["UN2031", "Nitric acid (>70%)"],
+  ["UN2031", "Corrosive. Strong oxidizer. Reacts violently with organics."],
+  ["UN1760", "Generic entry. PG I, II, or III."],
+  ["UN1759", "Generic entry. PG I, II, or III."],
+  ["UN1950", "Flammable or non-flammable. Contents determine hazard."],
+  ["UN2071", "Non-hazardous fertilizer composition."],
+  ["UN2211", "EPS beads with pentane."],
+  ["UN2807", "Field strength >0.00525 gauss at 2.1m from surface."],
+  ["UN3090", "Section II: ≤1g Li per cell. Special provisions 188, 230, 310."],
+  ["UN3171", "Electric vehicles, wheelchairs, forklifts."],
+  ["UN3363", "Dangerous goods in machinery or apparatus"],
+  ["UN3363", "Equipment containing hazardous components."],
+  ["UN3480", "Wh rating determines section. Section II: ≤100Wh per cell. SP 188, 230, 310."],
+  ["UN3496", "NiMH batteries. Hybrid vehicle batteries."],
+  ["UN3536", "Large battery installations. Container-scale."],
+];
+
+// Phrases that found an entry before and find nothing now, on purpose: each stated something false.
+const FALSE_PHRASES: [string, RegExp][] = [
+  ["UN0081 type A is nitroglycerine-based; ammonium nitrate is not what defines it", /^contains ammonium( nitrate)?$/],
+  ["UN0337 1.4S fireworks are still explosives", /^(no )?significant( hazard)?$/],
+  ["UN3101 and UN3107 are the entries without temperature control", /^((may )?be )?temperature controlled$|^controlled$|^may be( temperature)?$|^be temperature$/],
+  ["UN2071 is class 9", /^non-hazardous( fertilizer( composition)?)?$/],
+  ["UN2807 the limit is measured at 4.5 m, not 2.1 m", /2\.1m|^from surface$/],
+  ["UN3480 100 Wh is the battery limit, not the cell limit, and rating alone sets no section", /^≤100wh per cell$|determines section$/],
+];
+
+describe("dangerous-goods-classify keeps its search words", () => {
+  const total = async (q: string) =>
+    ((await getExecutor("dangerous-goods-classify")!({ substance: q })) as { output: { total_matches: number } }).output.total_matches;
+
+  it("every word and phrase of a reworded text still finds an entry, unless it was false", async () => {
+    const phrases = new Set<string>();
+    for (const [, text] of TEXTS_BEFORE) {
+      for (const part of text.toLowerCase().split(/[.,;:](?:\s|$)/)) {
+        const words = part.split(/\s+/).filter(Boolean);
+        for (let i = 0; i < words.length; i++) {
+          for (let j = i + 1; j <= words.length; j++) {
+            const phrase = words.slice(i, j).join(" ").replace(/^[.,;:]+|[.,;:]+$/g, "");
+            if (phrase.length > 2) phrases.add(phrase);
+          }
+        }
+      }
+    }
+    const lost: string[] = [];
+    for (const phrase of phrases) if ((await total(phrase)) === 0) lost.push(phrase);
+    expect(lost.filter((p) => !FALSE_PHRASES.some(([, re]) => re.test(p)))).toEqual([]);
+    // Every exception is really used, so the list cannot go stale.
+    for (const [why, re] of FALSE_PHRASES) expect(lost.some((p) => re.test(p)), why).toBe(true);
+  });
+
+  it.each([
+    ["forklift", "UN3171"], ["wheelchair", "UN3171"], ["electric vehicle", "UN3171"], ["electric vehicles", "UN3171"],
+    ["consumer fireworks", "UN0336"], ["consumer fireworks", "UN0337"], ["hybrid vehicle batteries", "UN3496"],
+    ["nitric acid (>70%)", "UN2031"], ["dangerous goods in machinery", "UN3363"],
+  ])("'%s' finds %s", async (substance, un) => {
+    const res = (await getExecutor("dangerous-goods-classify")!({ substance })) as { output: { matches: Entry[] } };
+    expect(res.output.matches.map((m) => m.un_number)).toContain(un);
   });
 });

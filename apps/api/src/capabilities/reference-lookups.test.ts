@@ -34,11 +34,11 @@ describe("data-protection-authority-lookup (EDPB members page and authorities' o
 
   it.each([
     ["AT", "dsb.gv.at/eingabe"], ["BG", "lodging-complaints"], ["CY", "lodge-a-complaint"], ["CZ", "stiznost"],
-    ["EE", "kaebus"], ["ES", "sedeaepd.gob.es"], ["FI", "our-services"], ["FR", "adresser-une-plainte"],
+    ["EE", "kaebus"], ["ES", "sedeaepd.gob.es"], ["FI", "report-of-fault"], ["FR", "adresser-une-plainte"],
     ["GR", "wizard_kataggelion"], ["HR", "zahtjev"], ["HU", "online-ugyinditas"], ["IS", "kvortun"],
     ["LI", "formulare"], ["LT", "handling-of-complaints"], ["LV", "complaint-concerning"], ["MT", "file-a-complaint"],
     ["NL", "submitting-a-tip-off"], ["NO", "how-to-complain"], ["PL", "/en/681/2080"], ["PT", "participacoes"],
-    ["RO", "Plangeri_pagina_principala"], ["SE", "report-incorrect-processing"], ["SI", "my-rights"], ["SK", "podavanie-navrhu"],
+    ["RO", "Plangeri_pagina_principala"], ["SE", "report-incorrect-processing"], ["SI", "how-to-file"], ["SK", "podavanie-navrhu"],
   ])("%s has its current complaint page", async (country_code, part) => {
     expect((await run("data-protection-authority-lookup", { country_code })).complaint_url).toContain(part);
   });
@@ -119,6 +119,13 @@ describe("license-compatibility-check (SPDX License List 4103e93)", () => {
   it("exact ids carry no such warning", async () => {
     expect((await check(["MIT", "Apache-2.0"], "commercial")).warnings).toEqual([]);
   });
+
+  // The manifest limitation names these pairs as unchecked. If one starts to conflict, update that text.
+  it.each([["GPL-2.0-only", "GPL-3.0-or-later"], ["GPL-2.0-only", "LGPL-3.0-only"], ["GPL-2.0-only", "AGPL-3.0-only"],
+    ["CDDL-1.0", "GPL-2.0-only"], ["EPL-2.0", "GPL-3.0-only"], ["SSPL-1.0", "GPL-3.0-only"], ["BUSL-1.1", "AGPL-3.0-only"]])(
+    "%s with %s has no pair rule", async (...pair) => {
+      expect((await check(pair, "open-source")).conflicts).toEqual([]);
+    });
 
   it.each(["CDDL-1.0", "SSPL-1.0", "Elastic-2.0"])("%s contains a patent grant", (id) => {
     expect(LICENSES[id].patentGrant).toBe(true);

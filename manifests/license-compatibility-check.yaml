@@ -88,6 +88,11 @@ limitations:
     text: "Unknown SPDX identifiers are flagged as 'unknown' and treated conservatively: they are reported as not compatible (compatible: false, with a conflict naming the licence) because compatibility cannot be confirmed. Business Source is SPDX BUSL-1.1; the short form BSL is not accepted because SPDX uses BSL-1.0 for the Boost licence. A family name without a version (BSD, Apache, LGPL, AGPL, MPL) is read as one version, named in a warning."
     category: coverage
     severity: info
+  - title: Only two licence pairs are checked against each other
+    text: "The only pair conflicts tested are GPL-2.0-only with GPL-3.0-only and GPL-2.0-only with Apache-2.0. Any other pair can come back as compatible without having been checked, including GPL-2.0-only with GPL-3.0-or-later, LGPL-3.0 or AGPL-3.0, and CDDL-1.0, EPL-2.0, SSPL-1.0, BUSL-1.1 or Elastic-2.0 with the GPL or AGPL."
+    category: coverage
+    severity: warning
+    workaround: Check copyleft combinations against the licence texts or with legal counsel
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:

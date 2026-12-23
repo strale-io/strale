@@ -29,7 +29,8 @@ export const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Austria",
     authority_name: "Österreichische Datenschutzbehörde",
     website: "https://www.dsb.gv.at",
-    // Secondary source: search index of the authority's own site; its server could not be read from here.
+    // Linked from the authority's own contact page (https://dsb.gv.at/kontakt, read 2026-12-23), which
+    // also confirms the email, phone and address. The complaint page itself reset the connection.
     complaint_url: "https://dsb.gv.at/eingabe-an-die-dsb/beschwerde",
     contact_email: "dsb@dsb.gv.at",
     phone: "+43 1 52 152-0",
@@ -125,7 +126,7 @@ export const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Finland",
     authority_name: "Tietosuojavaltuutetun toimisto (Office of the Data Protection Ombudsman)",
     website: "https://tietosuoja.fi",
-    complaint_url: "https://www.tietosuoja.fi/en/about-us/our-services/",
+    complaint_url: "https://www.tietosuoja.fi/en/about-us/our-services/report-of-fault-in-personal-data-processing/",
     contact_email: "tietosuoja@om.fi",
     phone: "+358 29 566 6700",
     address: "Lintulahdenkuja 4, 00530 Helsinki, Finland",
@@ -189,7 +190,7 @@ export const DPA_DIRECTORY: Record<string, DpaEntry> = {
     authority_name: "Garante per la protezione dei dati personali",
     website: "https://www.garanteprivacy.it",
     complaint_url: "https://www.garanteprivacy.it/web/guest/home/docweb/-/docweb-display/docweb/4535524",
-    // Secondary source: search index of https://www.garanteprivacy.it/it/urp; the page itself refused the read.
+    // Read on the authority's own home page (https://www.garanteprivacy.it/) on 2026-12-23.
     contact_email: "protocollo@gpdp.it",
     phone: "+39 06 69677 1",
     address: "Piazza Venezia 11, 00187 Rome, Italy",
@@ -292,7 +293,7 @@ export const DPA_DIRECTORY: Record<string, DpaEntry> = {
     country_name: "Slovenia",
     authority_name: "Informacijski pooblaščenec (Information Commissioner)",
     website: "https://www.ip-rs.si",
-    complaint_url: "https://www.ip-rs.si/en/data-protection/my-rights",
+    complaint_url: "https://www.ip-rs.si/en/data-protection/how-to-file-an-application/",
     contact_email: "gp.ip@ip-rs.si",
     phone: "+386 1 230 97 30",
     address: "Dunajska cesta 22, 1000 Ljubljana, Slovenia",

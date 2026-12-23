@@ -142,7 +142,7 @@ datasets:
     as_of_symbol: DPA_DIRECTORY_AS_OF
     evidence: "All 30 entries compared 2026-12-23 with the EDPB members page and the authorities' own sites; corrections pinned in reference-lookups.test.ts"
     review_days: 90
-    note: "Unverified, kept and marked in the code: Ireland's email and phone. Complaint pages for AT, BG, CY, ES, LT, LV, PL and Italy's email come from a search index of the authority's own site, because the site itself could not be read; re-check those first."
+    note: "Unverified, kept and marked in the code: Ireland's email and phone. Complaint pages for BG, CY, ES, LT, LV and PL come from a search index of the authority's own site, because the site itself could not be read; re-check those first. Austria's is linked from its own contact page but did not open."
   - id: invoice-validate-eu-required-fields
     harm: A
     file: apps/api/src/capabilities/invoice-validate.ts
@@ -166,7 +166,7 @@ datasets:
     active: true
     holds: UN numbers, shipping names, classes, packing groups
     source: "RID 2025 Table A (OTIF, aligned with ADR) and 49 CFR 172.101 with Appendix B (eCFR, as of 2026-12-17)"
-    note: "Unverified, kept and marked in the code: every ERG guide number, flash points and other free text, and marine_pollutant for UN1267, UN1941, UN1999 and UN2588. ADR was checked through RID because unece.org refuses automated reads; the IATA DGR and IMDG Code are paid and were not read. RID/ADR 2027 applies from 2027-01-01 (transition to 2027-06-30)."
+    note: "Unverified, kept and marked in the code: every ERG guide number, flash points and other free text, and marine_pollutant for UN1267, UN1941, UN1999 and UN2588 (for UN1300 only one white spirit grade is listed). limited_quantity answers for RID, or 49 CFR for UN2071, UN3334 and UN3335. ADR was checked through RID because unece.org refuses automated reads; the IATA DGR and IMDG Code are paid and were not read. RID/ADR 2027 applies from 2027-01-01 (transition to 2027-06-30)."
     recheck_against: UN Model Regulations (UNECE), ADR, IATA DGR
     trigger: Biennially (UN Model Regs revision; ADR odd years 1 Jan)
     as_of: 2026-12-23
@@ -205,7 +205,7 @@ datasets:
     as_of_symbol: LICENSES_AS_OF
     evidence: "All ids and OSI flags compared 2026-12-23 with https://raw.githubusercontent.com/spdx/license-list-data/main/json/licenses.json; patent and network-use flags with the licence texts there; pinned in reference-lookups.test.ts"
     review_days: 90
-    note: "Not checked: the FSF's GPL-compatibility list (gnu.org not reachable). The pair rules leave out GPL-2.0-only with LGPL-3.0 or AGPL-3.0, and CDDL-1.0 or EPL-2.0 with the GPL."
+    note: "Not checked: the FSF's GPL-compatibility list (gnu.org not reachable). Only GPL-2.0-only with GPL-3.0-only and with Apache-2.0 have a pair rule; the manifest's limitation says so."
   - id: package-security-audit-copyleft-licenses
     harm: A
     file: apps/api/src/capabilities/package-security-audit.ts

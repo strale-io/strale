@@ -70,8 +70,9 @@ limitations:
       Reference guidance from a fixed lookup table, not a replacement for the regulations (49 CFR 172.101, ADR, IMDG,
       IATA DGR). It covers a subset of UN numbers, checked on 2026-12-23 against the rail rules
       (RID 2025, Table A, kept aligned with ADR) and the US Hazardous Materials Table; the IATA DGR and IMDG Code
-      were not read. A packing group such as "II or III" lists every group of that UN number, and limited_quantity is
-      true only when every listed group allows it. It does not apply mode-specific, quantity or variation rules. The
+      were not read. A packing group such as "II or III" lists every group of that UN number. limited_quantity answers
+      for RID and is true only when every listed group allows it; for UN2071, UN3334 and UN3335, which RID does not
+      regulate, it answers for 49 CFR. For UN1300 and UN1987 it is false because 49 CFR adds a packing group I. It does not apply mode-specific, quantity or variation rules. The
       ERG guide numbers have not been checked against an ERG edition. Official
       classification requires certified testing and documentation
     category: accuracy

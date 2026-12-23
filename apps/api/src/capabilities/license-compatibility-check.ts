@@ -21,7 +21,8 @@ interface LicenseInfo {
  * repository (json/details/<id>.json). Not re-checked, because gnu.org could not
  * be reached: further pairs the FSF calls incompatible (GPL-2.0-only with
  * LGPL-3.0 or AGPL-3.0; CDDL-1.0 or EPL-2.0 with the GPL) are not in the pair
- * rules below, unverified as of 2026-12-23.
+ * rules below, unverified as of 2026-12-23. The manifest's limitation names
+ * them; change it when a rule is added.
  */
 export const LICENSES_AS_OF = "2026-12-23";
 
