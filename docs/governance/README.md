@@ -1,18 +1,6 @@
----
-doc_type: governance-navigation
-authority_scope: none
-status: skeleton
-complete: false
-phase: M1
-m1_template: true
----
-
 # Governance
 
-> [!CAUTION]
-> **M1 NON-AUTHORITATIVE SKELETON — DO NOT USE AS PROJECT TRUTH.**
-> Existing `AGENTS.md`, `CLAUDE.md`, and Notion-backed workflows remain in force.
-
-<!-- M1-TEMPLATE: no project truth -->
-
-Existing governance documents remain at their current paths and retain their current authority.
+- [`protocols/`](protocols/README.md): the authoritative text of Strale's mandatory rules. `AGENTS.md`
+  says which one to read before which task.
+- The operating charter and company documents are in `docs/company/`.
+- Decisions are in `docs/decisions/`; the summary list is `docs/decisions/ACTIVE.md`.

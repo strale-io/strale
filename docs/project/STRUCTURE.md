@@ -49,7 +49,7 @@ written after the target tree, not a deviation from it.
 | target | actual | reason | owner |
 | --- | --- | --- | --- |
 | `CHARTER.md`, `BUDGET.md`, `MEASUREMENT.md`, `LESSONS.md` directly under `docs/governance/` | still at `docs/company/CHARTER.md`, `BUDGET.md`, `MEASUREMENT.md`, `LESSONS.md` | These are live, machine-checked authority under DEC-20260815-A / DEC-20260822-A (charter-authorization-binding.test.ts, check-ceo-brief.ts, and this repo's CLAUDE.md all read `docs/company/`). This track's constraints explicitly forbid moving anything under `docs/company`; moving these four requires updating every code/test reference in the same change, which is a repo-native-workflow migration step (M3), not a filing move. | T6 |
-| `protocols/capability-onboarding.md`, `distribution-pr-integrity.md`, `audit-follow-up-test-coverage.md`, `bulk-operation-deploy.md`, `deploy-mechanism-verification.md`, `engineering-invariants.md` (protocol bodies, one file each) | `protocols/` holds `README.md` (M1 skeleton) plus two relocated checklists, `DISTRIBUTION_PR_PREFLIGHT.md` and `REVIEW_TEMPLATE.md` (T5, this track) | The six named protocol bodies still live as prose sections inside `CLAUDE.md` (Capability Onboarding Protocol, Distribution PR Integrity Protocol, Audit-Follow-up Test Coverage Protocol, Bulk-Operation Deploy Protocol, Deploy Mechanism Verification Protocol) and have not been extracted into standalone files. Extraction plus a protocol-coverage manifest proving nothing was dropped is explicit M3 work (`docs/project/PROTOCOL-ROUTER.md`'s own placeholder text: "extracted and coverage-checked in later milestones"). | T6 |
+| `protocols/capability-onboarding.md`, `distribution-pr-integrity.md`, `audit-follow-up-test-coverage.md`, `bulk-operation-deploy.md`, `deploy-mechanism-verification.md`, `engineering-invariants.md` (protocol bodies, one file each) | `protocols/` holds `README.md` (M1 skeleton) plus two relocated checklists, `DISTRIBUTION_PR_PREFLIGHT.md` and `REVIEW_TEMPLATE.md` (T5, this track) | Done 2026-12-21 (DEC-20261221-D): the protocol bodies are authoritative, one file each, under `docs/governance/protocols/`, with upper-case names. `engineering-invariants.md` was not created; those rules are in `AGENTS.md`. | T6 |
 | `README.md` | present, `status: skeleton`, M1 | Correctly inert per the plan — governance authority does not activate before M2/M4 review. | T6 |
 
 ## docs/product/
@@ -113,9 +113,8 @@ known).
 
 ## Summary
 
-Of the target's deviations, one class is genuinely open work (six protocol
-bodies still embedded in `CLAUDE.md` prose rather than extracted;
-`docs/product/`, `docs/architecture/` not yet authored; `docs/programs/`
+Of the target's deviations, one class is genuinely open work
+(`docs/product/`, `docs/architecture/` not yet authored; `docs/programs/`
 nesting for `remediation/` and `discovery/`) and is owned by T6 (M3
 repo-native workflows) or later, per the migration plan's own phase gates
 — none of it is due before M2 closes (T10) and M3 opens. The rest is
