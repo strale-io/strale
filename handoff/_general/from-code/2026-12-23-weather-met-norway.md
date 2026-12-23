@@ -16,3 +16,5 @@ Intent: move weather-lookup, a paid tool, off Open-Meteo's non-commercial free A
 **Follow-up outside this change.** address-geocode and address-validate do not set Geoapify's `bias`, so by its default a vague address leans towards our server's country. Privacy page wording for the new vendors is listed in the pull request.
 
 Receipt: `archive/receipts/2026-12-23-test-run-weather-met-norway.json`
+
+After CI found that the coordinate refusals could not be checked for wording, they were written out in full: `archive/receipts/2026-12-23-test-run-weather-coordinate-refusals.json`

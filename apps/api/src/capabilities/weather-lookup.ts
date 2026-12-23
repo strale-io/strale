@@ -377,12 +377,19 @@ function coordinate(...candidates: unknown[]): number {
   return typeof value === "number" || typeof value === "string" ? Number(value) : NaN;
 }
 
-function assertInRange(value: number, field: "latitude" | "longitude", limit: number): void {
-  if (Math.abs(value) > limit) {
+function assertInRange(latitude: number, longitude: number): void {
+  if (Math.abs(latitude) > 90) {
     throw inputRefusal(
-      `'${field}' must be between -${limit} and ${limit}.`,
-      field,
-      `Send '${field}' in decimal degrees, from -${limit} to ${limit}.`,
+      "'latitude' must be between -90 and 90.",
+      "latitude",
+      "Send 'latitude' in decimal degrees, from -90 to 90.",
+    );
+  }
+  if (Math.abs(longitude) > 180) {
+    throw inputRefusal(
+      "'longitude' must be between -180 and 180.",
+      "longitude",
+      "Send 'longitude' in decimal degrees, from -180 to 180.",
     );
   }
 }
@@ -412,8 +419,7 @@ registerCapability("weather-lookup", async (input: CapabilityInput) => {
   if (isNaN(lat) || isNaN(lon)) {
     throw new Error("'city' (location name) or 'latitude'/'longitude' is required.");
   }
-  assertInRange(lat, "latitude", 90);
-  assertInRange(lon, "longitude", 180);
+  assertInRange(lat, lon);
 
   timezone ??= timeZoneAt(lat, lon);
   const { steps, fetchedAt } = await metForecast(lat, lon);
