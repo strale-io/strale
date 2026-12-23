@@ -8,7 +8,7 @@
  * that, which is why the H4 model was proved on this lane and the batch is too.
  */
 
-import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { and, eq, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
@@ -20,6 +20,8 @@ import {
   apiKeys,
   batchOrders,
   capabilities,
+  sourceHealth,
+  testResults,
   transactions,
   users,
   walletReservations,
@@ -57,6 +59,7 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     const { registerCapability } = await import("../capabilities/index.js");
     slug = `batch-int-${randomUUID().slice(0, 8)}`;
     registerCapability(slug, async (input: Record<string, unknown>) => {
+      if (input.probe === 7) throw new TypeError("Cannot read properties of undefined (reading 'rows')");
       if (input.probe === "fail") throw new Error("upstream said no");
       if (input.probe === "slow") await slowGate;
       if (input.probe === "files") {
@@ -174,6 +177,17 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
     // Each ledger debit references the item's own transaction.
     const txIds = new Set(body.results.map((r: any) => r.transaction_id));
     expect(new Set(ledger.map((l) => l.referenceId))).toEqual(txIds);
+
+    // Served items reach the breaker and the answer check. At least one, not
+    // three: the first successes of a new tool race to insert its health row.
+    await vi.waitFor(async () => {
+      const [health] = await db.select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, slug));
+      expect(health).toMatchObject({ state: "closed" });
+      expect(health!.totalSuccesses).toBeGreaterThanOrEqual(1);
+      const checks = await db.select().from(testResults).where(eq(testResults.capabilitySlug, slug));
+      expect(checks.length).toBeGreaterThanOrEqual(1);
+      expect(checks.every((r) => r.passed)).toBe(true);
+    }, { timeout: 10_000 });
   }, 60_000);
 
   it("captures only the items that succeeded and releases the rest (DEC-14)", async () => {
@@ -209,6 +223,16 @@ describeMaybe("POST /v1/do/batch — reserve once, capture per succeeded item", 
       .where(and(eq(transactions.userId, userId), eq(transactions.status, "failed")));
     expect(failedRows).toHaveLength(2);
     expect(failedRows.every((t) => t.priceCents === PRICE)).toBe(true);
+  }, 60_000);
+
+  it("an item whose inputs do not match the tool's schema does not count against the tool", async () => {
+    const { apiKey } = await seed(1000);
+    const failures = async () => (await db.select().from(sourceHealth).where(eq(sourceHealth.capabilitySlug, slug)))[0]?.totalFailures ?? 0;
+    const before = await failures();
+    const res = await batch(apiKey, { inputs: [{ probe: "a" }, { probe: 7 }], max_total_price_cents: 50 });
+    expect((await res.json()).results.map((r: any) => r.status)).toEqual(["completed", "failed"]);
+    await new Promise((r) => setTimeout(r, 500)); // the recorder is not awaited
+    expect(await failures()).toBe(before);
   }, 60_000);
 
   it("fails and releases an item whose tool returned files, which a batch cannot deliver (Google round-2 report 07)", async () => {

@@ -1,0 +1,57 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "f53c557d1c0bfce47ade466e5c46e8212e598d44"
+  },
+  "at": "2026-12-23T11:52:04.507Z",
+  "inputs": "node --test scripts/check-new-tools.test.mjs scripts/claims.test.mjs",
+  "summary": {
+    "tests": 78,
+    "passed": 42,
+    "failed": 36
+  },
+  "topic": "new-tool-gate-fail-before",
+  "raw": {
+    "command": "node --test scripts/check-new-tools.test.mjs scripts/claims.test.mjs",
+    "note": "checkTool returns no findings, and claims-lib.mjs as on main",
+    "failed_tests": [
+      "not ok 3 - refused: TERMS NO_EXECUTOR",
+      "not ok 4 - refused: TERMS NO_TERMS_RECORD",
+      "not ok 5 - refused: TERMS RESALE_NOT_PERMITTED",
+      "not ok 6 - refused: TERMS TERMS_INCOMPLETE",
+      "not ok 7 - refused: TERMS NO_DECIDING_QUOTE",
+      "not ok 8 - refused: TERMS NOT_ON_TERMS_RECORD",
+      "not ok 9 - refused: TERMS NO_DATA_ACCESS",
+      "not ok 10 - refused: TERMS CHECKS_PENDING",
+      "not ok 11 - refused: TERMS COMPUTED_CALLS_OUT",
+      "not ok 12 - refused: TERMS NO_UPSTREAM_FOUND",
+      "not ok 13 - refused: TERMS HOST_UNKNOWN",
+      "not ok 14 - refused: TESTS NO_TEST_FILE",
+      "not ok 15 - refused: TESTS TEST_CASES_MISSING",
+      "not ok 16 - refused: TESTS TEST_NOT_ABOUT_TOOL",
+      "not ok 17 - refused: TESTS NO_KNOWN_ANSWER",
+      "not ok 18 - refused: TESTS NO_COST_CLASS",
+      "not ok 19 - refused: TESTS NO_QUOTA_CAP",
+      "not ok 20 - refused: TESTS COST_CLASS_WRONG",
+      "not ok 21 - refused: TESTS PAID_NOT_PROBED",
+      "not ok 22 - refused: WEBSITE NO_JOB_GROUP",
+      "not ok 23 - refused: WEBSITE HIDDEN",
+      "not ok 24 - refused: WEBSITE DEACTIVATED",
+      "not ok 25 - refused: WEBSITE NO_COUNTRY",
+      "not ok 26 - refused: WEBSITE INTERNAL_SLUG",
+      "not ok 27 - refused: TEXT NAME",
+      "not ok 28 - refused: TEXT DESCRIPTION",
+      "not ok 29 - refused: TEXT SEARCH_TERMS",
+      "not ok 30 - refused: TEXT PACKAGED_CATALOGUE",
+      "not ok 31 - refused: TEXT PACKAGE_RELEASE",
+      "not ok 32 - refused: PRICE BELOW_FLOOR",
+      "not ok 33 - refused: PRICE FREE_TOOL",
+      "not ok 34 - refused: PRICE COST_UNKNOWN",
+      "not ok 35 - refused: PRICE NOT_ABOVE_COST",
+      "not ok 37 - an upstream reached through a shared module or another tool is found",
+      "not ok 38 - moving an old manifest is not a new tool; changing its slug is",
+      "not ok 51 - FORBIDDEN_CLAIM_FOUND: a manifest name or search term matches"
+    ]
+  }
+}
