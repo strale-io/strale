@@ -1,28 +1,17 @@
 ---
-status: candidate
-authority_active: false
-source: CLAUDE.md
-source_heading: "Adding New Capabilities (MANDATORY PIPELINE)"
+status: active
+authority_active: true
+adopted_by: DEC-20261221-D
+moved_from: "CLAUDE.md heading: Adding New Capabilities (MANDATORY PIPELINE)"
+moved_at: 2026-12-21
 ---
 
 # Adding New Capabilities (MANDATORY PIPELINE)
 
-> [!CAUTION]
-> **INACTIVE MIRROR: CLAUDE.md REMAINS THE AUTHORITY UNTIL M4.**
-> This file is a byte-identical copy of the protocol's section in `CLAUDE.md`,
-> extracted so the coverage manifest and future protocol router can reference
-> a full-body path (T6 M3 batch 7, review round 1). It carries no authority of its own and
-> must never be edited on its own: any change belongs in `CLAUDE.md` first,
-> then re-extracted here. `npm run protocols:check` fails if the two copies
-> diverge.
-
-> [!NOTE]
-> The "Capability Onboarding Protocol (DEC-20260320-B)" section further
-> down in `CLAUDE.md` is a separate mirror (`CAPABILITY_ONBOARDING.md`)
-> and is not part of this one.
-
-<!-- BEGIN VERBATIM FROM CLAUDE.md -->
-### Adding New Capabilities (MANDATORY PIPELINE)
+> **Authoritative text.** Moved from `CLAUDE.md` when the entrypoints were
+> shortened (DEC-20261024-A step 3, DEC-20261221-D). Change it here; the reading map in
+> `AGENTS.md` sends sessions to this file.
+> The template that followed is now in `MANIFEST_TEMPLATE.md`; the rest is unchanged.
 
 **All new capabilities MUST go through the manifest-driven pipeline.** (The historical seed.ts file was deleted in PR #79; it duplicated manifest content and only generated 2 of 5 required test types via its onboarding hook. The canonical pipeline is `apps/api/scripts/onboard.ts` — it generates all 5 test types and is the only sanctioned path for capability creation.)
 
@@ -44,7 +33,7 @@ The `/onboard-capability` skill (`.claude/skills/onboard-capability/SKILL.md`) w
    - `data_source`, `data_source_type`, `transparency_tag`, `freshness_category`
    - `test_fixtures.health_check_input` — simple input that always works
    - `limitations` — at least 1 (every capability has limitations)
-   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see the template below).**
+   **No need to write `expected_fields` or `output_field_reliability` — the pipeline generates them. `input_schema`, `output_schema` and `maintenance_class` are required (see `MANIFEST_TEMPLATE.md`).**
 
 4. **Run the pipeline with --discover:**
    `cd apps/api && npx tsx scripts/onboard.ts --discover --manifest ../../manifests/{slug}.yaml`
@@ -80,10 +69,13 @@ Use `--backfill --discover --fix` to auto-correct fixture mismatches on existing
 
 #### Field reliability rules:
 - `guaranteed` — always present in successful responses. Safe to assert on.
-- `common` — usually present, may be absent for some inputs. Type-checked only.
-- `rare` — only present for specific inputs. Never asserted on.
+- `common` — usually present, may be absent for some inputs.
+- `rare` — only present for specific inputs.
 
-Only `guaranteed` fields are used in known_answer test assertions. This prevents the "expected non-null on optional field" problem that broke 8 EU registries.
+On a `common` or `rare` field the runner excuses presence and type checks. A check by value in
+the known answer is always held, absence included, so assert one only where that input returns it.
+
+Discovery writes known_answer assertions for `guaranteed` fields only. This prevents the "expected non-null on optional field" problem that broke 8 EU registries.
 
 #### What the pipeline does NOT do (human must provide):
 - The known_answer test input (a real entity you've verified works)
@@ -93,15 +85,6 @@ Only `guaranteed` fields are used in known_answer test assertions. This prevents
 
 Everything else is auto-generated. This is how the platform scales to third-party providers.
 
-#### Quick reference — manifest template:
-```yaml
-slug: "example-capability"
-name: "Example Capability"
-description: "What it does (50-160 chars for SEO)"
-category: "validation"
-price_cents: 5
-data_source: "Example API"
-data_source_type: "api"  # api | scrape | computed | reference
-transparency_tag: "algorithmic"  # algorithmic | ai_generated | mixed
-freshness_category: "live-fetch"  # live-fetch | reference-data | computed
-<!-- END VERBATIM FROM CLAUDE.md -->
+#### Manifest template
+
+The full template is in `MANIFEST_TEMPLATE.md`.

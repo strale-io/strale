@@ -1,0 +1,27 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "7deb8934f5eec177b449450154a64860e7e1e96b"
+  },
+  "at": "2026-12-23T12:21:22.063Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/rv-pass-after.json"
+  },
+  "summary": {
+    "tests": 93,
+    "passed": 93,
+    "failed": 0,
+    "command": "npm run new-tools:test; npx vitest run src/lib/onboarding-workflow.test.ts",
+    "note": "at the commit that answers the review"
+  },
+  "topic": "new-tool-gate-review-pass-after",
+  "raw": {
+    "tests": 93,
+    "passed": 93,
+    "failed": 0,
+    "command": "npm run new-tools:test; npx vitest run src/lib/onboarding-workflow.test.ts",
+    "note": "at the commit that answers the review",
+    "failed_tests": []
+  }
+}

@@ -785,12 +785,14 @@ async function handleTasksGet(
   // Look up transaction in DB — scoped to authenticated user
   try {
     const db = getDb();
-    const [txn] = await db
-      .select()
+    const [found] = await db
+      .select({ txn: transactions, inputSchema: capabilities.inputSchema })
       .from(transactions)
+      .leftJoin(capabilities, eq(transactions.capabilityId, capabilities.id))
       .where(and(eq(transactions.id, taskId), eq(transactions.userId, user.id), isNull(transactions.deletedAt)))
       .limit(1);
 
+    const txn = found?.txn;
     if (!txn) {
       return c.json({
         jsonrpc: "2.0",
@@ -849,7 +851,7 @@ async function handleTasksGet(
     }
 
     if (state === "failed" && txn.error) {
-      const failureMessage = sanitizeFailureReason(txn.error);
+      const failureMessage = sanitizeFailureReason(txn.error, { input: txn.input, inputSchema: found.inputSchema });
       const failureDetails = recoveryDetails("execution_failed", "", { error: failureMessage });
       result.status.message = {
         role: "agent",

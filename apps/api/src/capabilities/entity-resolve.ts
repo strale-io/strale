@@ -1,7 +1,6 @@
-import { registerCapability, getDirectExecutor, type CapabilityInput } from "./index.js";
+import { registerCapability, type CapabilityInput } from "./index.js";
 import { gleifFetch } from "./lib/gleif.js";
 import { EntityResolveError, parseIdentifier } from "./lib/entity-identifier.js";
-import "./vat-validate.js";
 
 type GleifRecord = {
   id: string;
@@ -44,49 +43,32 @@ function unique(doc: Document | null): GleifRecord | undefined {
   return rows[0];
 }
 
+/** Why no single company could be named. Thrown, so the caller is not charged. */
+const UNRESOLVED = {
+  no_gleif_match: "must be an identifier GLEIF lists for a company; it lists none for this one",
+  multiple_entities_matched: "must be an identifier of one company; GLEIF lists several for this one, so send the LEI",
+  registry_country_mismatch: "must be a registry number in the country sent; GLEIF lists it under another country's registry",
+  registration_authority_unavailable: "must be a registry number whose registry GLEIF names; it names none for this one, so send the LEI",
+};
+function unresolved(reason: keyof typeof UNRESOLVED): EntityResolveError {
+  return new EntityResolveError("invalid_request", `'identifier' ${UNRESOLVED[reason]} (${reason}).`, { reason });
+}
+
 export async function resolveEntity(input: CapabilityInput) {
   const { identifier, type, country } = parseIdentifier(input);
-  // VIES suppresses trader names for DE/ES (confirmed live 2026-10-26).
-  if (type === "vat" && ["DE", "ES"].includes(identifier.slice(0, 2))) {
-    throw new EntityResolveError("invalid_request", "'identifier' must be a registry number with country and type registry for DE/ES entities; VIES does not provide their trader names.");
-  }
-  const match_method = { lei: "lei_direct", isin: "isin_mapping", bic: "bic_mapping", registry: "registry_id", vat: "name_country" }[type];
-  const confidence = type === "vat" ? "probable" : "exact";
+  const match_method = { lei: "lei_direct", isin: "isin_mapping", bic: "bic_mapping", registry: "registry_id" }[type];
   const fetchedAt = new Date().toISOString();
-  let vatProvenance: Record<string, unknown> | undefined;
-  let confirmedVat: string | undefined;
   let bicMatched: string | undefined;
   const result = (output: Record<string, unknown>) => ({ output, provenance: {
-    source: type === "vat" ? "GLEIF; VIES via vat-validate" : "GLEIF",
+    source: "GLEIF",
     fetched_at: fetchedAt, acquisition_method: "direct_api", data_access_lane: "preferred", upstream_vendor: "gleif",
-    ...(vatProvenance ? { vat_validation: vatProvenance } : {}),
   } });
-  const unresolved = (reason: string) => result({ resolved: false, reason, as_of: fetchedAt });
   try {
     let doc: Document | null;
     let record: GleifRecord | undefined;
     if (type === "lei") {
       doc = await request(`/lei-records/${identifier}`, true);
       if (doc) record = doc.data as GleifRecord;
-    } else if (type === "vat") {
-      const validate = getDirectExecutor("vat-validate");
-      if (!validate) throw new EntityResolveError("execution_failed", "VIES VAT validation is unavailable. Retry later.");
-      const vat = await validate({ vat_number: identifier }).catch(() => {
-        throw new EntityResolveError("execution_failed", "VIES VAT validation failed. Retry later.");
-      });
-      vatProvenance = vat.provenance;
-      if (vat.output.stale === true) throw new EntityResolveError("execution_failed", "Fresh VIES VAT validation is unavailable. Retry later.");
-      if (vat.output.valid === false) return unresolved("vat_not_valid");
-      if (vat.output.valid !== true) throw new EntityResolveError("execution_failed", "VIES VAT validation returned an invalid response. Retry later.");
-      confirmedVat = identifier;
-      const name = vat.output.company_name;
-      if (typeof name !== "string" || !name.trim() || /^[\s.-]+$/.test(name)) return unresolved("vat_legal_name_unavailable");
-      const vatCountry = identifier.startsWith("EL") ? "GR" : identifier.startsWith("XI") ? "GB" : identifier.slice(0, 2);
-      doc = await search({ "entity.legalName": name, "entity.legalAddress.country": vatCountry });
-      record = unique(doc);
-      // Name searches are partial/fuzzy; never pick a merely similar legal name.
-      if (record && (record.attributes.entity.legalName.name.trim().toUpperCase() !== name.trim().toUpperCase()
-        || record.attributes.entity.legalAddress?.country !== vatCountry)) return unresolved("no_name_country_match");
     } else if (type === "registry") {
       // Discover only this number's candidates; never download the authority list.
       doc = await search({ "entity.registeredAs": identifier, "entity.legalAddress.country": country! });
@@ -94,10 +76,10 @@ export async function resolveEntity(input: CapabilityInput) {
       if (record) {
         const entity = record.attributes.entity;
         const authority = entity.registeredAt?.id;
-        if (!authority || authority === "RA999999") return unresolved("registration_authority_unavailable");
+        if (!authority || authority === "RA999999") throw unresolved("registration_authority_unavailable");
         const authorityDoc = await request(`/registration-authorities/${encodeURIComponent(authority)}`);
         const jurisdictions = (authorityDoc?.data as { attributes?: { jurisdictions?: { countryCode: string }[] } })?.attributes?.jurisdictions;
-        if (!jurisdictions?.some(j => j.countryCode === country)) return unresolved("registry_country_mismatch");
+        if (!jurisdictions?.some(j => j.countryCode === country)) throw unresolved("registry_country_mismatch");
         doc = await search({ "entity.registeredAs": identifier, "entity.registeredAt": authority });
         record = unique(doc);
         if (record && (record.attributes.entity.registeredAs?.toUpperCase() !== identifier || record.attributes.entity.registeredAt?.id !== authority)) {
@@ -114,7 +96,7 @@ export async function resolveEntity(input: CapabilityInput) {
       }
       record = unique(doc);
     }
-    if (!record) return unresolved((doc?.meta?.pagination?.total ?? records(doc).length) > 1 ? "multiple_entities_matched" : "no_gleif_match");
+    if (!record) throw unresolved((doc?.meta?.pagination?.total ?? records(doc).length) > 1 ? "multiple_entities_matched" : "no_gleif_match");
     const a = record.attributes;
     const e = a?.entity;
     if (!a?.lei || !e?.legalName?.name || (type === "lei" && a.lei !== identifier)) {
@@ -123,7 +105,7 @@ export async function resolveEntity(input: CapabilityInput) {
     const isins = await request(`/lei-records/${encodeURIComponent(a.lei)}/isins?page[size]=1`);
     const isin_count = isins?.meta?.pagination?.total;
     if (!Number.isInteger(isin_count) || isin_count! < 0) throw new EntityResolveError("execution_failed", "GLEIF returned an invalid ISIN count. Retry later.");
-    return result({ resolved: true, match_method, confidence,
+    return result({ resolved: true, match_method, confidence: "exact",
       ...(bicMatched ? { bic_matched: bicMatched } : {}),
       entity: {
         legal_name: e.legalName.name, lei: a.lei, lei_status: a.registration?.status ?? null,
@@ -132,8 +114,7 @@ export async function resolveEntity(input: CapabilityInput) {
         entity_status: e.status ?? null, headquarters_country: e.headquartersAddress?.country ?? null,
         legal_address: e.legalAddress ?? null,
       },
-      identifiers: { lei: a.lei, bic: (a.bic ?? []).slice(0, 25), bic_count: (a.bic ?? []).length, isin_count,
-        ...(confirmedVat ? { vat: confirmedVat } : {}), registry_number: e.registeredAs ?? null },
+      identifiers: { lei: a.lei, bic: (a.bic ?? []).slice(0, 25), bic_count: (a.bic ?? []).length, isin_count, registry_number: e.registeredAs ?? null },
       as_of: doc?.meta?.goldenCopy?.publishDate ?? fetchedAt,
     });
   } catch (error) {

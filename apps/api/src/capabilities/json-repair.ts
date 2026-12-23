@@ -1,4 +1,9 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
+import { inputRefusal } from "../lib/capability-refusal.js";
+
+/** Indentation makes the text grow with every level, so both are bounded. */
+export const MAX_DEPTH = 128;
+export const MAX_RESULT_CHARS = 5_000_000;
 
 registerCapability("json-repair", async (input: CapabilityInput) => {
   const raw = ((input.json as string) ?? (input.data as string) ?? (input.text as string) ?? (input.content as string) ?? "").trim();
@@ -8,7 +13,8 @@ registerCapability("json-repair", async (input: CapabilityInput) => {
   let repaired = raw;
 
   // 1. Extract JSON from markdown code blocks
-  const codeBlockMatch = repaired.match(/```(?:json)?\s*([\s\S]*?)```/);
+  // trim() removes the whitespace around the block.
+  const codeBlockMatch = repaired.match(/```(?:json)?([\s\S]*?)```/);
   if (codeBlockMatch) {
     repaired = codeBlockMatch[1].trim();
     fixes.push("Extracted JSON from markdown code block");
@@ -238,13 +244,20 @@ export function quoteUnsafeIntegers(s: string): { text: string; count: number } 
 /**
  * Pretty-prints already-valid JSON text with two-space indentation, copying
  * strings and numbers verbatim (JSON.stringify(JSON.parse(x)) would round
- * large integers).
+ * large integers). Refuses text nested deeper than MAX_DEPTH or a result longer
+ * than MAX_RESULT_CHARS, before it has built more than that.
  */
 export function formatJson(s: string): string {
   let out = "";
   let depth = 0;
   let inString = false;
-  const nl = () => "\n" + "  ".repeat(depth);
+  const nl = () => {
+    if (out.length > MAX_RESULT_CHARS) {
+      throw inputRefusal(`'json' must be smaller: indented, the repaired text is over ${MAX_RESULT_CHARS.toLocaleString("en")} characters.`,
+        "json", "Send 'json' in smaller parts, one call for each.");
+    }
+    return "\n" + "  ".repeat(depth);
+  };
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (inString) {
@@ -269,7 +282,10 @@ export function formatJson(s: string): string {
         out += c + close;
         i = j;
       } else {
-        depth++;
+        if (++depth > MAX_DEPTH) {
+          throw inputRefusal(`'json' must be nested at most ${MAX_DEPTH} levels deep.`,
+            "json", "Send the inner part on its own as 'json'.");
+        }
         out += c + nl();
       }
     } else if (c === "}" || c === "]") {

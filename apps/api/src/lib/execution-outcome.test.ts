@@ -17,8 +17,13 @@ import {
   outcomeFromError,
   outcomeFromGate,
   outcomeFromOutput,
+  shouldCountAgainstCapability,
+  SUMMARY_TOOLS,
   transactionStatusFor,
+  UnbillableOutputError,
 } from "./execution-outcome.js";
+import { buildAllKybSolutions } from "../db/kyb-solution-builders.js";
+import { SOLUTIONS } from "../db/solution-catalogue.js";
 import {
   BudgetExhaustedError,
   CapabilityInvocationRefusedError,
@@ -68,6 +73,83 @@ describe("the two rails bill a gated solution identically", () => {
     const outcome = aggregateSolutionOutcome([failStep, failStep]);
     expect(outcome.billable).toBe(false);
     expect(transactionStatusFor(outcome)).toBe("failed");
+  });
+});
+
+describe("a bundle is not charged for a domain lookup without an address alone (DEC-20261223-B)", () => {
+  const records = (over: object) => ({ domain: "example.com", a_records: [], aaaa_records: [], mx_records: [], ns_records: [], txt_records: [], cname_records: [], ...over });
+  const mailOnly = outcomeFromOutput("dns-lookup", records({ mx_records: [{ priority: 10, exchange: "mx.example.net" }] }));
+  const skipped = outcomeFromOutput("x", { skipped: true, reason: "no input" });
+
+  it("but the lookup itself is, as a single call", () => {
+    expect(mailOnly).toMatchObject({ success: true, billable: true });
+  });
+
+  const others = "the domain has no A or AAAA address, and no other check returned a result";
+  it.each([
+    ["every other step failed", [mailOnly, failStep, failStep, failStep], others],
+    ["the others failed or were skipped", [skipped, failStep, mailOnly], others],
+    ["there was no other step", [mailOnly], "the domain has no A or AAAA address"],
+  ])("when %s, and says only what is known", (_label, steps, message) => {
+    const outcome = aggregateSolutionOutcome(steps);
+    expect(outcome).toMatchObject({ success: false, billable: false, failure_class: "output_unusable", steps_succeeded: 1, counts_against_capability: false });
+    expect(outcome.error_message).toBe(message);
+  });
+
+  it("is charged as before when another step answered", () => {
+    expect(aggregateSolutionOutcome([mailOnly, okStep, failStep])).toMatchObject({ billable: true, steps_succeeded: 2 });
+  });
+
+  it.each([["a_records", "192.0.2.1"], ["aaaa_records", "2001:db8::1"]])("is charged as before when the lookup found %s", (field, address) => {
+    const lookup = outcomeFromOutput("dns-lookup", records({ [field]: [address] }));
+    expect(aggregateSolutionOutcome([lookup, failStep])).toMatchObject({ billable: true, steps_succeeded: 1 });
+  });
+
+  it("applies to dns-lookup only: empty lists from another tool keep their price", () => {
+    expect(aggregateSolutionOutcome([outcomeFromOutput("x", records({})), failStep]).billable).toBe(true);
+  });
+});
+
+describe("a summary of the other steps never makes a bundle billable by itself", () => {
+  const summary = outcomeFromOutput("risk-narrative-generate", { risk_level: "high", summary: "All checks failed." });
+  const skipped = outcomeFromOutput("x", { skipped: true, reason: "no input" });
+  const mailOnly = outcomeFromOutput("dns-lookup", { a_records: [], aaaa_records: [], mx_records: [{ priority: 10, exchange: "mx.example.net" }] });
+
+  it("but it is billed as a single call", () => {
+    expect(summary).toMatchObject({ success: true, billable: true });
+  });
+
+  it.each([
+    ["every check failed", [failStep, failStep, summary]],
+    ["the checks failed or were skipped", [failStep, skipped, summary]],
+    ["there was no check at all", [summary]],
+  ])("when %s", (_label, steps) => {
+    expect(aggregateSolutionOutcome(steps)).toMatchObject({
+      success: false, billable: false, failure_class: "output_unusable", counts_against_capability: false,
+      error_message: "no check returned a result, so there was nothing to summarise",
+    });
+  });
+
+  it("advises a retry only when a check could answer the next time", () => {
+    expect(aggregateSolutionOutcome([failStep, summary]).retryable).toBe(failStep.retryable);
+    expect(failStep.retryable).toBe(true);
+    expect(aggregateSolutionOutcome([skipped, summary]).retryable).toBe(false);
+  });
+
+  it("nor together with a domain lookup without an address, and names that reason", () => {
+    const outcome = aggregateSolutionOutcome([mailOnly, failStep, summary]);
+    expect(outcome.billable).toBe(false);
+    expect(outcome.error_message).toContain("the domain has no A or AAAA address");
+  });
+
+  it("is charged as before when one check answered", () => {
+    expect(aggregateSolutionOutcome([okStep, failStep, summary])).toMatchObject({ billable: true, steps_succeeded: 2 });
+  });
+
+  it("covers every tool a bundle hands all results to, and nothing else", () => {
+    const products = [...SOLUTIONS, ...buildAllKybSolutions()];
+    const given = products.flatMap((p) => p.steps).filter((s) => Object.values(s.inputMap).includes("$all_results"));
+    expect([...new Set(given.map((s) => s.capabilitySlug))].sort()).toEqual([...SUMMARY_TOOLS].sort());
   });
 });
 
@@ -273,6 +355,48 @@ describe("error classification drives retry and blame", () => {
     for (const e of [new Error("x"), "a string", null, { weird: true }]) {
       expect(outcomeFromError(e).billable).toBe(false);
     }
+  });
+});
+
+describe("a failure on inputs outside the tool's declared schema does not count against it", () => {
+  const inputSchema = { type: "object", required: ["name"], properties: { name: { type: "string" } } };
+  const mismatch = { inputSchema, inputs: { name: 1 } };
+  const match = { inputSchema, inputs: { name: "a" } };
+  const internal = new TypeError("Cannot read properties of undefined (reading 'rows')");
+
+  it("an internal failure becomes the caller's input, unbilled", () => {
+    expect(outcomeFromError(internal, mismatch)).toMatchObject({
+      success: false, failure_class: "caller_input_invalid", fault: "caller", billable: false, retryable: false, counts_against_capability: false,
+    });
+    expect(shouldCountAgainstCapability(internal, mismatch)).toBe(false);
+  });
+
+  it("an upstream failure keeps its class and its retry advice", () => {
+    expect(outcomeFromError(new Error("registry returned HTTP 503"), mismatch)).toMatchObject({
+      failure_class: "provider_unavailable", fault: "provider", retryable: true, counts_against_capability: false,
+    });
+  });
+
+  it("an unusable answer does not count either", () => {
+    const outcome = outcomeFromOutput("x", { error: "no" }, mismatch);
+    expect(outcome).toMatchObject({ failure_class: "output_unusable", billable: false, counts_against_capability: false });
+    const thrown = new UnbillableOutputError("x", outcome.output_assessment!, "no");
+    expect(shouldCountAgainstCapability(thrown, mismatch)).toBe(false);
+    expect(shouldCountAgainstCapability(thrown, match)).toBe(true);
+  });
+
+  it.each([
+    ["inputs that match", match],
+    ["a tool without a schema", { inputSchema: null, inputs: { name: 1 } }],
+    ["a schema that cannot be used", { inputSchema: { type: "no-such-type" }, inputs: { name: 1 } }],
+    ["a caller that passes no call", undefined],
+  ])("%s: counted as before", (_name, call) => {
+    expect(outcomeFromError(internal, call)).toEqual(outcomeFromError(internal));
+    expect(shouldCountAgainstCapability(internal, call)).toBe(true);
+  });
+
+  it("a good answer stays billable whatever the inputs were", () => {
+    expect(outcomeFromOutput("x", { answer: 1 }, mismatch)).toEqual(outcomeFromOutput("x", { answer: 1 }));
   });
 });
 

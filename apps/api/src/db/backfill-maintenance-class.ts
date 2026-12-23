@@ -181,7 +181,7 @@ const CLASSIFICATION: Record<string, MaintenanceClass> = {
   "wallet-balance-lookup": "free-stable-api",
   "wallet-risk-score": "free-stable-api",
   "wallet-transactions-lookup": "free-stable-api",
-  "weather-lookup": "free-stable-api",               // Open-Meteo
+  "weather-lookup": "free-stable-api",               // MET Norway, Geoapify
   "website-carbon-estimate": "free-stable-api",
   "whois-lookup": "free-stable-api",
 

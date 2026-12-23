@@ -62,7 +62,7 @@ dated rows against later fixes rather than treating it as current execution stat
    harnesses) with no credentials, customer data or production access; production
    runs and anything on the billing or screening path stay with the orchestrator.
    Each change on those paths takes the independent review in a separate context
-   (REVIEW.md), and the protocols already in CLAUDE.md apply as written:
+   (REVIEW.md), and the protocols in `docs/governance/protocols/` apply as written:
    DEC-20260504-A (a regression test that fails against the unfixed code),
    DEC-20260504-B (a backlog drain plan before a long-silent bulk operation, which
    covers refunds), and DEC-20260504-C (verify the deploy effect in production).

@@ -3289,7 +3289,7 @@
       "name": "PEP Check",
       "description": "Screen a person for potential politically exposed person matches, returning positions, countries and record sources where available.",
       "category": "compliance",
-      "price_cents": 5,
+      "price_cents": 20,
       "input_schema": {
         "type": "object",
         "required": [
@@ -5304,7 +5304,7 @@
     {
       "slug": "weather-lookup",
       "name": "Weather Lookup",
-      "description": "Get the current weather and a 7-day forecast for a place or coordinates, from Open-Meteo.",
+      "description": "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute.",
       "category": "data-extraction",
       "price_cents": 5,
       "input_schema": {

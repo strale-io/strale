@@ -408,6 +408,28 @@ const DEACTIVATED = new Map<string, string>([
     "business-day-check",
     "paused 2026-12-23 (Petter, 2026-12-23, \"Pause all four tools\"): it checks each date against Nager.Date's holidays, whose terms of service (https://nagerholidays.com/legal/termsofservice, read 2026-12-23) say: \"The Web API can be used for private or non-profit projects. For commercial purposes we require active sponsorship.\" No sponsorship is on record, so selling it per call is reselling against vendor terms, a never item under DEC-20261023-A. Block 0181 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
   ],
+  // ─── Crypto data: the source's terms do not cover our use, paused 2026-12-23 ──
+  // Petter approved the three in session on 2026-12-23 ("Pause the three
+  // crypto-data tools? - yes, see if we can find replacements"); that is the
+  // founder gate for deactivating revenue earners (DEC-20260812-A). Block 0189
+  // records the reasons in the database and withholds every solution with one
+  // of them as a step (web3-protocol-health). Record:
+  // docs/strategy/2026-12-23-founder-approvals.md.
+  [
+    "protocol-tvl-lookup",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause the three crypto-data tools? - yes, see if we can find replacements\"): it reads protocol totals from DefiLlama's public API (api.llama.fi), whose terms (https://defillama.com/terms, clauses 7 and 8, read 2026-12-23) license the service, public API included, \"for personal, non-commercial purposes\" and do not allow reselling the data without permission. " +
+      "The source's terms do not cover this use, a never item under DEC-20261023-A. Block 0189 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  [
+    "protocol-fees-lookup",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause the three crypto-data tools? - yes, see if we can find replacements\"): it reads protocol fees and revenue from DefiLlama's public API (api.llama.fi), whose terms (https://defillama.com/terms, clauses 7 and 8, read 2026-12-23) license the service, public API included, \"for personal, non-commercial purposes\" and do not allow reselling the data without permission. " +
+      "The source's terms do not cover this use, a never item under DEC-20261023-A. Block 0189 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
+  [
+    "stablecoin-flow-check",
+    "paused 2026-12-23 (Petter, 2026-12-23, \"Pause the three crypto-data tools? - yes, see if we can find replacements\"): it reads stablecoin supply from DefiLlama's public API (stablecoins.llama.fi), whose terms (https://defillama.com/terms, clauses 7 and 8, read 2026-12-23) license the service, public API included, \"for personal, non-commercial purposes\" and do not allow reselling the data without permission. " +
+      "The source's terms do not cover this use, a never item under DEC-20261023-A. Block 0189 records the reason in the database. Relist only once the source is replaced by one whose terms permit commercial use: remove this entry, set is_active, visible and x402_enabled back and clear deactivation_reason in the database (the sync here only ever deactivates)",
+  ],
   // ─── UK property vertical, parked 2026-04-28 ─────────────────────────────
   // Built on 2026-04-11 in a fast push to claim ground after a Reddit
   // competitor post (Journal 33f67c87...d9049b). Audit on 2026-04-21
@@ -431,6 +453,12 @@ const DEACTIVATED = new Map<string, string>([
   ["uk-transport-access",  "UK property vertical parked — never validated, out of v1 wedge scope"],
   ["council-tax-lookup",   "UK property vertical parked — never validated, out of v1 wedge scope"],
   ["stamp-duty-calculate", "UK property vertical parked — never validated, out of v1 wedge scope"],
+  // Not a terms problem: GLEIF permits resale. Held so that the promotion job
+  // cannot list it, which needs is_active = true.
+  [
+    "entity-resolve",
+    "held 2026-12-23, before it was ever listed: GLEIF records can carry the names and addresses of sole traders, and its personal-data classification waits for Petter's answer (DEC-20261223-A). Its stored known answer must also be the one in the manifest, which checks the company by value. To lift: remove this entry and the \"Currently unavailable.\" opening of its description and deploy; run a backfill first, so the stored known answer is replaced while the tool still cannot be listed; then set is_active back in the database (the sync here only ever deactivates). The backfill writes its rows but reports the tool as not ready until is_active is back; if it ever needs an active row, do both in one sitting",
+  ],
 ]);
 
 export function getDeactivatedCapabilities(): ReadonlyMap<string, string> {

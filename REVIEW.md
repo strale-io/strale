@@ -6,10 +6,10 @@ says what failure looks like here, what to check on every change, what to check
 harder on the surfaces where a mistake costs money, trust or legal exposure, and
 what to skip.
 
-**Authority.** `CLAUDE.md` is canon. The protocols named below are defined
-there, and their mirrors in `docs/governance/protocols/` are inactive copies.
-This file routes a reviewer to them and does not replace them. If this page
-and `CLAUDE.md` disagree, `CLAUDE.md` wins; fix this page in the same PR.
+**Authority.** The rules named below are defined in `docs/governance/protocols/`
+(DEC-20261221-D). This file routes a reviewer to them and does not replace them.
+If this page and a rule file disagree, the rule file wins; fix this page in the
+same PR.
 Adopted under DEC-20261024-A (way-of-working review
 `docs/strategy/2026-10-23-way-of-working-review.md`, rank 6 and §4 step 4).
 
@@ -25,8 +25,7 @@ Adopted under DEC-20261024-A (way-of-working review
 - **Tier 1** (any other code, config or script change): one independent
   review before merge.
 - **Tier 0** (docs only, with no gate, doctrine, public claim or published
-  text): no independent review is required. `CLAUDE.md` already exempts
-  docs-only sessions from the code-review gate.
+  text): no independent review is required.
 - **Rounds.** At most two review rounds. After the second, the author fixes
   what remains and says so in the PR; the review does not loop. On tier 2, a
   high-severity fix made after round 2 gets one confirmation read from the
@@ -54,8 +53,8 @@ The incidents behind the rules, so a reviewer knows what to look for:
 
 ## Always check (every reviewed change)
 
-Each line names its rule. The full text is in `CLAUDE.md`, under the heading
-given.
+Each line names its rule. The full text is the file with that heading in
+`docs/governance/protocols/`.
 
 - [ ] **Fail-before tests on money and compliance paths** (DEC-20260504-A,
       "Audit-Follow-up Test Coverage Protocol"). A fix on a wallet, audit-trail,
@@ -89,7 +88,10 @@ given.
       a manifest, `output_field_reliability` for every output field (only
       `guaranteed` fields asserted `not_null`), at least one limitation,
       `validate-capability.ts` passing and readiness `ready: true`. The
-      `/onboard-capability` skill runs these steps.
+      `/onboard-capability` skill runs these steps. For a new tool, also look for
+      the requests `new-tools:check` cannot see (the list in that skill), and
+      judge its `upstream_note` and any new `NOT_REQUESTED` line. A tool that
+      fetches a page or host the caller names needs Petter's yes.
 - [ ] **Test cost principles** ("Test Infrastructure Cost Principles" A/B/C).
       Health probes on paid APIs send no auth (`skipAuth: true`). A paid call
       rejects empty or sub-2-character input before calling. Piggyback suites
@@ -152,7 +154,7 @@ given.
 | **Screening outputs** | `capabilities/sanctions-check.ts`, `pep-check.ts`, `adverse-media-check.ts`, `risk-narrative-generate.ts`, UBO lookups, `routes/dispute.ts`, `routes/audit.ts` | DEC-20260428-B engineering bar: source list per response, match explainability, confidence buckets, the dispute path, GDPR Art. 22 classification in the manifest. An AI synthesis cites a source for every flag, uses "screening checks found" framing and never asserts a fact that is not in its input. A vendor change uses the `vendor-switch` skill. |
 | **Public claims** | `README.md`, `packages/*/README.md`, manifest `description`, `lib/platform-facts.ts`, methodology and trust routes, `docs/company/claims.yaml` | Every claim is `allowed` in `claims.yaml` and `npm run claims:check` passes. A stronger claim needs Petter (DEC-20260822-A; narrowing an inaccurate one does not). Voice follows `docs/company/VOICE.md`. Consider whether the frontend `llms.txt` needs the same change. |
 | **Published packages** | `packages/**`, `server.json`, `smithery.yaml`, `glama.json`, `context7.json`, `.github/workflows/release-npm.yml`, `.github/workflows/release-pypi.yml`, `apps/api/scripts/pypi-release.py` | DEC-20260422-A in full. The release follows `docs/release/npm-publishing.md` (npm) or `docs/release/pypi-publishing.md` (PyPI), including the post-publish smoke test against production and the per-package contract it lists. |
-| **Gates, hooks, CI, doctrine** | `.github/workflows/`, `.githooks/`, `scripts/handoff/`, `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, decision records | Every check that ran before still runs, unless the PR says which one was retired and under what decision. A changed gate is proven with a planted failure. No ⚠ rule (review §3) is removed without its protection moving somewhere stronger. |
+| **Gates, hooks, CI, doctrine** | `.github/workflows/`, `.githooks/`, `scripts/handoff/`, `.claude/settings.json`, `CLAUDE.md`, `AGENTS.md`, `docs/governance/protocols/`, decision records | Every check that ran before still runs, unless the PR says which one was retired and under what decision. A changed gate is proven with a planted failure. No ⚠ rule (review §3) is removed without its protection moving somewhere stronger. |
 
 ## Skip
 

@@ -558,7 +558,9 @@ solutionExecuteRoute.post(
     if (refundRequired) {
       await refundWallet(
         db, walletId, sol.priceCents, sol.slug,
-        gated ? `gate tripped: ${gated.capabilitySlug}.${gated.field}` : "all steps failed",
+        gated
+          ? `gate tripped: ${gated.capabilitySlug}.${gated.field}`
+          : allFailed ? "all steps failed" : outcome.error_message ?? "not billable",
         reservationId,
       );
     }
@@ -602,7 +604,7 @@ solutionExecuteRoute.post(
     // TODO: extract to buildFullSolutionAudit() once the shape stabilizes
     // across multiple solution executions in production. See DEC-20260405-B.
     const auditTrail = buildInlineAudit(
-      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, allFailed, c,
+      slug, stepAuditEntries, stepsSucceeded, errorCount, latencyMs, refundRequired, c,
     );
 
     // ── 7. Update transaction row (phase 2 of two-phase write) ────────
@@ -727,7 +729,11 @@ solutionExecuteRoute.post(
         status: responseStatus,
         steps: execResult.steps,
         errors: execResult.errors.length > 0 ? execResult.errors : undefined,
-        ...(execResult.errors.length ? { details: {
+        // Also without a failed step: a run can be refunded because its steps
+        // were skipped, and the caller should still be told.
+        ...(execResult.errors.length || (refundRequired && !gated) ? { details: {
+          // A gated run says the same under `gated` below.
+          ...(refundRequired && !gated ? { charged: false, reason: outcome.error_message } : {}),
           retryable: bundleRetryable,
           next_step: !refundRequired
             ? "Inspect the failed steps before retrying; a rerun charges the solution price again."
@@ -737,7 +743,9 @@ solutionExecuteRoute.post(
                 ? "This run was refunded; the gate stops a retry with the same input at the same step. Check the gate's reason under 'gated' first."
                 : withheldStep
                   ? "This run was refunded; Strale withheld a step of this bundle. Whether a retry can succeed depends on that step's reason, so follow each step's advice under 'errors' first."
-                  : "This run was refunded; a retry with the same input will not change the failed steps. Follow each step's advice under 'errors' first.",
+                  : execResult.errors.length === 0
+                    ? "This run was refunded; a retry with the same input gets the same answer. Check which inputs you gave: a step without its input is skipped."
+                    : "This run was refunded; a retry with the same input will not change the failed steps. Follow each step's advice under 'errors' first.",
           errors: stepFailureEntries(execResult.failures),
         } } : {}),
         step_count: totalSteps,

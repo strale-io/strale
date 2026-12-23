@@ -81,6 +81,7 @@ transactionsRoute.get(
       capability_slug: capabilities.slug,
       solution_slug: transactions.solutionSlug,
       input: transactions.input,
+      input_schema: capabilities.inputSchema,
       output: transactions.output,
       error: transactions.error,
       price_cents: transactions.priceCents,
@@ -96,6 +97,7 @@ transactionsRoute.get(
 
     function formatRow(row: typeof selectFields extends infer T ? { [K in keyof T]: any } : never) {
       const isSolution = row.solution_slug != null;
+      const call = { input: row.input, inputSchema: row.input_schema };
       return {
         id: row.id,
         type: isSolution ? "solution" as const : "capability" as const,
@@ -104,8 +106,8 @@ transactionsRoute.get(
         solution_slug: row.solution_slug ?? null,
         input: row.input,
         output: row.output,
-        error: row.error ? sanitizeFailureReason(row.error) : null,
-        ...(row.error ? { details: recoveryDetails("execution_failed", "", { error: sanitizeFailureReason(row.error) }) } : {}),
+        error: row.error ? sanitizeFailureReason(row.error, call) : null,
+        ...(row.error ? { details: recoveryDetails("execution_failed", "", { error: sanitizeFailureReason(row.error, call) }) } : {}),
         price_cents: row.price_cents,
         latency_ms: row.latency_ms,
         provenance: row.provenance,

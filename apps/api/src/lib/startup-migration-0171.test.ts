@@ -11,6 +11,7 @@ import {
   BUNDLE_REPAIRS_0171,
   DELISTED_BUNDLES_0171,
 } from "../startup-migrations/data/bundle-repairs-0171.js";
+import { COMPONENT_SUMS_0193 } from "../startup-migrations/blocks/0193-reprice-pep-check.js";
 
 const dialect = new PgDialect();
 const ALL = [...SOLUTIONS, ...buildAllKybSolutions()];
@@ -39,7 +40,10 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
   });
 
   it("delists exactly the catalogue's delisted bundles, with its reasons", () => {
-    expect(DELISTED_BUNDLES_0171).toEqual(DELISTED_SOLUTIONS);
+    // The catalogue also lists bundles a later block withheld (0189), each naming its block.
+    const by0171 = Object.fromEntries(Object.entries(DELISTED_SOLUTIONS).filter(([, reason]) => reason.includes("(block 0171)")));
+    expect(DELISTED_BUNDLES_0171).toEqual(by0171);
+    expect(Object.keys(DELISTED_BUNDLES_0171)).toHaveLength(5);
   });
 
   it("writes the values the catalogue now declares (final state matches)", () => {
@@ -47,7 +51,10 @@ describe("block 0171: repair broken bundles (Google round-2 audit)", () => {
       const def = ALL.find((s) => s.slug === r.slug) as any;
       expect(def, r.slug).toBeTruthy();
       for (const [k, c] of Object.entries(r.fields)) {
-        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(c.to);
+        // Block 0193 moves one of these sums on, from exactly the value written here.
+        const later = k === "componentSumCents" ? COMPONENT_SUMS_0193.find((b) => b.slug === r.slug) : undefined;
+        if (later) expect(later.from, `${r.slug}.${k}`).toEqual(c.to);
+        expect(def[k] ?? null, `${r.slug}.${k}`).toEqual(later ? later.to : c.to);
       }
       for (const m of r.mapChanges) {
         expect(def.steps.some((s: any) => s.capabilitySlug === m.capability && JSON.stringify(s.inputMap) === JSON.stringify(m.to)), `${r.slug} ${m.capability}`).toBe(true);

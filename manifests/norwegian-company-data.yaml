@@ -5,7 +5,10 @@ slug: norwegian-company-data
 name: "Norwegian Company Data"
 description: "Look up a Norwegian company in the Brønnøysund Register Centre by its 9-digit organisation number or name."
 category: data-extraction
-cost_class: paid_prepaid
+# The registry lookup is free. The paid step (a Claude call) runs only when the
+# input is free text; a registration number skips it, and lib/paid-call-guard.ts
+# refuses it inside a test run (free-registry-number-path.test.ts).
+cost_class: free_unlimited
 quota_window: none
 price_cents: 5
 is_free_tier: false
@@ -154,6 +157,19 @@ test_fixtures:
           operator: contains
           reliability: guaranteed
           value: EQUINOR
+    # A company the register has deleted, verified in
+    # lib/company-status/__fixtures__/dead-entities.json.
+    - input:
+        org_number: "994387057"
+      expected_fields:
+        - field: org_number
+          operator: equals
+          reliability: guaranteed
+          value: "994387057"
+        - field: status
+          operator: equals
+          reliability: guaranteed
+          value: deleted
   health_check_input:
     org_number: "923609016"
 output_field_reliability:

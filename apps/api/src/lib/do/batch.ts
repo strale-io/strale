@@ -29,21 +29,20 @@ import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { type Context } from "hono";
 import { createHash, randomUUID } from "node:crypto";
 import { getDb } from "../../db/index.js";
-import { batchOrders, transactions, walletReservations } from "../../db/schema.js";
+import { batchOrders, capabilities, transactions, walletReservations } from "../../db/schema.js";
 import { keyCapError } from "../api-keys.js";
 import { setCostDeadline, noteUnknownCost, withCallCost } from "../call-cost.js";
 import { sortKeysDeep } from "../canonical/jcs.js";
 import { refusalDetails } from "../capability-refusal.js";
 import { sourceBlockDetails } from "../site-access.js";
-import { checkCircuitBreaker, recordFailure, recordSuccess } from "../circuit-breaker.js";
+import { recordFailedCall, recordServedAnswer } from "../answer-health.js";
+import { checkCircuitBreaker } from "../circuit-breaker.js";
 import { EUR_USD_RATE } from "../currency.js";
 import { apiError, type ApiError } from "../errors.js";
-import { assertBillableOutput, shouldCountAgainstCapability } from "../execution-outcome.js";
-import { fireAndForget } from "../fire-and-forget.js";
+import { assertBillableOutput } from "../execution-outcome.js";
 import { validateDispatchInput } from "../input-validation.js";
 import { logError } from "../log.js";
 import { inputForFingerprint, inputForPersistence } from "../never-persist-inputs.js";
-import { recordPiggybackResult } from "../piggyback-monitor.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -416,8 +415,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
     });
 
     await settleItemReceipt(transactionId);
-    if (!timedOut && shouldCountAgainstCapability(err)) {
-      fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
+    if (!timedOut && recordFailedCall(capability.slug, err, { inputSchema: capability.inputSchema, inputs: input })) {
       recordQuality({ transactionId, responseTimeMs: latencyMs, output: null, outputSchema: ctx.outputSchema, error: errorMessage });
     }
     return {
@@ -426,7 +424,7 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(errorMessage),
+        detail: sanitizeFailureReason(errorMessage, { input, inputSchema: capability.inputSchema }),
         ...(refusalDetails(err) ?? sourceBlockDetails(err)),
       },
     };
@@ -435,14 +433,8 @@ async function runItem(ctx: RunContext, index: number, input: Record<string, unk
   // Charged and committed. Everything below is bookkeeping and runs outside
   // the try, so a fault here can never report a charged item as free.
   await settleItemReceipt(transactionId);
-  fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+  recordServedAnswer({ slug: capability.slug, output: completed.output, outputSchema: ctx.outputSchema, latencyMs: completed.latencyMs });
   recordQuality({ transactionId, responseTimeMs: completed.latencyMs, output: completed.output, outputSchema: ctx.outputSchema });
-  if (completed.output) {
-    fireAndForget(
-      () => recordPiggybackResult(capability.slug, completed.output, ctx.outputSchema, completed.latencyMs),
-      { label: "piggyback-record", context: { slug: capability.slug } },
-    );
-  }
   return {
     index, status: "completed", transaction_id: transactionId, price_cents: capability.priceCents,
     latency_ms: completed.latencyMs, output: completed.output, provenance: completed.provenance,
@@ -524,8 +516,8 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
   const txIds = holds.map((h) => h.transactionId).filter((id): id is string => id !== null);
   const rows = txIds.length === 0 ? [] : await db.select({
     id: transactions.id, status: transactions.status, output: transactions.output, provenance: transactions.provenance,
-    latencyMs: transactions.latencyMs, error: transactions.error,
-  }).from(transactions).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
+    latencyMs: transactions.latencyMs, error: transactions.error, input: transactions.input, inputSchema: capabilities.inputSchema,
+  }).from(transactions).leftJoin(capabilities, eq(transactions.capabilityId, capabilities.id)).where(and(inArray(transactions.id, txIds), isNull(transactions.deletedAt)));
   const txById = new Map(rows.map((r) => [r.id, r]));
 
   // Decided from the hold, which is what moved (or did not move) money. A
@@ -556,7 +548,7 @@ export async function loadBatchResults(db: ReturnType<typeof getDb>, order: Batc
         error_code: timedOut ? "timeout_exceeded" : "execution_failed",
         message: timedOut ? "The item exceeded its time budget. You were not charged for it." : "The item failed to execute. You were not charged for it.",
         retryable: timedOut,
-        detail: sanitizeFailureReason(row.error ?? "unknown error"),
+        detail: sanitizeFailureReason(row.error ?? "unknown error", row),
       },
     };
   });
