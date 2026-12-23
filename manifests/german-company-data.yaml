@@ -66,12 +66,44 @@ output_schema:
       enum:
         - active
         - terminated
+        - inactive
+        - bankrupt
+        - liquidation
+        - restructuring
         - unknown
       type: string
+      description: >-
+        "active" only when the source lists the company as active and shows no insolvency proceeding. "unknown" when an
+        insolvency entry does not settle whether the company still trades, such as a petition, a refusal for lack of
+        assets, or proceedings that were lifted or discontinued.
     is_active:
       type:
         - boolean
         - "null"
+      description: Follows status. Null when status is "unknown".
+    registration_status:
+      type:
+        - string
+        - "null"
+      description: The source's own status word, without any insolvency proceeding.
+    legal_situation:
+      type:
+        - string
+        - "null"
+      description: >-
+        The source's own word for the liquidation or insolvency entry that decided the status. Null when there is none,
+        or when the entry concerns a private person.
+    legal_situation_code:
+      type:
+        - string
+        - "null"
+      description: Always null; this source sends no code.
+    legal_situation_description:
+      type: string
+      description: What the source reports, in English.
+    legal_situation_category:
+      type: string
+      enum: [normal, bankruptcy, liquidation, dissolution, reorganisation, ceased, other, unknown]
     registered_address:
       type:
         - object
@@ -142,6 +174,12 @@ output_field_reliability:
   legal_form: common
   status: guaranteed
   is_active: guaranteed
+  # New fields: always set by the code, "common" until a live answer is captured (check-tier-coverage).
+  registration_status: common
+  legal_situation: rare
+  legal_situation_code: rare
+  legal_situation_description: common
+  legal_situation_category: common
   registered_address: common
   business_description: common
   industry_codes: common
@@ -161,6 +199,14 @@ limitations:
     workaround: >-
       Use `company_id` when known and reuse results within the permitted refresh window to avoid
       repeated lookups.
+  - title: Status can be unknown after an insolvency
+    text: >-
+      `status` is read from the source's status and its list of insolvency proceedings. The list does not say how
+      ended proceedings turned out, so a company that came out of insolvency can read "unknown"; `legal_situation`
+      has the source's word.
+    category: accuracy
+    severity: warning
+    workaround: Check the current Handelsregister extract to confirm that the company still trades.
   - title: UBO data not covered
     text: >-
       Beneficial ownership from the German Transparenzregister is not included.

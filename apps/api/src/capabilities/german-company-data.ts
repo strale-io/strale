@@ -2,6 +2,7 @@ import { registerCapability, type CapabilityInput } from "./index.js";
 import { classifyNameMatch, nameCandidateRefusal } from "../lib/company-name-match.js";
 import { CapabilityRefusalError } from "../lib/capability-refusal.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
+import { openRegisterCompanyStatus, type OpenRegisterInsolvency } from "./lib/provider-company-status.js";
 
 // German company data via OpenRegister (https://api.openregister.de).
 // Replaces the deactivated northdata.com scraper (DEC-20260427-I) with a
@@ -92,6 +93,8 @@ interface CompanyV1 {
   lei?: string | null;
   incorporated_at?: string | null;
   terminated_at?: string | null;
+  /** Present when the company has insolvency proceedings. */
+  insolvencies?: OpenRegisterInsolvency[] | null;
   industry_codes?: Array<{ code?: string | null; description?: string | null }> | null;
   sources?: Array<Record<string, unknown>> | null;
 }
@@ -299,20 +302,6 @@ async function fetchCompany(companyId: string): Promise<CompanyV1> {
   return data;
 }
 
-function normaliseStatus(raw: string | null | undefined, terminatedAt: string | null | undefined): {
-  status: "active" | "terminated" | "unknown";
-  is_active: boolean | null;
-} {
-  if (terminatedAt) return { status: "terminated", is_active: false };
-  const v = (raw ?? "").toLowerCase();
-  if (v.includes("active") || v === "ok") return { status: "active", is_active: true };
-  if (v.includes("liquidat") || v.includes("terminated") || v.includes("dissolved")) {
-    return { status: "terminated", is_active: false };
-  }
-  if (!v) return { status: "unknown", is_active: null };
-  return { status: "unknown", is_active: null };
-}
-
 function buildAddress(a: CompanyV1["address"]): Record<string, string | null> | null {
   if (!a) return null;
   const street = a.street?.trim() || null;
@@ -397,7 +386,6 @@ registerCapability("german-company-data", async (input: CapabilityInput) => {
 
   const company = await fetchCompany(resolvedId);
   const fetchedAt = new Date().toISOString();
-  const status = normaliseStatus(company.status, company.terminated_at);
   const registrationNumber = formatRegistrationNumber(company.register);
 
   const resolvedName = company.name?.name?.trim() || company.names?.[0]?.name?.trim() || null;
@@ -412,8 +400,7 @@ registerCapability("german-company-data", async (input: CapabilityInput) => {
       court: company.register?.register_court?.trim() || null,
       country_code: "DE",
       legal_form: company.legal_form?.trim() || null,
-      status: status.status,
-      is_active: status.is_active,
+      ...openRegisterCompanyStatus(company),
       registered_address: buildAddress(company.address),
       business_description: businessDescription,
       industry_codes: Array.isArray(company.industry_codes)
