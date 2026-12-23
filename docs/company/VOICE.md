@@ -60,6 +60,8 @@ What makes it work:
 - **Short, warm, no sales words.** No "excited", "leverage", "seamless" or
   feature lists. Sign off "Thanks, Petter, strale.io".
 - **Never mention a recipient's usage, spend or account data** (DEC-20260815-A).
+- **Don't add lines about how to communicate** (Petter, 2026-12-23). No "I'd rather keep this on
+  email than set up a call". Answer what was asked and stop.
 
 The full text is in `docs/company/OUTBOX.yaml`, row `composio-toolkit-partnership`.
 

@@ -494,9 +494,9 @@ threads:
       provenance fields; connect by API key with a prepaid wallet or by x402; per-tool upstream terms
       checked against the vendor-terms record once the list arrives.
     unblocks: A reseller channel for the company-data tools
-    sent:
-    sent_by:
-    follow_up_by:
-    status: draft
+    sent: 2026-12-23
+    sent_by: petter (drafted by session)
+    follow_up_by: 2027-01-08
+    status: awaiting_reply
     note: >-
-      Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
+      Arrived 2026-12-22 10:14 CET. Drafted in petter@strale.io's Outlook 2026-12-23; Petter sent it the same day, 10:27 CET (confirmed in Sent Items). Next: when their tool list arrives, check each tool against the vendor-terms record and draft the per-tool answer. The written permission is a legal commitment for Moonlighter AB, so sending it and any later written agreement is Petter's decision, as is any discount or revenue share.
