@@ -132,8 +132,8 @@ const REASON_CODE_GLOSSARY: Record<string, { severity: "critical" | "review"; de
   CONTRACT_PROXY_NO_IMPL: { severity: "review", description: "Contract is a proxy with no resolvable implementation address." },
   PROTOCOL_RECENT_EXPLOIT_30D: { severity: "critical", description: "Protocol exploited within the last 30 days." },
   PROTOCOL_RECENT_EXPLOIT_90D: { severity: "review", description: "Protocol exploited within the last 90 days." },
-  PROTOCOL_REPEAT_EXPLOITED: { severity: "review", description: "Protocol has 3+ documented incidents in DefiLlama Hacks DB." },
-  PROTOCOL_NOT_INDEXED: { severity: "review", description: "Protocol target not found in DefiLlama. Treat as unknown, not safe." },
+  PROTOCOL_REPEAT_EXPLOITED: { severity: "review", description: "Protocol has 3+ documented incidents in the incident data checked." },
+  PROTOCOL_NOT_INDEXED: { severity: "review", description: "Protocol target not found in the protocol data checked. Treat as unknown, not safe." },
   MIXER_SANCTIONED: { severity: "critical", description: "Address is a currently-sanctioned mixer (e.g. Sinbad)." },
   MIXER_HIGH_RISK: { severity: "critical", description: "Address is a documented high-risk mixer." },
   MIXER_DELISTED_ELEVATED: {
@@ -311,8 +311,8 @@ function methodologySource(evaluatorName: string): { evaluator: string; primary_
     "contract-verification": { primary_source: "Sourcify", license: "Apache 2.0 (Sourcify)" },
     "approval-inventory": { primary_source: "not currently offered (no licensed source)", license: "n/a" },
     sanctions: { primary_source: "Dilisense consolidated sanctions database", license: "Dilisense ToS" },
-    "protocol-risk": { primary_source: "DefiLlama protocols + hacks DB", license: "DefiLlama public API" },
-    "bridge-legitimacy": { primary_source: "DefiLlama bridges + L2Beat", license: "DefiLlama + L2Beat public" },
+    "protocol-risk": { primary_source: "not currently offered (no licensed source)", license: "n/a" },
+    "bridge-legitimacy": { primary_source: "not currently offered (no licensed source)", license: "n/a" },
     "bridge-config-risk": {
       primary_source: "Strale-curated LayerZero seed + LayerZero V2 endpoint.getConfig (live in v0.2)",
       license: "Strale-curated; on-chain reads",
@@ -327,10 +327,7 @@ function methodologySource(evaluatorName: string): { evaluator: string; primary_
     "pre-trade-simulation": { primary_source: "Tenderly Simulation API", license: "Tenderly free tier" },
     "rekt-database": { primary_source: "de.fi REKT Database (token-gated)", license: "de.fi API" },
     "audit-firms": { primary_source: "Strale-curated audit-firm seed (Certik/OZ/TOB/Cyfrin/Sherlock/Code4rena)", license: "Public audit reports" },
-    "cross-protocol-exposure": {
-      primary_source: "DefiLlama protocols + protocol detail + hacks DB (1-hop composability via parent/fork/oracle dependencies)",
-      license: "DefiLlama public API",
-    },
+    "cross-protocol-exposure": { primary_source: "not currently offered (no licensed source)", license: "n/a" },
     "wallet-velocity": { primary_source: "not currently offered (needs a commercial Etherscan plan)", license: "n/a" },
     "stablecoin-issuer": { primary_source: "not currently offered (needs a commercial Etherscan plan)", license: "n/a" },
     "bytecode-similarity": {

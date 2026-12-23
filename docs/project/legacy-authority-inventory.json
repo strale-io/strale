@@ -378,7 +378,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "780c9d65a405e15e1f8792106c44da6ec2ac8af32ad0e618b4505be15180621a",
+      "sha256": "a7e8673b020739d73ad8d9f1d6022e902757dceedc31b225233b3a85fe7a12a2",
       "detected_references": [
         "AGENTS.md",
         "REVIEW.md",
@@ -401,6 +401,7 @@
         "apps/api/src/startup-migrations/blocks/0168-deactivate-vendor-terms-tools.ts",
         "apps/api/src/startup-migrations/blocks/0175-paid-monitors.ts",
         "apps/api/src/startup-migrations/blocks/0181-pause-vendor-terms-tools.ts",
+        "apps/api/src/startup-migrations/blocks/0189-pause-crypto-data-tools.ts",
         "config/env-manifest.yaml",
         "config/vendors.schema.json",
         "config/vendors.yaml",
