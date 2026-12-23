@@ -687,7 +687,7 @@ function refresh(): Promise<OpenList> {
       },
     )
     .finally(() => { if (reading === read) reading = null; });
-  // Callers may have stopped waiting for it, or never waited.
+  // Handled here as well: callers may have stopped waiting for it, or never waited.
   read.catch((err: unknown) => logWarn("uk-tender-search.read-failed", "The Contracts Finder open list could not be read", { error: String(err) }));
   reading = read;
   return read;
@@ -697,7 +697,7 @@ function refresh(): Promise<OpenList> {
 async function openList(): Promise<OpenList> {
   const now = Date.now();
   if (kept && now - kept.readAt < MAX_AGE_MS) {
-    if (now - kept.readAt >= FRESH_MS && now >= restUntil) void refresh().catch(() => undefined);
+    if (now - kept.readAt >= FRESH_MS && now >= restUntil) void refresh();
     return kept;
   }
   let timer: NodeJS.Timeout | undefined;

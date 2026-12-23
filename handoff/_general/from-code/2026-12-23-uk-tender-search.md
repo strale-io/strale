@@ -37,7 +37,7 @@ The manifest proposes `processes_personal_data: true` with name, email and phone
 - `left_out` counts a notice only when nothing it states rules it out. A value with one end stated ("up to £12m") is counted there when the other end would decide.
 - "it" is read as information technology and matched only in capitals, outside the reference. Single letters, C++ and C# are refused.
 
-Three earlier versions sent the caller's words to the source. Each failed review on the source's own rules: phrases with `'s` or `&` gave a charged "not found", and its rate limit made batches fail.
+Three earlier versions sent the caller's words to the source and failed review. In the last one, phrases with `'s` or `&` gave a charged "not found", and turns between requests made batches fail.
 
 The tool against the source's own lists, on saved replies:
 
@@ -68,7 +68,7 @@ Nearly all missed notices come from electric/electrical/electricity, cleaner/cle
 
 ## Evidence
 
-- `archive/receipts/2026-12-23-check-uk-tender-search-full-list-comparison.json`: the numbers above, from the tool itself, and 1,229 phrases with signs taken from the notices, checked against a separate plain reading.
+- `archive/receipts/2026-12-23-check-uk-tender-search-full-list-comparison.json`: the numbers above, from the tool itself, and 1,225 phrases with signs taken from the notices, checked against a separate plain reading.
 - `archive/receipts/2026-12-23-check-uk-tender-search-filter-combinations.json`: 768 combinations of filters against a separate calculation.
 - `archive/receipts/2026-12-23-test-run-uk-tender-search-full-list.json`: the tool's tests, the failure-replay sweep, the source-terms tests, the manifest data-access tests and the two x402 metadata tests.
 - The five earlier receipts of the same day for this tool describe earlier designs.
