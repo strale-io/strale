@@ -620,7 +620,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         ...apiError(
           "execution_failed",
           "The capability failed to execute.",
-          { error: sanitizeFailureReason(errorMessage), ...refusalDetails(err) },
+          { error: sanitizeFailureReason(errorMessage, executionInput), ...refusalDetails(err) },
         ),
         free_tier: true,
         upgrade: buildUpgradeBlock(capability.slug, executionInput, undefined, await getUpgradePrices()),
@@ -816,7 +816,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         "The capability failed to execute. You were not charged.",
         {
           transaction_id: txnRecord.id,
-          error: sanitizeFailureReason(errorMessage),
+          error: sanitizeFailureReason(errorMessage, executionInput),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
         },
@@ -1227,7 +1227,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         result.timedOut ? "The capability exceeded timeout_seconds. You were not charged." : "The capability failed to execute. You were not charged.",
         {
           transaction_id: result.transactionId,
-          error: sanitizeFailureReason(result.error),
+          error: sanitizeFailureReason(result.error, executionInput),
           ...result.refusal,
           ...(result.timedOut ? { retryable: true, fix: "Retry with a new Idempotency-Key and a larger timeout_seconds (up to 60), or retry later." } : {}),
           wallet_balance_cents: result.balanceAfter,
