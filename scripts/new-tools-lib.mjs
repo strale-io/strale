@@ -55,8 +55,19 @@ export function slugsAtBase(root, baseRef = "origin/main") {
   let base;
   try { base = git("merge-base", baseRef, "HEAD").trim(); }
   catch { throw new Error(`cannot tell which tools are new: ${baseRef} is not reachable. Run: git fetch origin main`); }
-  const lines = git("grep", "-hE", "^slug:", base, "--", "manifests/").trim().split("\n");
-  return new Set(lines.map(line => parseYaml(line).slug));
+  return slugsAt(git, base);
+}
+const slugsAt = (git, commit) => new Set(git("grep", "-hE", "^slug:", commit, "--", "manifests/").trim().split("\n").map(line => parseYaml(line).slug));
+
+/** Added by the same commit as this check, and never moved: it marks when the check landed. */
+const GATE_RECORD = "docs/strategy/2026-12-23-new-tools-standing-approval.md";
+
+/** Slugs that had a manifest before this check landed. Throws when the history does not reach that far. */
+export function slugsBeforeGate(root) {
+  const git = (...args) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 1 << 26 }).trim();
+  const landed = git("log", "--diff-filter=A", "--format=%H", "--", GATE_RECORD).split("\n").at(-1);
+  try { return slugsAt(git, git("rev-parse", "--verify", `${landed || "missing"}^`)); }
+  catch { throw new Error(`cannot tell which tools are older than this check: the history of ${GATE_RECORD} is not here. Fetch the full history (fetch-depth: 0)`); }
 }
 
 /** A dependency-free TypeScript content file of the site, as a module. */
@@ -156,13 +167,17 @@ function termsRecordFor(url, host, terms) {
 export function checkTerms({ slug, manifest }, ctx) {
   const out = [];
   const fail = (code, detail) => out.push([code, detail]);
-  const { executor, hosts, metered, unresolved, network } = upstreamsOf(slug, ctx.sources);
+  const { executor, hosts, metered, unresolved, open, network } = upstreamsOf(slug, ctx.sources);
   if (!executor.length) return [["NO_EXECUTOR", `no file under apps/api/src/capabilities registers "${slug}"`]];
   const access = manifest.data_access ?? {};
   const computed = access.acquisition_method === "computed";
   if (!access.lane) fail("NO_DATA_ACCESS", "the manifest has no data_access block");
   if (access.lane === "allowed_with_checks" && access.checks !== "recorded") fail("CHECKS_PENDING", "data_access.checks is not `recorded`: the source's terms are not settled yet");
   for (const reason of unresolved) fail("HOST_UNKNOWN", `${reason}; write the host out so its terms can be checked`);
+  for (const { tree, call } of open) {
+    const line = tree.getLineAndCharacterOfPosition(call.getStart(tree)).line + 1;
+    fail("HOST_UNKNOWN", `${tree.fileName}:${line} requests an address whose host is not written in the code. Write the host out so its terms can be checked. A page or host the caller names has no licence to check, so it is outside the standing approval and needs Petter's own yes`);
+  }
 
   const records = new Map();
   for (const [host, uses] of hosts) {
@@ -183,13 +198,19 @@ export function checkTerms({ slug, manifest }, ctx) {
     if ((record.deciding_quote ?? "").trim().length < 20) fail("NO_DECIDING_QUOTE", `${record.vendor}: add deciding_quote, the sentence in the terms that allows resale, in the vendor's own words`);
     if (!record.capabilities?.includes(slug)) fail("NOT_ON_TERMS_RECORD", `${record.vendor}: the record does not list "${slug}" under capabilities`);
   }
-  if (!hosts.size && !metered.length && !unresolved.length) {
+  if (!hosts.size && !metered.length && !unresolved.length && !open.length) {
     if (!computed) fail("NO_UPSTREAM_FOUND", `the executor names no upstream, but the manifest says it gets data by ${access.acquisition_method ?? "(nothing)"}. A page or host the caller names has no licence to check, so it is outside the standing approval and needs Petter's own yes`);
     else if (network) fail("COMPUTED_CALLS_OUT", "the manifest says computed, but the executor uses the network");
   }
   const dataHosts = [...hosts.keys()].filter(h => h !== "api.anthropic.com");
-  if (computed && dataHosts.length) fail("COMPUTED_CALLS_OUT", `the manifest says computed, but the executor names ${dataHosts.join(", ")}`);
+  if (computed && (dataHosts.length || open.length)) fail("COMPUTED_CALLS_OUT", `the manifest says computed, but the executor ${dataHosts.length ? `names ${dataHosts.join(", ")}` : "makes a request"}`);
   return dedupe(out);
+}
+
+/** Does this code call expect(…)? Reads calls, so the word in a comment or a string does not count. */
+function asserts(node) {
+  if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === "expect") return true;
+  return !!ts.forEachChild(node, asserts);
 }
 
 /** Tags ("[success]") on the titles of tests that run and assert something. */
@@ -208,7 +229,7 @@ export function testedCases(source) {
       if (name === "describe") { ts.forEachChild(node, child => visit(child, `${titles} ${title}`)); return; }
       if (name === "it" || name === "test") {
         // Any argument: the body may be followed by a timeout.
-        if (node.arguments.slice(1).some(a => /\bexpect(\s*\(|\.(rejects|resolves|assertions)\b)/.test(a.getText(tree)))) for (const m of `${titles} ${title}`.matchAll(/\[([a-z-]+)\]/g)) found.add(m[1]);
+        if (node.arguments.slice(1).some(asserts)) for (const m of `${titles} ${title}`.matchAll(/\[([a-z-]+)\]/g)) found.add(m[1]);
         return;
       }
     }

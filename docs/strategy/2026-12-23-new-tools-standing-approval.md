@@ -43,6 +43,9 @@ longer a ceiling for them.
   DEC-20260428-B.
 - Sign-ups, accepting terms, and contracts.
 - Sources in the "never" lane of DEC-20261023-A.
+- Classifying personal data. It stays `approval_required` in
+  `docs/company/CHARTER.md`, so a tool that needs a new classification waits for
+  his yes.
 - Each production run: the approval step in the GitHub `production-onboarding`
   environment is unchanged. He still approves every run.
 
@@ -55,13 +58,15 @@ the caller names (no licence to check), and free tools (below the €0.02 floor)
 | Decision | Change |
 |---|---|
 | DEC-20261220-B | "Company data waits for a buyer" no longer holds back a new tool that meets the conditions. The order of work it sets is unchanged. |
+| DEC-20261221-B, item 1 | The other held company-data shortlist items may be built as new tools if they meet the conditions. |
 | DEC-20260302-A | The €0.02–€1.00 band has no ceiling for new tools added this way. It still applies to existing tools. |
 | `docs/company/CHARTER.md` | New capabilities were `approval_required`. They are not when the conditions hold. |
 
 ## What checks it
 
 `npm run new-tools:check` runs on every pull request and refuses a new manifest
-that misses a condition. `npm run tool:verify-live -- <slug>` checks the public
+that misses a condition. The onboarding workflow repeats it before the database
+step for tools added after the check landed. `npm run tool:verify-live -- <slug>` checks the public
 surfaces after launch. The `onboard-capability` skill says what each needs and
 what a person still has to judge: whether the quoted sentence means what it is
 taken to mean, whether the tests prove anything, and whether the source is a

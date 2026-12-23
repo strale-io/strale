@@ -94,8 +94,7 @@ const PLANTED = {
   "TERMS CHECKS_PENDING": manifest({ data_access: { lane: "allowed_with_checks", acquisition_method: "vendor_api", checks: "pending" } }),
   "TERMS COMPUTED_CALLS_OUT": [manifest(COMPUTED),
     { manifest: COMPUTED, executor: `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async (i) => fetch(i.url));` }],
-  "TERMS NO_UPSTREAM_FOUND": { executor: `import { registerCapability } from "./index.js";\nregisterCapability("${SLUG}", async (i) => fetch(i.url));` },
-  "TERMS HOST_UNKNOWN": { executor: EXECUTOR.replace("register.example-gov.net", "${process.pid}.example-gov.net") },
+  "TERMS NO_UPSTREAM_FOUND": { executor: `import { registerCapability } from "./index.js";\nimport dns from "node:dns/promises";\nregisterCapability("${SLUG}", async (i) => dns.resolve(i.domain));` },
   // 2. tests
   "TESTS NO_TEST_FILE": { tests: null },
   "TESTS TEST_CASES_MISSING": [{ tests: cases("success", "not-found") }, { tests: cases("success", "upstream-failure") }, { tests: cases("not-found", "upstream-failure") }],
@@ -145,6 +144,109 @@ test("an upstream reached through a shared module or another tool is found", asy
   assert.ok(lines.some(l => l.includes("unrecorded.example-gov.net (in apps/api/src/lib/other-client.ts)")), lines.join("\n"));
 });
 
+/** An executor that already names a recorded host, plus one more request. */
+const also = (code, head = "") => ({ executor: `${head}${EXECUTOR}\nconst LISTED = "https://register.example-gov.net";\n${code}` });
+const HTTPS = `import https from "node:https";\n`;
+const HANDLER = body => `registerCapability("second", async (input) => { ${body} });`;
+const OTHER_HOST = {
+  "scheme + constant": also(`const HOST = "api.unrecorded.net";\n${HANDLER(`return fetch("https://" + HOST + "/v1");`)}`),
+  "template with a constant": also(`const HOST = "api.unrecorded.net";\n${HANDLER("return fetch(`https://${HOST}/v1`);")}`),
+  "https.request options": also(HANDLER(`return https.request({ hostname: "api.unrecorded.net", path: "/" });`), HTTPS),
+  "https.get options in a constant": also(`const options = { host: "api.unrecorded.net" };\n${HANDLER(`return https.request({ ...options, path: "/" });`)}`, HTTPS),
+  "destructured source_url": also(`const SOURCE = { source_url: "https://api.unrecorded.net/v1" };\n${HANDLER(`const { source_url } = SOURCE; return fetch(source_url);`)}`),
+  "destructured and renamed": also(`const SOURCE = { source_url: "https://api.unrecorded.net/v1" };\nconst { source_url: address } = SOURCE;\n${HANDLER("return fetch(address);")}`),
+  "host set on a URL": also(HANDLER(`const u = new URL(LISTED); u.hostname = "api.unrecorded.net"; return fetch(u);`)),
+  "host in a list": also(`const HOSTS = ["api.unrecorded.net"];\n${HANDLER("for (const h of HOSTS) await fetch(`https://${h}/v1`);")}`),
+};
+for (const [form, change] of Object.entries(OTHER_HOST)) {
+  test(`an unrecorded host is found: ${form}`, async () => {
+    const { ok, lines } = await run(repo(change));
+    assert.equal(ok, false);
+    assert.ok(lines.some(l => l.startsWith("  TERMS NO_TERMS_RECORD: api.unrecorded.net ")), lines.join("\n"));
+    assert.ok(!lines.some(l => l.includes("HOST_UNKNOWN")), lines.join("\n"));
+  });
+}
+
+const OPEN_ADDRESS = {
+  "fetch(input.url)": HANDLER("return fetch(input.url);"),
+  "a destructured input": `registerCapability("second", async ({ url }) => fetch(url));`,
+  "a checked and renamed input": HANDLER("const url = String(input.url).trim(); return safeFetch(url);"),
+  "a helper that is given the input": `const get = (u) => fetch(u);\n${HANDLER("return get(input.url);")}`,
+  "scheme + input": HANDLER(`return fetch("https://" + input.domain);`),
+  "template with input": HANDLER("return fetch(`https://${input.domain}/robots.txt`);"),
+  "part of a host + input": HANDLER(`return fetch("https://api." + input.zone);`),
+  "a host that goes on into an expression": HANDLER("return fetch(`https://${input.region}.example-gov.net/v1`);"),
+  "a base the input can replace": HANDLER("return fetch(new URL(input.path, LISTED));"),
+  "configuration": HANDLER("return fetch(settings.baseUrl);"),
+  "configuration with a written default": HANDLER("return fetch(settings.baseUrl ?? LISTED);"),
+  "a link taken from an answer": HANDLER("const a = await (await fetch(LISTED)).json(); return fetch(a.next);"),
+  "a paid vendor call to another address": HANDLER(`return meteredVendorFetch("demo", input.url, {});`),
+  "a page rendered for the caller": HANDLER("return fetchRenderedHtml(input.url);"),
+  "a socket": HANDLER("return new WebSocket(input.url);"),
+};
+for (const [form, code] of Object.entries(OPEN_ADDRESS)) {
+  test(`an address nobody wrote down is refused: ${form}`, async () => {
+    const { ok, lines } = await run(repo(also(code)));
+    assert.equal(ok, false);
+    assert.ok(lines.some(l => l.startsWith(`  TERMS HOST_UNKNOWN: apps/api/src/capabilities/${SLUG}.ts:`)), lines.join("\n"));
+  });
+}
+test("https.request with a host from the caller is refused", async () => {
+  const { lines } = await run(repo(also(HANDLER(`return https.request({ hostname: input.host });`), HTTPS)));
+  assert.ok(lines.some(l => l.includes("TERMS HOST_UNKNOWN")), lines.join("\n"));
+});
+
+test("an address that starts from a recorded host passes, however it is built", async () => {
+  for (const code of [
+    HANDLER("return fetch(LISTED + '/v1/' + input.number);"),
+    HANDLER("return fetch(`${LISTED}/v1/${input.number}`);"),
+    HANDLER("const u = new URL('/v1', LISTED); u.searchParams.set('q', input.q); return fetch(u.toString());"),
+    HANDLER("return fetch(new URL(`/v1/${input.number}`, LISTED), { headers: {} });"),
+    `const BASES = { live: LISTED, test: "https://register.example-gov.net/test" };\n${HANDLER("return fetch(BASES[input.env]);")}`,
+    `async function get(path, base = LISTED) { return fetch(base + path); }\n${HANDLER("return get('/v1');")}`,
+    `const pages = (n) => { if (!n) return null; return LISTED + "/" + n; };\n${HANDLER("for (const u of [pages(1), pages(2)]) await fetch(u);")}`,
+    HANDLER("let u = LISTED; if (input.old) u = LISTED + '/old'; return fetch(u);"),
+    // Text for the reader, not a request.
+    HANDLER("return { file: 'node.js', note: 'see docs.other.net', source_url: 'https://docs.other.net/about' };"),
+  ]) {
+    const { ok, lines } = await run(repo(also(code)));
+    assert.ok(ok, `${code}\n${lines.join("\n")}`);
+  }
+});
+
+test("before an onboarding run, a tool added after the check is held to it again and an older one is not", async () => {
+  const root = repo();
+  write(root, "docs/strategy/2026-12-23-new-tools-standing-approval.md", "x\n");
+  git(root, "add", "-A"); git(root, "commit", "-qm", "the check lands");
+  const later = { ...MANIFEST, slug: "later-tool", search_tags: undefined };
+  delete later.search_tags;
+  write(root, "manifests/later-tool.yaml", stringify(later));
+  git(root, "add", "-A"); git(root, "commit", "-qm", "a later tool that lost its search terms");
+  git(root, "update-ref", "refs/remotes/origin/main", "HEAD"); // merged: no longer new to a pull request
+  assert.match((await run(root)).lines.at(-1), /0 new, 0 problems/);
+
+  const mixed = await run(root, ["--onboarding", "old-tool, later-tool"]);
+  assert.equal(mixed.ok, false);
+  assert.ok(mixed.lines.includes("skip old-tool: older than this check"), mixed.lines.join("\n"));
+  assert.ok(mixed.lines.some(l => l.startsWith("  TEXT SEARCH_TERMS")), mixed.lines.join("\n"));
+  assert.equal((await run(root, ["--onboarding", "old-tool"])).ok, true);
+  assert.equal((await run(root, ["--onboarding", "nobody"])).ok, false);
+  for (const bad of ["", "all", "--all", "a b"]) await assert.rejects(run(root, ["--onboarding", bad]), /lowercase capability slugs/);
+});
+
+test("an onboarding run accepts a tool whose package release is done, and stops when it cannot see the history", async () => {
+  const root = repo({ files: { "packages/mcp-server/src/entry-points.ts": `export const lists = ["${SLUG}"];\n` }, pending: "tools: []\n" });
+  await assert.rejects(run(root, ["--onboarding", SLUG]), /fetch-depth: 0/);
+  write(root, "packages/strale-capabilities/capabilities.json", `{"capabilities":[{"slug":"${SLUG}"}]}`);
+  git(root, "checkout", "-q", "main");
+  write(root, "docs/strategy/2026-12-23-new-tools-standing-approval.md", "x\n");
+  git(root, "add", "docs"); git(root, "commit", "-qm", "the check lands");
+  git(root, "checkout", "-q", "branch"); git(root, "merge", "-q", "main", "-m", "merge");
+  const { ok, lines } = await run(root, ["--onboarding", SLUG]);
+  assert.ok(ok, lines.join("\n"));
+  assert.match(lines.at(-1), /1 checked/);
+});
+
 test("moving an old manifest is not a new tool; changing its slug is", async () => {
   const moved = repo();
   renameSync(join(moved, "manifests/old-tool.yaml"), join(moved, "manifests/older-tool.yaml"));
@@ -171,7 +273,8 @@ test("a tag counts only on a test that runs and asserts", () => {
   assert.deepEqual(found(`describe("[success]", () => { it("a", () => { expect(1); }); });`), ["success"]);
   assert.deepEqual(found(`it.each([1])("[success] %s", () => { expect(1); }, 5000);`), ["success"]);
   for (const source of [`it.skip("[success]", () => { expect(1); });`, `it.todo("[success]");`, `describe.skip("x", () => { it("[success]", () => { expect(1); }); });`,
-    `it("[success]", () => { run(); });`, `// it("[success]", () => { expect(1); });`]) assert.deepEqual(found(source), [], source);
+    `it("[success]", () => { run(); });`, `it("[success]", () => { run(); // expect(1) comes later\n });`,
+    `it("[success]", () => { /* expect(run()).toBe(1) */ run(); });`, `it("[success]", () => { run("expect(1)"); });`, `// it("[success]", () => { expect(1); });`]) assert.deepEqual(found(source), [], source);
 });
 
 test("CI runs the check and its tests on every pull request, with the history it needs", () => {

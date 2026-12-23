@@ -22,15 +22,19 @@ needs a reviewed change to the check.
 
 | Condition | What the check wants | What you still have to judge |
 |---|---|---|
-| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities` | That the sentence really allows resale, and that the source is official or licensed |
+| Terms | Every host the executor reaches has a row in `apps/api/src/lib/vendor-terms.data.json` with `resale: permitted`, `terms_url`, `accessed`, `deciding_quote` (the sentence that allows resale, in the vendor's words) and the slug under `capabilities` | That the sentence really allows resale, and that the source is official or licensed. The check cannot see DNS, WHOIS or raw socket calls, a client library's own connection, an address inside a request body, `fetch` handed on as a value, or where a host redirects: look for those |
 | Tests | `apps/api/src/capabilities/<slug>.test.ts` with test titles tagged `[success]`, `[not-found]` and `[upstream-failure]` (computed tools: `[success]` and `[bad-input]`, plus `[upstream-failure]` if it calls a model); a known answer; a `cost_class`; for a paid source, a health probe that costs nothing | That the tests would fail if the tool broke |
 | Website | The category or slug is placed in `apps/web/src/content/jobs.ts`; a `<country>-company-data` tool has its country in `countries.ts`; the tool is not hidden or deactivated. The page and lists come from the live API at the next daily rebuild; hand-written copy in `tool-pages.ts` is optional | Whether the tool deserves its own page copy |
 | External text | `name`, `description` (50 to 160 characters) and at least three `search_tags`, all passing `npm run claims:check`; a row in `docs/release/pending-tool-releases.yaml` | That the text is true and says what a buyer would search for |
 | Price | `price_cents` of at least 2 and above `external_cost_cents`, with no ceiling; a paid source must state `external_cost_cents` | That the stated cost is the most one call can cost |
 
+Write every host out in the code: a request whose address does not start from a
+written host fails the terms check.
+
 Outside the standing approval, whatever the check says: sanctions-type lists,
 bulk screening data and other DEC-20260428-B builds, any new fixed cost,
-sign-ups, accepting terms, contracts, never-lane sources, and tools that fetch a
+sign-ups, accepting terms, contracts, never-lane sources, classifying personal
+data (`approval_required` in `docs/company/CHARTER.md`), and tools that fetch a
 page the caller names. Petter also still approves each run of the
 `production-onboarding` environment.
 
@@ -169,6 +173,11 @@ npm run vendor-terms:check && npm run new-tools:check
 
 ## 6. Ship
 
+- Before asking for the production run, run
+  `npm run new-tools:check -- --slug <slug>` on current `main`. The pull-request
+  check only sees a tool in the pull request that adds it, so a later one can
+  remove its price, tests or terms record. The onboarding workflow repeats the
+  check before it touches the database, and skips tools older than the check.
 - Dark launch (DEC-20260812-A): the capability stays invisible and off x402
   until its first green week. Do not flip `visible` or `x402_enabled` in the
   same PR.
@@ -179,9 +188,10 @@ npm run vendor-terms:check && npm run new-tools:check
   the tool's page, the tool list, the sitemap, `llms-full.txt` and MCP search,
   compares price and description with the manifest, and spends nothing. The tool
   is not finished until every line says ok.
-- These do **not** update by themselves. List the package (its folder name under
-  `packages/`) in `docs/release/pending-tool-releases.yaml` and hand Petter one
-  batch:
+- Package and directory texts do **not** update by themselves. They go in the
+  next batch, which Petter releases. Waiting packages are listed in
+  `docs/release/pending-tool-releases.yaml` (by folder name under `packages/`);
+  directories are listed in `docs/operations/distribution-registry.yaml`:
   - npm: `strale-capabilities`, a copy of the whole catalogue, always;
     `mcp-server` when the tool joins a scoped server; `zapier-strale` when it
     joins a Zapier action (regenerate its schemas too); any other package that

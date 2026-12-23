@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "652afc82836f43f2c172838b0cd5936bf16b6ba1869b1851f565ec8f2a8e4a7b",
+      "sha256": "d218ac5f5136d01f7d4f590f3f281dccb3023dffd9003bbdbc89090e2788f312",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -237,7 +237,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "3e67a365f2fbaeb5021fdeda0a3d9b5fe91f42901e3ef6211c4b77a77d7974e3",
+      "sha256": "6d01b61500687e6c5cb3c271acc6b7de21e8dbf59a1f827158ad8fffb0a1eb48",
       "detected_references": [
         ".github/workflows/ci.yml",
         "AGENTS.md",
@@ -268,7 +268,9 @@
       "owner_area": "company-governance",
       "sha256": "8feabbd4c48f3e72aa046bb6b1779a00ae49b2873207a51b4a136ddb211fae42",
       "detected_references": [
+        ".agents/skills/onboard-capability/SKILL.md",
         ".claude/commands/ceo-brief.md",
+        ".claude/skills/onboard-capability/SKILL.md",
         ".github/workflows/ci.yml",
         ".github/workflows/m3-digest-shadow.yml",
         ".gitignore",
@@ -387,7 +389,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "9c8e491c3f115bdae8d564827617234db3a8dc33ba7156ce5ff328e2c68d9274",
+      "sha256": "8bbca9e9d4431e226ebfb9aeb7b01f5efa2788edee9ec2c38b93dde4ec0d5400",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",
@@ -444,8 +446,10 @@
         "docs/research/2026-12-21-agentic-commerce-market.md",
         "docs/research/2026-12-21-agentic-commerce-standards.md",
         "docs/security/2026-12-20-public-events-log-exposure.md",
+        "scripts/check-new-tools.test.mjs",
         "scripts/handoff/regenerate-indexes.test.mjs",
         "scripts/m2-closure-register-lib.mjs",
+        "scripts/new-tools-lib.mjs",
         "scripts/protocol-coverage-lib.mjs",
         "scripts/research-lib.mjs",
         "scripts/research.test.mjs",
