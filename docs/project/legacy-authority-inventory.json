@@ -6,7 +6,7 @@
     {
       "path": "AGENTS.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "19b01cedc62a54747843056ce36255b09277d9f2149b6fedd761cf8b5f5fe067",
+      "sha256": "24a38971fba51fd059be4e77f93cc1d77b31f9aa0891933e62355fde6cb3b2c5",
       "detected_references": [
         ".agents/skills/go/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -38,7 +38,7 @@
     {
       "path": "CLAUDE.md",
       "owner_area": "root-agent-entrypoint",
-      "sha256": "f547a648edcc36830942e746992e0faf27131849e24ee80f49a5f55594cb3218",
+      "sha256": "652afc82836f43f2c172838b0cd5936bf16b6ba1869b1851f565ec8f2a8e4a7b",
       "detected_references": [
         ".agents/skills/onboard-capability/SKILL.md",
         ".agents/skills/source-command-end-session/SKILL.md",
@@ -237,7 +237,7 @@
     {
       "path": ".agents/skills",
       "owner_area": "shared-agent-skills",
-      "sha256": "59fdccc15ab0505c10d18e6fcb7c5ad623c837608a10601c17ea46b97e55752e",
+      "sha256": "3e67a365f2fbaeb5021fdeda0a3d9b5fe91f42901e3ef6211c4b77a77d7974e3",
       "detected_references": [
         ".github/workflows/ci.yml",
         "AGENTS.md",
@@ -266,7 +266,7 @@
     {
       "path": "docs/company",
       "owner_area": "company-governance",
-      "sha256": "0c3bcff1aa7e67d5458341b0cefc70dc18b0eb42968fa841c51db2032ff7007c",
+      "sha256": "8feabbd4c48f3e72aa046bb6b1779a00ae49b2873207a51b4a136ddb211fae42",
       "detected_references": [
         ".claude/commands/ceo-brief.md",
         ".github/workflows/ci.yml",
@@ -359,6 +359,7 @@
         "docs/strategy/2026-11-06-revenue-plan.md",
         "docs/strategy/2026-12-19-growth-decisions.md",
         "docs/strategy/2026-12-21-founder-approvals.md",
+        "docs/strategy/2026-12-23-new-tools-standing-approval.md",
         "packages/zapier-strale/test/app.test.js",
         "scripts/check-claims.mjs",
         "scripts/check-docs-index.test.mjs",
@@ -386,7 +387,7 @@
     {
       "path": "docs/strategy",
       "owner_area": "strategy-evidence",
-      "sha256": "c11a9e348877766f26c55d932a4b9a0da12d1b4590ca5e07041f07c53c99a909",
+      "sha256": "9c8e491c3f115bdae8d564827617234db3a8dc33ba7156ce5ff328e2c68d9274",
       "detected_references": [
         "AGENTS.md",
         "CLAUDE.md",

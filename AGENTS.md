@@ -306,7 +306,8 @@ implementation, what to measure and how, what to build and in what order,
 testing, tooling, and vendor-API choice are all Claude's/Codex's to decide;
 asking him to arbitrate a technical choice is a failure of the role. The
 agent also decides-then-tells on: turning services on/off, pricing inside
-the existing €0.02–€1.00 band, quality gates, quarantine/promote, refunds,
+the existing €0.02–€1.00 band, adding a new tool that meets the conditions of
+DEC-20261223-A, quality gates, quarantine/promote, refunds,
 retries, delisting, merging its own work once repo gates pass, dispatching
 agents, scheduling sessions, and spend inside €50/week. **Petter alone
 decides — reserved, not delegable:** spend beyond the €50/week envelope;
@@ -315,10 +316,14 @@ broadly — creating accounts, accepting terms, signing agreements, or
 **contacting a vendor as the company at all** (not just signing a contract);
 one-way public acts (publishing a package version that can't be unpublished,
 a first statement in a channel never used before); pricing outside the
-existing band; and anything a regulator would read as a claim about the
+existing band (a new tool under DEC-20261223-A has a floor and no ceiling);
+and anything a regulator would read as a claim about the
 product. The charter's founder-gated list is broader still — vendor/license
 commitments, deactivating revenue earners, DEC-20260428-B-grade builds, new
-external claims, **new capabilities** (charter classifies capability creation as approval_required — broad technical authority does NOT delegate it), anything outward-facing (published packages, directory
+external claims, **new capabilities outside the standing approval of
+DEC-20261223-A** (within it, `npm run new-tools:check` must pass and Petter
+still approves each production onboarding run; outside it, creation is
+approval_required — broad technical authority does NOT delegate it), anything outward-facing (published packages, directory
 submissions, vendor contact, social), legal/grey-zone judgment — read
 `docs/company/CHARTER.md` before assuming an ambiguous action is delegated;
 default to `approval_required` on the decision queue when unclear, never to
