@@ -1,11 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { outcomeFromError } from "../lib/execution-outcome.js";
 import { getDirectExecutor } from "./index.js";
-import { hitMatchesQualifiers } from "./weather-lookup.js";
+import { clearPlaceCacheForTest, hitMatchesQualifiers } from "./weather-lookup.js";
+import { clearMetForecastCacheForTest } from "./lib/met-norway.js";
 
 const exec = getDirectExecutor("weather-lookup")!;
 
-// Shapes as Open-Meteo's geocoder returns them (2026-11-07). It matches a bare
-// place name only: "London, UK" returns {} with no results.
+// Places by name and region. `geoapify()` below puts them in the shape
+// Geoapify documents for format=json; nothing here was recorded live.
 const LONDON_GB = { name: "London", latitude: 51.50853, longitude: -0.12574, country_code: "GB", country: "United Kingdom", admin1: "England", admin2: "Greater London" };
 const LONDON_CA = { name: "London", latitude: 42.98339, longitude: -81.23304, country_code: "CA", country: "Canada", admin1: "Ontario" };
 const LONDON_US = { name: "London", latitude: 39.88645, longitude: -83.44825, country_code: "US", country: "United States", admin1: "Ohio" };
@@ -13,32 +15,62 @@ const MANHATTAN_KS = { name: "Manhattan", latitude: 39.18361, longitude: -96.571
 const MANHATTAN_NY = { name: "Manhattan", latitude: 40.78343, longitude: -73.96625, country_code: "US", country: "United States", admin1: "New York", admin2: "New York County" };
 const WASHINGTON_DC = { name: "Washington D.C.", latitude: 38.89511, longitude: -77.03637, country_code: "US", country: "United States", admin1: "District of Columbia", feature_code: "PPLC" };
 const WASHINGTON_PA = { name: "Washington", latitude: 40.17396, longitude: -80.24617, country_code: "US", country: "United States", admin1: "Pennsylvania" };
-const FORECAST = { timezone: "Europe/London", current: { temperature_2m: 9, weather_code: 3 }, daily: { time: ["2026-11-07"], temperature_2m_max: [11], temperature_2m_min: [6], precipitation_sum: [0], weather_code: [3] } };
+/** Two hourly steps from the current hour: enough for the tool to answer. */
+function forecast() {
+  const hour = Math.floor(Date.now() / 3_600_000) * 3_600_000;
+  const step = (time: number) => ({
+    time: new Date(time).toISOString(),
+    data: {
+      instant: { details: { air_temperature: 9, relative_humidity: 80, wind_speed: 1, wind_from_direction: 90 } },
+      next_1_hours: { summary: { symbol_code: "cloudy" }, details: { precipitation_amount: 0 } },
+    },
+  });
+  return { properties: { timeseries: [step(hour), step(hour + 3_600_000)] } };
+}
+
+interface Place { name: string; latitude: number; longitude: number; country_code?: string; country?: string; admin1?: string; admin2?: string; confidence?: number }
+
+const geoapify = (p: Place) => ({
+  result_type: "city", city: p.name, state: p.admin1, county: p.admin2,
+  country: p.country, country_code: p.country_code?.toLowerCase(), lat: p.latitude, lon: p.longitude,
+  timezone: { name: "Europe/London" }, rank: { match_type: "full_match", confidence: p.confidence ?? 1 },
+});
 
 const json = (body: unknown) => new Response(JSON.stringify(body), { status: 200, headers: { "Content-Type": "application/json" } });
 
-/** Routes geocoder calls by the `name` parameter; every forecast call gets FORECAST. */
-function fakeOpenMeteo(byName: Record<string, unknown[]>) {
+const GEO_HOST = "api-eu.geoapify.com";
+const MET_HOST = "api.met.no";
+
+/** Routes geocoder calls by the `text` parameter and honours its country filter; every other call gets a forecast. */
+function fakeUpstreams(byName: Record<string, Place[]>) {
   return vi.fn(async (url: string | URL) => {
     const u = new URL(String(url));
-    if (u.hostname === "geocoding-api.open-meteo.com") {
-      const hits = byName[u.searchParams.get("name") ?? ""];
-      return json(hits ? { results: hits } : {});
+    if (u.hostname === GEO_HOST) {
+      const only = u.searchParams.get("filter")?.replace("countrycode:", "").split(",");
+      const hits = (byName[u.searchParams.get("text") ?? ""] ?? []).map(geoapify);
+      return json({ results: only ? hits.filter((h) => only.includes(h.country_code ?? "")) : hits });
     }
-    return json(FORECAST);
+    return json(forecast());
   });
 }
 
 const forecastCall = (m: ReturnType<typeof vi.fn>) =>
-  m.mock.calls.map((c) => new URL(String(c[0]))).find((u) => u.hostname === "api.open-meteo.com")!;
+  m.mock.calls.map((c) => new URL(String(c[0]))).find((u) => u.hostname === MET_HOST)!;
+
+beforeEach(() => {
+  vi.stubEnv("GEOAPIFY_API_KEY", "test-key");
+  clearPlaceCacheForTest();
+  clearMetForecastCacheForTest();
+});
+afterEach(() => { vi.unstubAllEnvs(); });
 
 describe("weather-lookup place resolution", () => {
-  let fetchMock: ReturnType<typeof fakeOpenMeteo>;
+  let fetchMock: ReturnType<typeof fakeUpstreams>;
   afterEach(() => { vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
   describe("with a geocoder that knows bare names only", () => {
     beforeEach(() => {
-      fetchMock = fakeOpenMeteo({
+      fetchMock = fakeUpstreams({
         London: [LONDON_GB, LONDON_CA, LONDON_US],
         Manhattan: [MANHATTAN_NY, MANHATTAN_KS],
         Ogbomoso: [],
@@ -50,7 +82,7 @@ describe("weather-lookup place resolution", () => {
     it("resolves 'London, UK' (a paid call that failed in production) to London, England", async () => {
       const r = await exec({ city: "London, UK" });
       expect(r.output.coordinates).toEqual({ latitude: LONDON_GB.latitude, longitude: LONDON_GB.longitude });
-      expect(forecastCall(fetchMock).searchParams.get("latitude")).toBe(String(LONDON_GB.latitude));
+      expect(forecastCall(fetchMock).searchParams.get("lat")).toBe("51.5085"); // cut to 4 decimals for MET
       expect(r.output.location).toBe("London, UK");
     });
 
@@ -71,12 +103,12 @@ describe("weather-lookup place resolution", () => {
 
     it("refuses rather than return weather for a namesake elsewhere", async () => {
       await expect(exec({ city: "London, Japan" })).rejects.toThrow(/places named "London" exist, but none in Japan/);
-      expect(fetchMock.mock.calls.some((c) => new URL(String(c[0])).hostname === "api.open-meteo.com")).toBe(false);
+      expect(fetchMock.mock.calls.some((c) => new URL(String(c[0])).hostname === MET_HOST)).toBe(false);
     });
 
     it("never looks a later part up on its own ('Georgia' out of 'Twiggs County, Georgia, USA' is a town in Alabama)", async () => {
       await expect(exec({ city: "Twiggs County, Georgia, USA" })).rejects.toThrow(/not found/);
-      const names = fetchMock.mock.calls.map((c) => new URL(String(c[0])).searchParams.get("name"));
+      const names = fetchMock.mock.calls.map((c) => new URL(String(c[0])).searchParams.get("text"));
       expect(names).not.toContain("Georgia");
     });
 
@@ -86,7 +118,7 @@ describe("weather-lookup place resolution", () => {
 
     it("refuses a region given only as a postcode instead of taking the top namesake", async () => {
       await expect(exec({ city: "London, 43140" })).rejects.toThrow(/not found/);
-      expect(fetchMock.mock.calls.some((c) => new URL(String(c[0])).hostname === "api.open-meteo.com")).toBe(false);
+      expect(fetchMock.mock.calls.some((c) => new URL(String(c[0])).hostname === MET_HOST)).toBe(false);
     });
 
     it("still refuses a place the geocoder does not know", async () => {
@@ -100,16 +132,16 @@ describe("weather-lookup place resolution", () => {
   });
 
   it("keeps a direct hit as it was: one geocoder call, first result", async () => {
-    fetchMock = fakeOpenMeteo({ London: [LONDON_GB, LONDON_CA] });
+    fetchMock = fakeUpstreams({ London: [LONDON_GB, LONDON_CA] });
     vi.stubGlobal("fetch", fetchMock);
     const r = await exec({ city: "London" });
     expect(r.output.coordinates.latitude).toBe(LONDON_GB.latitude);
-    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === "geocoding-api.open-meteo.com");
+    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === GEO_HOST);
     expect(geo).toHaveLength(1);
   });
 
   it("accepts place as an alias and treats a non-string city as absent", async () => {
-    fetchMock = fakeOpenMeteo({ London: [LONDON_GB] });
+    fetchMock = fakeUpstreams({ London: [LONDON_GB] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ place: "London" });
@@ -120,7 +152,7 @@ describe("weather-lookup place resolution", () => {
   it("resolves a country qualifier without a comma", async () => {
     const lagosNg = { name: "Lagos", latitude: 6.45407, longitude: 3.39467, country_code: "NG", country: "Nigeria" };
     const lagosPt = { name: "Lagos", latitude: 37.10202, longitude: -8.67422, country_code: "PT", country: "Portugal" };
-    fetchMock = fakeOpenMeteo({ "Lagos Nigeria": [], Lagos: [lagosPt, lagosNg] });
+    fetchMock = fakeUpstreams({ "Lagos Nigeria": [], Lagos: [lagosPt, lagosNg] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Lagos Nigeria" });
@@ -128,7 +160,7 @@ describe("weather-lookup place resolution", () => {
   });
 
   it.each(["Washington DC", "Washington, DC", "Washington D.C."])("resolves the punctuation-tolerant exact name '%s' to Washington, D.C.", async (city) => {
-    fetchMock = fakeOpenMeteo({
+    fetchMock = fakeUpstreams({
       [city]: city === "Washington D.C." ? [WASHINGTON_DC, WASHINGTON_PA] : [],
       Washington: [WASHINGTON_DC, WASHINGTON_PA],
     });
@@ -139,7 +171,7 @@ describe("weather-lookup place resolution", () => {
   });
 
   it("resolves 'Washington PA' to Pennsylvania", async () => {
-    fetchMock = fakeOpenMeteo({ "Washington PA": [], Washington: [WASHINGTON_DC, WASHINGTON_PA] });
+    fetchMock = fakeUpstreams({ "Washington PA": [], Washington: [WASHINGTON_DC, WASHINGTON_PA] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Washington PA" });
@@ -147,7 +179,7 @@ describe("weather-lookup place resolution", () => {
   });
 
   it("keeps the first hit for unqualified 'Washington'", async () => {
-    fetchMock = fakeOpenMeteo({ Washington: [WASHINGTON_DC, WASHINGTON_PA] });
+    fetchMock = fakeUpstreams({ Washington: [WASHINGTON_DC, WASHINGTON_PA] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Washington" });
@@ -157,7 +189,7 @@ describe("weather-lookup place resolution", () => {
   it("ignores a loose namesake when resolving exact-name 'Sacramento, CA'", async () => {
     const sacramentoValley = { name: "Sacramento Valley", latitude: 43.45, longitude: -80.12, country_code: "CA", country: "Canada", admin1: "Ontario" };
     const sacramentoCa = { name: "Sacramento", latitude: 38.58157, longitude: -121.4944, country_code: "US", country: "United States", admin1: "California" };
-    fetchMock = fakeOpenMeteo({ "Sacramento, CA": [], Sacramento: [sacramentoValley, sacramentoCa] });
+    fetchMock = fakeUpstreams({ "Sacramento, CA": [], Sacramento: [sacramentoValley, sacramentoCa] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Sacramento, CA" });
@@ -168,7 +200,7 @@ describe("weather-lookup place resolution", () => {
     const bombayNy = { name: "Bombay", latitude: 44.94, longitude: -74.59, country_code: "US", country: "United States", admin1: "New York" };
     const bombayNz = { name: "Bombay", latitude: -37.18, longitude: 174.99, country_code: "NZ", country: "New Zealand", admin1: "Auckland" };
     const dharaviIn = { name: "Dharavi", latitude: 19.04, longitude: 72.85, country_code: "IN", country: "India", admin1: "Maharashtra" };
-    fetchMock = fakeOpenMeteo({ "Bombay, IN": [], Bombay: [bombayNy, bombayNz, dharaviIn] });
+    fetchMock = fakeUpstreams({ "Bombay, IN": [], Bombay: [bombayNy, bombayNz, dharaviIn] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Bombay, IN" });
@@ -177,7 +209,7 @@ describe("weather-lookup place resolution", () => {
 
   it("matches a hyphenated geocoder name for 'Winston Salem NC'", async () => {
     const winstonSalem = { name: "Winston-Salem", latitude: 36.1, longitude: -80.24, country_code: "US", country: "United States", admin1: "North Carolina" };
-    fetchMock = fakeOpenMeteo({ "Winston Salem NC": [], "Winston Salem": [winstonSalem], Winston: [] });
+    fetchMock = fakeUpstreams({ "Winston Salem NC": [], "Winston Salem": [winstonSalem], Winston: [] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Winston Salem NC" });
@@ -187,7 +219,7 @@ describe("weather-lookup place resolution", () => {
   it("takes the qualified Hyderabad even when Pakistan is listed first", async () => {
     const hyderabadPk = { name: "Hyderabad", latitude: 25.39242, longitude: 68.37366, country_code: "PK", country: "Pakistan" };
     const hyderabadIn = { name: "Hyderabad", latitude: 17.38405, longitude: 78.45636, country_code: "IN", country: "India" };
-    fetchMock = fakeOpenMeteo({ "Hyderabad India": [], Hyderabad: [hyderabadPk, hyderabadIn] });
+    fetchMock = fakeUpstreams({ "Hyderabad India": [], Hyderabad: [hyderabadPk, hyderabadIn] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Hyderabad India" });
@@ -197,7 +229,7 @@ describe("weather-lookup place resolution", () => {
   it.each(["Richmond CA", "Richmond, CA"])("refuses ambiguous state and country code in '%s'", async (city) => {
     const richmondBc = { name: "Richmond", latitude: 49.17, longitude: -123.14, country_code: "CA", country: "Canada", admin1: "British Columbia" };
     const richmondCa = { name: "Richmond", latitude: 37.94, longitude: -122.35, country_code: "US", country: "United States", admin1: "California" };
-    fetchMock = fakeOpenMeteo({ [city]: [], Richmond: [richmondBc, richmondCa] });
+    fetchMock = fakeUpstreams({ [city]: [], Richmond: [richmondBc, richmondCa] });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(exec({ city })).rejects.toThrow(`Location "${city}" is ambiguous: "CA" can mean a US state or a country. Write the state or country name in full, or pass latitude and longitude.`);
@@ -207,7 +239,7 @@ describe("weather-lookup place resolution", () => {
   it("refuses Dublin CA when both Canada and California contain a candidate", async () => {
     const dublinOn = { name: "Dublin", latitude: 43.5, longitude: -81.1, country_code: "CA", country: "Canada", admin1: "Ontario" };
     const dublinCa = { name: "Dublin", latitude: 37.7, longitude: -121.9, country_code: "US", country: "United States", admin1: "California" };
-    fetchMock = fakeOpenMeteo({ "Dublin CA": [], Dublin: [dublinOn, dublinCa] });
+    fetchMock = fakeUpstreams({ "Dublin CA": [], Dublin: [dublinOn, dublinCa] });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(exec({ city: "Dublin CA" })).rejects.toThrow(/"CA" can mean a US state or a country/);
@@ -221,7 +253,7 @@ describe("weather-lookup place resolution", () => {
   ])("lets another qualifier settle a two-letter code in '%s'", async (city, admin1) => {
     const richmondBc = { name: "Richmond", latitude: 49.17, longitude: -123.14, country_code: "CA", country: "Canada", admin1: "British Columbia" };
     const richmondCa = { name: "Richmond", latitude: 37.94, longitude: -122.35, country_code: "US", country: "United States", admin1: "California" };
-    fetchMock = fakeOpenMeteo({ [city]: [], Richmond: [richmondBc, richmondCa] });
+    fetchMock = fakeUpstreams({ [city]: [], Richmond: [richmondBc, richmondCa] });
     vi.stubGlobal("fetch", fetchMock);
 
     const want = admin1 === "California" ? richmondCa : richmondBc;
@@ -231,7 +263,7 @@ describe("weather-lookup place resolution", () => {
 
   it.each(["Austin TX", "Austin, TX"])("resolves a state code in '%s'", async (city) => {
     const austin = { name: "Austin", latitude: 30.27, longitude: -97.74, country_code: "US", country: "United States", admin1: "Texas" };
-    fetchMock = fakeOpenMeteo({ [city]: [], Austin: [austin] });
+    fetchMock = fakeUpstreams({ [city]: [], Austin: [austin] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city });
@@ -245,7 +277,7 @@ describe("weather-lookup place resolution", () => {
     ["Sacramento CA", { name: "Sacramento", latitude: 38.58, longitude: -121.49, country_code: "US", country: "United States", admin1: "California" }],
   ])("resolves the sole interpretation of '%s'", async (city, hit) => {
     const name = city.split(" ")[0];
-    fetchMock = fakeOpenMeteo({ [city]: [], [name]: [hit] });
+    fetchMock = fakeUpstreams({ [city]: [], [name]: [hit] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city });
@@ -254,21 +286,21 @@ describe("weather-lookup place resolution", () => {
 
   it("does not repeat a lookup when the input differs only by whitespace", async () => {
     const newYork = { name: "New York", latitude: 40.71, longitude: -74.01, country_code: "US", country: "United States", admin1: "New York" };
-    fetchMock = fakeOpenMeteo({ "New  York": [], "New York": [newYork], New: [] });
+    fetchMock = fakeUpstreams({ "New  York": [], "New York": [newYork], New: [] });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(exec({ city: "New  York" })).rejects.toThrow(/not found/);
     const names = fetchMock.mock.calls
       .map((c) => new URL(String(c[0])))
-      .filter((u) => u.hostname === "geocoding-api.open-meteo.com")
-      .map((u) => u.searchParams.get("name"));
+      .filter((u) => u.hostname === GEO_HOST)
+      .map((u) => u.searchParams.get("text"));
     expect(names).not.toContain("New York");
     expect(new Set(names).size).toBe(names.length);
   });
 
   it("still reads a qualifier when the input has extra spaces ('Austin  TX')", async () => {
     const austin = { name: "Austin", latitude: 30.27, longitude: -97.74, country_code: "US", country: "United States", admin1: "Texas" };
-    fetchMock = fakeOpenMeteo({ "Austin  TX": [], Austin: [austin] });
+    fetchMock = fakeUpstreams({ "Austin  TX": [], Austin: [austin] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Austin  TX" });
@@ -278,7 +310,7 @@ describe("weather-lookup place resolution", () => {
   it("refuses a namesake outside the unpunctuated qualifier without forecasting", async () => {
     const parisFr = { name: "Paris", latitude: 48.85341, longitude: 2.3488, country_code: "FR", country: "France" };
     const parisMountain = { name: "Paris Mountain", latitude: 33.1, longitude: -95.5, country_code: "US", country: "United States", admin1: "Texas" };
-    fetchMock = fakeOpenMeteo({ "Paris Texas": [], Paris: [parisFr, parisMountain] });
+    fetchMock = fakeUpstreams({ "Paris Texas": [], Paris: [parisFr, parisMountain] });
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(exec({ city: "Paris Texas" })).rejects.toThrow(/places named "Paris" exist, but none in Texas/);
@@ -288,7 +320,7 @@ describe("weather-lookup place resolution", () => {
   it("tries the next split when a longer name lookup returns a fuzzy hit", async () => {
     const charlestonWest = { name: "Charleston", latitude: 37.1, longitude: -78.2, country_code: "US", country: "United States", admin1: "Virginia" };
     const charlestonWv = { name: "Charleston", latitude: 38.34982, longitude: -81.63262, country_code: "US", country: "United States", admin1: "West Virginia" };
-    fetchMock = fakeOpenMeteo({
+    fetchMock = fakeUpstreams({
       "Charleston West Virginia": [],
       "Charleston West": [charlestonWest],
       Charleston: [charlestonWv],
@@ -302,7 +334,7 @@ describe("weather-lookup place resolution", () => {
   it("resolves a trailing City only when the returned name is exact", async () => {
     const luxembourg = { name: "Luxembourg", latitude: 49.61167, longitude: 6.13, country_code: "LU", country: "Luxembourg" };
     const township = { name: "Springfield Township", latitude: 40.1, longitude: -75.2, country_code: "US", country: "United States" };
-    fetchMock = fakeOpenMeteo({ "Luxembourg City": [], Luxembourg: [luxembourg], "Springfield City": [], Springfield: [township] });
+    fetchMock = fakeUpstreams({ "Luxembourg City": [], Luxembourg: [luxembourg], "Springfield City": [], Springfield: [township] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "Luxembourg City" });
@@ -312,27 +344,27 @@ describe("weather-lookup place resolution", () => {
 
   it("keeps a direct Kansas City hit to one geocoder call", async () => {
     const kansasCity = { name: "Kansas City", latitude: 39.09973, longitude: -94.57857, country_code: "US", country: "United States", admin1: "Missouri" };
-    fetchMock = fakeOpenMeteo({ "Kansas City": [kansasCity] });
+    fetchMock = fakeUpstreams({ "Kansas City": [kansasCity] });
     vi.stubGlobal("fetch", fetchMock);
 
     await exec({ city: "Kansas City" });
-    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === "geocoding-api.open-meteo.com");
+    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === GEO_HOST);
     expect(geo).toHaveLength(1);
   });
 
   it("bounds the worst-case City and postcode retries without repeating a lookup", async () => {
-    fetchMock = fakeOpenMeteo({});
+    fetchMock = fakeUpstreams({});
     vi.stubGlobal("fetch", fetchMock);
 
     await expect(exec({ city: "a b c d e City 12345" })).rejects.toThrow(/not found/);
-    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === "geocoding-api.open-meteo.com");
+    const geo = fetchMock.mock.calls.filter((c) => new URL(String(c[0])).hostname === GEO_HOST);
     expect(geo.length).toBeLessThanOrEqual(5);
-    const names = geo.map((call) => new URL(String(call[0])).searchParams.get("name"));
+    const names = geo.map((call) => new URL(String(call[0])).searchParams.get("text"));
     expect(new Set(names).size).toBe(names.length);
   });
 
   it("skips blank location aliases when choosing a place name", async () => {
-    fetchMock = fakeOpenMeteo({ London: [LONDON_GB] });
+    fetchMock = fakeUpstreams({ London: [LONDON_GB] });
     vi.stubGlobal("fetch", fetchMock);
 
     const r = await exec({ city: "   ", place: "London" });
@@ -366,11 +398,11 @@ describe("weather-lookup place resolution", () => {
     const SAINT_CLOUD_FL = us("Saint Cloud", "Florida", 28.24891, -81.28118);
     const geocoderNames = (m: ReturnType<typeof vi.fn>) => m.mock.calls
       .map((c) => new URL(String(c[0])))
-      .filter((u) => u.hostname === "geocoding-api.open-meteo.com")
-      .map((u) => u.searchParams.get("name"));
+      .filter((u) => u.hostname === GEO_HOST)
+      .map((u) => u.searchParams.get("text"));
 
     it("resolves 'Brooklyn, NY 11206' to Brooklyn, New York", async () => {
-      fetchMock = fakeOpenMeteo({ Brooklyn: [BROOKLYN_NY, BROOKLYN_MI] });
+      fetchMock = fakeUpstreams({ Brooklyn: [BROOKLYN_NY, BROOKLYN_MI] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "Brooklyn, NY 11206" });
@@ -378,7 +410,7 @@ describe("weather-lookup place resolution", () => {
     });
 
     it("resolves 'Wildwood, FL 34785' to Wildwood, Florida", async () => {
-      fetchMock = fakeOpenMeteo({ Wildwood: [WILDWOOD_NJ, WILDWOOD_FL] });
+      fetchMock = fakeUpstreams({ Wildwood: [WILDWOOD_NJ, WILDWOOD_FL] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "Wildwood, FL 34785" });
@@ -386,7 +418,7 @@ describe("weather-lookup place resolution", () => {
     });
 
     it("reads 'St' as 'Saint' in 'St Cloud, Minnesota'", async () => {
-      fetchMock = fakeOpenMeteo({ "Saint Cloud": [SAINT_CLOUD_MN, SAINT_CLOUD_FL] });
+      fetchMock = fakeUpstreams({ "Saint Cloud": [SAINT_CLOUD_MN, SAINT_CLOUD_FL] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "St Cloud, Minnesota" });
@@ -394,7 +426,7 @@ describe("weather-lookup place resolution", () => {
     });
 
     it("reads 'St.' as 'Saint' in 'St. Cloud MN' (no comma)", async () => {
-      fetchMock = fakeOpenMeteo({ "Saint Cloud": [SAINT_CLOUD_FL, SAINT_CLOUD_MN] });
+      fetchMock = fakeUpstreams({ "Saint Cloud": [SAINT_CLOUD_FL, SAINT_CLOUD_MN] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "St. Cloud MN" });
@@ -405,7 +437,7 @@ describe("weather-lookup place resolution", () => {
 
     it("matches a hit spelled 'St. Cloud' when the caller writes 'Saint Cloud MN'", async () => {
       const stCloud = { ...SAINT_CLOUD_MN, name: "St. Cloud" };
-      fetchMock = fakeOpenMeteo({ "Saint Cloud": [SAINT_CLOUD_FL, stCloud] });
+      fetchMock = fakeUpstreams({ "Saint Cloud": [SAINT_CLOUD_FL, stCloud] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "Saint Cloud MN" });
@@ -413,7 +445,7 @@ describe("weather-lookup place resolution", () => {
     });
 
     it("reads 'St' as 'Saint' in a bare 'St Cloud'", async () => {
-      fetchMock = fakeOpenMeteo({ "Saint Cloud": [SAINT_CLOUD_MN] });
+      fetchMock = fakeUpstreams({ "Saint Cloud": [SAINT_CLOUD_MN] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "St Cloud" });
@@ -423,7 +455,7 @@ describe("weather-lookup place resolution", () => {
 
     it("reads 'St' as 'Saint' in 'St Louis City'", async () => {
       const SAINT_LOUIS_MO = us("Saint Louis", "Missouri", 38.62727, -90.19789);
-      fetchMock = fakeOpenMeteo({ "Saint Louis": [SAINT_LOUIS_MO] });
+      fetchMock = fakeUpstreams({ "Saint Louis": [SAINT_LOUIS_MO] });
       vi.stubGlobal("fetch", fetchMock);
 
       const r = await exec({ city: "St Louis City" });
@@ -431,11 +463,94 @@ describe("weather-lookup place resolution", () => {
     });
 
     it("leaves 'Stockholm' alone: no 'Saint' lookup", async () => {
-      fetchMock = fakeOpenMeteo({});
+      fetchMock = fakeUpstreams({});
       vi.stubGlobal("fetch", fetchMock);
 
       await expect(exec({ city: "Stockholm" })).rejects.toThrow(/not found/);
       expect(geocoderNames(fetchMock)).toEqual(["Stockholm"]);
+    });
+  });
+
+  describe("a geocoder that always has an answer (Geoapify returns its nearest guess)", () => {
+    const geoCalls = () => fetchMock.mock.calls.map((c) => new URL(String(c[0]))).filter((u) => u.hostname === GEO_HOST);
+    const use = (byName: Record<string, Place[]>) => {
+      fetchMock = fakeUpstreams(byName);
+      vi.stubGlobal("fetch", fetchMock);
+    };
+    const MUNICH = { name: "Munich", latitude: 48.13743, longitude: 11.57549, country_code: "DE", country: "Germany", admin1: "Bavaria" };
+
+    it("asks the EU host for places only, in English, without favouring our server's country", async () => {
+      use({ London: [LONDON_GB] });
+      await exec({ city: "London" });
+      expect(Object.fromEntries(geoCalls()[0].searchParams)).toEqual({
+        text: "London", format: "json", type: "locality", lang: "en", limit: "20", bias: "countrycode:none", apiKey: "test-key",
+      });
+    });
+
+    it("takes a qualified answer from the first lookup", async () => {
+      use({ "London, Ontario": [LONDON_CA] });
+      expect((await exec({ city: "London, Ontario" })).output.coordinates).toMatchObject({ latitude: LONDON_CA.latitude });
+      expect(geoCalls()).toHaveLength(1);
+    });
+
+    it.each(["London Japan", "London, Japan", "London United States"])("refuses a confident namesake for '%s'", async (city) => {
+      use({ [city]: [LONDON_GB], London: [LONDON_GB] });
+      await expect(exec({ city })).rejects.toThrow(/places named "London" exist, but none in/);
+      expect(forecastCall(fetchMock)).toBeUndefined();
+    });
+
+    it("takes a confident answer under another spelling ('München' is Munich)", async () => {
+      use({ München: [MUNICH], "Muenchen Germany": [MUNICH], "München, Germany": [MUNICH] });
+      for (const city of ["München", "Muenchen Germany", "München, Germany"]) {
+        expect((await exec({ city })).output.coordinates).toMatchObject({ latitude: MUNICH.latitude });
+      }
+    });
+
+    it("refuses an unsure answer under another name", async () => {
+      use({ Xyzzyville: [{ ...MUNICH, confidence: 0.4 }] });
+      await expect(exec({ city: "Xyzzyville" })).rejects.toThrow('Location "Xyzzyville" not found.');
+    });
+
+    it("refuses when only the country matched", async () => {
+      const country = { result_type: "country", country: "Germany", country_code: "de", lat: 51, lon: 10, rank: { match_type: "match_by_country_or_state", confidence: 0.2 } };
+      fetchMock = vi.fn(async () => json({ results: [country] }));
+      vi.stubGlobal("fetch", fetchMock);
+      await expect(exec({ city: "Nowheresville, Germany" })).rejects.toThrow('Location "Nowheresville, Germany" not found.');
+    });
+
+    it.each(["Richmond, CA", "Richmond CA"])("still sees both readings of '%s' when the first answer gives one", async (city) => {
+      const bc = { name: "Richmond", latitude: 49.17, longitude: -123.14, country_code: "CA", country: "Canada", admin1: "British Columbia" };
+      const california = { name: "Richmond", latitude: 37.94, longitude: -122.35, country_code: "US", country: "United States", admin1: "California" };
+      const surrey = { name: "Richmond", latitude: 51.46, longitude: -0.3, country_code: "GB", country: "United Kingdom" };
+      use({ [city]: [california], Richmond: [surrey, california, bc] });
+      await expect(exec({ city })).rejects.toThrow(/"CA" can mean a US state or a country/);
+      expect(geoCalls().at(-1)!.searchParams.get("filter")).toBe("countrycode:us,ca");
+    });
+
+    it("never makes more than five lookups in one call", async () => {
+      use({});
+      await expect(exec({ city: "St a b c d e City 12345" })).rejects.toThrow(/not found/);
+      expect(geoCalls()).toHaveLength(5);
+    });
+
+    it("answers a repeated place, or a repeated refusal, without a new lookup", async () => {
+      use({ London: [LONDON_GB] });
+      await exec({ city: "London" });
+      await exec({ city: " london " });
+      expect(geoCalls()).toHaveLength(1);
+      await expect(exec({ city: "Nowhere" })).rejects.toThrow(/not found/);
+      const before = geoCalls().length;
+      await expect(exec({ city: "Nowhere" })).rejects.toThrow('Location "Nowhere" not found.');
+      expect(geoCalls()).toHaveLength(before);
+    });
+
+    it.each([403, 429, 503])("HTTP %i from the geocoder is an unbilled failure, not 'place not found', and is not remembered", async (status) => {
+      vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status })));
+      const error = await exec({ city: "London" }).catch((e: unknown) => e);
+      expect(outcomeFromError(error)).toMatchObject({ billable: false, fault: "provider" });
+      expect(String(error)).not.toMatch(/not found/);
+      use({ London: [LONDON_GB] });
+      await expect(exec({ city: "London" })).resolves.toBeDefined();
     });
   });
 });

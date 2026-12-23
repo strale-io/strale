@@ -1,0 +1,63 @@
+{
+  "_fixture_note": "Not recorded live. Transcribed on 2026-12-23 from the example response in MET Norway's documentation, https://docs.api.met.no/doc/ForecastJSON.html (data: MET Norway, CC BY 4.0). MET's example holds one step. Live verification happens in production.",
+  "type": "Feature",
+  "geometry": { "type": "Point", "coordinates": [10, 60.1, 267] },
+  "properties": {
+    "meta": {
+      "updated_at": "2020-06-10T13:04:26Z",
+      "units": {
+        "air_pressure_at_sea_level": "hPa",
+        "air_temperature": "celsius",
+        "air_temperature_max": "celsius",
+        "air_temperature_min": "celsius",
+        "precipitation_amount": "mm",
+        "relative_humidity": "%",
+        "wind_from_direction": "degrees",
+        "wind_speed": "m/s"
+      }
+    },
+    "timeseries": [
+      {
+        "time": "2020-06-10T13:00:00Z",
+        "data": {
+          "instant": {
+            "details": {
+              "air_pressure_at_sea_level": 1020.5,
+              "air_temperature": 20.7,
+              "cloud_area_fraction": 58.0,
+              "dew_point_temperature": 9.5,
+              "fog_area_fraction": 0.0,
+              "relative_humidity": 48.6,
+              "wind_from_direction": 151.8,
+              "wind_speed": 2.5,
+              "wind_speed_of_gust": 6.6
+            }
+          },
+          "next_12_hours": {
+            "summary": { "symbol_code": "partlycloudy_day" },
+            "details": { "probability_of_precipitation": 2.2 }
+          },
+          "next_1_hours": {
+            "summary": { "symbol_code": "partlycloudy_day" },
+            "details": {
+              "precipitation_amount": 0.0,
+              "precipitation_amount_max": 0.0,
+              "precipitation_amount_min": 0.0,
+              "probability_of_precipitation": 0.0,
+              "probability_of_thunder": 0.0
+            }
+          },
+          "next_6_hours": {
+            "summary": { "symbol_code": "partlycloudy_day" },
+            "details": {
+              "air_temperature_max": 20.7,
+              "air_temperature_min": 18.4,
+              "precipitation_amount": 0.0,
+              "probability_of_precipitation": 1.1
+            }
+          }
+        }
+      }
+    ]
+  }
+}
