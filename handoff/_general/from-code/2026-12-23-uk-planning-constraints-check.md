@@ -8,7 +8,7 @@ An empty list never reads as "no constraints apply": the answer names every data
 
 ## Go-live, in order
 
-1. The founder settles the personal-data classification (below).
+1. Done: the personal-data classification is approved (below).
 2. Merge the PR.
 3. Dispatch `onboard-capability.yml` for the slug; the founder approves the run in GitHub. This creates the row hidden, with x402 closed.
 4. The test harness runs it, because `cost_class` is `free_unlimited`. After a green week the promotion job (`apps/api/src/lib/capability-promotion.ts`) lists it and opens x402. It needs at least 40 test results over 5 days at 95% or better. The job lists at most three tools a run.
@@ -16,9 +16,13 @@ An empty list never reads as "no constraints apply": the answer names every data
 
 There is no listing block. x402 opens only for tools on the immediate path, which means an average of at most 10 seconds. The manifest says 2.1 seconds, measured over 12 places with empty caches (longest 4.8 seconds). The harness does not rewrite that figure.
 
-## Awaiting the founder
+## Personal-data classification: approved
 
-The manifest proposes `processes_personal_data: true` with category `address`, because a listed building's or tree's name can be a home address. This is a proposal, not an approved classification.
+The tool is marked as handling personal data because a listed building's or tree's name can be a home address.
+
+Petter approved it on 2026-12-23, at about 16:33 CET. The question was: "May these three tools go on sale marked as handling personal data?" (this tool, described as planning and flood information tied to an address or postcode, and two US tools). His answer: "Yes to all three".
+
+It covers exactly what the manifest says: `processes_personal_data: true`, category `address`, `gdpr_art_22_classification: data_lookup`. A wider category needs a new question. It does not start an onboarding run.
 
 ## Upkeep
 

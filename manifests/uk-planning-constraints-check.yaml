@@ -274,7 +274,7 @@ data_source_type: api
 transparency_tag: algorithmic
 freshness_category: live-fetch
 maintenance_class: free-stable-api
-# PROPOSED, awaiting the founder's classification. The input is a place, but a
+# Approved by Petter on 2026-12-23, for exactly these values. The input is a place, but a
 # listed building's or tree's name can be a home address, and it is returned.
 processes_personal_data: true
 personal_data_categories:
