@@ -100,6 +100,7 @@ async function extractCompanyName(naturalLanguage: string): Promise<string> {
   // Shared helper: asks for NONE when no single company is named and refuses
   // (unbilled, not counted by the breaker) when the model answers in prose.
   // It reads ANTHROPIC_API_KEY; named here so check-cost-class-coherence still sees it.
+  // cost-class-coherence-exempt: ANTHROPIC_API_KEY (free-text name only; a registration number skips it)
   return extractSharedCompanyName(naturalLanguage, "Czech");
 }
 

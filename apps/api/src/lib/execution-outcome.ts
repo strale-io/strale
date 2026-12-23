@@ -43,6 +43,7 @@ import {
 } from "../capabilities/guarded-executor.js";
 import { CAPABILITY_OUTPUT_CONTRACTS } from "./capability-output-contracts.js";
 import { isCapabilityRefusal } from "./capability-refusal.js";
+import { inputsMatchSchema } from "./input-validation.js";
 import { UpstreamUnavailableError } from "./upstream-result.js";
 import {
   CALLER_ATTRIBUTABLE,
@@ -172,14 +173,25 @@ function isExecutorFailureMarker(obj: Record<string, unknown>): boolean {
  *
  * A dns-lookup that found only mail or name servers is a billed answer
  * (DEC-20261223-B: Petter approved the lookup's price for it, not a bundle's).
- * When it is all that came back, the bundle's other checks had no address to
- * look at: before that decision nothing succeeded in such a run and it was free.
+ * When it is all that came back, the bundle is not charged: before that
+ * decision nothing succeeded in such a run and it was free.
  */
 const isEmptyList = (value: unknown) => Array.isArray(value) && value.length === 0;
 const NOT_BILLABLE_ALONE_IN_A_BUNDLE: Record<string, { flag: string; when: (output: Record<string, unknown>) => boolean }> = {
   "dns-lookup": { flag: "no_address", when: (o) => isEmptyList(o.a_records) && isEmptyList(o.aaaa_records) },
 };
 const BUNDLE_FLAGS = Object.values(NOT_BILLABLE_ALONE_IN_A_BUNDLE).map((rule) => rule.flag);
+
+/**
+ * Tools that only restate the other steps' results (`$all_results`). They
+ * answer even when every check failed, so inside a bundle their answer never
+ * counts towards the charge. Sold on its own, such a tool is billed as usual.
+ * execution-outcome.test.ts fails if a bundle maps `$all_results` into a tool
+ * that is missing here.
+ */
+export const SUMMARY_TOOLS: ReadonlySet<string> = new Set(["risk-narrative-generate"]);
+const SUMMARY_FLAG = "summary_of_other_steps";
+const isSummary = (o: ExecutionOutcome) => o.output_assessment?.quality_flags.includes(SUMMARY_FLAG) ?? false;
 
 /**
  * Assess a capability's output value.
@@ -236,6 +248,7 @@ export function assessOutput(
 
   const bundleRule = NOT_BILLABLE_ALONE_IN_A_BUNDLE[slug];
   if (semantically_usable && bundleRule?.when(obj)) quality_flags.push(bundleRule.flag);
+  if (semantically_usable && SUMMARY_TOOLS.has(slug)) quality_flags.push(SUMMARY_FLAG);
 
   const contract = CAPABILITY_OUTPUT_CONTRACTS[slug];
   let contract_valid: boolean | null = null;
@@ -269,6 +282,31 @@ function hasPath(root: Record<string, unknown>, path: string): boolean {
   return cursor !== null && cursor !== undefined;
 }
 
+/** The call behind an outcome: what the tool declares it takes, and what it was sent. */
+export interface AttributedCall {
+  inputSchema: unknown;
+  inputs: unknown;
+}
+
+/**
+ * A failure says nothing about a tool that was sent inputs outside its declared
+ * schema, so it does not count against it. Attribution only: the call was not
+ * refused for it, and `billable` is false on every outcome this touches. An
+ * identified upstream failure keeps its class; one we could only file as a
+ * rejection is the caller's input. No usable schema means no opinion.
+ */
+function attributedToCall(outcome: ExecutionOutcome, call: AttributedCall | undefined): ExecutionOutcome {
+  if (!call || !outcome.counts_against_capability) return outcome;
+  if (inputsMatchSchema(call.inputSchema, call.inputs) !== false) return outcome;
+  return {
+    ...outcome,
+    ...(outcome.failure_class === "provider_rejected"
+      ? { failure_class: "caller_input_invalid" as const, fault: "caller" as const, retryable: false }
+      : {}),
+    counts_against_capability: false,
+  };
+}
+
 /**
  * The outcome for an executor that resolved.
  *
@@ -282,7 +320,12 @@ function hasPath(root: Record<string, unknown>, path: string): boolean {
 export function outcomeFromOutput(
   slug: string,
   output: unknown,
+  call?: AttributedCall,
 ): ExecutionOutcome {
+  return attributedToCall(assessedOutcome(slug, output), call);
+}
+
+function assessedOutcome(slug: string, output: unknown): ExecutionOutcome {
   const assessment = assessOutput(slug, output);
 
   if (!assessment.semantically_usable) {
@@ -317,8 +360,15 @@ export function outcomeFromOutput(
   };
 }
 
-/** Classify a thrown error into the canonical vocabulary. */
-export function outcomeFromError(error: unknown): ExecutionOutcome {
+/**
+ * Classify a thrown error into the canonical vocabulary. Pass the call where it
+ * is known, so inputs outside the tool's schema do not count against the tool.
+ */
+export function outcomeFromError(error: unknown, call?: AttributedCall): ExecutionOutcome {
+  return attributedToCall(classifiedError(error), call);
+}
+
+function classifiedError(error: unknown): ExecutionOutcome {
   const base = {
     success: false as const,
     output_assessment: null,
@@ -584,7 +634,7 @@ export interface SolutionOutcome extends ExecutionOutcome {
  * sold for. Otherwise at least one usable step is billable — a bundle is priced
  * as a bundle, and partial delivery is disclosed in the audit trail rather than
  * priced by the step. The exception is a run whose every usable step is one of
- * `NOT_BILLABLE_ALONE_IN_A_BUNDLE`.
+ * `NOT_BILLABLE_ALONE_IN_A_BUNDLE` or `SUMMARY_TOOLS`.
  */
 export function aggregateSolutionOutcome(
   stepOutcomes: ExecutionOutcome[],
@@ -629,7 +679,8 @@ export function aggregateSolutionOutcome(
     return { ...outcomeFromGate(gate), steps_total, steps_succeeded };
   }
 
-  if (steps_succeeded === 0) {
+  const answers = stepOutcomes.filter((o) => o.success && !isSummary(o));
+  if (answers.length === 0) {
     const anyRetryable = stepOutcomes.some((o) => o.retryable);
     return {
       success: false,
@@ -639,15 +690,17 @@ export function aggregateSolutionOutcome(
       fault: "provider",
       output_assessment: null,
       counts_against_capability: false,
-      error_message: "no step produced usable output",
+      error_message: steps_succeeded === 0
+        ? "no step produced usable output"
+        : "no check returned a result, so there was nothing to summarise",
       steps_total,
       steps_succeeded,
     };
   }
 
   const carriesTheCharge = (o: ExecutionOutcome) =>
-    o.success && !o.output_assessment?.quality_flags.some((f) => BUNDLE_FLAGS.includes(f));
-  if (!stepOutcomes.some(carriesTheCharge)) {
+    !o.output_assessment?.quality_flags.some((f) => BUNDLE_FLAGS.includes(f));
+  if (!answers.some(carriesTheCharge)) {
     return {
       success: false,
       failure_class: "output_unusable",
@@ -656,7 +709,8 @@ export function aggregateSolutionOutcome(
       fault: "target",
       output_assessment: null,
       counts_against_capability: false,
-      error_message: "the domain has no A or AAAA address, so the other checks had no server to look at",
+      // What happened, not why: another check can fail for a reason of its own.
+      error_message: `the domain has no A or AAAA address${steps_total > steps_succeeded ? ", and no other check returned a result" : ""}`,
       steps_total,
       steps_succeeded,
     };
@@ -766,9 +820,10 @@ export function assertBillableOutput(slug: string, output: unknown): void {
  * correctly.
  *
  * Accepts a thrown value or a bare message string, because one call site has
- * only the latter.
+ * only the latter. Pass the call too: a failure on inputs outside the tool's
+ * declared schema never counts, whatever INPUT_VALIDATION_MODE is.
  */
-export function shouldCountAgainstCapability(error: unknown): boolean {
+export function shouldCountAgainstCapability(error: unknown, call?: AttributedCall): boolean {
   // WP5: a settlement-intent write failure is Strale's database, not the
   // capability. Matched by name rather than by import to keep the billing
   // authority from depending on the x402 rail.
@@ -780,7 +835,7 @@ export function shouldCountAgainstCapability(error: unknown): boolean {
     // unless the marker says the step never ran.
     return !error.assessment.quality_flags.some(
       (f) => f === "step_skipped" || f === "step_unavailable",
-    );
+    ) && !(call && inputsMatchSchema(call.inputSchema, call.inputs) === false);
   }
-  return outcomeFromError(error).counts_against_capability;
+  return outcomeFromError(error, call).counts_against_capability;
 }

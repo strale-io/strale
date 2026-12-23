@@ -49,3 +49,17 @@ describe("normaliseStatus: unmapped values", () => {
     }
   });
 });
+
+describe("open proceedings in the Swedish, Polish and Austrian registers", () => {
+  it.each([
+    ["swedish-company-data", "bankrupt", "in_insolvency"], ["swedish-company-data", "liquidation", "in_liquidation"],
+    ["swedish-company-data", "restructuring", "in_insolvency"], ["swedish-company-data", "unknown", "unknown"],
+    ["polish-company-data", "bankrupt", "in_insolvency"], ["polish-company-data", "liquidation", "in_liquidation"],
+    ["polish-company-data", "restructuring", "in_insolvency"], ["polish-company-data", "dissolved", "in_liquidation"],
+    ["polish-company-data", "unknown", "unknown"],
+    ["austrian-company-data", "bankrupt", "in_insolvency"], ["austrian-company-data", "liquidation", "in_liquidation"],
+    ["austrian-company-data", "restructuring", "in_insolvency"], ["austrian-company-data", "unknown", "unknown"],
+  ])("%s %s is %s, by its own row", (slug, raw, status) => {
+    expect(normaliseStatus(slug, raw)).toMatchObject({ status, mapped: true });
+  });
+});

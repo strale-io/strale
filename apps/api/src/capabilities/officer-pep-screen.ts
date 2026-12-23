@@ -1,6 +1,7 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { meteredVendorFetch } from "../lib/metered-vendor-fetch.js";
+import { lookUpAllWithRetry } from "../lib/retry.js";
 import { logError } from "../lib/log.js";
 import { DILISENSE_PEP_LISTS_QUERIED } from "./lib/dilisense-sources.js";
 import { MAX_LISTED_MATCHES, NEVER_A_NAME, hasLegalForm, parseBirthDate } from "./lib/screening-input.js";
@@ -241,10 +242,11 @@ registerCapability("officer-pep-screen", async (input: CapabilityInput) => {
   }
 
   try {
-    // In parallel, as sanctions-check does: at most MAX_SCREENED calls, so the
+    // In parallel, as sanctions-check does: at most MAX_SCREENED lookups, so the
     // whole screen stays inside the sync execution window. Quota use is the
-    // same either way, and any one failure still fails the call.
-    const results = await Promise.all(screen.map((officer) => screenOne(officer, key)));
+    // same either way. A transient failure repeats that one person's lookup;
+    // a lookup that still fails fails the call.
+    const results = await lookUpAllWithRetry(screen, (officer) => screenOne(officer, key), "officer-pep-screen");
     const pepOfficers = [...new Set(results.filter((r) => r.is_pep).map((r) => r.name))];
     // Possible people left unscreened: over the limit, entries we could not
     // read, and entries past the read limit. Organisations, duplicates and

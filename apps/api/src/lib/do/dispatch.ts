@@ -9,7 +9,8 @@ import { noteUnknownCost, setCostDeadline } from "../call-cost.js";
 import { refusalDetails } from "../capability-refusal.js";
 import { callerKeyForRequest, runAsCaller } from "../caller-scope.js";
 import { clientIpOrNull } from "../client-ip.js";
-import { recordFailure, recordSuccess } from "../circuit-breaker.js";
+import { recordServedAnswer } from "../answer-health.js";
+import { recordFailure } from "../circuit-breaker.js";
 import { pgErrorCode } from "../db-error.js";
 import { apiError, type ApiError } from "../errors.js";
 import { triggerOnFailure } from "../event-triggers.js";
@@ -20,7 +21,6 @@ import { logError, logWarn } from "../log.js";
 import { checkMilestone } from "../milestones.js";
 import { inputForPersistence } from "../never-persist-inputs.js";
 import { persistCallCost } from "../persist-call-cost.js";
-import { recordPiggybackResult } from "../piggyback-monitor.js";
 import { buildFailureProvenance, getProcessingJurisdictions } from "../provenance-builder.js";
 import { recordQuality } from "../quality-capture.js";
 import { deployCommitOrNull } from "../receipt/deploy-identity.js";
@@ -136,7 +136,7 @@ export async function executeWithRetry(
       userId: actor.kind === "account" ? actor.userId : null,
       servedFree: actor.kind === "anonymous" ? actor.servedFree : false,
       latencyMs: Date.now() - startedAt,
-      outcome: outcomeFromOutput(capability.slug, result?.output),
+      outcome: outcomeFromOutput(capability.slug, result?.output, { inputSchema: capability.inputSchema, inputs: input }),
     });
     return result;
   } catch (err) {
@@ -146,7 +146,7 @@ export async function executeWithRetry(
       userId: actor.kind === "account" ? actor.userId : null,
       servedFree: actor.kind === "anonymous" ? actor.servedFree : false,
       latencyMs: Date.now() - startedAt,
-      outcome: outcomeFromError(err),
+      outcome: outcomeFromError(err, { inputSchema: capability.inputSchema, inputs: input }),
     });
     throw err;
   }
@@ -521,19 +521,13 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       }
 
       // Record circuit breaker + quality (fire-and-forget)
-      fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+      recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
       recordQuality({
         transactionId: txnRecord.id,
         responseTimeMs: latencyMs,
         output: capResult.output,
         outputSchema,
       });
-      if (capResult.output) {
-        fireAndForget(
-          () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-          { label: "piggyback-record", context: { slug: capability.slug } },
-        );
-      }
       // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
       // by column default; jobs/integrity-hash-retry.ts will fill it in.
 
@@ -604,7 +598,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
       // WP4 remediation: a refusal is the guarded executor working, not a broken
       // capability. Recording it here delisted capabilities for correctly
       // refusing bad input — the quality floor is armed in production.
-      if (releaseClaim && executionStarted && shouldCountAgainstCapability(err)) {
+      if (releaseClaim && executionStarted && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
         fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
         fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
       }
@@ -620,7 +614,7 @@ export async function executeFreeTier({ c, db, capability, executor, executionIn
         ...apiError(
           "execution_failed",
           "The capability failed to execute.",
-          { error: sanitizeFailureReason(errorMessage, executionInput), ...refusalDetails(err) },
+          { error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }), ...refusalDetails(err) },
         ),
         free_tier: true,
         upgrade: buildUpgradeBlock(capability.slug, executionInput, undefined, await getUpgradePrices()),
@@ -713,19 +707,13 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
     await settleReceiptFor(txnRecord.id);
 
     // Record circuit breaker + quality (fire-and-forget)
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
     recordQuality({
       transactionId: txnRecord.id,
       responseTimeMs: latencyMs,
       output: capResult.output,
       outputSchema,
     });
-    if (capResult.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // F-0-009 Stage 2: the row lands with compliance_hash_state = 'pending'
     // by column default; jobs/integrity-hash-retry.ts will fill it in.
     // Activation hook: detect first successful call
@@ -792,7 +780,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
     // WP4 remediation: a refusal is the guarded executor working, not a broken
     // capability. Recording it here delisted capabilities for correctly
     // refusing bad input — the quality floor is armed in production.
-    if (shouldCountAgainstCapability(err)) {
+    if (shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
       fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
       fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
     }
@@ -816,7 +804,7 @@ export async function executeFreeTierAuthenticated({ c, db, user, capability, ex
         "The capability failed to execute. You were not charged.",
         {
           transaction_id: txnRecord.id,
-          error: sanitizeFailureReason(errorMessage, executionInput),
+          error: sanitizeFailureReason(errorMessage, { input: executionInput, inputSchema: capability.inputSchema }),
           ...refusalDetails(err),
           wallet_balance_cents: wallet?.balanceCents ?? 0,
         },
@@ -1101,7 +1089,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
           // Classified HERE, where the thrown value is still in scope. The caller
           // that records the breaker failure sees only the message string, and a
           // refusal is indistinguishable from a real fault once flattened to text.
-          countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err),
+          countsAgainstCapability: !(err instanceof ExecutionTimeoutError) && shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput }),
           refusal: refusalDetails(err),
         };
       }
@@ -1136,20 +1124,13 @@ export async function executeSync({ c, db, user, capability, executor, execution
 
   // ── Record circuit breaker + quality + piggyback (fire-and-forget) ───
   if (result.ok) {
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: result.output, outputSchema, latencyMs: result.latencyMs });
     recordQuality({
       transactionId: result.transactionId,
       responseTimeMs: result.latencyMs,
       output: result.output,
       outputSchema,
     });
-    // Piggyback monitoring: validate output and record as test data point
-    if (result.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, result.output, outputSchema, result.latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // Check transaction milestones (fire-and-forget)
     fireAndForget(
       async () => {
@@ -1227,7 +1208,7 @@ export async function executeSync({ c, db, user, capability, executor, execution
         result.timedOut ? "The capability exceeded timeout_seconds. You were not charged." : "The capability failed to execute. You were not charged.",
         {
           transaction_id: result.transactionId,
-          error: sanitizeFailureReason(result.error, executionInput),
+          error: sanitizeFailureReason(result.error, { input: executionInput, inputSchema: capability.inputSchema }),
           ...result.refusal,
           ...(result.timedOut ? { retryable: true, fix: "Retry with a new Idempotency-Key and a larger timeout_seconds (up to 60), or retry later." } : {}),
           wallet_balance_cents: result.balanceAfter,
@@ -1710,20 +1691,13 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     if (hasCallback) await jobCallbacks.deliverNow(db, transactionId);
 
     // Record success for circuit breaker + quality + piggyback
-    fireAndForget(() => recordSuccess(capability.slug), { label: "circuit-breaker-record-success", context: { slug: capability.slug } });
+    recordServedAnswer({ slug: capability.slug, output: capResult.output, outputSchema, latencyMs });
     recordQuality({
       transactionId,
       responseTimeMs: latencyMs,
       output: capResult.output,
       outputSchema,
     });
-    // Piggyback monitoring
-    if (capResult.output) {
-      fireAndForget(
-        () => recordPiggybackResult(capability.slug, capResult.output, outputSchema, latencyMs),
-        { label: "piggyback-record", context: { slug: capability.slug } },
-      );
-    }
     // F-0-009 Stage 2: row already has compliance_hash_state = 'pending'
     // by column default; retry worker fills it in.
 
@@ -1813,7 +1787,7 @@ async function executeInBackground({ db, actor, executor, executionInput, transa
     // WP4 remediation: a refusal is the guarded executor working, not a broken
     // capability. Recording it here delisted capabilities for correctly
     // refusing bad input — the quality floor is armed in production.
-    if (shouldCountAgainstCapability(err)) {
+    if (shouldCountAgainstCapability(err, { inputSchema: capability.inputSchema, inputs: executionInput })) {
       fireAndForget(() => recordFailure(capability.slug, errorMessage), { label: "circuit-breaker-record-failure", context: { slug: capability.slug } });
       fireAndForget(() => triggerOnFailure(capability.slug), { label: "trigger-on-failure", context: { slug: capability.slug } });
     }

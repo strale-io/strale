@@ -5,11 +5,24 @@
 # holds a copy, and only a release updates it. Each new tool is listed here with
 # the packages that need a release; Petter releases them in a batch
 # (docs/release/npm-publishing.md). Remove a tool once every package it names is
-# published. `npm run new-tools:check` refuses a new tool that is missing; that
-# command arrives with pull request 1278 and does not exist before it.
+# published. `npm run new-tools:check` refuses a new tool that is missing.
 #
 #   - slug: example-tool
 #     needs: [strale-capabilities]
 tools:
+  - slug: citation-graph
+    needs: [strale-capabilities]
+  # Held until the founder answers its personal-data classification.
+  - slug: entity-resolve
+    needs: [strale-capabilities]
+  - slug: eurostat-data
+    needs: [strale-capabilities]
+  - slug: fda-safety-search
+    needs: [strale-capabilities]
+  # Not on sale until the founder answers on its personal data and on selling headlines and snippets.
+  - slug: google-news-search
+    needs: [strale-capabilities]
   - slug: official-economic-indicators
+    needs: [strale-capabilities]
+  - slug: secure-random
     needs: [strale-capabilities]

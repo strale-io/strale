@@ -34,7 +34,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "croatian-company-data": "Sudski registar open data (free registration)",
   "cz-company-data": "ARES",
   "cz-unreliable-vat-payer": "Czech tax administration (ADIS)",
-  "entity-resolve": "GLEIF and VAT registers",
+  "entity-resolve": "GLEIF",
   "eori-validate": "European Commission EORI service",
   "estonian-company-data": "e-Business Register open data",
   "finnish-company-data": "PRH open data",
@@ -130,7 +130,7 @@ export const FREE_UPSTREAMS: Readonly<Record<string, string>> = {
   "stablecoin-flow-check": "DefiLlama",
   "stock-quote": "Yahoo Finance public endpoint",
   "ticker-lookup": "Yahoo Finance public endpoint",
-  "weather-lookup": "Open-Meteo",
+  "weather-lookup": "MET Norway and Geoapify (free plan)",
   // DNS, WHOIS and mail checks.
   "dns-lookup": "DNS",
   "domain-age-check": "WHOIS/RDAP",

@@ -66,8 +66,8 @@ adverse-media checks, plus manual UBO verification, for a complete
 due-diligence file.
 ```
 
-Exact wording varies run to run (it's an LLM). Cost: ~10 cents of Strale
-wallet balance (5c `swedish-company-data` + 5c `pep-check`) plus a small
+Exact wording varies run to run (it's an LLM). Cost: ~25 cents of Strale
+wallet balance (5c `swedish-company-data` + 20c `pep-check`) plus a small
 Anthropic API charge for the agent loop (a few cents).
 
 ## Known constraint (by design, not a bug)
