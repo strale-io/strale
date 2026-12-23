@@ -15,21 +15,38 @@
  * A type still unanswered after that is never reported as "no such record".
  * The call fails, unbilled, and says whose failure it was:
  *
- *   - the resolver answered something else (another record type of this domain,
- *     or the control query): the domain's own nameservers are not answering.
- *     The caller's target (`targetFault`), so it neither opens the breaker for
- *     everyone nor counts against the tool;
- *   - it answered nothing at all: our resolver may be down. Counted, as before.
+ *   - our resolver answered a control query that it cannot have in its cache:
+ *     the domain's own nameservers are not answering. The caller's target
+ *     (`targetFault`), so it neither opens the breaker for everyone nor counts
+ *     against the tool;
+ *   - it did not: our resolver, or its way out, may be down. Counted, as before.
+ *     An answer for another record type of the domain settles nothing, because
+ *     it may have come from the cache.
  */
+import { randomBytes } from "node:crypto";
 import { Resolver } from "node:dns/promises";
 import { remainingCallMs } from "../../lib/call-cost.js";
 import { dnsUnavailable, isDnsNegative, UpstreamUnavailableError } from "../../lib/upstream-result.js";
 
 const QUERY = { timeout: 2000, tries: 2 };
 export const DNS_ROUND_MS = 6_500;
-/** One short query for a name every working resolver can answer. */
-const CONTROL_NAME = "com";
 const CONTROL_MS = 2_500;
+
+/**
+ * The control query: a new random label directly under .com, one per check.
+ * Nobody has asked for it before, so no cache holds it, and a resolver that has
+ * lost its upstream must fail it. The normal answer is NXDOMAIN, which counts.
+ *
+ * Why .com. Its name servers are among the most dependable there are, and a
+ * resolver may not make up the NXDOMAIN itself. In a signed zone it may, from a
+ * cached NSEC or NSEC3 range that covers the name (RFC 8198), and random labels
+ * under the root or a small zone would soon fall in such a range. .com signs
+ * with NSEC3 opt-out (flag 1, seen in its answers 2026-12-23): an opt-out range
+ * may hide unsigned delegations, so it does not prove that a name is absent and
+ * RFC 8198 does not let a resolver answer from it. The label sits directly
+ * under the zone, so no cached NXDOMAIN of a parent covers it either (RFC 8020).
+ */
+const controlName = (): string => `${randomBytes(12).toString("hex")}.com`;
 
 /** Codes that a domain's dead or broken nameservers produce at a healthy resolver. */
 const NAMESERVER_CODES = new Set(["ETIMEOUT", "ESERVFAIL"]);
@@ -92,7 +109,7 @@ export async function queryName(queries: DnsQuery[]): Promise<{ exists: boolean;
   if (absent()) return { exists: false, records: queries.map(() => []) };
 
   const failed = legs.flatMap((leg, i) => (leg.answered ? [] : [{ label: queries[i]!.label, error: leg.error }]));
-  if (failed.length > 0) throw await unanswered(failed, legs.some((l) => l.answered));
+  if (failed.length > 0) throw await unanswered(failed);
   return { exists: true, records: legs.map((l) => (l as { records: unknown[] }).records) };
 }
 
@@ -106,10 +123,10 @@ function hasTimeForAnotherRound(): boolean {
   }
 }
 
-async function unanswered(failed: Array<{ label: string; error: unknown }>, resolverAnswered: boolean): Promise<Error> {
+async function unanswered(failed: Array<{ label: string; error: unknown }>): Promise<Error> {
   const { label, error } = failed.find((f) => codeOf(f.error) === "") ?? failed[0]!;
   const code = codeOf(error);
-  if (failed.every((f) => NAMESERVER_CODES.has(codeOf(f.error))) && (resolverAnswered || (await resolverIsUp()))) {
+  if (failed.every((f) => NAMESERVER_CODES.has(codeOf(f.error))) && (await resolverIsUp())) {
     return new UpstreamUnavailableError(
       label,
       `${NAMESERVERS_SILENT} (${code}). This says nothing about which records the domain has; retry later.`,
@@ -119,7 +136,15 @@ async function unanswered(failed: Array<{ label: string; error: unknown }>, reso
   return dnsUnavailable(error, label);
 }
 
+/** NXDOMAIN, NODATA or a record is an answer; a timeout, SERVFAIL or anything else is not. */
 async function resolverIsUp(): Promise<boolean> {
-  const [control] = await round([{ label: "control", run: (r) => r.resolveNs(CONTROL_NAME) }], CONTROL_MS);
+  let ms: number;
+  try {
+    ms = remainingCallMs(CONTROL_MS);
+  } catch {
+    // degraded-ok: no time left to ask, so nothing shows that our resolver works: the failure counts as ours.
+    return false;
+  }
+  const [control] = await round([{ label: "control", run: (r) => r.resolveNs(controlName()) }], ms);
   return control!.answered;
 }

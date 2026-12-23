@@ -5,6 +5,8 @@ import { MAX_WHOIS_RESPONSE_BYTES, ResourceLimitError, createCappedTextSink } fr
 import { toBareHost } from "../lib/target-input.js";
 import { getRdapBase, lookupRdapDomain, type RdapDomainResult } from "../lib/rdap/domain.js";
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
+import { MAX_RETRY_AFTER_MS } from "../lib/retry.js";
+import { remainingCallMs } from "../lib/call-cost.js";
 import { WHOIS_NOT_REGISTERED, WHOIS_RATE_LIMITED } from "./lib/whois-replies.js";
 
 // F-0-006 Bucket D: opens a WHOIS TCP connection to a HARDCODED server
@@ -34,12 +36,15 @@ function transportFailure(error: unknown): string {
   return status ? `HTTP ${status}` : "unavailable";
 }
 
+const WHOIS_TIMEOUT_MS = 10_000;
+const WHOIS_RETRY_DELAY_MS = 1_000;
+
 function whoisQuery(server: string, domain: string): Promise<string> {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       socket.destroy();
       reject(new Error(`WHOIS registry ${server} failed: timeout`));
-    }, 10000);
+    }, WHOIS_TIMEOUT_MS);
     const socket = createConnection(43, server, () => {
       socket.write(domain + "\r\n");
     });
@@ -59,6 +64,34 @@ function whoisQuery(server: string, domain: string): Promise<string> {
       reject(new Error(`WHOIS registry ${server} failed: ${transportFailure(err)}`));
     });
   });
+}
+
+/** One WHOIS answer, or why there was none: a lost connection or an empty reply. */
+async function askWhois(server: string, domain: string): Promise<{ text: string } | { failure: string; code?: string }> {
+  try {
+    const text = await whoisQuery(server, domain);
+    return text.trim() ? { text } : { failure: `WHOIS registry ${server} failed: empty reply`, code: "empty" };
+  } catch (error) {
+    // degraded-ok: the failure is returned as `failure`, and the caller throws it.
+    return { failure: error instanceof Error ? error.message : `WHOIS registry ${server} failed: unavailable` };
+  }
+}
+
+/**
+ * The rail retries a failed call once, but not when the RDAP registry named a
+ * longer wait than it keeps (lib/retry.ts), which would leave a WHOIS server
+ * that failed for a moment unasked. Only then is WHOIS asked again here, alone,
+ * so the registry that asked us to wait is left alone.
+ */
+function whoisRetryIsOurs(rdapRetryAfter: number | null): boolean {
+  if (rdapRetryAfter === null || rdapRetryAfter * 1000 <= MAX_RETRY_AFTER_MS) return false;
+  const needed = WHOIS_RETRY_DELAY_MS + WHOIS_TIMEOUT_MS;
+  try {
+    return remainingCallMs(needed) >= needed - 1;
+  } catch {
+    // degraded-ok: no time left is the answer; the first failure is thrown.
+    return false;
+  }
 }
 
 function parseDate(raw: string): Date | null {
@@ -234,20 +267,19 @@ registerCapability("domain-age-check", async (input: CapabilityInput) => {
     );
   }
 
-  let whoisText: string;
-  try {
-    whoisText = await whoisQuery(server, domain);
-  } catch (error) {
-    const whoisFailure = error instanceof Error ? error.message : `WHOIS registry ${server} failed: unavailable`;
-    throw registriesUnavailable(rdapFailure ? `${rdapFailure}; ${whoisFailure}` : whoisFailure, {}, rdapRetryAfter);
+  const prefix = rdapFailure ? `${rdapFailure}; ` : "";
+  let whois = await askWhois(server, domain);
+  if ("failure" in whois && whoisRetryIsOurs(rdapRetryAfter)) {
+    await new Promise((resolve) => setTimeout(resolve, WHOIS_RETRY_DELAY_MS));
+    whois = await askWhois(server, domain);
   }
+  if ("failure" in whois) {
+    throw registriesUnavailable(`${prefix}${whois.failure}`, whois.code ? { code: whois.code } : {}, rdapRetryAfter);
+  }
+  const whoisText = whois.text;
   const { created, expires, registrar } = extractDates(whoisText);
 
   if (!created && !WHOIS_NOT_REGISTERED.test(whoisText)) {
-    const prefix = rdapFailure ? `${rdapFailure}; ` : "";
-    if (!whoisText.trim()) {
-      throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: empty reply`, { code: "empty" }, rdapRetryAfter);
-    }
     if (WHOIS_RATE_LIMITED.test(whoisText)) {
       throw registriesUnavailable(`${prefix}WHOIS registry ${server} failed: rate limited`, { code: "rate_limited" }, rdapRetryAfter);
     }

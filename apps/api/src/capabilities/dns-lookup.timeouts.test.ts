@@ -17,15 +17,17 @@ const net = vi.hoisted(() => ({
   script: {} as Record<string, Array<unknown[] | string>>,
   asked: [] as string[],
   resolvers: [] as Array<{ options: unknown; cancelled: boolean }>,
+  /** The control query: a random label directly under .com. */
+  isControl: (name: string) => /^[0-9a-f]{20,}\.com$/.test(name),
 }));
 
 vi.mock("node:dns/promises", () => {
   const fail = (code: string) => Object.assign(new Error(`query ${code}`), { code });
   /** The last scripted step repeats; an unscripted query has no such record. */
   const answer = async (type: string, name: string, onCancel?: (reject: () => void) => void) => {
-    const key = `${type} ${name}`;
-    const nth = net.asked.filter((k) => k === key).length;
-    net.asked.push(key);
+    const key = net.isControl(name) && net.script.control ? "control" : `${type} ${name}`;
+    const nth = net.asked.filter((k) => k === `${type} ${name}`).length;
+    net.asked.push(`${type} ${name}`);
     const steps = net.script[key] ?? net.script[`${type} *`] ?? ["ENODATA"];
     const step = steps[Math.min(nth, steps.length - 1)]!;
     if (step === "hang") return new Promise<never>((_, reject) => onCancel?.(() => reject(fail("ECANCELLED"))));
@@ -131,14 +133,33 @@ describe("whose failure it was", () => {
     expectTargets(await failure());
   });
 
-  it("the domain's, when nothing about it answers but the resolver answers a control query", async () => {
-    net.script = { ...all("ETIMEOUT"), "NS com": [["a.gtld-servers.net"]] };
-    expectTargets(await failure());
+  // NXDOMAIN is the normal answer to a random label; NODATA and a record count too.
+  it.each([["ENOTFOUND"], ["ENODATA"], [["ns.example.net"]]])(
+    "the domain's, when nothing about it answers but the control query is answered (%j)",
+    async (answer) => {
+      net.script = { ...all("ETIMEOUT"), control: [answer] };
+      expectTargets(await failure());
+    },
+  );
+
+  it("asks a control name nobody has asked before, so a cache cannot answer it", async () => {
+    net.script = { ...all("ETIMEOUT"), control: ["ENOTFOUND"] };
+    await failure();
+    await failure();
+    const names = net.asked.map((k) => k.split(" ")[1]!).filter((n) => !n.endsWith(D));
+    // One per unanswered name: the domain itself and its _dmarc name, twice.
+    expect(names).toHaveLength(4);
+    expect(names.every(net.isControl)).toBe(true);
+    expect(new Set(names).size).toBe(4);
   });
 
   it.each([
     ["the control query fails too", { ...all("ETIMEOUT") }],
-    ["the resolver refuses us", { ...all("EREFUSED"), "NS com": [["a.gtld-servers.net"]] }],
+    ["the control query gets SERVFAIL", { ...all("ETIMEOUT"), control: ["ESERVFAIL"] }],
+    ["the resolver refuses us", { ...all("EREFUSED"), control: ["ENOTFOUND"] }],
+    // A resolver that lost its upstream still answers these from its cache.
+    ["only the cached name servers of .com answer", { ...all("ETIMEOUT"), "NS com": [["a.gtld-servers.net"]] }],
+    ["only a cached record of the domain answers", { ...all("ETIMEOUT"), [`A ${D}`]: [["93.184.216.34"]] }],
   ])("ours and still counted, when %s", async (_label, script) => {
     net.script = script;
     const err = await failure();

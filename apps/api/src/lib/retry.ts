@@ -25,7 +25,8 @@ export interface RetryOptions {
   slug?: string;
 }
 
-const MAX_RETRY_AFTER_MS = 10_000;
+/** The longest server-named wait the one retry keeps; a longer one is not retried. */
+export const MAX_RETRY_AFTER_MS = 10_000;
 
 const DEFAULT_RETRYABLE: RegExp[] = [
   /ECONNRESET/i,

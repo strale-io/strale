@@ -8,6 +8,8 @@ const state = vi.hoisted(() => ({
   fetch: vi.fn(),
   whoisMode: "success" as "success" | "reset" | "text",
   whoisText: "",
+  /** Modes of the next connections; whoisMode answers once this is empty. */
+  whoisNext: [] as Array<"success" | "reset" | "text">,
   whoisConnections: 0,
 }));
 
@@ -19,6 +21,7 @@ vi.mock("../lib/safe-fetch.js", () => ({
 vi.mock("node:net", () => ({
   createConnection: (_port: number, _host: string, connected: () => void) => {
     state.whoisConnections++;
+    const mode = state.whoisNext.shift() ?? state.whoisMode;
     const socket = new EventEmitter() as EventEmitter & {
       write: (value: string) => void;
       destroy: () => void;
@@ -26,11 +29,11 @@ vi.mock("node:net", () => ({
     socket.destroy = vi.fn();
     socket.write = vi.fn(() => {
       queueMicrotask(() => {
-        if (state.whoisMode === "reset") {
+        if (mode === "reset") {
           socket.emit("error", Object.assign(new Error("socket hang up"), { code: "ECONNRESET" }));
           return;
         }
-        if (state.whoisMode === "text") {
+        if (mode === "text") {
           if (state.whoisText) socket.emit("data", Buffer.from(state.whoisText));
           socket.emit("end");
           return;
@@ -70,6 +73,7 @@ beforeEach(() => {
   vi.useRealTimers();
   state.fetch.mockReset();
   state.whoisMode = "success";
+  state.whoisNext = [];
   state.whoisText = "";
   state.whoisConnections = 0;
   resetRdapBootstrapCacheForTests();
@@ -287,6 +291,45 @@ describe("domain-age-check upstream failures (row 27)", () => {
     const error = await execute({ domain: "example.xyz" }).catch((caught) => caught);
     expectUnbilledUpstream(error, true);
     expect(retryAfterOf(error as Error)).toBe(seconds === undefined ? null : String(seconds));
+  });
+
+  describe("a registry's 429 names a wait, and the WHOIS half fails", () => {
+    const limited = (retryAfter: string) => new Response("{}", { status: 429, headers: { "retry-after": retryAfter } });
+    const rdapLimited = (retryAfter: string) =>
+      state.fetch.mockResolvedValueOnce(bootstrap(COM_SERVICE)).mockResolvedValueOnce(limited(retryAfter));
+
+    it.each([["reset"], ["text"]] as const)("longer than the rail's retry waits: WHOIS alone is asked again (%s)", async (mode) => {
+      rdapLimited("120");
+      state.whoisText = "";
+      state.whoisNext = [mode];
+      const { output } = await execute({ domain: "example.com" });
+      expect(output).toMatchObject({ created_date: "2000-01-02" });
+      expect(state.whoisConnections).toBe(2);
+      // The registry that asked for 120 seconds was not asked again.
+      expect(state.fetch).toHaveBeenCalledTimes(2);
+    });
+
+    it("asks WHOIS twice at most, and the rail still sees the registry's wait", async () => {
+      rdapLimited("120");
+      state.whoisMode = "reset";
+      const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+      expectUnbilledUpstream(error, true);
+      expect(state.whoisConnections).toBe(2);
+      expect(retryAfterOf(error as Error)).toBe("120");
+    });
+
+    it.each([
+      ["a wait the rail's own retry keeps", "7", "reset", ""],
+      ["WHOIS says it is rate limited", "120", "text", "Rate limit exceeded. Try again later."],
+    ] as const)("does not ask WHOIS again here: %s", async (_label, wait, mode, text) => {
+      rdapLimited(wait);
+      state.whoisMode = mode;
+      state.whoisText = text;
+      const error = await execute({ domain: "example.com" }).catch((caught) => caught);
+      expectUnbilledUpstream(error, true);
+      expect(state.whoisConnections).toBe(1);
+      expect(retryAfterOf(error as Error)).toBe(wait);
+    });
   });
 
   it("throws unbilled when RDAP fails and the WHOIS connection resets", async () => {

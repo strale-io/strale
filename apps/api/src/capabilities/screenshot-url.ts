@@ -123,17 +123,19 @@ export const waitDialectByHost = new Map<string, "v1" | "v2">();
 const MAX_VIEWPORT_PX = 10_000_000;
 
 /**
- * A viewport side in whole pixels. JSON callers often send "1280" as text;
- * the rendering service answers a string, zero or a negative number with
- * HTTP 400, which read as our failure. Text that is a number is used as one;
- * null means it is no usable size, and the caller refuses it by name before a
- * browser is started.
+ * A viewport side in whole pixels. The rendering service (Browserless 1.61.1)
+ * takes any number from 0 up, as a number or as text, and answers anything
+ * else with HTTP 400, which read as our failure. Here text that is a number is
+ * used as one, zero means the default size (a page zero pixels wide shows
+ * nothing), and null means it is no size at all: the caller refuses it by name
+ * before a browser is started.
  */
 export function viewportSide(raw: unknown, fallback: number): number | null {
   if (raw === undefined || raw === null || raw === "") return fallback;
   const px = typeof raw === "number" ? raw : typeof raw === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(raw) ? Number(raw) : NaN;
   const whole = Math.round(px);
-  return Number.isFinite(px) && whole >= 1 && whole <= MAX_VIEWPORT_PX ? whole : null;
+  if (!(px >= 0 && whole <= MAX_VIEWPORT_PX)) return null;
+  return whole === 0 ? fallback : whole;
 }
 
 registerCapability("screenshot-url", async (input: CapabilityInput) => {
@@ -202,13 +204,6 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
     err,
     note,
   ) => {
-    // Chrome failed to load the caller's page (DNS, refused or reset
-    // connection, certificate, or the navigation timeout), relayed by
-    // Browserless as a 4xx or 5xx: the target's failure. Not ERR_HTTP_*
-    // codes: those can be a site refusing us and stay plain errors. A
-    // saturated renderer also says "Navigation timeout", so that case is
-    // filed as the target's too (the trade-off for not billing a blank page).
-    // Not retryable: a second Browserless session would outlive the call budget.
     // The caller's selector never appeared (or is not a selector): their input,
     // relayed as an HTTP error by the renderer. Only when we sent a selector.
     if (waitDirective && "waitForSelector" in waitDirective && /waiting for selector\b|is not a valid selector/i.test(err)) {
@@ -218,6 +213,13 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
         "Send 'wait_for' as a CSS selector the page contains, or as a number of seconds.",
       );
     }
+    // Chrome failed to load the caller's page (DNS, refused or reset
+    // connection, certificate, or the navigation timeout), relayed by
+    // Browserless as a 4xx or 5xx: the target's failure. Not ERR_HTTP_*
+    // codes: those can be a site refusing us and stay plain errors. A
+    // saturated renderer also says "Navigation timeout", so that case is
+    // filed as the target's too (the trade-off for not billing a blank page).
+    // Not retryable: a second Browserless session would outlive the call budget.
     if (/Navigation timeout/.test(err)) {
       throw new UpstreamUnavailableError(`website ${new URL(fullUrl).hostname}`, "the page did not finish loading within 25 seconds.", {
         code: "navigation",

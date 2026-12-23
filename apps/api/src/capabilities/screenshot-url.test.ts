@@ -249,12 +249,18 @@ describe("executor v1 fallback", () => {
     const { output } = await exec({ url: "https://example.com/", viewport_width: "1024", viewport_height: 700.4 });
     expect(sentBody(0)).toMatchObject({ viewport: { width: 1024, height: 700 } });
     expect(output).toMatchObject({ viewport: { width: 1024, height: 700 } });
-    for (const viewport_width of [0, -5, "wide", 1e9, true]) {
+    for (const viewport_width of [-5, -0.2, "-5", "wide", 1e9, true]) {
       const err = await exec({ url: "https://example.com/", viewport_width }).catch((e: unknown) => e);
       expect(isCapabilityRefusal(err)).toBe(true);
       expect((err as Error).message).toMatch(/^'viewport_width' must be /);
     }
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[0], ["0"], [0.4]])("reads a viewport side of %j as the default size, not as an error", async (zero) => {
+    fetchMock.mockResolvedValueOnce(new Response(PNG, { status: 200 }));
+    await getDirectExecutor("screenshot-url")!({ url: "https://example.com/", viewport_width: zero, viewport_height: zero });
+    expect(sentBody(0)).toMatchObject({ viewport: { width: 1280, height: 800 } });
   });
 
   it("a selector that never appears is the caller's input, not a timeout of ours", async () => {
