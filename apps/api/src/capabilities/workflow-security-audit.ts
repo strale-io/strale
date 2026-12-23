@@ -355,6 +355,7 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
     return true;
   };
   const usesMemo = new Map<string, UsesAnalysis>();
+  const runnerMemo = new WeakMap<unknown[], boolean>();
   const runMemo = new Map<string, RunAnalysis>();
   const secretUseMemo = new Map<string, SecretUse>();
   const seenValues = new WeakSet<object>();
@@ -381,7 +382,7 @@ registerCapability("workflow-security-audit", async (input: CapabilityInput) => 
     if (firstVisit(seenPermissions, job.permissions)) checkPermissions(job.permissions, `jobs.${jobName}`, findings);
 
     // Runner
-    checkRunner(job["runs-on"], jobName, findings);
+    checkRunner(job["runs-on"], jobName, findings, runnerMemo);
 
     // A job may call a reusable workflow instead of running steps.
     if (job.uses) {
@@ -695,17 +696,33 @@ function checkPermissions(
   }
 }
 
+const SELF_HOSTED = "self-hosted";
+
+/**
+ * GitHub matches runner labels without regard to case. The length test comes
+ * first: an alias can put one very long label on every job.
+ */
+const isSelfHosted = (label: unknown): boolean =>
+  typeof label === "string" && label.length === SELF_HOSTED.length && asciiLower(label) === SELF_HOSTED;
+
 function checkRunner(
   runsOn: unknown,
   jobName: string,
   findings: Findings,
+  /** Per list: an alias can put one very long list on every job. */
+  memo: WeakMap<unknown[], boolean>,
 ): void {
   // A label, a list of labels, or `{ group, labels }` with either of those.
   const labels =
     runsOn && typeof runsOn === "object" && !Array.isArray(runsOn) ? (runsOn as { labels?: unknown }).labels : runsOn;
-  const list = Array.isArray(labels) ? labels : [labels];
-  // GitHub matches runner labels without regard to case.
-  if (list.some((label) => typeof label === "string" && asciiLower(label) === "self-hosted")) {
+  let selfHosted: boolean;
+  if (Array.isArray(labels)) {
+    selfHosted = memo.get(labels) ?? labels.some(isSelfHosted);
+    memo.set(labels, selfHosted);
+  } else {
+    selfHosted = isSelfHosted(labels);
+  }
+  if (selfHosted) {
     findings.push({
       severity: "medium",
       category: "runner_security",
@@ -739,6 +756,23 @@ interface SecretExpression {
   end: number;
   /** `toJSON(secrets)`, `secrets.*`: every secret at once. */
   wholeContext: boolean;
+  /** The expression can yield a secret, not only a true or false about one. */
+  yieldsSecret: boolean;
+}
+
+/** After a reference: it is compared, or it is the condition of `&&`. */
+const COMPARED_AFTER_RE = /\s*(?:==|!=|<|>|&&)/y;
+
+/**
+ * Whether the reference at `[start, end)` is used only for its truth or in a
+ * comparison. Left of `||` is not such a use: a set secret is the result.
+ */
+function onlyTested(text: string, start: number, end: number): boolean {
+  COMPARED_AFTER_RE.lastIndex = end;
+  if (COMPARED_AFTER_RE.test(text)) return true;
+  let i = start - 1;
+  while (/\s/.test(text[i]!)) i--;
+  return "!=<>".includes(text[i]!);
 }
 
 /** The `${{ }}` expressions in `text` that read the secrets context, in one linear pass. */
@@ -751,6 +785,7 @@ function secretExpressions(text: string): SecretExpression[] {
     EXPR_TOKEN_RE.lastIndex = start + 3;
     let referenced = false;
     let wholeContext = false;
+    let yieldsSecret = false;
     let end = -1;
     for (let m = EXPR_TOKEN_RE.exec(text); m; m = EXPR_TOKEN_RE.exec(text)) {
       if (m[0] === "}}") {
@@ -760,10 +795,11 @@ function secretExpressions(text: string): SecretExpression[] {
       if (m[0].startsWith("'")) continue;
       referenced = true;
       wholeContext ||= m[1] === "*" || (!m[1] && !m[2]);
+      yieldsSecret ||= !onlyTested(text, m.index, EXPR_TOKEN_RE.lastIndex);
     }
     // Never closed: GitHub rejects the workflow.
     if (end < 0) return found;
-    if (referenced) found.push({ start, end, wholeContext });
+    if (referenced) found.push({ start, end, wholeContext, yieldsSecret });
     from = end;
   }
 }
@@ -812,7 +848,8 @@ const isLineTerminator = (c: string) => c === "\n" || c === "\r" || c === "\u202
  * non-ASCII character could never have matched these ASCII patterns anyway.
  */
 function analyseRun(run: string): RunAnalysis {
-  const expressions = secretExpressions(run);
+  // Echoing or sending `secrets.X != ''` gives away no secret.
+  const expressions = secretExpressions(run).filter((e) => e.yieldsSecret);
   const refs = expressions.map((e) => run.slice(e.start, e.end));
   const echoed = new Set<string>();
   if (refs.length > 0) {
@@ -830,7 +867,7 @@ function analyseRun(run: string): RunAnalysis {
     }
   }
   const exfil =
-    refs.length > 0 && (run.includes("curl") || run.includes("wget")) && /https?:\/\/(?!(?:api\.)?github\.com(?![\w.@-]))/.test(run);
+    refs.length > 0 && (run.includes("curl") || run.includes("wget")) && /https?:\/\/(?!(?:api\.)?github\.com(?::\d+)?(?:[\/?#"'`\s)\]}|;&<>,\\]|$))/.test(run);
   const echoedRefs: string[] = [];
   let echoedCount = 0;
   for (const ref of refs) {
@@ -891,8 +928,8 @@ function checkEnvSecrets(
   for (const [key, value] of Object.entries(env)) {
     if (
       typeof value === "string" &&
-      key.toUpperCase() !== key &&
-      (value.includes("secrets.") || secretUse(value, memo) !== "none")
+      (value.includes("secrets.") || secretUse(value, memo) !== "none") &&
+      key.toUpperCase() !== key
     ) {
       findings.push({
         severity: "low",

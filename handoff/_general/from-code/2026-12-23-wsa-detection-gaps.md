@@ -31,3 +31,16 @@ through `onboard.ts --backfill`; not run here (no production access).
 
 - `archive/receipts/2026-12-23-test-run-wsa-detection-gaps-fail-before.json`
 - `archive/receipts/2026-12-23-test-run-wsa-detection-gaps-pass-after.json`
+
+## After review of bfb33a33
+
+- One long list shared by alias made the runner check jobs times size. It is
+  now memoised per list, and only 11-character labels are lower-cased.
+- A secret that is compared, negated or left of `&&` is no longer an echo or a
+  sent secret. Left of `||` still is, since a set secret is the result.
+- A curl URL with `github.com` as userinfo is reported.
+
+Evidence:
+
+- `archive/receipts/2026-12-23-test-run-wsa-gaps-review-fail-before.json`
+- `archive/receipts/2026-12-23-test-run-wsa-gaps-review-pass-after.json`
