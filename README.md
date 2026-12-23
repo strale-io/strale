@@ -140,11 +140,11 @@ tree, before the claim ships.
 ### Web3
 
 Web3 capabilities (wallet balance, age and transaction lookups, ENS
-resolution, DeFi protocol TVL and fees, gas prices, EU MiCA VASP checks,
-the fear and greed index) and bundled solutions for on-chain agents are available
-via the x402 payment protocol — pay per call with USDC on Base mainnet, no
-signup required. Not every capability is x402-eligible; read the live,
-dynamic subset from:
+resolution, gas prices, EU MiCA VASP checks, the fear and greed index)
+and bundled solutions for on-chain agents are available via the x402
+payment protocol — pay per call with USDC on Base mainnet, no signup
+required. Not every capability is x402-eligible; read the live, dynamic
+subset from:
 
 ```
 GET https://api.strale.io/x402/catalog?src=gh-readme

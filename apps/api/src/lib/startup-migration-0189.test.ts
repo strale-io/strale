@@ -16,9 +16,8 @@ import { wasDeactivatedDeliberately } from "./solution-activation.js";
  * solution with one of them as a step. The paused state itself is held by
  * crypto-data-tools-paused.test.ts.
  *
- * The SQL assertions compare the generated text and parameters: there is no
- * Postgres-backed harness for this block (CLAUDE.md test-harness exemption,
- * DEC-20260504-A).
+ * The SQL assertions here compare the generated text and parameters. The block
+ * runs against the real schema in startup-migration-0189.pglite.test.ts.
  */
 
 const SLUGS = ["protocol-tvl-lookup", "protocol-fees-lookup", "stablecoin-flow-check"];

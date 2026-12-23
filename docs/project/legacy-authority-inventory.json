@@ -79,7 +79,6 @@
         "apps/api/src/lib/startup-migration-0153.test.ts",
         "apps/api/src/lib/startup-migration-0168.test.ts",
         "apps/api/src/lib/startup-migration-0181.test.ts",
-        "apps/api/src/lib/startup-migration-0189.test.ts",
         "apps/api/src/lib/startup-migrations.test.ts",
         "apps/api/src/startup-migrations/applied.test.ts",
         "apps/api/src/startup-migrations/blocks/0092-x402-growth-bundles.ts",

@@ -10,8 +10,9 @@ import type { MigrationExecutor, BlockResult } from "../types.js";
  * (https://defillama.com/terms, effective 24 June 2025, read 2026-12-23)
  * license the service, public API included, "for personal, non-commercial
  * purposes" (clause 7) and ask users not to "resell the data or resell access
- * to the data through your plan without permission" (clause 8). Selling each
- * lookup per call is a DEC-20261023-A never item (resale against vendor terms).
+ * to the data through your plan without permission" (clause 8).
+ * Selling each lookup per call is a use not covered by the source's terms, a
+ * DEC-20261023-A never item.
  *
  * Deactivating revenue earners is founder-gated (DEC-20260812-A): Petter
  * approved the three in session on 2026-12-23 ("Pause the three crypto-data

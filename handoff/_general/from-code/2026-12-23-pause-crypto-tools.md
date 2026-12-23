@@ -15,7 +15,7 @@ Branch `claude/pause-crypto-tools`, built on `claude/pause-four-tools` (PR #1280
 
 ## The trust index is a free page and was calling the source
 
-`GET /v1/web3-assurance/trust-index` is free and public, and it was live although `POST /v1/web3-assurance` is switched off. For its ranking it called `api.llama.fi/protocols`, `api.llama.fi/hacks` and `api.llama.fi/protocol/<slug>`. About 50 calls were seen after one GET while this change was prepared.
+`GET /v1/web3-assurance/trust-index` is free and public, and it was live although `POST /v1/web3-assurance` is switched off. For its ranking it called `api.llama.fi/protocols`, `api.llama.fi/hacks` and `api.llama.fi/protocol/<slug>`.
 
 It now answers 503 `capability_unavailable` ("temporarily unavailable") before computing anything, `?force=true` included. No ranking is served from missing data.
 
@@ -24,6 +24,7 @@ What remains in `web3-assurance`: the checks `protocol-risk`, `cross-protocol-ex
 ## Evidence
 
 - `archive/receipts/2026-12-23-test-run-pause-crypto-tools.json` (after)
+- `archive/receipts/2026-12-23-test-run-pause-crypto-tools-postgres.json` (block 0189 against the real schema, with the files changed after review)
 - `archive/receipts/2026-12-23-test-run-pause-crypto-tools-before.json` (the two new test files with only the block file added: 16 of 21 fail)
 
 ## Left alone, on purpose
@@ -57,4 +58,8 @@ After deploy, check production with public GETs:
 - `GET /v1/solutions/web3-protocol-health` answers 404, and `/x402/catalog` omits it.
 - `GET /v1/web3-assurance/trust-index` answers 503.
 - The three capability rows and the `web3-protocol-health` row carry the block 0189 reason with their flags false (needs a database read).
-- After the website's next build, `/guides/defi-protocol-fees-api` redirects to `/guides`.
+
+Once the Railway deploy is verified, run the workflow `web-daily-rebuild.yml` by hand (Actions, "Website daily rebuild", Run workflow) instead of waiting for its nightly run. A build before the API deploy would bring the pages back. Then check the website:
+
+- `/tools/protocol-tvl-lookup`, `/tools/protocol-fees-lookup`, `/tools/stablecoin-flow-check` and `/solutions/web3-protocol-health` are gone from the new build, and the sitemap lists none of them. Test each address with a throwaway query (`?x=1`), which must give 404: the bare address can keep serving the old page from Cloudflare's cache for up to a week. Redirects for off-sale pages are a separate change.
+- `/guides/defi-protocol-fees-api` redirects to `/guides`, and the sitemap does not list it.
