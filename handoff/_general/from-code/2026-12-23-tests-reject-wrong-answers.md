@@ -12,6 +12,7 @@ Branch `claude/tests-reject-wrong-answers`. Builder lane; the master session arr
 - **Block 0190** (ledger M130, runs once) applies the classes, makes the suites eligible and adds the missing known-answer suites.
 - **Known-failed companies**, only where `lib/company-status/__fixtures__/dead-entities.json` already held a verified one: NO (deleted), CZ and EE (in liquidation).
 - **Fixture-shape gate** (`check-identity-fixture-shape.mjs`). It rejected any fixture that asserts a non-active status. It now accepts a known-failed one, but only beside an active one, and it also reads `in` checks.
+- **Outage-billing sweep** (`test-helpers/known-answer-contract.ts`). The offline tests read only a single known answer, so a tool whose manifest holds a list was skipped. Giving FI, CZ and EE a second fixture dropped them from `upstream-failure-replay-unrecorded.test.ts` (197 tools to 194); NO and eight others were already missing on main. A list is now read as its first entry, and the sweep covers 206 tools. The floor of 195 is unchanged.
 
 ## What to expect after deploy
 
@@ -36,3 +37,4 @@ After deploy, check in production (needs a database read):
 - `archive/receipts/2026-12-23-test-run-tests-reject-wrong-answers-before.json`: the new meaning-field tests against main's `auto-remediation.ts`, 21 of 27 fail.
 - `archive/receipts/2026-12-23-test-run-tests-reject-wrong-answers.json`: the changed behaviour, 360 tests pass.
 - `archive/receipts/2026-12-23-test-run-tests-reject-wrong-answers-registers.json`: manifests, terms, costs and register tools, 396 tests pass.
+- `archive/receipts/2026-12-23-test-run-tests-reject-wrong-answers-coverage.json`: the sweep with list-form manifests included and the job-timer guard, 1257 tests pass.
