@@ -1524,7 +1524,7 @@ x402GatewayV2.on(["GET", "POST"], ["/solutions/:slug", "/v2/solutions/:slug"], a
           ...(result.failures.length ? { errors: stepFailureEntries(result.failures) } : {}),
         },
         error:
-          outcome.failure_class === "gate_tripped"
+          outcome.failure_class === "gate_tripped" || outcome.steps_succeeded > 0
             ? `Solution could not run: ${outcome.error_message}. No payment was taken.`
             : "Solution failed — no steps produced output. No payment was taken.",
         solution: sol.slug,
@@ -1924,7 +1924,7 @@ x402GatewayV2.on(["GET", "POST"], ["/:slug", "/v2/:slug"], async (c) => {
     // the signed authorization expires unused.
     const message = err instanceof Error ? err.message : String(err);
     const latencyMs = Date.now() - startMs;
-    const sanitized = sanitizeFailureReason(message);
+    const sanitized = sanitizeFailureReason(message, inputs);
     if (!factRecorded) {
       await recordPaidInvocation({
         capabilitySlug: cap.slug,
