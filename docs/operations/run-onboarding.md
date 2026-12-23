@@ -54,8 +54,9 @@ already happened.
    succeeded (and readiness is true for onboard/backfill). It lists rows created, updated and deleted,
    generated test types, known-answer verification and readiness issues.
 
-For the four pending new capabilities, use mode **onboard**, discover checked:
-`eurostat-data,entity-resolve,company-status-check,invoice-counterparty-check`.
+Before onboarding a finished tool that is not on sale yet, look it up in
+`docs/research/2026-12-23-unsold-tools.md`: some are waiting for a decision.
+
 ## Update limitation text for the whole catalogue
 
 Open **Actions → Onboard capability → Run workflow**. Keep branch **main**,

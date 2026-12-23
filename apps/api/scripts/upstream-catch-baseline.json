@@ -62,18 +62,6 @@
       "line": 45
     },
     {
-      "file": "apps/api/src/capabilities/citation-graph.ts",
-      "fingerprint": "a170483f750fff7e58414dfe6602bb462ce7664d4d1664445e2243ded90830d0",
-      "count": 1,
-      "line": 129
-    },
-    {
-      "file": "apps/api/src/capabilities/citation-graph.ts",
-      "fingerprint": "d5763fd979c2145d070e40884a228cfec7a41e47ed038bc0d00a38fa71053b1c",
-      "count": 1,
-      "line": 132
-    },
-    {
       "file": "apps/api/src/capabilities/code-review.ts",
       "fingerprint": "204942bb31162bb5f4e128234a4e238fe3caf4eee9f9ab3db96a5b3dcac51e48",
       "count": 1,

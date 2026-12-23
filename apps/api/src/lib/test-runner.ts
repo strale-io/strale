@@ -1817,7 +1817,8 @@ const NULL_RATIO_RULE_ENABLED = process.env.NULL_RATIO_RULE_ENABLED === "true";
 import { checkGuaranteedFieldsPresent } from "./guaranteed-fields-sentinel.js";
 import { SYSTEM_ACCOUNT_EMAIL } from "./internal-accounts.js";
 
-function validateResult(
+/** Exported for test-runner.validate-result.test.ts. */
+export function validateResult(
   suite: typeof testSuites.$inferSelect,
   capResult: CapabilityResult | null,
   executionError: string | null,
@@ -1884,10 +1885,10 @@ function validateResult(
     if (!checkResult.passed) {
       // If field reliability is annotated, respect it:
       // - guaranteed field missing → FAIL
-      // - common field missing → PASS (acceptable absence)
-      // - rare field missing → PASS (silently)
+      // - common or rare field missing → PASS (acceptable absence), except
+      //   that a known_answer check by value is always held (isCheckEnforced)
       // If no reliability data, fall back to current behavior (all checks enforced)
-      if (!isCheckEnforced(check, fieldReliability)) continue;
+      if (!isCheckEnforced(check, fieldReliability, suite.testType)) continue;
       return { passed: false, failureReason: checkResult.reason };
     }
   }
