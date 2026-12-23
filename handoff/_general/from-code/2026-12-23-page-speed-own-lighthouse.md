@@ -14,7 +14,10 @@ Intent: page-speed-test measures pages with our own Lighthouse run instead of Go
 5. Refresh `packages/strale-capabilities/capabilities.json`, a snapshot of the live catalogue that still names the old source.
 6. When the new way has proved itself, delete `PAGESPEED_API_KEY` from Railway and its row in `config/env-manifest.yaml`.
 
+**What a visited site sees.** The user agent `Mozilla/5.0 (compatible; StraleBot/1.0; +https://strale.io)`, with ` Mobile` added for a phone test, and no client hints. Lighthouse's own emulation is switched off because it names a Google Chrome on a phone or a Mac.
+
 **Known limits.**
+- A site that recognises phones by a device name, not by the word "Mobile" or the screen size, may send its desktop page to a phone test.
 - The browser service runs in the Netherlands and the API in the US, so Lighthouse steers the browser across the Atlantic. With 48 ms added each way locally, a light page took 23 s instead of 14 s and a heavy one 44 s, with similar scores. If production is slower than that, move the browser service or the API closer together before touching the time limits. The `measurement.location` text is fixed in the code; change it if the service moves.
 - The per-request address check sees HTTP requests. A WebSocket a page opens, or a request from a service worker, is covered only for `localhost` and `*.internal` names, not for a private IP address written out.
 - Scores move with the load on the measuring machine, so they are not comparable one to one with earlier results.
@@ -22,4 +25,4 @@ Intent: page-speed-test measures pages with our own Lighthouse run instead of Go
 
 **Open question for the founder.** The browser service runs the unmodified Browserless v1 image, which is offered under GPL-3.0 or a commercial licence, and its README asks closed-source commercial users to buy the latter. About 40 tools already depend on it; this change adds one.
 
-Receipts in `archive/receipts/`: `2026-12-23-test-run-page-speed-own-lighthouse-before.json` (the new tests against the old code: 19 of 24 fail), `2026-12-23-test-run-page-speed-own-lighthouse.json` (after: 138 pass) and `2026-12-23-test-run-page-speed-bundle-migration.json` (run alone; in a larger batch on the busy machine 13 of its tests ran past their 10-second limit).
+Receipts in `archive/receipts/`: `2026-12-23-test-run-page-speed-own-lighthouse-before.json` (the new tests against the old code: 19 of 24 fail), `2026-12-23-test-run-page-speed-own-lighthouse.json` (after the first version) and `2026-12-23-test-run-page-speed-bundle-migration.json` (run alone; in a larger batch on the busy machine 13 of its tests ran past their 10-second limit). `2026-12-23-test-run-page-speed-own-lighthouse-final.json` covers the final code: the new tests and the shared rules for user agents, refusal texts, body reads and frozen descriptions.

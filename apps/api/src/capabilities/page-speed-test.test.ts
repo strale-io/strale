@@ -30,6 +30,7 @@ vi.mock("./lib/web-provider.js", async (importOriginal) => ({
 import { getDirectExecutor } from "./index.js";
 import "./page-speed-test.js";
 import { tooSlow, type MeasureOptions } from "./lib/lighthouse/engine.js";
+import { STRALE_USER_AGENT } from "../lib/user-agent.js";
 import type { AuditSummary, LighthouseReport } from "./lib/lighthouse/shared.js";
 import { currentCallCost, withCallCost } from "../lib/call-cost.js";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
@@ -107,8 +108,9 @@ describe("a normal page", () => {
   it("measures the caller's strategy as an openly named bot, over the shared browser service", async () => {
     const { output } = await run({ url: "example.com", strategy: "Desktop" });
     expect(sent()).toMatchObject({ url: "https://example.com", strategy: "desktop" });
-    expect(sent().userAgent).toContain("StraleBot");
-    expect(sent().userAgent).not.toContain("Mobile");
+    expect(sent().userAgent).toBe(STRALE_USER_AGENT);
+    await run();
+    expect(measureMock.mock.calls[1]![0].userAgent).toBe(`${STRALE_USER_AGENT} Mobile`);
     expect(sent().browserWSEndpoint).toMatch(/^ws:\/\/browser\.test:3000\/\?token=test-token&/);
     expect((output.measurement as { device: string }).device).toContain("simulated desktop");
   });
