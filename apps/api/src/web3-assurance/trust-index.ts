@@ -21,11 +21,17 @@
  * search) are refused and the verdict notes the missing evidence. Before
  * this, every refresh made 25 billable Dilisense calls; crawlers that close
  * the connection after ~5 s still triggered the full refresh.
+ *
+ * Unavailable since 2026-12-23: the terms of its protocol data source do not
+ * cover this use, and a ranking computed without that data would mislead, so
+ * the route answers 503 before computing anything. It returns with the source.
  */
 
 import { Hono } from "hono";
 import { compose, computeVerdict } from "./index.js";
 import { runWithoutPaidCalls } from "../lib/paid-call-guard.js";
+import { apiError } from "../lib/errors.js";
+import { defillamaUsePermitted } from "./lib/defillama-client.js";
 import type { AppEnv } from "../types.js";
 import type { ComposeResult } from "./composer.js";
 import type { VerdictResult } from "./verdict.js";
@@ -165,6 +171,15 @@ const VERDICT_ORDER: Record<string, number> = {
 export const trustIndexRoute = new Hono<AppEnv>();
 
 trustIndexRoute.get("/", async (c) => {
+  if (!defillamaUsePermitted()) {
+    return c.json(
+      apiError("capability_unavailable", "The Trust Index is temporarily unavailable while its protocol data source is replaced.", {
+        fix: "No rankings are served in the meantime. For a single wallet or contract, search for the wallet and contract checks and call them through POST /v1/do.",
+      }),
+      503,
+    );
+  }
+
   const force = c.req.query("force") === "true";
   if (force) cache = null;
 
