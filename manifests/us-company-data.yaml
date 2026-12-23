@@ -187,13 +187,12 @@ limitations:
     category: coverage
     severity: warning
     workaround: Check the Secretary of State register of the company's home state, for example with us-company-data-cobalt.
-  - title: State registry coverage varies
+  - title: Only companies that file with the SEC are covered
     text: >-
-      Coverage varies by state — Delaware, California, New York most complete. Some states have limited electronic
-      registry access
+      The answer comes from SEC EDGAR alone. No state company register is read, so most private companies are not found.
     category: coverage
     severity: warning
-    workaround: For states with limited coverage, supplement with the state's Secretary of State website directly
+    workaround: Use the Secretary of State register of the company's home state for a company that does not file with the SEC.
   - title: Name searches can match filings by another company
     text: >-
       Name and ticker searches find SEC filings mentioning the query, which can belong to another
@@ -210,11 +209,6 @@ limitations:
     category: coverage
     severity: info
     workaround: Request privately held financial information directly from the company.
-  - title: State filings can lag by 1–5 business days
-    text: Secretary of State filings may lag 1-5 business days behind actual filing date
-    category: freshness
-    severity: info
-    workaround: For time-critical checks, compare the filing_date in the response against SEC EDGAR for publicly traded companies
 
 # Data-access lane and acquisition method (DEC-20261023-A; lib/data-access.ts).
 data_access:
