@@ -69,10 +69,13 @@ Use `--backfill --discover --fix` to auto-correct fixture mismatches on existing
 
 #### Field reliability rules:
 - `guaranteed` — always present in successful responses. Safe to assert on.
-- `common` — usually present, may be absent for some inputs. Type-checked only.
-- `rare` — only present for specific inputs. Never asserted on.
+- `common` — usually present, may be absent for some inputs.
+- `rare` — only present for specific inputs.
 
-Only `guaranteed` fields are used in known_answer test assertions. This prevents the "expected non-null on optional field" problem that broke 8 EU registries.
+On a `common` or `rare` field the runner excuses presence and type checks. A check by value in
+the known answer is always held, absence included, so assert one only where that input returns it.
+
+Discovery writes known_answer assertions for `guaranteed` fields only. This prevents the "expected non-null on optional field" problem that broke 8 EU registries.
 
 #### What the pipeline does NOT do (human must provide):
 - The known_answer test input (a real entity you've verified works)

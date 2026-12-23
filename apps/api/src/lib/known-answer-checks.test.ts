@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describeCheck, diffChecks, expectedFieldsToChecks, runKnownAnswerCheck } from "./known-answer-checks.js";
+import { describeCheck, diffChecks, expectedFieldsToChecks, isCheckEnforced, runKnownAnswerCheck } from "./known-answer-checks.js";
 
 describe("expectedFieldsToChecks", () => {
   it("copies field, operator, value and values, and drops reliability", () => {
@@ -74,6 +74,34 @@ describe("one mapping, both writers", () => {
       expect(src).not.toMatch(/expected_fields\.map\s*\(/);
     });
   }
+});
+
+describe("isCheckEnforced on a field that may be absent", () => {
+  const reliability = { entity: "common", note: "rare", id: "guaranteed" };
+  const known = (field: string, operator: string, value?: unknown) =>
+    isCheckEnforced({ field, operator, value }, reliability, "known_answer");
+
+  it("holds the known answer to checks by value, on common and rare fields alike", () => {
+    expect(known("entity.lei", "equals", "X")).toBe(true);
+    expect(known("note", "contains", "X")).toBe(true);
+    expect(known("entity.active", "is_true")).toBe(true);
+    expect(known("entity.count", "gte", 1)).toBe(true);
+  });
+
+  it("still excuses presence, type and clock-stamp checks there", () => {
+    expect(known("entity", "not_null")).toBe(false);
+    expect(known("entity", "type", "object")).toBe(false);
+    expect(known("entity.as_of", "equals", "2026-10-30T09:46:31.924Z")).toBe(false);
+  });
+
+  it("keeps other suite types lenient, and guaranteed or unannotated fields strict", () => {
+    for (const type of ["schema_check", "edge_case", "piggyback", "dependency_health"]) {
+      expect(isCheckEnforced({ field: "entity.lei", operator: "equals", value: "X" }, reliability, type)).toBe(false);
+      expect(isCheckEnforced({ field: "id", operator: "not_null" }, reliability, type)).toBe(true);
+      expect(isCheckEnforced({ field: "other", operator: "not_null" }, reliability, type)).toBe(true);
+    }
+    expect(isCheckEnforced({ field: "entity.lei", operator: "not_null" }, null, "known_answer")).toBe(true);
+  });
 });
 
 describe("runKnownAnswerCheck: frozen clock values (floor alert 2026-12-21)", () => {
