@@ -23,3 +23,9 @@ Intent: build two free-source US tools, us-medical-device-check and us-vehicle-r
 2. Independent review, then merge #1278 and this one, keeping both parts of the shared release list.
 3. Onboarding run for `us-vehicle-recall-search`, and for `us-medical-device-check` after the yes. Check readiness and the smoke test.
 4. Before the first tick with the new gate, `npx tsx scripts/preview-promotions.ts` shows which hidden tools it holds.
+
+## Evidence
+
+- `archive/receipts/2026-12-23-test-run-new-tools-us-1-wide.json`: 20 files. Two tests in `vendor-terms.test.ts` ran past their five-second limit on a loaded machine.
+- `archive/receipts/2026-12-23-test-run-new-tools-us-1-final.json`: that file and the six closest to the change, all passing.
+- `archive/receipts/2026-12-23-test-run-promotion-source-terms-fail-before.json`: the promotion tests with the new gate removed; the five gate tests fail.
