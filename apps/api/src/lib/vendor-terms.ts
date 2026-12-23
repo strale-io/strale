@@ -62,6 +62,11 @@ export const PROHIBITED_UPSTREAM_HOSTS: ReadonlyMap<string, string> = new Map([
   // customer-*.open-meteo.com hosts are not barred. Recorded below.
   ["api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
   ["geocoding-api.open-meteo.com", "Open-Meteo's free API is for non-commercial purposes only"],
+  // 2026-12-23: DNS blocklist zones email-deliverability-check used to query.
+  // They are never URLs, so what keeps them out is the VENDOR_TERMS_RECORDS
+  // caller check: any executor naming one fails against `capabilities: []`.
+  ["zen.spamhaus.org", "Spamhaus' free public DNSBL mirrors are for non-commercial use"],
+  ["b.barracudacentral.org", "Barracuda's terms could not be read (HTTP 403), and unread terms count as not permitted"],
 ]);
 
 /** Every prohibited host named in `text` as a URL (scheme://host). */

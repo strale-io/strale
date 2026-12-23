@@ -155,6 +155,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
   // 2026-12-23: weather-lookup moved from Open-Meteo to MET Norway.
   ["weather-lookup", "Get the current weather and a 7-day forecast for a place or coordinates, from MET Norway, the Norwegian Meteorological Institute."],
+  // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
+  ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>
@@ -1575,6 +1577,7 @@ describe("startup-migrations — BLOCKS list (canonical block set)", () => {
       "runMigration0179_gazetteKnownAnswerWindow",
       "runMigration0180_undoStaleDateRewrites",
       "runMigration0181_pauseVendorTermsTools",
+      "runMigration0183_narrowEmailAuditCopy",
     ]);
   });
 });
@@ -2536,7 +2539,7 @@ describe("startup-migrations — block identity is unique, not just the function
     const numbers = BLOCKS.map((fn) => Number(/runMigration(\d+)_/.exec(fn.name)?.[1] ?? "0"));
     const sorted = [...numbers].sort((a, b) => a - b);
     expect(numbers).toEqual(sorted);
-    expect(Math.max(...numbers)).toBe(181);
+    expect(Math.max(...numbers)).toBe(183);
   });
 });
 
