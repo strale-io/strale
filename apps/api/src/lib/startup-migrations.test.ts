@@ -155,6 +155,8 @@ const NARROWED_AFTER_0124 = new Map([
   ["us-company-data-cobalt", "Look up a US company in one state's Secretary of State records by ID or name. A no-match or ambiguous answer is a completed search and is charged."],
   // 2026-12-23: email-deliverability-check dropped Spamhaus and Barracuda (source terms); only SpamCop is asked.
   ["email-deliverability-check", "Score a domain's email deliverability from 0 to 100 from its SPF, DKIM, DMARC, mail servers and one public blocklist (SpamCop)."],
+  // 2026-12-23: country-economic-indicators names the figures as people search for them; "US CPI" and "US unemployment rate" did not find it.
+  ["country-economic-indicators", "Get a country's GDP, growth, CPI inflation, unemployment rate and population from the World Bank, for judging a counterparty's jurisdiction."],
 ]);
 
 const pinnedManifestDescription = (slug: string, description: string) =>

@@ -4,7 +4,8 @@ Intent: build official-economic-indicators (€0.03), headline economic figures 
 
 - Ten fixed series. GB: inflation, unemployment, gdp_growth, public_debt. CA: inflation, unemployment, gdp_growth, policy_rate. US: public_debt, average_debt_interest_rate. Any other pair is refused, unbilled, with the list of what there is.
 - `periods` (1 to 60, default 12) and `up_to` (a month, quarter or day) give recent or past values.
-- Stale data shows: `period_end`, `released_on`, `days_since_period_end`, and `older_than_expected` when a newer figure should be out by now.
+- Stale data shows: `period_end`, `released_on`, `days_since_period_end`, and `older_than_expected` when a newer figure should be out by now. At twice the normal wait the call fails unbilled (`stale_data`). `newer_period_without_figure` and `note` say when the newest listed period is blank.
+- `country` also takes three-letter codes and names, `country_code` works as an alias, and `indicator` takes spaces, hyphens and `CPI`. A future `up_to` is refused, unbilled.
 - No startup block. Onboarding is started by hand; after that the daily promotion job lists the tool once it has a green week.
 
 ## Conditions to keep
@@ -23,8 +24,19 @@ Intent: build official-economic-indicators (€0.03), headline economic figures 
 | `{"country":"US","indicator":"public_debt","periods":1,"up_to":"2024-12-31"}` | 36218605311689.91 |
 | `{"country":"GB","indicator":"gdp_growth"}` | latest quarter; check against the newest ONS release |
 | `{"country":"US","indicator":"inflation"}` | refused, not charged |
+| `{"country":"GB","indicator":"inflation","up_to":"2099-12"}` | refused, not charged |
+| `{"country_code":"USA","indicator":"national debt","periods":1}` | latest US public debt |
+
+## Search
+
+- The name leaves out the US on purpose. With it, "US inflation", "US CPI", "US GDP growth" and "US unemployment rate" ranked this tool above `country-economic-indicators`, which is the one that answers them.
+- For the same reason `country-economic-indicators` now says "CPI inflation" and "unemployment rate" in its description; it had neither "CPI" nor "rate".
+- The cost: "US national debt" finds this tool third, not first. The ranking multiplies a tool that names other countries by 0.15, so no name, tag or description fixes both.
+- `search_tags` reach the database only through pull request 1278. Onboard after it merges, or the tags stay empty and "UK CPI" finds `country-economic-indicators` first.
 
 ## Known limits
+
+- The policy rate shows a change from the business day after the announcement (2.75, announced 9 December 2026, shows from 10 December) and runs about a day behind. The definition, a limitation and `note` say so.
 
 - The Canadian 12-month inflation rate is worked out from the published index, because no all-items percentage series was found. It matched the official releases for October and November 2026.
 - UK GDP growth is in two ONS datasets; the tool reads both and uses the one released last. If either fails, the call fails unbilled.

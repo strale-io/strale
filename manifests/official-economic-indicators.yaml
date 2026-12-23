@@ -1,16 +1,12 @@
 slug: official-economic-indicators
-name: "Official Economic Indicators (UK, Canada, US)"
+name: "Official Economic Indicators (UK, Canada) and National Debt"
 description: "Latest official UK and Canada inflation, unemployment and GDP growth; UK and US public debt; Canada's policy rate, from bankofcanada.ca and free there."
 search_tags:
-  - latest inflation rate
   - UK CPI
   - Canada CPI
-  - monthly unemployment rate
-  - quarterly GDP growth
   - Bank of Canada policy rate
   - US national debt
   - government debt figures
-  - official statistics
 category: finance
 cost_class: free_unlimited
 quota_window: none
@@ -19,16 +15,21 @@ avg_latency_ms: 700
 is_free_tier: false
 input_schema:
   type: object
-  required: [country, indicator]
+  # country or country_code; the tool enforces it.
+  required: [indicator]
+  anyOf:
+    - required: [country]
+    - required: [country_code]
   properties:
     country:
       type: string
-      enum: [GB, UK, CA, US]
-      description: "GB (or UK), CA or US. For other countries use country-economic-indicators, eurostat-data or nordic-statistics."
+      description: "GB, CA or US. UK, three-letter codes and country names also work. For other countries use country-economic-indicators, eurostat-data or nordic-statistics."
+    country_code:
+      type: string
+      description: "Same as country. Used when country is left out."
     indicator:
       type: string
-      enum: [inflation, unemployment, gdp_growth, public_debt, policy_rate, average_debt_interest_rate]
-      description: "GB: inflation, unemployment, gdp_growth, public_debt. CA: inflation, unemployment, gdp_growth, policy_rate. US: public_debt, average_debt_interest_rate. Any other pair is refused and not charged."
+      description: "GB: inflation, unemployment, gdp_growth, public_debt. CA: inflation, unemployment, gdp_growth, policy_rate. US: public_debt, average_debt_interest_rate. CPI works for inflation. Any other pair is refused and not charged."
     periods:
       type: integer
       minimum: 1
@@ -36,7 +37,7 @@ input_schema:
       description: "How many of the newest months, quarters or business days to return. Default: 12."
     up_to:
       type: string
-      description: "Last period to include, as a month (2026-11), a quarter (2026-Q3) or a day (2026-11-30). Leave out for the latest."
+      description: "Last period to include, as a month (2026-11), a quarter (2026-Q3) or a day (2026-11-30). Leave out for the latest. A period that has not begun is refused and not charged."
 output_schema:
   type: object
   example:
@@ -56,6 +57,8 @@ output_schema:
     next_release_on: "2027-01-20"
     days_since_period_end: 23
     older_than_expected: false
+    newer_period_without_figure: null
+    note: null
     observations:
       - period: "2026-11"
         period_end: "2026-11-30"
@@ -83,11 +86,15 @@ output_schema:
     series_id: { type: string, description: "The publisher's own series code." }
     dataset: { type: string, description: "The publisher's dataset or table." }
     released_on: { type: [string, "null"], description: "Date the publisher last released or revised this figure. Null when it does not say." }
-    next_release_on: { type: [string, "null"], description: "Date of the next release, for UK series only. Null when up_to is given." }
+    next_release_on: { type: [string, "null"], description: "Date of the next release, for UK series only. Null when up_to is a past period." }
     days_since_period_end: { type: integer }
     older_than_expected:
       type: [boolean, "null"]
-      description: "True when a newer figure should be out by now, so the source may have stopped or been delayed. Null when up_to is given."
+      description: "True when a newer figure should be out by now, so the source may have stopped or been delayed. Null when up_to is a past period. At twice the normal wait the call fails and is not charged."
+    newer_period_without_figure:
+      type: [string, "null"]
+      description: "A newer period the publisher lists with a blank figure, so value is for an older one. Null when there is none."
+    note: { type: [string, "null"], description: "What to know before using the newest value, such as a rate change that shows a day late." }
     observations:
       type: array
       description: "Newest first."
@@ -152,6 +159,8 @@ output_field_reliability:
   next_release_on: common
   days_since_period_end: guaranteed
   older_than_expected: common
+  newer_period_without_figure: common
+  note: common
   observations: guaranteed
   revisions: guaranteed
   source_notice: guaranteed
@@ -172,6 +181,13 @@ limitations:
       reading it yourself; it is not endorsed by the Bank of Canada.
     category: legal
     severity: info
+  - title: A Canadian rate change shows a day late
+    text: >-
+      The policy rate series shows a change from the business day after the Bank of Canada announces it, and runs about a
+      day behind. A rate announced on 9 December 2026 shows from 10 December.
+    category: freshness
+    severity: warning
+    workaround: For a decision made in the last two days, read the Bank of Canada's own announcement.
   - title: The figures are not comparable across countries
     text: >-
       Each publisher uses its own definition. UK unemployment is a three-month average from age 16; Canada's is monthly

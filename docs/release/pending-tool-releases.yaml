@@ -5,7 +5,8 @@
 # holds a copy, and only a release updates it. Each new tool is listed here with
 # the packages that need a release; Petter releases them in a batch
 # (docs/release/npm-publishing.md). Remove a tool once every package it names is
-# published. `npm run new-tools:check` refuses a new tool that is missing.
+# published. `npm run new-tools:check` refuses a new tool that is missing; that
+# command arrives with pull request 1278 and does not exist before it.
 #
 #   - slug: example-tool
 #     needs: [strale-capabilities]

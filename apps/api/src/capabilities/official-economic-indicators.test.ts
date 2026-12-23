@@ -12,11 +12,13 @@ import yaml from "js-yaml";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import saved from "./__fixtures__/official-economic-indicators.live.json" with { type: "json" };
 import { getExecutor } from "./index.js";
-import { SERIES, clearSourcePauses } from "./official-economic-indicators.js";
+import { SERIES, clearSourcePauses, readRequest } from "./official-economic-indicators.js";
 import { isCapabilityRefusal, refusalDetails } from "../lib/capability-refusal.js";
 import { getKnownAnswerFixtures, type Manifest } from "../lib/capability-manifest-types.js";
 import { runKnownAnswerCheck } from "../lib/known-answer-checks.js";
 import { validateCapabilityStructure, validateManifest } from "../lib/onboarding-gates.js";
+import { createKeywordIndex, type SearchItem } from "../lib/search/keyword.js";
+import catalogue from "../lib/search/__fixtures__/catalog-2026-10-26.json" with { type: "json" };
 import { UpstreamUnavailableError } from "../lib/upstream-result.js";
 
 const SLUG = "official-economic-indicators";
@@ -162,9 +164,60 @@ describe("published figures", () => {
 
 describe("stale data", () => {
   it("[success] a source that stops publishing shows through its dates", async () => {
-    vi.setSystemTime(new Date("2027-04-23T12:00:00Z"));
-    const { output } = await run({ country: "GB", indicator: "inflation", periods: 1 });
-    expect(output).toMatchObject({ period: "2026-11", released_on: "2026-12-16", days_since_period_end: 144, older_than_expected: true });
+    vi.setSystemTime(new Date("2027-04-03T12:00:00Z"));
+    // Twice the normal wait is the last day it is still answered. A month that is still running asks for the latest too.
+    for (const up_to of [undefined, "2027-04"]) {
+      const { output } = await run({ country: "GB", indicator: "inflation", periods: 1, up_to });
+      expect(output).toMatchObject({ period: "2026-11", released_on: "2026-12-16", days_since_period_end: 124, older_than_expected: true });
+    }
+  });
+
+  it("[upstream-failure] a source well past its normal wait fails the call instead of selling an old figure as the latest", async () => {
+    vi.setSystemTime(new Date("2027-04-04T12:00:00Z"));
+    for (const up_to of [undefined, "2027-04", "2027-Q2", "2027-04-04"]) {
+      const err = await failure({ country: "GB", indicator: "inflation", up_to });
+      expect(err).toMatchObject({ name: "UpstreamUnavailableError", code: "stale_data", retryable: false });
+      expect(err.message).toContain("newest figure is for 2026-11, 125 days old");
+    }
+    // A past period is still answered: the caller asked for that one.
+    expect((await run({ country: "GB", indicator: "inflation", periods: 1, up_to: "2022-10" })).output).toMatchObject({ value: 11.1, older_than_expected: null });
+  });
+
+  const blankOns = (list: string, count = 1) => (url: URL) => {
+    const reply = structuredClone(answer(url)) as any;
+    for (const row of reply[list].slice(-count)) row.value = "";
+    return Response.json(reply);
+  };
+  const blankVector = (url: URL) => {
+    const reply = answer(url) as any;
+    reply[0].object.vectorDataPoint.at(-1).value = null;
+    return Response.json(reply);
+  };
+  it.each([
+    ["GB", "inflation", blankOns("months"), "2026-11", "2026-10"],
+    ["GB", "unemployment", blankOns("months"), "2026-08/2026-10", "2026-07/2026-09"],
+    ["GB", "gdp_growth", blankOns("quarters"), "2026-Q3", "2026-Q2"],
+    ["CA", "inflation", blankVector, "2026-11", "2026-10"],
+    ["CA", "unemployment", blankVector, "2026-11", "2026-10"],
+    ["CA", "gdp_growth", blankVector, "2026-Q3", "2026-Q2"],
+  ] as const)("[success] %s %s says so when the newest period is listed without a figure", async (country, indicator, blank, missing, used) => {
+    expect((await run({ country, indicator, periods: 1 })).output).toMatchObject({ newer_period_without_figure: null, note: null });
+    override = blank;
+    const { output } = await run({ country, indicator, periods: 1 });
+    expect(output).toMatchObject({
+      period: used,
+      newer_period_without_figure: missing,
+      note: `The publisher lists ${missing} without a figure, so value is for ${used}.`,
+    });
+  });
+
+  it("[success] the Canadian policy rate says that a change shows a day late", async () => {
+    // Announced on 24 July 2024; the series has it from the 25th.
+    const { output } = await run({ country: "CA", indicator: "policy_rate", periods: 2, up_to: "2024-07-25" });
+    expect(output.observations.map((o: any) => o.value)).toEqual([4.5, 4.75]);
+    expect(output.definition).toContain("from the business day after it is announced");
+    expect(output.note).toContain("from the business day after the Bank of Canada announces it");
+    expect(manifest.limitations!.some((l: any) => /from the business day after the Bank of Canada announces it/.test(l.text.replace(/\s+/g, " ")))).toBe(true);
   });
 
   it("[success] the longest normal wait for a new figure is not called old", async () => {
@@ -205,12 +258,60 @@ describe("requests that are refused before any source is asked", () => {
     [{ country: "GB", indicator: "inflation", up_to: "2026-13" }, "up_to"],
     [{ country: "GB", indicator: "inflation", up_to: "2026-02-30" }, "up_to"],
     [{ country: "GB", indicator: "inflation", up_to: "last year" }, "up_to"],
+    [{ country: "GB", indicator: "inflation", up_to: "2099-12" }, "up_to"],
+    [{ country: "GB", indicator: "inflation", up_to: "2027-01" }, "up_to"],
+    [{ country: "GB", indicator: "gdp_growth", up_to: "2027-Q1" }, "up_to"],
+    [{ country: "GB", indicator: "inflation", up_to: "2026-12-24" }, "up_to"],
+    [{ country: "GB", indicator: "GDP" }, "indicator"],
+    [{ country_code: "SWE", indicator: "inflation" }, "country"],
     [{ country: "CA", indicator: "policy_rate", up_to: "2008-10" }, "up_to"],
   ])("[bad-input] %j names %s", async (input, field) => {
     const err = await failure(input);
     expect(isCapabilityRefusal(err)).toBe(true);
     expect(err.message.startsWith(`'${field}' must`)).toBe(true);
     expect(calls).toHaveLength(0);
+  });
+});
+
+describe("ways to write a request", () => {
+  it.each([
+    [{ country: "USA", indicator: "public_debt" }, "US", "public_debt"],
+    [{ country: "U.S.", indicator: "National debt" }, "US", "public_debt"],
+    [{ country: "the United States", indicator: "public-debt" }, "US", "public_debt"],
+    [{ country: "GBR", indicator: "GDP growth" }, "GB", "gdp_growth"],
+    [{ country: "United Kingdom", indicator: "gdp-growth" }, "GB", "gdp_growth"],
+    [{ country: "united-kingdom", indicator: "CPI" }, "GB", "inflation"],
+    [{ country: "Canada", indicator: "Unemployment Rate" }, "CA", "unemployment"],
+    [{ country_code: "can", indicator: "Policy Rate" }, "CA", "policy_rate"],
+    [{ country: "", country_code: "UK", indicator: "INFLATION" }, "GB", "inflation"],
+  ])("[success] %j", (input, country, indicator) => {
+    expect(readRequest(input)).toMatchObject({ country, indicator });
+    // Input checks may be enforced before the tool runs, so the schema must take what the tool takes.
+    expect(new Ajv({ strict: false }).validate(manifest.input_schema as object, input)).toBe(true);
+  });
+});
+
+describe("search", () => {
+  const listed = (slug: string) => {
+    const m = yaml.load(readFileSync(new URL(`../../../../manifests/${slug}.yaml`, import.meta.url), "utf8")) as any;
+    return { type: "capability" as const, slug, name: m.name, description: m.description, category: m.category, geography: m.geography ?? "global", search_tags: m.search_tags ?? [] };
+  };
+  const SIBLING = "country-economic-indicators";
+  const others = (catalogue.items as SearchItem[]).filter((i) => i.slug !== SIBLING);
+  const index = createKeywordIndex([...others, listed(SIBLING), listed(SLUG)]);
+  const ranked = (query: string) => index.search(query).map((h) => h.item.slug);
+
+  it.each(["US inflation", "US CPI", "US GDP growth", "US unemployment rate", "GDP per capita Kenya", "Kenya inflation"])(
+    "[success] %s finds country-economic-indicators first",
+    (query) => expect(ranked(query)[0]).toBe(SIBLING),
+  );
+  it.each([
+    "UK inflation", "UK CPI", "UK unemployment rate", "UK GDP growth", "UK public debt",
+    "Canada inflation", "Canada CPI", "Canada unemployment rate", "Canada GDP growth", "Bank of Canada policy rate", "government debt figures",
+  ])("[success] %s finds this tool first", (query) => expect(ranked(query)[0]).toBe(SLUG));
+  it("[success] US national debt finds this tool among the first three", () => {
+    // Not first: naming the US in the title would, but would also pull the four US queries above here.
+    expect(ranked("US national debt").slice(0, 3)).toContain(SLUG);
   });
 });
 
@@ -353,7 +454,8 @@ describe("manifest", () => {
       gdprArt22Classification: "data_lookup",
     })).toEqual([]);
     const offered = new Set(Object.values(SERIES).flatMap((s) => Object.keys(s)));
-    expect(new Set((manifest.input_schema as any).properties.indicator.enum)).toEqual(offered);
+    const listedInSchema = (manifest.input_schema as any).properties.indicator.description as string;
+    for (const indicator of offered) expect(listedInSchema).toContain(indicator);
   });
 
   it("[success] the example and a real answer fit the output schema", async () => {
