@@ -1,0 +1,327 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "10644d109c0448d25faf45647d0f246323e3b88b"
+  },
+  "at": "2026-12-23T10:02:10.544Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/be/before.json"
+  },
+  "summary": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 2,
+    "numFailedTests": 17,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "startTime": 1798019982016,
+    "success": false
+  },
+  "topic": "be-legal-situation-before",
+  "raw": {
+    "numTotalTestSuites": 3,
+    "numPassedTestSuites": 0,
+    "numFailedTestSuites": 3,
+    "numPendingTestSuites": 0,
+    "numTotalTests": 19,
+    "numPassedTests": 2,
+    "numFailedTests": 17,
+    "numPendingTests": 0,
+    "numTodoTests": 0,
+    "snapshot": {
+      "added": 0,
+      "failure": false,
+      "filesAdded": 0,
+      "filesRemoved": 0,
+      "filesRemovedList": [],
+      "filesUnmatched": 0,
+      "filesUpdated": 0,
+      "matched": 0,
+      "total": 0,
+      "unchecked": 0,
+      "uncheckedKeysByFile": [],
+      "unmatched": 0,
+      "updated": 0,
+      "didUpdate": false
+    },
+    "startTime": 1798019982016,
+    "success": false,
+    "testResults": [
+      {
+        "assertionResults": [
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 050 does not read as active",
+            "status": "failed",
+            "title": "code 050 does not read as active",
+            "duration": 36.605981999999926,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'bankrupt', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 012 does not read as active",
+            "status": "failed",
+            "title": "code 012 does not read as active",
+            "duration": 2.2623290000000225,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'liquidation', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 013 does not read as active",
+            "status": "failed",
+            "title": "code 013 does not read as active",
+            "duration": 1.729182000000037,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'liquidation', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 014 does not read as active",
+            "status": "failed",
+            "title": "code 014 does not read as active",
+            "duration": 1.4165769999999611,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'dissolved', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 091 does not read as active",
+            "status": "failed",
+            "title": "code 091 does not read as active",
+            "duration": 1.8798399999999447,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'restructuring', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation code 018 does not read as active",
+            "status": "failed",
+            "title": "code 018 does not read as active",
+            "duration": 1.4234809999999243,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'inactive', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:51:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation a healthy company stays active",
+            "status": "failed",
+            "title": "a healthy company stays active",
+            "duration": 1.4528500000000122,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'active', …(5) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:58:105\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation an unlisted code reads as unknown, not active",
+            "status": "failed",
+            "title": "an unlisted code reads as unknown, not active",
+            "duration": 2.130551999999966,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:70:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation a label without a code reads as unknown, not active",
+            "status": "failed",
+            "title": "a label without a code reads as unknown, not active",
+            "duration": 2.278562999999963,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:70:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation a missing legal situation reads as unknown, not active",
+            "status": "failed",
+            "title": "a missing legal situation reads as unknown, not active",
+            "duration": 1.342491999999993,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:70:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation a merger reads as unknown, not active",
+            "status": "failed",
+            "title": "a merger reads as unknown, not active",
+            "duration": 0.9880190000000084,
+            "failureMessages": [
+              "AssertionError: expected 'active' to be 'unknown' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:70:41\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation reads a code sent as a number, and the search route",
+            "status": "failed",
+            "title": "reads a code sent as a number, and the search route",
+            "duration": 1.2078229999999621,
+            "failureMessages": [
+              "AssertionError: expected { …(21) } to match object { status: 'bankrupt', …(1) }\n(20 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:75:20\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "belgian-company-data status follows the legal situation"
+            ],
+            "fullName": "belgian-company-data status follows the legal situation keeps a closed registration closed, whatever the legal situation",
+            "status": "passed",
+            "title": "keeps a closed registration closed, whatever the legal situation",
+            "duration": 0.864680999999905,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation a bankrupt company is flagged in kyb without asking a model",
+            "status": "failed",
+            "title": "a bankrupt company is flagged in kyb without asking a model",
+            "duration": 12.23599999999999,
+            "failureMessages": [
+              "AssertionError: expected 'none' to be 'high' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:88:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation a bankrupt company is flagged in invoice_fraud without asking a model",
+            "status": "failed",
+            "title": "a bankrupt company is flagged in invoice_fraud without asking a model",
+            "duration": 14.013908000000015,
+            "failureMessages": [
+              "AssertionError: expected 'none' to be 'high' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:88:31\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation a liquidating company is flagged",
+            "status": "failed",
+            "title": "a liquidating company is flagged",
+            "duration": 2.1781369999999924,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:99:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation an unlisted code is reported as not confirmed active",
+            "status": "failed",
+            "title": "an unlisted code is reported as not confirmed active",
+            "duration": 3.5028100000000677,
+            "failureMessages": [
+              "AssertionError: expected 'none' not to be 'none' // Object.is equality\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:104:35\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation a missing legal situation is reported as not confirmed active",
+            "status": "failed",
+            "title": "a missing legal situation is reported as not confirmed active",
+            "duration": 1.2819230000000061,
+            "failureMessages": [
+              "AssertionError: the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1319:15)\n    at Proxy.<anonymous> (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/chai/index.js:1700:25)\n    at /home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts:111:70\n    at processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at file:///home/user/strale/.claude/worktrees/agent-ad6726490091f991b/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "meta": {},
+            "tags": []
+          },
+          {
+            "ancestorTitles": [
+              "the KYB and invoice narratives see the legal situation"
+            ],
+            "fullName": "the KYB and invoice narratives see the legal situation a healthy company raises no flag and goes to the model as before",
+            "status": "passed",
+            "title": "a healthy company raises no flag and goes to the model as before",
+            "duration": 1.235014000000092,
+            "failureMessages": [],
+            "meta": {},
+            "tags": []
+          }
+        ],
+        "startTime": 1798019982921,
+        "endTime": 1798019983011.235,
+        "status": "failed",
+        "message": "",
+        "name": "/home/user/strale/.claude/worktrees/agent-ad6726490091f991b/apps/api/src/capabilities/belgian-company-data.legal-situation.test.ts"
+      }
+    ]
+  }
+}
