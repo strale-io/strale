@@ -1,0 +1,160 @@
+{
+  "kind": "test-run",
+  "produced_by": {
+    "script": "scripts/write-receipt.mjs",
+    "commit": "ccbd8389adc3e26174c8e914a3c95d9b1c3a29ad"
+  },
+  "at": "2026-12-23T23:48:42.917Z",
+  "inputs": {
+    "source": "/tmp/claude-0/s/601194999211/scratchpad/dnspr/n/mutations.json"
+  },
+  "summary": {
+    "mutation_checks": 21,
+    "caught": 21,
+    "ok": true
+  },
+  "topic": "unconfirmed-screening-name-mutations",
+  "raw": {
+    "summary": {
+      "mutation_checks": 21,
+      "caught": 21,
+      "ok": true
+    },
+    "inputs": {
+      "tests": [
+        "apps/api/src/routes/bundle-name-gap.billing.integration.test.ts",
+        "apps/api/src/routes/bundle-summary.billing.integration.test.ts",
+        "apps/api/src/capabilities/risk-narrative-generate.unrun-checks.test.ts",
+        "apps/api/src/capabilities/lib/register-identifiers.test.ts"
+      ]
+    },
+    "raw": [
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "if (missingInput || typedNumber) {",
+        "replaced_by": "if (missingInput) {",
+        "failing_tests": 38
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "by: typedNumber ? [nameGap!.step] : stepsWithoutValue(inputMap, stepInput),",
+        "replaced_by": "by: stepsWithoutValue(inputMap, stepInput),",
+        "failing_tests": 8
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "const output = nameGap && outcomeFromOutput(step.capabilitySlug, enriched).success",
+        "replaced_by": "const output = nameGap",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "const output = nameGap && outcome",
+        "replaced_by": "const output = false && outcome",
+        "failing_tests": 14
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "...(withoutName && { no_name: true })",
+        "replaced_by": "...(typedNumber && { no_name: true })",
+        "failing_tests": 3
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "if (!isAbsentStepInput(resolveInputRef(ref, {}, completedSteps, {}))) continue;",
+        "replaced_by": "",
+        "failing_tests": 8
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "isRegisterOrTaxNumber(steps[nameGap.step]!.capabilitySlug,",
+        "replaced_by": "isRegisterOrTaxNumber(\"\",",
+        "failing_tests": 17
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "\"legal_name\", \"name\"]",
+        "replaced_by": "\"legal_name\"]",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/lib/solution-executor.ts",
+        "code": "&& !(typeof value === \"string\" && value.trim() === \"\")) return value;",
+        "replaced_by": ") return value;",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "|| nothingScreened) {",
+        "replaced_by": ") {",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "|| result?.unavailable === true;",
+        "replaced_by": ";",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "if (riskScore < caveats.atLeast.risk_score) (",
+        "replaced_by": "if (false) (",
+        "failing_tests": 2
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "risk_level: answer.risk_level === \"none\" ? caveats.atLeast.risk_level : answer.risk_level",
+        "replaced_by": "risk_level: answer.risk_level",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "topic && !ran.some((other) => other.includes(topic)) ? topic : name",
+        "replaced_by": "topic ?? name",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/risk-narrative-generate.ts",
+        "code": "topic && !ran.some((other) => other.includes(topic)) ? topic : name",
+        "replaced_by": "name",
+        "failing_tests": 2
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "&& !DE_LEGAL_FORM_RE.test(text)",
+        "replaced_by": "",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "digitsIn(candidate) >= 5;",
+        "replaced_by": "digitsIn(candidate) >= 4;",
+        "failing_tests": 9
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "digitsIn(candidate) >= 5;",
+        "replaced_by": "digitsIn(candidate) >= 7;",
+        "failing_tests": 4
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "digitsIn(packed) >= 7",
+        "replaced_by": "digitsIn(packed) >= 3",
+        "failing_tests": 8
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "(/^fn/i.test(text) || digitsIn(text) >= 5)",
+        "replaced_by": "true",
+        "failing_tests": 1
+      },
+      {
+        "file": "apps/api/src/capabilities/lib/register-identifiers.ts",
+        "code": "(!/^[VP]R/i.test(text) || digitsIn(text) >= 4)",
+        "replaced_by": "true",
+        "failing_tests": 1
+      }
+    ]
+  }
+}
