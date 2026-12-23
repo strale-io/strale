@@ -20,6 +20,8 @@ Intent: stop the Danish, Swedish, Polish and Austrian company tools from reading
 
 **Not verified:** no live Danish, Swedish or Austrian answer was seen. Bolagsverket's procedure code list and an Austrian Firmenbuch code table were not found, so those two also read the register's text.
 
+**Next, not fixed (Germany, most urgent):** `normaliseStatus` in `german-company-data.ts` tests `includes("active")`, so OpenRegister's documented value `inactive` reads as `active` with `is_active: true`. The documented `insolvencies` array (each with `current_status`, `opened_at`, `closed_at`) is ignored. Source: https://docs.openregister.de/endpoint/company.md, read 2026-12-23. Found by reading the code and the documentation, not on a live answer.
+
 **Next, not fixed:** the Openapi.com tools (NL, PT, HU, LU, MT, RO, BG, CY) receive `activityStatus` values such as `BANKRUPTCY` and `IN LIQUIDATION` and turn them into `unknown`, which the narrative does not flag. Italy's `CESSATA` also becomes `unknown`. See the pull request.
 
 Receipts: `archive/receipts/2026-12-23-test-run-insolvency-status-gaps-before.json` (old code, 90 fail) and `archive/receipts/2026-12-23-test-run-insolvency-status-gaps.json` (all pass).
