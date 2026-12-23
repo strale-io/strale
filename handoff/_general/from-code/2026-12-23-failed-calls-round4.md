@@ -17,6 +17,7 @@ Intent: DEC-20261220-B layer 1, round 4. Fewer paid calls should fail for reason
 - Before the fix: `archive/receipts/2026-12-23-test-run-failed-calls-round4-before-fix.json` (the new tests on origin/main sources: 21 failed).
 - After: `archive/receipts/2026-12-23-test-run-failed-calls-round4-after.json` (2615 passed, 0 failed, 63 files).
 - Failure replay over every unrecorded network tool: `archive/receipts/2026-12-23-test-run-failed-calls-round4-replay.json` (1220 passed, 0 failed).
+- The first push failed two guard suites in CI (refusal advice wording, register of tools that file a target fault); fixed, `archive/receipts/2026-12-23-test-run-failed-calls-round4-guards-after.json` (516 passed, 0 failed, 7 files).
 - Not run here: apps/web's type check and tests (a session hook blocks them); CI runs both.
 
 ## Still open

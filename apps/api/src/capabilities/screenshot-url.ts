@@ -125,17 +125,15 @@ const MAX_VIEWPORT_PX = 10_000_000;
 /**
  * A viewport side in whole pixels. JSON callers often send "1280" as text;
  * the rendering service answers a string, zero or a negative number with
- * HTTP 400, which read as our failure. Text that is a number is used as one,
- * anything else is refused by name before a browser is started.
+ * HTTP 400, which read as our failure. Text that is a number is used as one;
+ * null means it is no usable size, and the caller refuses it by name before a
+ * browser is started.
  */
-export function viewportSide(raw: unknown, field: string, fallback: number): number {
+export function viewportSide(raw: unknown, fallback: number): number | null {
   if (raw === undefined || raw === null || raw === "") return fallback;
   const px = typeof raw === "number" ? raw : typeof raw === "string" && /^\s*\d+(?:\.\d+)?\s*$/.test(raw) ? Number(raw) : NaN;
   const whole = Math.round(px);
-  if (!Number.isFinite(px) || whole < 1 || whole > MAX_VIEWPORT_PX) {
-    throw inputRefusal(`'${field}' must be a positive whole number of pixels.`, field, `Send '${field}' as a number such as ${fallback}, or leave it out.`);
-  }
-  return whole;
+  return Number.isFinite(px) && whole >= 1 && whole <= MAX_VIEWPORT_PX ? whole : null;
 }
 
 registerCapability("screenshot-url", async (input: CapabilityInput) => {
@@ -143,8 +141,14 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
   if (!url) throw new Error("'url' is required.");
 
   const fullPage = input.full_page !== false;
-  const viewportWidth = viewportSide(input.viewport_width, "viewport_width", 1280);
-  const viewportHeight = viewportSide(input.viewport_height, "viewport_height", 800);
+  const viewportWidth = viewportSide(input.viewport_width, 1280);
+  if (viewportWidth === null) {
+    throw inputRefusal("'viewport_width' must be a positive whole number of pixels.", "viewport_width", "Send 'viewport_width' as a whole number of pixels such as 1280, or omit it.");
+  }
+  const viewportHeight = viewportSide(input.viewport_height, 800);
+  if (viewportHeight === null) {
+    throw inputRefusal("'viewport_height' must be a positive whole number of pixels.", "viewport_height", "Send 'viewport_height' as a whole number of pixels such as 800, or omit it.");
+  }
   const waitDirective = normalizeWaitFor(input.wait_for);
 
   // F-0-006: Browserless fetches the URL from its own network. validateUrl
@@ -211,7 +215,7 @@ registerCapability("screenshot-url", async (input: CapabilityInput) => {
       throw inputRefusal(
         "'wait_for' must be a number of seconds, or a CSS selector that appears on the page within 10 seconds. This one did not.",
         "wait_for",
-        "Check the selector against the page, or send a number of seconds instead.",
+        "Send 'wait_for' as a CSS selector the page contains, or as a number of seconds.",
       );
     }
     if (/Navigation timeout/.test(err)) {
