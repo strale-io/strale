@@ -2,7 +2,7 @@
 doc_type: program-plan
 authority_scope: none
 program: agent-verticals
-status: active
+status: complete
 started: 2026-12-21
 owner: session
 ---
