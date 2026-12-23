@@ -1,6 +1,6 @@
 slug: holiday-calendar
 name: "Holiday Calendar"
-description: "List public holidays for a supported country and year. Returns dates, names, holiday types and available regional details."
+description: "List public holidays for a supported country and year: dates, names, types, regions, and whether the list was checked against an official one."
 category: data-extraction
 cost_class: free_unlimited
 quota_window: none
@@ -28,6 +28,9 @@ output_schema:
       type: integer
     holidays:
       type: array
+    official_check:
+      type: object
+      description: "Whether this country and year were checked against an official list: checked, source, source_url, checked_on, unsettled_dates and a note. When checked is false, a date missing from the list is not in our list, which does not show that it is a working day."
 data_source: "Holiday calendar generated from the vacanza/holidays library (MIT License)"
 data_source_type: reference
 transparency_tag: algorithmic
@@ -60,7 +63,20 @@ output_field_reliability:
   total_holidays: guaranteed
   country_code: guaranteed
   year: guaranteed
+  official_check: guaranteed
 limitations:
+  - title: Checked countries and years
+    text: >-
+      Lists holidays for every country it holds, but only some lists were checked, and "official_check" says which. An
+      unchecked list can be shorter than the official one: a date missing from it is not in our list, which does not
+      show that it is a working day. Calendars checked against an official list on 2026-12-23, 40 countries: AT, AU
+      (only NSW, QLD, SA, WA), BE, CA, CN, CY, CZ, DE, DK, EE, ES, FI, HR, IE, IS, IT, LT, LU, LV, MT, MX, NL, NO, NZ,
+      PL, PT, RO, SG, SI, ZA 2026-2027; FR, US 2021-2030; HK, MO 2024-2027; JP 2021-2027; GB 2021-2029; BR 2022-2030; SE
+      2025-2028; GR 2026; SK 2027. Regions checked on their own: AU: NSW, QLD, SA, WA; DE: BE, BW, BY, HE; ES: AN, AR,
+      AS, CB, CL, CM, CT, EX (2026), GA (2026), IB, MC, MD (2026), PV (2026), RI, VC (2026); FR: 57, 6AE; GB: ENG, NIR,
+      SCT, WLS; NZ: AUK, CAN, CIT, HKB, MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC.
+    category: coverage
+    severity: warning
   - title: Regional holidays, and days left out
     text: >-
       Regional holidays are listed with "global" set to false and their regions in "counties". Most region codes are ISO

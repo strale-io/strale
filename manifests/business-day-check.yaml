@@ -1,6 +1,6 @@
 slug: business-day-check
 name: "Business Day Check"
-description: "Check whether a date is a business day in a country, counting weekends and public holidays. Returns the next business day when it is not."
+description: "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day."
 category: validation
 cost_class: free_unlimited
 quota_window: none
@@ -17,10 +17,10 @@ input_schema:
       description: Date to check (YYYY-MM-DD)
     country_code:
       type: string
-      description: ISO 2-letter country code
+      description: "ISO 2-letter code of a country whose calendar was checked; the limitations list them"
     region:
       type: string
-      description: "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB). A date on which the regions differ is refused without it, and the message lists the codes."
+      description: "Region code, for countries whose holidays differ by region, for example BY for Bavaria (DE) or SCT for Scotland (GB). A date on which the regions differ is refused without it, and the message lists the codes answered."
 output_schema:
   type: object
   properties:
@@ -68,54 +68,40 @@ output_field_reliability:
   next_business_day: guaranteed
   previous_business_day: guaranteed
 limitations:
-  - title: Weekend definition varies by country
+  - title: Checked countries and years
     text: >-
-      Uses Sat-Sun weekends for most countries and Fri-Sat for some Middle Eastern, North African and South Asian countries
-      (for example Bahrain, Algeria and Bangladesh); some Fri-Sat rows are marked unverified in the code. Countries whose
-      weekend is not confirmed are refused and not charged: Afghanistan, Brunei, the Democratic Republic of the Congo,
-      Djibouti, Iran, Israel, Jordan, the Maldives, Nepal, Niger, North Korea, Palestine, Somalia, Sudan, Syria, Tokelau
-      and Yemen. So are dates before the current weekend began in the UAE (2022), Mauritania (2014), Saudi Arabia and Oman
-      (2013), Algeria (2009), Kuwait and Libya (2007), Bahrain and Hong Kong (2006), Bangladesh and Iraq (2005), Qatar
-      (2003) and Taiwan (2001). For every other country today's weekend is applied to all years, so a date before a change
-      of the working week can be wrong. Weekend days made into working days to bridge a holiday, as in China and Hungary,
-      are answered as business days once announced; for years not yet announced they are missing. Malaysia's states have
-      different weekends, so most dates there need a region.
-    category: accuracy
-    severity: warning
-  - title: Which holidays count
-    text: >-
-      Public and bank holidays count as days off. A bank holiday counts even where most businesses work (for example Good
-      Friday in Belgium). Other days that are off for some people only (optional days, days off in government offices, half
-      days, days of one religion) count as days off or as business days only where a source says which: for example Hong
-      Kong's and Macao's general holidays, Canada's federal holidays, Carnival in Brazil and joint leave in Indonesia from
-      2026 are days off; Swedish half days and India's restricted holidays are business days. For every other such day, for
-      example Carnival in Portugal or 5 May in the Netherlands, the sources differ and the date is refused and not charged,
-      and so is a date whose next or previous business day depends on it.
-    category: accuracy
-    severity: warning
-  - title: Regional holidays need the region
-    text: >-
-      Where a country's regions differ on a date, or on the next or previous business day, and no region is sent, the date
-      is refused and not charged. In 2026 and 2027 that is more than half of all dates in India and Malaysia, about a
-      quarter in Argentina, Brazil and Spain and a tenth in Great Britain. Three countries are answered for the country as a
-      whole: the United States by its federal holidays, Italy by its national list without patron-saint days, and France
-      without its overseas territories. Send the region to count its own holidays. Holidays of a single town are mostly
-      not known.
-    category: accuracy
-    severity: warning
-  - title: Countries and years covered
-    text: >-
-      Holds 247 countries and territories. Most have 1976 to 2076; some start later (for example Germany 1991, Romania
-      1997, Spain 2008) and three end earlier (Ukraine 2022, Sri Lanka 2027, India 2035). A country
-      outside the calendar, or a date outside those years or within about two weeks of either end, is refused and not
-      charged. Ukraine stops in 2022 because its public holidays are ordinary working days under martial law.
+      Answers only for calendars checked against an official list. Every other country, region and year is refused and
+      not charged, and so is a date whose next or previous business day falls in a year that was not checked. Calendars
+      checked against an official list on 2026-12-23, 40 countries: AT, AU (only NSW, QLD, SA, WA), BE, CA, CN, CY, CZ,
+      DE, DK, EE, ES, FI, HR, IE, IS, IT, LT, LU, LV, MT, MX, NL, NO, NZ, PL, PT, RO, SG, SI, ZA 2026-2027; FR, US
+      2021-2030; HK, MO 2024-2027; JP 2021-2027; GB 2021-2029; BR 2022-2030; SE 2025-2028; GR 2026; SK 2027. Regions
+      checked on their own: AU: NSW, QLD, SA, WA; DE: BE, BW, BY, HE; ES: AN, AR, AS, CB, CL, CM, CT, EX (2026), GA
+      (2026), IB, MC, MD (2026), PV (2026), RI, VC (2026); FR: 57, 6AE; GB: ENG, NIR, SCT, WLS; NZ: AUK, CAN, CIT, HKB,
+      MBH, NSN, OTA, STL, South Canterbury, TKI, WGN, WTC.
     category: coverage
     severity: warning
-  - title: Later dates are calculated
+  - title: What counts as a day off
     text: >-
-      The calendar ships with the tool and is updated with new releases of its source, not per call (current release
-      15 December 2026). A holiday declared after that is missing until the next update. Dates that follow the moon or an
-      annual government decision, such as Eid, are estimates until announced, and some names say so.
+      A day off is a day the official list for that country names. The lists differ in kind: public holidays in most
+      countries, bank closing days in Brazil, Denmark, Japan, Mexico and Sweden, and federal holidays in Canada and the
+      United States. A day that only banks, offices or some employers keep, and on which sources differ, is refused and not
+      charged: for example Good Friday in Austria and Belgium, Carnival in Portugal, 5 May in the Netherlands and Christmas
+      Eve in Norway. So is a date whose next or previous business day depends on it. Saturdays and Sundays are days off,
+      except the ones China makes working days.
+    category: accuracy
+    severity: warning
+  - title: Regional and local holidays
+    text: >-
+      Where a country's regions differ on a date, or on the next or previous business day, and no region is sent, the date
+      is refused and not charged. A region is answered only when its own list was checked. The United States is answered by
+      its federal holidays, Canada by its federal ones, and Italy by its national list without patron-saint days. Holidays of
+      a single town are not known; Spain's municipalities add two a year.
+    category: accuracy
+    severity: warning
+  - title: Later changes
+    text: >-
+      The calendar ships with the tool and is updated with new releases, not per call (current release 15 December 2026;
+      official lists read 23 December 2026). A holiday declared after that is missing until the next update.
     category: freshness
     severity: info
 

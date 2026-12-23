@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { getDirectExecutor } from "../../capabilities/index.js";
+import { readTextManifests, type TextManifest } from "../../lib/manifest-text-sync.js";
 import { PUBLIC_HOLIDAYS_PROVENANCE } from "../../lib/public-holidays.js";
 import type { MigrationExecutor, BlockResult } from "../types.js";
 import { VENDOR_TERMS_TOOLS_0181 } from "./0181-pause-vendor-terms-tools.js";
@@ -18,7 +19,7 @@ import { VENDOR_TERMS_TOOLS_0181 } from "./0181-pause-vendor-terms-tools.js";
  * The same change removes the three DEACTIVATED entries (auto-register.ts).
  * That sync only ever deactivates, so the rows need switching back on here.
  *
- * Per tool, two conditions:
+ * Per tool, three conditions:
  *
  * 1. The running build answers from the new source. The registered executor is
  *    called on a fixed input; it reads only the bundled table, so this needs no
@@ -30,8 +31,16 @@ import { VENDOR_TERMS_TOOLS_0181 } from "./0181-pause-vendor-terms-tools.js";
  *    block's own constant. A row with any other reason, or none, another
  *    lifecycle or a flag still on is left alone and named in the outcome.
  *
+ * 3. The tool's manifest can be read. Its description, data source and input
+ *    schema go in with the flags, in the same statement: the boot manifest sync
+ *    writes them too, but only once the API is already listening, and until
+ *    then a tool on sale would call itself unavailable and name its old source.
+ *    If it cannot be read, the tool stays off and the next boot tries again.
+ *
  * It acts once per tool (its own ledger row each), so a later quarantine or
- * delisting is never undone. Block 0181 runs first on every boot and matches
+ * delisting is never undone. That holds for a row it left alone as well: the
+ * ledger row is written, no later boot looks at it again, and the outcome says
+ * that it needs a look by hand. Block 0181 runs first on every boot and matches
  * nothing here: before this block the reason is already set, after it the
  * flags are on.
  *
@@ -82,12 +91,25 @@ export async function answersFromBundledTable(slug: string): Promise<boolean> {
   }
 }
 
+type TextLoader = (slug: string) => Promise<Pick<TextManifest, "description" | "data_source" | "input_schema"> | null>;
+
+/** The tool's manifest as shipped with this build, or null when it cannot be read. */
+export const shippedManifest: TextLoader = async (slug) => {
+  try {
+    return (await (await readTextManifests()).find((m) => m.slug === slug)?.load()) ?? null;
+  } catch {
+    // The outcome names the tool as not relisted; it stays off sale.
+    return null;
+  }
+};
+
 const rowsOf = (res: unknown): Array<Record<string, unknown>> =>
   Array.isArray(res) ? (res as Array<Record<string, unknown>>) : [];
 
 export async function runMigration0182_relistHolidayTools(
   tx: MigrationExecutor,
   onNewSource: (slug: string) => Promise<boolean> = answersFromBundledTable,
+  manifestOf: TextLoader = shippedManifest,
 ): Promise<BlockResult> {
   const startedAt = Date.now();
   await tx.execute(sql`
@@ -100,6 +122,7 @@ export async function runMigration0182_relistHolidayTools(
   const relisted: string[] = [];
   const leftAlone: string[] = [];
   const notOnNewSource: string[] = [];
+  const noManifest: string[] = [];
   let withheld = 0;
   for (const slug of RELISTED_SLUGS_0182) {
     const paused = VENDOR_TERMS_TOOLS_0181.find((t) => t.slug === slug);
@@ -109,6 +132,11 @@ export async function runMigration0182_relistHolidayTools(
     if (prior.length > 0) continue;
     if (!(await onNewSource(slug))) {
       notOnNewSource.push(slug);
+      continue;
+    }
+    const text = await manifestOf(slug);
+    if (!text) {
+      noManifest.push(slug);
       continue;
     }
     // One statement, so a relisting never lands without its event.
@@ -121,6 +149,9 @@ export async function runMigration0182_relistHolidayTools(
                  x402_enabled = true,
                  deactivation_reason = NULL,
                  freshness_category = 'reference-data',
+                 description = ${text.description},
+                 data_source = ${text.data_source},
+                 input_schema = ${JSON.stringify(text.input_schema)}::jsonb,
                  updated_at = now()
            WHERE slug = ${slug}
              AND is_active = false
@@ -157,10 +188,11 @@ export async function runMigration0182_relistHolidayTools(
 
   const parts = [
     ...(relisted.length > 0 ? [`relisted ${relisted.join(", ")}`] : []),
-    ...(leftAlone.length > 0 ? [`left alone, not in the shape block 0181 left: ${leftAlone.join(", ")}`] : []),
+    ...(leftAlone.length > 0 ? [`NOT relisted, the row is not as block 0181 left it: ${leftAlone.join(", ")}; recorded as done, so no later boot tries again: check by hand`] : []),
     ...(notOnNewSource.length > 0
       ? [`NOT relisted, this build does not answer from the new holiday source: ${notOnNewSource.join(", ")}`]
       : []),
+    ...(noManifest.length > 0 ? [`NOT relisted, its manifest could not be read, the next boot tries again: ${noManifest.join(", ")}`] : []),
     ...(withheld > 0 ? [`${withheld} solution(s) still withheld by block 0181, relist by hand`] : []),
   ];
   return {

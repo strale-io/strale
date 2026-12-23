@@ -1,5 +1,6 @@
 import { inputRefusal } from "../lib/capability-refusal.js";
 import { COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, publicHolidays, type PublicHoliday } from "../lib/public-holidays.js";
+import { officialCheck } from "../lib/verified-calendars.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { resolveCountryName } from "./lib/iso-3166.js";
 
@@ -71,6 +72,7 @@ registerCapability("holiday-calendar", async (input: CapabilityInput) => {
         global: h.global,
         counties: h.counties,
       })),
+      official_check: officialCheck(countryCode, year),
     },
     provenance: { ...PUBLIC_HOLIDAYS_PROVENANCE, fetched_at: new Date().toISOString() },
   };

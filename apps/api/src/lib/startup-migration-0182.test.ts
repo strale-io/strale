@@ -30,6 +30,7 @@ const SCHEMA = `
     slug text PRIMARY KEY, is_active boolean NOT NULL, visible boolean NOT NULL,
     x402_enabled boolean NOT NULL, lifecycle_state text NOT NULL,
     deactivation_reason text, freshness_category text DEFAULT 'live-fetch',
+    description text, data_source text, input_schema jsonb,
     updated_at timestamptz NOT NULL DEFAULT '2026-01-01'
   );
   CREATE TABLE solutions (
@@ -182,7 +183,14 @@ describe("block 0182: relist the holiday tools block 0181 paused", () => {
     ["carrying 0181's reason with a flag still on", { ...PAUSED, visible: true }],
   ])("leaves a row alone that is %s", async (_name, shape) => {
     await insert(HOLIDAY.slug, shape);
-    expect((await runMigration0182_relistHolidayTools(tx)).rows_affected).toBe(0);
+    const first = await runMigration0182_relistHolidayTools(tx);
+    expect(first.rows_affected).toBe(0);
+    // Recorded as done although nothing changed: the outcome has to say so.
+    expect(first.outcome).toBe(
+      "NOT relisted, the row is not as block 0181 left it: public-holiday-lookup, holiday-calendar, business-day-check; recorded as done, so no later boot tries again: check by hand",
+    );
+    expect(await ledger()).toEqual(SLUGS.map((s) => ({ block: relistLedgerKey0182(s), rows_affected: 0 })));
+    expect((await runMigration0182_relistHolidayTools(tx)).outcome).toBe("no change (already applied once for each tool)");
     expect(await row(HOLIDAY.slug)).toEqual(shape);
     expect(await eventSlugs()).toEqual([]);
   });

@@ -2,8 +2,9 @@ import { inputRefusal } from "../lib/capability-refusal.js";
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { DAY_AFTER, decideDay, REGION_DECISIONS } from "../lib/business-day-decisions.js";
 import {
-  businessCalendar, COVERAGE_NOTES, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
+  businessCalendar, holidayCoverage, PUBLIC_HOLIDAYS_PROVENANCE, regionWeekend, type BusinessCalendar, type CalendarDay,
 } from "../lib/public-holidays.js";
+import { NOT_CHECKED, verifiedCalendar, verifiedRegions, verifiedSummary, verifiedYears } from "../lib/verified-calendars.js";
 
 // Weekend days per country. Every country not listed here is treated as a
 // Saturday-Sunday weekend. Checked on 2026-11-06; update when a country
@@ -58,7 +59,8 @@ export function isWeekend(date: Date, countryCode: string, region: string | null
 
 /**
  * Countries the holiday table covers but whose working week no source here
- * confirms. A wrong weekend makes a wrong answer, so they are refused.
+ * confirms. A wrong weekend makes a wrong answer, so none of them may be added
+ * to lib/verified-calendars.json before a source is found (tested there).
  */
 export const UNCONFIRMED_WEEKEND: ReadonlySet<string> = new Set([
   "AF", "IR", "JO", "MV", "SD", "SY", "YE", // see the unverified rows above
@@ -71,8 +73,9 @@ export const UNCONFIRMED_WEEKEND: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * First date the weekend above applies in countries that changed it; earlier
- * dates are refused. A source that gives only a month or a year is rounded up.
+ * First date the weekend above applies in countries that changed it; no earlier
+ * year may be added to lib/verified-calendars.json (tested there). A source
+ * that gives only a month or a year is rounded up.
  */
 export const WEEKEND_SINCE: Readonly<Record<string, string>> = {
   AE: "2022-01-01", // see the note on the UAE above
@@ -173,68 +176,78 @@ registerCapability("business-day-check", async (input: CapabilityInput) => {
 
   const dateKey = formatDate(date);
 
+  // Only a calendar compared with an official list is answered from: the
+  // table can lack a closing day, and nothing in it says so.
   const coverage = holidayCoverage(countryCode);
-  if (!coverage || UNCONFIRMED_WEEKEND.has(countryCode)) {
+  const checkedRegions = verifiedRegions(countryCode);
+  const countryYears = verifiedYears(countryCode);
+  if (!coverage || (!countryYears && checkedRegions.length === 0)) {
     throw inputRefusal(
-      `'country_code' must be a country Strale holds a public-holiday calendar and a confirmed weekend for; it holds none for '${countryCode}', so it cannot say whether ${dateKey} is a business day.`,
+      `'country_code' must be a country whose calendar we have checked, and for '${countryCode}' ${NOT_CHECKED}. Checked: ${verifiedSummary()}.`,
       "country_code",
-      "Send 'country_code' as a 2-letter ISO country code such as SE, US or DE.",
+      "Send 'country_code' as one of the country codes the message lists.",
     );
   }
 
   const regionInput = String(input.region ?? "").trim();
   const wanted = regionInput.toUpperCase().replace(new RegExp(`^${countryCode}-`), "");
-  const region = coverage.regions.find((r) => r.toUpperCase() === wanted);
-  if (regionInput && coverage.regions.length === 0) {
+  const region = checkedRegions.find((r) => r.toUpperCase() === wanted);
+  const regionList = checkedRegions.map((r) => `${r} ${verifiedYears(countryCode, r)}`).join(", ");
+  if (regionInput && checkedRegions.length === 0) {
     throw inputRefusal(
-      `'region' must be left out for ${countryCode}: Strale holds one calendar for the whole country and none per region.`,
+      coverage.regions.length === 0
+        ? `'region' must be left out for ${countryCode}: Strale holds one calendar for the whole country and none per region.`
+        : `'region' must be left out for ${countryCode}: we have not checked the calendar of any of its regions against an official list.`,
       "region",
       "Send the same request without 'region'.",
     );
   }
   if (regionInput && !region) {
     throw inputRefusal(
-      `'region' must be a region of ${countryCode} that Strale holds a calendar for. Regions: ${coverage.regions.join(", ")}.`,
+      `'region' must be a region of ${countryCode} whose calendar we have checked against an official list. Checked regions: ${regionList}.`,
+      "region",
+      "Send 'region' as one of the region codes the message lists.",
+    );
+  }
+  if (!regionInput && !countryYears) {
+    throw inputRefusal(
+      `'region' must be sent for ${countryCode}: we have checked the calendars of some of its regions against an official list, and none for the whole country. Checked regions: ${regionList}.`,
       "region",
       "Send 'region' as one of the region codes the message lists.",
     );
   }
 
-  // The next and previous business day are searched up to SEARCH_DAYS either
-  // side, which can cross into the adjacent year: its holidays count too, and
-  // the whole search must stay inside the calendar and the current weekend.
-  const from = [`${coverage.from}-01-01`, WEEKEND_SINCE[countryCode] ?? ""].sort()[1];
   const [searchStart, searchEnd] = [addDays(date, -SEARCH_DAYS), addDays(date, SEARCH_DAYS)];
-  if (formatDate(searchStart) < from || searchEnd.getUTCFullYear() > coverage.to) {
-    const first = formatDate(addDays(new Date(`${from}T00:00:00Z`), SEARCH_DAYS));
-    const last = formatDate(addDays(new Date(`${coverage.to}-12-31T00:00:00Z`), -SEARCH_DAYS));
-    const note = searchEnd.getUTCFullYear() > coverage.to ? COVERAGE_NOTES[countryCode] : undefined;
-    throw inputRefusal(
-      `'date' must be between ${first} and ${last} for ${countryCode}, the dates its calendar covers.${note ? ` ${note}` : ""}`,
-      "date",
-      "Send 'date' as a YYYY-MM-DD date inside the range the message names.",
-    );
-  }
-  const years = [...new Set([searchStart, date, searchEnd].map((d) => d.getUTCFullYear()))];
-  const calendar = businessCalendar(countryCode, years)!;
+  const calendar = businessCalendar(countryCode, [...new Set([searchStart, searchEnd].map((d) => d.getUTCFullYear()))])!;
+  const place = region ? `${countryCode}-${region}` : countryCode;
 
-  // Every day the answer rests on must be certain: the date itself and the days
-  // walked over to the next and previous business day.
+  // Every day the answer rests on must be certain and in a checked year: the
+  // date itself and the days walked over to the next and previous business day.
   const verdict = (day: Date): "working" | string => {
     const key = formatDate(day);
-    const v = judgeDay(countryCode, key, calendar, coverage.regions, region);
+    const walked = key === dateKey ? "" : ` The next or previous business day of ${dateKey} depends on it.`;
+    const checked = verifiedCalendar(countryCode, day.getUTCFullYear(), region);
+    if (!checked) {
+      throw inputRefusal(
+        `'date' must be in a year we have checked for ${place}, and for ${day.getUTCFullYear()} ${NOT_CHECKED}.${walked && ` ${key} is in that year.${walked}`} Checked years: ${verifiedYears(countryCode, region)}.`,
+        "date",
+        "Send 'date' as a YYYY-MM-DD date inside the years the message names.",
+      );
+    }
+    const doubt = checked.unsettled?.[key];
+    const v: DayVerdict = doubt ? { is: "doubt", day: doubt } : judgeDay(countryCode, key, calendar, coverage.regions, region);
     if (v.is === "off") return v.reason;
     if (v.is === "working") return v.is;
-    const walked = key === dateKey ? "" : ` The next or previous business day of ${dateKey} depends on it.`;
-    if (v.is === "region") {
+    const some = verifiedRegions(countryCode, day.getUTCFullYear());
+    if (v.is === "region" && some.length > 0) {
       throw inputRefusal(
-        `'region' must be sent for ${countryCode}: ${key} (${v.day}) is a day off in some of its regions and not in others.${walked} Regions: ${coverage.regions.join(", ")}.`,
+        `'region' must be sent for ${countryCode}: ${key} (${v.day}) is a day off in some of its regions and not in others.${walked} Regions checked for that year, the only ones answered: ${some.join(", ")}.`,
         "region",
         "Send 'region' as one of the region codes the message lists, for example BY for Bavaria in Germany.",
       );
     }
     throw inputRefusal(
-      `'date' must be a day whose answer is settled for ${region ? `${countryCode}-${region}` : countryCode}: ${key} (${v.day}) is a day off for some and a working day for others, and sources differ on whether it is a business day.${walked}`,
+      `'date' must be a day whose answer is settled for ${place}: ${key} (${v.day}) is a day off for some and a working day for others.${walked}`,
       "date",
       "Send 'date' as a YYYY-MM-DD date that the day named in the message does not affect.",
     );

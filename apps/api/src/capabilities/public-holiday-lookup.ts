@@ -1,5 +1,6 @@
 import { registerCapability, type CapabilityInput } from "./index.js";
 import { PUBLIC_HOLIDAYS_PROVENANCE } from "../lib/public-holidays.js";
+import { officialCheck } from "../lib/verified-calendars.js";
 import { countryInput, getHolidays, yearInput } from "./holiday-calendar.js";
 
 // Answers from the bundled holiday table (lib/public-holidays.ts).
@@ -50,6 +51,7 @@ registerCapability("public-holiday-lookup", async (input: CapabilityInput) => {
       holidays,
       total_holidays: holidays.length,
       next_upcoming: nextUpcoming,
+      official_check: officialCheck(countryCode, year),
     },
     provenance: {
       ...PUBLIC_HOLIDAYS_PROVENANCE,

@@ -29,7 +29,7 @@ fill the expanded panel.
 
 *My recommendation:* option 2. A one-line yes settles the word the page leaves out, and the tool is already off sale while we wait.
 
-*Consequence:* with option 1 the tool sells again at the next deploy on a reading nobody has confirmed. With option 2 Brazil stays unavailable until they reply. With option 3 it stays unavailable for good.
+*Consequence:* with option 1 the tool sells again at the next deploy, without a written confirmation. With option 2 Brazil stays unavailable until they reply. With option 3 it stays unavailable for good.
 
 **DQ-53** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **six blockchain tools read their data through Alchemy, whose current terms do not say plainly whether a paid service like ours is covered; ask Alchemy in writing**
 
@@ -45,7 +45,7 @@ fill the expanded panel.
 
 *My recommendation:* option 1: ask Alchemy in writing; keep the six tools running until they answer; replace the node provider if they refuse.
 
-*Consequence:* option 1 gives a written answer either way, and the tools stay up on terms that are not settled until it comes. Option 2 costs a rebuild that may prove unnecessary. Option 3 removes six tools from sale for as long as the answer takes.
+*Consequence:* option 1 gives a written answer either way; the tools stay up while written confirmation is being requested. Option 2 costs a rebuild that may prove unnecessary. Option 3 removes six tools from sale for as long as the answer takes.
 
 **DQ-51** · `your_call` · owner Petter · raised 2026-12-23 · no deadline — **our UK charity lookup reads findthatcharity.uk, a free site that does not say whether a paid service may use it; ask them, or move to the regulator's own service**
 
@@ -61,7 +61,7 @@ fill the expanded panel.
 
 *My recommendation:* option 1 first; option 2 if the answer is no or none comes in two weeks.
 
-*Consequence:* until one of them is done the tool keeps running on terms nobody has settled. With option 1 the answer is written down either way; with option 2 the question goes away.
+*Consequence:* the tool keeps running while written confirmation is being requested. With option 1 the answer is written down either way; with option 2 the question goes away.
 
 **DQ-52** · `your_call` · owner Petter · raised 2026-12-23 — **our email deliverability tool now checks one spam blocklist, SpamCop; its website invites free lookups from software and sets no commercial limit, but never says whether we may pass the answer on in a paid tool. Accept that, or drop the blocklist part?**
 

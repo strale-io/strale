@@ -113,3 +113,19 @@ describe("public-holiday-lookup", () => {
     await expectRefusal(lookup({ country_code: "ZZ", year: 2026 }), /it holds none for 'ZZ'/);
   });
 });
+
+describe.each([["holiday-calendar", calendar], ["public-holiday-lookup", lookup]] as const)("%s says whether its list was checked", (_slug, tool) => {
+  it("names the official source for a checked country and year", async () => {
+    const { official_check } = (await tool({ country_code: "SE", year: 2027 })).output;
+    expect(official_check).toMatchObject({ checked: true, source: expect.stringContaining("Riksbank"), source_url: expect.stringMatching(/^https:/), checked_on: "2026-12-23" });
+  });
+
+  it.each([["BD", 2026], ["NG", 2026], ["QA", 2026], ["SE", 2030], ["AU", 2026]])("%s %i: unchecked, and a missing date is only 'not in our list'", async (country_code, year) => {
+    const { official_check } = (await tool({ country_code, year })).output;
+    expect(official_check).toMatchObject({ checked: false, source: null, note: expect.stringContaining("can be shorter than the official one: a date missing from it is not in our list") });
+  });
+
+  it("does not present announced years as official in its source note", async () => {
+    expect(JSON.stringify((await tool({ country_code: "BD", year: 2026 })).provenance)).not.toMatch(/officially announced/);
+  });
+});

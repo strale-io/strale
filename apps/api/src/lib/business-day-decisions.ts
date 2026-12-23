@@ -17,6 +17,10 @@
  *   the employer decides (rijksoverheid.nl).
  * - United Arab Emirates, days given to federal staff only.
  *
+ * A bank holiday that is not also a public holiday is one of these days too:
+ * banks close and most businesses may not, or only some banks do. Each country
+ * with such days has a row below, or a line in BANK_DAYS_REFUSED.
+ *
  * Sources were read on this date; move it when they are read again.
  */
 export const BUSINESS_DAY_DECISIONS_AS_OF = "2026-12-23";
@@ -50,6 +54,7 @@ export const DAY_DECISIONS: readonly DayDecision[] = [
   { country: "HK", kind: "Optional", off: true, source: "General holidays under the General Holidays Ordinance: gov.hk, lists for 2024 to 2027" },
   { country: "ID", kind: "Authorities", off: true, since: "2026-01-01", source: "Joint leave days: Bank Indonesia's settlement and clearing systems are closed on them (bi.go.id, press releases of March and December 2026)" },
   { country: "IN", kind: "Optional", off: false, since: "2026-01-01", source: "Department of Personnel and Training, holiday memoranda for 2026 and 2027: restricted holidays, offices stay open and each employee may choose two" },
+  { country: "JP", kind: "Bank", off: true, source: "Order for Enforcement of the Banking Act, article 5: bank holidays are the national holidays, 31 December to 3 January and Saturdays (laws.e-gov.go.jp); government offices keep the same days" },
   { country: "MO", kind: "Authorities", off: true, since: "2001-01-01", source: "Public holidays and compensatory rest days: gov.mo, lists for 2024 to 2027" },
   { country: "MO", kind: "Optional", off: true, since: "2001-01-01", source: "Public holidays: gov.mo, lists for 2024 to 2027" },
   { country: "MO", kind: "half_day", off: false, since: "2001-01-01", source: "Afternoons off in public offices only, which are open in the morning: gov.mo, lists for 2024 to 2027" },
@@ -68,6 +73,31 @@ export const DAY_DECISIONS: readonly DayDecision[] = [
     source: `${FEDERAL_US} and these are not among them: federal offices closed by executive order`,
   },
 ];
+
+/**
+ * Bank-only days looked at on 2026-12-23 and left without a decision, so that
+ * they are refused. A country with such days and neither a line here nor a
+ * decision above fails business-day-check.test.ts.
+ */
+export const BANK_DAYS_REFUSED: Readonly<Record<string, string>> = {
+  AR: "Bankers' Day and days without a public holiday; no list of the central bank was compared",
+  AT: "Good Friday, 24 and 31 December and the states' patron days: not on the official public holiday lists",
+  AU: "The August bank holiday in New South Wales is not a declared public holiday (nsw.gov.au)",
+  BE: "Good Friday and the Friday after Ascension: not on the official public holiday lists",
+  CL: "31 December; no list of the banking supervisor was compared",
+  CY: "Easter Tuesday: not on the official public holiday list",
+  KR: "1 May; no official list could be read",
+  LA: "No official list was compared",
+  LB: "No official list was compared",
+  LI: "The table and the official public holiday list differ on several days",
+  LK: "No official list was compared",
+  LU: "Good Friday and 31 December: not on the official public holiday lists",
+  PA: "No official list was compared",
+  QA: "No official list was compared; press reports closing days the table lacks",
+  SM: "No official list was compared",
+  TZ: "Easter Sunday, a weekend day",
+  UY: "The state bank BROU opened on days of Tourism Week the table has as bank holidays (brou.com.uy)",
+};
 
 export interface RegionDecision {
   /** Regions whose own days do not count for the country; "all" when only the national list does. */
@@ -98,7 +128,7 @@ export const DAY_AFTER: Readonly<Record<string, { after: string; name: string }>
 
 /** Whether an entry is a day off for business; undefined when nothing here decides it. */
 export function decideDay(country: string, entry: { date: string; name: string; kinds: readonly string[] }): boolean | undefined {
-  if (entry.kinds.includes("Public") || entry.kinds.includes("Bank")) return true;
+  if (entry.kinds.includes("Public")) return true;
   return DAY_DECISIONS.find(
     (d) => d.country === country && entry.kinds.includes(d.kind) && (!d.names || d.names.includes(entry.name)) && entry.date >= (d.since ?? ""),
   )?.off;

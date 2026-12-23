@@ -1671,8 +1671,11 @@
       "title": "Relist Holiday Tools",
       "added": "2026-12-23",
       "columns_written": [
+        "capabilities.data_source",
         "capabilities.deactivation_reason",
+        "capabilities.description",
         "capabilities.freshness_category",
+        "capabilities.input_schema",
         "capabilities.is_active",
         "capabilities.updated_at",
         "capabilities.visible",
@@ -1686,7 +1689,7 @@
         "startup_migration_ledger.block",
         "startup_migration_ledger.rows_affected"
       ],
-      "sha256": "4c4e6e84174a0c42fc5f331138cd62437ae37c87135d576bef967019aa920b37"
+      "sha256": "13b9dcd4f47a78c3a62f49069be16d950959509f7135eb0229cf96755c6ab909"
     },
     {
       "id": "M123",
@@ -2344,9 +2347,10 @@
         "M064",
         "M065",
         "M066",
-        "M067"
+        "M067",
+        "M122"
       ],
-      "note": "M064 (0121) rewrites the descriptions of wallet-balance-lookup, wallet-transactions-lookup, wallet-age-check, gas-price-check and job-board-search; M065 (0122) rewrites sanctions-check's. Both run once (ledgered) and are guarded on the old text, and their slugs are disjoint, so they cannot fight. M066 (0123, 2026-10-26) rewrites the description of 296 tools, including the six slugs M064 and M065 wrote (wallet-balance-lookup, wallet-transactions-lookup, wallet-age-check, gas-price-check, job-board-search, sanctions-check). It runs once (ledgered) and each row is guarded on the exact production value of the 2026-10-26 snapshot, which for those six is M064's or M065's own target, so on a fresh database they apply in order (M064, M065, then M066) and on production M066 picks up where they left off. They cannot fight: M064 and M065 are ledgered once and guarded on their own old text (M064 on starts_with of the pre-0121 prefix, M065 on the exact OFSI wording), which M066's new copy does not carry (startup-migrations.test.ts asserts this). M066 deliberately does not touch capabilities.updated_at: invariant-checker.ts reads it as \"the capability changed\" (stale known_answer ground truth, suspended-tool clock), and a copy-only rewrite must not move it. M067 (0124, 2026-10-27) runs once with its own ledger key; description updates match the exact public catalogue snapshot and leave subsequent edits alone. It writes no capabilities column except description and never updates updated_at."
+      "note": "M064 (0121) rewrites the descriptions of wallet-balance-lookup, wallet-transactions-lookup, wallet-age-check, gas-price-check and job-board-search; M065 (0122) rewrites sanctions-check's. Both run once (ledgered) and are guarded on the old text, and their slugs are disjoint, so they cannot fight. M066 (0123, 2026-10-26) rewrites the description of 296 tools, including the six slugs M064 and M065 wrote (wallet-balance-lookup, wallet-transactions-lookup, wallet-age-check, gas-price-check, job-board-search, sanctions-check). It runs once (ledgered) and each row is guarded on the exact production value of the 2026-10-26 snapshot, which for those six is M064's or M065's own target, so on a fresh database they apply in order (M064, M065, then M066) and on production M066 picks up where they left off. They cannot fight: M064 and M065 are ledgered once and guarded on their own old text (M064 on starts_with of the pre-0121 prefix, M065 on the exact OFSI wording), which M066's new copy does not carry (startup-migrations.test.ts asserts this). M066 deliberately does not touch capabilities.updated_at: invariant-checker.ts reads it as \"the capability changed\" (stale known_answer ground truth, suspended-tool clock), and a copy-only rewrite must not move it. M067 (0124, 2026-10-27) runs once with its own ledger key; description updates match the exact public catalogue snapshot and leave subsequent edits alone. It writes no capabilities column except description and never updates updated_at. M122 (block 0182, 2026-12-23) writes description only for public-holiday-lookup, holiday-calendar and business-day-check, once each (own ledger row), in the UPDATE that relists them and from their manifests, the text the boot manifest sync writes to the same rows; M066 and M067 reach these slugs too, but run before it, once, and each only over its own exact old text, which the manifests no longer carry."
     },
     {
       "column": "solutions.long_description",
@@ -2428,9 +2432,18 @@
         "M065",
         "M086",
         "M092",
-        "M109"
+        "M109",
+        "M122"
       ],
-      "note": "M065 (0122, 2026-10-23, DQ-36) rewrites data_source only for slug = 'sanctions-check', guarded on the exact old OFSI wording, once (ledgered). M086 (0143, 2026-11-06) rewrites data_source only for slug = 'domain-reputation', guarded on IS DISTINCT FROM its new text, once (run policy once; Petter's 2026-11-06 approval to publish the narrowed text). The slugs are disjoint, so they cannot fight. Neither runs again after its first applied boot; the boot manifest text sync refuses the compliance-category domain-reputation row until approved. M092 (0149, 2026-11-07, DQ-46) rewrites data_source only for 'sanctions-check', guarded on exactly the text M065 wrote, once (run policy once). M065 has already applied in production and never runs again, so the two run in sequence and cannot fight; M086 is a different slug. M109 (0167, 2026-12-21) rewrites data_source only for slugs 'shipping-track', 'bank-bic-lookup', 'pii-redact' and 'fake-data-generate', each guarded on the exact old label (equality, not IS DISTINCT FROM), so after its first effective run it matches nothing; none of those slugs is named by M065 (sanctions-check), M086 (domain-reputation) or M092, so no row overlaps and the blocks cannot fight."
+      "note": "M065 (0122, 2026-10-23, DQ-36) rewrites data_source only for slug = 'sanctions-check', guarded on the exact old OFSI wording, once (ledgered). M086 (0143, 2026-11-06) rewrites data_source only for slug = 'domain-reputation', guarded on IS DISTINCT FROM its new text, once (run policy once; Petter's 2026-11-06 approval to publish the narrowed text). The slugs are disjoint, so they cannot fight. Neither runs again after its first applied boot; the boot manifest text sync refuses the compliance-category domain-reputation row until approved. M092 (0149, 2026-11-07, DQ-46) rewrites data_source only for 'sanctions-check', guarded on exactly the text M065 wrote, once (run policy once). M065 has already applied in production and never runs again, so the two run in sequence and cannot fight; M086 is a different slug. M109 (0167, 2026-12-21) rewrites data_source only for slugs 'shipping-track', 'bank-bic-lookup', 'pii-redact' and 'fake-data-generate', each guarded on the exact old label (equality, not IS DISTINCT FROM), so after its first effective run it matches nothing; none of those slugs is named by M065 (sanctions-check), M086 (domain-reputation) or M092, so no row overlaps and the blocks cannot fight. M122 (block 0182, 2026-12-23) writes data_source only for public-holiday-lookup, holiday-calendar and business-day-check, once each (own ledger row), in the UPDATE that relists them and from their manifests, the text the boot manifest sync writes to the same rows; none of the other writers names those slugs."
+    },
+    {
+      "column": "capabilities.input_schema",
+      "blocks": [
+        "M103",
+        "M122"
+      ],
+      "note": "M103 (0160) writes input_schema only for the screening tools it names. M122 (block 0182, 2026-12-23) writes input_schema only for public-holiday-lookup, holiday-calendar and business-day-check, once each (own ledger row), in the UPDATE that relists them and from their manifests, the text the boot manifest sync writes to the same rows; the slugs are disjoint, so they cannot fight."
     },
     {
       "column": "capability_limitations.limitation_text",

@@ -6,14 +6,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { isCapabilityRefusal } from "../lib/capability-refusal.js";
 import { assertBillableOutput, outcomeFromError } from "../lib/execution-outcome.js";
-import { DAY_AFTER, DAY_DECISIONS, decideDay, REGION_DECISIONS } from "../lib/business-day-decisions.js";
+import { BANK_DAYS_REFUSED, DAY_AFTER, DAY_DECISIONS, decideDay, REGION_DECISIONS } from "../lib/business-day-decisions.js";
 import { businessCalendar, holidayCoverage, PUBLIC_HOLIDAY_COUNTRIES, type BusinessCalendar } from "../lib/public-holidays.js";
+import { VERIFIED_COUNTRIES, verifiedRegions } from "../lib/verified-calendars.js";
 import table from "../lib/public-holidays.data.json" with { type: "json" };
 import { getDirectExecutor } from "./index.js";
 import { isWeekend, judgeDay, UNCONFIRMED_WEEKEND, WEEKEND_SINCE } from "./business-day-check.js";
 
 const check = getDirectExecutor("business-day-check")!;
 const run = async (country_code: string, date: string, region?: string) => (await check({ date, country_code, ...(region && { region }) })).output;
+
+/** What the table and the decisions say about a day, whether or not the country's calendar was checked. */
+const judged = (cc: string, date: string, region?: string) =>
+  judgeDay(cc, date, businessCalendar(cc, [Number(date.slice(0, 4))])!, holidayCoverage(cc)!.regions, region);
 
 const fetchMock = vi.fn(async () => {
   throw new Error("no request expected");
@@ -52,7 +57,6 @@ describe("business-day-check answers", () => {
     ["US", "2026-05-08", "Truman Day, one state: only federal holidays count without a region"],
     ["US", "2026-04-03", "Good Friday, a minority of states"],
     ["US", "2026-12-24", "Christmas Eve, federal offices closed by executive order"],
-    ["IT", "2026-06-29", "a patron saint's day in Rome: only the national list counts without a region"],
     ["FR", "2026-12-28", "after a day off in Alsace-Moselle that fell on a Saturday"],
     ["SE", "2026-05-15", "squeeze day"],
     ["SE", "2026-12-23", "banks close at 14"],
@@ -70,80 +74,29 @@ describe("business-day-check answers", () => {
     ["CA", "2026-10-12", "Thanksgiving Day"],
     ["BR", "2026-02-17", "Carnival"],
     ["BR", "2026-06-04", "Corpus Christi"],
-    ["ID", "2026-12-24", "Christmas Joint Holiday"],
     ["DK", "2026-06-05", "Constitution Day"],
     ["DK", "2026-05-15", "Day after Ascension Day"],
     ["US", "2026-10-12", "Columbus Day"],
-    ["TH", "2026-04-13", "Songkran Festival"],
-    ["AE", "2026-01-01", "New Year's Day"],
     ["PL", "2026-12-24", "Christmas Eve"],
   ])("%s %s is not a business day: %s, in the whole country", async (cc, date, name) => {
     expect(await run(cc, date)).toMatchObject({ is_business_day: false, reason: `public_holiday: ${name}` });
   });
 
-  it("counts Poland's Christmas Eve only from 2025, when it became a holiday", async () => {
-    expect(await run("PL", "2024-12-24")).toMatchObject({ is_business_day: true, reason: null });
-    expect(await run("PL", "2025-12-24")).toMatchObject({ is_business_day: false });
-  });
-
-  it("gives Denmark's bank closing days of 2026 and 2027 as Danmarks Nationalbank lists them", async () => {
-    // 1 and 2 January 2026 rest on 31 December 2025, which the lists do not reach.
-    expect(await daysOffIn("DK", 2026, "2026-01-03")).toEqual(["04-02", "04-03", "04-06", "05-14", "05-15", "05-25", "06-05", "12-24", "12-25", "12-31"]);
-    expect(await daysOffIn("DK", 2027)).toEqual(["01-01", "03-25", "03-26", "03-29", "05-06", "05-07", "05-17", "12-24", "12-31"]);
-  });
-});
-
-/** The weekdays of a year the tool calls a day off, asked one by one; a refusal fails. */
-async function daysOffIn(cc: string, year: number, from = ""): Promise<string[]> {
-  const off: string[] = [];
-  for (let d = new Date(Date.UTC(year, 0, 1)); d.getUTCFullYear() === year; d = new Date(d.getTime() + 86_400_000)) {
-    if ([0, 6].includes(d.getUTCDay())) continue;
-    const date = d.toISOString().slice(0, 10);
-    if (date < from) continue;
-    if (!(await run(cc, date)).is_business_day) off.push(date.slice(5));
-  }
-  return off;
-}
-
-/**
- * The official lists in full, weekend days included, read 2026-12-23: gov.hk
- * and 1823.gov.hk (general holidays), gov.mo (public holidays and compensatory
- * rest days; the afternoons off are not in it).
- */
-const GENERAL_HOLIDAYS: Record<string, Record<number, string>> = {
-  HK: {
-    2024: "01-01 02-10 02-12 02-13 03-29 03-30 04-01 04-04 05-01 05-15 06-10 07-01 09-18 10-01 10-11 12-25 12-26",
-    2025: "01-01 01-29 01-30 01-31 04-04 04-18 04-19 04-21 05-01 05-05 05-31 07-01 10-01 10-07 10-29 12-25 12-26",
-    2026: "01-01 02-17 02-18 02-19 04-03 04-04 04-06 04-07 05-01 05-25 06-19 07-01 09-26 10-01 10-19 12-25 12-26",
-    2027: "01-01 02-06 02-08 02-09 03-26 03-27 03-29 04-05 05-01 05-13 06-09 07-01 09-16 10-01 10-08 12-25 12-27",
-  },
-  MO: {
-    2024: "01-01 02-10 02-11 02-12 02-13 02-14 03-29 03-30 04-01 04-04 05-01 05-15 06-10 09-18 10-01 10-02 10-11 11-02 11-04 12-08 12-09 12-20 12-21 12-23 12-24 12-25",
-    2025: "01-01 01-29 01-30 01-31 04-04 04-18 04-19 04-21 05-01 05-05 05-31 06-02 10-01 10-02 10-07 10-29 11-02 11-03 12-08 12-20 12-21 12-22 12-23 12-24 12-25",
-    2026: "01-01 02-17 02-18 02-19 04-03 04-04 04-05 04-06 04-07 05-01 05-24 05-25 06-19 09-26 09-28 10-01 10-02 10-18 10-19 11-02 12-08 12-20 12-21 12-22 12-24 12-25",
-    2027: "01-01 02-06 02-07 02-08 02-09 02-10 03-26 03-27 03-29 04-05 05-01 05-03 05-13 06-09 09-16 10-01 10-02 10-04 10-08 11-02 12-08 12-20 12-22 12-24 12-25 12-27",
-  },
-};
-
-describe("Hong Kong and Macao against the government's lists, every weekday of 2024 to 2027", () => {
-  it.each(["HK", "MO"].flatMap((cc) => [2024, 2025, 2026, 2027].map((year) => [cc, year] as const)))("%s %i", async (cc, year) => {
-    const official = GENERAL_HOLIDAYS[cc][year].split(" ").filter((d) => ![0, 6].includes(new Date(`${year}-${d}T00:00:00Z`).getUTCDay()));
-    expect(await daysOffIn(cc, year)).toEqual(official);
-  });
-
-  it("walks over them", async () => {
+  it("walks over a long holiday and across a year's end", async () => {
     expect(await run("HK", "2026-04-02")).toMatchObject({ is_business_day: true, next_business_day: "2026-04-08" });
+    expect(await run("CN", "2026-12-31")).toMatchObject({ is_business_day: true, next_business_day: "2027-01-04" });
+    expect(await run("DK", "2026-05-13")).toMatchObject({ is_business_day: true, next_business_day: "2026-05-18" });
   });
 });
 
 describe("weekend days made into working days", () => {
   it.each([
-    ["CN", "2026-02-14"], ["CN", "2026-10-10"], ["HU", "2026-01-10"],
+    ["CN", "2026-02-14"], ["CN", "2026-10-10"], ["CN", "2027-01-31"],
   ])("%s %s is a business day", async (cc, date) => {
     expect(await run(cc, date)).toMatchObject({ is_business_day: true, reason: null });
   });
 
-  it("holds for every such day in the table, also as the next and previous business day", async () => {
+  it("is judged so for every such day in the table, and answered so in China, also as the next and previous business day", async () => {
     let seen = 0;
     for (const cc of PUBLIC_HOLIDAY_COUNTRIES) {
       if (UNCONFIRMED_WEEKEND.has(cc)) continue;
@@ -151,11 +104,9 @@ describe("weekend days made into working days", () => {
         if (date < "2024") continue;
         const day = Date.parse(date);
         const at = (n: number) => new Date(day + n * 86_400_000).toISOString().slice(0, 10);
-        // Some neighbours are refused for another reason; the day itself decides here.
-        const verdict = judgeDay(cc, date, businessCalendar(cc, [Number(date.slice(0, 4))])!, holidayCoverage(cc)!.regions);
-        expect(verdict, `${cc} ${date}`).toEqual({ is: "working" });
+        expect(judged(cc, date), `${cc} ${date}`).toEqual({ is: "working" });
         expect(isWeekend(new Date(day), cc), `${cc} ${date} is a weekend day`).toBe(true);
-        if (cc === "CN") {
+        if (cc === "CN" && date > "2026-01-05") {
           expect(await run(cc, date)).toMatchObject({ is_business_day: true });
           expect(await run(cc, at(-1))).toMatchObject({ next_business_day: date });
         }
@@ -172,51 +123,45 @@ describe("weekend days made into working days", () => {
 
 describe("regions", () => {
   it.each([
-    ["DE", "2025-10-31", "Reformation Day"], // nine of sixteen states
-    ["DE", "2026-06-04", "Corpus Christi"], // six of sixteen
-    ["CH", "2026-04-03", "Good Friday"], // all cantons but two
+    ["DE", "2026-06-04", "Corpus Christi"], // six of sixteen states
     ["GB", "2026-08-03", "Summer Bank Holiday"],
     ["FR", "2026-04-03", "Good Friday"],
-    ["MY", "2026-06-05", "weekend"],
+    ["ES", "2026-04-02", "Maundy Thursday"],
+    ["NZ", "2026-01-26", "Auckland Anniversary Day"],
   ])("%s %s is refused without a region, and names %s", async (cc, date, name) => {
-    await expectRefusal(cc, date, new RegExp(`^'region' must be sent for ${cc}: ${date} \\(${name}\\).* Regions: `));
+    await expectRefusal(cc, date, new RegExp(`^'region' must be sent for ${cc}: ${date} \\(${name}\\).* Regions checked for that year, the only ones answered: `));
   });
 
   it("refuses the day before too, whose next business day depends on the region", async () => {
-    await expectRefusal("DE", "2025-10-30", /^'region' must be sent for DE: 2025-10-31 \(Reformation Day\).*The next or previous business day of 2025-10-30 depends on it/);
-    expect(await run("DE", "2025-10-30", "BY")).toMatchObject({ is_business_day: true, next_business_day: "2025-10-31" });
-    expect(await run("DE", "2025-10-30", "NI")).toMatchObject({ is_business_day: true, next_business_day: "2025-11-03" });
+    await expectRefusal("DE", "2026-06-03", /^'region' must be sent for DE: 2026-06-04 \(Corpus Christi\).*The next or previous business day of 2026-06-03 depends on it/);
+    expect(await run("DE", "2026-06-03", "BE")).toMatchObject({ is_business_day: true, next_business_day: "2026-06-04" });
+    expect(await run("DE", "2026-06-03", "BY")).toMatchObject({ is_business_day: true, next_business_day: "2026-06-05" });
   });
 
   it.each([
-    ["DE", "BW", "2025-10-31", true], ["DE", "BY", "2025-10-31", true], ["DE", "HE", "2025-10-31", true], ["DE", "NW", "2025-10-31", true],
-    ["DE", "NI", "2025-10-31", false], ["DE", "SN", "2025-10-31", false],
+    ["DE", "BW", "2026-06-04", false], ["DE", "BY", "2026-06-04", false], ["DE", "HE", "2026-06-04", false], ["DE", "BE", "2026-06-04", true],
+    ["DE", "BE", "2027-03-08", false], ["DE", "HE", "2027-03-08", true],
     ["GB", "SCT", "2026-08-03", false], ["GB", "ENG", "2026-08-03", true],
-    ["US", "TX", "2026-04-03", false], ["US", "NY", "2026-04-03", true],
-    ["US", "TX", "2026-10-12", false], // a federal holiday the state does not keep
-    ["IT", "RM", "2026-06-29", false],
-    ["MY", "02", "2026-06-05", false], ["MY", "02", "2026-06-07", true], // Kedah: Friday and Saturday
-    ["MY", "10", "2026-06-05", true], ["MY", "10", "2026-06-07", false],
+    ["FR", "57", "2026-04-03", false], ["AU", "WA", "2026-03-02", false], ["AU", "NSW", "2026-03-02", true],
+    ["ES", "CT", "2026-04-02", true], ["ES", "AN", "2026-04-02", false],
   ])("%s-%s %s: business day %s", async (cc, region, date, expected) => {
     expect(await run(cc, date, region)).toMatchObject({ region, is_business_day: expected });
   });
 
-  it("answers without a region only when every region has the same answer, in 2026 and 2027", async () => {
+  it("answers without a region only what every checked region answers", async () => {
     const wrong: string[] = [];
     let answered = 0;
-    for (const cc of PUBLIC_HOLIDAY_COUNTRIES) {
-      const { regions } = holidayCoverage(cc)!;
+    for (const cc of VERIFIED_COUNTRIES) {
       const ignore = REGION_DECISIONS[cc]?.ignore ?? [];
-      if (UNCONFIRMED_WEEKEND.has(cc) || regions.length === 0 || ignore === "all") continue;
       const calendar = businessCalendar(cc, [2026, 2027])!;
       const dates = new Set([...calendar.days.filter((d) => d.regions).map((d) => d.date), ...calendar.skips.keys(), "2026-06-05", "2026-06-07"]);
-      for (const date of dates) {
+      for (const date of ignore === "all" ? [] : dates) {
         const country = await run(cc, date).catch(() => null);
         if (!country) continue;
-        answered++;
-        for (const region of regions.filter((r) => !ignore.includes(r))) {
+        for (const region of verifiedRegions(cc, Number(date.slice(0, 4))).filter((r) => !ignore.includes(r))) {
           const own = await run(cc, date, region).catch((e: Error) => e.message);
-          if (typeof own === "string" || own.is_business_day !== country.is_business_day || own.next_business_day !== country.next_business_day || own.previous_business_day !== country.previous_business_day) {
+          answered++;
+          if (typeof own === "string" ? !/a year we have checked|settled/.test(own) : own.is_business_day !== country.is_business_day || own.next_business_day !== country.next_business_day || own.previous_business_day !== country.previous_business_day) {
             wrong.push(`${cc}-${region} ${date}`);
           }
         }
@@ -227,13 +172,19 @@ describe("regions", () => {
   }, 60_000);
 
   it("reads the region with or without the country, in any case", async () => {
-    for (const region of ["BY", "by", "DE-BY", "de-by"]) expect(await run("DE", "2025-10-31", region)).toMatchObject({ region: "BY" });
-    expect(await run("DE", "2026-06-03", "BB")).not.toHaveProperty("region", undefined);
+    for (const region of ["BY", "by", "DE-BY", "de-by"]) expect(await run("DE", "2026-06-04", region)).toMatchObject({ region: "BY" });
+    expect(await run("DE", "2026-06-02", "BE")).not.toHaveProperty("region", undefined);
     expect(await run("SE", "2026-06-03")).not.toHaveProperty("region");
   });
 
   it("refuses a region it has no calendar for", async () => {
-    await expectRefusal("DE", "2026-06-03", /^'region' must be a region of DE that Strale holds a calendar for\. Regions: BB, /, "XX");
+    for (const region of ["XX", "NW"]) {
+      await expectRefusal("DE", "2026-06-02", /^'region' must be a region of DE whose calendar we have checked against an official list\. Checked regions: BE 2026-2027, /, region);
+    }
+    for (const [cc, region] of [["US", "TX"], ["IT", "RM"], ["CA", "ON"]]) {
+      await expectRefusal(cc, "2026-06-10", new RegExp(`^'region' must be left out for ${cc}: we have not checked`), region);
+    }
+    await expectRefusal("AU", "2026-06-03", /^'region' must be sent for AU: .* Checked regions: NSW 2026-2027, /);
     await expectRefusal("SE", "2026-06-03", /^'region' must be left out for SE/, "AB");
   });
 
@@ -262,28 +213,26 @@ describe("days off for some only: decided with a source, or refused", () => {
   const YEARS = [2024, 2025, 2026, 2027];
   const settled = (cc: string, e: { date: string; name: string; kinds: string[] }) => decideDay(cc, e) !== undefined;
 
-  it("holds for every nationwide weekday of 2024 to 2027", async () => {
+  it("holds for every nationwide weekday of 2024 to 2027, in every country of the table", () => {
     const wrong: string[] = [];
     let refused = 0;
     let decided = 0;
     for (const cc of PUBLIC_HOLIDAY_COUNTRIES) {
-      if (UNCONFIRMED_WEEKEND.has(cc)) continue;
       const calendar = businessCalendar(cc, YEARS)!;
-      const [years, counted] = [holidayCoverage(cc)!, (k: string[]) => k.includes("Public") || k.includes("Bank")];
-      const off = new Set(calendar.days.filter((d) => d.regions === null && counted(d.kinds)).map((d) => d.date));
-      for (const e of calendar.days) {
-        if (e.regions || counted(e.kinds) || off.has(e.date) || isWeekend(new Date(e.date), cc) || `${years.to}-12-16` < e.date) continue;
-        const same = calendar.days.filter((d) => d.date === e.date && d.regions === null);
-        const answer = await run(cc, e.date).catch((err: Error) => err);
+      const { regions } = holidayCoverage(cc)!;
+      const nationwide = calendar.days.filter((d) => d.regions === null);
+      const off = new Set(nationwide.filter((d) => d.kinds.includes("Public")).map((d) => d.date));
+      for (const e of nationwide) {
+        if (off.has(e.date) || isWeekend(new Date(e.date), cc)) continue;
+        const same = nationwide.filter((d) => d.date === e.date);
+        const verdict = judgeDay(cc, e.date, calendar, regions).is;
         if (same.every((d) => settled(cc, d))) {
           decided++;
-          const expected = !same.some((d) => decideDay(cc, d));
-          if (answer instanceof Error ? !/^'(date|region)' must be /.test(answer.message) : answer.is_business_day !== expected) wrong.push(`${cc} ${e.date} ${e.name}: decided ${expected}`);
-        } else if (!(answer instanceof Error)) {
-          if (answer.is_business_day) wrong.push(`${cc} ${e.date} ${e.name}: answered without a decision`);
+          const expected = same.some((d) => decideDay(cc, d)) ? "off" : "working";
+          if (verdict !== expected && verdict !== "region") wrong.push(`${cc} ${e.date} ${e.name}: decided ${expected}`);
         } else {
           refused++;
-          if (!/^'(date|region)' must be /.test(answer.message)) wrong.push(`${cc} ${e.date} ${e.name}: ${answer.message}`);
+          if (verdict === "working") wrong.push(`${cc} ${e.date} ${e.name}: a business day without a decision`);
         }
       }
     }
@@ -292,9 +241,26 @@ describe("days off for some only: decided with a source, or refused", () => {
     expect(decided).toBeGreaterThan(200);
   }, 60_000);
 
+  it("has a written line for every country with days off for banks only, and never counts one without a decision", () => {
+    const missing: string[] = [];
+    const seen = new Set<string>();
+    for (const cc of PUBLIC_HOLIDAY_COUNTRIES) {
+      const bankOnly = businessCalendar(cc, YEARS)!.days.filter((d) => d.kinds.includes("Bank") && !d.kinds.includes("Public"));
+      if (bankOnly.length === 0) continue;
+      seen.add(cc);
+      const rows = DAY_DECISIONS.filter((d) => d.country === cc && d.kind === "Bank").length;
+      if (rows === 0 && !BANK_DAYS_REFUSED[cc]) missing.push(cc);
+      if (BANK_DAYS_REFUSED[cc]) expect(bankOnly.map((d) => decideDay(cc, d)).filter((d) => d === true), cc).toEqual([]);
+    }
+    expect(missing).toEqual([]);
+    expect(Object.keys(BANK_DAYS_REFUSED).filter((cc) => !seen.has(cc))).toEqual([]);
+    expect(judged("UY", "2026-03-30")).toMatchObject({ is: "doubt" }); // Tourism Week, on which the state bank opens
+    expect(judged("JP", "2026-12-31")).toEqual({ is: "off", reason: "public_holiday: Bank Holiday" });
+  });
+
   it("refuses a kind of day nobody has decided, and answers it once somebody has", () => {
     const calendar = (kinds: string[]) => ({ days: [{ date: "2026-06-03", name: "New Day", kinds, regions: null }], skips: new Map(), workdays: new Set<string>() });
-    for (const kind of ["Optional", "Authorities", "armed_forces", "half_day", "a category of a later version"]) {
+    for (const kind of ["Bank", "Optional", "Authorities", "armed_forces", "half_day", "a category of a later version"]) {
       expect(judgeDay("GB", "2026-06-03", calendar([kind]), [])).toEqual({ is: "doubt", day: "New Day" });
     }
     // Decisions that name their days do not cover a new one of the same kind.
@@ -303,15 +269,22 @@ describe("days off for some only: decided with a source, or refused", () => {
   });
 
   it.each([
-    ["MA", "2026-01-01", "New Year's Day"], ["NL", "2026-05-05", "Liberation Day"], ["PT", "2026-02-17", "Carnival"], ["AE", "2026-05-25", "Eid al-Adha Holiday"],
+    ["MA", "2026-01-01", "New Year's Day"], ["PT", "2026-02-17", "Carnival"], ["AE", "2026-05-25", "Eid al-Adha Holiday"], ["BE", "2026-04-03", "Good Friday"],
     ["BR", "2020-12-31", "New Year's Eve"], ["DK", "2025-06-05", "Constitution Day"], ["ID", "2025-08-18", "Independence Day Joint Holiday"], // before the date the source speaks for
-  ])("%s %s is refused, and names %s", async (cc, date, name) => {
-    await expectRefusal(cc, date, new RegExp(`^'date' must be a day whose answer is settled for ${cc}: ${date} \\(${name}\\).*sources differ`));
+  ])("%s %s is in doubt, and names %s", (cc, date, day) => {
+    expect(judged(cc, date)).toEqual({ is: "doubt", day });
+  });
+
+  it.each([
+    ["NL", "2026-05-05", "no law makes it a day off"], ["PT", "2026-02-17", "Carnival is optional"], ["AT", "2026-04-03", "not on the public holiday list"],
+    ["IT", "2026-06-29", "patron saint's day of Rome"],
+  ])("%s %s is refused, and says why: %s", async (cc, date, why) => {
+    await expectRefusal(cc, date, new RegExp(`^'date' must be a day whose answer is settled for ${cc}: ${date} \\(.*${why}.*a day off for some and a working day for others`));
   });
 
   it("refuses a date whose next or previous business day walks over one", async () => {
-    await expectRefusal("NL", "2026-05-04", /2026-05-05 \(Liberation Day\).*The next or previous business day of 2026-05-04 depends on it/);
-    await expectRefusal("NL", "2026-05-06", /2026-05-05 \(Liberation Day\).*The next or previous business day of 2026-05-06 depends on it/);
+    await expectRefusal("NL", "2026-05-04", /: 2026-05-05 \(.*The next or previous business day of 2026-05-04 depends on it/);
+    await expectRefusal("NL", "2026-05-06", /: 2026-05-05 \(.*The next or previous business day of 2026-05-06 depends on it/);
     await expect(run("NL", "2026-05-07")).resolves.toMatchObject({ previous_business_day: "2026-05-06" });
   });
 
@@ -334,63 +307,34 @@ describe("days off for some only: decided with a source, or refused", () => {
 });
 
 describe("business-day-check refusals: unbilled, not counted against the tool", () => {
-  it("refuses a country without a calendar", async () => {
-    await expectRefusal("ZZ", "2026-12-25", /^'country_code' must be a country Strale holds .* it holds none for 'ZZ'.*2026-12-25/);
-  });
+  const NOT = "we have not checked this country's calendar for that year against an official list";
 
-  // Written out, so that dropping a country from the set fails here.
-  const REFUSED = ["AF", "BN", "CD", "DJ", "IL", "IR", "JO", "KP", "MV", "NE", "NP", "PS", "SD", "SO", "SY", "TK", "YE"];
-  it.each(REFUSED)("refuses %s, whose weekend is not confirmed", async (cc) => {
-    expect(holidayCoverage(cc), `${cc}: stale row, no calendar`).not.toBeNull();
-    await expectRefusal(cc, "2026-06-03", new RegExp(`holds none for '${cc}'`));
-  });
-  it("refuses no other country for its weekend", () => {
-    expect([...UNCONFIRMED_WEEKEND].sort()).toEqual(REFUSED);
-  });
-
-  it("refuses dates its calendar, or the search around them, does not reach", async () => {
-    await expectRefusal("SE", "1975-06-02", /^'date' must be between 1976-01-16 and 2076-12-16 for SE/);
-    await expectRefusal("SE", "1976-01-15", /^'date' must be between/);
-    await expectRefusal("SE", "2076-12-17", /^'date' must be between/);
-    await expect(run("SE", "1976-01-16")).resolves.toMatchObject({ is_business_day: true });
-    await expect(run("SE", "2076-12-16")).resolves.toMatchObject({ is_business_day: true });
-  });
-
-  // The last refused and the first answered date: the search reaches 15 days back.
+  // Reported with closing days the table lacks: 19 March (BD), 27 May (NG), 23 March (QA).
   it.each([
-    ["AE", "2022-01-15", "2022-01-16"],
-    ["BD", "2005-09-23", "2005-09-24"],
-    ["BH", "2006-09-15", "2006-09-16"],
-    ["DZ", "2009-08-28", "2009-08-29"],
-    ["HK", "2006-09-18", "2006-09-19"],
-    ["IQ", "2005-03-15", "2005-03-16"],
-    ["KW", "2007-09-15", "2007-09-16"],
-    ["LY", "2007-01-15", "2007-01-16"],
-    ["MR", "2014-10-15", "2014-10-16"],
-    ["OM", "2013-05-15", "2013-05-16"],
-    ["QA", "2003-08-15", "2003-08-16"],
-    ["SA", "2013-07-13", "2013-07-14"],
-    ["TW", "2001-01-15", "2001-01-16"],
-  ])("refuses %s until %s, before the weekend it knows took effect, and answers from %s", async (cc, refused, answered) => {
-    await expectRefusal(cc, refused, new RegExp(`^'date' must be between ${answered} and`));
-    await expect(run(cc, answered)).resolves.toMatchObject({ country_code: cc });
+    ["ZZ", "2026-12-25"], ["BD", "2026-03-19"], ["BD", "2027-05-20"], ["NG", "2026-05-27"], ["QA", "2026-03-23"], ["UY", "2026-03-30"],
+    ["AE", "2026-06-05"], ["IN", "2026-06-05"], ["CH", "2026-06-05"], ["HU", "2026-06-05"], ["UA", "2021-08-24"],
+  ])("refuses %s (%s), whose calendar was not checked, and lists what was", async (cc, date) => {
+    await expectRefusal(cc, date, new RegExp(`^'country_code' must be a country whose calendar we have checked, and for '${cc}' ${NOT}\\. Checked: AT, .*SE 2025-2028`));
   });
 
+  // The last answered and the first refused date at each end: a walk may not enter a year that was not checked.
   it.each([
-    ["AE", "2026-06-05", null], ["AE", "2026-06-06", "weekend"],
-    ["SA", "2026-06-05", "weekend"], ["SA", "2026-06-07", null],
-    ["DZ", "2026-06-05", "weekend"], ["DZ", "2026-06-07", null],
-    ["MR", "2026-06-05", null], ["MR", "2026-06-07", "weekend"],
-  ])("%s %s: reason %s, by the weekend in force", async (cc, date, reason) => {
-    expect(await run(cc, date)).toMatchObject({ is_business_day: reason === null, reason });
+    ["SE", "2025-01-02", "2025-01-03"], ["SE", "2028-12-29", "2028-12-28"], ["GB", "2029-12-31", "2029-12-28"], ["GR", "2026-01-02", "2026-01-05"],
+    ["PL", "2026-01-01", "2026-01-05"], ["PL", "2027-12-31", "2027-12-30"], ["PL", "2025-06-03", "2026-06-03"], ["PL", "2028-06-06", "2027-06-03"],
+  ])("%s: refuses %s and answers %s", async (cc, refused, answered) => {
+    await expectRefusal(cc, refused, new RegExp(`^'date' must be in a year we have checked for ${cc}, and for \\d{4} ${NOT}\\..*Checked years: \\d{4}`));
+    await expect(run(cc, answered)).resolves.toMatchObject({ date: answered });
   });
 
-  it("refuses Ukraine after 2022, and says why", async () => {
-    const why = /^'date' must be between 1991-01-16 and 2022-12-16 for UA.*under martial law/;
-    await expectRefusal("UA", "2022-12-17", why);
-    await expectRefusal("UA", "2026-08-24", why);
-    await expect(run("UA", "2021-08-24")).resolves.toMatchObject({ is_business_day: false, reason: "public_holiday: Independence Day" });
+  it("refuses a region outside its own checked years", async () => {
+    await expectRefusal("ES", "2027-06-01", /^'date' must be in a year we have checked for ES-EX, and for 2027 .*Checked years: 2026\./, "EX");
+    await expect(run("ES", "2026-06-02", "EX")).resolves.toMatchObject({ is_business_day: true });
   });
+
+  it.each([["AE", "2026-06-05", false], ["AE", "2026-06-06", true], ["SA", "2026-06-05", true], ["SA", "2026-06-07", false], ["DZ", "2026-06-05", true], ["MR", "2026-06-05", false]])(
+    "%s %s is a weekend day: %s, by the weekend in force", (cc, date, weekend) => {
+      expect(isWeekend(new Date(date), cc)).toBe(weekend);
+    });
 
   it.each(["2026-02-30", "2026-6-3", "3 June 2026", "2026-06-03T10:00"])("refuses the date %s", async (date) => {
     const err = await run("SE", date).then((o) => { throw new Error(`answered: ${JSON.stringify(o)}`); }, (e: unknown) => e as Error);

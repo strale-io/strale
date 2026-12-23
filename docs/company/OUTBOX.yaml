@@ -52,6 +52,7 @@ threads:
       colleague had been contacted. Next step is Petter's: send a Bolagsverket registration
       certificate (registreringsbevis, English version) as a PDF reply to servicedrm@hmrc.gov.uk.
     replied: 2026-12-23 12:13 CET (drafted by session, sent by Petter; confirmed in Sent Items)
+    reply_2: 2026-12-23, receipt confirmed the same day; the next steps for production credentials are awaited.
   - id: datacircle-benchmark
     to: wayne@datacircle.dev
     subject: Benchmark of Strale on GTM API lists

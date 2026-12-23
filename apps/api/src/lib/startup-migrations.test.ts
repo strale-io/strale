@@ -141,6 +141,10 @@ const DELISTED_AFTER_0124 = new Set(["price-compare", "eu-trademark-search", "gd
 // The boot text sync publishes the manifest (not a compliance tool), and
 // neither block's guard matches the new text, so nothing writes it back.
 const NARROWED_AFTER_0124 = new Map([
+  // PR #1276: business-day-check answers only for calendars checked against an official list; the two list tools say whether theirs was.
+  ["business-day-check", "Check whether a date is a business day, for countries whose calendar was checked against an official list. Returns the next and previous business day."],
+  ["holiday-calendar", "List public holidays for a supported country and year: dates, names, types, regions, and whether the list was checked against an official one."],
+  ["public-holiday-lookup", "Look up public holidays for a supported country and year, with the next upcoming one, and whether the list was checked against an official one."],
   // PR #1017: backlink-check dropped its Common Crawl leg; "web archives" went with it.
   ["backlink-check", "Find possible backlinks to a domain from Google search results. Returns linking pages and available link details."],
   // PR #1018: country-trade-data's totals fall back to embedded 2023 estimates, and its product and partner breakdown is always those estimates (review round 4, T2).

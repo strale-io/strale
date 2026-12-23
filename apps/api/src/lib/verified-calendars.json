@@ -1,0 +1,1296 @@
+{
+ "read": "2026-12-23",
+ "compared": "Every day of every year below against the bundled holiday table, by lib/verified-calendars.test.ts. The dates come from the source named, not from the table; dates on a weekend are left out unless they are worked.",
+ "calendars": [
+  {
+   "country": "AT",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 04-06 05-01 05-14 05-25 06-04 10-26 12-08 12-25",
+    "2027": "01-01 01-06 03-29 05-06 05-17 05-27 10-26 11-01 12-08"
+   },
+   "unsettled": {
+    "2026-04-03": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-31": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-03-26": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-31": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "AU",
+   "regions": ["NSW"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "NSW Government, public holidays 2026 and 2027",
+   "url": "https://www.nsw.gov.au/about-nsw/public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 04-27 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-03": "a holiday for banks only",
+    "2027-08-02": "a holiday for banks only"
+   }
+  },
+  {
+   "country": "AU",
+   "regions": ["QLD"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Queensland Government, public holidays 2026 and 2027",
+   "url": "https://www.qld.gov.au/recreation/travel/holidays/public",
+   "closed": {
+    "2026": "01-01 01-26 04-03 04-06 05-04 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-26 03-29 04-26 05-03 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-08-12": "a holiday in the Brisbane area only",
+    "2026-12-24": "a public holiday in the evening only",
+    "2027-08-11": "a holiday in the Brisbane area only",
+    "2027-12-24": "a public holiday in the evening only"
+   }
+  },
+  {
+   "country": "AU",
+   "regions": ["SA"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "SafeWork SA, public holidays 2026 and 2027",
+   "url": "https://www.safework.sa.gov.au/resources/public-holidays",
+   "closed": {
+    "2026": "01-01 01-26 03-09 04-03 04-06 06-08 10-05 12-25 12-28",
+    "2027": "01-01 01-26 03-08 03-26 03-29 06-14 10-04 12-27 12-28"
+   },
+   "unsettled": {
+    "2026-12-24": "a public holiday in the evening only",
+    "2026-12-31": "a public holiday in the evening only",
+    "2027-12-24": "a public holiday in the evening only",
+    "2027-12-31": "a public holiday in the evening only"
+   }
+  },
+  {
+   "country": "AU",
+   "regions": ["WA"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Government of Western Australia, public holidays 2026 and 2027",
+   "url": "https://www.wa.gov.au/service/employment/workplace-arrangements/public-holidays-western-australia",
+   "closed": {
+    "2026": "01-01 01-26 03-02 04-03 04-06 04-27 06-01 09-28 12-25 12-28",
+    "2027": "01-01 01-26 03-01 03-26 03-29 04-26 06-07 09-27 12-27 12-28"
+   }
+  },
+  {
+   "country": "BE",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-06 05-01 05-14 05-25 07-21 11-11 12-25",
+    "2027": "01-01 03-29 05-06 05-17 07-21 11-01 11-11"
+   },
+   "unsettled": {
+    "2026-04-03": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-05-15": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-11-02": "the official lists differ on it",
+    "2027-03-26": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-05-07": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "BR",
+   "regions": null,
+   "from": 2022,
+   "to": 2030,
+   "basis": "bank closing days",
+   "source": "Resolução CMN 4.880/2020, article 6, and the national holiday laws; compared with the bank holiday list of the banks' association ANBIMA",
+   "url": "https://www.bcb.gov.br/api/conteudo/app/normativos/exibenormativo?p1=RESOLU%C3%87%C3%83O%20CMN&p2=4880",
+   "closed": {
+    "2022": "02-28 03-01 04-15 04-21 06-16 09-07 10-12 11-02 11-15",
+    "2023": "02-20 02-21 04-07 04-21 05-01 06-08 09-07 10-12 11-02 11-15 12-25",
+    "2024": "01-01 02-12 02-13 03-29 05-01 05-30 11-15 11-20 12-25",
+    "2025": "01-01 03-03 03-04 04-18 04-21 05-01 06-19 11-20 12-25",
+    "2026": "01-01 02-16 02-17 04-03 04-21 05-01 06-04 09-07 10-12 11-02 11-20 12-25",
+    "2027": "01-01 02-08 02-09 03-26 04-21 05-27 09-07 10-12 11-02 11-15",
+    "2028": "02-28 02-29 04-14 04-21 05-01 06-15 09-07 10-12 11-02 11-15 11-20 12-25",
+    "2029": "01-01 02-12 02-13 03-30 05-01 05-31 09-07 10-12 11-02 11-15 11-20 12-25",
+    "2030": "01-01 03-04 03-05 04-19 05-01 06-20 11-15 11-20 12-25"
+   },
+   "note": "The dates follow from the rule, computed apart from the holiday table. Municipal and state holidays are in no national list."
+  },
+  {
+   "country": "CA",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "federal holidays",
+   "source": "Canada Revenue Agency, public holidays 2026; Bank of Canada, holiday schedule (December 2026 and 2027)",
+   "url": "https://www.canada.ca/en/revenue-agency/services/tax/public-holidays.html",
+   "closed": {
+    "2026": "01-01 04-03 05-18 07-01 09-07 09-30 10-12 11-11 12-25 12-28",
+    "2027": "01-01 03-26 05-24 07-01 09-06 09-30 10-11 11-11"
+   },
+   "unsettled": {
+    "2027-12-27": "the day off for Christmas 2027 is not announced yet",
+    "2027-12-28": "the day off for Christmas 2027 is not announced yet"
+   },
+   "note": "Days that only some provinces keep are refused."
+  },
+  {
+   "country": "CN",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "General Office of the State Council, holiday arrangements 2026 and 2027",
+   "url": "https://www.gov.cn/zhengce/zhengceku/202611/content_7085102.htm",
+   "closed": {
+    "2026": "01-01 01-02 02-16 02-17 02-18 02-19 02-20 02-23 04-06 05-01 05-04 05-05 06-19 09-25 10-01 10-02 10-05 10-06 10-07",
+    "2027": "01-01 02-05 02-08 02-09 02-10 02-11 02-12 04-05 05-03 05-04 05-05 06-09 09-15 10-01 10-04 10-05 10-06 10-07"
+   },
+   "open_weekend": {
+    "2026": "01-04 02-14 02-28 05-09 09-20 10-10",
+    "2027": "01-31 02-14 05-08 09-26 10-09"
+   }
+  },
+  {
+   "country": "CY",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 02-23 03-25 04-01 04-10 04-13 05-01 06-01 10-01 10-28 12-25",
+    "2027": "01-01 01-06 03-15 03-25 04-01 04-30 05-03 06-21 10-01 10-28"
+   },
+   "unsettled": {
+    "2026-04-14": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-05-04": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-24": "not on the public holiday list, but banks or offices are reported closed"
+   },
+   "note": "The Official Journal's row for this country was not used: it leaves out national holidays that the other list and national law have."
+  },
+  {
+   "country": "CZ",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-03 04-06 05-01 05-08 07-06 09-28 10-28 11-17 12-24 12-25",
+    "2027": "01-01 03-26 03-29 07-05 07-06 09-28 10-28 11-17 12-24"
+   }
+  },
+  {
+   "country": "DE",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026): the nine nationwide holidays",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-03 04-06 05-01 05-14 05-25 12-25",
+    "2027": "01-01 03-26 03-29 05-06 05-17"
+   },
+   "regional": {
+    "2026": "01-06 06-04",
+    "2027": "01-06 03-08 05-27 11-01"
+   },
+   "note": "Days that only some states keep are asked for by region."
+  },
+  {
+   "country": "DE",
+   "regions": ["BE"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Land Berlin, public holidays 2026 and 2027 (berlin.de)",
+   "url": "https://www.berlin.de/sen/inneres/buerger-und-staat/feiertage/",
+   "closed": {
+    "2026": "01-01 04-03 04-06 05-01 05-14 05-25 12-25",
+    "2027": "01-01 03-08 03-26 03-29 05-06 05-17"
+   }
+  },
+  {
+   "country": "DE",
+   "regions": ["BW"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Ministry of the Interior of Baden-Württemberg, statutory holidays",
+   "url": "https://im.baden-wuerttemberg.de/de/service/feiertage",
+   "closed": {
+    "2026": "01-01 01-06 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
+    "2027": "01-01 01-06 03-26 03-29 05-06 05-17 05-27 11-01"
+   }
+  },
+  {
+   "country": "DE",
+   "regions": ["BY"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Bavarian State Ministry of the Interior, statutory holidays",
+   "url": "https://www.stmi.bayern.de/suv/bayern/feiertage/",
+   "closed": {
+    "2026": "01-01 01-06 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
+    "2027": "01-01 01-06 03-26 03-29 05-06 05-17 05-27 11-01"
+   },
+   "note": "15 August (in municipalities with a Catholic majority) and 8 August (Augsburg) fall on weekends in both years."
+  },
+  {
+   "country": "DE",
+   "regions": ["HE"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Ministry of the Interior of Hesse, statutory holidays 2026 and 2027",
+   "url": "https://innen.hessen.de/buerger-staat/feiertage",
+   "closed": {
+    "2026": "01-01 04-03 04-06 05-01 05-14 05-25 06-04 12-25",
+    "2027": "01-01 03-26 03-29 05-06 05-17 05-27"
+   }
+  },
+  {
+   "country": "DK",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "bank closing days",
+   "source": "Danmarks Nationalbank, Banklukkedage 2026 and 2027",
+   "url": "https://www.nationalbanken.dk/da/vores-arbejde/stabile-priser-pengepolitik-og-dansk-oekonomi/banklukkedage",
+   "closed": {
+    "2026": "01-01 04-02 04-03 04-06 05-14 05-15 05-25 06-05 12-24 12-25 12-31",
+    "2027": "01-01 03-25 03-26 03-29 05-06 05-07 05-17 12-24 12-31"
+   }
+  },
+  {
+   "country": "EE",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 02-24 04-03 05-01 06-23 06-24 08-20 12-24 12-25",
+    "2027": "01-01 02-24 03-26 06-23 06-24 08-20 12-24"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-03 05-01 10-12 12-08 12-25",
+    "2027": "01-01 01-06 03-26 10-12 11-01 12-06 12-08"
+   },
+   "regional": {
+    "2026": "03-02 03-19 03-20 04-02 04-06 04-23 05-27 06-04 06-09 06-24 07-28 09-02 09-11 10-09 11-02 12-07",
+    "2027": "03-01 03-19 03-25 03-29 04-23 05-17 05-27 05-31 06-09 06-24 07-28 08-16"
+   },
+   "unsettled": {
+    "2026-02-02": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-06-17": "kept in the Aran valley instead of another day",
+    "2026-08-05": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-09-08": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-09-15": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-09-18": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-09-24": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2026-10-05": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-02-02": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-03-10": "a holiday in one region that the bundled table does not have",
+    "2027-06-17": "kept in the Aran valley instead of another day",
+    "2027-08-05": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-09-08": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-09-15": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-09-17": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-09-24": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-10-04": "a holiday in part of the country only, one of the Canary Islands among others",
+    "2027-10-07": "a holiday in one region that the bundled table does not have",
+    "2027-10-11": "a holiday in one region that the bundled table does not have"
+   },
+   "note": "Two more days a year are chosen by each municipality; they are in no national list."
+  },
+  {
+   "country": "ES",
+   "regions": ["AN"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 05-01 10-12 11-02 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-01 03-25 03-26 08-16 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["AR"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 04-23 05-01 10-12 11-02 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 04-23 08-16 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["AS"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 05-01 09-08 10-12 11-02 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 08-16 09-08 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["CB"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 05-01 07-28 09-15 10-12 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 07-28 09-15 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["CL"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 04-23 05-01 10-12 11-02 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 04-23 08-16 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["CM"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 04-06 05-01 06-04 10-12 11-02 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 05-27 05-31 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["CT"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-03 04-06 05-01 06-24 09-11 10-12 12-08 12-25",
+    "2027": "01-01 01-06 03-26 06-24 10-12 11-01 12-06 12-08"
+   },
+   "unsettled": {
+    "2026-06-17": "kept in the Aran valley instead of another day",
+    "2027-03-29": "not kept in the Aran valley",
+    "2027-06-17": "kept in the Aran valley instead of another day"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["EX"],
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 05-01 09-08 10-12 11-02 12-07 12-08 12-25"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["GA"],
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
+   "closed": {
+    "2026": "01-01 01-06 03-19 04-02 04-03 05-01 06-24 10-12 12-08 12-25"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["IB"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 03-02 04-02 04-03 04-06 05-01 10-12 12-08 12-25",
+    "2027": "01-01 01-06 03-01 03-25 03-26 03-29 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["MC"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 03-19 04-02 04-03 05-01 06-09 10-12 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-19 03-25 03-26 06-09 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["MD"],
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 05-01 10-12 11-02 12-07 12-08 12-25"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["PV"],
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
+   "closed": {
+    "2026": "01-01 01-06 03-19 04-02 04-03 04-06 05-01 10-12 12-08 12-25"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["RI"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendars 2026 (BOE-A-2025-21667) and 2027 (BOE-A-2026-21254)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2026-21254",
+   "closed": {
+    "2026": "01-01 01-06 04-02 04-03 04-06 05-01 06-09 10-12 12-07 12-08 12-25",
+    "2027": "01-01 01-06 03-25 03-26 03-29 06-09 10-12 11-01 12-06 12-08"
+   }
+  },
+  {
+   "country": "ES",
+   "regions": ["VC"],
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Boletín Oficial del Estado, labour calendar 2026 (BOE-A-2025-21667)",
+   "url": "https://www.boe.es/diario_boe/txt.php?id=BOE-A-2025-21667",
+   "closed": {
+    "2026": "01-01 01-06 03-19 04-03 04-06 05-01 06-24 10-09 10-12 12-08 12-25"
+   }
+  },
+  {
+   "country": "FI",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 04-03 04-06 05-01 05-14 06-19 12-24 12-25",
+    "2027": "01-01 01-06 03-26 03-29 05-06 06-25 12-06 12-24"
+   }
+  },
+  {
+   "country": "FR",
+   "regions": null,
+   "from": 2021,
+   "to": 2030,
+   "basis": "public holidays",
+   "source": "calendrier.api.gouv.fr, the French administration's public holiday calendar (metropolitan France)",
+   "url": "https://calendrier.api.gouv.fr/jours-feries/metropole.json",
+   "closed": {
+    "2021": "01-01 04-05 05-13 05-24 07-14 11-01 11-11",
+    "2022": "04-18 05-26 06-06 07-14 08-15 11-01 11-11",
+    "2023": "04-10 05-01 05-08 05-18 05-29 07-14 08-15 11-01 12-25",
+    "2024": "01-01 04-01 05-01 05-08 05-09 05-20 08-15 11-01 11-11 12-25",
+    "2025": "01-01 04-21 05-01 05-08 05-29 06-09 07-14 08-15 11-11 12-25",
+    "2026": "01-01 04-06 05-01 05-08 05-14 05-25 07-14 11-11 12-25",
+    "2027": "01-01 03-29 05-06 05-17 07-14 11-01 11-11",
+    "2028": "04-17 05-01 05-08 05-25 06-05 07-14 08-15 11-01 12-25",
+    "2029": "01-01 04-02 05-01 05-08 05-10 05-21 08-15 11-01 12-25",
+    "2030": "01-01 04-22 05-01 05-08 05-30 06-10 08-15 11-01 11-11 12-25"
+   },
+   "regional": {
+    "2021": "04-02",
+    "2022": "04-15 12-26",
+    "2023": "04-07 12-26",
+    "2024": "03-29 12-26",
+    "2025": "04-18 12-26",
+    "2026": "04-03",
+    "2027": "03-26",
+    "2028": "04-14 12-26",
+    "2029": "03-30 12-26",
+    "2030": "04-19 12-26"
+   },
+   "note": "Alsace-Moselle's two extra days are asked for by region."
+  },
+  {
+   "country": "FR",
+   "regions": ["57", "6AE"],
+   "from": 2021,
+   "to": 2030,
+   "basis": "public holidays",
+   "source": "calendrier.api.gouv.fr, the French administration's public holiday calendar (Alsace-Moselle)",
+   "url": "https://calendrier.api.gouv.fr/jours-feries/alsace-moselle.json",
+   "closed": {
+    "2021": "01-01 04-02 04-05 05-13 05-24 07-14 11-01 11-11",
+    "2022": "04-15 04-18 05-26 06-06 07-14 08-15 11-01 11-11 12-26",
+    "2023": "04-07 04-10 05-01 05-08 05-18 05-29 07-14 08-15 11-01 12-25 12-26",
+    "2024": "01-01 03-29 04-01 05-01 05-08 05-09 05-20 08-15 11-01 11-11 12-25 12-26",
+    "2025": "01-01 04-18 04-21 05-01 05-08 05-29 06-09 07-14 08-15 11-11 12-25 12-26",
+    "2026": "01-01 04-03 04-06 05-01 05-08 05-14 05-25 07-14 11-11 12-25",
+    "2027": "01-01 03-26 03-29 05-06 05-17 07-14 11-01 11-11",
+    "2028": "04-14 04-17 05-01 05-08 05-25 06-05 07-14 08-15 11-01 12-25 12-26",
+    "2029": "01-01 03-30 04-02 05-01 05-08 05-10 05-21 08-15 11-01 12-25 12-26",
+    "2030": "01-01 04-19 04-22 05-01 05-08 05-30 06-10 08-15 11-01 11-11 12-25 12-26"
+   }
+  },
+  {
+   "country": "GB",
+   "regions": null,
+   "from": 2021,
+   "to": 2029,
+   "basis": "bank holidays",
+   "source": "gov.uk, UK bank holidays",
+   "url": "https://www.gov.uk/bank-holidays.json",
+   "closed": {
+    "2021": "01-01 04-02 05-03 05-31 12-27 12-28",
+    "2022": "01-03 04-15 05-02 06-02 06-03 09-19 12-26 12-27",
+    "2023": "01-02 04-07 05-01 05-08 05-29 12-25 12-26",
+    "2024": "01-01 03-29 05-06 05-27 12-25 12-26",
+    "2025": "01-01 04-18 05-05 05-26 12-25 12-26",
+    "2026": "01-01 04-03 05-04 05-25 12-25 12-28",
+    "2027": "01-01 03-26 05-03 05-31 12-27 12-28",
+    "2028": "01-03 04-14 05-01 05-29 12-25 12-26",
+    "2029": "01-01 03-30 05-07 05-28 12-25 12-26"
+   },
+   "regional": {
+    "2021": "01-04 03-17 04-05 07-12 08-02 08-30 11-30",
+    "2022": "01-04 03-17 04-18 07-12 08-01 08-29 11-30",
+    "2023": "01-03 03-17 04-10 07-12 08-07 08-28 11-30",
+    "2024": "01-02 03-18 04-01 07-12 08-05 08-26 12-02",
+    "2025": "01-02 03-17 04-21 07-14 08-04 08-25 12-01",
+    "2026": "01-02 03-17 04-06 06-15 07-13 08-03 08-31 11-30",
+    "2027": "01-04 03-17 03-29 07-12 08-02 08-30 11-30",
+    "2028": "01-04 03-17 04-17 07-12 08-07 08-28 11-30",
+    "2029": "01-02 03-19 04-02 07-12 08-06 08-27 11-30"
+   }
+  },
+  {
+   "country": "GB",
+   "regions": ["ENG"],
+   "from": 2021,
+   "to": 2029,
+   "basis": "bank holidays",
+   "source": "gov.uk, UK bank holidays",
+   "url": "https://www.gov.uk/bank-holidays.json",
+   "closed": {
+    "2021": "01-01 04-02 04-05 05-03 05-31 08-30 12-27 12-28",
+    "2022": "01-03 04-15 04-18 05-02 06-02 06-03 08-29 09-19 12-26 12-27",
+    "2023": "01-02 04-07 04-10 05-01 05-08 05-29 08-28 12-25 12-26",
+    "2024": "01-01 03-29 04-01 05-06 05-27 08-26 12-25 12-26",
+    "2025": "01-01 04-18 04-21 05-05 05-26 08-25 12-25 12-26",
+    "2026": "01-01 04-03 04-06 05-04 05-25 08-31 12-25 12-28",
+    "2027": "01-01 03-26 03-29 05-03 05-31 08-30 12-27 12-28",
+    "2028": "01-03 04-14 04-17 05-01 05-29 08-28 12-25 12-26",
+    "2029": "01-01 03-30 04-02 05-07 05-28 08-27 12-25 12-26"
+   }
+  },
+  {
+   "country": "GB",
+   "regions": ["NIR"],
+   "from": 2021,
+   "to": 2029,
+   "basis": "bank holidays",
+   "source": "gov.uk, UK bank holidays",
+   "url": "https://www.gov.uk/bank-holidays.json",
+   "closed": {
+    "2021": "01-01 03-17 04-02 04-05 05-03 05-31 07-12 08-30 12-27 12-28",
+    "2022": "01-03 03-17 04-15 04-18 05-02 06-02 06-03 07-12 08-29 09-19 12-26 12-27",
+    "2023": "01-02 03-17 04-07 04-10 05-01 05-08 05-29 07-12 08-28 12-25 12-26",
+    "2024": "01-01 03-18 03-29 04-01 05-06 05-27 07-12 08-26 12-25 12-26",
+    "2025": "01-01 03-17 04-18 04-21 05-05 05-26 07-14 08-25 12-25 12-26",
+    "2026": "01-01 03-17 04-03 04-06 05-04 05-25 07-13 08-31 12-25 12-28",
+    "2027": "01-01 03-17 03-26 03-29 05-03 05-31 07-12 08-30 12-27 12-28",
+    "2028": "01-03 03-17 04-14 04-17 05-01 05-29 07-12 08-28 12-25 12-26",
+    "2029": "01-01 03-19 03-30 04-02 05-07 05-28 07-12 08-27 12-25 12-26"
+   }
+  },
+  {
+   "country": "GB",
+   "regions": ["SCT"],
+   "from": 2021,
+   "to": 2029,
+   "basis": "bank holidays",
+   "source": "gov.uk, UK bank holidays",
+   "url": "https://www.gov.uk/bank-holidays.json",
+   "closed": {
+    "2021": "01-01 01-04 04-02 05-03 05-31 08-02 11-30 12-27 12-28",
+    "2022": "01-03 01-04 04-15 05-02 06-02 06-03 08-01 09-19 11-30 12-26 12-27",
+    "2023": "01-02 01-03 04-07 05-01 05-08 05-29 08-07 11-30 12-25 12-26",
+    "2024": "01-01 01-02 03-29 05-06 05-27 08-05 12-02 12-25 12-26",
+    "2025": "01-01 01-02 04-18 05-05 05-26 08-04 12-01 12-25 12-26",
+    "2026": "01-01 01-02 04-03 05-04 05-25 06-15 08-03 11-30 12-25 12-28",
+    "2027": "01-01 01-04 03-26 05-03 05-31 08-02 11-30 12-27 12-28",
+    "2028": "01-03 01-04 04-14 05-01 05-29 08-07 11-30 12-25 12-26",
+    "2029": "01-01 01-02 03-30 05-07 05-28 08-06 11-30 12-25 12-26"
+   }
+  },
+  {
+   "country": "GB",
+   "regions": ["WLS"],
+   "from": 2021,
+   "to": 2029,
+   "basis": "bank holidays",
+   "source": "gov.uk, UK bank holidays",
+   "url": "https://www.gov.uk/bank-holidays.json",
+   "closed": {
+    "2021": "01-01 04-02 04-05 05-03 05-31 08-30 12-27 12-28",
+    "2022": "01-03 04-15 04-18 05-02 06-02 06-03 08-29 09-19 12-26 12-27",
+    "2023": "01-02 04-07 04-10 05-01 05-08 05-29 08-28 12-25 12-26",
+    "2024": "01-01 03-29 04-01 05-06 05-27 08-26 12-25 12-26",
+    "2025": "01-01 04-18 04-21 05-05 05-26 08-25 12-25 12-26",
+    "2026": "01-01 04-03 04-06 05-04 05-25 08-31 12-25 12-28",
+    "2027": "01-01 03-26 03-29 05-03 05-31 08-30 12-27 12-28",
+    "2028": "01-03 04-14 04-17 05-01 05-29 08-28 12-25 12-26",
+    "2029": "01-01 03-30 04-02 05-07 05-28 08-27 12-25 12-26"
+   }
+  },
+  {
+   "country": "GR",
+   "regions": null,
+   "from": 2026,
+   "to": 2026,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025)",
+   "url": "http://data.europa.eu/eli/C/2025/6771/oj",
+   "closed": {
+    "2026": "01-01 01-06 02-23 03-25 04-10 04-13 05-01 06-01 10-28 12-25"
+   },
+   "unsettled": {
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-31": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "HK",
+   "regions": null,
+   "from": 2024,
+   "to": 2027,
+   "basis": "general holidays",
+   "source": "Hong Kong SAR Government, general holidays 2024 to 2027",
+   "url": "https://www.gov.hk/en/about/abouthk/holiday/",
+   "closed": {
+    "2024": "01-01 02-12 02-13 03-29 04-01 04-04 05-01 05-15 06-10 07-01 09-18 10-01 10-11 12-25 12-26",
+    "2025": "01-01 01-29 01-30 01-31 04-04 04-18 04-21 05-01 05-05 07-01 10-01 10-07 10-29 12-25 12-26",
+    "2026": "01-01 02-17 02-18 02-19 04-03 04-06 04-07 05-01 05-25 06-19 07-01 10-01 10-19 12-25",
+    "2027": "01-01 02-08 02-09 03-26 03-29 04-05 05-13 06-09 07-01 09-16 10-01 10-08 12-27"
+   }
+  },
+  {
+   "country": "HR",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 04-06 05-01 06-04 06-22 08-05 11-18 12-25",
+    "2027": "01-01 01-06 03-29 05-27 06-22 08-05 11-01 11-18"
+   }
+  },
+  {
+   "country": "IE",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 02-02 03-17 04-06 05-04 06-01 08-03 10-26 12-25",
+    "2027": "01-01 02-01 03-17 03-29 05-03 06-07 08-02 10-25"
+   },
+   "unsettled": {
+    "2026-04-03": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-28": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2026-12-29": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2026-12-30": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2026-12-31": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2027-03-26": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-24": "the official lists differ on it",
+    "2027-12-27": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2027-12-28": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2027-12-29": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2027-12-30": "not a public holiday in the Official Journal's list, but closed in the other list",
+    "2027-12-31": "not a public holiday in the Official Journal's list, but closed in the other list"
+   }
+  },
+  {
+   "country": "IS",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-02 04-03 04-06 04-23 05-01 05-14 05-25 06-17 08-03 12-25",
+    "2027": "01-01 03-25 03-26 03-29 04-22 05-06 05-17 06-17 08-02"
+   },
+   "unsettled": {
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-31": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-31": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "IT",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 04-06 05-01 06-02 12-08 12-25",
+    "2027": "01-01 01-06 03-29 06-02 10-04 11-01 12-08"
+   },
+   "unsettled": {
+    "2026-06-29": "the patron saint's day of Rome, listed as if it were national",
+    "2027-06-29": "the patron saint's day of Rome, listed as if it were national"
+   },
+   "note": "The Official Journal's row for this country was not used: it leaves out national holidays that the other list and national law have."
+  },
+  {
+   "country": "JP",
+   "regions": null,
+   "from": 2021,
+   "to": 2027,
+   "basis": "bank closing days",
+   "source": "Cabinet Office, national holidays; Order for Enforcement of the Banking Act, article 5 (31 December to 3 January)",
+   "url": "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html",
+   "closed": {
+    "2021": "01-01 01-11 02-11 02-23 04-29 05-03 05-04 05-05 07-22 07-23 08-09 09-20 09-23 11-03 11-23 12-31",
+    "2022": "01-03 01-10 02-11 02-23 03-21 04-29 05-03 05-04 05-05 07-18 08-11 09-19 09-23 10-10 11-03 11-23",
+    "2023": "01-02 01-03 01-09 02-23 03-21 05-03 05-04 05-05 07-17 08-11 09-18 10-09 11-03 11-23",
+    "2024": "01-01 01-02 01-03 01-08 02-12 02-23 03-20 04-29 05-03 05-06 07-15 08-12 09-16 09-23 10-14 11-04 12-31",
+    "2025": "01-01 01-02 01-03 01-13 02-11 02-24 03-20 04-29 05-05 05-06 07-21 08-11 09-15 09-23 10-13 11-03 11-24 12-31",
+    "2026": "01-01 01-02 01-12 02-11 02-23 03-20 04-29 05-04 05-05 05-06 07-20 08-11 09-21 09-22 09-23 10-12 11-03 11-23 12-31",
+    "2027": "01-01 01-11 02-11 02-23 03-22 04-29 05-03 05-04 05-05 07-19 08-11 09-20 09-23 10-11 11-03 11-23 12-31"
+   }
+  },
+  {
+   "country": "LT",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 02-16 03-11 04-06 05-01 06-24 07-06 11-02 12-24 12-25",
+    "2027": "01-01 02-16 03-11 03-29 06-24 07-06 11-01 11-02 12-24"
+   }
+  },
+  {
+   "country": "LU",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-06 05-01 05-14 05-25 06-23 12-25",
+    "2027": "01-01 03-29 05-06 05-17 06-23 11-01"
+   },
+   "unsettled": {
+    "2026-04-03": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-31": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-03-26": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-31": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "LV",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-03 04-06 05-01 05-04 06-23 06-24 11-18 12-24 12-25 12-31",
+    "2027": "01-01 03-26 03-29 05-04 06-23 06-24 11-18 12-24 12-31"
+   },
+   "unsettled": {
+    "2026-01-02": "the official lists differ on it",
+    "2026-01-17": "a Saturday worked in place of a day off in the public sector",
+    "2026-05-05": "the official lists differ on it",
+    "2026-06-22": "the official lists differ on it",
+    "2026-06-27": "a Saturday worked in place of a day off in the public sector"
+   }
+  },
+  {
+   "country": "MO",
+   "regions": null,
+   "from": 2024,
+   "to": 2027,
+   "basis": "public service holidays",
+   "source": "Macao SAR Government, public holidays and compensatory rest days 2024 to 2027",
+   "url": "https://www.gov.mo/en/public-holidays/",
+   "closed": {
+    "2024": "01-01 02-12 02-13 02-14 03-29 04-01 04-04 05-01 05-15 06-10 09-18 10-01 10-02 10-11 11-04 12-09 12-20 12-23 12-24 12-25",
+    "2025": "01-01 01-29 01-30 01-31 04-04 04-18 04-21 05-01 05-05 06-02 10-01 10-02 10-07 10-29 11-03 12-08 12-22 12-23 12-24 12-25",
+    "2026": "01-01 02-17 02-18 02-19 04-03 04-06 04-07 05-01 05-25 06-19 09-28 10-01 10-02 10-19 11-02 12-08 12-21 12-22 12-24 12-25",
+    "2027": "01-01 02-08 02-09 02-10 03-26 03-29 04-05 05-03 05-13 06-09 09-16 10-01 10-04 10-08 11-02 12-08 12-20 12-22 12-24 12-27"
+   }
+  },
+  {
+   "country": "MT",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 02-10 03-19 03-31 04-03 05-01 06-29 09-08 09-21 12-08 12-25",
+    "2027": "01-01 02-10 03-19 03-26 03-31 06-07 06-29 09-08 09-21 12-08 12-13"
+   }
+  },
+  {
+   "country": "MX",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "bank closing days",
+   "source": "Comisión Nacional Bancaria y de Valores, closing days 2026 and 2027, Diario Oficial de la Federación (2027: notice 5805364; 2026: abm.org.mx/dias-feriados/DOF20251212.pdf)",
+   "url": "https://sidof.segob.gob.mx/notas/docFuente/5805364",
+   "closed": {
+    "2026": "01-01 02-02 03-16 05-01 09-16 11-16 12-25",
+    "2027": "01-01 02-01 03-15 09-16 11-15"
+   },
+   "unsettled": {
+    "2026-04-02": "banks close, but it is not a statutory holiday",
+    "2026-04-03": "banks close, but it is not a statutory holiday",
+    "2026-11-02": "banks close, but it is not a statutory holiday",
+    "2027-03-25": "banks close, but it is not a statutory holiday",
+    "2027-03-26": "banks close, but it is not a statutory holiday",
+    "2027-11-02": "banks close, but it is not a statutory holiday"
+   }
+  },
+  {
+   "country": "NL",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-03 04-06 04-27 05-14 05-25 12-25",
+    "2027": "01-01 03-26 03-29 04-27 05-06 05-17"
+   },
+   "unsettled": {
+    "2026-05-05": "no law makes it a day off; the employer or collective agreement decides",
+    "2027-05-05": "no law makes it a day off; the employer or collective agreement decides"
+   }
+  },
+  {
+   "country": "NO",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Norges Bank, Settlement days, 2026 and 2027; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.norges-bank.no/en/topics/Norges-Banks-settlement-system/Settlement-days/",
+   "closed": {
+    "2026": "01-01 04-02 04-03 04-06 05-01 05-14 05-25 12-25",
+    "2027": "01-01 03-25 03-26 03-29 05-06 05-17"
+   },
+   "unsettled": {
+    "2026-12-24": "not a public holiday, but Norges Bank's settlement system is closed",
+    "2027-12-24": "not a public holiday, but Norges Bank's settlement system is closed"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   },
+   "regional": {
+    "2026": "01-19 01-26 02-02 03-09 03-23 04-07 09-28 10-23 11-02 11-13 11-30",
+    "2027": "01-25 02-01 03-08 03-22 03-30 09-27 10-22 11-01 11-12 11-29"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["AUK"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 01-26 02-06 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-01 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["CAN"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 11-13 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 11-12 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["CIT"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 11-30 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 11-29 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["HKB"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-23 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-22 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["MBH"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 11-02 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 11-01 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["NSN"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-01 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["OTA"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 03-23 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-22 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["STL"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-07 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 03-30 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["South Canterbury"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 09-28 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 09-27 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["TKI"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 03-09 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["WGN"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 01-19 02-06 04-03 04-06 04-27 06-01 07-10 10-26 12-25 12-28",
+    "2027": "01-01 01-04 01-25 02-08 03-26 03-29 04-26 06-07 06-25 10-25 12-27 12-28"
+   }
+  },
+  {
+   "country": "NZ",
+   "regions": ["WTC"],
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Employment New Zealand, public holidays and anniversary dates, 2026 and 2027",
+   "url": "https://www.employment.govt.nz/leave-and-holidays/public-holidays/public-holidays-and-anniversary-dates",
+   "closed": {
+    "2026": "01-01 01-02 02-06 04-03 04-06 04-27 06-01 07-10 10-26 11-30 12-25 12-28",
+    "2027": "01-01 01-04 02-08 03-26 03-29 04-26 06-07 06-25 10-25 11-29 12-27 12-28"
+   }
+  },
+  {
+   "country": "PL",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-06 04-06 05-01 06-04 11-11 12-24 12-25",
+    "2027": "01-01 01-06 03-29 05-03 05-27 11-01 11-11 12-24"
+   },
+   "note": "The Official Journal's row for this country was not used: it leaves out national holidays that the other list and national law have."
+  },
+  {
+   "country": "PT",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 04-03 05-01 06-04 06-10 10-05 12-01 12-08 12-25",
+    "2027": "01-01 03-26 05-27 06-10 10-05 11-01 12-01 12-08"
+   },
+   "unsettled": {
+    "2026-02-17": "Carnival is optional: the government or the employer decides",
+    "2026-06-19": "the official lists differ on it",
+    "2026-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2026-12-31": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-02-09": "Carnival is optional: the government or the employer decides",
+    "2027-12-24": "not on the public holiday list, but banks or offices are reported closed",
+    "2027-12-31": "not on the public holiday list, but banks or offices are reported closed"
+   }
+  },
+  {
+   "country": "RO",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-02 01-06 01-07 04-10 04-13 05-01 06-01 11-30 12-01 12-25",
+    "2027": "01-01 01-06 01-07 04-30 05-03 06-01 06-21 11-30 12-01"
+   },
+   "unsettled": {
+    "2026-04-07": "the official lists differ on it"
+   }
+  },
+  {
+   "country": "SE",
+   "regions": null,
+   "from": 2025,
+   "to": 2028,
+   "basis": "bank closing days",
+   "source": "Riksbank, terms for RIX (November 2026): the closed list of days that are not bank days; holiday dates as defined in the Act on public holidays, SFS 1989:253 (data.riksdagen.se)",
+   "url": "https://www.riksbank.se/globalassets/media/rix/villkor-for-rix-och-penningpolitiska-instrument.pdf",
+   "closed": {
+    "2025": "01-01 01-06 04-18 04-21 05-01 05-29 06-06 06-20 12-24 12-25 12-26 12-31",
+    "2026": "01-01 01-06 04-03 04-06 05-01 05-14 06-19 12-24 12-25 12-31",
+    "2027": "01-01 01-06 03-26 03-29 05-06 06-25 12-24 12-31",
+    "2028": "01-06 04-14 04-17 05-01 05-25 06-06 06-23 12-25 12-26"
+   },
+   "note": "The dates follow from the rule in the two texts, computed apart from the holiday table. The 2026 dates equal the European Medicines Agency's list."
+  },
+  {
+   "country": "SG",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Ministry of Manpower, public holidays 2026 and 2027",
+   "url": "https://www.mom.gov.sg/employment-practices/public-holidays",
+   "closed": {
+    "2026": "01-01 02-17 02-18 04-03 05-01 05-27 06-01 08-10 11-09 12-25",
+    "2027": "01-01 02-08 03-10 03-26 05-17 05-20 08-09 10-28"
+   }
+  },
+  {
+   "country": "SI",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "Official Journal of the European Union, Public holidays 2026, C/2025/6771; European Medicines Agency, Member State public holidays recorded in CTIS, 2026 (EMA/240605/2025) and 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2026": "01-01 01-02 04-06 05-01 06-25 12-25",
+    "2027": "01-01 02-08 03-29 04-27 06-25 11-01"
+   },
+   "unsettled": {
+    "2026-04-27": "the official lists differ on it"
+   }
+  },
+  {
+   "country": "SK",
+   "regions": null,
+   "from": 2027,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "European Medicines Agency, Member State public holidays recorded in CTIS, 2027 (EMA/167500/2026)",
+   "url": "https://www.ema.europa.eu/en/documents/other/european-union-member-state-public-holidays-recorded-ctis-2027_en.pdf",
+   "closed": {
+    "2027": "01-01 01-06 03-26 03-29 07-05 09-15 11-01 12-24"
+   }
+  },
+  {
+   "country": "US",
+   "regions": null,
+   "from": 2021,
+   "to": 2030,
+   "basis": "federal holidays",
+   "source": "U.S. Office of Personnel Management, federal holidays 2021 to 2030 (5 U.S.C. 6103)",
+   "url": "https://www.opm.gov/policy-data-oversight/pay-leave/federal-holidays/",
+   "closed": {
+    "2021": "01-01 01-18 02-15 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24 12-31",
+    "2022": "01-17 02-21 05-30 06-20 07-04 09-05 10-10 11-11 11-24 12-26",
+    "2023": "01-02 01-16 02-20 05-29 06-19 07-04 09-04 10-09 11-10 11-23 12-25",
+    "2024": "01-01 01-15 02-19 05-27 06-19 07-04 09-02 10-14 11-11 11-28 12-25",
+    "2025": "01-01 01-20 02-17 05-26 06-19 07-04 09-01 10-13 11-11 11-27 12-25",
+    "2026": "01-01 01-19 02-16 05-25 06-19 07-03 09-07 10-12 11-11 11-26 12-25",
+    "2027": "01-01 01-18 02-15 05-31 06-18 07-05 09-06 10-11 11-11 11-25 12-24 12-31",
+    "2028": "01-17 02-21 05-29 06-19 07-04 09-04 10-09 11-10 11-23 12-25",
+    "2029": "01-01 01-15 02-19 05-28 06-19 07-04 09-03 10-08 11-12 11-22 12-25",
+    "2030": "01-01 01-21 02-18 05-27 06-19 07-04 09-02 10-14 11-11 11-28 12-25"
+   },
+   "unsettled": {
+    "2021-01-20": "a federal holiday in the Washington area only"
+   }
+  },
+  {
+   "country": "ZA",
+   "regions": null,
+   "from": 2026,
+   "to": 2027,
+   "basis": "public holidays",
+   "source": "South African Government, public holidays 2026 and 2027, and the declaration of election day, 4 November 2026",
+   "url": "https://www.gov.za/about-sa/public-holidays",
+   "closed": {
+    "2026": "01-01 04-03 04-06 04-27 05-01 06-16 08-10 09-24 11-04 12-16 12-25",
+    "2027": "01-01 03-22 03-26 03-29 04-27 06-16 08-09 09-24 12-16 12-27"
+   }
+  }
+ ]
+}

@@ -22,7 +22,7 @@ export const COVERAGE_NOTES: Readonly<Record<string, string>> = {
 export const PUBLIC_HOLIDAYS_PROVENANCE = {
   source: "vacanza/holidays",
   source_url: "https://github.com/vacanza/holidays",
-  source_note: `Table generated from holidays ${table.version}, released ${table.released}. Movable dates beyond the officially announced years are calculated by the library.`,
+  source_note: `Table generated from holidays ${table.version}, released ${table.released}. The library calculates movable dates and enters announced ones by hand, so a day a government or central bank declares can be missing. Only the lists marked as checked in official_check were compared with an official list.`,
   license: "MIT",
   license_url: `https://github.com/vacanza/holidays/blob/v${table.version}/LICENSE`,
   attribution: "Holiday data: Vacanza Team and individual contributors, holidays library (MIT License)",
