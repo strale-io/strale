@@ -19,6 +19,7 @@ import {
   cleanApiKey,
   FAILED_BEFORE,
   idempotencyKeyFor,
+  errorOnRetry,
   isFailedReplay,
   lostAnswer,
   mayHaveBeenCharged,
@@ -28,6 +29,7 @@ import {
   saysWhatHappened,
   strangeAnswer,
   withoutApiKey,
+  stillRunning,
 } from "./charge-safety.js";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
@@ -446,7 +448,10 @@ async function postCharged(
   body: Record<string, unknown>,
   opts: StraleClientOptions,
   call: { tool: string; idempotencyKey?: string; free?: boolean },
-): Promise<{ data: Record<string, unknown>; status: number } | { failure: ToolResult }> {
+): Promise<
+  // `key` is set when the call can be charged. `retryNote` follows an error met by a retry.
+  { data: Record<string, unknown>; status: number; key?: string; retryNote?: string } | { failure: ToolResult }
+> {
   // Without an account there is no wallet to charge, and the API ignores the key.
   const chargeable = Boolean(opts.apiKey) && !call.free;
   const again = `Call ${call.tool} again`;
@@ -465,7 +470,14 @@ async function postCharged(
     const answer = await stralePost<Record<string, unknown>>(
       path, body, opts, opts.apiKey ? { "Idempotency-Key": key } : undefined,
     );
-    return saysWhatHappened(answer.status, answer.data) ? answer : unclear(strangeAnswer(answer.status));
+    if (!saysWhatHappened(answer.status, answer.data)) return unclear(strangeAnswer(answer.status));
+    if (!chargeable) return answer;
+    const code = answer.data.error_code;
+    const retry = call.idempotencyKey != null && typeof code === "string" ? errorOnRetry(code, again) : null;
+    if (retry?.replaces) {
+      return { failure: toolError(JSON.stringify({ error_code: code, error: retry.note, idempotency_key: key })) };
+    }
+    return { ...answer, key, ...(retry ? { retryNote: `\n${retry.note} idempotency_key: ${key}` } : {}) };
   } catch (err) {
     if (!neverSent(err)) return unclear(lostAnswer(err));
     const repeated = chargeable && call.idempotencyKey != null;
@@ -578,7 +590,7 @@ export async function executeCapability(
         call,
       );
   if ("failure" in answer) return answer.failure;
-  const { data, status } = answer;
+  const { data, status, key, retryNote } = answer;
 
   // Without a loaded catalogue a bundle slug reaches /v1/do, which names it
   // as a solution and charges nothing. Run it at the bundle route instead.
@@ -598,10 +610,13 @@ export async function executeCapability(
           type: "text",
           text: JSON.stringify({
             status: "executing",
-            message: `Capability '${slug}' is running asynchronously.`,
+            message: key ? stillRunning(undefined, `Call ${tool} again`) : `Capability '${slug}' is running asynchronously.`,
+            ...(key ? { idempotency_key: key } : {}),
             transaction_id: txId,
             poll_url: `${publicOrigin(opts)}/v1/transactions/${txId}`,
-            note: "Poll the transaction endpoint until status is 'completed' or 'failed'.",
+            note: key
+              ? "The transaction endpoint shows the result too, with the same API key."
+              : "Poll the transaction endpoint until status is 'completed' or 'failed'.",
           }),
         },
       ],
@@ -661,7 +676,7 @@ export async function executeCapability(
       errorText += `\nDetails: ${JSON.stringify(details)}`;
     }
 
-    return toolError(errorText);
+    return toolError(errorText + (retryNote ?? ""));
   }
 
   // A repeated key returns the recorded answer, also when that was a failure.
@@ -759,7 +774,7 @@ export async function executeBatch(
     { tool, idempotencyKey: args.idempotency_key, free: args.dry_run === true },
   );
   if ("failure" in answer) return answer.failure;
-  const { data, status } = answer;
+  const { data, status, retryNote } = answer;
 
   if (status === 429) emitFunnelEvent(opts, { type: "rate_limited", tool, slug: args.slug });
 
@@ -776,7 +791,7 @@ export async function executeBatch(
     if (typeof details?.fix === "string" && details.fix.trim()) errorText += `\nFix: ${details.fix}`;
     if (errorCode === "insufficient_balance") errorText += `\n\nTop up your wallet at: ${TOPUP_PAGE_URL}`;
     if (details) errorText += `\nDetails: ${JSON.stringify(details)}`;
-    return toolError(errorText);
+    return toolError(errorText + (retryNote ?? ""));
   }
 
   // The API's body is already the answer: status, per-item results in input

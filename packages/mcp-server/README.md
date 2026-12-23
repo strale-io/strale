@@ -162,7 +162,7 @@ Search uses the same pricing fields for ordinary search, category filters and lo
 
 ### When no clear answer comes back
 
-After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat.
+After a timeout, a lost connection or an answer that does not come from Strale, such as a gateway error, a paid call may still have run and been charged. `strale_execute` and `strale_execute_batch` then return an error with an `idempotency_key`. Call the same tool again with the same inputs and that key to collect the result without a second charge. A key works for 90 days. If the original call is still running, the answer is `request_in_progress`: wait two seconds and repeat. A slow tool is paid for up front and answers `executing` with the same kind of key: repeat the call with it after a few seconds to get the result.
 
 ## Trust Data
 

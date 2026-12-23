@@ -94,6 +94,64 @@ test('the returned key collects the result, on the tool, the bundle, the batch a
   }
 });
 
+// Slow tools are charged up front: 202 now, 409 while they run, then the result.
+const slowApi=(t,charged)=>api(t,(req,res)=>{
+  const key=req.headers['idempotency-key'];
+  const n=(charged.get(key)??0)+1;
+  charged.set(key,n);
+  if(n===1)return json(res,202,{result:{transaction_id:'t-9',status:'executing',price_cents:10,poll_url:'/v1/transactions/t-9'},meta:{}});
+  if(n===2)return json(res,409,{error_code:'request_in_progress',message:'The original request is still running.'});
+  json(res,200,{transaction_id:'t-9',status:'completed',output:{text:'paid'},meta:{idempotency_replay:true}});
+});
+
+test('a slow tool is paid for once and its result collected with the returned key',async t=>{
+  const charged=new Map();
+  const {opts}=await slowApi(t,charged);
+  const run=broadTools(opts).strale_execute.call;
+  const args={slug:'vat-validate',inputs:{vat_number:'SE1'}};
+  const accepted=read(await run(args));
+  assert.equal(accepted.status,'executing');
+  assert.equal(accepted.transaction_id,'t-9');
+  assert.equal(accepted.message,'The call is still running and is already paid for. Call strale_execute again with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.');
+  const running=read(await run({...args,idempotency_key:accepted.idempotency_key}));
+  assert.equal(running.error_code,'request_in_progress');
+  assert.match(running.error,/^The earlier call is still running\. Call strale_execute again/);
+  const finished=read(await run({...args,idempotency_key:running.idempotency_key}));
+  assert.deepEqual(finished.output,{text:'paid'});
+  assert.deepEqual([...charged.keys()],[accepted.idempotency_key]);
+});
+
+test('a retry that meets another error keeps the key',async t=>{
+  const {opts}=await api(t,(_q,res)=>json(res,429,{error_code:'rate_limited',message:'Slow down.'}));
+  for(const res of [
+    await executeCapability('vat-validate',{},opts,caps,{idempotencyKey:'k-1'}),
+    await batch(opts,{idempotency_key:'k-1'}),
+  ]){
+    assert.match(res.content[0].text,/^Error \(rate_limited\): Slow down\./);
+    assert.match(res.content[0].text,/The earlier call may still have been charged\. Once this is solved, call strale_\w+ again .* idempotency_key: k-1$/);
+  }
+  assert.doesNotMatch((await execute(opts)).content[0].text,/earlier call/);
+});
+
+test('a key sent with other inputs asks for the original ones, not for a new key',async t=>{
+  const {opts}=await api(t,(_q,res)=>json(res,409,{error_code:'idempotency_key_reused',message:'Use a new key.',details:{fix:'Send a new Idempotency-Key.'}}));
+  for(const res of [
+    await executeCapability('vat-validate',{},opts,caps,{idempotencyKey:'k-1'}),
+    await batch(opts,{idempotency_key:'k-1'}),
+  ]){
+    const body=read(res);
+    assert.equal(body.idempotency_key,'k-1');
+    assert.match(body.error,/may already have been charged\. Call strale_\w+ again with the original inputs/);
+    assert.doesNotMatch(res.content[0].text,/Use a new key|Send a new/);
+  }
+});
+
+test('a retry that ran and failed is settled: no reminder',async t=>{
+  const {opts}=await api(t,(_q,res)=>json(res,500,{error_code:'execution_failed',message:'You were not charged.'}));
+  const res=await executeCapability('vat-validate',{},opts,caps,{idempotencyKey:'k-1'});
+  assert.equal(res.content[0].text,'Error (execution_failed): You were not charged.');
+});
+
 test('two new calls never share a key',async t=>{
   const {calls,opts}=await api(t,(_q,res)=>json(res,200,done()));
   await execute(opts);await execute(opts);

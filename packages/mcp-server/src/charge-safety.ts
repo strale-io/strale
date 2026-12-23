@@ -11,6 +11,9 @@
  * packages/mcp-server/tests/charge-safety.test.mjs compares the copies.
  */
 
+/** Errors saying that the call with this key ran, failed and was not charged. */
+const RAN_AND_NOT_CHARGED = ["execution_failed", "timeout_exceeded", "transaction_finalization_failed"];
+
 /** Header values these clients accept: printable ASCII. */
 const SENDABLE = /^[\x20-\x7e]+$/;
 
@@ -134,6 +137,38 @@ export function strangeAnswer(status: number): string {
 /** The call may have been charged. Give the idempotency key next to this. */
 export function mayHaveBeenCharged(what: string, again = "Call again"): string {
   return `${what} The call may still have completed and been charged. ${again} with the same inputs and this idempotency_key to collect the result without a second charge.`;
+}
+
+/**
+ * The call was accepted and has no result yet. The API charges a slow tool up
+ * front and answers before it is done; only the same key collects the result
+ * without paying again.
+ */
+export function stillRunning(what = "The call is still running and is already paid for.", again = "Call again"): string {
+  return `${what} ${again} with the same inputs and this idempotency_key in a few seconds to collect the result without a second charge.`;
+}
+
+/**
+ * What to add when a retry meets one of the API's own errors, so that the key
+ * of the earlier call does not get lost. `replaces` marks the errors whose own
+ * text is not to be shown: it would advise a new key, which pays again.
+ * Null when the error settles the call.
+ */
+export function errorOnRetry(code: string, again = "Call again"): { note: string; replaces: boolean } | null {
+  if (RAN_AND_NOT_CHARGED.includes(code)) return null;
+  if (code === "request_in_progress") {
+    return { note: stillRunning("The earlier call is still running.", again), replaces: true };
+  }
+  if (code === "idempotency_key_reused") {
+    return {
+      note: `This idempotency_key belongs to an earlier call with other inputs, which may already have been charged. ${again} with the original inputs and this idempotency_key to collect its result. A call with a new key is a new paid call.`,
+      replaces: true,
+    };
+  }
+  return {
+    note: `The earlier call may still have been charged. Once this is solved, ${again.charAt(0).toLowerCase()}${again.slice(1)} with the same inputs and this idempotency_key.`,
+    replaces: false,
+  };
 }
 
 /** For a call that cannot cost anything: no API key, a free tool or a dry run. */
