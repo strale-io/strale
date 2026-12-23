@@ -25,7 +25,7 @@ Intent: move four tools to sources whose terms cover paid use, and add the licen
 
 Read the official list, enter its closing days with source and link in `verified-calendars.json`, move `VERIFIED_CALENDARS_AS_OF` when all of it was read again, run `npx tsx scripts/holidays/write-checked-countries.ts` from `apps/api` (it writes the countries into the three manifests), then run `verified-calendars.test.ts`. A day that fails there is a gap in the table: mark it `unsettled` or leave the country out. Most entries end with 2027, so the 2028 lists are due during 2027.
 
-Looked at and left out: Bulgaria, Hungary, Liechtenstein, Slovakia 2026, Greece 2027, the Canary Islands, Castilla-La Mancha, Ceuta, Melilla and Navarre, and five Spanish regions for 2027 (the table and the official list differ); the UAE and Saudi Arabia (dates depend on the moon); Switzerland, India, South Korea, the rest of Australia and most German states (no official list could be read quickly).
+Looked at and left out: Bulgaria, Hungary, Liechtenstein, Slovakia 2026, Greece 2027, the Canary Islands, Ceuta, Melilla and Navarre, and five Spanish regions for 2027 (the table and the official list differ); the UAE and Saudi Arabia (dates depend on the moon); Switzerland, India, South Korea, the rest of Australia and most German states (no official list could be read quickly).
 
 ## Updating the holiday table
 
